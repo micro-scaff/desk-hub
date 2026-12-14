@@ -21,6 +21,17 @@ interface IScreenshotSource {
   errorMessage: string;
   load: (input: Blob | "capture") => Promise<void>;
   paste: () => void;
+  clearBoard: () => void;
+}
+
+/** 只释放导入图片的临时地址，示例图由应用资源管理。 */
+function releaseImage(slot: { url: string }): void {
+  if (!slot.url) {
+    return;
+  }
+
+  URL.revokeObjectURL(slot.url);
+  slot.url = "";
 }
 
 async function capture(): Promise<Blob | undefined> {
@@ -53,11 +64,11 @@ async function checkImage(url: string): Promise<void> {
 }
 
 /** 多种输入共用一个编辑器。只有新图解码成功后，才替换旧图并重置标注历史。 */
-export default function useScreenshotSource(active: boolean): IScreenshotSource {
+export default function useScreenshotSource(active: boolean, initialSource?: string): IScreenshotSource {
   const [
     source,
     setSource
-  ] = useState<string>();
+  ] = useState(initialSource);
 
   const [
     capturing,
@@ -91,15 +102,31 @@ export default function useScreenshotSource(active: boolean): IScreenshotSource 
 
     return () => {
       slot.revision++;
-
-      if (slot.url) {
-        URL.revokeObjectURL(slot.url);
-      }
+      releaseImage(slot);
     };
   }, []);
 
+  function blocked(): boolean {
+    return !active || capturing || Boolean(document.querySelector("dialog[open]"));
+  }
+
+  function clearBoard(): void {
+    if (blocked()) {
+      return;
+    }
+
+    // 同时取消剪贴板读取和正在解码的图片，防止清理后旧图再次出现。
+    cancel();
+    const slot = sourceRef.current;
+
+    slot.revision++;
+    releaseImage(slot);
+    setSource(undefined);
+    setErrorMessage("");
+  }
+
   async function load(input: Blob | "capture"): Promise<void> {
-    if (!active || capturing || document.querySelector("dialog[open]")) {
+    if (blocked()) {
       return;
     }
 
@@ -128,10 +155,7 @@ export default function useScreenshotSource(active: boolean): IScreenshotSource 
         return;
       }
 
-      if (slot.url) {
-        URL.revokeObjectURL(slot.url);
-      }
-
+      releaseImage(slot);
       slot.url = url;
       setSource(url);
     } catch (error) {
@@ -154,8 +178,9 @@ export default function useScreenshotSource(active: boolean): IScreenshotSource 
     capturing,
     errorMessage,
     load,
+    clearBoard,
     paste: () => {
-      if (!active || capturing || document.querySelector("dialog[open]")) {
+      if (blocked()) {
         return;
       }
 

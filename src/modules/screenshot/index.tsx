@@ -7,6 +7,7 @@ import type {
 } from "react";
 
 import {
+  BrushCleaning,
   Clipboard,
   ImagePlus,
   ScanLine
@@ -38,9 +39,14 @@ export default function Screenshot({
     setDragging
   ] = useState(false);
 
+  // 示例图只用于首次打开页面，清理画板后保留空白状态。
   const {
-    source, capturing, errorMessage, load, paste
-  } = useScreenshotSource(active);
+    source, capturing, errorMessage, load, paste, clearBoard
+  } = useScreenshotSource(active, landscape);
+
+  function openImage(): void {
+    inputRef.current?.click();
+  }
 
   const hotkey = window.deskHub.mac
     ? shortcut.replace("Command", "⌘").replace("Control", "⌃").replace("Shift", "⇧").replace("Alt", "⌥").replaceAll("+", " ")
@@ -92,12 +98,20 @@ export default function Screenshot({
           }} />
 
         <button
+          type="button"
+          className="btn"
+          title="移除当前图片、选区和全部标注，无法撤销"
+          disabled={capturing || !source}
+          onClick={clearBoard}>
+          <BrushCleaning />
+          清理画板
+        </button>
+
+        <button
           className="btn"
           title="打开图片，也可以将图片拖入编辑区"
           disabled={capturing}
-          onClick={() => {
-            inputRef.current?.click();
-          }}>
+          onClick={openImage}>
           <ImagePlus />
           打开图片
         </button>
@@ -139,12 +153,24 @@ export default function Screenshot({
         </p>
       )}
 
-      <Editor
-        key={source}
-        active={active}
-        source={source ?? landscape}
-        demo={!source}
-        onExtractText={onExtractText} />
+      {source ? (
+        <Editor
+          key={source}
+          active={active}
+          source={source}
+          demo={source === landscape}
+          onExtractText={onExtractText} />
+      ) : (
+        <button
+          type="button"
+          className={styles.empty}
+          disabled={capturing}
+          onClick={openImage}>
+          <ImagePlus size={36} />
+          <strong>点击选择或拖入图片</strong>
+          <span>也可以粘贴图片或开始截图</span>
+        </button>
+      )}
 
       {dragging && <div className={styles.dropHint}>松开以编辑图片</div>}
     </section>
