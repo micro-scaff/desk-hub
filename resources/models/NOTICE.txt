@@ -1,0 +1,15 @@
+DeskHub offline inference models
+
+ch_PP-OCRv4_det_infer.onnx, ch_PP-OCRv4_rec_infer.onnx and ppocr_keys_v1.txt
+  PaddleOCR by PaddlePaddle Authors, Apache License 2.0.
+  https://github.com/PaddlePaddle/PaddleOCR
+  ONNX models and dictionary from @gutenye/ocr-models 1.4.2, MIT.
+  https://registry.npmjs.org/@gutenye/ocr-models/-/ocr-models-1.4.2.tgz
+  See LICENSE-Apache-2.0.txt and LICENSE-GutenOCR.txt.
+
+modnet.onnx
+  MODNet by Zhanghan Ke et al., Apache License 2.0.
+  https://github.com/ZHKKKe/MODNet
+  ONNX model from Xenova/modnet, renamed from onnx/model.onnx.
+  https://huggingface.co/Xenova/modnet/tree/fa2fa546052fba4c08921230a26cc69a333fca12/onnx
+  See LICENSE-Apache-2.0.txt.
