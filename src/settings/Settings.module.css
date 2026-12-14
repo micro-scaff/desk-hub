@@ -1,27 +1,142 @@
-.root { height: 100%; padding: 30px; overflow: auto; }
-.root section { max-width: 840px; margin: 24px auto 0; }
-.root h2 { font-size: 14px; font-weight: 550; margin: 0 0 10px 2px; color: var(--muted); }
-.group { border: 1px solid var(--border); border-radius: 14px; padding: 0 20px; }
-.row { display: flex; gap: 24px; align-items: center; justify-content: space-between; min-height: 58px; padding: 10px 0; font-weight: 500; }
-.row + .row { border-top: 1px solid var(--border); }
-.segment, .segment button, .palette, .palette button, .shortcut { display: flex; align-items: center; }
-.segment { padding: 3px; background: var(--bg); border-radius: 9px; }
-.segment button { gap: 7px; padding: 6px 16px; font-size: 13px; border-radius: 7px; color: var(--muted); }
-.segment button[aria-pressed=true] { color: var(--text); background: var(--surface); box-shadow: 0 1px 4px #0002; }
-.palette { gap: 13px; }
-.palette button { width: 24px; height: 24px; justify-content: center; border-radius: 50%; color: var(--on-accent); }
-.palette button[aria-pressed=true] { outline: 2px solid var(--accent); outline-offset: 2px; }
-.palette input { border-radius: 7px; border: 1px solid var(--border); width: 95px; height: 32px; padding: 0 10px; background: var(--bg); font: 13px ui-monospace, monospace; }
-.shortcut { gap: 15px; }
-.shortcut button + button { display: flex; color: var(--muted); padding: 4px; }
-.root input[type=checkbox] {
-  appearance: none; margin: 0; width: 36px; height: 21px; padding: 3px;
-  background: color-mix(in srgb, var(--muted) 36%, var(--surface)); border-radius: 12px; cursor: pointer;
+.root {
+  padding: 30px;
+  height: 100%;
+  overflow: auto;
 }
-.root input[type=checkbox]::before {
-  content: ''; display: block; width: 15px; height: 15px; background: white;
-  border-radius: 50%; box-shadow: 0 1px 3px #0002; transition: transform .16s;
+
+.root section {
+  margin: 24px auto 0;
+  max-width: 840px;
 }
-.root input[type=checkbox]:checked { background: var(--accent); }
-.root input[type=checkbox]:checked::before { transform: translateX(15px); background: var(--on-accent); }
-.error { margin: 14px auto; max-width: 840px; color: var(--danger); }
+
+.root h2 {
+  margin: 0 0 10px 2px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--muted);
+}
+
+.group {
+  padding: 0 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  min-height: 58px;
+  font-weight: 500;
+  gap: 24px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--border);
+}
+
+.segment,
+.segment button,
+.palette,
+.palette button,
+.shortcut {
+  display: flex;
+  align-items: center;
+}
+
+.segment {
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--bg);
+}
+
+.segment button {
+  padding: 6px 16px;
+  border-radius: 7px;
+  font-size: 13px;
+  color: var(--muted);
+  gap: 7px;
+}
+
+.segment button[aria-pressed="true"] {
+  box-shadow: 0 1px 4px #0002;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.palette {
+  gap: 13px;
+}
+
+.palette button {
+  justify-content: center;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  color: var(--on-accent);
+}
+
+.palette button[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.palette input {
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg);
+  width: 95px;
+  height: 32px;
+  font:
+    13px ui-monospace,
+    monospace;
+}
+
+.shortcut {
+  gap: 15px;
+}
+
+.shortcut button + button {
+  display: flex;
+  padding: 4px;
+  color: var(--muted);
+}
+
+.root input[type="checkbox"] {
+  margin: 0;
+  padding: 3px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--muted) 36%, var(--surface));
+  width: 36px;
+  height: 21px;
+  cursor: pointer;
+  appearance: none;
+}
+
+.root input[type="checkbox"]::before {
+  content: "";
+  display: block;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #0002;
+  background: white;
+  width: 15px;
+  height: 15px;
+  transition: transform 0.16s;
+}
+
+.root input[type="checkbox"]:checked {
+  background: var(--accent);
+}
+
+.root input[type="checkbox"]:checked::before {
+  background: var(--on-accent);
+  transform: translateX(15px);
+}
+
+.error {
+  margin: 14px auto;
+  max-width: 840px;
+  color: var(--danger);
+}

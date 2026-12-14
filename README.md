@@ -4,7 +4,7 @@
 
 ## 本地运行
 
-使用 Node.js 24 和 npm，在仓库根目录执行 `npm ci`，再运行 `npm run dev`。使用 `npm run lint` 检查模块依赖，`npm run build` 执行类型检查并构建，`npm start` 运行构建结果。
+使用 Node.js 24 和 npm，在仓库根目录执行 `npm ci`，再运行 `npm run dev`。`npm run build` 执行类型检查并构建，`npm start` 运行构建结果。
 
 在 Apple Silicon Mac 上运行 `npm run pack:mac` 生成 DMG，在 Windows x64 上运行 `npm run pack:win` 生成安装程序。产物位于 `release/`。
 
@@ -40,7 +40,8 @@ desk-hub/
 │   │   ├── calendar/                         # 中国日历
 │   │   │   ├── index.tsx                     # 月视图、日期选择与日程状态
 │   │   │   ├── month.ts                      # 农历、节气与年度放假调休数据
-│   │   │   ├── Agenda.tsx                    # 日程列表、编辑弹窗与数据读取
+│   │   │   ├── Agenda.tsx                    # 日程列表与编辑弹窗
+│   │   │   ├── appointments.ts               # 日程类型、读取与校验
 │   │   │   ├── calendar.module.css
 │   │   │   └── lunar-javascript.d.ts         # 农历库类型声明
 │   │   └── id-photo/                         # 证件照换底
@@ -98,7 +99,9 @@ desk-hub/
 ├── package-lock.json
 ├── electron.vite.config.ts                   # 主进程、预加载脚本和渲染进程的构建入口
 ├── electron-builder.yml                      # macOS 与 Windows 打包配置
-├── eslint.config.mjs                         # 模块依赖边界检查
+├── eslint.config.mjs                         # React 代码规范与模块依赖边界检查
+├── stylelint.config.mjs                      # CSS 与 CSS Modules 规则
+├── .prettierignore                           # 跳过 ESLint 负责的文件和构建产物
 ├── tsconfig.json                             # TypeScript 配置与 @ 路径别名
 ├── .gitignore
 └── README.md
@@ -114,3 +117,16 @@ desk-hub/
 - **本地数据**由 [storage.ts](src/platform/storage.ts) 分开保存。应用用户数据目录下的 `settings.json` 存放全局设置，`modules/calendar/data.json` 存放日程。
 
 新增工具时，在 `src/modules/` 下创建工具目录，在 [tools.ts](src/shared/contracts/tools.ts) 声明标识和名称，再到 [tools.tsx](src/app/registry/tools.tsx) 注册图标、按需加载的页面和所需回调。
+
+## 代码检查
+
+项目使用 [micro-tools 的 packages-dev](https://github.com/micro-scaff/micro-tools/tree/main/packages-dev) 发布的四个配置包。运行 `npm run lint` 依次执行前三项检查，`npm run lint:fix` 自动修复可处理的问题。
+
+| 命令                    | 共享配置                                | 检查范围                                          |
+| ----------------------- | --------------------------------------- | ------------------------------------------------- |
+| `npm run lint:eslint`   | `@mt-kit/eslint-config` 的 `REACT` 预设 | JS、TS、TSX、JSON 和工具间的依赖                  |
+| `npm run lint:css`      | `@mt-kit/stylelint-config/react`        | CSS 与 CSS Modules，包括样式格式化                |
+| `npm run lint:prettier` | `@mt-kit/prettier-config`               | Markdown、HTML 和 YAML                            |
+| `npm run typecheck`     | `@mt-kit/ts-config/base.json`           | Electron 主进程、预加载脚本、React 页面和构建配置 |
+
+编辑器保存时，脚本和 JSON 交给 ESLint 修复，样式交给 Stylelint 修复。Prettier 配置在 [package.json](package.json) 中，Stylelint 也会读取这份配置。

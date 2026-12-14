@@ -1,18 +1,6 @@
 :root {
-  color-scheme: light;
   --accent-hover: color-mix(in srgb, var(--accent) 91%, var(--on-accent));
   --shadow: 0 6px 26px #1711270f, 0 1px 3px #17112709;
-}
-
-:root[data-mode=dark] {
-  color-scheme: dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root[data-mode=system] { color-scheme: dark; }
-}
-
-:root {
   --bg: light-dark(#f6f6fa, #19191f);
   --surface: light-dark(#fff, #212127);
   --text: light-dark(#20212a, #f3f3f7);
@@ -22,46 +10,136 @@
   --accent-soft: light-dark(color-mix(in srgb, var(--accent) 12%, white), color-mix(in srgb, var(--accent) 25%, #212127));
   --accent-text: light-dark(color-mix(in srgb, var(--accent) 61%, #15151d), color-mix(in srgb, var(--accent) 48%, #fff));
   --danger: light-dark(#be3745, #ff8b93);
+
+  color-scheme: light;
 }
 
-* { box-sizing: border-box; }
-html, body, #root { width: 100%; height: 100%; margin: 0; }
+:root[data-mode="dark"] {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-mode="system"] {
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+}
+
 body {
   background: var(--surface);
-  color: var(--text);
-  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font:
+    14px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
   -webkit-font-smoothing: antialiased;
+  color: var(--text);
   user-select: none;
 }
-button, input, textarea, select { font: inherit; color: inherit; }
-button { background: none; padding: 0; border: none; cursor: pointer; }
-button:disabled { opacity: .46; cursor: default; }
-button, a, input, select, textarea { -webkit-app-region: no-drag; }
-button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-app-region: no-drag;
+}
+
+button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-h1, h2, h3, p { margin: 0; }
-h1 { font-size: 24px; line-height: 1.45; font-weight: 650; letter-spacing: -.5px; }
-svg { flex-shrink: 0; }
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  line-height: 1.45;
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.5px;
+}
+
+svg {
+  flex-shrink: 0;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  white-space: nowrap;
-  gap: 8px;
-  min-height: 36px;
   padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  min-height: 36px;
+  line-height: 20px;
   font-size: 14px;
   font-weight: 500;
-  line-height: 20px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: 8px;
-  transition: background .13s;
+  white-space: nowrap;
+  transition: background 0.13s;
+  gap: 8px;
 }
-.btn:hover:not(:disabled) { background: var(--hover); }
-.btn.primary { background: var(--accent); border-color: transparent; color: var(--on-accent); }
-.btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
-.btn svg { width: 17px; height: 17px; }
-::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+
+.btn:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.btn.primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}

@@ -1,0 +1,18 @@
+# ESLint formats scripts and JSON. Keep editor saves consistent with lint:fix.
+*.js
+*.mjs
+*.cjs
+*.jsx
+*.ts
+*.mts
+*.cts
+*.tsx
+*.json
+*.jsonc
+*.json5
+
+out/
+dist/
+release/
+.cache/
+resources/

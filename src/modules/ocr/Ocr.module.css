@@ -1,6 +1,20 @@
 .result {
-  display: block; width: 100%; min-height: 80px; flex: 1; padding: 14px 2px;
-  border: 0; border-block: 1px solid var(--border); background: var(--surface); font-size: 15px;
-  user-select: text; line-height: 1.8; resize: none;
+  display: block;
+  flex: 1;
+  padding: 14px 2px;
+  border: 0;
+  background: var(--surface);
+  width: 100%;
+  min-height: 80px;
+  line-height: 1.8;
+  font-size: 15px;
+  border-block: 1px solid var(--border);
+  user-select: text;
+  resize: none;
 }
-.result + div small { display: flex; align-items: center; gap: 7px; }
+
+.result + div small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
