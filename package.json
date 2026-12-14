@@ -5,6 +5,7 @@
   "description": "本地处理截图、图片、PDF、文件与日常办公事务的桌面工具箱",
   "private": true,
   "scripts": {
+    "boot": "npm ci",
     "dev": "electron-vite dev",
     "start": "electron-vite preview",
     "test": "node --import ./tests/register.mjs --test \"tests/*.test.mjs\"",

@@ -2,11 +2,41 @@
 
 面向 Apple Silicon Mac 和 Windows x64 的桌面办公工具箱。截图、图片、文档和文字在本地处理。
 
-## 本地运行
+## 本地运行与构建
 
-使用 Node.js 24 和 npm，在仓库根目录执行 `npm ci`，再运行 `npm run dev`。`npm run build` 执行类型检查并构建，`npm start` 运行构建结果。
+使用 Node.js 24 和 npm。以下命令均在仓库根目录执行。
 
-在 Apple Silicon Mac 上运行 `npm run pack:mac` 生成 DMG，在 Windows x64 上运行 `npm run pack:win` 生成安装程序。产物位于 `release/`。
+### 初始化项目
+
+首次使用项目或 `package-lock.json` 更新后，运行初始化命令按锁文件安装依赖。
+
+```sh
+npm run boot
+```
+
+### 开发运行
+
+```sh
+npm run dev
+```
+
+启动 Electron 应用，界面代码支持热更新。
+
+### 构建与本地预览
+
+```sh
+npm run build
+npm start
+```
+
+`npm run build` 先执行 TypeScript 类型检查，再将构建结果写入 `out/`。构建成功后，运行 `npm start` 启动已构建的应用。
+
+### 生成安装包
+
+在对应平台安装依赖后，运行该平台的打包命令。打包脚本会先执行 `npm run build`，安装包输出到 `release/`。
+
+- Apple Silicon Mac 运行 `npm run pack:mac`，生成 ARM64 的 `.dmg`。
+- Windows x64 运行 `npm run pack:win`，生成 x64 的 NSIS 安装程序（`.exe`）。
 
 ## 使用
 
