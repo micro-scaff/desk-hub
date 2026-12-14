@@ -8,7 +8,7 @@
 
 ### 初始化项目
 
-首次使用项目或 `package-lock.json` 更新后，运行初始化命令按锁文件安装依赖。
+首次使用项目或 `package-lock.json` 更新后，运行初始化命令安装锁定的依赖和 Electron 运行时。
 
 ```sh
 npm run boot

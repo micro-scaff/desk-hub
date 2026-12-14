@@ -5,9 +5,10 @@
   "description": "本地处理截图、图片、PDF、文件与日常办公事务的桌面工具箱",
   "private": true,
   "scripts": {
-    "boot": "npm ci",
-    "dev": "electron-vite dev",
-    "start": "electron-vite preview",
+    "boot": "npm run clear && npm ci && install-electron",
+    "clear": "rm -rf node_modules",
+    "dev": "install-electron && electron-vite dev",
+    "start": "install-electron && electron-vite preview",
     "test": "node --import ./tests/register.mjs --test \"tests/*.test.mjs\"",
     "typecheck": "tsc --noEmit",
     "lint": "npm run lint:lines && npm run lint:eslint && npm run lint:css && npm run lint:prettier",
