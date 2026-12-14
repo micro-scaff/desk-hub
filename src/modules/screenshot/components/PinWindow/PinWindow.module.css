@@ -1,0 +1,49 @@
+.frame {
+  position: fixed;
+  background: var(--surface);
+  overflow: hidden;
+  cursor: grab;
+  inset: 0;
+  touch-action: none;
+}
+
+.frame[data-moving] {
+  cursor: grabbing;
+}
+
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px #11122333;
+}
+
+.frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  padding: 4px 8px;
+  border: 1px solid #ffffff29;
+  border-radius: 9px;
+  box-shadow: 0 3px 14px #10101b26;
+  background: #1f1c29eb;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 12px;
+  white-space: nowrap;
+  color: white;
+  transform: translateX(-50%);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}

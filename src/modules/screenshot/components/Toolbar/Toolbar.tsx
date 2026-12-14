@@ -7,6 +7,8 @@ import {
   Check,
   Copy,
   Download,
+  Eraser,
+  Pin,
   Redo2,
   ScanText,
   Stamp,
@@ -26,6 +28,7 @@ interface IToolbarProps extends IToolPickerProps {
   position?: CSSProperties;
   undo?: () => void;
   redo?: () => void;
+  clear?: () => void;
   canExtract: boolean;
   disabled: boolean;
   onWatermark: () => void;
@@ -33,7 +36,7 @@ interface IToolbarProps extends IToolPickerProps {
 }
 
 export default function Toolbar({
-  tool, setTool, color, setColor, setNotice, floating, position, undo, redo, canExtract, disabled, onWatermark, output
+  tool, setTool, color, setColor, setNotice, floating, position, undo, redo, clear, canExtract, disabled, onWatermark, output
 }: IToolbarProps): JSX.Element {
   return (
     <div
@@ -56,7 +59,7 @@ export default function Toolbar({
         disabled={disabled}
         onClick={onWatermark}>
         <Stamp />
-        {!floating && "水印"}
+        {!floating && <span className={styles.caption}>水印</span>}
       </button>
 
       <span />
@@ -77,6 +80,16 @@ export default function Toolbar({
         <Redo2 />
       </button>
 
+      <button
+        type="button"
+        title="清空全部标注，保留原图和选区（可撤销）"
+        aria-label="清空标注"
+        disabled={disabled || !clear}
+        onClick={clear}>
+        <Eraser />
+        {!floating && <span className={styles.caption}>清空</span>}
+      </button>
+
       <span />
 
       {canExtract && (
@@ -88,9 +101,21 @@ export default function Toolbar({
             return void output("extract");
           }}>
           <ScanText />
-          {!floating && "提取文字"}
+          {!floating && <span className={styles.caption}>提取文字</span>}
         </button>
       )}
+
+      <button
+        title={window.deskHub.mac ? "钉在桌面 (⌘ P 或 F3)" : "钉在桌面 (Ctrl + P 或 F3)"}
+        aria-label="钉在桌面"
+        aria-keyshortcuts="Meta+P Control+P F3"
+        disabled={disabled}
+        onClick={() => {
+          return void output("pin");
+        }}>
+        <Pin />
+        {!floating && "钉在桌面"}
+      </button>
 
       <button
         title="保存图片"

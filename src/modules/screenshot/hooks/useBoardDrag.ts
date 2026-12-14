@@ -1,52 +1,63 @@
 import {
   useRef,
-  useState
+  useState,
+  useLayoutEffect
 } from "react";
 import type {
-  PointerEvent
+  PointerEvent,
+  RefObject
 } from "react";
 
 import type {
   IBoardControls
 } from "../types";
+import {
+  createDraft
+} from "../utils/drawing";
 import type {
   IShape
 } from "../utils/drawing";
 import {
   beginDrag,
-  extendMark,
-  selectionAt
-} from "../utils/drag";
-import type {
-  TDrag
+  trackDrag
 } from "../utils/drag";
 import {
   imageBounds,
   toPoint
 } from "../utils/geometry";
+import type {
+  IRect
+} from "../utils/geometry";
 
 interface IDragState {
-  draft?: IShape;
+  preview: RefObject<HTMLCanvasElement | null>;
+  selection?: IRect;
   label?: IShape;
   dragging: boolean;
   clearLabel: () => void;
   start: (event: PointerEvent<HTMLDivElement>) => void;
-  update: (event: PointerEvent<HTMLDivElement>, final?: boolean) => void;
+  update: (event: PointerEvent<HTMLDivElement>) => void;
   stop: (event: PointerEvent<HTMLDivElement>, cancelled?: boolean) => void;
 }
 
-/** 按指针编号跟踪拖拽，避免其他触点改写或提前结束当前操作。 */
+interface IGesture {
+  pointerId: number;
+  tracker: ReturnType<typeof trackDrag>;
+  dispose: () => void;
+}
+
+/** 选区草稿只更新画板，松手后才刷新外层编辑器和工具栏。系统取消手势时丢弃本次草稿。 */
 export default function useBoardDrag({
   image, canvas, tool, color, selection, select, commit
 }: IBoardControls): IDragState {
-  const bounds = imageBounds(image);
+  const previewRef = useRef<HTMLCanvasElement>(null);
 
-  const dragRef = useRef<(TDrag & { pointerId: number }) | undefined>(undefined);
+  const dragRef = useRef<IGesture | undefined>(undefined);
 
   const [
-    draft,
-    setDraft
-  ] = useState<IShape>();
+    box,
+    setBox
+  ] = useState<IRect>();
 
   const [
     label,
@@ -58,8 +69,15 @@ export default function useBoardDrag({
     setDragging
   ] = useState(false);
 
+  useLayoutEffect(() => {
+    return () => {
+      dragRef.current?.dispose();
+      dragRef.current = undefined;
+    };
+  }, []);
+
   function start(event: PointerEvent<HTMLDivElement>): void {
-    if (event.button !== 0 || dragRef.current || !canvas.current || event.target instanceof HTMLInputElement) {
+    if (event.button !== 0 || dragRef.current || !canvas.current || !previewRef.current || event.target instanceof HTMLInputElement) {
       return;
     }
 
@@ -69,26 +87,21 @@ export default function useBoardDrag({
       return;
     }
 
+    // 同一次手势使用固定坐标系，避免每个输入事件都强制浏览器重新计算布局。
+    const bounds = imageBounds(image);
+
     const rect = canvas.current.getBoundingClientRect();
 
-    const point = toPoint(event, rect, bounds);
-
-    const {
-      direction
-    } = (event.target as HTMLElement).dataset;
-
     const action = beginDrag({
-      point,
+      point: toPoint(event, rect, bounds),
       selection,
-      direction,
+      direction: (event.target as HTMLElement).dataset.direction,
       tool,
       color,
       scale: bounds.width / rect.width
     });
 
-    if (action.type === "select") {
-      select(undefined);
-    } else if (action.type === "paint" && action.mark.tool === "text") {
+    if (action.type === "paint" && action.mark.tool === "text") {
       event.preventDefault(); // 避免画布抢走新建文本框的焦点。
       setLabel(action.mark);
 
@@ -96,73 +109,57 @@ export default function useBoardDrag({
     }
 
     event.currentTarget.setPointerCapture(event.pointerId);
+    const draft = createDraft(canvas.current, previewRef.current, rect);
+
+    const tracker = trackDrag({
+      action,
+      rect,
+      bounds,
+      select,
+      commit,
+      previewSelection: setBox,
+      previewMark: draft.show
+    });
+
     dragRef.current = {
-      ...action,
-      pointerId: event.pointerId
+      pointerId: event.pointerId,
+      tracker,
+      dispose: () => {
+        tracker.cancel();
+        draft.dispose();
+      }
     };
+    setBox(action.type === "select" ? undefined : selection);
     setDragging(true);
   }
 
-  function update(event: PointerEvent<HTMLDivElement>, final = false): void {
-    const action = dragRef.current;
+  function update(event: PointerEvent<HTMLDivElement>): void {
+    const drag = dragRef.current;
 
-    if (!action || action.pointerId !== event.pointerId || !canvas.current) {
-      return;
-    }
-
-    const rect = canvas.current.getBoundingClientRect();
-
-    const point = toPoint(event, rect, bounds, action.type === "paint" ? action.bounds : bounds);
-
-    if (action.type !== "paint") {
-      if (action.type === "select" && (point.x !== action.start.x || point.y !== action.start.y)) {
-        action.moved = true;
-      }
-
-      select(selectionAt(action, point, bounds, final));
-
-      return;
-    }
-
-    action.mark = extendMark(action.mark, point);
-
-    if (final) {
-      const [
-        origin
-      ] = action.mark.points;
-
-      // 零面积的遮挡不会修改像素，跳过提交，保留已有的重做记录。
-      const mask = action.mark.tool === "mosaic" || typeof action.mark.tool === "object";
-
-      if (mask && (origin.x === point.x || origin.y === point.y)) {
-        return;
-      }
-
-      commit(action.mark);
-    } else {
-      setDraft(action.mark);
+    if (drag && drag.pointerId === event.pointerId) {
+      drag.tracker.update(event.nativeEvent);
     }
   }
 
   function stop(event: PointerEvent<HTMLDivElement>, cancelled = false): void {
-    const action = dragRef.current;
+    const drag = dragRef.current;
 
-    if (!action || action.pointerId !== event.pointerId) {
+    if (!drag || drag.pointerId !== event.pointerId) {
       return;
     }
 
-    // 系统取消手势或提前丢失指针捕获时，撤回这次拖动中的临时选区。
-    if (cancelled && action.type !== "paint") {
-      select(action.type === "select" ? action.previous : action.box);
+    if (!cancelled) {
+      drag.tracker.update(event.nativeEvent, true);
     }
 
+    drag.dispose();
     dragRef.current = undefined;
-    setDraft(undefined);
     setDragging(false);
   }
 
   return {
-    draft,
+    preview: previewRef,
+    selection: dragging ? box : selection,
     label,
     dragging,
     clearLabel: () => {

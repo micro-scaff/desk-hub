@@ -32,7 +32,24 @@
 - **标注**可选矩形、椭圆、箭头、画笔和文字。用色块切换标注颜色。
 - **马赛克**会将拖框内的区域像素化。也可以使用旁边的「图片遮挡」，选好自定义图片后在原图上拖框。遮挡区域会先铺白底，再居中裁切素材填满，透明部分不会露出原图。
 - **水印**支持文字和自定义图片。在弹窗内选择、拖入或粘贴图片可保留透明背景。可在预览中点击或拖动定位，调节大小、不透明度、旋转角度，或勾选「平铺水印」。按 Esc 只关闭弹窗。
+- **清空标注**点击重做旁的橡皮擦按钮，一次移除当前图片上添加的所有标注，包括水印、马赛克和图片遮挡。原图和选区保持不变，可一次撤销恢复全部标注。清空后请检查敏感内容是否重新可见。
 - **撤销和重做**使用 `⌘/Ctrl + Z` 和 `⌘/Ctrl + Shift + Z`。复制、另存 PNG 和提取文字均使用带标注的选区，按原图像素输出。
+
+### 桌面贴图
+
+框选后点击图钉「钉在桌面」，或在截图编辑器中按 `⌘/Ctrl + P` 或 `F3`。屏幕截图尽量贴在原选区位置，导入图片和滚动长图居中显示。可以同时打开多张贴图，每张独立置顶。
+
+| 操作                        | 效果                                                          |
+| --------------------------- | ------------------------------------------------------------- |
+| 按住图片拖动                | 移动贴图                                                      |
+| 滚轮或触控板上下滑动        | 围绕光标缩放                                                  |
+| `Shift` + 滚轮              | 调整窗口不透明度，范围为 20% 至 100%                          |
+| `T`                         | 取消或恢复置顶                                                |
+| `0` / `1`                   | 还原初始大小和不透明度 / 按原图大小显示，超大图会限制窗口尺寸 |
+| `⌘/Ctrl + C` / `⌘/Ctrl + S` | 复制或保存带标注的原分辨率 PNG                                |
+| 双击图片或按 `Esc`          | 关闭当前贴图                                                  |
+
+工具条默认显示在贴图右上角，点击箭头可收起或展开。窄长贴图会改用竖排工具条，极小的贴图可点「…」打开菜单。右键也可打开完整菜单。缩放、窗口透明度和按钮都不会改变复制或保存的图片。贴图只在本次运行中保留，退出应用前可另存为 PNG。
 
 ### 滚动截图
 
@@ -72,21 +89,28 @@
 desk-hub/
 ├── src/                                             # 应用源码
 │   ├── modules/                                     # 按用途划分的独立业务模块
-│   │   ├── screenshot/                              # 屏幕截图、图片编辑和滚动截图
+│   │   ├── screenshot/                              # 截图、标注、桌面贴图和滚动截图
 │   │   │   ├── index.tsx                            # 截图、打开图片、拖放及粘贴入口
 │   │   │   ├── components/
 │   │   │   │   ├── index.ts                         # 统一导出截图组件
 │   │   │   │   ├── Board/
-│   │   │   │   │   ├── Board.tsx                    # 绘制画布与标注文字输入
+│   │   │   │   │   ├── Board.tsx                    # 原图、已提交标注和独立拖动预览层
 │   │   │   │   │   └── Board.module.css
 │   │   │   │   ├── CoverPicker/
 │   │   │   │   │   └── CoverPicker.tsx              # 选择局部遮挡所用的自定义图片
 │   │   │   │   ├── Editor/
 │   │   │   │   │   ├── Editor.tsx                   # 组合画布、工具栏与标注状态
-│   │   │   │   │   └── Editor.module.css
+│   │   │   │   │   ├── Editor.module.css
+│   │   │   │   │   └── toolbarPosition.ts           # 根据选区位置避让截图正文
 │   │   │   │   ├── Overlay/
 │   │   │   │   │   ├── Overlay.tsx                  # 全屏框选窗口
 │   │   │   │   │   └── Overlay.module.css
+│   │   │   │   ├── PinToolbar/
+│   │   │   │   │   ├── PinToolbar.tsx               # 常驻工具条、手动折叠与小窗口菜单
+│   │   │   │   │   └── PinToolbar.module.css
+│   │   │   │   ├── PinWindow/
+│   │   │   │   │   ├── PinWindow.tsx                # 显示桌面贴图并管理图片资源
+│   │   │   │   │   └── PinWindow.module.css
 │   │   │   │   ├── ScrollBar/
 │   │   │   │   │   ├── ScrollBar.tsx                # 滚动时显示拼接进度和完成、取消按钮
 │   │   │   │   │   └── ScrollBar.module.css
@@ -97,7 +121,7 @@ desk-hub/
 │   │   │   │   │   ├── Selection.tsx                # 选区边框、手柄与尺寸
 │   │   │   │   │   └── Selection.module.css
 │   │   │   │   ├── Toolbar/
-│   │   │   │   │   ├── Toolbar.tsx                  # 撤销、重做、提取文字、复制与保存
+│   │   │   │   │   ├── Toolbar.tsx                  # 标注、撤销、重做、清空、贴图和导出
 │   │   │   │   │   └── Toolbar.module.css
 │   │   │   │   └── ToolPicker/
 │   │   │   │       ├── ToolPicker.tsx               # 标注工具与颜色选择
@@ -109,18 +133,25 @@ desk-hub/
 │   │   │   │   ├── useEditorActions.ts              # 快捷键和选区导出
 │   │   │   │   ├── useEditorImage.ts                # 加载图片与初始化选区
 │   │   │   │   ├── useEditorNotice.ts               # 管理截图编辑器的操作提示
+│   │   │   │   ├── usePinCommands.ts                # 处理贴图快捷键、复制与保存
+│   │   │   │   ├── usePinGestures.ts                # 按刷新频率合并拖动、缩放和透明度调节
 │   │   │   │   └── useScreenshotSource.ts           # 导入、粘贴和截图，校验换图并释放旧地址
 │   │   │   ├── types/                               # 截图交互类型
 │   │   │   │   ├── index.ts                         # 统一导出截图交互类型
 │   │   │   │   ├── IBoardControls.ts                # 画布与拖拽共享的状态及回调
 │   │   │   │   ├── IToolPickerProps.ts              # 标注工具及颜色选择器参数
-│   │   │   │   └── TOutput.ts                       # 选区输出方式
+│   │   │   │   ├── TOutput.ts                       # 选区输出方式
+│   │   │   │   ├── IPinView.ts                      # 贴图显示参数
+│   │   │   │   └── TPinCommand.ts                   # 贴图操作类型
 │   │   │   ├── utils/
 │   │   │   │   ├── drawing/                         # 画布绘制与裁剪
 │   │   │   │   │   ├── index.ts                     # 统一导出画布绘制与裁剪
+│   │   │   │   │   ├── annotationHistory.ts         # 单条标注和整组清空的撤销、重做逻辑
+│   │   │   │   │   ├── createDraft.ts               # 拖动中的临时画布和分段画笔预览
 │   │   │   │   │   ├── cropImage.ts                 # 裁出带标注的选区图片
 │   │   │   │   │   ├── IShape.ts                    # 单条标注的几何与样式信息
 │   │   │   │   │   ├── paint.ts                     # 重绘图形、文字和马赛克
+│   │   │   │   │   ├── paintCommitted.ts            # 增量绘制标注，撤销时重建画面
 │   │   │   │   │   ├── paintCover.ts                # 为局部遮挡铺底并居中裁剪自定义图片
 │   │   │   │   │   ├── TAnnotation.ts               # 标注历史中的绘图或水印记录
 │   │   │   │   │   └── TDrawingTool.ts              # 标注工具类型
@@ -129,7 +160,8 @@ desk-hub/
 │   │   │   │   │   ├── beginDrag.ts                 # 根据落点和工具确定拖拽行为
 │   │   │   │   │   ├── extendMark.ts                # 追加笔迹或更新图形端点
 │   │   │   │   │   ├── selectionAt.ts               # 计算移动或缩放后的选区
-│   │   │   │   │   └── TDrag.ts                     # 拖拽动作及其初始状态
+│   │   │   │   │   ├── TDrag.ts                     # 拖拽动作及其初始状态
+│   │   │   │   │   └── trackDrag.ts                 # 收集手写轨迹并按刷新频率合并预览
 │   │   │   │   └── geometry/                        # 坐标与几何计算
 │   │   │   │       ├── index.ts                     # 统一导出坐标与几何计算
 │   │   │   │       ├── imageBounds.ts               # 计算原图的完整边界
@@ -145,8 +177,22 @@ desk-hub/
 │   │   │   │   │   ├── readScreens.ts               # 按物理分辨率采集画面并处理超时
 │   │   │   │   │   ├── requestPermission.ts         # 引导用户打开屏幕录制权限设置
 │   │   │   │   │   └── watchDisplays.ts             # 监听显示器增减与尺寸变化
-│   │   │   │   ├── overlays.ts                      # 浮层创建、显示与销毁
+│   │   │   │   ├── overlays.ts                      # 并行加载各屏幕浮层，统一显示与释放
 │   │   │   │   ├── registerActions.ts               # 注册截图动作和控制条事件
+│   │   │   │   ├── pin/                             # 桌面贴图窗口管理
+│   │   │   │   │   ├── index.ts                     # 统一导出贴图管理入口
+│   │   │   │   │   ├── geometry/                    # 贴图位置与缩放计算
+│   │   │   │   │   │   ├── index.ts                 # 统一导出贴图布局计算方法
+│   │   │   │   │   │   ├── initialLayout.ts         # 高分屏原位贴图和居中布局
+│   │   │   │   │   │   ├── IPinLayout.ts            # 窗口位置和原图缩放比例
+│   │   │   │   │   │   └── zoomLayout.ts            # 围绕光标缩放并保留可拖动区域
+│   │   │   │   │   ├── adjustPin.ts                 # 调整窗口比例、透明度与置顶状态
+│   │   │   │   │   ├── IPin.ts                      # 贴图窗口状态和原图尺寸
+│   │   │   │   │   ├── pinLayout.ts                 # 校验图片并换算选区的桌面坐标
+│   │   │   │   │   ├── pinMenu.ts                   # 贴图右键菜单与快捷操作
+│   │   │   │   │   ├── registerPins.ts              # 按发送窗口隔离贴图、接收图片并清理资源
+│   │   │   │   │   ├── setPinned.ts                 # 配置置顶层级和跨桌面显示
+│   │   │   │   │   └── waitForPin.ts                # 等待贴图解码，失败时保留原选区
 │   │   │   │   └── scroll/                          # 连续采集和拼接
 │   │   │   │       ├── index.ts                     # 统一导出滚动截图处理方法
 │   │   │   │       ├── captureScroll.ts             # 定时采集选区并拼接长图
@@ -154,6 +200,7 @@ desk-hub/
 │   │   │   │       ├── createStrip.ts               # 裁切采样帧，合成新增的图像区域
 │   │   │   │       ├── findOffset.ts                # 比对相邻帧，定位重叠区域
 │   │   │   │       └── waitForControls.ts           # 等待控制条加载或超时退出
+│   │   │   ├── pinPreload.ts                        # 贴图专用的进程间通信接口
 │   │   │   ├── preload.ts                           # 截图专用的进程间通信接口
 │   │   │   ├── assets/                              # 本地示例资源
 │   │   │   │   └── landscape.jpg                    # 编辑器示例图
@@ -473,6 +520,7 @@ desk-hub/
 │   │   │   │   ├── createNavigation.ts              # 页面就绪后投递跳转和截图识别请求
 │   │   │   │   ├── createNote.ts                    # 创建桌面便签窗口
 │   │   │   │   ├── createOverlay.ts                 # 按显示器边界创建截图浮层
+│   │   │   │   ├── createPin.ts                     # 创建独立、无边框的桌面贴图窗口
 │   │   │   │   ├── createScrollBar.ts               # 创建滚动截图控制条
 │   │   │   │   ├── loadWindow.ts                    # 加载开发或生产入口并限制窗口导航
 │   │   │   │   └── webPreferences.ts                # 主窗口和浮层的预加载与隔离配置
@@ -486,7 +534,7 @@ desk-hub/
 │   │   │   ├── tools.tsx                            # 按需加载并组合工具页面
 │   │   │   └── icons.ts                             # 工具和分类图标
 │   │   └── renderer/
-│   │       ├── index.tsx                            # 主窗口、便签、截图浮层和滚动控制条入口
+│   │       ├── index.tsx                            # 主窗口、便签、贴图、截图浮层和滚动控制条入口
 │   │       ├── index.html
 │   │       ├── components/
 │   │       │   ├── index.ts                         # 统一导出应用外壳组件
@@ -629,7 +677,13 @@ desk-hub/
 │   ├── pdf.test.mjs                                 # 文档合并、拆分与文字处理测试
 │   ├── rename.test.mjs                              # 批量改名、冲突与撤销测试
 │   ├── scroll.test.mjs                              # 滚动截图重叠区域匹配测试
-│   └── text.test.mjs                                # 文字清理、提取、脱敏与证件校验测试
+│   ├── text.test.mjs                                # 文字清理、提取、脱敏与证件校验测试
+│   ├── annotation-history.test.mjs                  # 清空标注、整组恢复与历史分支测试
+│   ├── board-render.test.mjs                        # 标注增量绘制和历史回放测试
+│   ├── board.test.mjs                               # 拖动采样、帧合并和取消测试
+│   ├── capture-start.test.mjs                       # 截图浮层并行加载、多屏匹配与取消清理
+│   ├── pin-geometry.test.mjs                        # 多屏贴图布局与滚轮缩放测试
+│   └── pin-window.test.mjs                          # 贴图隔离、解码确认与窗口清理测试
 ├── resources/                                       # 随应用分发的资源
 │   ├── models/                                      # 离线模型、字典与许可文件
 │   │   ├── ch_PP-OCRv4_det_infer.onnx
@@ -658,6 +712,7 @@ desk-hub/
 工具之间不直接导入，公共层也不依赖具体工具。运行 `npm run lint` 可检查这些依赖规则。
 
 - **截图转文字**由 [useToolNavigation.ts](src/app/renderer/hooks/useToolNavigation.ts) 接收截图、切换到 OCR 页面，再通过[工具注册表](src/app/registry/tools.tsx)把图片传给 OCR。
+- **截图与贴图**共用编辑器的裁剪结果。开始截图时同步启动隐藏浮层和屏幕采集，所有画布就绪后一起显示。拖动时按刷新频率更新预览，松手后在原分辨率画布上追加标注。每个贴图窗口只接收自己的 PNG，解码完成后才关闭原截图浮层。
 - **图片转文字和证件照制作**共用 [图片导入](src/shared/components/ImportArea/ImportArea.tsx)、[预览](src/shared/components/ImagePreview/ImagePreview.tsx) 和 [ONNX 推理方法](src/shared/inference/index.ts)。[图像处理子进程](src/app/main/inference.ts)按任务调用各自的 `services/engine.ts`，文字识别和人像分割算法分别维护。
 - **截图与批量加水印**共用[水印面板](src/shared/components/WatermarkDialog/WatermarkDialog.tsx)和[画布绘制方法](src/shared/utils/watermark/index.ts)。PDF 模块通过应用层调用文字识别，构建时复制 PDF.js 所需的本地字体、字符映射和解码资源。
 - **系统能力**通过 [预加载脚本](src/app/preload/index.ts) 提供给页面。剪贴板、图片保存和本地存储放在 `src/platform/`，屏幕采集和框选浮层由截图模块维护。

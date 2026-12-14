@@ -13,8 +13,11 @@
 
 .toolbar[data-floating="true"] {
   position: absolute;
+  left: 0;
   z-index: 3;
   box-shadow: 0 6px 24px #08081238;
+  max-width: calc(100% - 4px);
+  transform: translateX(clamp(2px, calc(var(--selection-right) - 100%), calc(100vw - 100% - 2px)));
 }
 
 .toolbar button {
@@ -61,7 +64,7 @@
   background: var(--accent-hover);
 }
 
-@media (max-width: 1110px) {
+@container (max-width: 1020px) {
   .toolbar {
     gap: 2px;
   }
@@ -69,5 +72,25 @@
   .toolbar button {
     padding: 0 5px;
     min-width: 30px;
+  }
+}
+
+/* 窄窗口优先保留贴图、复制的文字，避免按钮换行挤压画布。 */
+@container (max-width: 850px) {
+  .caption {
+    display: none;
+  }
+}
+
+/* 小屏截图浮层为清空按钮留出空间，避免工具栏换行遮住选区。 */
+@container (max-width: 635px) {
+  .toolbar[data-floating="true"] {
+    padding: 8px 6px;
+    gap: 1px;
+  }
+
+  .toolbar[data-floating="true"] button {
+    padding: 0 4px;
+    min-width: 28px;
   }
 }

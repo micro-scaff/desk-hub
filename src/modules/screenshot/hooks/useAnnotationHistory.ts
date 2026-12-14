@@ -1,7 +1,10 @@
 import {
-  useState
+  useReducer
 } from "react";
 
+import {
+  annotationHistory
+} from "../utils/drawing";
 import type {
   TAnnotation
 } from "../utils/drawing";
@@ -9,50 +12,35 @@ import type {
 interface IHistory {
   marks: TAnnotation[];
   commit: (mark: TAnnotation) => void;
+  clear?: () => void;
   undo?: () => void;
   redo?: () => void;
 }
 
-/** 分开保存已提交和已撤销的标注，新增标注后清空重做栈。 */
+/** 原图和选区由编辑器单独管理，清空、撤销和重做仅影响当前图片的标注。 */
 export default function useAnnotationHistory(): IHistory {
   const [
-    marks,
-    setMarks
-  ] = useState<TAnnotation[]>([]);
-
-  const [
-    redo,
-    setRedo
-  ] = useState<TAnnotation[]>([]);
-
-  function commit(mark: TAnnotation): void {
-    setMarks([
-      ...marks,
-      mark
-    ]);
-    setRedo([]);
-  }
-
-  function undoMark(): void {
-    setRedo([
-      ...redo,
-      marks[marks.length - 1]
-    ]);
-    setMarks(marks.slice(0, -1));
-  }
-
-  function redoMark(): void {
-    setMarks([
-      ...marks,
-      redo[redo.length - 1]
-    ]);
-    setRedo(redo.slice(0, -1));
-  }
+    {
+      marks, cleared, redo
+    },
+    dispatch
+  ] = useReducer(annotationHistory, {
+    marks: [],
+    cleared: [],
+    redo: []
+  });
 
   return {
     marks,
-    commit,
-    undo: marks.length > 0 ? undoMark : undefined,
-    redo: redo.length > 0 ? redoMark : undefined
+    commit: dispatch,
+    clear: marks.length > 0 ? () => {
+      return dispatch("clear");
+    } : undefined,
+    undo: marks.length > 0 || cleared.length > 0 ? () => {
+      return dispatch("undo");
+    } : undefined,
+    redo: redo.length > 0 ? () => {
+      return dispatch("redo");
+    } : undefined
   };
 }

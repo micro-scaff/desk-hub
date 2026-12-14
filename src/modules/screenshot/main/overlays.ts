@@ -13,13 +13,14 @@ import type {
 
 interface IFrame {
   window: BrowserWindow;
-  png: Uint8Array;
+  png?: Uint8Array;
+  loaded: Promise<void>;
   ready: boolean;
   displayId: number;
 }
 
 interface IOverlays {
-  show: (screens: IScreenImage[]) => Promise<Uint8Array | undefined>;
+  show: (screens: Promise<IScreenImage[]>) => Promise<Uint8Array | undefined>;
   frame: (senderId: number) => IFrame | undefined;
   finish: (png?: Uint8Array, error?: Error) => void;
 }
@@ -34,16 +35,28 @@ export function createOverlays(createWindow: (bounds: Rectangle) => BrowserWindo
     finish?.();
   }
 
-  function show(screens: IScreenImage[]): Promise<Uint8Array | undefined> {
+  function show(screens: Promise<IScreenImage[]>): Promise<Uint8Array | undefined> {
     return new Promise<Uint8Array | undefined>((resolve, reject) => {
+      let release: () => void;
+
+      // 允许浮层先请求原图。取消时同样唤醒等待中的 IPC，防止旧窗口读到下一次的图片。
+      // eslint-disable-next-line unicorn/prefer-promise-with-resolvers -- 项目的 ES2023 类型库不包含 Promise.withResolvers。
+      const loaded = new Promise<void>(ready => {
+        release = ready;
+      });
+
       const timeout = setTimeout(() => {
         finish?.(undefined, new Error("截图窗口加载超时，请重试。"));
       }, 15_000);
 
+      function failed(): void {
+        complete(undefined, new Error("截图窗口加载失败，请重试。"));
+      }
+
       function onReady(event: Electron.IpcMainEvent): void {
         const frame = frames.get(event.sender.id);
 
-        if (!frame || frame.ready) {
+        if (!frame?.png || frame.ready) {
           return;
         }
 
@@ -57,22 +70,32 @@ export function createOverlays(createWindow: (bounds: Rectangle) => BrowserWindo
         }
 
         clearTimeout(timeout);
-        const focused = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
 
-        for (const item of frames.values()) {
-          item.window.showInactive();
-        }
+        try {
+          const focused = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
 
-        for (const item of frames.values()) {
-          if (item.displayId === focused.id) {
-            item.window.focus();
+          for (const item of frames.values()) {
+            item.window.showInactive();
           }
+
+          for (const item of frames.values()) {
+            if (item.displayId === focused.id) {
+              item.window.focus();
+            }
+          }
+        } catch {
+          failed();
         }
       }
 
       // 任一浮层完成、取消或异常退出时，同步清理其他屏幕的窗口和监听。
-      finish = (png, error) => {
+      function complete(png?: Uint8Array, error?: Error): void {
+        if (finish !== complete) {
+          return;
+        }
+
         finish = undefined;
+        release();
         clearTimeout(timeout);
         ipcMain.off("capture:ready", onReady);
 
@@ -82,7 +105,8 @@ export function createOverlays(createWindow: (bounds: Rectangle) => BrowserWindo
           }
 
           frame.window.off("closed", cancel);
-          frame.window.webContents.off("render-process-gone", cancel);
+          frame.window.webContents.off("render-process-gone", failed);
+          frame.window.webContents.off("did-fail-load", failed);
           frame.window.destroy();
         }
 
@@ -93,36 +117,64 @@ export function createOverlays(createWindow: (bounds: Rectangle) => BrowserWindo
         } else {
           resolve(png);
         }
-      };
+      }
 
+      finish = complete;
       ipcMain.on("capture:ready", onReady);
 
+      // 窗口创建和采集并行进行，按显示器编号匹配，不能依赖异步返回的先后顺序。
+      void screens.then(images => {
+        if (finish !== complete) {
+          return;
+        }
+
+        for (const frame of frames.values()) {
+          frame.png = images.find(item => {
+            return item.display.id === frame.displayId;
+          })?.png;
+
+          if (!frame.png) {
+            throw new Error("显示器已变化，请重新截图。");
+          }
+
+          // macOS 调整跨桌面可见性时可能改变程序坞和前台窗口，等原图读取完毕再设置。
+          frame.window.setAlwaysOnTop(true, "screen-saver");
+
+          if (process.platform === "darwin") {
+            frame.window.setVisibleOnAllWorkspaces(true, {
+              visibleOnFullScreen: true
+            });
+          }
+        }
+
+        release();
+      }).catch(error => {
+        complete(undefined, error instanceof Error ? error : new Error("读取屏幕失败，请重试。"));
+      });
+
       try {
-        for (const {
-          display, png
-        } of screens) {
+        const displays = screen.getAllDisplays();
+
+        if (displays.length === 0) {
+          throw new Error("未检测到可用显示器，请检查屏幕连接。");
+        }
+
+        for (const display of displays) {
           const window = createWindow(display.bounds);
 
           frames.set(window.webContents.id, {
             window,
-            png,
+            loaded,
             ready: false,
             displayId: display.id
           });
-          window.setAlwaysOnTop(true, "screen-saver");
-
-          if (process.platform === "darwin") {
-            window.setVisibleOnAllWorkspaces(true, {
-              visibleOnFullScreen: true
-            });
-          }
-
           window.setBounds(display.bounds);
           window.once("closed", cancel);
-          window.webContents.once("render-process-gone", cancel);
+          window.webContents.once("render-process-gone", failed);
+          window.webContents.once("did-fail-load", failed);
         }
       } catch (error) {
-        finish(undefined, error instanceof Error ? error : new Error("无法打开截图窗口。"));
+        complete(undefined, error instanceof Error ? error : new Error("无法打开截图窗口。"));
       }
     });
   }

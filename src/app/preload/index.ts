@@ -16,6 +16,9 @@ import {
   capture
 } from "@/modules/screenshot/preload";
 import {
+  pin
+} from "@/modules/screenshot/pinPreload";
+import {
   rename
 } from "@/modules/rename/preload";
 import type {
@@ -41,6 +44,7 @@ function listen<T>(channel: string, callback: (value: T) => void): () => void {
 
 const deskHub = {
   capture,
+  pin,
   rename,
   notes,
   onNotes: (callback: (items: INote[]) => void) => {

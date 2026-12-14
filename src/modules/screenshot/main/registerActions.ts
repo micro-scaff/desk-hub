@@ -47,7 +47,7 @@ export default function registerActions({
   ipcMain.on("capture:region", (event, box: Rectangle) => {
     const frame = overlays.frame(event.sender.id);
 
-    if (!frame || !isScroll() || !box) {
+    if (!frame?.ready || !isScroll() || !box) {
       return;
     }
 
@@ -71,15 +71,22 @@ export default function registerActions({
     select(box, frame.displayId);
     overlays.finish();
   });
-  ipcMain.handle("capture:frame", event => {
-    const png = overlays.frame(event.sender.id)?.png;
+  ipcMain.handle("capture:frame", async event => {
+    const {
+      id
+    } = event.sender;
 
-    if (!png) {
+    const frame = overlays.frame(id);
+
+    await frame?.loaded;
+
+    // 等待时浮层可能已经关闭，拒绝为失效的窗口分发截图。
+    if (!frame?.png || overlays.frame(id) !== frame) {
       throw new Error("截图已失效，请重试。");
     }
 
     return {
-      png,
+      png: frame.png,
       scrolling: isScroll(),
       canExtract: host.canExtract()
     };

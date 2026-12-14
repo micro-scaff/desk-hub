@@ -59,6 +59,13 @@ export default function useEditorActions({
 
       const bytes = new Uint8Array(await blob.arrayBuffer());
 
+      if (action === "pin") {
+        await window.deskHub.pin.create(bytes, selection);
+        setNotice("已钉在桌面，滚轮缩放，双击关闭");
+
+        return;
+      }
+
       if (action === "copy") {
         await window.deskHub.copyImage(bytes);
       } else if (!await window.deskHub.saveImage(bytes, "png")) {
@@ -90,6 +97,11 @@ export default function useEditorActions({
 
       const command = event.metaKey || event.ctrlKey;
 
+      // 拖拽完成前选区尚未提交，不能把上一次的选区复制或钉到桌面。
+      if (event.key !== "Escape" && canvasRef.current.closest("[data-dragging=\"true\"]")) {
+        return;
+      }
+
       if (overlay && event.key === "Escape") {
         window.deskHub.capture.cancel();
       } else if (command && event.code === "KeyZ") {
@@ -102,6 +114,10 @@ export default function useEditorActions({
         selectAll();
       } else if (command && event.code === "KeyC") {
         void output("copy");
+      } else if ((command && event.code === "KeyP") || event.key === "F3") {
+        if (!event.repeat) {
+          void output("pin");
+        }
       } else if (command && event.code === "KeyS") {
         void output("save");
       } else if (event.key === "Enter" && !input && !(event.target instanceof HTMLButtonElement)) {

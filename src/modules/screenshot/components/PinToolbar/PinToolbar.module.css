@@ -1,0 +1,73 @@
+.actions {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 3px;
+  border: 1px solid #ffffff29;
+  border-radius: 9px;
+  box-shadow: 0 3px 14px #10101b26;
+  background: #1f1c29eb;
+  cursor: default;
+  color: white;
+}
+
+.actions button {
+  display: grid;
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+}
+
+.actions svg {
+  width: 16px;
+  height: 16px;
+}
+
+.actions button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.actions button:hover {
+  background: #ffffff38;
+}
+
+.actions .close:hover {
+  background: #c43246;
+}
+
+.items {
+  display: contents;
+}
+
+.actions .more,
+.items[data-collapsed="true"] {
+  display: none;
+}
+
+/* 长条形贴图可沿长边排列。两边都很小时，仍可右键打开完整菜单。 */
+@media (width < 188px) and (height >= 188px) {
+  .actions {
+    flex-direction: column;
+  }
+}
+
+@media (width < 188px) and (height < 188px) {
+  .actions .reset {
+    display: none;
+  }
+}
+
+@media (width < 160px) and (height < 188px) {
+  .actions .more {
+    display: grid;
+  }
+
+  .actions .fold,
+  .actions .items {
+    display: none;
+  }
+}

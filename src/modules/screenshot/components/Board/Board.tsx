@@ -1,5 +1,6 @@
 import {
-  useLayoutEffect
+  useLayoutEffect,
+  useRef
 } from "react";
 import type {
   JSX
@@ -17,7 +18,7 @@ import type {
   IBoardControls
 } from "../../types";
 import {
-  paint
+  paintCommitted
 } from "../../utils/drawing";
 import type {
   TAnnotation
@@ -32,12 +33,14 @@ interface IBoardProps extends IBoardControls {
 
 export default function Board(props: IBoardProps): JSX.Element {
   const {
-    image, canvas, overlay, tool, marks, selection, commit, copy
+    image, canvas, overlay, tool, marks, commit, copy
   } = props;
 
   const {
-    draft, label, dragging, clearLabel, start, update, stop
+    preview, selection, label, dragging, clearLabel, start, update, stop
   } = useBoardDrag(props);
+
+  const sceneRef = useRef<ReturnType<typeof paintCommitted> | undefined>(undefined);
 
   const {
     naturalWidth: width, naturalHeight: height
@@ -50,22 +53,11 @@ export default function Board(props: IBoardProps): JSX.Element {
 
     const context = getCanvasContext(canvas.current);
 
-    // 从原图逐层重绘，拖动中的草稿始终置于已提交标注之上。
-    context.clearRect(0, 0, image.naturalWidth, image.naturalHeight);
-    context.drawImage(image, 0, 0);
-
-    for (const mark of marks) {
-      paint(context, mark);
-    }
-
-    if (draft) {
-      paint(context, draft);
-    }
+    sceneRef.current = paintCommitted(context, image, marks, sceneRef.current);
   }, [
     canvas,
     image,
-    marks,
-    draft
+    marks
   ]);
 
   useLayoutEffect(() => {
@@ -76,22 +68,22 @@ export default function Board(props: IBoardProps): JSX.Element {
     overlay
   ]);
 
-  const boardSize = overlay ? {} : {
-    width: `min(100cqw, ${100 * width / height}cqh)`,
-    height: `min(100cqh, ${100 * height / width}cqw)`
-  };
+  const boardSize = overlay
+    ? {}
+    : {
+      width: `min(100cqw, ${(100 * width) / height}cqh)`,
+      height: `min(100cqh, ${(100 * height) / width}cqw)`
+    };
 
   return (
     <div
       className={styles.board}
       data-overlay={overlay}
+      data-dragging={dragging}
       style={boardSize}
       onPointerDown={start}
-      onPointerMove={event => {
-        return update(event);
-      }}
+      onPointerMove={update}
       onPointerUp={event => {
-        update(event, true);
         stop(event);
       }}
       onPointerCancel={event => {
@@ -112,6 +104,13 @@ export default function Board(props: IBoardProps): JSX.Element {
         width={width}
         height={height} />
 
+      <canvas
+        className={styles.preview}
+        ref={preview}
+        aria-hidden="true"
+        width={0}
+        height={0} />
+
       <Selection
         width={width}
         height={height}
@@ -126,8 +125,8 @@ export default function Board(props: IBoardProps): JSX.Element {
           aria-label="输入标注文字"
           autoFocus
           style={{
-            left: `${label.points[0].x / width * 100}%`,
-            top: `${label.points[0].y / height * 100}%`,
+            left: `${(label.points[0].x / width) * 100}%`,
+            top: `${(label.points[0].y / height) * 100}%`,
             color: label.color
           }}
           onKeyDown={event => {

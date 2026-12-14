@@ -40,6 +40,7 @@ import {
 import {
   createMainWindow,
   createNavigation,
+  createPin,
   createScrollBar,
   createNote,
   createOverlay,
@@ -118,6 +119,7 @@ function initializeApp(): void {
       return enabled[id] || (id === "ocr" && (enabled["pdf-text"] || enabled["pdf-word"] || enabled["pdf-excel"]));
     });
     const startCapture = registerCapture({
+      createPin,
       createOverlay,
       createScrollBar,
       getMainWindow: () => {

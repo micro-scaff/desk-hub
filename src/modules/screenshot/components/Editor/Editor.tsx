@@ -3,7 +3,6 @@ import {
   useState
 } from "react";
 import type {
-  CSSProperties,
   JSX
 } from "react";
 
@@ -15,9 +14,7 @@ import Board from "../Board/Board";
 import {
   imageBounds
 } from "../../utils/geometry";
-import type {
-  IRect
-} from "../../utils/geometry";
+import toolbarPosition from "./toolbarPosition";
 import type {
   TDrawingTool
 } from "../../utils/drawing";
@@ -36,17 +33,6 @@ interface IEditorProps {
   demo?: boolean;
   overlay?: boolean;
   onExtractText?: (image: Blob) => void;
-}
-
-/** 浮动工具栏跟随选区下沿，空间不足时贴住窗口底部。 */
-function toolbarPosition(box: IRect, image: HTMLImageElement): CSSProperties {
-  const bottom = (box.y + box.height) / image.naturalHeight * window.innerHeight;
-
-  return bottom > window.innerHeight - 78 ? {
-    bottom: 12
-  } : {
-    top: bottom + 12
-  };
 }
 
 export default function Editor({
@@ -83,7 +69,7 @@ export default function Editor({
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const {
-    marks, commit, undo, redo
+    marks, commit, clear, undo, redo
   } = useAnnotationHistory();
 
   const {
@@ -148,6 +134,7 @@ export default function Editor({
           position={overlay && selection && image ? toolbarPosition(selection, image) : undefined}
           undo={undo}
           redo={redo}
+          clear={clear}
           onWatermark={() => {
             return setAddingWatermark(true);
           }}

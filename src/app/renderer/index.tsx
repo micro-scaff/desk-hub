@@ -22,6 +22,18 @@ const overlay = new URLSearchParams(location.search).has("overlay");
 
 const note = new URLSearchParams(location.search).has("note");
 
+const pin = new URLSearchParams(location.search).has("pin");
+
+const PinWindow = lazy(async () => {
+  const {
+    PinWindow: Component
+  } = await import("@/modules/screenshot/components");
+
+  return {
+    default: Component
+  };
+});
+
 const StickyWindow = lazy(async () => {
   const {
     StickyWindow: Component
@@ -71,6 +83,10 @@ function WindowContent({
     return <ScrollBar />;
   }
 
+  if (pin) {
+    return <PinWindow />;
+  }
+
   if (note) {
     return <StickyWindow />;
   }
@@ -100,15 +116,17 @@ function Root({
   );
 }
 
-window.deskHub.settings().then(initial => {
+const container = document.querySelector<HTMLDivElement>("#root");
 
-  // 首次渲染前写入主题变量，避免窗口启动时短暂显示默认配色。
-  applyTheme(initial.appearance);
-  const root = document.querySelector("#root");
+if (!container) {
+  throw new Error("应用窗口缺少根节点。");
+}
 
-  if (!root) {
-    throw new Error("应用窗口缺少根节点。");
-  }
-
-  createRoot(root).render(<Root initial={initial} />);
-});
+// 开发热更新可能再次执行入口。先标记当前文档，避免异步读取设置时再挂载一套页面。
+if (!container.dataset.mounted && !container.hasChildNodes()) {
+  container.dataset.mounted = "true";
+  void window.deskHub.settings().then(initial => {
+    applyTheme(initial.appearance);
+    createRoot(container).render(<Root initial={initial} />);
+  });
+}

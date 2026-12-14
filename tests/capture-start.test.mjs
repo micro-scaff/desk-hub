@@ -1,0 +1,199 @@
+import assert from "node:assert/strict";
+import {
+  EventEmitter
+} from "node:events";
+import {
+  registerHooks
+} from "node:module";
+import test from "node:test";
+
+// 在当前测试进程模拟 Electron，避免读取真实屏幕、启动桌面窗口。
+const fake =
+  `data:text/javascript,${
+    encodeURIComponent(`
+  import {EventEmitter} from "node:events";
+  export const ipcMain = new EventEmitter();
+  export const screen = {};
+`)}`;
+
+const loader = registerHooks({
+  resolve(specifier, context, nextResolve) {
+    return specifier === "electron"
+      ? {
+        shortCircuit: true,
+        url: fake
+      }
+      : nextResolve(specifier, context);
+  }
+});
+
+const {
+  createOverlays
+} = await import("@/modules/screenshot/main/overlays");
+
+loader.deregister();
+
+const {
+  ipcMain, screen
+} = await import(fake);
+
+const displays = [
+  {
+    id: 12
+  },
+  {
+    id: 85
+  }
+];
+
+screen.getAllDisplays = () => {
+  return displays;
+};
+
+screen.getCursorScreenPoint = () => {
+  return displays[1];
+};
+
+screen.getDisplayNearestPoint = display => {
+  return display;
+};
+
+const images = displays.
+    map(display => {
+      return {
+        display,
+        png: Uint8Array.of(display.id)
+      };
+    }).
+    toReversed();
+
+function fixtures(t) {
+  const windows = [];
+
+  const overlays = createOverlays(() => {
+    // eslint-disable-next-line unicorn/prefer-event-target -- 用 Electron 窗口的 once 和 off 事件模型检查清理。
+    const window = new EventEmitter();
+
+    // eslint-disable-next-line unicorn/prefer-event-target -- 模拟独立的 webContents 编号和加载事件。
+    window.webContents = new EventEmitter();
+    window.webContents.id = windows.length + 1;
+
+    window.setBounds = t.mock.fn();
+    window.setAlwaysOnTop = t.mock.fn();
+    window.setVisibleOnAllWorkspaces = t.mock.fn();
+
+    window.showInactive = () => {
+      window.shown = true;
+    };
+
+    window.focus = () => {
+      window.focused = true;
+    };
+
+    window.isDestroyed = () => {
+      return Boolean(window.closed);
+    };
+
+    window.destroy = () => {
+      window.closed = true;
+      window.emit("closed");
+    };
+
+    windows.push(window);
+
+    return window;
+  });
+
+  t.after(() => {
+    overlays.finish();
+    assert.equal(ipcMain.listenerCount("capture:ready"), 0);
+
+    for (const window of windows) {
+      assert.ok(window.closed);
+      assert.equal(window.webContents.listenerCount("did-fail-load"), 0);
+    }
+  });
+
+  return {
+    overlays,
+    windows
+  };
+}
+
+test("采集期间并行启动隐藏浮层，乱序画面按显示器配对并等全部绘制后一起显示", async t => {
+  const {
+    overlays, windows
+  } = fixtures(t);
+
+  const pending = Promise.withResolvers();
+
+  const done = overlays.show(pending.promise);
+
+  assert.equal(windows.length, 2);
+  const left = overlays.frame(1);
+
+  assert.equal(left.png, undefined);
+  assert.ok(!windows[0].shown);
+  pending.resolve(images);
+  await left.loaded;
+  assert.deepEqual(left.png, Uint8Array.of(12));
+  assert.deepEqual(overlays.frame(2).png, Uint8Array.of(85));
+  ipcMain.emit("capture:ready", {
+    sender: windows[0].webContents
+  });
+  assert.ok(!windows[0].shown);
+  ipcMain.emit("capture:ready", {
+    sender: windows[1].webContents
+  });
+  assert.ok(windows[0].shown && windows[1].shown);
+  assert.ok(!windows[0].focused && windows[1].focused);
+  overlays.finish(left.png);
+  assert.deepEqual(await done, left.png);
+});
+
+test("提前取消解除原图等待，迟到的失败不会终止下一次截图", async t => {
+  const {
+    overlays
+  } = fixtures(t);
+
+  const pending = Promise.withResolvers();
+
+  const first = overlays.show(pending.promise);
+
+  const old = overlays.frame(1);
+
+  overlays.finish();
+  await old.loaded;
+  assert.equal(await first, undefined);
+  const next = overlays.show(Promise.resolve(images));
+
+  pending.reject(new Error("已取消"));
+  await overlays.frame(3).loaded;
+  assert.equal(old.png, undefined);
+  assert.equal(overlays.frame(1), undefined);
+  assert.deepEqual(overlays.frame(3).png, Uint8Array.of(12));
+  overlays.finish();
+  await next;
+});
+
+test("任一屏幕浮层加载失败或采集失败都立即清理其他窗口", async t => {
+  const {
+    overlays, windows
+  } = fixtures(t);
+
+  const pending = Promise.withResolvers();
+
+  const first = overlays.show(pending.promise);
+
+  windows[0].webContents.emit("did-fail-load");
+  await assert.rejects(first, /加载失败/u);
+  assert.ok(windows[1].closed);
+  pending.resolve(images);
+  const rejected = Promise.reject(new Error("采集异常"));
+
+  await assert.rejects(overlays.show(rejected), /采集异常/u);
+  const missing = Promise.resolve(images.slice(1));
+
+  await assert.rejects(overlays.show(missing), /显示器已变化/u);
+  assert.equal(overlays.frame(6), undefined);
+});
