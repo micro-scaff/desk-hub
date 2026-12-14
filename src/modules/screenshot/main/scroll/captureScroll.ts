@@ -24,14 +24,14 @@ import createStrip from "./createStrip";
 /** 首帧来自干净的截图浮层原图。控制条优先避开选区，仅拼接后续帧下方的新内容。 */
 export default async function captureScroll(initial: IScreenImage, box: Rectangle, open: (bounds: Rectangle) => BrowserWindow, cancel: AbortSignal): Promise<Uint8Array | undefined> {
   const {
-    display, png
+    display, bytes
   } = initial;
 
   const {
     position, skip
   } = controlBounds(display, box);
 
-  const strip = await createStrip(png, box, skip);
+  const strip = await createStrip(bytes, box, skip);
 
   cancel.throwIfAborted();
   const controls = open(position);
@@ -94,7 +94,7 @@ export default async function captureScroll(initial: IScreenImage, box: Rectangl
       const frames = await readScreens(signal, display.id);
 
       // eslint-disable-next-line no-await-in-loop -- 接缝计算依赖上一次成功拼接的画面。
-      const message = await strip.add(frames[0].png);
+      const message = await strip.add(frames[0].bytes);
 
       if (finalFrame) {
         stop.abort();

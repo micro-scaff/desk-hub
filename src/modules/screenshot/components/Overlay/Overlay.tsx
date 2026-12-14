@@ -27,19 +27,21 @@ export default function Overlay(): JSX.Element {
 
     window.deskHub.capture.
         frame().
-        then(({
-          png, canExtract, scrolling
-        }) => {
+        then(result => {
 
           // 窗口可能在主进程返回画面之前关闭，此时无需再创建临时地址。
-          if (disposed) {
+          if (disposed || !result) {
             return;
           }
 
+          const {
+            bytes, mime, canExtract, scrolling
+          } = result;
+
           source = URL.createObjectURL(new Blob([
-            new Uint8Array(png)
+            bytes
           ], {
-            type: "image/png"
+            type: mime
           }));
           setFrame({
             source,

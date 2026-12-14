@@ -1,8 +1,10 @@
 import {
-  lazy,
-  Suspense,
   useEffect,
   useState
+} from "react";
+import type {
+  ComponentType,
+  JSX
 } from "react";
 
 import {
@@ -17,86 +19,49 @@ import type {
 } from "@/settings/schema";
 import "@/theme/tokens.css";
 
-// 截图浮层和主窗口共享入口，按窗口类型加载所需的组件。
-const overlay = new URLSearchParams(location.search).has("overlay");
+type TView = ComponentType<{ prefs: ISettings }>;
 
-const note = new URLSearchParams(location.search).has("note");
+interface IRootProps {
+  initial: ISettings;
+  view: TView;
+}
 
-const pin = new URLSearchParams(location.search).has("pin");
+/** 与设置并行加载当前窗口的入口，避免新建浮层时先渲染一次空白占位页。 */
+async function loadView(): Promise<TView> {
+  const params = new URLSearchParams(location.search);
 
-const PinWindow = lazy(async () => {
-  const {
-    PinWindow: Component
-  } = await import("@/modules/screenshot/components");
+  if (params.has("scrollBar") || params.has("pin") || params.has("overlay")) {
+    const {
+      ScrollBar, PinWindow, Overlay
+    } = await import("@/modules/screenshot/components");
 
-  return {
-    default: Component
-  };
-});
+    if (params.has("scrollBar")) {
+      return ScrollBar;
+    }
 
-const StickyWindow = lazy(async () => {
-  const {
-    StickyWindow: Component
-  } = await import("@/modules/notes/components");
+    return params.has("pin") ? PinWindow : Overlay;
+  }
 
-  return {
-    default: Component
-  };
-});
+  if (params.has("note")) {
+    const {
+      StickyWindow
+    } = await import("@/modules/notes/components");
 
-const toolbar = new URLSearchParams(location.search).has("scrollBar");
+    return StickyWindow;
+  }
 
-const ScrollBar = lazy(async () => {
-  const {
-    ScrollBar: Component
-  } = await import("@/modules/screenshot/components");
-
-  return {
-    default: Component
-  };
-});
-
-const Overlay = lazy(async () => {
-  const {
-    Overlay
-  } = await import("@/modules/screenshot/components");
-
-  return {
-    default: Overlay
-  };
-});
-
-const App = lazy(async () => {
   const {
     App
   } = await import("./components");
 
-  return {
-    default: App
-  };
-});
-
-function WindowContent({
-  prefs
-}: { prefs: ISettings }): React.JSX.Element {
-  if (toolbar) {
-    return <ScrollBar />;
-  }
-
-  if (pin) {
-    return <PinWindow />;
-  }
-
-  if (note) {
-    return <StickyWindow />;
-  }
-
-  return overlay ? <Overlay /> : <App prefs={prefs} />;
+  return App;
 }
 
 function Root({
-  initial
-}: { initial: ISettings }): React.JSX.Element {
+  initial, view
+}: IRootProps): JSX.Element {
+  const View = view;
+
   const [
     prefs,
     setPrefs
@@ -109,11 +74,7 @@ function Root({
     });
   }, []);
 
-  return (
-    <Suspense>
-      <WindowContent prefs={prefs} />
-    </Suspense>
-  );
+  return <View prefs={prefs} />;
 }
 
 const container = document.querySelector<HTMLDivElement>("#root");
@@ -125,8 +86,16 @@ if (!container) {
 // 开发热更新可能再次执行入口。先标记当前文档，避免异步读取设置时再挂载一套页面。
 if (!container.dataset.mounted && !container.hasChildNodes()) {
   container.dataset.mounted = "true";
-  void window.deskHub.settings().then(initial => {
+  void Promise.all([
+    window.deskHub.settings(),
+    loadView()
+  ]).then(([
+    initial,
+    view
+  ]) => {
     applyTheme(initial.appearance);
-    createRoot(container).render(<Root initial={initial} />);
+    createRoot(container).render(<Root
+      initial={initial}
+      view={view} />);
   });
 }

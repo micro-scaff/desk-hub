@@ -5,7 +5,7 @@ import type {
   Display
 } from "electron";
 
-/** 截图期间监听显示器变更。原图坐标失效时，取消本次截图并由调用方清理监听。 */
+/** 屏幕变更会让当前截图和预加载的空白浮层都失效。应用退出时清理监听。 */
 export default function watchDisplays(cancel: () => void): () => void {
   function onMetricsChanged(_event: Electron.Event, _display: Display, changes: string[]): void {
 

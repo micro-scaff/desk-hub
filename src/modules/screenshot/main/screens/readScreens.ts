@@ -8,9 +8,10 @@ import {
 } from "node:timers/promises";
 
 import type IScreenImage from "./IScreenImage";
+import overlayBitmap from "./overlayBitmap";
 
 /** 按物理像素尺寸读取各屏幕原图，并用显示器编号匹配采集结果。 */
-async function collectScreens(signal: AbortSignal, displayId?: number): Promise<IScreenImage[]> {
+async function collectScreens(signal: AbortSignal, displayId?: number, preview = false): Promise<IScreenImage[]> {
   const displays = screen.getAllDisplays().filter(display => {
     return displayId === undefined || display.id === displayId;
   });
@@ -22,7 +23,7 @@ async function collectScreens(signal: AbortSignal, displayId?: number): Promise<
   // 不同分辨率共用同一采集尺寸会引入缩放，只让物理像素尺寸相同的屏幕复用请求。
   const groups = new Map<string, Promise<Electron.DesktopCapturerSource[]>>();
 
-  return Promise.all(displays.map(async display => {
+  return Promise.all(displays.map(async (display): Promise<IScreenImage> => {
     const width = Math.round(display.size.width * display.scaleFactor);
 
     const height = Math.round(display.size.height * display.scaleFactor);
@@ -60,19 +61,21 @@ async function collectScreens(signal: AbortSignal, displayId?: number): Promise<
       throw new Error("无法获取显示器画面，请检查屏幕连接和截图权限。");
     }
 
-    const png = source.thumbnail.toPNG({
-      scaleFactor: display.scaleFactor
-    });
+    // 截图编辑器直接解码无压缩位图。滚动拼接仍需 PNG，异常尺寸也回退到原生编码。
+    const bitmap = preview ? overlayBitmap(source.thumbnail, display) : undefined;
 
     return {
       display,
-      png
+      bytes: bitmap ?? source.thumbnail.toPNG({
+        scaleFactor: display.scaleFactor
+      }),
+      mime: bitmap ? "image/bmp" : "image/png"
     };
   }));
 }
 
 /** 屏幕采集最多等待 15 秒，退出应用或显示器变化时提前结束。 */
-export default async function readScreens(cancel: AbortSignal, displayId?: number): Promise<IScreenImage[]> {
+export default async function readScreens(cancel: AbortSignal, displayId?: number, preview = false): Promise<IScreenImage[]> {
   cancel.throwIfAborted();
   const controller = new AbortController();
 
@@ -89,7 +92,7 @@ export default async function readScreens(cancel: AbortSignal, displayId?: numbe
 
   try {
     return await Promise.race([
-      collectScreens(signal, displayId),
+      collectScreens(signal, displayId, preview),
       timeout
     ]);
   } finally {

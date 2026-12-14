@@ -2,7 +2,6 @@ import {
   ipcMain
 } from "electron";
 import type {
-  BrowserWindow,
   Rectangle
 } from "electron";
 
@@ -10,17 +9,15 @@ import {
   validateImage
 } from "@/platform/images";
 
+import type ICaptureHost from "./ICaptureHost";
 import type {
   createOverlays
 } from "./overlays";
 
 interface IActions {
-  host: {
-    getMainWindow: () => BrowserWindow;
-    canExtract: () => boolean;
-    onExtractText: (png: Uint8Array) => void;
-  };
+  host: Pick<ICaptureHost, "getMainWindow" | "canExtract" | "onExtractText">;
   overlays: ReturnType<typeof createOverlays>;
+  waitForActivation: (id: number) => Promise<void> | undefined;
   capture: (scroll?: boolean) => Promise<Uint8Array | undefined>;
   isScroll: () => boolean;
   select: (box: Rectangle, displayId: number) => void;
@@ -28,7 +25,7 @@ interface IActions {
 
 /** 普通截图与滚动选区都只响应对应窗口的请求。 */
 export default function registerActions({
-  host, overlays, capture, isScroll, select
+  host, overlays, waitForActivation, capture, isScroll, select
 }: IActions): void {
   ipcMain.handle("capture:start", event => {
     if (event.sender !== host.getMainWindow().webContents) {
@@ -76,17 +73,20 @@ export default function registerActions({
       id
     } = event.sender;
 
+    // 待命窗口可先完成界面加载，只有用户触发截图后才关联本次画面。
+    await waitForActivation(id);
     const frame = overlays.frame(id);
 
     await frame?.loaded;
 
-    // 等待时浮层可能已经关闭，拒绝为失效的窗口分发截图。
-    if (!frame?.png || overlays.frame(id) !== frame) {
-      throw new Error("截图已失效，请重试。");
+    // 退出或切换显示器也会唤醒待命请求。窗口已关闭时正常结束，不发送过期画面。
+    if (!frame?.image || overlays.frame(id) !== frame) {
+      return;
     }
 
     return {
-      png: frame.png,
+      bytes: frame.image.bytes,
+      mime: frame.image.mime,
       scrolling: isScroll(),
       canExtract: host.canExtract()
     };

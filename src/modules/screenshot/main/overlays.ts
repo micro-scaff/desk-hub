@@ -4,7 +4,7 @@ import {
 } from "electron";
 import type {
   BrowserWindow,
-  Rectangle
+  Display
 } from "electron";
 
 import type {
@@ -13,7 +13,7 @@ import type {
 
 interface IFrame {
   window: BrowserWindow;
-  png?: Uint8Array;
+  image?: IScreenImage;
   loaded: Promise<void>;
   ready: boolean;
   displayId: number;
@@ -26,7 +26,7 @@ interface IOverlays {
 }
 
 /** 每块屏幕独立保存原图，按发送方窗口编号向对应浮层分发。 */
-export function createOverlays(createWindow: (bounds: Rectangle) => BrowserWindow): IOverlays {
+export function createOverlays(createWindow: (display: Display) => BrowserWindow): IOverlays {
   const frames = new Map<number, IFrame>();
 
   let finish: ((png?: Uint8Array, error?: Error) => void) | undefined;
@@ -56,7 +56,7 @@ export function createOverlays(createWindow: (bounds: Rectangle) => BrowserWindo
       function onReady(event: Electron.IpcMainEvent): void {
         const frame = frames.get(event.sender.id);
 
-        if (!frame?.png || frame.ready) {
+        if (!frame?.image || frame.ready) {
           return;
         }
 
@@ -129,11 +129,11 @@ export function createOverlays(createWindow: (bounds: Rectangle) => BrowserWindo
         }
 
         for (const frame of frames.values()) {
-          frame.png = images.find(item => {
+          frame.image = images.find(item => {
             return item.display.id === frame.displayId;
-          })?.png;
+          });
 
-          if (!frame.png) {
+          if (!frame.image) {
             throw new Error("显示器已变化，请重新截图。");
           }
 
@@ -160,7 +160,7 @@ export function createOverlays(createWindow: (bounds: Rectangle) => BrowserWindo
         }
 
         for (const display of displays) {
-          const window = createWindow(display.bounds);
+          const window = createWindow(display);
 
           frames.set(window.webContents.id, {
             window,

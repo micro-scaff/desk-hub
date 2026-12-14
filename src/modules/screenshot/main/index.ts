@@ -2,14 +2,11 @@ import {
   app
 } from "electron";
 import type {
-  BrowserWindow,
   Rectangle
 } from "electron";
 
-import {
-  setTimeout as delay
-} from "node:timers/promises";
-
+import type ICaptureHost from "./ICaptureHost";
+import overlayPool from "./overlayPool";
 import registerActions from "./registerActions";
 import {
   registerPins
@@ -22,25 +19,23 @@ import {
 } from "./overlays";
 import {
   needsPermission,
-  readScreens,
+  takeScreens,
   requestPermission,
   watchDisplays
 } from "./screens";
 
-interface ICaptureHost {
-  createScrollBar(bounds: Rectangle): BrowserWindow;
-  createOverlay(bounds: Rectangle): BrowserWindow;
-  createPin(bounds: Rectangle): BrowserWindow;
-  getMainWindow(): BrowserWindow;
-  onExtractText(png: Uint8Array): void;
-  canExtract(): boolean;
+interface ICaptureService {
+  start: (fromTray?: boolean) => Promise<void>;
+  setEnabled: (enabled: boolean) => void;
 }
 
 /** 主窗口、托盘和快捷键共享同一条截图流程，同时只允许一次采集。 */
-export function registerCapture(host: ICaptureHost): () => Promise<void> {
-  const overlays = createOverlays(bounds => {
-    return host.createOverlay(bounds);
-  });
+export function registerCapture(host: ICaptureHost): ICaptureService {
+  const pool = overlayPool(host.createOverlay);
+
+  const overlays = createOverlays(pool.take);
+
+  let enabled = false;
 
   let active: AbortController | undefined;
 
@@ -66,24 +61,13 @@ export function registerCapture(host: ICaptureHost): () => Promise<void> {
     overlays.finish();
   }
 
-  async function takeScreens(signal: AbortSignal): ReturnType<typeof readScreens> {
-
-    // 等主窗口和系统托盘菜单收起。浮层在同一时间段内加载，不进入系统采集画面。
-    await delay(140, undefined, {
-      signal
-    });
-    const screens = await readScreens(signal);
-
-    signal.throwIfAborted();
-
-    if (needsPermission()) {
-      throw new Error("未获得屏幕录制权限。");
+  function prepare(): void {
+    if (enabled && !quitting && !active) {
+      pool.prepare();
     }
-
-    return screens;
   }
 
-  async function capture(scroll = false): Promise<Uint8Array | undefined> {
+  async function capture(scroll = false, tray = false): Promise<Uint8Array | undefined> {
     if (active || quitting) {
       return;
     }
@@ -97,19 +81,19 @@ export function registerCapture(host: ICaptureHost): () => Promise<void> {
 
     const wasFocused = main.isFocused();
 
-    const stopWatching = watchDisplays(cancel);
-
     active = new AbortController();
     const {
       signal
     } = active;
 
     try {
-      if (restore) {
-        main.hide();
-      }
-
-      const pending = takeScreens(signal);
+      const pending = takeScreens({
+        main,
+        hide: restore,
+        tray,
+        scroll,
+        signal
+      });
 
       const result = await overlays.show(pending);
 
@@ -144,7 +128,6 @@ export function registerCapture(host: ICaptureHost): () => Promise<void> {
 
       // 加载失败或用户关闭窗口时，取消仍在等待的采集，不再处理迟到的系统图像。
       active.abort();
-      stopWatching();
       active = undefined;
 
       // 还原截图前的可见性和焦点，后台发起的截图不抢占其他应用。
@@ -155,11 +138,22 @@ export function registerCapture(host: ICaptureHost): () => Promise<void> {
           main.showInactive();
         }
       }
+
+      prepare();
     }
   }
 
-  app.on("before-quit", () => {
+  // 屏幕变更时待命窗口同样失效，按最新的显示器列表重新准备。
+  const stopWatching = watchDisplays(() => {
+    cancel();
+    pool.clear();
+    prepare();
+  });
+
+  app.once("before-quit", () => {
     quitting = true;
+    stopWatching();
+    pool.clear();
     cancel();
   });
   registerPins({
@@ -176,6 +170,7 @@ export function registerCapture(host: ICaptureHost): () => Promise<void> {
   registerActions({
     host,
     overlays,
+    waitForActivation: pool.waitForActivation,
     capture,
     isScroll: () => {
       return scrolling;
@@ -188,7 +183,18 @@ export function registerCapture(host: ICaptureHost): () => Promise<void> {
     }
   });
 
-  return async () => {
-    await capture();
+  return {
+    start: async tray => {
+      await capture(false, tray);
+    },
+    setEnabled: next => {
+      enabled = next;
+
+      if (enabled) {
+        prepare();
+      } else {
+        pool.clear();
+      }
+    }
   };
 }

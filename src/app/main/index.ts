@@ -70,7 +70,11 @@ function initializeApp(): void {
   }
 
   function start(): void {
-    const updateTray = createTray(showMain, capture);
+    const updateTray = createTray(showMain, () => {
+      return capture(true);
+    });
+
+    let updateCapture: ((enabled: boolean) => void) | undefined;
 
     let tasksEnabled = false;
 
@@ -87,6 +91,7 @@ function initializeApp(): void {
         capture,
         prefs => {
           tasksEnabled = prefs.enabled.tasks;
+          updateCapture?.(prefs.enabled.screenshot || prefs.enabled.scroll);
           updateTray(prefs);
         },
         (key, value) => {
@@ -100,9 +105,6 @@ function initializeApp(): void {
       return getSettings().closeToTray;
     });
     navigate = createNavigation(main.webContents);
-    main.once("ready-to-show", () => {
-      return showMain();
-    });
 
     registerImageIo();
     registerFileExport();
@@ -118,7 +120,7 @@ function initializeApp(): void {
 
       return enabled[id] || (id === "ocr" && (enabled["pdf-text"] || enabled["pdf-word"] || enabled["pdf-excel"]));
     });
-    const startCapture = registerCapture({
+    const captureService = registerCapture({
       createPin,
       createOverlay,
       createScrollBar,
@@ -133,13 +135,23 @@ function initializeApp(): void {
       onExtractText: showMain
     });
 
-    async function capture(): Promise<void> {
+    main.once("ready-to-show", () => {
+      showMain();
+      const {
+        enabled
+      } = getSettings();
+
+      updateCapture = captureService.setEnabled;
+      updateCapture(enabled.screenshot || enabled.scroll);
+    });
+
+    async function capture(fromTray = false): Promise<void> {
       if (!getSettings().enabled.screenshot) {
         return;
       }
 
       try {
-        await startCapture();
+        await captureService.start(fromTray);
       } catch (error) {
         await dialog.showMessageBox({
           type: "warning",

@@ -7,7 +7,8 @@ import type {
 } from "@/shared/utils/geometry";
 
 interface ICaptureFrame {
-  png: Uint8Array;
+  bytes: Uint8Array<ArrayBuffer>;
+  mime: "image/bmp" | "image/png";
   canExtract: boolean;
   scrolling: boolean;
 }
@@ -38,7 +39,7 @@ export const capture = {
       ipcRenderer.off("scroll:progress", receive);
     };
   },
-  frame: (): Promise<ICaptureFrame> => {
+  frame: (): Promise<ICaptureFrame | undefined> => {
     return ipcRenderer.invoke("capture:frame");
   },
   ready: () => {

@@ -62,7 +62,8 @@ const images = displays.
     map(display => {
       return {
         display,
-        png: Uint8Array.of(display.id)
+        bytes: Uint8Array.of(display.id),
+        mime: "image/png"
       };
     }).
     toReversed();
@@ -132,12 +133,12 @@ test("采集期间并行启动隐藏浮层，乱序画面按显示器配对并�
   assert.equal(windows.length, 2);
   const left = overlays.frame(1);
 
-  assert.equal(left.png, undefined);
+  assert.equal(left.image, undefined);
   assert.ok(!windows[0].shown);
   pending.resolve(images);
   await left.loaded;
-  assert.deepEqual(left.png, Uint8Array.of(12));
-  assert.deepEqual(overlays.frame(2).png, Uint8Array.of(85));
+  assert.deepEqual(left.image.bytes, Uint8Array.of(12));
+  assert.deepEqual(overlays.frame(2).image.bytes, Uint8Array.of(85));
   ipcMain.emit("capture:ready", {
     sender: windows[0].webContents
   });
@@ -147,8 +148,8 @@ test("采集期间并行启动隐藏浮层，乱序画面按显示器配对并�
   });
   assert.ok(windows[0].shown && windows[1].shown);
   assert.ok(!windows[0].focused && windows[1].focused);
-  overlays.finish(left.png);
-  assert.deepEqual(await done, left.png);
+  overlays.finish(left.image.bytes);
+  assert.deepEqual(await done, left.image.bytes);
 });
 
 test("提前取消解除原图等待，迟到的失败不会终止下一次截图", async t => {
@@ -169,9 +170,9 @@ test("提前取消解除原图等待，迟到的失败不会终止下一次截�
 
   pending.reject(new Error("已取消"));
   await overlays.frame(3).loaded;
-  assert.equal(old.png, undefined);
+  assert.equal(old.image, undefined);
   assert.equal(overlays.frame(1), undefined);
-  assert.deepEqual(overlays.frame(3).png, Uint8Array.of(12));
+  assert.deepEqual(overlays.frame(3).image.bytes, Uint8Array.of(12));
   overlays.finish();
   await next;
 });

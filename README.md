@@ -170,12 +170,16 @@ desk-hub/
 │   │   │   │       └── toPoint.ts                   # 将指针坐标映射到原图像素
 │   │   │   ├── main/                                # 截图主进程与多屏管理
 │   │   │   │   ├── index.ts                         # 截图调度、超时取消与主窗口恢复
+│   │   │   │   ├── ICaptureHost.ts                  # 应用提供的窗口管理和文字识别接口
+│   │   │   │   ├── overlayPool.ts                   # 按显示器预加载、分配和释放空白浮层
 │   │   │   │   ├── screens/                         # 屏幕采集与权限
 │   │   │   │   │   ├── index.ts                     # 统一导出屏幕采集与权限
 │   │   │   │   │   ├── IScreenImage.ts              # 显示器与原始截图的对应关系
 │   │   │   │   │   ├── needsPermission.ts           # 判断是否需要屏幕录制权限
+│   │   │   │   │   ├── overlayBitmap.ts             # 构造无压缩预览位图并校正分数缩放尺寸
 │   │   │   │   │   ├── readScreens.ts               # 按物理分辨率采集画面并处理超时
 │   │   │   │   │   ├── requestPermission.ts         # 引导用户打开屏幕录制权限设置
+│   │   │   │   │   ├── takeScreens.ts               # 按窗口可见性和截图入口安排取屏时机
 │   │   │   │   │   └── watchDisplays.ts             # 监听显示器增减与尺寸变化
 │   │   │   │   ├── overlays.ts                      # 并行加载各屏幕浮层，统一显示与释放
 │   │   │   │   ├── registerActions.ts               # 注册截图动作和控制条事件
@@ -682,6 +686,9 @@ desk-hub/
 │   ├── board-render.test.mjs                        # 标注增量绘制和历史回放测试
 │   ├── board.test.mjs                               # 拖动采样、帧合并和取消测试
 │   ├── capture-start.test.mjs                       # 截图浮层并行加载、多屏匹配与取消清理
+│   ├── overlay-bitmap.test.mjs                      # 位图方向、像素通道与分数缩放校验
+│   ├── overlay-pool.test.mjs                        # 浮层预加载、故障回退和退出清理
+│   ├── screen-acquisition.test.mjs                  # 截图时序、隐藏失败与图像格式回退
 │   ├── pin-geometry.test.mjs                        # 多屏贴图布局与滚轮缩放测试
 │   └── pin-window.test.mjs                          # 贴图隔离、解码确认与窗口清理测试
 ├── resources/                                       # 随应用分发的资源
@@ -712,7 +719,8 @@ desk-hub/
 工具之间不直接导入，公共层也不依赖具体工具。运行 `npm run lint` 可检查这些依赖规则。
 
 - **截图转文字**由 [useToolNavigation.ts](src/app/renderer/hooks/useToolNavigation.ts) 接收截图、切换到 OCR 页面，再通过[工具注册表](src/app/registry/tools.tsx)把图片传给 OCR。
-- **截图与贴图**共用编辑器的裁剪结果。开始截图时同步启动隐藏浮层和屏幕采集，所有画布就绪后一起显示。拖动时按刷新频率更新预览，松手后在原分辨率画布上追加标注。每个贴图窗口只接收自己的 PNG，解码完成后才关闭原截图浮层。
+- **截图启动**在启用屏幕截图或滚动截图时，为每块屏幕预加载一个空白浮层。仅在触发截图时读取屏幕。主窗口已隐藏时，快捷键直接取屏。主窗口可见时，先隐藏窗口并等待约一帧。普通截图优先使用无压缩位图预览，尺寸异常时回退到 PNG。所有画布就绪后一起显示，截图结束后销毁本次浮层。
+- **截图与贴图**共用编辑器的裁剪结果。拖动时按刷新频率更新预览，松手后在原分辨率画布上追加标注。每个贴图窗口只接收自己的 PNG，解码完成后才关闭原截图浮层。
 - **图片转文字和证件照制作**共用 [图片导入](src/shared/components/ImportArea/ImportArea.tsx)、[预览](src/shared/components/ImagePreview/ImagePreview.tsx) 和 [ONNX 推理方法](src/shared/inference/index.ts)。[图像处理子进程](src/app/main/inference.ts)按任务调用各自的 `services/engine.ts`，文字识别和人像分割算法分别维护。
 - **截图与批量加水印**共用[水印面板](src/shared/components/WatermarkDialog/WatermarkDialog.tsx)和[画布绘制方法](src/shared/utils/watermark/index.ts)。PDF 模块通过应用层调用文字识别，构建时复制 PDF.js 所需的本地字体、字符映射和解码资源。
 - **系统能力**通过 [预加载脚本](src/app/preload/index.ts) 提供给页面。剪贴板、图片保存和本地存储放在 `src/platform/`，屏幕采集和框选浮层由截图模块维护。
