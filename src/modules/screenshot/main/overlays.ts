@@ -20,7 +20,7 @@ interface IFrame {
 
 interface IOverlays {
   show: (screens: IScreenImage[]) => Promise<Uint8Array | undefined>;
-  frame: (senderId: number) => Uint8Array | undefined;
+  frame: (senderId: number) => IFrame | undefined;
   finish: (png?: Uint8Array, error?: Error) => void;
 }
 
@@ -130,7 +130,7 @@ export function createOverlays(createWindow: (bounds: Rectangle) => BrowserWindo
   return {
     show,
     frame: senderId => {
-      return frames.get(senderId)?.png;
+      return frames.get(senderId);
     },
     finish: (png, error) => {
       return finish?.(png, error);

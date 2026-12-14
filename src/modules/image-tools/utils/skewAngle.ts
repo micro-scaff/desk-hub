@@ -1,0 +1,70 @@
+/** 对文字的上边缘做水平投影，行间对比度最大的候选角度为纠偏量。 */
+export default function skewAngle({
+  data, width: sourceWidth, height: sourceHeight
+}: ImageData, turns = 0): number {
+
+  // 对横放的文稿交换采样坐标，不再为纠偏创建一张等大的中间画布。
+  const sideways = turns % 2 !== 0;
+
+  const width = sideways ? sourceHeight : sourceWidth;
+
+  const height = sideways ? sourceWidth : sourceHeight;
+
+  const step = Math.max(1, Math.round(Math.max(width, height) / 700));
+
+  const points: number[] = [];
+
+  const scale = 650 / Math.max(width, height);
+
+  for (let y = step; y < height; y += step) {
+    for (let x = 0; x < width; x += step) {
+      const i = (sideways ? (sourceHeight - 1 - x) * sourceWidth + y : y * width + x) * 4;
+
+      if (data[i] < 130 && data[i - step * (sideways ? 1 : width) * 4] > 180) {
+        points.push(x * scale, y * scale);
+      }
+    }
+  }
+
+  if (points.length < 100) {
+    return 0;
+  }
+
+  const rows = new Uint32Array(900);
+
+  let best = 0;
+
+  let correction = 0;
+
+  let baseline = 0;
+
+  for (let tick = -40; tick <= 40; tick++) {
+    const angle = tick / 4;
+
+    const slope = Math.tan((angle * Math.PI) / 180);
+
+    rows.fill(0);
+
+    for (let i = 0; i < points.length; i += 2) {
+      rows[Math.round(points[i + 1] + points[i] * slope) + 120]++;
+    }
+
+    let score = 0;
+
+    for (const count of rows) {
+      score += count * count;
+    }
+
+    if (tick === 0) {
+      baseline = score;
+    }
+
+    if (score > best) {
+      best = score;
+      correction = angle;
+    }
+  }
+
+  // 没有显著文字行时保持原图，避免给照片或空白纸张额外旋转。
+  return best > baseline * 1.12 ? correction : 0;
+}

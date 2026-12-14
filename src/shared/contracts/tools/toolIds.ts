@@ -1,7 +1,8 @@
-import toolNames from "./toolNames";
-import type TToolId from "./TToolId";
+import toolGroups from "./toolGroups";
 
-// 侧边栏、托盘菜单和工具开关使用同一套顺序。
-const toolIds = Object.keys(toolNames) as TToolId[];
+// 顺序也决定首次打开时显示的工具。
+const toolIds = toolGroups.flatMap(group => {
+  return group.ids;
+});
 
 export default toolIds;

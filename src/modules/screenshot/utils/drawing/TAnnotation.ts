@@ -1,8 +1,11 @@
 import type {
+  IWatermark
+} from "@/shared/utils/watermark";
+
+import type {
   IRect
 } from "../geometry";
 import type IShape from "./IShape";
-import type IWatermark from "./IWatermark";
 
 /** 已提交的水印固定在当时的选区内，之后移动裁剪框不会改变标注。 */
 type TAnnotation = IShape | {

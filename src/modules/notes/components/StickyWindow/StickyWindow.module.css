@@ -1,0 +1,73 @@
+.sheet {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  color: #393333;
+}
+
+.sheet header,
+.sheet footer {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  gap: 8px;
+}
+
+.sheet header {
+  background: #00000008;
+  -webkit-app-region: drag;
+}
+
+.sheet strong {
+  margin-right: auto;
+}
+
+.sheet textarea {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  outline: none;
+  background: none;
+  min-height: 0;
+  line-height: 1.65;
+  font-size: 16px;
+  resize: none;
+}
+
+.sheet button {
+  display: grid;
+  place-items: center;
+}
+
+.sheet header button {
+  border-radius: 6px;
+  width: 24px;
+  height: 24px;
+}
+
+.sheet footer button {
+  border: 1px solid #0002;
+  border-radius: 50%;
+  width: 17px;
+  height: 17px;
+}
+
+.sheet footer button[aria-pressed="true"] {
+  outline: 1px solid currentcolor;
+  outline-offset: 2px;
+}
+
+.sheet footer span {
+  margin-left: auto;
+  font-size: 12px;
+  color: #504944;
+}
+
+.sheet p {
+  padding: 4px 12px;
+  color: #932a2a;
+}
+
+.sheet header button:hover {
+  background: #0001;
+}

@@ -1,0 +1,50 @@
+.root {
+  padding: 30px;
+}
+
+.root p,
+.root nav span,
+.empty {
+  color: var(--muted);
+}
+
+.root p {
+  margin: 8px 0;
+  font-size: 13px;
+}
+
+.root p[role="alert"] {
+  color: var(--danger);
+}
+
+.root nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.root nav button {
+  padding: 6px 14px;
+  border-radius: 8px;
+}
+
+.root nav button:hover {
+  background: var(--hover);
+}
+
+.root nav button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.root nav span {
+  margin-left: auto;
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  margin-top: 16vh;
+}

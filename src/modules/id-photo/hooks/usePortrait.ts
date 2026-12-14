@@ -1,117 +1,167 @@
 import {
-  useEffect,
+  useCallback,
+  useMemo,
   useState
 } from "react";
 
-import {
-  canvasBytes,
-  describeError
-} from "@/shared/utils/image";
+import useImageResult from "@/shared/hooks/useImageResult";
+import useImageExport from "@/shared/hooks/useImageExport";
 import type {
   IImageInput
 } from "@/shared/utils/image";
+import {
+  canvasBytes,
+  canvasPage,
+  describeError,
+  decodeImage
+} from "@/shared/utils/image";
 
 import {
+  framePortrait,
   separatePortrait
 } from "../utils";
+import type {
+  IPortraitSettings
+} from "../types";
+
+const defaults: Omit<IPortraitSettings, "color"> = {
+  size: "one",
+  width: 295,
+  height: 413,
+  scale: 100,
+  x: 0,
+  y: 0,
+  cutout: true,
+  format: "jpg"
+};
 
 interface IPortrait {
-  photo?: HTMLCanvasElement;
-  preview?: Blob;
+  settings: IPortraitSettings;
+  update: (next: Partial<IPortraitSettings>) => void;
+  hasInput: boolean;
+  canvas?: HTMLCanvasElement;
   busy: boolean;
   error: string;
-  importPhoto: (input: IImageInput) => void;
+  importPhoto: (next: IImageInput) => void;
   setError: (message: string) => void;
+  output: ReturnType<typeof useImageExport>;
 }
 
-export function usePortrait(): IPortrait {
+/** 仅在原图或换底开关变化时提取人像，调整尺寸和构图直接使用缓存的透明画布。 */
+export function usePortrait(color: string): IPortrait {
   const [
     input,
     setInput
   ] = useState<IImageInput>();
 
   const [
-    photo,
-    setPhoto
-  ] = useState<HTMLCanvasElement>();
+    settings,
+    setSettings
+  ] = useState({
+    ...defaults,
+    color
+  });
 
   const [
-    preview,
-    setPreview
-  ] = useState<Blob>();
-
-  const [
-    error,
-    setError
+    message,
+    setMessage
   ] = useState("");
 
-  const [
-    busy,
-    setBusy
-  ] = useState(false);
+  const {
+    cutout, format
+  } = settings;
 
-  function importPhoto(next: IImageInput): void {
-    setInput(next);
-    setBusy(true);
-    setPhoto(undefined);
-    setPreview(undefined);
-    setError("");
-  }
+  const prepare = useCallback(
+      async (signal: AbortSignal) => {
+        if (!input) {
+          throw new Error("请先选择人像照片。");
+        }
 
-  useEffect(() => {
-    if (!input) {
-      return;
+        return cutout ? separatePortrait(input.blob, signal) : decodeImage(input.blob);
+      },
+      [
+        input,
+        cutout
+      ]
+  );
+
+  const portrait = useImageResult(input ? prepare : undefined);
+
+  const photo = portrait.canvas;
+
+  // 构图仅需一次画布绘制，在拖动滑块时同步更新，不重复运行分割模型。
+  const result = useMemo(() => {
+    try {
+      return {
+        canvas: photo ? framePortrait(photo, settings) : undefined,
+        error: ""
+      };
+    } catch (error) {
+      return {
+        canvas: undefined,
+        error: describeError(error)
+      };
     }
-
-    const task = new AbortController();
-
-    async function prepare(blob: Blob): Promise<void> {
-      try {
-        const portrait = await separatePortrait(blob, task.signal);
-
-        if (task.signal.aborted) {
-          return;
-        }
-
-        // 预览使用带透明通道的 PNG，导出时复用人像画布。两者都无需在换色时重新推理。
-        const png = await canvasBytes(portrait);
-
-        if (task.signal.aborted) {
-          return;
-        }
-
-        setPreview(new Blob([
-          new Uint8Array(png)
-        ], {
-          type: "image/png"
-        }));
-        setPhoto(portrait);
-      } catch (error) {
-        if (!task.signal.aborted) {
-          setError(describeError(error));
-        }
-      } finally {
-        if (!task.signal.aborted) {
-          setBusy(false);
-        }
-      }
-    }
-
-    void prepare(input.blob);
-
-    return () => {
-      task.abort();
-    };
   }, [
-    input
+    photo,
+    settings
   ]);
 
+  const {
+    canvas
+  } = result;
+
+  const write = useCallback(async () => {
+    if (!canvas) {
+      return false;
+    }
+
+    if (format === "pdf") {
+      return window.deskHub.saveFile(await canvasPage(canvas, 152.4, 101.6), "证件照-6寸排版.pdf");
+    }
+
+    return window.deskHub.saveImage(await canvasBytes(canvas, format), format);
+  }, [
+    canvas,
+    format
+  ]);
+
+  const output = useImageExport(write);
+
+  function update(next: Partial<IPortraitSettings>): void {
+    const changed = Object.entries(next).some(([
+      key,
+      value
+    ]) => {
+      return settings[key as keyof IPortraitSettings] !== value;
+    });
+
+    if (changed && !output.saving) {
+      setSettings({
+        ...settings,
+        ...next
+      });
+      setMessage("");
+    }
+  }
+
   return {
-    photo,
-    preview,
-    busy,
-    error,
-    importPhoto,
-    setError
+    settings,
+    update,
+    canvas,
+    output,
+    busy: portrait.busy,
+    hasInput: Boolean(input),
+    error: message || portrait.error || result.error || output.error,
+    importPhoto: next => {
+      setInput(next);
+      update({
+        x: 0,
+        y: 0,
+        scale: 100
+      });
+      setMessage("");
+    },
+    setError: setMessage
   };
 }

@@ -10,13 +10,15 @@ export default function watchDisplays(cancel: () => void): () => void {
   function onMetricsChanged(_event: Electron.Event, _display: Display, changes: string[]): void {
 
     // macOS 浮层可能隐藏程序坞，仅工作区变化时保留当前截图。
-    if (changes.some(key => {
-      return [
-        "bounds",
-        "scaleFactor",
-        "rotation"
-      ].includes(key);
-    })) {
+    if (
+      changes.some(key => {
+        return [
+          "bounds",
+          "scaleFactor",
+          "rotation"
+        ].includes(key);
+      })
+    ) {
       cancel();
     }
   }

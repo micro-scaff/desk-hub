@@ -35,7 +35,11 @@ function readSettings(): ISettings {
   }
 }
 
-export function registerSettings(capture: () => Promise<void>, onChange: (prefs: ISettings) => void): () => ISettings {
+export function registerSettings(
+    capture: () => Promise<void>,
+    onChange: (prefs: ISettings) => void,
+    onSaved: (key: TToolId, value: unknown) => void
+): () => ISettings {
   let prefs = readSettings();
 
   function tryRegister(key: string): boolean {
@@ -108,6 +112,7 @@ export function registerSettings(capture: () => Promise<void>, onChange: (prefs:
     }
 
     writeData(key, value);
+    onSaved(key, value);
   });
 
   app.on("will-quit", () => {

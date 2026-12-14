@@ -7,6 +7,10 @@ import type {
   JSX
 } from "react";
 
+import {
+  WatermarkDialog
+} from "@/shared/components";
+
 import Board from "../Board/Board";
 import {
   imageBounds
@@ -18,7 +22,6 @@ import type {
   TDrawingTool
 } from "../../utils/drawing";
 import Toolbar from "../Toolbar/Toolbar";
-import WatermarkDialog from "../WatermarkDialog/WatermarkDialog";
 import {
   useAnnotationHistory,
   useEditorActions,

@@ -1,0 +1,60 @@
+.list {
+  margin: 18px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li,
+.list label,
+.list time,
+.list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.list li {
+  padding: 15px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.list label {
+  flex: 1;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+
+.list input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.list input:checked + span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.list time,
+.list button {
+  font-size: 13px;
+  color: var(--muted);
+  gap: 6px;
+}
+
+.list button {
+  padding: 6px;
+  border-radius: 6px;
+}
+
+.list button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.list time[data-late="true"] {
+  color: var(--danger);
+}

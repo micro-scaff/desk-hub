@@ -14,7 +14,7 @@ import type {
 } from "@/settings/schema";
 
 import {
-  tools
+  renderTool
 } from "../../../registry/tools";
 import Sidebar from "../Sidebar/Sidebar";
 import {
@@ -73,7 +73,8 @@ export default function App({
               className={styles.page}
               hidden={page !== id}>
               <Suspense>
-                {tools[id].render({
+                {renderTool({
+                  id,
                   active: page === id,
                   shortcut: prefs.shortcut,
                   openSettings: () => {

@@ -1,6 +1,5 @@
 import {
-  app,
-  ipcMain
+  app
 } from "electron";
 import type {
   BrowserWindow,
@@ -11,10 +10,10 @@ import {
   setTimeout as delay
 } from "node:timers/promises";
 
+import registerActions from "./registerActions";
 import {
-  validateImage
-} from "@/platform/images";
-
+  captureScroll
+} from "./scroll";
 import {
   createOverlays
 } from "./overlays";
@@ -26,6 +25,7 @@ import {
 } from "./screens";
 
 interface ICaptureHost {
+  createScrollBar(bounds: Rectangle): BrowserWindow;
   createOverlay(bounds: Rectangle): BrowserWindow;
   getMainWindow(): BrowserWindow;
   onExtractText(png: Uint8Array): void;
@@ -42,16 +42,31 @@ export function registerCapture(host: ICaptureHost): () => Promise<void> {
 
   let quitting = false;
 
+  let scrolling = false;
+
+  let target:
+    | {
+        box: Rectangle;
+        displayId: number;
+      }
+    | undefined;
+
+  function region(): typeof target {
+    return target;
+  }
+
   function cancel(): void {
     active?.abort();
     overlays.finish();
   }
 
-  async function capture(): Promise<Uint8Array | undefined> {
+  async function capture(scroll = false): Promise<Uint8Array | undefined> {
     if (active || quitting) {
       return;
     }
 
+    scrolling = scroll;
+    target = undefined;
     const main = host.getMainWindow();
 
     const restore = main.isVisible() && !main.isMinimized();
@@ -82,7 +97,21 @@ export function registerCapture(host: ICaptureHost): () => Promise<void> {
         throw new Error("未获得屏幕录制权限。");
       }
 
-      return await overlays.show(screens);
+      const result = await overlays.show(screens);
+
+      const selected = region();
+
+      if (!scroll || !selected) {
+        return result;
+      }
+
+      const first = screens.find(item => {
+        return item.display.id === selected.displayId;
+      });
+
+      if (first) {
+        return await captureScroll(first, selected.box, host.createScrollBar, signal);
+      }
     } catch (error) {
       if (signal.aborted) {
         return;
@@ -114,44 +143,18 @@ export function registerCapture(host: ICaptureHost): () => Promise<void> {
     quitting = true;
     cancel();
   });
-  ipcMain.handle("capture:start", event => {
-    if (event.sender !== host.getMainWindow().webContents) {
-      throw new Error("截图窗口无效");
-    }
-
-    return capture();
-  });
-  ipcMain.handle("capture:frame", event => {
-    const png = overlays.frame(event.sender.id);
-
-    if (!png) {
-      throw new Error("截图已失效，请重试。");
-    }
-
-    return {
-      png,
-      canExtract: host.canExtract()
-    };
-  });
-  ipcMain.on("capture:finish", (event, png?: Uint8Array, extract?: boolean) => {
-    if (!overlays.frame(event.sender.id)) {
-      return;
-    }
-
-    if (png !== undefined) {
-      try {
-        validateImage(png);
-      } catch (error) {
-        overlays.finish(undefined, error instanceof Error ? error : new Error("截图数据无效。"));
-
-        return;
-      }
-    }
-
-    overlays.finish(png);
-
-    if (png && extract && host.canExtract()) {
-      host.onExtractText(png);
+  registerActions({
+    host,
+    overlays,
+    capture,
+    isScroll: () => {
+      return scrolling;
+    },
+    select: (box, displayId) => {
+      target = {
+        box,
+        displayId
+      };
     }
   });
 

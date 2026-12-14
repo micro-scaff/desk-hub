@@ -1,0 +1,108 @@
+import {
+  useLayoutEffect,
+  useRef
+} from "react";
+import type {
+  JSX,
+  PointerEvent,
+  RefObject
+} from "react";
+
+import {
+  getCanvasContext
+} from "@/shared/utils/image";
+
+import {
+  paintWatermark
+} from "../../utils/watermark";
+import type {
+  IWatermark
+} from "../../utils/watermark";
+import {
+  clamp
+} from "../../utils/geometry";
+import type {
+  IPoint,
+  IRect
+} from "../../utils/geometry";
+import styles from "./WatermarkPreview.module.css";
+
+interface IPreviewProps {
+  canvas: RefObject<HTMLCanvasElement | null>;
+  bounds: IRect;
+  draft: IWatermark;
+  move: (next: IPoint) => void;
+}
+
+/** 预览只取已标注画布的选区，取消弹窗时不会修改原图或撤销历史。 */
+export default function WatermarkPreview({
+  canvas, bounds, draft, move
+}: IPreviewProps): JSX.Element {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  const {
+    x, y, width, height
+  } = bounds;
+
+  const ratio = Math.min(960 / width, 720 / height);
+
+  useLayoutEffect(() => {
+    const preview = ref.current;
+
+    if (!preview || !canvas.current) {
+      return;
+    }
+
+    const context = getCanvasContext(preview);
+
+    context.setTransform(preview.width / width, 0, 0, preview.height / height, 0, 0);
+    context.clearRect(0, 0, width, height);
+    context.drawImage(canvas.current, x, y, width, height, 0, 0, width, height);
+    paintWatermark(context, {
+      x: 0,
+      y: 0,
+      width,
+      height
+    }, draft);
+  }, [
+    canvas,
+    x,
+    y,
+    width,
+    height,
+    draft
+  ]);
+
+  function place(event: PointerEvent<HTMLCanvasElement>): void {
+    const rect = event.currentTarget.getBoundingClientRect();
+
+    move({
+      x: clamp((event.clientX - rect.left) / rect.width, 0, 1),
+      y: clamp((event.clientY - rect.top) / rect.height, 0, 1)
+    });
+  }
+
+  return (
+    <div className={styles.preview}>
+      <canvas
+        ref={ref}
+        aria-label="水印预览"
+        width={Math.max(1, Math.round(width * ratio))}
+        height={Math.max(1, Math.round(height * ratio))}
+        data-movable={Boolean(draft.content) && !draft.tiled}
+        onPointerDown={event => {
+          if (event.button !== 0 || draft.tiled || !draft.content) {
+            return;
+          }
+
+          event.currentTarget.setPointerCapture(event.pointerId);
+          place(event);
+        }}
+        onPointerMove={event => {
+          if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+            place(event);
+          }
+        }} />
+    </div>
+  );
+}

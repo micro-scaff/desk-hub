@@ -1,0 +1,38 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  padding: 30px;
+  height: 100%;
+  gap: 16px;
+}
+
+.header,
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.header h1,
+.line span {
+  margin-right: auto;
+}
+
+.line {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.line button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-text);
+}
+
+.error {
+  color: var(--danger);
+  user-select: text;
+  overflow-wrap: anywhere;
+}

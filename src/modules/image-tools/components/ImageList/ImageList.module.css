@@ -1,0 +1,57 @@
+.list {
+  display: grid;
+  gap: 4px;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 6px;
+  background: var(--bg);
+  min-width: 0;
+  gap: 2px;
+}
+
+.row[data-active="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.row button {
+  border-radius: 5px;
+}
+
+.row button:not(.name) {
+  display: grid;
+  flex: none;
+  width: 24px;
+  height: 26px;
+  place-items: center;
+}
+
+.row button:not(.name):hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.row svg {
+  width: 14px;
+  height: 14px;
+}
+
+.name {
+  flex: 1;
+  padding: 4px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name:disabled {
+  opacity: 1;
+}

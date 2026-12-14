@@ -13,7 +13,7 @@ import type {
   ISettings
 } from "@/settings/schema";
 import {
-  toolIds,
+  toolGroups,
   toolNames
 } from "@/shared/contracts/tools";
 import type {
@@ -55,15 +55,27 @@ export function createTray(showMain: (page?: TPage) => void, capture: () => Prom
       {
         type: "separator"
       },
-      ...toolIds.filter(id => {
-        return prefs.enabled[id];
-      }).map(id => {
+
+      ...toolGroups.map(({
+        label, ids
+      }) => {
+        const submenu = ids.filter(id => {
+          return prefs.enabled[id];
+        }).map(id => {
+          return {
+            label: id === "screenshot" ? "开始截图" : toolNames[id],
+            click: () => {
+              return id === "screenshot" ? void capture() : showMain(id);
+            }
+          };
+        });
+
         return {
-          label: id === "screenshot" ? "开始截图" : toolNames[id],
-          click: () => {
-            return (id === "screenshot" ? void capture() : showMain(id));
-          }
+          label,
+          submenu
         };
+      }).filter(group => {
+        return group.submenu.length > 0;
       }),
       {
         type: "separator"

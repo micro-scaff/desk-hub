@@ -1,0 +1,50 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg);
+  gap: 14px 18px;
+}
+
+.grid > label,
+.sequence {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.grid input:not([type="checkbox"]),
+.grid select {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background-color: var(--surface);
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+}
+
+.grid :disabled {
+  opacity: 0.55;
+}
+
+.sequence label,
+.sequence > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sequence input[type="checkbox"] {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.sequence select {
+  max-width: 82px;
+}

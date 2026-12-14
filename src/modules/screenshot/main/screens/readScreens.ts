@@ -10,8 +10,10 @@ import {
 import type IScreenImage from "./IScreenImage";
 
 /** 按物理像素尺寸读取各屏幕原图，并用显示器编号匹配采集结果。 */
-async function collectScreens(signal: AbortSignal): Promise<IScreenImage[]> {
-  const displays = screen.getAllDisplays();
+async function collectScreens(signal: AbortSignal, displayId?: number): Promise<IScreenImage[]> {
+  const displays = screen.getAllDisplays().filter(display => {
+    return displayId === undefined || display.id === displayId;
+  });
 
   if (displays.length === 0) {
     throw new Error("未检测到可用显示器，请检查屏幕连接。");
@@ -47,10 +49,12 @@ async function collectScreens(signal: AbortSignal): Promise<IScreenImage[]> {
     // 系统采集无法中断，编码前再次检查任务是否已取消，丢弃迟到的画面。
     signal.throwIfAborted();
 
-    const source = displays.length === 1 && sources.length === 1
-      ? sources[0] : sources.find(s => {
-        return s.display_id === String(display.id);
-      });
+    const source =
+        displays.length === 1 && sources.length === 1
+          ? sources[0]
+          : sources.find(s => {
+            return s.display_id === String(display.id);
+          });
 
     if (!source || source.thumbnail.isEmpty()) {
       throw new Error("无法获取显示器画面，请检查屏幕连接和截图权限。");
@@ -68,7 +72,7 @@ async function collectScreens(signal: AbortSignal): Promise<IScreenImage[]> {
 }
 
 /** 屏幕采集最多等待 15 秒，退出应用或显示器变化时提前结束。 */
-export default async function readScreens(cancel: AbortSignal): Promise<IScreenImage[]> {
+export default async function readScreens(cancel: AbortSignal, displayId?: number): Promise<IScreenImage[]> {
   cancel.throwIfAborted();
   const controller = new AbortController();
 
@@ -85,7 +89,7 @@ export default async function readScreens(cancel: AbortSignal): Promise<IScreenI
 
   try {
     return await Promise.race([
-      collectScreens(signal),
+      collectScreens(signal, displayId),
       timeout
     ]);
   } finally {

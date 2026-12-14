@@ -1,0 +1,77 @@
+.page {
+  padding: 30px;
+  min-height: 100%;
+}
+
+.page header,
+.page footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.page header {
+  margin-bottom: 24px;
+}
+
+.page h1,
+.page time {
+  margin-right: auto;
+}
+
+.page input {
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  height: 36px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 16px;
+}
+
+.grid article {
+  padding: 18px;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  color: #323039;
+}
+
+.paper {
+  display: -webkit-box;
+  width: 100%;
+  height: 144px;
+  line-height: 24px;
+  overflow: hidden;
+  font-size: 16px;
+  text-align: left;
+  white-space: pre-wrap;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+
+.page footer {
+  margin-top: 16px;
+  height: 24px;
+  font-size: 12px;
+}
+
+.page footer button:hover {
+  text-decoration: underline;
+}
+
+.page [role="alert"] {
+  color: var(--danger);
+}
+
+.empty {
+  display: grid;
+  margin-top: 25vh;
+  color: var(--muted);
+  place-items: center;
+  gap: 12px;
+}

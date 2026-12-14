@@ -1,12 +1,12 @@
 .colors {
   display: flex;
-  gap: 12px;
-  margin-bottom: 8px;
-  padding-bottom: 22px;
+  gap: 8px;
+  padding-bottom: 14px;
   border-bottom: 1px solid var(--border);
 }
 
-.colors button {
+.colors button,
+.colors label {
   flex: 1;
   font-size: 13px;
   color: var(--muted);
@@ -17,12 +17,14 @@
   color: var(--text);
 }
 
-.colors span {
+.colors button span,
+.colors input {
   display: grid;
-  margin-bottom: 9px;
+  margin-bottom: 5px;
   border: 1px solid var(--border);
   border-radius: 7px;
-  height: 46px;
+  width: 100%;
+  height: 32px;
   place-items: center;
 }
 
@@ -55,4 +57,36 @@
 .note {
   font-size: 13px;
   color: var(--muted);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+  gap: 13px;
+  accent-color: var(--accent);
+}
+
+.toggle {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.colors input {
+  padding: 2px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.colors label {
+  min-width: 0;
+  text-align: center;
+}
+
+.format button:last-child {
+  flex: 1.5;
 }

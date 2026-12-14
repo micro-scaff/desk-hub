@@ -1,0 +1,52 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  padding: 30px;
+  height: 100%;
+  gap: 18px;
+}
+
+.page header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.page [role="alert"] {
+  color: var(--danger);
+}
+
+.guide {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  background: var(--bg);
+  gap: 18px;
+}
+
+.guide > svg {
+  color: var(--accent);
+}
+
+.guide h2 {
+  font-size: 19px;
+}
+
+.guide ol {
+  margin: 0;
+  line-height: 2.2;
+}
+
+.guide li::marker {
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.guide p {
+  font-size: 13px;
+  color: var(--muted);
+}

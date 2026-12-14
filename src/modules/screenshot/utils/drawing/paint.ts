@@ -1,6 +1,9 @@
 import {
   getCanvasContext
 } from "@/shared/utils/image";
+import {
+  paintWatermark
+} from "@/shared/utils/watermark";
 
 import {
   rectangle
@@ -10,7 +13,6 @@ import type {
 } from "../geometry";
 import type TAnnotation from "./TAnnotation";
 import paintCover from "./paintCover";
-import paintWatermark from "./paintWatermark";
 
 /** 先缩小局部图像，再关闭平滑插值放大，得到边缘清晰的马赛克。 */
 function pixelate(context: CanvasRenderingContext2D, box: IRect, size: number): void {

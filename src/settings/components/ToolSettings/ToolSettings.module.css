@@ -1,0 +1,23 @@
+.section {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+  margin-bottom: 14px;
+  padding-block: 12px;
+}
+
+.section h3 {
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: var(--accent-text);
+  grid-column: 1/-1;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  cursor: pointer;
+}

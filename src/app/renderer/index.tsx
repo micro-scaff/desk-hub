@@ -20,6 +20,30 @@ import "@/theme/tokens.css";
 // 截图浮层和主窗口共享入口，按窗口类型加载所需的组件。
 const overlay = new URLSearchParams(location.search).has("overlay");
 
+const note = new URLSearchParams(location.search).has("note");
+
+const StickyWindow = lazy(async () => {
+  const {
+    StickyWindow: Component
+  } = await import("@/modules/notes/components");
+
+  return {
+    default: Component
+  };
+});
+
+const toolbar = new URLSearchParams(location.search).has("scrollBar");
+
+const ScrollBar = lazy(async () => {
+  const {
+    ScrollBar: Component
+  } = await import("@/modules/screenshot/components");
+
+  return {
+    default: Component
+  };
+});
+
 const Overlay = lazy(async () => {
   const {
     Overlay
@@ -40,6 +64,20 @@ const App = lazy(async () => {
   };
 });
 
+function WindowContent({
+  prefs
+}: { prefs: ISettings }): React.JSX.Element {
+  if (toolbar) {
+    return <ScrollBar />;
+  }
+
+  if (note) {
+    return <StickyWindow />;
+  }
+
+  return overlay ? <Overlay /> : <App prefs={prefs} />;
+}
+
 function Root({
   initial
 }: { initial: ISettings }): React.JSX.Element {
@@ -57,7 +95,7 @@ function Root({
 
   return (
     <Suspense>
-      {overlay ? <Overlay /> : <App prefs={prefs} />}
+      <WindowContent prefs={prefs} />
     </Suspense>
   );
 }

@@ -1,0 +1,14 @@
+.brand {
+  display: flex;
+  align-items: center;
+  margin: 0 0 20px 9px;
+  font-size: 22px;
+  font-weight: 730;
+  letter-spacing: -0.9px;
+  gap: 9px;
+}
+
+.brand svg {
+  width: 31px;
+  color: var(--accent);
+}

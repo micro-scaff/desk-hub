@@ -1,0 +1,27 @@
+.preview {
+  display: flex;
+  flex: 1;
+  align-items: safe center;
+  justify-content: safe center;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.preview canvas {
+  flex: none;
+  box-shadow: var(--shadow);
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.preview[data-zoom="true"] canvas {
+  max-width: none;
+  max-height: none;
+}
+
+.preview[data-transparent="true"] canvas {
+  background-color: white;
+  background-image: repeating-conic-gradient(#e4e4eb 0% 25%, transparent 25% 50%);
+  background-size: 16px 16px;
+}

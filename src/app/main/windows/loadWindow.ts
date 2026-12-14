@@ -10,7 +10,7 @@ import {
 } from "node:path";
 
 /** 限制窗口导航，开发服务器和本地构建入口都通过同一个参数选择截图浮层。 */
-export default function loadWindow(window: BrowserWindow, overlay = false): void {
+export default function loadWindow(window: BrowserWindow, view?: "note" | "overlay" | "scrollBar"): void {
   window.webContents.setWindowOpenHandler(() => {
     return {
       action: "deny"
@@ -22,11 +22,11 @@ export default function loadWindow(window: BrowserWindow, overlay = false): void
   const devUrl = process.env.ELECTRON_RENDERER_URL;
 
   if (!app.isPackaged && devUrl) {
-    void window.loadURL(devUrl + (overlay ? "?overlay=1" : ""));
+    void window.loadURL(devUrl + (view ? `?${view}=1` : ""));
   } else {
     void window.loadFile(join(__dirname, "../renderer/index.html"), {
-      query: overlay ? {
-        overlay: "1"
+      query: view ? {
+        [view]: "1"
       } : {}
     });
   }

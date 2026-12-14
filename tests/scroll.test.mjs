@@ -1,0 +1,247 @@
+import sharp from "sharp";
+
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import controlBounds from "@/modules/screenshot/main/scroll/controlBounds";
+import createStrip from "@/modules/screenshot/main/scroll/createStrip";
+import findOffset from "@/modules/screenshot/main/scroll/findOffset";
+
+const box = {
+  x: 13,
+  y: 21,
+  width: 128,
+  height: 240
+};
+
+// 生成可复现的彩色长图。每行引入独立纹理，同时保留横向变化来检查裁剪起点。
+function documentImage(width, height) {
+  const pixels = Buffer.alloc(width * height * 3);
+
+  let seed = 42;
+
+  for (let y = 0; y < height; y++) {
+    seed = Math.imul(1_664_525, seed) + 1_013_904_223;
+
+    for (let x = 0; x < width; x++) {
+      const offset = (y * width + x) * 3;
+
+      pixels[offset] = seed >>> 24;
+      pixels[offset + 1] = seed >>> 16;
+      pixels[offset + 2] = x;
+    }
+  }
+
+  return sharp(pixels, {
+    raw: {
+      width,
+      height,
+      channels: 3
+    }
+  });
+}
+
+const source = documentImage(160, 900);
+
+test("高分屏副屏位于主屏左侧时，控制条按逻辑坐标避开选区，遮挡行数按原图像素换算", () => {
+  const bounds = {
+    x: -1280,
+    y: -200,
+    width: 1280,
+    height: 800
+  };
+
+  const display = {
+    bounds,
+    workArea: {
+      ...bounds,
+      y: -176,
+      height: 776
+    },
+    scaleFactor: 2
+  };
+
+  const wide = {
+    x: 40,
+    y: 60,
+    width: 2400,
+    height: 600
+  };
+
+  const below = controlBounds(display, wide);
+
+  assert.equal(below.skip, 0);
+  assert.equal(below.position.x, -835);
+  assert.equal(below.position.y, 134);
+  const full = controlBounds(display, {
+    ...wide,
+    height: 1540
+  });
+
+  assert.equal(full.position.y, -170);
+  assert.equal(full.skip, 100);
+  assert.equal(controlBounds(display, {
+    ...wide,
+    height: 1540,
+    width: 220
+  }).skip, 0);
+});
+
+async function frame(top, covered = 0) {
+  const image = source.clone().extract({
+    left: 0,
+    top,
+    width: 160,
+    height: 280
+  });
+
+  if (covered) {
+
+    // 用纯红色模拟悬浮控制条，最终拼接结果中不应出现任何被遮挡的像素。
+    image.composite([
+      {
+        input: {
+          create: {
+            width: box.width,
+            height: covered,
+            channels: 3,
+            background: "red"
+          }
+        },
+        left: box.x,
+        top: box.y
+      }
+    ]);
+  }
+
+  return image.png().toBuffer();
+}
+
+async function expectStrip(strip, height) {
+  const actual = await sharp(await strip.finish()).
+      removeAlpha().
+      raw().
+      toBuffer({
+        resolveWithObject: true
+      });
+
+  const expected = await source.
+      clone().
+      extract({
+        left: box.x,
+        top: box.y,
+        width: box.width,
+        height
+      }).
+      raw().
+      toBuffer();
+
+  assert.equal(actual.info.width, box.width);
+  assert.equal(actual.info.height, height);
+  assert.ok(actual.data.equals(expected), "拼接处不应漏行、重行或混入控制条");
+}
+
+test("非零起点下连续拼接，重复帧不增加长度，顶部控制条不会进入长图", async () => {
+  const covered = 42;
+
+  const first = await frame(0);
+
+  const strip = await createStrip(first, box, covered);
+
+  const next = await frame(97, covered);
+
+  await strip.add(first);
+  await strip.add(await frame(0, covered));
+  await strip.add(next);
+  await strip.add(next);
+  await strip.add(await frame(178, covered));
+  await expectStrip(strip, box.height + 178);
+});
+
+test("顶部 96 像素被遮挡时仍能匹配 240 像素窗口的半屏滚动", async () => {
+  const strip = await createStrip(await frame(0), box, 96);
+
+  await strip.add(await frame(120, 96));
+  await expectStrip(strip, 360);
+});
+
+test("白底文档只剩两行横线作参照，不能跳过横线将滚动误判成重复帧", () => {
+  const width = 64;
+
+  const pixels = Buffer.alloc(600 * width, 255);
+
+  // 原帧的 331、332 行在滚动后移到 241、242 行，均可能避开等距抽样点。
+  pixels.fill(0, 331 * width, 333 * width);
+  const first = pixels.subarray(0, 450 * width);
+
+  const next = pixels.subarray(90 * width, 540 * width);
+
+  assert.equal(findOffset(first, next, 0), 90);
+});
+
+test("滚动过快或回滚时拒绝错误接缝，回到可匹配区域后仍能继续", async () => {
+  const strip = await createStrip(await frame(0), box, 0);
+
+  assert.match(await strip.add(await frame(340)), /未对齐|回滚/u);
+  await expectStrip(strip, box.height);
+  await strip.add(await frame(120));
+  assert.match(await strip.add(await frame(31)), /未对齐|回滚/u);
+  await strip.add(await frame(213));
+  await expectStrip(strip, box.height + 213);
+});
+
+test("重复纯色页无新增内容，无法对齐的纯色页保留首帧", async () => {
+  const white = sharp({
+    create: {
+      width: 160,
+      height: 280,
+      channels: 3,
+      background: "white"
+    }
+  });
+
+  const blank = await white.png().toBuffer();
+
+  const strip = await createStrip(blank, box, 0);
+
+  await strip.add(blank);
+  const black = await white.negate().png().toBuffer();
+
+  assert.match(await strip.add(black), /未对齐|回滚/u);
+  const result = await sharp(await strip.finish()).
+      raw().
+      toBuffer();
+
+  assert.equal(result.length, box.width * box.height * 3);
+  assert.ok(result.every(pixel => {
+    return pixel === 255;
+  }));
+});
+
+test("超长选区和像素总量超过限制时拒绝创建拼图", async () => {
+  const first = await frame(0);
+
+  await assert.rejects(
+      createStrip(
+          first,
+          {
+            ...box,
+            height: 16_385
+          },
+          0
+      ),
+      /分辨率|过高|上限/u
+  );
+  await assert.rejects(
+      createStrip(
+          first,
+          {
+            ...box,
+            width: 8000,
+            height: 5001
+          },
+          0
+      ),
+      /分辨率|过高|上限/u
+  );
+});

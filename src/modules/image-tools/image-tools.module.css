@@ -1,0 +1,63 @@
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.group label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.group label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+}
+
+.group input[type="text"],
+.group select,
+.group input[type="color"] {
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+}
+
+.group input {
+  margin: 0;
+  cursor: pointer;
+}
+
+.group input[type="text"] {
+  cursor: text;
+}
+
+.group p {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.group h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.group button {
+  min-width: 0;
+}
+
+.busy {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  color: var(--muted);
+}

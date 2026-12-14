@@ -6,9 +6,18 @@ import type {
   IpcRendererEvent
 } from "electron";
 
+import type {
+  INote
+} from "@/modules/notes/types";
+import {
+  notes
+} from "@/modules/notes/preload";
 import {
   capture
 } from "@/modules/screenshot/preload";
+import {
+  rename
+} from "@/modules/rename/preload";
 import type {
   ISettings
 } from "@/settings/schema";
@@ -32,6 +41,14 @@ function listen<T>(channel: string, callback: (value: T) => void): () => void {
 
 const deskHub = {
   capture,
+  rename,
+  notes,
+  onNotes: (callback: (items: INote[]) => void) => {
+    return listen("notes:changed", callback);
+  },
+  saveFile: (bytes: Uint8Array, name: string): Promise<boolean> => {
+    return ipcRenderer.invoke("file:export", bytes, name);
+  },
   mac: process.platform === "darwin",
   settings: (): Promise<ISettings> => {
     return ipcRenderer.invoke("settings:read");

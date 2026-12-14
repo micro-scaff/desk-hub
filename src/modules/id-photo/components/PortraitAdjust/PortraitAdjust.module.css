@@ -1,0 +1,34 @@
+.group {
+  display: grid;
+  gap: 10px;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.heading button {
+  font-size: 13px;
+  color: var(--accent-text);
+}
+
+.group label {
+  display: grid;
+  grid-template-columns: 2em minmax(0, 1fr) 3.5em;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.group input {
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.group label span:last-child {
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}

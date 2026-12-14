@@ -1,0 +1,55 @@
+.row {
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  min-height: 64px;
+  gap: 8px;
+}
+
+.row > span,
+.row small {
+  color: var(--muted);
+}
+
+.row > svg {
+  color: var(--accent-text);
+}
+
+.row img {
+  object-fit: contain;
+  width: 44px;
+  height: 44px;
+}
+
+.row div {
+  flex: 1;
+  min-width: 0;
+}
+
+.row strong {
+  display: block;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row button {
+  display: grid;
+  border-radius: 6px;
+  width: 25px;
+  height: 28px;
+  place-items: center;
+}
+
+.row button:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.row button svg {
+  width: 16px;
+  height: 16px;
+}

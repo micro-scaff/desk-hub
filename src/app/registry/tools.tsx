@@ -5,16 +5,6 @@ import type {
   ReactNode
 } from "react";
 
-import {
-  CalendarDays,
-  ContactRound,
-  ScanLine,
-  ScanText
-} from "lucide-react";
-import type {
-  LucideIcon
-} from "lucide-react";
-
 import type {
   TToolId
 } from "@/shared/contracts/tools";
@@ -24,6 +14,10 @@ import type {
 
 const Screenshot = lazy(() => {
   return import("@/modules/screenshot");
+});
+
+const ScrollCapture = lazy(() => {
+  return import("@/modules/screenshot/scroll");
 });
 
 const OCR = lazy(() => {
@@ -38,7 +32,32 @@ const Portrait = lazy(() => {
   return import("@/modules/id-photo");
 });
 
+const PDF = lazy(() => {
+  return import("@/modules/pdf");
+});
+
+const ImageTools = lazy(() => {
+  return import("@/modules/image-tools");
+});
+
+const TextTools = lazy(() => {
+  return import("@/modules/text-tools");
+});
+
+const Rename = lazy(() => {
+  return import("@/modules/rename");
+});
+
+const Notes = lazy(() => {
+  return import("@/modules/notes");
+});
+
+const Tasks = lazy(() => {
+  return import("@/modules/tasks");
+});
+
 interface IToolContext {
+  id: TToolId;
   active: boolean;
   shortcut: string;
   openSettings: () => void;
@@ -46,18 +65,12 @@ interface IToolContext {
   image?: IImageInput & { id: string };
 }
 
-interface ITool {
-  icon: LucideIcon;
-  render: (context: IToolContext) => ReactNode;
-}
-
-// 按需加载工具，只给各页面传入实际需要的数据与回调。
-export const tools: Record<TToolId, ITool> = {
-  screenshot: {
-    icon: ScanLine,
-    render: ({
-      active, shortcut, openSettings, extractText
-    }) => {
+/** 工具入口按需加载。同一组的不同页面各自保存草稿，跨工具跳转由外壳负责。 */
+export function renderTool({
+  id, active, shortcut, openSettings, extractText, image
+}: IToolContext): ReactNode {
+  switch(id) {
+    case "screenshot": {
       return (
         <Screenshot
           active={active}
@@ -66,14 +79,14 @@ export const tools: Record<TToolId, ITool> = {
           onExtractText={extractText} />
       );
     }
-  },
-  ocr: {
-    icon: ScanText,
-    render: ({
-      image, active
-    }) => {
-
-      // 每次转入新截图时重新创建识别页，普通页面切换则保留已有结果。
+    case "scroll": {
+      return (
+        <ScrollCapture
+          active={active}
+          onExtractText={extractText} />
+      );
+    }
+    case "ocr": {
       return (
         <OCR
           key={image?.id}
@@ -81,21 +94,44 @@ export const tools: Record<TToolId, ITool> = {
           active={active} />
       );
     }
-  },
-  calendar: {
-    icon: CalendarDays,
-    render: ({
-      active
-    }) => {
+    case "calendar": {
       return <Calendar active={active} />;
     }
-  },
-  "id-photo": {
-    icon: ContactRound,
-    render: ({
-      active
-    }) => {
+    case "id-photo": {
       return <Portrait active={active} />;
     }
+    case "notes": {
+      return <Notes />;
+    }
+    case "tasks": {
+      return <Tasks />;
+    }
+    case "rename": {
+      return <Rename active={active} />;
+    }
+    case "batch-watermark":
+    case "stitch":
+    case "scan":
+    case "signature":
+    case "id-layout": {
+      return (
+        <ImageTools
+          active={active}
+          mode={id} />
+      );
+    }
+    case "text-clean":
+    case "text-extract":
+    case "text-mask":
+    case "id-check": {
+      return <TextTools mode={id} />;
+    }
+    default: {
+      return (
+        <PDF
+          active={active}
+          mode={id} />
+      );
+    }
   }
-};
+}

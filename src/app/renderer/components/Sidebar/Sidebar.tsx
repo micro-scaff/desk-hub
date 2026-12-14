@@ -1,18 +1,26 @@
 import {
-  Settings2
+  useState,
+  useLayoutEffect,
+  useRef
+} from "react";
+
+import {
+  Settings2,
+  Search,
+  ChevronDown
 } from "lucide-react";
 
 import {
-  toolNames
+  toolNames,
+  toolGroups
 } from "@/shared/contracts/tools";
 import type {
   TPage,
   TToolId
 } from "@/shared/contracts/tools";
 
-import {
-  tools
-} from "../../../registry/tools";
+import Brand from "../Brand/Brand";
+import icons from "../../../registry/icons";
 import styles from "./Sidebar.module.css";
 
 interface ISidebarProps {
@@ -24,79 +32,132 @@ interface ISidebarProps {
 export default function Sidebar({
   visible, page, navigate
 }: ISidebarProps): React.JSX.Element {
+  const [
+    search,
+    setSearch
+  ] = useState("");
+
+  const navRef = useRef<HTMLElement>(null);
+
+  const filter = search.replaceAll(/\s/g, "").toLowerCase();
+
+  const initialGroup = toolGroups[0].ids;
+
+  const groups = toolGroups.
+      map(({
+        label, ids
+      }) => {
+        return {
+          label,
+          ids: ids.filter(id => {
+            return visible.includes(id) && (label + toolNames[id]).replaceAll(/\s/g, "").toLowerCase().includes(filter);
+          })
+        };
+      }).
+      filter(group => {
+        return group.ids.length > 0;
+      });
+
+  useLayoutEffect(() => {
+
+    // 托盘跳转、跨工具识别后展开所在分组，避免选中的工具留在滚动区域之外。
+    const button = navRef.current?.querySelector("button[aria-current]");
+
+    const group = button?.closest("details");
+
+    if (group) {
+      group.open = true;
+      button?.scrollIntoView({
+        block: "nearest"
+      });
+    }
+  }, [
+    page,
+    filter
+  ]);
+
   return (
     <aside
       className={styles.sidebar}
       data-mac={window.deskHub.mac}>
-      <div className={styles.brand}>
-        <svg
-          width="36"
-          height="38"
-          viewBox="0 0 40 42"
-          fill="none"
-          aria-hidden="true">
-          <path
-            fill="currentColor"
-            d="M9 4Q9 0 13 2L31 10Q38 13 38 22V28L9 15Z" />
+      <Brand />
 
-          <path
-            fill="currentColor"
-            d="M9 14L21 18Q27 20 27 24T21 30L5 39H21Q38 39 38 23Q38 17 34 13L9 4Z" />
+      <label className={styles.search}>
+        <Search size={16} />
 
-          <path
-            fill="white"
-            opacity=".25"
-            d="M9 3Q9 0 13 2L31 10Q34 11 35 13L20 19L9 15Z" />
+        <input
+          type="search"
+          placeholder="搜索工具"
+          aria-label="搜索工具"
+          value={search}
+          onChange={event => {
+            return setSearch(event.target.value);
+          }}
+          onKeyDown={event => {
+            if (!(event.key === "Enter" && !event.nativeEvent.isComposing && groups.length > 0)) {
+              return;
+            }
 
-          <path
-            fill="black"
-            opacity=".25"
-            d="M5 39L21 30Q29 30 32 36Q28 39 21 39Z" />
+            navigate(groups[0].ids[0]);
+            setSearch("");
+          }} />
+      </label>
 
-          <rect
-            x="2"
-            y="15"
-            width="14"
-            height="24"
-            rx="3"
-            fill="currentColor" />
-
-          <path
-            fill="white"
-            opacity=".16"
-            d="M2 36V18Q2 15 5 15H13Q16 15 16 18V28Z" />
-        </svg>
-        DeskHub
-      </div>
-
-      <nav aria-label="工具">
-        {visible.map(id => {
-          const Icon = tools[id].icon;
+      <nav
+        ref={navRef}
+        aria-label="工具">
+        {groups.map(({
+          label, ids
+        }) => {
+          const selected = page !== "settings" && ids.includes(page);
 
           return (
-            <button
-              key={id}
-              aria-current={page === id ? "page" : undefined}
-              onClick={() => {
-                return navigate(id);
-              }}>
-              <Icon
-                size={20}
-                strokeWidth={1.8} />
+            <details
+              key={label + Boolean(filter)}
+              open={selected || Boolean(filter) || (label === "日常办公" && page !== "settings" && initialGroup.includes(page))}>
+              <summary>
+                {label}
+                <ChevronDown size={15} />
+              </summary>
 
-              {toolNames[id]}
-            </button>
+              {ids.map(id => {
+                const Icon = icons[id];
+
+                return (
+                  <button
+                    key={id}
+                    aria-current={page === id ? "page" : undefined}
+                    onClick={() => {
+                      navigate(id);
+                      setSearch("");
+                    }}>
+                    <Icon
+                      size={17}
+                      strokeWidth={1.8} />
+
+                    {toolNames[id]}
+                  </button>
+                );
+              })}
+            </details>
           );
         })}
+
+        {groups.length === 0 && (
+          <p>
+            {filter ? "未找到工具" : "请在设置中启用工具"}
+          </p>
+        )}
       </nav>
 
       <button
         className={styles.settings}
         aria-current={page === "settings" ? "page" : undefined}
         onClick={() => {
-          return navigate("settings");
+          setSearch("");
+          navigate("settings");
         }}>
-        <Settings2 size={20} />
+        <Settings2 size={18} />
         设置
       </button>
     </aside>

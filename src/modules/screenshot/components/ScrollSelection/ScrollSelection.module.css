@@ -1,0 +1,21 @@
+.root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.panel {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  z-index: 5;
+  padding: 10px 14px;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  gap: 12px;
+}

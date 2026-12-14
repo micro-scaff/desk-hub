@@ -7,8 +7,20 @@ import type {
 } from "electron";
 
 import {
+  registerNotes
+} from "@/modules/notes/main";
+import {
   registerCapture
 } from "@/modules/screenshot/main";
+import {
+  registerReminders
+} from "@/modules/tasks/main";
+import {
+  registerRename
+} from "@/modules/rename/main";
+import {
+  registerFileExport
+} from "@/platform/files";
 import {
   registerImageIo
 } from "@/platform/images";
@@ -28,6 +40,8 @@ import {
 import {
   createMainWindow,
   createNavigation,
+  createScrollBar,
+  createNote,
   createOverlay,
   loadWindow
 } from "./windows";
@@ -57,7 +71,29 @@ function initializeApp(): void {
   function start(): void {
     const updateTray = createTray(showMain, capture);
 
-    const getSettings = registerSettings(capture, updateTray);
+    let tasksEnabled = false;
+
+    const updateTasks = registerReminders(
+        () => {
+          return showMain("tasks");
+        },
+        () => {
+          return tasksEnabled;
+        }
+    );
+
+    const getSettings = registerSettings(
+        capture,
+        prefs => {
+          tasksEnabled = prefs.enabled.tasks;
+          updateTray(prefs);
+        },
+        (key, value) => {
+          if (key === "tasks") {
+            updateTasks(value);
+          }
+        }
+    );
 
     main = createMainWindow(() => {
       return getSettings().closeToTray;
@@ -68,11 +104,22 @@ function initializeApp(): void {
     });
 
     registerImageIo();
+    registerFileExport();
+    registerRename();
+    registerNotes({
+      main,
+      create: createNote
+    });
     registerVision(id => {
-      return getSettings().enabled[id];
+      const {
+        enabled
+      } = getSettings();
+
+      return enabled[id] || (id === "ocr" && (enabled["pdf-text"] || enabled["pdf-word"] || enabled["pdf-excel"]));
     });
     const startCapture = registerCapture({
       createOverlay,
+      createScrollBar,
       getMainWindow: () => {
         return main;
       },

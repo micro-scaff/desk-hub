@@ -1,5 +1,6 @@
-import type IPoint from "./IPoint";
-import type IRect from "./IRect";
+import type IPoint from "@/shared/utils/geometry/IPoint";
+import type IRect from "@/shared/utils/geometry/IRect";
+
 import rectangle from "./rectangle";
 
 /** 只移动手柄对应的边，拖过对边时重新确定左上角。 */

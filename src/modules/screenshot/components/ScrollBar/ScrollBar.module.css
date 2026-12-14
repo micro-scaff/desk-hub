@@ -1,0 +1,21 @@
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: var(--surface);
+  height: 100%;
+  font-size: 13px;
+  gap: 8px;
+}
+
+.bar span {
+  flex: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.bar button {
+  padding: 4px 11px;
+  min-height: 30px;
+}

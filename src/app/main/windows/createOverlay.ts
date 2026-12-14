@@ -23,7 +23,7 @@ export default function createOverlay(bounds: Electron.Rectangle): BrowserWindow
     acceptFirstMouse: true
   });
 
-  loadWindow(overlay, true);
+  loadWindow(overlay, "overlay");
 
   return overlay;
 }

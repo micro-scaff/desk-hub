@@ -1,6 +1,6 @@
 # DeskHub
 
-桌面工具集散中心，持续增加各种常用工具。
+面向 Apple Silicon Mac 和 Windows x64 的桌面办公工具箱。截图、图片、文档和文字在本地处理。
 
 ## 本地运行
 
@@ -10,8 +10,18 @@
 
 ## 使用
 
+侧边栏按用途分成五组，点击组名展开或收起。输入工具名或分类名可以筛选，回车打开第一项。设置页和托盘菜单使用同一份分组。
+
+| 分类       | 工具                                                                                |
+| ---------- | ----------------------------------------------------------------------------------- |
+| 截图与识别 | 屏幕截图、滚动截图、图片转文字                                                      |
+| 图片处理   | 证件照制作、身份证排版、批量加水印、图片拼接、扫描件优化、签名提取                  |
+| PDF 文档   | 图片转 PDF、PDF 合并、PDF 拆分、PDF 加水印、PDF 提取文字、PDF 转 Word、PDF 转 Excel |
+| 文字与文件 | 批量重命名、文字格式清理、信息提取、敏感信息脱敏、身份证信息校验                    |
+| 日常办公   | 中国日历、桌面便签、待办事项                                                        |
+
 - 默认截图快捷键为 macOS 的 `⌘ Shift 2` 和 Windows 的 `Alt Shift S`。首次在 macOS 截图时，按系统提示授予屏幕录制权限。框选后可直接编辑，按 Esc 取消。
-- 图片转文字和证件照换底支持拖放、粘贴或打开本地图片。模型随程序分发，来源和许可见 [NOTICE](resources/models/NOTICE.txt)。
+- 图片转文字和证件照制作支持拖放、粘贴或打开本地图片。模型随程序分发，来源和许可见 [NOTICE](resources/models/NOTICE.txt)。
 - 中国日历内置 2026、2027 年中国大陆放假调休安排，日程保存在应用用户数据目录。
 - 设置中可以调整工具开关、截图快捷键、常驻行为和主题。默认主题色为 `#8050C7`。
 
@@ -24,9 +34,31 @@
 - **水印**支持文字和自定义图片。在弹窗内选择、拖入或粘贴图片可保留透明背景。可在预览中点击或拖动定位，调节大小、不透明度、旋转角度，或勾选「平铺水印」。按 Esc 只关闭弹窗。
 - **撤销和重做**使用 `⌘/Ctrl + Z` 和 `⌘/Ctrl + Shift + Z`。复制、另存 PNG 和提取文字均使用带标注的选区，按原图像素输出。
 
+### 滚动截图
+
+在「滚动截图」里开始框选，避开页眉、导航等固定区域。回到原窗口手动向下滚动，每次不超过半屏，等控制条上的高度增加后再继续。点击「完成」或满 3 分钟后进入截图编辑器。遇到大段空白、重复图案或动态画面时，建议检查拼接位置。
+
+### 图片处理与打印
+
+- **证件照制作**支持换底、缩放和移动。可选一寸、二寸、小二寸、原始尺寸或自定义像素，保存为 PNG、JPG 或六寸排版 PDF。
+- **身份证排版**先裁去证件四周多余的背景，再按正反面顺序导入，生成 A4 版面。打印时选择实际大小。
+- **批量加水印**可复用文字或图片水印，多图结果导出为 ZIP。**图片拼接**支持横排、竖排和网格布局。
+- **扫描件优化**支持旋转、纠偏与黑白、灰度处理。**签名提取**可调整笔迹和背景分离效果，导出透明 PNG。
+
+### PDF 文档
+
+- 图片转 PDF 和 PDF 合并按队列顺序处理。拆分时可以输入 `1-3,5,7`，输出选页 PDF 或逐页打包的 ZIP。PDF 加水印支持为指定页面添加文字水印。请先解密受密码保护的文件。
+- 提取文字、转 Word 和转 Excel 时优先读取文字层，缺少文字时使用本地 OCR，也可以强制识别。Word 输出带分页的可编辑文字，图片和复杂版式不会保留。Excel 每页生成一张工作表，按文字位置推断列，扫描页按识别出的空白分列。复杂表格需要复核。
+
+### 文字、文件与日常办公
+
+- 文字工具支持粘贴或导入 TXT、CSV、TSV。信息提取和脱敏使用匹配规则，分享前请复核遗漏和误匹配。身份证信息校验只检查 18 位号码的格式、出生日期与校验码，不能核实身份。
+- 批量重命名会预览变化和冲突，确认后在原目录执行。当前批次支持撤销上一次操作。为避免覆盖同名文件，改名需要所在文件系统支持硬链接。
+- 桌面便签可以独立打开、改色和置顶。待办事项可设置截止时间，应用运行且系统允许通知时才会提醒。
+
 ## 项目结构
 
-四个工具都在 `src/modules/` 下，各自维护页面和业务逻辑。`src/app/` 负责注册工具和协调跨工具操作。目录树按侧边栏顺序列出工具。
+24 个工具入口按业务放在 `src/modules/` 下的 10 个模块中。相近的工具共用模块内的输入、预览和导出逻辑，各自维护操作状态。`src/app/` 负责注册工具和协调跨工具操作。
 
 - 一个实现文件只导出一个成员，类型也单独计算。拆分后的文件使用默认导出，由同组的 `index.ts` 统一具名转出。仅供内部使用的辅助函数可以留在实现文件中。
 - 例如[日历页面](src/modules/calendar/index.tsx)从 [services](src/modules/calendar/services/index.ts) 引入日程操作，从 [types](src/modules/calendar/types/index.ts) 引入类型。[读取](src/modules/calendar/services/readAppointments.ts)与[保存](src/modules/calendar/services/saveAppointment.ts)直接引用同组的校验函数，避免循环依赖。
@@ -39,8 +71,8 @@
 ```text
 desk-hub/
 ├── src/                                             # 应用源码
-│   ├── modules/                                     # 四个独立工具，按侧边栏顺序排列
-│   │   ├── screenshot/                              # 屏幕截图
+│   ├── modules/                                     # 按用途划分的独立业务模块
+│   │   ├── screenshot/                              # 屏幕截图、图片编辑和滚动截图
 │   │   │   ├── index.tsx                            # 截图、打开图片、拖放及粘贴入口
 │   │   │   ├── components/
 │   │   │   │   ├── index.ts                         # 统一导出截图组件
@@ -55,27 +87,21 @@ desk-hub/
 │   │   │   │   ├── Overlay/
 │   │   │   │   │   ├── Overlay.tsx                  # 全屏框选窗口
 │   │   │   │   │   └── Overlay.module.css
+│   │   │   │   ├── ScrollBar/
+│   │   │   │   │   ├── ScrollBar.tsx                # 滚动时显示拼接进度和完成、取消按钮
+│   │   │   │   │   └── ScrollBar.module.css
+│   │   │   │   ├── ScrollSelection/
+│   │   │   │   │   ├── ScrollSelection.tsx          # 框选滚动截图的采集区域
+│   │   │   │   │   └── ScrollSelection.module.css
 │   │   │   │   ├── Selection/
 │   │   │   │   │   ├── Selection.tsx                # 选区边框、手柄与尺寸
 │   │   │   │   │   └── Selection.module.css
 │   │   │   │   ├── Toolbar/
 │   │   │   │   │   ├── Toolbar.tsx                  # 撤销、重做、提取文字、复制与保存
 │   │   │   │   │   └── Toolbar.module.css
-│   │   │   │   ├── ToolPicker/
-│   │   │   │   │   ├── ToolPicker.tsx               # 标注工具与颜色选择
-│   │   │   │   │   └── ToolPicker.module.css
-│   │   │   │   ├── WatermarkDialog/
-│   │   │   │   │   ├── WatermarkDialog.tsx          # 水印预览与确认，取消时保留原图
-│   │   │   │   │   └── WatermarkDialog.module.css
-│   │   │   │   ├── WatermarkPreview/
-│   │   │   │   │   ├── WatermarkPreview.tsx         # 按当前选区预览水印并拖动定位
-│   │   │   │   │   └── WatermarkPreview.module.css
-│   │   │   │   ├── WatermarkSliders/
-│   │   │   │   │   ├── WatermarkSliders.tsx         # 调节大小、不透明度与旋转角度
-│   │   │   │   │   └── WatermarkSliders.module.css
-│   │   │   │   └── WatermarkSource/
-│   │   │   │       ├── WatermarkSource.tsx          # 文字颜色和水印图片选择
-│   │   │   │       └── WatermarkSource.module.css
+│   │   │   │   └── ToolPicker/
+│   │   │   │       ├── ToolPicker.tsx               # 标注工具与颜色选择
+│   │   │   │       └── ToolPicker.module.css
 │   │   │   ├── hooks/
 │   │   │   │   ├── index.ts                         # 统一导出截图交互逻辑
 │   │   │   │   ├── useAnnotationHistory.ts          # 标注历史与撤销重做
@@ -83,8 +109,7 @@ desk-hub/
 │   │   │   │   ├── useEditorActions.ts              # 快捷键和选区导出
 │   │   │   │   ├── useEditorImage.ts                # 加载图片与初始化选区
 │   │   │   │   ├── useEditorNotice.ts               # 管理截图编辑器的操作提示
-│   │   │   │   ├── useScreenshotSource.ts           # 导入、粘贴和截图，校验换图并释放旧地址
-│   │   │   │   └── useWatermarkSource.ts            # 保留文字及图片草稿，处理异步换图
+│   │   │   │   └── useScreenshotSource.ts           # 导入、粘贴和截图，校验换图并释放旧地址
 │   │   │   ├── types/                               # 截图交互类型
 │   │   │   │   ├── index.ts                         # 统一导出截图交互类型
 │   │   │   │   ├── IBoardControls.ts                # 画布与拖拽共享的状态及回调
@@ -95,13 +120,10 @@ desk-hub/
 │   │   │   │   │   ├── index.ts                     # 统一导出画布绘制与裁剪
 │   │   │   │   │   ├── cropImage.ts                 # 裁出带标注的选区图片
 │   │   │   │   │   ├── IShape.ts                    # 单条标注的几何与样式信息
-│   │   │   │   │   ├── IWatermark.ts                # 水印内容、样式和相对位置
 │   │   │   │   │   ├── paint.ts                     # 重绘图形、文字和马赛克
 │   │   │   │   │   ├── paintCover.ts                # 为局部遮挡铺底并居中裁剪自定义图片
-│   │   │   │   │   ├── paintWatermark.ts            # 在原图选区内绘制单枚或平铺水印
 │   │   │   │   │   ├── TAnnotation.ts               # 标注历史中的绘图或水印记录
-│   │   │   │   │   ├── TDrawingTool.ts              # 标注工具类型
-│   │   │   │   │   └── validateSource.ts            # 校验编辑器及标注素材的格式
+│   │   │   │   │   └── TDrawingTool.ts              # 标注工具类型
 │   │   │   │   ├── drag/                            # 选区拖拽和标注轨迹
 │   │   │   │   │   ├── index.ts                     # 统一导出选区拖拽和标注轨迹
 │   │   │   │   │   ├── beginDrag.ts                 # 根据落点和工具确定拖拽行为
@@ -110,10 +132,7 @@ desk-hub/
 │   │   │   │   │   └── TDrag.ts                     # 拖拽动作及其初始状态
 │   │   │   │   └── geometry/                        # 坐标与几何计算
 │   │   │   │       ├── index.ts                     # 统一导出坐标与几何计算
-│   │   │   │       ├── clamp.ts                     # 限制数值范围
 │   │   │   │       ├── imageBounds.ts               # 计算原图的完整边界
-│   │   │   │       ├── IPoint.ts                    # 原图像素坐标
-│   │   │   │       ├── IRect.ts                     # 原图矩形范围
 │   │   │   │       ├── rectangle.ts                 # 按两个端点构造选区
 │   │   │   │       ├── resize.ts                    # 按手柄方向调整选区
 │   │   │   │       └── toPoint.ts                   # 将指针坐标映射到原图像素
@@ -126,11 +145,22 @@ desk-hub/
 │   │   │   │   │   ├── readScreens.ts               # 按物理分辨率采集画面并处理超时
 │   │   │   │   │   ├── requestPermission.ts         # 引导用户打开屏幕录制权限设置
 │   │   │   │   │   └── watchDisplays.ts             # 监听显示器增减与尺寸变化
-│   │   │   │   └── overlays.ts                      # 浮层创建、显示与销毁
+│   │   │   │   ├── overlays.ts                      # 浮层创建、显示与销毁
+│   │   │   │   ├── registerActions.ts               # 注册截图动作和控制条事件
+│   │   │   │   └── scroll/                          # 连续采集和拼接
+│   │   │   │       ├── index.ts                     # 统一导出滚动截图处理方法
+│   │   │   │       ├── captureScroll.ts             # 定时采集选区并拼接长图
+│   │   │   │       ├── controlBounds.ts             # 计算控制条位置与遮挡范围
+│   │   │   │       ├── createStrip.ts               # 裁切采样帧，合成新增的图像区域
+│   │   │   │       ├── findOffset.ts                # 比对相邻帧，定位重叠区域
+│   │   │   │       └── waitForControls.ts           # 等待控制条加载或超时退出
 │   │   │   ├── preload.ts                           # 截图专用的进程间通信接口
 │   │   │   ├── assets/                              # 本地示例资源
 │   │   │   │   └── landscape.jpg                    # 编辑器示例图
-│   │   │   └── screenshot.module.css
+│   │   │   ├── screenshot.module.css
+│   │   │   └── scroll/                              # 滚动截图工具页
+│   │   │       ├── index.tsx                        # 开始滚动截图与操作指引
+│   │   │       └── scroll.module.css
 │   │   ├── ocr/                                     # 图片转文字
 │   │   │   ├── index.tsx                            # 图片预览和识别结果界面
 │   │   │   ├── components/
@@ -149,6 +179,198 @@ desk-hub/
 │   │   │           ├── isVertical.ts                # 根据文字框宽高判断阅读方向
 │   │   │           ├── lineGroups.ts                # 对文字区域分行并按阅读顺序排列
 │   │   │           └── textRegions.ts               # 查找文字连通区域并补齐边缘
+│   │   ├── id-photo/                                # 证件照制作与打印排版
+│   │   │   ├── index.tsx                            # 导入、调整与导出证件照
+│   │   │   ├── components/
+│   │   │   │   ├── index.ts                         # 统一导出证件照组件及默认底色
+│   │   │   │   ├── PortraitControls/
+│   │   │   │   │   ├── PortraitControls.tsx         # 底色、格式和缩放控件
+│   │   │   │   │   ├── defaultColor.ts              # 默认照片底色，独立于应用主题色
+│   │   │   │   │   └── PortraitControls.module.css
+│   │   │   │   ├── PortraitAdjust/
+│   │   │   │   │   ├── PortraitAdjust.tsx           # 调整人像缩放比例和位置
+│   │   │   │   │   └── PortraitAdjust.module.css
+│   │   │   │   └── PortraitSize/
+│   │   │   │       ├── PortraitSize.tsx             # 选择证件规格和自定义尺寸
+│   │   │   │       └── PortraitSize.module.css
+│   │   │   ├── hooks/
+│   │   │   │   ├── index.ts                         # 统一导出交互逻辑
+│   │   │   │   └── usePortrait.ts                   # 人像提取、预览与资源释放
+│   │   │   ├── services/
+│   │   │   │   └── engine.ts                        # MODNet 人像分割
+│   │   │   ├── utils/
+│   │   │   │   ├── index.ts                         # 统一导出人像处理
+│   │   │   │   ├── composite.ts                     # 导出时合成底色和人像
+│   │   │   │   ├── separatePortrait.ts              # 根据灰度蒙版生成人像透明通道
+│   │   │   │   ├── framePortrait.ts                 # 按目标尺寸定位和裁切人物
+│   │   │   │   └── printSheet.ts                    # 将多张证件照排在六寸相纸上
+│   │   │   ├── id-photo.module.css                  # 提取人像时的页面加载状态
+│   │   │   └── types/                               # 类型定义
+│   │   │       ├── index.ts                         # 统一导出类型定义
+│   │   │       ├── IControls.ts                     # 证件照操作面板属性
+│   │   │       └── IPortraitSettings.ts             # 证件照裁剪与输出参数
+│   │   ├── image-tools/                             # 多图处理、扫描件与签名
+│   │   │   ├── index.tsx                            # 按工具选择多图或文档处理页面
+│   │   │   ├── image-tools.module.css
+│   │   │   ├── components/                          # 页面组件
+│   │   │   │   ├── index.ts                         # 统一导出页面组件
+│   │   │   │   ├── BatchOptions/
+│   │   │   │   │   └── BatchOptions.tsx             # 选择批量水印与预览方式
+│   │   │   │   ├── CardOptions/
+│   │   │   │   │   └── CardOptions.tsx              # 设置身份证正反面排版
+│   │   │   │   ├── CollectionTool/
+│   │   │   │   │   └── CollectionTool.tsx           # 多图导入、预览和导出
+│   │   │   │   ├── DocumentTool/
+│   │   │   │   │   └── DocumentTool.tsx             # 扫描件优化和签名提取工作区
+│   │   │   │   ├── Gallery/
+│   │   │   │   │   ├── Gallery.tsx                  # 多图预览与选择
+│   │   │   │   │   └── Gallery.module.css
+│   │   │   │   ├── ImageList/
+│   │   │   │   │   ├── ImageList.tsx                # 管理已导入的图片及顺序
+│   │   │   │   │   └── ImageList.module.css
+│   │   │   │   ├── ScanOptions/
+│   │   │   │   │   └── ScanOptions.tsx              # 调整扫描件颜色与角度
+│   │   │   │   ├── SignatureOptions/
+│   │   │   │   │   └── SignatureOptions.tsx         # 配置签名背景过滤和笔迹颜色
+│   │   │   │   └── StitchOptions/
+│   │   │   │       └── StitchOptions.tsx            # 设置拼接方式与间距
+│   │   │   ├── hooks/                               # 交互逻辑
+│   │   │   │   ├── index.ts                         # 统一导出交互逻辑
+│   │   │   │   ├── useCollection.ts                 # 管理图片集合和文件导入
+│   │   │   │   └── useComposition.ts                # 根据参数生成排版预览
+│   │   │   ├── types/                               # 类型定义
+│   │   │   │   ├── index.ts                         # 统一导出类型定义
+│   │   │   │   ├── IAsset.ts                        # 已导入的图片及尺寸信息
+│   │   │   │   ├── IFilterProps.ts                  # 图像过滤选项的组件属性
+│   │   │   │   ├── IFilters.ts                      # 扫描和签名处理参数
+│   │   │   │   ├── IMontage.ts                      # 多图排版参数
+│   │   │   │   └── ITool.ts                         # 图片工具页面属性
+│   │   │   └── utils/                               # 工具函数
+│   │   │       ├── index.ts                         # 统一导出工具函数
+│   │   │       ├── archiveImages.ts                 # 将多张水印图片打包为 ZIP
+│   │   │       ├── cards.ts                         # 按证件大小排版正反面
+│   │   │       ├── filterDocument.ts                # 将扫描或签名处理应用到画布
+│   │   │       ├── layout.ts                        # 计算多图排版的位置和尺寸
+│   │   │       ├── markImage.ts                     # 向单张图片绘制选定水印
+│   │   │       ├── readAsset.ts                     # 读取并校验图片素材
+│   │   │       ├── scanPixels.ts                    # 增强对比度及处理灰度、黑白效果
+│   │   │       ├── signaturePixels.ts               # 分离签名笔迹与纸张背景
+│   │   │       ├── skewAngle.ts                     # 估计扫描件倾斜角度
+│   │   │       └── stitch.ts                        # 在画布上拼接多张图片
+│   │   ├── pdf/                                     # PDF 合并、拆分、水印与格式转换
+│   │   │   ├── index.tsx                            # 组合文件队列、选项与页面预览
+│   │   │   ├── components/                          # 页面组件
+│   │   │   │   ├── index.ts                         # 统一导出页面组件
+│   │   │   │   ├── FileQueue/
+│   │   │   │   │   ├── FileQueue.tsx                # 管理输入文件与顺序
+│   │   │   │   │   └── FileQueue.module.css
+│   │   │   │   ├── FileRow/
+│   │   │   │   │   ├── FileRow.tsx                  # 文件信息与单项操作
+│   │   │   │   │   └── FileRow.module.css
+│   │   │   │   ├── OptionsPanel/
+│   │   │   │   │   ├── OptionsPanel.tsx             # 页码范围与转换选项
+│   │   │   │   │   └── OptionsPanel.module.css
+│   │   │   │   ├── PagePreview/
+│   │   │   │   │   ├── PagePreview.tsx              # 查看文档页面和文字结果
+│   │   │   │   │   └── PagePreview.module.css
+│   │   │   │   ├── TextResult/
+│   │   │   │   │   ├── TextResult.tsx               # 显示文字提取结果
+│   │   │   │   │   └── TextResult.module.css
+│   │   │   │   └── WatermarkFields/
+│   │   │   │       └── WatermarkFields.tsx          # PDF 文字水印参数
+│   │   │   ├── hooks/                               # 交互逻辑
+│   │   │   │   ├── index.ts                         # 统一导出交互逻辑
+│   │   │   │   ├── usePdfJob.ts                     # 管理文件选择、任务进度和保存
+│   │   │   │   └── usePdfPreview.ts                 # 按需加载预览页并清理旧请求
+│   │   │   ├── types/                               # 类型定义
+│   │   │   │   ├── index.ts                         # 统一导出类型定义
+│   │   │   │   ├── IPdfOptions.ts                   # PDF 处理与输出选项
+│   │   │   │   ├── IQueueItem.ts                    # 文件队列项
+│   │   │   │   ├── IRunContext.ts                   # 任务状态和进度回调
+│   │   │   │   ├── ITextPage.ts                     # 单页文字识别结果
+│   │   │   │   ├── ITextRun.ts                      # 带位置的文本片段
+│   │   │   │   └── TPdfMode.ts                      # PDF 工具标识
+│   │   │   ├── services/                            # 业务处理方法
+│   │   │   │   ├── index.ts                         # 统一导出业务处理方法
+│   │   │   │   ├── convertFiles.ts                  # 按工具类型调度文档转换
+│   │   │   │   ├── loadPdf.ts                       # 读取待修改的 PDF 文件
+│   │   │   │   ├── mergeFiles.ts                    # 按顺序合并 PDF 或图片
+│   │   │   │   ├── previewPage.ts                   # 生成指定页面的预览图
+│   │   │   │   ├── queueItems.ts                    # 检查输入文件并构建队列
+│   │   │   │   ├── readPages.ts                     # 提取原生文字或调用本地 OCR
+│   │   │   │   ├── renderPage.ts                    # 将 PDF 页面绘制到画布
+│   │   │   │   ├── splitFile.ts                     # 提取页码范围或逐页打包
+│   │   │   │   ├── watermarkPdf.ts                  # 将文字水印写入指定页
+│   │   │   │   ├── withPdf.ts                       # 管理 PDF.js 文档和本地资源
+│   │   │   │   ├── writeExcel.ts                    # 将识别的表格行写入 XLSX
+│   │   │   │   └── writeWord.ts                     # 将分段文本与分页写入 DOCX
+│   │   │   └── utils/                               # 工具函数
+│   │   │       ├── index.ts                         # 统一导出工具函数
+│   │   │       ├── actions.ts                       # 各工具的操作和导出提示
+│   │   │       ├── normalizeText.ts                 # 清理导出文本中的特殊字符
+│   │   │       ├── options.ts                       # PDF 工具默认选项
+│   │   │       ├── pageNumbers.ts                   # 解析和校验页码范围
+│   │   │       └── textRows.ts                      # 按文字位置推断行列
+│   │   ├── rename/                                  # 批量重命名
+│   │   │   ├── index.tsx                            # 选择文件、预览和应用改名
+│   │   │   ├── components/                          # 页面组件
+│   │   │   │   ├── index.ts                         # 统一导出页面组件
+│   │   │   │   ├── RenamePreview/
+│   │   │   │   │   ├── RenamePreview.tsx            # 预览文件名与冲突信息
+│   │   │   │   │   └── RenamePreview.module.css
+│   │   │   │   └── RenameRules/
+│   │   │   │       ├── RenameRules.tsx              # 配置文件名替换和编号
+│   │   │   │       └── RenameRules.module.css
+│   │   │   ├── hooks/                               # 交互逻辑
+│   │   │   │   ├── index.ts                         # 统一导出交互逻辑
+│   │   │   │   └── useRename.ts                     # 管理批次、预览和撤销状态
+│   │   │   ├── types/                               # 类型定义
+│   │   │   │   ├── index.ts                         # 统一导出类型定义
+│   │   │   │   ├── IRenameBatch.ts                  # 批次标识和重命名预览
+│   │   │   │   ├── IRenameRow.ts                    # 单个文件的改名计划
+│   │   │   │   └── IRenameRule.ts                   # 批量改名规则
+│   │   │   ├── main/                                # 主进程逻辑
+│   │   │   │   ├── index.ts                         # 统一导出文件选择与改名注册方法
+│   │   │   │   ├── files/                           # 文件名生成、安全检查与提交
+│   │   │   │   │   ├── index.ts                     # 统一导出文件操作方法
+│   │   │   │   │   ├── buildNames.ts                # 根据规则生成文件名
+│   │   │   │   │   ├── checkName.ts                 # 检查跨平台文件名限制
+│   │   │   │   │   ├── commitNames.ts               # 执行改名并在失败时回滚
+│   │   │   │   │   ├── inspectNames.ts              # 检查源文件和目标冲突
+│   │   │   │   │   ├── IRenameFile.ts               # 源文件路径与身份信息
+│   │   │   │   │   └── readIdentity.ts              # 读取文件标识，防止误改已替换文件
+│   │   │   │   ├── pickFiles.ts                     # 选择本批次可处理的文件
+│   │   │   │   └── registerRename.ts                # 注册重命名、确认和撤销操作
+│   │   │   ├── preload.ts                           # 批量重命名通信接口
+│   │   │   └── page.module.css
+│   │   ├── text-tools/                              # 文字清理、信息提取、脱敏与号码校验
+│   │   │   ├── index.tsx                            # 原文、处理选项与结果预览
+│   │   │   ├── components/                          # 页面组件
+│   │   │   │   ├── index.ts                         # 统一导出页面组件
+│   │   │   │   ├── TextOptions/
+│   │   │   │   │   ├── TextOptions.tsx              # 配置清理、提取与脱敏规则
+│   │   │   │   │   └── TextOptions.module.css
+│   │   │   │   └── TextPanel/
+│   │   │   │       ├── TextPanel.tsx                # 编辑原文和查看处理结果
+│   │   │   │       └── TextPanel.module.css
+│   │   │   ├── hooks/                               # 交互逻辑
+│   │   │   │   ├── index.ts                         # 统一导出交互逻辑
+│   │   │   │   └── useTextActions.ts                # 导入文本、复制与保存
+│   │   │   ├── types/                               # 类型定义
+│   │   │   │   ├── index.ts                         # 统一导出类型定义
+│   │   │   │   ├── ITextResult.ts                   # 文字处理结果与统计
+│   │   │   │   └── TTextMode.ts                     # 文字工具标识
+│   │   │   ├── services/                            # 业务处理方法
+│   │   │   │   ├── index.ts                         # 统一导出业务处理方法
+│   │   │   │   ├── checkId.ts                       # 检查身份证格式、出生日期与校验码
+│   │   │   │   ├── checkIds.ts                      # 逐行校验身份证号码
+│   │   │   │   ├── cleanText.ts                     # 清理空白、换行和重复内容
+│   │   │   │   ├── extractFields.ts                 # 提取指定类型的字段
+│   │   │   │   ├── fieldPatterns.ts                 # 常用信息匹配规则
+│   │   │   │   ├── loadText.ts                      # 读取本地文本文件
+│   │   │   │   ├── maskFields.ts                    # 按字段规则隐藏敏感内容
+│   │   │   │   └── textTools.ts                     # 调度不同的文字处理方法
+│   │   │   └── page.module.css
 │   │   ├── calendar/                                # 中国日历
 │   │   │   ├── index.tsx                            # 组合日历页面与选中日期状态
 │   │   │   ├── components/
@@ -198,23 +420,50 @@ desk-hub/
 │   │   │   │   ├── ICalendarDay.ts                  # 月视图与日程侧栏共用的日期信息
 │   │   │   │   └── IEditor.ts                       # 日程编辑动作与当前草稿
 │   │   │   └── calendar.module.css                  # 日历布局、调休状态与共用样式
-│   │   └── id-photo/                                # 证件照换底
-│   │       ├── index.tsx                            # 导入、预览与导出证件照
-│   │       ├── components/
-│   │       │   ├── index.ts                         # 统一导出证件照组件及默认底色
-│   │       │   └── PortraitControls/
-│   │       │       ├── PortraitControls.tsx         # 底色、格式和缩放控件
-│   │       │       ├── defaultColor.ts              # 默认照片底色，独立于应用主题色
-│   │       │       └── PortraitControls.module.css
-│   │       ├── hooks/
-│   │       │   └── usePortrait.ts                   # 人像提取、预览与资源释放
-│   │       ├── services/
-│   │       │   └── engine.ts                        # MODNet 人像分割
-│   │       ├── utils/
-│   │       │   ├── index.ts                         # 统一导出人像处理
-│   │       │   ├── composite.ts                     # 导出时合成底色和人像
-│   │       │   └── separatePortrait.ts              # 根据灰度蒙版生成人像透明通道
-│   │       └── id-photo.module.css                  # 提取人像时的页面加载状态
+│   │   ├── notes/                                   # 桌面便签
+│   │   │   ├── index.tsx                            # 搜索、新建与管理便签
+│   │   │   ├── notes.module.css
+│   │   │   ├── components/                          # 页面组件
+│   │   │   │   ├── index.ts                         # 统一导出页面组件
+│   │   │   │   └── StickyWindow/
+│   │   │   │       ├── StickyWindow.tsx             # 独立桌面便签编辑窗
+│   │   │   │       └── StickyWindow.module.css
+│   │   │   ├── hooks/                               # 交互逻辑
+│   │   │   │   ├── index.ts                         # 统一导出交互逻辑
+│   │   │   │   └── useNotes.ts                      # 读取便签列表并同步窗口变更
+│   │   │   ├── types/                               # 类型定义
+│   │   │   │   ├── index.ts                         # 统一导出类型定义
+│   │   │   │   └── INote.ts                         # 便签内容、颜色和置顶状态
+│   │   │   ├── main/                                # 主进程逻辑
+│   │   │   │   └── index.ts                         # 便签编辑窗管理和本地保存
+│   │   │   ├── preload.ts                           # 便签窗口通信与同步接口
+│   │   │   └── utils/                               # 工具函数
+│   │   │       ├── index.ts                         # 统一导出工具函数
+│   │   │       ├── tones.ts                         # 便签可选底色
+│   │   │       └── validNotes.ts                    # 校验本地便签记录
+│   │   └── tasks/                                   # 待办事项
+│   │       ├── index.tsx                            # 待办筛选、编辑与列表
+│   │       ├── tasks.module.css
+│   │       ├── components/                          # 页面组件
+│   │       │   ├── index.ts                         # 统一导出页面组件
+│   │       │   ├── TaskForm/
+│   │       │   │   ├── TaskForm.tsx                 # 新增或编辑待办事项
+│   │       │   │   └── TaskForm.module.css
+│   │       │   └── TaskList/
+│   │       │       ├── TaskList.tsx                 # 查看和操作待办列表
+│   │       │       └── TaskList.module.css
+│   │       ├── hooks/                               # 交互逻辑
+│   │       │   ├── index.ts                         # 统一导出交互逻辑
+│   │       │   └── useTasks.ts                      # 管理待办数据和保存状态
+│   │       ├── types/                               # 类型定义
+│   │       │   ├── index.ts                         # 统一导出类型定义
+│   │       │   └── ITask.ts                         # 待办内容、时间和完成状态
+│   │       ├── main/                                # 主进程逻辑
+│   │       │   └── index.ts                         # 应用运行期间的到期提醒
+│   │       └── utils/                               # 工具函数
+│   │           ├── index.ts                         # 统一导出工具函数
+│   │           ├── parseTasks.ts                    # 校验本地待办记录
+│   │           └── sortTasks.ts                     # 按完成状态和时间排列待办
 │   ├── app/                                         # 应用启动与工具间协作
 │   │   ├── main/                                    # Electron 主进程及图像处理进程入口
 │   │   │   ├── index.ts                             # 启动应用与连接各项系统服务
@@ -222,7 +471,9 @@ desk-hub/
 │   │   │   │   ├── index.ts                         # 统一导出窗口创建和加载
 │   │   │   │   ├── createMainWindow.ts              # 创建主窗口并处理关闭与常驻行为
 │   │   │   │   ├── createNavigation.ts              # 页面就绪后投递跳转和截图识别请求
+│   │   │   │   ├── createNote.ts                    # 创建桌面便签窗口
 │   │   │   │   ├── createOverlay.ts                 # 按显示器边界创建截图浮层
+│   │   │   │   ├── createScrollBar.ts               # 创建滚动截图控制条
 │   │   │   │   ├── loadWindow.ts                    # 加载开发或生产入口并限制窗口导航
 │   │   │   │   └── webPreferences.ts                # 主窗口和浮层的预加载与隔离配置
 │   │   │   ├── tray.ts                              # 托盘图标、菜单与工具入口
@@ -232,18 +483,22 @@ desk-hub/
 │   │   ├── preload/
 │   │   │   └── index.ts                             # 向页面提供 window.deskHub 接口
 │   │   ├── registry/
-│   │   │   └── tools.tsx                            # 注册工具图标、懒加载页面并传入回调
+│   │   │   ├── tools.tsx                            # 按需加载并组合工具页面
+│   │   │   └── icons.ts                             # 工具和分类图标
 │   │   └── renderer/
+│   │       ├── index.tsx                            # 主窗口、便签、截图浮层和滚动控制条入口
 │   │       ├── index.html
-│   │       ├── index.tsx                            # 选择主窗口或截图浮层，应用主题
 │   │       ├── components/
 │   │       │   ├── index.ts                         # 统一导出应用外壳组件
 │   │       │   ├── App/
 │   │       │   │   ├── App.tsx                      # 组合侧边栏、工具页面与快捷键提示
 │   │       │   │   └── App.module.css
-│   │       │   └── Sidebar/
-│   │       │       ├── Sidebar.tsx                  # 侧边栏与工具导航按钮
-│   │       │       └── Sidebar.module.css
+│   │       │   ├── Sidebar/
+│   │       │   │   ├── Sidebar.tsx                  # 搜索与分组导航
+│   │       │   │   └── Sidebar.module.css
+│   │       │   └── Brand/
+│   │       │       ├── Brand.tsx                    # 侧边栏品牌标识
+│   │       │       └── Brand.module.css
 │   │       ├── hooks/
 │   │       │   └── useToolNavigation.ts             # 页面状态、导航事件与截图转文字
 │   │       └── env.d.ts                             # 渲染进程全局类型声明
@@ -252,12 +507,15 @@ desk-hub/
 │   │   │   ├── index.ts                             # 统一导出系统图片操作
 │   │   │   ├── registerImageIo.ts                   # 注册剪贴板与保存对话框操作
 │   │   │   └── validateImage.ts                     # 检查输入图片的字节大小
-│   │   └── storage/                                 # 本地数据读写
-│   │       ├── index.ts                             # 统一导出本地数据读写
-│   │       ├── pathFor.ts                           # 区分全局设置与各工具的数据路径
-│   │       ├── readData.ts                          # 读取并解析本地存档
-│   │       ├── TDataKey.ts                          # 可持久化的数据类别
-│   │       └── writeData.ts                         # 先写临时文件再替换原存档
+│   │   ├── storage/                                 # 本地数据读写
+│   │   │   ├── index.ts                             # 统一导出本地数据读写
+│   │   │   ├── pathFor.ts                           # 区分全局设置与各工具的数据路径
+│   │   │   ├── readData.ts                          # 读取并解析本地存档
+│   │   │   ├── TDataKey.ts                          # 可持久化的数据类别
+│   │   │   └── writeData.ts                         # 先写临时文件再替换原存档
+│   │   └── files/                                   # 文件导出与系统保存对话框
+│   │       ├── index.ts                             # 统一导出文件操作方法
+│   │       └── registerFileExport.ts                # 检查导出格式并打开系统保存对话框
 │   ├── shared/                                      # 跨工具复用的类型、组件与方法
 │   │   ├── components/                              # 跨工具复用的界面组件
 │   │   │   ├── index.ts                             # 统一导出公共组件
@@ -273,26 +531,57 @@ desk-hub/
 │   │   │   ├── ImageWorkspace/
 │   │   │   │   ├── ImageWorkspace.tsx               # 图片工具的双栏布局、操作区与错误提示
 │   │   │   │   └── ImageWorkspace.module.css
-│   │   │   └── ImportArea/
-│   │   │       ├── ImportArea.tsx                   # 文件选择、拖放与导入控件
-│   │   │       └── ImportArea.module.css
+│   │   │   ├── ImportArea/
+│   │   │   │   ├── ImportArea.tsx                   # 文件选择、拖放与导入控件
+│   │   │   │   └── ImportArea.module.css
+│   │   │   ├── CanvasPreview/
+│   │   │   │   ├── CanvasPreview.tsx                # 按容器大小预览画布
+│   │   │   │   └── CanvasPreview.module.css
+│   │   │   ├── WatermarkDialog/
+│   │   │   │   ├── WatermarkDialog.tsx              # 水印预览与确认，取消时保留原图
+│   │   │   │   └── WatermarkDialog.module.css
+│   │   │   ├── WatermarkPreview/
+│   │   │   │   ├── WatermarkPreview.tsx             # 按当前选区预览水印并拖动定位
+│   │   │   │   └── WatermarkPreview.module.css
+│   │   │   ├── WatermarkSliders/
+│   │   │   │   ├── WatermarkSliders.tsx             # 调节大小、不透明度与旋转角度
+│   │   │   │   └── WatermarkSliders.module.css
+│   │   │   └── WatermarkSource/
+│   │   │       ├── WatermarkSource.tsx              # 文字颜色和水印图片选择
+│   │   │       └── WatermarkSource.module.css
 │   │   ├── hooks/                                   # 共用交互逻辑
-│   │   │   └── useImagePaste.ts                     # 剪贴板读图与粘贴事件
+│   │   │   ├── useImagePaste.ts                     # 剪贴板读图与粘贴事件
+│   │   │   ├── useImageExport.ts                    # 管理图片导出与保存反馈
+│   │   │   ├── useImageResult.ts                    # 管理图像预览结果和释放资源
+│   │   │   └── useWatermarkSource.ts                # 保留文字及图片草稿，处理异步换图
 │   │   ├── utils/                                   # 共用工具函数
-│   │   │   └── image/                               # 公共图像处理
-│   │   │       ├── index.ts                         # 统一导出公共图像处理
-│   │   │       ├── canvasBytes.ts                   # 将画布编码为 PNG 或 JPG
-│   │   │       ├── decodeImage.ts                   # 解码图片并检查像素上限
-│   │   │       ├── describeError.ts                 # 提取便于展示的错误信息
-│   │   │       ├── getCanvasContext.ts              # 获取并检查二维绘图上下文
-│   │   │       └── IImageInput.ts                   # 导入图片的二进制数据和名称
+│   │   │   ├── image/                               # 公共图像处理
+│   │   │   │   ├── index.ts                         # 统一导出公共图像处理
+│   │   │   │   ├── canvasBytes.ts                   # 将画布编码为 PNG 或 JPG
+│   │   │   │   ├── decodeImage.ts                   # 解码图片并检查像素上限
+│   │   │   │   ├── describeError.ts                 # 提取便于展示的错误信息
+│   │   │   │   ├── getCanvasContext.ts              # 获取并检查二维绘图上下文
+│   │   │   │   ├── IImageInput.ts                   # 导入图片的二进制数据和名称
+│   │   │   │   ├── canvasPage.ts                    # 将画布按指定纸张尺寸写入 PDF
+│   │   │   │   ├── createSurface.ts                 # 检查像素上限并创建画布
+│   │   │   │   └── validateSource.ts                # 校验编辑器及标注素材的格式
+│   │   │   ├── geometry/                            # 图像几何与坐标
+│   │   │   │   ├── index.ts                         # 统一导出图像几何与坐标
+│   │   │   │   ├── clamp.ts                         # 限制数值范围
+│   │   │   │   ├── IPoint.ts                        # 原图像素坐标
+│   │   │   │   └── IRect.ts                         # 原图矩形范围
+│   │   │   └── watermark/                           # 图片水印绘制与配置
+│   │   │       ├── index.ts                         # 统一导出图片水印绘制与配置
+│   │   │       ├── IWatermark.ts                    # 水印内容、样式和相对位置
+│   │   │       └── paintWatermark.ts                # 在原图选区内绘制单枚或平铺水印
 │   │   ├── contracts/
 │   │   │   └── tools/                               # 工具标识与名称
 │   │   │       ├── index.ts                         # 统一导出工具标识与名称
-│   │   │       ├── toolIds.ts                       # 侧边栏与托盘共用的工具顺序
+│   │   │       ├── toolIds.ts                       # 从工具分组生成导航顺序
 │   │   │       ├── toolNames.ts                     # 工具标识与中文名称
 │   │   │       ├── TPage.ts                         # 工具页面与设置页标识
-│   │   │       └── TToolId.ts                       # 根据工具名称表推导的工具标识
+│   │   │       ├── TToolId.ts                       # 根据工具名称表推导的工具标识
+│   │   │       └── toolGroups.ts                    # 侧边栏、托盘与设置共用的工具分组
 │   │   └── inference/
 │   │       └── index.ts                             # ONNX 会话缓存、张量转换与推理
 │   ├── settings/                                    # 全局设置
@@ -306,7 +595,8 @@ desk-hub/
 │   │   │   │   ├── General.tsx                      # 快捷键录制与常驻行为
 │   │   │   │   └── General.module.css
 │   │   │   └── ToolSettings/
-│   │   │       └── ToolSettings.tsx                 # 工具开关列表
+│   │   │       ├── ToolSettings.tsx                 # 工具开关列表
+│   │   │       └── ToolSettings.module.css
 │   │   ├── schema/                                  # 设置校验与默认值
 │   │   │   ├── index.ts                             # 统一导出设置校验与默认值
 │   │   │   ├── defaultSettings.ts                   # 按系统初始化快捷键和工具开关
@@ -331,7 +621,15 @@ desk-hub/
 │   ├── portrait.test.mjs                            # 人像蒙版、换底合成和取消任务
 │   ├── register.mjs                                 # 为 Node 测试解析源码别名与 TypeScript 扩展名
 │   ├── screenshot.test.mjs                          # 截图选区、坐标换算与自定义图片遮挡
-│   └── watermark.test.mjs                           # 文字和图片水印的布局、旋转与裁剪
+│   ├── watermark.test.mjs                           # 文字和图片水印的布局、旋转与裁剪
+│   ├── image-print.test.mjs                         # 证件照与打印版式测试
+│   ├── image-tools.test.mjs                         # 多图处理、扫描和签名提取测试
+│   ├── office.test.mjs                              # 工具分组、便签与待办测试
+│   ├── pdf-office.test.mjs                          # Word 与 Excel 输出测试
+│   ├── pdf.test.mjs                                 # 文档合并、拆分与文字处理测试
+│   ├── rename.test.mjs                              # 批量改名、冲突与撤销测试
+│   ├── scroll.test.mjs                              # 滚动截图重叠区域匹配测试
+│   └── text.test.mjs                                # 文字清理、提取、脱敏与证件校验测试
 ├── resources/                                       # 随应用分发的资源
 │   ├── models/                                      # 离线模型、字典与许可文件
 │   │   ├── ch_PP-OCRv4_det_infer.onnx
@@ -360,11 +658,12 @@ desk-hub/
 工具之间不直接导入，公共层也不依赖具体工具。运行 `npm run lint` 可检查这些依赖规则。
 
 - **截图转文字**由 [useToolNavigation.ts](src/app/renderer/hooks/useToolNavigation.ts) 接收截图、切换到 OCR 页面，再通过[工具注册表](src/app/registry/tools.tsx)把图片传给 OCR。
-- **图片转文字和证件照换底**共用 [图片导入](src/shared/components/ImportArea/ImportArea.tsx)、[预览](src/shared/components/ImagePreview/ImagePreview.tsx) 和 [ONNX 推理方法](src/shared/inference/index.ts)。[图像处理子进程](src/app/main/inference.ts)按任务调用各自的 `services/engine.ts`，文字识别和人像分割算法分别维护。
+- **图片转文字和证件照制作**共用 [图片导入](src/shared/components/ImportArea/ImportArea.tsx)、[预览](src/shared/components/ImagePreview/ImagePreview.tsx) 和 [ONNX 推理方法](src/shared/inference/index.ts)。[图像处理子进程](src/app/main/inference.ts)按任务调用各自的 `services/engine.ts`，文字识别和人像分割算法分别维护。
+- **截图与批量加水印**共用[水印面板](src/shared/components/WatermarkDialog/WatermarkDialog.tsx)和[画布绘制方法](src/shared/utils/watermark/index.ts)。PDF 模块通过应用层调用文字识别，构建时复制 PDF.js 所需的本地字体、字符映射和解码资源。
 - **系统能力**通过 [预加载脚本](src/app/preload/index.ts) 提供给页面。剪贴板、图片保存和本地存储放在 `src/platform/`，屏幕采集和框选浮层由截图模块维护。
-- **本地数据**由 [本地存储模块](src/platform/storage/index.ts) 分开保存。应用用户数据目录下的 `settings.json` 存放全局设置，`modules/calendar/data.json` 存放日程。
+- **本地数据**由 [本地存储模块](src/platform/storage/index.ts) 分开保存。应用用户数据目录下的 `settings.json` 存放全局设置，`modules/` 下的 `calendar`、`notes`、`tasks` 目录各自用 `data.json` 保存日程、便签和待办。
 
-新增工具时，在 `src/modules/` 下创建工具目录，在 [toolNames.ts](src/shared/contracts/tools/toolNames.ts) 声明标识和名称，再到 [tools.tsx](src/app/registry/tools.tsx) 注册图标、按需加载的页面和所需回调。
+新增工具时，在 `src/modules/` 中实现页面，在 [toolNames.ts](src/shared/contracts/tools/toolNames.ts) 声明标识和名称，在 [toolGroups.ts](src/shared/contracts/tools/toolGroups.ts) 选择分组，再到 [icons.ts](src/app/registry/icons.ts) 和 [tools.tsx](src/app/registry/tools.tsx) 注册图标、按需加载的页面和所需回调。
 
 ## 代码检查
 
@@ -376,7 +675,7 @@ desk-hub/
 
 | 命令                    | 配置或脚本                                 | 检查范围                                          |
 | ----------------------- | ------------------------------------------ | ------------------------------------------------- |
-| `npm test`              | [tests](tests/register.mjs)                | 主窗口和四个工具的业务回归测试                    |
+| `npm test`              | [tests](tests/register.mjs)                | 主窗口、工具注册与各模块的业务回归测试            |
 | `npm run lint:lines`    | [check-lines.mjs](scripts/check-lines.mjs) | `src/` 下的脚本、组件、样式和 HTML                |
 | `npm run lint:eslint`   | `@mt-kit/eslint-config` 的 `REACT` 预设    | JS、TS、TSX、JSON、单文件导出数量和模块边界       |
 | `npm run lint:css`      | `@mt-kit/stylelint-config/react`           | CSS 与 CSS Modules，包括样式格式化                |

@@ -1,0 +1,51 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: auto;
+  gap: 16px;
+}
+
+.panel h2 {
+  font-size: 16px;
+}
+
+.panel p {
+  line-height: 1.75;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.panel strong {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field > input,
+.field select {
+  padding: 7px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  width: 100%;
+  min-width: 0;
+  color: var(--text);
+}
+
+.check {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+  accent-color: var(--accent);
+}

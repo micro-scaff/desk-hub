@@ -1,0 +1,38 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  padding: 30px;
+  height: 100%;
+  gap: 16px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.actions h1 {
+  margin-right: auto;
+}
+
+.hint,
+.foot {
+  color: var(--muted);
+}
+
+.foot {
+  min-height: 20px;
+  font-size: 13px;
+  color: var(--accent-text);
+}
+
+.panes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1;
+  min-height: 210px;
+  gap: 16px;
+}

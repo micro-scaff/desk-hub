@@ -1,53 +1,109 @@
 .sidebar {
   display: flex;
   flex-direction: column;
-  padding: 27px 14px 20px;
+  padding: 24px 12px 14px;
   border-right: 1px solid var(--border);
   background: var(--bg);
+  min-width: 0;
+  height: 100vh;
+  min-height: 0;
   -webkit-app-region: drag;
 }
 
 .sidebar[data-mac="true"] {
-  padding-top: 48px;
+  padding-top: 40px;
 }
 
-.brand {
+.search {
   display: flex;
   align-items: center;
-  margin: 0 0 30px 11px;
-  font-size: 24px;
-  font-weight: 730;
-  letter-spacing: -0.95px;
-  gap: 10px;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--muted);
+  -webkit-app-region: no-drag;
 }
 
-.brand svg {
-  color: var(--accent);
+.search:focus-within {
+  border-color: var(--accent);
+}
+
+.search input {
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  font-size: 13px;
+  color: var(--text);
 }
 
 .sidebar nav {
-  display: grid;
-  gap: 7px;
+  margin: 14px -6px 8px;
+  padding: 0 6px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  -webkit-app-region: no-drag;
+}
+
+.sidebar summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.sidebar summary::-webkit-details-marker {
+  display: none;
+}
+
+.sidebar details:not([open]) summary svg {
+  transform: rotate(-90deg);
+}
+
+.sidebar details + details {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
 }
 
 .sidebar button {
   display: flex;
   align-items: center;
-  padding: 0 15px;
-  border-radius: 10px;
+  padding: 0 11px;
+  border-radius: 9px;
   width: 100%;
-  height: 46px;
-  font-size: 15px;
+  height: 37px;
+  font-size: 14px;
   font-weight: 500;
   text-align: left;
-  gap: 13px;
+  white-space: nowrap;
+  gap: 10px;
 }
 
-.settings {
+.sidebar nav p {
+  padding: 15px 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.sidebar .settings {
+  flex-shrink: 0;
   margin-top: auto;
 }
 
-.sidebar button:hover {
+.sidebar button:hover,
+.sidebar summary:hover {
   background: var(--hover);
 }
 
@@ -55,4 +111,22 @@
   background: var(--accent-soft);
   font-weight: 600;
   color: var(--accent-text);
+}
+
+@media (max-width: 1050px) {
+  .sidebar button {
+    padding: 0 8px;
+    font-size: 13px;
+    gap: 7px;
+  }
+}
+
+@media (max-height: 700px) {
+  .sidebar nav button {
+    height: 34px;
+  }
+
+  .sidebar summary {
+    padding-block: 6px;
+  }
 }
