@@ -1,3 +1,4 @@
+/** 注册按需加载的工具页面，并由应用层协调跨工具操作。 */
 import {
   lazy
 } from "react";
@@ -56,6 +57,10 @@ const Tasks = lazy(() => {
   return import("@/modules/tasks");
 });
 
+const Pets = lazy(() => {
+  return import("@/modules/pets");
+});
+
 interface IToolContext {
   id: TToolId;
   active: boolean;
@@ -65,7 +70,17 @@ interface IToolContext {
   image?: IImageInput & { id: string };
 }
 
-/** 工具入口按需加载。同一组的不同页面各自保存草稿，跨工具跳转由外壳负责。 */
+/**
+ * 按工具标识渲染页面，同组的不同页面各自保存草稿。
+ * @param context 工具标识、页面激活状态与跨工具操作。
+ * @param context.id 当前工具标识。
+ * @param context.active 是否为当前可见页面。
+ * @param context.shortcut 屏幕截图快捷键。
+ * @param context.openSettings 打开设置页。
+ * @param context.extractText 将图片送往文字识别页。
+ * @param context.image 其他工具传入的图片。
+ * @returns 对应工具的页面节点。
+ */
 export function renderTool({
   id, active, shortcut, openSettings, extractText, image
 }: IToolContext): ReactNode {
@@ -105,6 +120,9 @@ export function renderTool({
     }
     case "tasks": {
       return <Tasks />;
+    }
+    case "pets": {
+      return <Pets active={active} />;
     }
     case "rename": {
       return <Rename active={active} />;

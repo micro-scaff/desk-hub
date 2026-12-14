@@ -1,0 +1,112 @@
+/* 照顾卡片分别采用食盆、玩具和枕头的主题色。 */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  --tone: #ff9946;
+  --ink: light-dark(#a6470a, #ffbd80);
+  --icon-x: 0%;
+
+  display: grid;
+  grid-template-columns: 27% minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  gap: 12px 14px;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--tone) 24%, var(--surface));
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--tone) 9%, var(--surface));
+}
+
+.card[data-action="play"] {
+  --tone: #f26a98;
+  --ink: light-dark(#b72c5b, #ff9fc1);
+  --icon-x: 50%;
+}
+
+.card[data-action="rest"] {
+  --tone: #9a7ae9;
+  --ink: light-dark(#6741ae, #cbb3ff);
+  --icon-x: 100%;
+}
+
+.picture {
+  display: block;
+  background: url("../../assets/care.webp") var(--icon-x) center / 300% 100% no-repeat;
+  width: 100%;
+  max-width: 76px;
+  aspect-ratio: 1;
+  justify-self: center;
+  filter: drop-shadow(0 4px 4px color-mix(in srgb, var(--tone) 22%, transparent));
+}
+
+.meter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  font-weight: 550;
+  row-gap: 9px;
+}
+
+.meter strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.meter progress {
+  border: 0;
+  width: 100%;
+  height: 8px;
+  grid-column: 1 / -1;
+  appearance: none;
+}
+
+.meter progress::-webkit-progress-bar {
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--tone) 23%, var(--surface));
+}
+
+.meter progress::-webkit-progress-value {
+  border-radius: 6px;
+  background: var(--tone);
+  transition: width 0.35s ease-out;
+}
+
+.card button {
+  border-radius: 12px;
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--tone) 14%, transparent);
+  background: var(--surface);
+  min-height: 36px;
+  font-weight: 600;
+  color: var(--ink);
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+  grid-column: 1 / -1;
+}
+
+.card button:disabled {
+  opacity: 0.78;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.card button:hover:enabled {
+  box-shadow: 0 4px 9px color-mix(in srgb, var(--tone) 25%, transparent);
+  transform: translateY(-2px);
+}
+
+.card button:active:enabled {
+  transform: translateY(1px);
+}
+
+@media (max-width: 1020px) {
+  .card {
+    column-gap: 10px;
+    padding: 14px;
+  }
+}

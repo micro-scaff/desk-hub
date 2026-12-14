@@ -1,6 +1,6 @@
+/** 统一维护侧边栏、托盘与设置页的工具分类和顺序。 */
 import type TToolId from "./TToolId";
 
-// 侧边栏、托盘和设置共用分类，避免更新工具后各处入口不一致。
 const toolGroups: {
   label: string;
   ids: TToolId[];
@@ -51,7 +51,8 @@ const toolGroups: {
     "ids": [
       "calendar",
       "notes",
-      "tasks"
+      "tasks",
+      "pets"
     ]
   }
 ];

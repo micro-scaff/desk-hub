@@ -48,7 +48,7 @@ npm start
 | 图片处理   | 证件照制作、身份证排版、批量加水印、图片拼接、扫描件优化、签名提取                  |
 | PDF 文档   | 图片转 PDF、PDF 合并、PDF 拆分、PDF 加水印、PDF 提取文字、PDF 转 Word、PDF 转 Excel |
 | 文字与文件 | 批量重命名、文字格式清理、信息提取、敏感信息脱敏、身份证信息校验                    |
-| 日常办公   | 中国日历、桌面便签、待办事项                                                        |
+| 日常办公   | 中国日历、桌面便签、待办事项、桌面宠物                                              |
 
 - 默认截图快捷键为 macOS 的 `⌘ Shift 2` 和 Windows 的 `Alt Shift S`。首次在 macOS 截图时，按系统提示授予屏幕录制权限。框选后可直接编辑，按 Esc 取消。
 - 图片转文字和证件照制作支持拖放、粘贴或打开本地图片。模型随程序分发，来源和许可见 [NOTICE](resources/models/NOTICE.txt)。
@@ -104,9 +104,16 @@ npm start
 - 批量重命名会预览变化和冲突，确认后在原目录执行。当前批次支持撤销上一次操作。为避免覆盖同名文件，改名需要所在文件系统支持硬链接。
 - 桌面便签可以独立打开、改色和置顶。待办事项可设置截止时间，应用运行且系统允许通知时才会提醒。
 
+### 桌面宠物
+
+在「日常办公 → 桌面宠物」右上角切换猫咪和狗狗，点击名字旁的铅笔改名。点击庭院里的宠物可以摸摸它。
+
+- 喂食、玩耍和休息会改变饱腹度、心情和精力。三项状态随时间缓慢下降，离线时间也会计入。每只宠物单独积累成长值，累计达到 40 时进入成长期，达到 160 时进入成年期。
+- 「桌面漫游」默认关闭。可以单独开启，也可以让两只一起在主窗口所在屏幕的工作区跑动。鼠标点击会穿透宠物，使用 DeskHub 截图时宠物会暂时隐藏。重启应用后会恢复上次的漫游设置。
+
 ## 项目结构
 
-24 个工具入口按业务放在 `src/modules/` 下的 10 个模块中。相近的工具共用模块内的输入、预览和导出逻辑，各自维护操作状态。`src/app/` 负责注册工具和协调跨工具操作。
+25 个工具入口按业务放在 `src/modules/` 下的 11 个模块中。相近的工具共用模块内的输入、预览和导出逻辑，各自维护操作状态。`src/app/` 负责注册工具和协调跨工具操作。
 
 - 一个实现文件只导出一个成员，类型也单独计算。拆分后的文件使用默认导出，由同组的 `index.ts` 统一具名转出。仅供内部使用的辅助函数可以留在实现文件中。
 - 例如[日历页面](src/modules/calendar/index.tsx)从 [services](src/modules/calendar/services/index.ts) 引入日程操作，从 [types](src/modules/calendar/types/index.ts) 引入类型。[读取](src/modules/calendar/services/readAppointments.ts)与[保存](src/modules/calendar/services/saveAppointment.ts)直接引用同组的校验函数，避免循环依赖。
@@ -521,6 +528,16 @@ desk-hub/
 │   │   │       ├── index.ts                         # 统一导出工具函数
 │   │   │       ├── tones.ts                         # 便签可选底色
 │   │   │       └── validNotes.ts                    # 校验本地便签记录
+│   │   ├── pets/                                    # 桌面宠物
+│   │   │   ├── index.tsx                            # 宠物切换、成长与互动反馈
+│   │   │   ├── pets.module.css
+│   │   │   ├── assets/                              # 庭院、互动道具与宠物动作图集
+│   │   │   ├── components/                          # 养成页组件、角色动画与桌面漫游
+│   │   │   ├── hooks/                               # 订阅档案并刷新宠物状态
+│   │   │   ├── main/                                # 校验并保存操作、管理桌面窗口
+│   │   │   ├── preload.ts                           # 宠物档案与桌面窗口通信
+│   │   │   ├── types/                               # 养成档案与操作类型
+│   │   │   └── utils/                               # 状态结算、成长阶段与档案校验
 │   │   └── tasks/                                   # 待办事项
 │   │       ├── index.tsx                            # 待办筛选、编辑与列表
 │   │       ├── tasks.module.css
@@ -553,6 +570,7 @@ desk-hub/
 │   │   │   │   ├── createNavigation.ts              # 页面就绪后投递跳转和截图识别请求
 │   │   │   │   ├── createNote.ts                    # 创建桌面便签窗口
 │   │   │   │   ├── createOverlay.ts                 # 按显示器边界创建截图浮层
+│   │   │   │   ├── createPet.ts                     # 创建不拦截鼠标的透明宠物窗口
 │   │   │   │   ├── createPin.ts                     # 创建独立、无边框的桌面贴图窗口
 │   │   │   │   ├── createScrollBar.ts               # 创建滚动截图控制条
 │   │   │   │   ├── loadWindow.ts                    # 加载开发或生产入口并限制窗口导航
@@ -708,6 +726,9 @@ desk-hub/
 │   ├── office.test.mjs                              # 工具分组、便签与待办测试
 │   ├── pdf-office.test.mjs                          # Word 与 Excel 输出测试
 │   ├── pdf.test.mjs                                 # 文档合并、拆分与文字处理测试
+│   ├── pets-desktop.test.mjs                        # 桌面窗口启停、跨屏与截图避让测试
+│   ├── pets-growth.test.mjs                         # 养成状态、成长阶段与存档测试
+│   ├── pets-roaming.test.mjs                        # 跑动边界与互动恢复测试
 │   ├── rename.test.mjs                              # 批量改名、冲突与撤销测试
 │   ├── scroll.test.mjs                              # 滚动截图重叠区域匹配测试
 │   ├── text.test.mjs                                # 文字清理、提取、脱敏与证件校验测试
@@ -748,12 +769,12 @@ desk-hub/
 工具之间不直接导入，公共层也不依赖具体工具。运行 `npm run lint` 可检查这些依赖规则。
 
 - **截图转文字**由 [useToolNavigation.ts](src/app/renderer/hooks/useToolNavigation.ts) 接收截图、切换到 OCR 页面，再通过[工具注册表](src/app/registry/tools.tsx)把图片传给 OCR。
-- **截图启动**在启用屏幕截图或滚动截图时，为每块屏幕预加载一个空白浮层。仅在触发截图时读取屏幕。主窗口已隐藏时，快捷键直接取屏。主窗口可见时，先隐藏窗口并等待约一帧。普通截图优先使用无压缩位图预览，尺寸异常时回退到 PNG。所有画布就绪后一起显示，截图结束后销毁本次浮层。
+- **截图启动**在启用屏幕截图或滚动截图时，为每块屏幕预加载一个空白浮层。仅在触发截图时读取屏幕。快捷键触发时，若主窗口或桌面宠物可见，先隐藏并等待约一帧，否则直接取屏。普通截图优先使用无压缩位图预览，尺寸异常时回退到 PNG。所有画布就绪后一起显示，截图结束后销毁本次浮层。
 - **截图与贴图**共用编辑器的裁剪结果。拖动时按刷新频率更新预览，松手后在原分辨率画布上追加标注。每个贴图窗口只接收自己的 PNG，解码完成后才关闭原截图浮层。
 - **图片转文字和证件照制作**共用 [图片导入](src/shared/components/ImportArea/ImportArea.tsx)、[预览](src/shared/components/ImagePreview/ImagePreview.tsx) 和 [ONNX 推理方法](src/shared/inference/index.ts)。[图像处理子进程](src/app/main/inference.ts)按任务调用各自的 `services/engine.ts`，文字识别和人像分割算法分别维护。
 - **截图与批量加水印**共用[水印面板](src/shared/components/WatermarkDialog/WatermarkDialog.tsx)和[画布绘制方法](src/shared/utils/watermark/index.ts)。PDF 模块通过应用层调用文字识别，构建时复制 PDF.js 所需的本地字体、字符映射和解码资源。
 - **系统能力**通过 [预加载脚本](src/app/preload/index.ts) 提供给页面。剪贴板、图片保存和本地存储放在 `src/platform/`，屏幕采集和框选浮层由截图模块维护。
-- **本地数据**由 [本地存储模块](src/platform/storage/index.ts) 分开保存。应用用户数据目录下的 `settings.json` 存放全局设置，`modules/` 下的 `calendar`、`notes`、`tasks` 目录各自用 `data.json` 保存日程、便签和待办。
+- **本地数据**由 [本地存储模块](src/platform/storage/index.ts) 分开保存。应用用户数据目录下的 `settings.json` 存放全局设置，`modules/` 下的 `calendar`、`notes`、`tasks`、`pets` 目录各自用 `data.json` 保存日程、便签、待办和宠物档案。
 
 新增工具时，在 `src/modules/` 中实现页面，在 [toolNames.ts](src/shared/contracts/tools/toolNames.ts) 声明标识和名称，在 [toolGroups.ts](src/shared/contracts/tools/toolGroups.ts) 选择分组，再到 [icons.ts](src/app/registry/icons.ts) 和 [tools.tsx](src/app/registry/tools.tsx) 注册图标、按需加载的页面和所需回调。
 

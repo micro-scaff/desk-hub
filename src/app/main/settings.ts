@@ -1,3 +1,4 @@
+/** 统一保存应用设置并为通用工具数据提供受限读写。 */
 import {
   app,
   BrowserWindow,
@@ -35,6 +36,13 @@ function readSettings(): ISettings {
   }
 }
 
+/**
+ * 注册设置读写与全局快捷键，专用数据通道在各模块中校验。
+ * @param capture 快捷键触发的截图操作。
+ * @param onChange 设置读取或成功保存后的通知。
+ * @param onSaved 工具数据保存后的通知。
+ * @returns 获取当前设置的函数。
+ */
 export function registerSettings(
     capture: () => Promise<void>,
     onChange: (prefs: ISettings) => void,
@@ -100,14 +108,14 @@ export function registerSettings(
     return prefs;
   });
   ipcMain.handle("data:read", (_event, key: TToolId) => {
-    if (!toolIds.includes(key)) {
+    if (!toolIds.includes(key) || key === "pets") {
       throw new Error("未知工具");
     }
 
     return readData(key);
   });
   ipcMain.handle("data:write", (_event, key: TToolId, value) => {
-    if (!toolIds.includes(key)) {
+    if (!toolIds.includes(key) || key === "pets") {
       throw new Error("未知工具");
     }
 

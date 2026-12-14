@@ -1,0 +1,48 @@
+/** 养成页和桌面共用的宠物角色，使用透明图集切换姿态与跑动帧。 */
+import type {
+  JSX
+} from "react";
+
+import {
+  Sparkles
+} from "lucide-react";
+
+import type {
+  TCareAction,
+  TPetKind
+} from "../../types";
+import styles from "./PetActor.module.css";
+
+interface IActorProps {
+  kind: TPetKind;
+  stage: 0 | 1 | 2;
+  pose: "idle" | "run" | TCareAction;
+  facing?: "left" | "right";
+}
+
+/**
+ * 显示一只带地面阴影的宠物。朝向翻转与逐帧动画分别在两层上执行。
+ * @param props 角色的外观和动作。
+ * @param props.kind 选取猫咪或狗狗所在的图集行。
+ * @param props.pose 当前动作。
+ * @param props.stage 成长阶段，成年后显示星光。
+ * @param props.facing 跑动朝向，默认向右。
+ * @returns 填满外部正方形容器的宠物动画。
+ */
+export default function PetActor({
+  kind, pose, stage, facing = "right"
+}: IActorProps): JSX.Element {
+  return (
+    <span
+      className={styles.actor}
+      data-facing={facing}
+      data-pose={pose}
+      aria-hidden="true">
+      <span
+        className={styles.sprite}
+        data-kind={kind} />
+
+      {stage === 2 && <Sparkles className={styles.stars} />}
+    </span>
+  );
+}

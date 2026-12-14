@@ -1,4 +1,4 @@
-// 键名用于配置与存储目录，显示名称可以单独更新。
+/** 工具键名用于配置与存储目录，显示名称可以单独更新。 */
 const toolNames = {
   "screenshot": "屏幕截图",
   "scroll": "滚动截图",
@@ -23,7 +23,8 @@ const toolNames = {
   "id-check": "身份证信息校验",
   "calendar": "中国日历",
   "notes": "桌面便签",
-  "tasks": "待办事项"
+  "tasks": "待办事项",
+  "pets": "桌面宠物"
 } as const;
 
 export default toolNames;

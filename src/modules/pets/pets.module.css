@@ -1,0 +1,30 @@
+/* 养成页沿用工具区边距，优先让庭院填满可用高度。 */
+.page {
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto;
+  padding: 26px 30px 30px;
+  max-width: 1260px;
+  height: 100%;
+  min-height: 600px;
+  gap: 22px;
+}
+
+.header,
+.error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.error {
+  color: var(--danger);
+}
+
+@media (max-height: 700px) {
+  .page {
+    gap: 16px;
+    padding: 24px;
+  }
+}

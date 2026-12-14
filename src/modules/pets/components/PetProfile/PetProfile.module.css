@@ -1,0 +1,106 @@
+/* 名字与成长进度共享一行，改名时保留进度区域的位置。 */
+.profile {
+  display: grid;
+  grid-template-columns: minmax(280px, 39%) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  padding: 0 6px;
+}
+
+.title,
+.profile form,
+.growth div,
+.title span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.profile h2 {
+  overflow: hidden;
+  font-size: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile p,
+.growth span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.profile p {
+  margin-top: 3px;
+}
+
+.profile:has(input[aria-invalid="true"]) p {
+  color: var(--danger);
+}
+
+.profile button {
+  display: grid;
+  flex: none;
+  border-radius: 8px;
+  width: 26px;
+  height: 26px;
+  color: var(--muted);
+  place-items: center;
+}
+
+.profile button:hover {
+  background: var(--hover);
+}
+
+.profile button[type="submit"] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.profile input {
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  width: 200px;
+  min-width: 0;
+  height: 33px;
+}
+
+.title span {
+  padding: 4px 10px;
+  border-radius: 15px;
+  background: var(--accent-soft);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--accent-text);
+  gap: 4px;
+}
+
+.title svg {
+  flex: none;
+}
+
+.growth span:last-child {
+  margin-left: auto;
+}
+
+.growth progress {
+  display: block;
+  margin-top: 10px;
+  border: none;
+  width: 100%;
+  height: 9px;
+  appearance: none;
+}
+
+.growth progress::-webkit-progress-bar {
+  border-radius: 8px;
+  background: var(--hover);
+}
+
+.growth progress::-webkit-progress-value {
+  border-radius: 8px;
+  background: var(--accent);
+  transition: width 0.35s ease-out;
+}

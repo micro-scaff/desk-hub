@@ -1,3 +1,4 @@
+/** 使用统一的加载入口和导航限制打开桌面窗口。 */
 import {
   app
 } from "electron";
@@ -9,8 +10,13 @@ import {
   join
 } from "node:path";
 
-/** 限制窗口导航，开发服务器和本地构建入口都通过同一个参数选择截图浮层。 */
-export default function loadWindow(window: BrowserWindow, view?: "note" | "overlay" | "scrollBar" | "pin"): void {
+/**
+ * 在开发和打包环境中按同一查询参数选择渲染页面。
+ * @param window 等待加载的窗口。
+ * @param view 独立页面标识，主窗口省略此参数。
+ * @returns {void} 无返回值。
+ */
+export default function loadWindow(window: BrowserWindow, view?: "note" | "overlay" | "scrollBar" | "pin" | "pets"): void {
   window.webContents.setWindowOpenHandler(() => {
     return {
       action: "deny"

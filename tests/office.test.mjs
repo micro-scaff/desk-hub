@@ -1,3 +1,4 @@
+/** 检查日常办公工具注册、存档兼容性和桌面控件布局。 */
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -21,7 +22,8 @@ import controlBounds from "@/modules/screenshot/main/scroll/controlBounds";
 
 test("工具只属于一个分组，设置升级时保留旧开关并启用新增入口", () => {
   assert.equal(toolGroups.length, 5);
-  assert.equal(toolIds.length, 24);
+  assert.equal(toolIds.length, 25);
+  assert.equal(toolNames.pets, "桌面宠物");
   assert.deepEqual(toolIds, Object.keys(toolNames));
   const {
     enabled

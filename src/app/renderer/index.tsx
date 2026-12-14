@@ -1,3 +1,4 @@
+/** 根据窗口参数挂载独立视图，并同步应用主题。 */
 import {
   useEffect,
   useState
@@ -26,9 +27,20 @@ interface IRootProps {
   view: TView;
 }
 
-/** 与设置并行加载当前窗口的入口，避免新建浮层时先渲染一次空白占位页。 */
+/**
+ * 与设置并行加载当前窗口的入口，避免新建浮层时先渲染一次空白占位页。
+ * @returns 当前窗口对应的页面组件。
+ */
 async function loadView(): Promise<TView> {
   const params = new URLSearchParams(location.search);
+
+  if (params.has("pets")) {
+    const {
+      default: PetDesktop
+    } = await import("@/modules/pets/components/PetDesktop/PetDesktop");
+
+    return PetDesktop;
+  }
 
   if (params.has("scrollBar") || params.has("pin") || params.has("overlay")) {
     const {

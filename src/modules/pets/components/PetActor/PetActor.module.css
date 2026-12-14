@@ -1,0 +1,116 @@
+/* 两行分别对应猫和狗，每行四格。角色和脚下阴影分别动画，跳起时阴影留在地面。 */
+.actor {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.actor::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 11%;
+  background: radial-gradient(ellipse, #3c221863, #311e172b 50%, transparent 71%);
+  width: 78%;
+  height: 13%;
+}
+
+.actor[data-facing="left"] {
+  transform: scaleX(-1);
+}
+
+.sprite {
+  position: absolute;
+  inset: 0;
+  background: url("../../assets/companions.webp") no-repeat 0 0 / 400% 200%;
+  transform-origin: 50% 94%;
+  animation: breathe 3s ease-in-out infinite;
+}
+
+.sprite[data-kind="dog"] {
+  background-position-y: 100%;
+}
+
+.actor[data-pose="feed"] .sprite {
+  background-position-x: 33.3333%;
+  animation: munch 0.45s ease-in-out infinite;
+}
+
+.actor[data-pose="play"] .sprite {
+  background-position-x: 66.6667%;
+  animation: jump 0.65s ease-in-out infinite;
+}
+
+.actor[data-pose="rest"] .sprite {
+  top: 10%;
+  bottom: -10%;
+  background-position-x: 100%;
+  animation-duration: 1.6s;
+}
+
+.actor[data-pose="run"] .sprite {
+  background-image: url("../../assets/running.webp");
+  animation: stride 0.42s steps(4) infinite;
+}
+
+.actor[data-pose="run"]::before {
+  bottom: 4%;
+  animation: shadow 0.42s ease-in-out infinite;
+}
+
+.stars {
+  position: absolute;
+  top: 8%;
+  left: 3%;
+  width: 16%;
+  height: 16%;
+  color: #ffad15;
+  fill: #ffda52;
+  filter: drop-shadow(0 1px 1px white);
+  animation: jump 2.8s infinite;
+}
+
+@keyframes stride {
+  to {
+    background-position-x: 133.3333%;
+  }
+}
+
+@keyframes shadow {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: scaleX(0.65);
+  }
+
+  50% {
+    opacity: 0.92;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.012, 0.98) rotate(1deg);
+  }
+}
+
+@keyframes munch {
+  50% {
+    transform: rotate(2deg) scaleY(0.97);
+  }
+}
+
+@keyframes jump {
+  50% {
+    transform: translateY(-9%) rotate(-4deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actor:not([data-pose="run"]) .sprite,
+  .stars {
+    animation: none;
+  }
+}

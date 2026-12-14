@@ -1,3 +1,4 @@
+/** 验证前后台窗口与桌面浮层对截图采集时机的影响。 */
 import assert from "node:assert/strict";
 import {
   registerHooks
@@ -138,6 +139,21 @@ test("前台截图先隐藏主窗口，再等一帧，刷新率未知时使用 6
   assert.deepEqual(events, [
     "隐藏",
     17,
+    "取屏"
+  ]);
+});
+
+test("后台截图收起桌面浮层后等待一帧，主窗口保持隐藏", async () => {
+  const {
+    options
+  } = fixture();
+
+  await takeScreens({
+    ...options,
+    overlayHidden: true
+  });
+  assert.deepEqual(events, [
+    9,
     "取屏"
   ]);
 });

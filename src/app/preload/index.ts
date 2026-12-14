@@ -1,3 +1,4 @@
+/** 主进程与各个渲染页面之间的隔离桥接入口。 */
 import {
   contextBridge,
   ipcRenderer
@@ -12,6 +13,9 @@ import type {
 import {
   notes
 } from "@/modules/notes/preload";
+import {
+  pets
+} from "@/modules/pets/preload";
 import {
   capture
 } from "@/modules/screenshot/preload";
@@ -47,6 +51,7 @@ const deskHub = {
   pin,
   rename,
   notes,
+  pets,
   onNotes: (callback: (items: INote[]) => void) => {
     return listen("notes:changed", callback);
   },

@@ -1,11 +1,11 @@
+/** 统一调度普通截图、滚动采集与贴图的窗口生命周期。 */
 import {
   app
 } from "electron";
-import type {
-  Rectangle
-} from "electron";
 
 import type ICaptureHost from "./ICaptureHost";
+import type ICaptureService from "./ICaptureService";
+import type IScrollRegion from "./IScrollRegion";
 import overlayPool from "./overlayPool";
 import registerActions from "./registerActions";
 import {
@@ -24,12 +24,11 @@ import {
   watchDisplays
 } from "./screens";
 
-interface ICaptureService {
-  start: (fromTray?: boolean) => Promise<void>;
-  setEnabled: (enabled: boolean) => void;
-}
-
-/** 主窗口、托盘和快捷键共享同一条截图流程，同时只允许一次采集。 */
+/**
+ * 主窗口、托盘和快捷键共享同一条截图流程，同时只允许一次采集。
+ * @param host 应用提供的窗口工厂和联动回调。
+ * @returns 启动截图和按需启用待命窗口的接口。
+ */
 export function registerCapture(host: ICaptureHost): ICaptureService {
   const pool = overlayPool(host.createOverlay);
 
@@ -45,12 +44,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
 
   let pinned = false;
 
-  let target:
-    | {
-        box: Rectangle;
-        displayId: number;
-      }
-    | undefined;
+  let target: IScrollRegion | undefined;
 
   function region(): typeof target {
     return target;
@@ -67,6 +61,12 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
     }
   }
 
+  /**
+   * 暂时收起桌面浮层。结束或取消时中止未完成的采集，忽略迟到的图像并恢复桌面。
+   * @param scroll 是否采集滚动长图。
+   * @param tray 是否从托盘启动。
+   * @returns 采集的图片数据，取消时为空。
+   */
   async function capture(scroll = false, tray = false): Promise<Uint8Array | undefined> {
     if (active || quitting) {
       return;
@@ -89,6 +89,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
     try {
       const pending = takeScreens({
         main,
+        overlayHidden: host.hideForCapture?.(signal),
         hide: restore,
         tray,
         scroll,
@@ -125,8 +126,6 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
 
       throw error;
     } finally {
-
-      // 加载失败或用户关闭窗口时，取消仍在等待的采集，不再处理迟到的系统图像。
       active.abort();
       active = undefined;
 

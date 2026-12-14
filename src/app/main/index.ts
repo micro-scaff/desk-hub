@@ -1,3 +1,4 @@
+/** 组合主进程服务并协调工具开关、桌面窗口和跨模块操作。 */
 import {
   app,
   dialog
@@ -9,6 +10,9 @@ import type {
 import {
   registerNotes
 } from "@/modules/notes/main";
+import {
+  registerPets
+} from "@/modules/pets/main";
 import {
   registerCapture
 } from "@/modules/screenshot/main";
@@ -43,10 +47,15 @@ import {
   createPin,
   createScrollBar,
   createNote,
+  createPet,
   createOverlay,
   loadWindow
 } from "./windows";
 
+/**
+ * 初始化单实例事件和应用就绪回调。
+ * @returns {void} 无返回值。
+ */
 function initializeApp(): void {
   let main: BrowserWindow;
 
@@ -69,12 +78,18 @@ function initializeApp(): void {
     }
   }
 
+  /**
+   * 准备窗口并将偏好变更传递给各工具。
+   * @returns {void} 无返回值。
+   */
   function start(): void {
     const updateTray = createTray(showMain, () => {
       return capture(true);
     });
 
     let updateCapture: ((enabled: boolean) => void) | undefined;
+
+    let pets: ReturnType<typeof registerPets> | undefined;
 
     let tasksEnabled = false;
 
@@ -91,6 +106,7 @@ function initializeApp(): void {
         capture,
         prefs => {
           tasksEnabled = prefs.enabled.tasks;
+          pets?.setEnabled(prefs.enabled.pets);
           updateCapture?.(prefs.enabled.screenshot || prefs.enabled.scroll);
           updateTray(prefs);
         },
@@ -105,6 +121,8 @@ function initializeApp(): void {
       return getSettings().closeToTray;
     });
     navigate = createNavigation(main.webContents);
+    pets = registerPets(main, createPet);
+    pets.setEnabled(getSettings().enabled.pets);
 
     registerImageIo();
     registerFileExport();
@@ -121,6 +139,7 @@ function initializeApp(): void {
       return enabled[id] || (id === "ocr" && (enabled["pdf-text"] || enabled["pdf-word"] || enabled["pdf-excel"]));
     });
     const captureService = registerCapture({
+      hideForCapture: pets.hideForCapture,
       createPin,
       createOverlay,
       createScrollBar,

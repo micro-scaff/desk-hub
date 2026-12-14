@@ -1,3 +1,4 @@
+/** 维护每个工具在导航中的图标。 */
 import {
   BadgeCheck,
   CalendarDays,
@@ -12,6 +13,7 @@ import {
   IdCard,
   ListChecks,
   PanelsTopLeft,
+  PawPrint,
   RemoveFormatting,
   Scan,
   ScanLine,
@@ -55,7 +57,8 @@ const icons: Record<TToolId, LucideIcon> = {
   "id-check": BadgeCheck,
   "calendar": CalendarDays,
   "notes": StickyNote,
-  "tasks": ListChecks
+  "tasks": ListChecks,
+  "pets": PawPrint
 };
 
 export default icons;

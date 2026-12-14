@@ -1,0 +1,23 @@
+/* 仅在桌面宠物窗口挂载期间移除主题背景，保留主窗口与其他浮层的底色。 */
+html:root:has(.desktop),
+body:has(.desktop) {
+  background: transparent;
+  overflow: hidden;
+  color-scheme: normal;
+}
+
+.desktop {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.walker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: min(100vw, 100vh);
+  aspect-ratio: 1;
+  will-change: transform;
+}

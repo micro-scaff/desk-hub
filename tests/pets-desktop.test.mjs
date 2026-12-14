@@ -1,0 +1,198 @@
+/** 用内存存档与模拟窗口覆盖宠物浮层生命周期，不访问用户桌面。 */
+import assert from "node:assert/strict";
+import {
+  registerHooks
+} from "node:module";
+import test from "node:test";
+
+import {
+  app,
+  screen,
+  ipcMain,
+  data,
+  makeWindow
+} from "./helpers/petDesktop.mjs";
+
+const fake = new URL("helpers/petDesktop.mjs", import.meta.url).href;
+
+const loader = registerHooks({
+  resolve(id, context, next) {
+    return id === "electron" || id === "@/platform/storage" ? {
+      shortCircuit: true,
+      url: fake
+    } : next(id, context);
+  }
+});
+
+const {
+  registerPets
+} = await import("@/modules/pets/main");
+
+loader.deregister();
+
+/**
+ * 创建主窗和宠物服务，每次测试结束时检查所有显示器事件均已移除。
+ * @param t 测试上下文。
+ * @returns 主进程服务和各独立窗口。
+ */
+function fixture(t) {
+  data.pets = null;
+  data.readOnly = false;
+  const windows = [];
+
+  const main = makeWindow(t, {
+    x: -900,
+    y: 22,
+    width: 900,
+    height: 630
+  });
+
+  const service = registerPets(main, bounds => {
+    const win = makeWindow(t, bounds);
+
+    windows.push(win);
+
+    return win;
+  });
+
+  const event = {
+    sender: main.webContents
+  };
+
+  const update = (kind, action) => {
+    return ipcMain["pets:update"](event, kind, action);
+  };
+
+  t.after(() => {
+    app.emit("before-quit");
+    assert.deepEqual(screen.eventNames(), []);
+    assert.deepEqual(main.eventNames(), []);
+  });
+
+  return {
+    service,
+    main,
+    windows,
+    update,
+    event
+  };
+}
+
+test("猫狗共用一个桌面窗口，截图期间保持隐藏，切换显示器时重算工作区", t => {
+  const {
+    service, windows, main, update, event
+  } = fixture(t);
+
+  service.setEnabled(true);
+  assert.equal(data.pets, null);
+  assert.deepEqual(ipcMain["pets:read"](event), data.pets);
+  update("cat", "toggle");
+  update("dog", "toggle");
+  assert.equal(windows.length, 1);
+  const [
+    win
+  ] = windows;
+
+  const loading = new AbortController();
+
+  assert.equal(service.hideForCapture(loading.signal), false);
+  win.webContents.ipc.emit("pets:ready", {}, true);
+  assert.ok(!win.isVisible());
+  loading.abort();
+  assert.ok(win.isVisible());
+  const active = new AbortController();
+
+  assert.equal(service.hideForCapture(active.signal), true);
+  assert.ok(!win.isVisible());
+  active.abort();
+  assert.ok(win.isVisible());
+  screen.emit("display-removed");
+  assert.deepEqual(win.setBounds.mock.calls[0].arguments[0], main.getBounds());
+  update("cat", "toggle");
+  assert.ok(!win.closed);
+  update("dog", "toggle");
+  assert.ok(win.closed);
+});
+
+test("主窗口独占写入权限，禁用时收起，重启时按存档恢复，加载失败允许重试", t => {
+  const {
+    service, windows, update, event
+  } = fixture(t);
+
+  service.setEnabled(true);
+  update("dog", "toggle");
+  const layer = {
+    sender: windows[0].webContents
+  };
+
+  assert.deepEqual(ipcMain["pets:read"](layer), data.pets);
+  assert.throws(() => {
+    ipcMain["pets:update"](layer, "dog", "feed");
+  }, /主窗口/u);
+  service.setEnabled(false);
+  assert.ok(windows[0].closed && data.pets.dog.roaming);
+  assert.throws(() => {
+    ipcMain["pets:read"](event);
+  }, /宠物页面/u);
+  service.setEnabled(true);
+  assert.equal(windows.length, 2);
+  windows[1].webContents.ipc.emit("pets:ready", {}, false);
+  assert.ok(windows[1].closed && !data.pets.dog.roaming);
+  update("dog", "toggle");
+  app.emit("before-quit");
+  assert.ok(windows[2].closed && data.pets.dog.roaming);
+  assert.throws(() => {
+    update("cat", "toggle");
+  }, /主窗口/u);
+  assert.equal(windows.length, 3);
+});
+
+test("写入失败回收临时窗口，保留原存档并阻止无效操作", t => {
+  const {
+    service, windows, update, main
+  } = fixture(t);
+
+  service.setEnabled(true);
+  data.readOnly = true;
+  assert.throws(() => {
+    update("cat", "toggle");
+  }, /写入失败/u);
+  assert.equal(data.pets, null);
+  assert.ok(windows[0].closed);
+  assert.throws(() => {
+    update("other", "toggle");
+  }, /主窗口/u);
+  assert.equal(main.webContents.send.mock.callCount(), 0);
+});
+
+test("广播遇到正在重载的页面时保留已写入的状态，后续操作基于最新档案结算", t => {
+  const {
+    service, windows, update, main, event
+  } = fixture(t);
+
+  service.setEnabled(true);
+  const warning = t.mock.method(console, "warn", () => {
+
+    // 预期的广播错误由测试断言，避免写入终端。
+  });
+
+  main.webContents.send.mock.mockImplementationOnce(() => {
+    throw new Error("页面正在重载");
+  });
+  update("dog", "toggle");
+  const fed = update("dog", "feed");
+
+  const played = update("dog", "play");
+
+  assert.equal(warning.mock.callCount(), 1);
+  assert.ok(played.dog.xp > fed.dog.xp);
+  assert.equal(windows.length, 1);
+  assert.ok(!windows[0].closed);
+  assert.deepEqual(ipcMain["pets:read"](event), played);
+  assert.deepEqual(windows[0].webContents.send.mock.calls.at(-1).arguments, [
+    "pets:changed",
+    played,
+    "dog",
+    "play"
+  ]);
+});
