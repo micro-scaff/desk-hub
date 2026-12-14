@@ -1,3 +1,4 @@
+/* 图片工具侧栏只设置直属选项的样式，避免覆盖嵌套的水印弹窗。 */
 .group {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -9,21 +10,30 @@
   accent-color: var(--accent);
 }
 
-.group label {
+.group > label {
   display: grid;
   gap: 6px;
   font-size: 13px;
 }
 
-.group label:has(input[type="checkbox"]) {
+.group > label:has(> input[type="checkbox"]) {
   display: flex;
   align-items: center;
 }
 
-.group input[type="text"],
-.group select,
-.group input[type="color"] {
-  padding: 0 8px;
+.group > label:has(> input[type="color"]) {
+  grid-template-columns: minmax(0, 1fr) 38px;
+  align-items: center;
+}
+
+.group > label > input {
+  margin: 0;
+  cursor: pointer;
+}
+
+.group > label > input[type="text"],
+.group > label > select,
+.group > label > input[type="color"] {
   border: 1px solid var(--border);
   border-radius: 7px;
   background: var(--surface);
@@ -32,26 +42,30 @@
   height: 34px;
 }
 
-.group input {
-  margin: 0;
-  cursor: pointer;
+.group > label > input[type="color"] {
+  padding: 3px 5px;
 }
 
-.group input[type="text"] {
+.group > label > input[type="text"],
+.group > label > select {
+  padding: 0 8px;
+}
+
+.group > label > input[type="text"] {
   cursor: text;
 }
 
-.group p {
+.group > p {
   font-size: 13px;
   color: var(--muted);
 }
 
-.group h2 {
+.group > h2 {
   font-size: 15px;
   font-weight: 600;
 }
 
-.group button {
+.group > button {
   min-width: 0;
 }
 
