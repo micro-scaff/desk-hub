@@ -45,9 +45,11 @@ interface IAppearanceProps {
   onError: (message: string) => void;
 }
 
-export function Appearance({
+export default function Appearance({
   appearance, busy, onChange, onError
 }: IAppearanceProps): React.JSX.Element {
+
+  // 编辑期间保留尚未输入完整的颜色，失焦或回车时再校验并保存。
   const [
     color,
     setColor

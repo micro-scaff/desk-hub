@@ -6,12 +6,10 @@ import type {
   JSX
 } from "react";
 
-import {
-  Editor
-} from "../Editor/Editor";
+import Editor from "../Editor/Editor";
 import styles from "./Overlay.module.css";
 
-export function Overlay(): JSX.Element {
+export default function Overlay(): JSX.Element {
   const [
     frame,
     setFrame
@@ -28,6 +26,8 @@ export function Overlay(): JSX.Element {
     window.deskHub.capture.frame().then(({
       png, canExtract
     }) => {
+
+      // 窗口可能在主进程返回画面之前关闭，此时无需再创建临时地址。
       if (disposed) {
         return;
       }

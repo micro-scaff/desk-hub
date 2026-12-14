@@ -23,7 +23,8 @@ interface IEditorImage {
   setSelection: (box?: IRect) => void;
 }
 
-export function useEditorImage({
+/** 浮层等待用户框选，普通图片默认全选，示例图留出能拖动边框的区域。 */
+export default function useEditorImage({
   source, demo, overlay, setNotice
 }: IImageOptions): IEditorImage {
   const [

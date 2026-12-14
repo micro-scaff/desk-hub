@@ -15,7 +15,7 @@ interface IDateSelectProps {
   onChange: (value: number) => void;
 }
 
-export function DateSelect({
+export default function DateSelect({
   unit, values, value, onChange
 }: IDateSelectProps): ReactElement {
   return (

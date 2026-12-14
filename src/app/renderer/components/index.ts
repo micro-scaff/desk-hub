@@ -1,2 +1,2 @@
-export { App } from "./App/App";
-export { Sidebar } from "./Sidebar/Sidebar";
+export { default as App } from "./App/App";
+export { default as Sidebar } from "./Sidebar/Sidebar";

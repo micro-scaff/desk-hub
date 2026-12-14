@@ -3,12 +3,13 @@ import {
 } from "@mt-kit/eslint-config";
 
 import {
+  basename,
   dirname,
   relative,
   resolve
 } from "node:path";
 
-// Resolve both relative paths and @ aliases before checking module boundaries.
+// 先解析相对路径和 @ 别名，避免同一模块因导入写法不同而绕过边界检查。
 const boundaries = {
   create(context) {
     const from = relative(resolve("src"), context.filename).split(/[\\/]/);
@@ -50,6 +51,47 @@ const boundaries = {
   }
 };
 
+// 实现文件只暴露一个成员。目录入口负责转出多个成员，类型声明沿用第三方接口。
+const singleExport = {
+  create(context) {
+    if (context.filename.endsWith(".d.ts")) {
+      return {};
+    }
+
+    const entry = basename(context.filename) === "index.ts";
+
+    let count = 0;
+
+    function check(node) {
+      if (node.parent.type !== "Program" || (entry && node.source)) {
+        return;
+      }
+
+      // 同一行也可能导出多个变量、解构绑定或类型，按实际成员数统计。
+      if (node.declaration?.type === "VariableDeclaration") {
+        count += context.sourceCode.getDeclaredVariables(node.declaration).length;
+      } else if (node.type === "ExportNamedDeclaration" && !node.declaration) {
+        count += node.specifiers.length;
+      } else {
+        count++;
+      }
+
+      if (count > 1 || (node.type === "ExportAllDeclaration" && !node.exported)) {
+        context.report({
+          node,
+          message: "请按职责拆分导出项，每个实现文件只导出一个成员，由目录下的 index.ts 统一转出。"
+        });
+      }
+    }
+
+    return {
+      ExportDefaultDeclaration: check,
+      ExportNamedDeclaration: check,
+      ExportAllDeclaration: check
+    };
+  }
+};
+
 export default [
   ...REACT,
   {
@@ -60,7 +102,7 @@ export default [
   },
   {
 
-    // The renderer entry and tool registry wire up lazy components.
+    // 渲染入口和工具注册表负责组装懒加载组件。
     files: [
       "src/app/renderer/index.tsx",
       "src/app/registry/tools.tsx"
@@ -76,14 +118,16 @@ export default [
     plugins: {
       deskhub: {
         rules: {
-          boundaries
+          boundaries,
+          singleExport
         }
       }
     },
     rules: {
       "deskhub/boundaries": "error",
+      "deskhub/singleExport": "error",
 
-      // The preset separates type-only imports from runtime imports.
+      // 预设要求类型导入与运行时导入分开书写。
       "no-duplicate-imports": [
         "error",
         {

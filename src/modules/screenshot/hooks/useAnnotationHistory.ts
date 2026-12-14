@@ -13,7 +13,8 @@ interface IHistory {
   redo?: () => void;
 }
 
-export function useAnnotationHistory(): IHistory {
+/** 分开保存已提交和已撤销的标注，新增标注后清空重做栈。 */
+export default function useAnnotationHistory(): IHistory {
   const [
     marks,
     setMarks

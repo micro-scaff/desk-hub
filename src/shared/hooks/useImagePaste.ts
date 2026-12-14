@@ -21,6 +21,8 @@ export function useImagePaste(
     onInput: (input: IImageInput) => void,
     onError: (message: string) => void
 ): IImagePaste {
+
+  // 切换页面或选择本地文件后，忽略此前尚未返回的剪贴板数据。
   const requestRef = useRef(0);
 
   function cancel(): void {
@@ -60,6 +62,7 @@ export function useImagePaste(
     }
   }
 
+  // 仅接管图片粘贴，保留文字输入框的原生粘贴行为。
   const onPaste = useEffectEvent((event: ClipboardEvent) => {
     const image = event.clipboardData?.files.item(0);
 

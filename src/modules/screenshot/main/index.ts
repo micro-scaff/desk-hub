@@ -32,6 +32,7 @@ interface ICaptureHost {
   canExtract(): boolean;
 }
 
+/** 主窗口、托盘和快捷键共享同一条截图流程，同时只允许一次采集。 */
 export function registerCapture(host: ICaptureHost): () => Promise<void> {
   const overlays = createOverlays(bounds => {
     return host.createOverlay(bounds);
@@ -69,9 +70,10 @@ export function registerCapture(host: ICaptureHost): () => Promise<void> {
         main.hide();
       }
 
+      // 等主窗口和系统托盘菜单收起，避免把它们一并截进画面。
       await delay(140, undefined, {
         signal
-      }); // Wait for the window and native tray menu to disappear.
+      });
       const screens = await readScreens(signal);
 
       signal.throwIfAborted();
@@ -97,6 +99,7 @@ export function registerCapture(host: ICaptureHost): () => Promise<void> {
       stopWatching();
       active = undefined;
 
+      // 还原截图前的可见性和焦点，后台发起的截图不抢占其他应用。
       if (!quitting && restore && !main.isDestroyed() && !main.isVisible()) {
         if (wasFocused) {
           main.show();

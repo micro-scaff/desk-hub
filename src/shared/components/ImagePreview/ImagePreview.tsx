@@ -16,7 +16,7 @@ interface IPreviewProps {
   onToggleZoom?: () => void;
 }
 
-export function ImagePreview({
+export default function ImagePreview({
   source, alt, zoom, background, onToggleZoom
 }: IPreviewProps): ReactElement {
   const imageRef = useRef<HTMLImageElement>(null);
@@ -28,6 +28,7 @@ export function ImagePreview({
       return;
     }
 
+    // 只有换图和卸载才需要释放地址，缩放和切换背景时可复用当前图片。
     const url = URL.createObjectURL(source);
 
     image.src = url;

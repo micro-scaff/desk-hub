@@ -20,6 +20,7 @@ import type {
 import settings from "../../Settings.module.css";
 import styles from "./General.module.css";
 
+// 使用物理按键编码，避免输入法或 Shift 生成的字符影响快捷键识别。
 function keyCombination(event: KeyboardEvent): string | undefined {
   const key = event.code.replace(/^(Key|Digit)/, "");
 
@@ -42,7 +43,7 @@ interface IGeneralProps {
   onError: (message: string) => void;
 }
 
-export function General({
+export default function General({
   shortcut, closeToTray, busy, onChange, onError
 }: IGeneralProps): React.JSX.Element {
   const [

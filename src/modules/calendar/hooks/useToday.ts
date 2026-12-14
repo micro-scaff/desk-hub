@@ -4,11 +4,12 @@ import {
 
 import {
   chinaToday
-} from "../utils/month";
+} from "../utils";
 
 function subscribeToDate(refresh: () => void): () => void {
   const timer = window.setInterval(refresh, 60_000);
 
+  // 设备休眠跨过午夜时，恢复焦点后立即刷新日期。
   window.addEventListener("focus", refresh);
 
   return () => {
@@ -20,7 +21,7 @@ function subscribeToDate(refresh: () => void): () => void {
 function inactiveDate(): () => void {
   return () => {
 
-    // The hidden calendar has no timer or focus listener to remove.
+    // 页面隐藏时未注册计时器和焦点监听器，无需清理。
   };
 }
 

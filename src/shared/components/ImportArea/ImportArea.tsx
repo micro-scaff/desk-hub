@@ -28,7 +28,7 @@ interface IImportAreaProps {
   children?: ReactNode;
 }
 
-export function ImportArea({
+export default function ImportArea({
   active, onInput, onError, hint, children
 }: IImportAreaProps): React.JSX.Element {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -89,6 +89,7 @@ export function ImportArea({
             accept(file);
           }
 
+          // 允许连续选择同一个文件，例如在原路径覆盖图片后重新导入。
           event.target.value = "";
         }} />
 

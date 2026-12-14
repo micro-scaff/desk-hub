@@ -29,6 +29,7 @@ export function createTray(showMain: (page?: TPage) => void, capture: () => Prom
     width: mac ? 18 : 24
   });
 
+  // 使用模板图像，让菜单栏根据当前明暗模式自动着色。
   if (mac) {
     icon.setTemplateImage(true);
   }

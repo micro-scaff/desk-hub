@@ -32,6 +32,7 @@ export function useToolNavigation(enabled: ISettings["enabled"]): IToolNavigatio
     return enabled[id];
   });
 
+  // 关闭全部工具后仍可进入设置，重新启用需要的工具。
   const first = visible[0] ?? "settings";
 
   const [
@@ -39,6 +40,7 @@ export function useToolNavigation(enabled: ISettings["enabled"]): IToolNavigatio
     setPage
   ] = useState<TPage>(first);
 
+  // 记录已打开的页面，切换工具时保留页面上的编辑状态。
   const [
     opened,
     setOpened

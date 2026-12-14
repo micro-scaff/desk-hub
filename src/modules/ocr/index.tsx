@@ -43,6 +43,7 @@ export default function Ocr({
     setZoom
   ] = useState(false);
 
+  // 新图片与手动重试都先恢复适应窗口的预览比例。
   function showImage(next: IImageInput): void {
     setZoom(false);
     selectImage(next);

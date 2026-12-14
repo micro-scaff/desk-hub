@@ -3,13 +3,14 @@ import {
   useState
 } from "react";
 import type {
-  PointerEvent,
-  RefObject
+  PointerEvent
 } from "react";
 
 import type {
-  IShape,
-  TDrawingTool
+  IBoardControls
+} from "../types";
+import type {
+  IShape
 } from "../utils/drawing";
 import {
   beginDrag,
@@ -23,19 +24,6 @@ import {
   imageBounds,
   toPoint
 } from "../utils/geometry";
-import type {
-  IRect
-} from "../utils/geometry";
-
-interface IBoardControls {
-  image: HTMLImageElement;
-  canvas: RefObject<HTMLCanvasElement | null>;
-  tool: TDrawingTool;
-  color: string;
-  selection?: IRect;
-  select: (selection?: IRect) => void;
-  commit: (mark: IShape) => void;
-}
 
 interface IDragState {
   draft?: IShape;
@@ -47,7 +35,8 @@ interface IDragState {
   stop: (event: PointerEvent<HTMLDivElement>) => void;
 }
 
-export function useBoardDrag({
+/** 按指针编号跟踪拖拽，避免其他触点改写或提前结束当前操作。 */
+export default function useBoardDrag({
   image, canvas, tool, color, selection, select, commit
 }: IBoardControls): IDragState {
   const bounds = imageBounds(image);
@@ -100,7 +89,7 @@ export function useBoardDrag({
     if (action.type === "select") {
       select(undefined);
     } else if (action.type === "paint" && action.mark.tool === "text") {
-      event.preventDefault(); // Keep the new text input focused.
+      event.preventDefault(); // 避免画布抢走新建文本框的焦点。
       setLabel(action.mark);
 
       return;
@@ -166,5 +155,3 @@ export function useBoardDrag({
     stop
   };
 }
-
-export type { IBoardControls };

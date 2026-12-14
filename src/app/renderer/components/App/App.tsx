@@ -16,9 +16,7 @@ import type {
 import {
   tools
 } from "../../../registry/tools";
-import {
-  Sidebar
-} from "../Sidebar/Sidebar";
+import Sidebar from "../Sidebar/Sidebar";
 import {
   useToolNavigation
 } from "../../hooks/useToolNavigation";
@@ -28,7 +26,7 @@ const Preferences = lazy(() => {
   return import("@/settings");
 });
 
-export function App({
+export default function App({
   prefs
 }: { prefs: ISettings }): React.JSX.Element {
   const {

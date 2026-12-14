@@ -21,7 +21,7 @@ interface IResultProps {
   onChange: (text: string) => void;
 }
 
-export function RecognitionResult({
+export default function RecognitionResult({
   text, busy, retry, onChange
 }: IResultProps): ReactElement {
   return (

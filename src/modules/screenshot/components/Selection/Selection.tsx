@@ -62,7 +62,7 @@ const handles = [
   ]
 ] as const;
 
-export function Selection({
+export default function Selection({
   selection, width, height, tool, overlay, dragging
 }: ISelectionProps): JSX.Element {
   if (!selection) {

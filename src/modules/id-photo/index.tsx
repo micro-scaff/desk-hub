@@ -24,7 +24,7 @@ import type {
 
 import {
   composite
-} from "./utils/matte";
+} from "./utils";
 import {
   defaultColor,
   PortraitControls
@@ -66,6 +66,7 @@ export default function Portrait({
     setSaved
   ] = useState(false);
 
+  // 图片、底色或格式变化后，旧导出任务的结果不再对应当前预览，不能显示为已保存。
   const revisionRef = useRef(0);
 
   function resetExport(): void {

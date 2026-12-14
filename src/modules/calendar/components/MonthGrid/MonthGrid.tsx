@@ -3,12 +3,11 @@ import type {
 } from "react";
 
 import {
-  maxDate,
-  minDate
-} from "../../utils/month";
+  dateRange
+} from "../../utils";
 import type {
   ICalendarDay
-} from "../../utils/month";
+} from "../../types";
 import styles from "./MonthGrid.module.css";
 
 interface IMonthGridProps {
@@ -29,7 +28,7 @@ const weekdays = [
   "日"
 ];
 
-export function MonthGrid({
+export default function MonthGrid({
   days, today, selected, marked, onSelect
 }: IMonthGridProps): ReactElement {
   return (
@@ -49,7 +48,7 @@ export function MonthGrid({
           return (
             <button
               key={day.key}
-              disabled={day.key < minDate || day.key > maxDate}
+              disabled={day.key < dateRange.min || day.key > dateRange.max}
               aria-label={[
                 day.key,
                 day.weekday,

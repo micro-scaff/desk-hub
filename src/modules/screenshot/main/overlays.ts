@@ -24,6 +24,7 @@ interface IOverlays {
   finish: (png?: Uint8Array, error?: Error) => void;
 }
 
+/** 每块屏幕独立保存原图，按发送方窗口编号向对应浮层分发。 */
 export function createOverlays(createWindow: (bounds: Rectangle) => BrowserWindow): IOverlays {
   const frames = new Map<number, IFrame>();
 
@@ -48,6 +49,7 @@ export function createOverlays(createWindow: (bounds: Rectangle) => BrowserWindo
 
         frame.ready = true;
 
+        // 所有画布都完成首帧绘制后再一起显示，避免出现部分屏幕闪黑。
         for (const item of frames.values()) {
           if (!item.ready) {
             return;
@@ -68,6 +70,7 @@ export function createOverlays(createWindow: (bounds: Rectangle) => BrowserWindo
         }
       }
 
+      // 任一浮层完成、取消或异常退出时，同步清理其他屏幕的窗口和监听。
       finish = (png, error) => {
         finish = undefined;
         clearTimeout(timeout);

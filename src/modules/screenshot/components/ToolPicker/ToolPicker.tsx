@@ -13,8 +13,8 @@ import {
 } from "lucide-react";
 
 import type {
-  TDrawingTool
-} from "../../utils/drawing";
+  IToolPickerProps
+} from "../../types";
 import styles from "./ToolPicker.module.css";
 
 const tools = [
@@ -55,14 +55,7 @@ const tools = [
   ]
 ] as const;
 
-export interface IToolPickerProps {
-  tool: TDrawingTool;
-  setTool: (tool: TDrawingTool) => void;
-  color: string;
-  setColor: (color: string) => void;
-}
-
-export function ToolPicker({
+export default function ToolPicker({
   tool, setTool, color, setColor
 }: IToolPickerProps): JSX.Element {
   return (

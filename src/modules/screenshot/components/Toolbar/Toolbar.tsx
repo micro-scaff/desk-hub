@@ -13,15 +13,11 @@ import {
   X
 } from "lucide-react";
 
-import {
-  ToolPicker
-} from "../ToolPicker/ToolPicker";
+import ToolPicker from "../ToolPicker/ToolPicker";
 import type {
-  IToolPickerProps
-} from "../ToolPicker/ToolPicker";
-import type {
+  IToolPickerProps,
   TOutput
-} from "../../hooks/useEditorActions";
+} from "../../types";
 import styles from "./Toolbar.module.css";
 
 interface IToolbarProps extends IToolPickerProps {
@@ -34,7 +30,7 @@ interface IToolbarProps extends IToolPickerProps {
   output: (action: TOutput) => Promise<void>;
 }
 
-export function Toolbar({
+export default function Toolbar({
   tool, setTool, color, setColor, floating, position, undo, redo, canExtract, disabled, output
 }: IToolbarProps): JSX.Element {
   return (

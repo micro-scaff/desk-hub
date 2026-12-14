@@ -21,15 +21,15 @@ import {
   newAppointment,
   readAppointments,
   saveAppointment
-} from "./services/appointments";
+} from "./services";
 import type {
   IAppointment,
   IEditor
-} from "./services/appointments";
+} from "./types";
 import {
   monthGrid,
   solarDate
-} from "./utils/month";
+} from "./utils";
 import {
   useToday
 } from "./hooks/useToday";
@@ -66,6 +66,7 @@ export default function Calendar({
 
   const year = date.getYear();
 
+  // 同月内选择不同日期时复用已计算的农历和节气数据。
   const days = useMemo(() => {
     return monthGrid(year, month);
   }, [

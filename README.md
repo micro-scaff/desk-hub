@@ -19,8 +19,11 @@
 
 四个工具都在 `src/modules/` 下，各自维护页面和业务逻辑。`src/app/` 负责注册工具和协调跨工具操作。目录树按侧边栏顺序列出工具。
 
+- 一个实现文件只导出一个成员，类型也单独计算。拆分后的文件使用默认导出，由同组的 `index.ts` 统一具名转出。仅供内部使用的辅助函数可以留在实现文件中。
+- 例如[日历页面](src/modules/calendar/index.tsx)从 [services](src/modules/calendar/services/index.ts) 引入日程操作，从 [types](src/modules/calendar/types/index.ts) 引入类型。[读取](src/modules/calendar/services/readAppointments.ts)与[保存](src/modules/calendar/services/saveAppointment.ts)直接引用同组的校验函数，避免循环依赖。
+
 - 页面入口 `index.tsx` 负责组合页面。各工具、设置页、应用外壳和公共组件都使用 `components/组件名/组件名.tsx`，专属样式放在同目录的 `组件名.module.css`。页面布局与页内共用样式留在页面目录。
-- 每个 `components/index.ts` 统一具名导出本组组件。页面从 `./components` 引入，跨页面共用的组件从 `@/shared/components` 引入。同组组件之间直接引用实现文件，避免通过自己的入口形成循环依赖。可参考[日历组件入口](src/modules/calendar/components/index.ts)和[月视图](src/modules/calendar/components/MonthGrid/MonthGrid.tsx)。
+- 页面从 `./components` 引入私有组件，从 `@/shared/components` 引入公共组件。可参考[日历组件入口](src/modules/calendar/components/index.ts)和[月视图](src/modules/calendar/components/MonthGrid/MonthGrid.tsx)。
 - 页面内的 `hooks/` 维护交互状态，`services/` 处理数据读写和模型调用，`utils/` 放计算与转换函数。各页面按需创建这些目录。
 - 多个页面实际复用的组件放在 `src/shared/components/`，公共 Hook 和工具函数分别放在 `src/shared/hooks/` 和 `src/shared/utils/`。
 
@@ -51,17 +54,47 @@ desk-hub/
 │   │   │   │       ├── Toolbar.tsx                  # 撤销、重做、提取文字、复制与保存
 │   │   │   │       └── Toolbar.module.css
 │   │   │   ├── hooks/
+│   │   │   │   ├── index.ts                         # 统一导出截图交互逻辑
 │   │   │   │   ├── useAnnotationHistory.ts          # 标注历史与撤销重做
 │   │   │   │   ├── useBoardDrag.ts                  # 指针事件与拖拽状态
 │   │   │   │   ├── useEditorActions.ts              # 快捷键和选区导出
 │   │   │   │   └── useEditorImage.ts                # 加载图片与初始化选区
+│   │   │   ├── types/                               # 截图交互类型
+│   │   │   │   ├── index.ts                         # 统一导出截图交互类型
+│   │   │   │   ├── IBoardControls.ts                # 画布与拖拽共享的状态及回调
+│   │   │   │   ├── IToolPickerProps.ts              # 标注工具及颜色选择器参数
+│   │   │   │   └── TOutput.ts                       # 选区输出方式
 │   │   │   ├── utils/
-│   │   │   │   ├── drawing.ts                       # 图形绘制、马赛克与裁剪
-│   │   │   │   ├── drag.ts                          # 计算选区移动与标注轨迹
-│   │   │   │   └── geometry.ts                      # 坐标换算、矩形与边界计算
+│   │   │   │   ├── drawing/                         # 画布绘制与裁剪
+│   │   │   │   │   ├── index.ts                     # 统一导出画布绘制与裁剪
+│   │   │   │   │   ├── cropImage.ts                 # 裁出带标注的选区图片
+│   │   │   │   │   ├── IShape.ts                    # 单条标注的几何与样式信息
+│   │   │   │   │   ├── paint.ts                     # 重绘图形、文字和马赛克
+│   │   │   │   │   └── TDrawingTool.ts              # 标注工具类型
+│   │   │   │   ├── drag/                            # 选区拖拽和标注轨迹
+│   │   │   │   │   ├── index.ts                     # 统一导出选区拖拽和标注轨迹
+│   │   │   │   │   ├── beginDrag.ts                 # 根据落点和工具确定拖拽行为
+│   │   │   │   │   ├── extendMark.ts                # 追加笔迹或更新图形端点
+│   │   │   │   │   ├── selectionAt.ts               # 计算移动或缩放后的选区
+│   │   │   │   │   └── TDrag.ts                     # 拖拽动作及其初始状态
+│   │   │   │   └── geometry/                        # 坐标与几何计算
+│   │   │   │       ├── index.ts                     # 统一导出坐标与几何计算
+│   │   │   │       ├── clamp.ts                     # 限制数值范围
+│   │   │   │       ├── imageBounds.ts               # 计算原图的完整边界
+│   │   │   │       ├── IPoint.ts                    # 原图像素坐标
+│   │   │   │       ├── IRect.ts                     # 原图矩形范围
+│   │   │   │       ├── rectangle.ts                 # 按两个端点构造选区
+│   │   │   │       ├── resize.ts                    # 按手柄方向调整选区
+│   │   │   │       └── toPoint.ts                   # 将指针坐标映射到原图像素
 │   │   │   ├── main/                                # 截图主进程与多屏管理
 │   │   │   │   ├── index.ts                         # 截图调度、超时取消与主窗口恢复
-│   │   │   │   ├── screens.ts                       # 多屏采集、权限与显示器变化监听
+│   │   │   │   ├── screens/                         # 屏幕采集与权限
+│   │   │   │   │   ├── index.ts                     # 统一导出屏幕采集与权限
+│   │   │   │   │   ├── IScreenImage.ts              # 显示器与原始截图的对应关系
+│   │   │   │   │   ├── needsPermission.ts           # 判断是否需要屏幕录制权限
+│   │   │   │   │   ├── readScreens.ts               # 按物理分辨率采集画面并处理超时
+│   │   │   │   │   ├── requestPermission.ts         # 引导用户打开屏幕录制权限设置
+│   │   │   │   │   └── watchDisplays.ts             # 监听显示器增减与尺寸变化
 │   │   │   │   └── overlays.ts                      # 浮层创建、显示与销毁
 │   │   │   ├── preload.ts                           # 截图专用的进程间通信接口
 │   │   │   ├── assets/                              # 本地示例资源
@@ -78,7 +111,10 @@ desk-hub/
 │   │   │   │   └── useRecognition.ts                # 识别任务、结果编辑与复制
 │   │   │   └── services/
 │   │   │       ├── engine.ts                        # 预处理、模型推理与识别解码
-│   │   │       └── regions.ts                       # 提取文字区域并确定阅读顺序
+│   │   │       └── regions/                         # 文字区域检测与排序
+│   │   │           ├── index.ts                     # 统一导出文字区域检测与排序
+│   │   │           ├── lineGroups.ts                # 对文字区域分行并按阅读顺序排列
+│   │   │           └── textRegions.ts               # 查找文字连通区域并补齐边缘
 │   │   ├── calendar/                                # 中国日历
 │   │   │   ├── index.tsx                            # 组合日历页面与选中日期状态
 │   │   │   ├── components/
@@ -107,13 +143,25 @@ desk-hub/
 │   │   │   ├── hooks/
 │   │   │   │   └── useToday.ts                      # 按中国标准时间更新今天的日期
 │   │   │   ├── services/
-│   │   │   │   └── appointments.ts                  # 日程校验、增删改与读写
+│   │   │   │   ├── index.ts                         # 统一导出日程服务
+│   │   │   │   ├── isAppointment.ts                 # 校验日期、时间和日程字段
+│   │   │   │   ├── newAppointment.ts                # 创建带唯一编号的日程草稿
+│   │   │   │   ├── readAppointments.ts              # 读取日程并检查重复编号
+│   │   │   │   └── saveAppointment.ts               # 校验并写入增删改后的日程列表
 │   │   │   ├── utils/
-│   │   │   │   └── month.ts                         # 月历、农历与节气计算
+│   │   │   │   ├── index.ts                         # 统一导出日期计算
+│   │   │   │   ├── chinaToday.ts                    # 按北京时间计算今天的日期
+│   │   │   │   ├── dateRange.ts                     # 日历和日程支持的日期范围
+│   │   │   │   ├── monthGrid.ts                     # 构建月历并标记农历、节气与调休
+│   │   │   │   └── solarDate.ts                     # 将日期字符串转为公历日期
 │   │   │   ├── data/
 │   │   │   │   └── holidays.ts                      # 年度放假调休安排
 │   │   │   ├── types/
-│   │   │   │   └── lunar-javascript.d.ts            # 农历库类型声明
+│   │   │   │   ├── index.ts                         # 统一导出日历类型
+│   │   │   │   ├── lunar-javascript.d.ts            # 农历库类型声明
+│   │   │   │   ├── IAppointment.ts                  # 日程存储字段
+│   │   │   │   ├── ICalendarDay.ts                  # 月视图与日程侧栏共用的日期信息
+│   │   │   │   └── IEditor.ts                       # 日程编辑动作与当前草稿
 │   │   │   └── calendar.module.css                  # 日历布局、调休状态与共用样式
 │   │   └── id-photo/                                # 证件照换底
 │   │       ├── index.tsx                            # 导入、预览与导出证件照
@@ -121,18 +169,26 @@ desk-hub/
 │   │       │   ├── index.ts                         # 统一导出证件照组件及默认底色
 │   │       │   └── PortraitControls/
 │   │       │       ├── PortraitControls.tsx         # 底色、格式和缩放控件
+│   │       │       ├── defaultColor.ts              # 默认照片底色，独立于应用主题色
 │   │       │       └── PortraitControls.module.css
 │   │       ├── hooks/
 │   │       │   └── usePortrait.ts                   # 人像提取、预览与资源释放
 │   │       ├── services/
 │   │       │   └── engine.ts                        # MODNet 人像分割
 │   │       ├── utils/
-│   │       │   └── matte.ts                         # 应用人像蒙版并合成底色
+│   │       │   ├── index.ts                         # 统一导出人像处理
+│   │       │   ├── composite.ts                     # 导出时合成底色和人像
+│   │       │   └── separatePortrait.ts              # 根据灰度蒙版生成人像透明通道
 │   │       └── id-photo.module.css                  # 提取人像时的页面加载状态
 │   ├── app/                                         # 应用启动与工具间协作
 │   │   ├── main/                                    # Electron 主进程及图像处理进程入口
 │   │   │   ├── index.ts                             # 启动应用与连接各项系统服务
-│   │   │   ├── windows.ts                           # 创建与加载主窗口和截图浮层
+│   │   │   ├── windows/                             # 窗口创建和加载
+│   │   │   │   ├── index.ts                         # 统一导出窗口创建和加载
+│   │   │   │   ├── createMainWindow.ts              # 创建主窗口并处理关闭与常驻行为
+│   │   │   │   ├── createOverlay.ts                 # 按显示器边界创建截图浮层
+│   │   │   │   ├── loadWindow.ts                    # 加载开发或生产入口并限制窗口导航
+│   │   │   │   └── webPreferences.ts                # 主窗口和浮层的预加载与隔离配置
 │   │   │   ├── tray.ts                              # 托盘图标、菜单与工具入口
 │   │   │   ├── settings.ts                          # 设置读写、全局快捷键与变更通知
 │   │   │   ├── vision.ts                            # 推理进程生命周期与各工具的请求队列
@@ -156,8 +212,16 @@ desk-hub/
 │   │       │   └── useToolNavigation.ts             # 页面状态、导航事件与截图转文字
 │   │       └── env.d.ts                             # 渲染进程全局类型声明
 │   ├── platform/                                    # 通用系统能力
-│   │   ├── images.ts                                # 剪贴板、图片校验与保存对话框
-│   │   └── storage.ts                               # 全局设置与各工具的 JSON 文件读写
+│   │   ├── images/                                  # 系统图片操作
+│   │   │   ├── index.ts                             # 统一导出系统图片操作
+│   │   │   ├── registerImageIo.ts                   # 注册剪贴板与保存对话框操作
+│   │   │   └── validateImage.ts                     # 检查输入图片的字节大小
+│   │   └── storage/                                 # 本地数据读写
+│   │       ├── index.ts                             # 统一导出本地数据读写
+│   │       ├── pathFor.ts                           # 区分全局设置与各工具的数据路径
+│   │       ├── readData.ts                          # 读取并解析本地存档
+│   │       ├── TDataKey.ts                          # 可持久化的数据类别
+│   │       └── writeData.ts                         # 先写临时文件再替换原存档
 │   ├── shared/                                      # 跨工具复用的类型、组件与方法
 │   │   ├── components/                              # 跨工具复用的界面组件
 │   │   │   ├── index.ts                             # 统一导出公共组件
@@ -179,9 +243,20 @@ desk-hub/
 │   │   ├── hooks/                                   # 共用交互逻辑
 │   │   │   └── useImagePaste.ts                     # 剪贴板读图与粘贴事件
 │   │   ├── utils/                                   # 共用工具函数
-│   │   │   └── image.ts                             # 图片输入类型、画布上下文与编解码
+│   │   │   └── image/                               # 公共图像处理
+│   │   │       ├── index.ts                         # 统一导出公共图像处理
+│   │   │       ├── canvasBytes.ts                   # 将画布编码为 PNG 或 JPG
+│   │   │       ├── decodeImage.ts                   # 解码图片并检查像素上限
+│   │   │       ├── describeError.ts                 # 提取便于展示的错误信息
+│   │   │       ├── getCanvasContext.ts              # 获取并检查二维绘图上下文
+│   │   │       └── IImageInput.ts                   # 导入图片的二进制数据和名称
 │   │   ├── contracts/
-│   │   │   └── tools.ts                             # 工具标识、名称与导航顺序
+│   │   │   └── tools/                               # 工具标识与名称
+│   │   │       ├── index.ts                         # 统一导出工具标识与名称
+│   │   │       ├── toolIds.ts                       # 侧边栏与托盘共用的工具顺序
+│   │   │       ├── toolNames.ts                     # 工具标识与中文名称
+│   │   │       ├── TPage.ts                         # 工具页面与设置页标识
+│   │   │       └── TToolId.ts                       # 根据工具名称表推导的工具标识
 │   │   └── inference/
 │   │       └── index.ts                             # ONNX 会话缓存、张量转换与推理
 │   ├── settings/                                    # 全局设置
@@ -196,10 +271,19 @@ desk-hub/
 │   │   │   │   └── General.module.css
 │   │   │   └── ToolSettings/
 │   │   │       └── ToolSettings.tsx                 # 工具开关列表
-│   │   ├── schema.ts                                # 配置校验、默认值与快捷键标准化
+│   │   ├── schema/                                  # 设置校验与默认值
+│   │   │   ├── index.ts                             # 统一导出设置校验与默认值
+│   │   │   ├── defaultSettings.ts                   # 按系统初始化快捷键和工具开关
+│   │   │   ├── ISettings.ts                         # 主进程和页面间的设置结构
+│   │   │   ├── normalizeShortcut.ts                 # 校验快捷键并统一修饰键顺序
+│   │   │   └── parseSettings.ts                     # 读取有效字段并补齐默认值
 │   │   └── Settings.module.css
 │   └── theme/                                       # 主题系统
-│       ├── defaults.ts                              # 预设主题色与默认色 #8050C7
+│       ├── defaults/                                # 主题预设与颜色校验
+│       │   ├── index.ts                             # 统一导出主题预设与颜色校验
+│       │   ├── defaultAppearance.ts                 # 默认显示模式与主题色
+│       │   ├── isHex.ts                             # 校验六位十六进制色值
+│       │   └── presets.ts                           # 预设主题色，首项为 #8050C7
 │       ├── apply.ts                                 # 应用主题模式、主色与按钮文字色
 │       └── tokens.css                               # 明暗模式变量与全局基础样式
 ├── scripts/
@@ -219,7 +303,7 @@ desk-hub/
 ├── package-lock.json
 ├── electron.vite.config.ts                          # 主进程、预加载脚本和渲染进程的构建入口
 ├── electron-builder.yml                             # macOS 与 Windows 打包配置
-├── eslint.config.mjs                                # React 代码规范与模块依赖边界检查
+├── eslint.config.mjs                                # React 代码规范、单导出与模块依赖边界检查
 ├── stylelint.config.mjs                             # CSS 与 CSS Modules 规则
 ├── .prettierignore                                  # 跳过 ESLint 负责的文件和构建产物
 ├── tsconfig.json                                    # TypeScript 配置与 @ 路径别名
@@ -234,20 +318,22 @@ desk-hub/
 - **截图转文字**由 [useToolNavigation.ts](src/app/renderer/hooks/useToolNavigation.ts) 接收截图、切换到 OCR 页面，再通过[工具注册表](src/app/registry/tools.tsx)把图片传给 OCR。
 - **图片转文字和证件照换底**共用 [图片导入](src/shared/components/ImportArea/ImportArea.tsx)、[预览](src/shared/components/ImagePreview/ImagePreview.tsx) 和 [ONNX 推理方法](src/shared/inference/index.ts)。[图像处理子进程](src/app/main/inference.ts)按任务调用各自的 `services/engine.ts`，文字识别和人像分割算法分别维护。
 - **系统能力**通过 [预加载脚本](src/app/preload/index.ts) 提供给页面。剪贴板、图片保存和本地存储放在 `src/platform/`，屏幕采集和框选浮层由截图模块维护。
-- **本地数据**由 [storage.ts](src/platform/storage.ts) 分开保存。应用用户数据目录下的 `settings.json` 存放全局设置，`modules/calendar/data.json` 存放日程。
+- **本地数据**由 [本地存储模块](src/platform/storage/index.ts) 分开保存。应用用户数据目录下的 `settings.json` 存放全局设置，`modules/calendar/data.json` 存放日程。
 
-新增工具时，在 `src/modules/` 下创建工具目录，在 [tools.ts](src/shared/contracts/tools.ts) 声明标识和名称，再到 [tools.tsx](src/app/registry/tools.tsx) 注册图标、按需加载的页面和所需回调。
+新增工具时，在 `src/modules/` 下创建工具目录，在 [toolNames.ts](src/shared/contracts/tools/toolNames.ts) 声明标识和名称，再到 [tools.tsx](src/app/registry/tools.tsx) 注册图标、按需加载的页面和所需回调。
 
 ## 代码检查
 
 项目使用 [micro-tools 的 packages-dev](https://github.com/micro-scaff/micro-tools/tree/main/packages-dev) 发布的四个配置包。运行 `npm run lint` 检查文件行数、脚本、样式和文档，`npm run lint:fix` 自动修复格式并重新检查行数。类型检查可通过 `npm run typecheck` 单独执行。
 
-`src/` 内单个源码文件的上限为 **200 行**，包含空行和注释。页面入口负责组合组件。交互状态放到对应的 Hook，计算逻辑和数据读写按职责拆分，工具专用代码留在工具目录内。
+`src/` 内单个源码文件的上限为 **200 行**，包含空行和注释。使用中文注释说明关键约束和边界情况。`deskhub/singleExport` 检查实现文件的导出数量，允许在 `index.ts` 中集中转出，跳过 `.d.ts` 声明文件。
+
+`@/*` 在 [tsconfig.json](tsconfig.json) 中直接映射到 `./src/*`，与 [Electron Vite 配置](electron.vite.config.ts) 的别名保持一致。
 
 | 命令                    | 配置或脚本                                 | 检查范围                                          |
 | ----------------------- | ------------------------------------------ | ------------------------------------------------- |
 | `npm run lint:lines`    | [check-lines.mjs](scripts/check-lines.mjs) | `src/` 下的脚本、组件、样式和 HTML                |
-| `npm run lint:eslint`   | `@mt-kit/eslint-config` 的 `REACT` 预设    | JS、TS、TSX、JSON 和工具间的依赖                  |
+| `npm run lint:eslint`   | `@mt-kit/eslint-config` 的 `REACT` 预设    | JS、TS、TSX、JSON、单文件导出数量和模块边界       |
 | `npm run lint:css`      | `@mt-kit/stylelint-config/react`           | CSS 与 CSS Modules，包括样式格式化                |
 | `npm run lint:prettier` | `@mt-kit/prettier-config`                  | Markdown、HTML 和 YAML                            |
 | `npm run typecheck`     | `@mt-kit/ts-config/base.json`              | Electron 主进程、预加载脚本、React 页面和构建配置 |

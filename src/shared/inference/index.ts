@@ -3,6 +3,7 @@ import {
   Tensor
 } from "onnxruntime-node";
 
+// 缓存加载中的任务，避免多个请求同时初始化同一份模型。
 const sessions = new Map<string, Promise<InferenceSession>>();
 
 function loadModel(path: string): Promise<InferenceSession> {
@@ -15,6 +16,8 @@ function loadModel(path: string): Promise<InferenceSession> {
   const pending = InferenceSession.create(path, {
     intraOpNumThreads: 2
   }).catch(error => {
+
+    // 失败的任务不能复用，下次请求需要重新加载。
     sessions.delete(path);
 
     throw error;
@@ -39,7 +42,7 @@ interface INormalization {
   std?: [number, number, number];
 }
 
-// Sharp returns packed RGB. The bundled models expect planar [batch, channels, height, width].
+/** 把 Sharp 逐像素交错存储的 RGB 转为模型需要的「批次、通道、高、宽」布局。 */
 export async function inferImage(path: string, image: IImageInput, normalization: INormalization): Promise<Float32Array> {
   const session = await loadModel(path);
 
@@ -52,6 +55,8 @@ export async function inferImage(path: string, image: IImageInput, normalization
   const values = new Float32Array(pixels * 3);
 
   for (let channel = 0; channel < 3; channel++) {
+
+    // 模型的通道顺序可能不同，按目标通道选取原图数据，再应用对应的均值和标准差。
     const offset = normalization.order === "rgb" ? channel : 2 - channel;
 
     const mean = normalization.mean?.[channel] ?? 0.5;

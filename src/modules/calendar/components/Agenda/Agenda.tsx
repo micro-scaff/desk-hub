@@ -2,16 +2,12 @@ import type {
   ReactElement
 } from "react";
 
-import {
-  AppointmentList
-} from "../AppointmentList/AppointmentList";
+import AppointmentList from "../AppointmentList/AppointmentList";
 import type {
   IAppointment,
+  ICalendarDay,
   IEditor
-} from "../../services/appointments";
-import type {
-  ICalendarDay
-} from "../../utils/month";
+} from "../../types";
 import calendar from "../../calendar.module.css";
 import styles from "./Agenda.module.css";
 
@@ -23,9 +19,11 @@ interface IAgendaProps {
   retry?: () => void;
 }
 
-export function Agenda({
+export default function Agenda({
   day, month, appointments, open, retry
 }: IAgendaProps): ReactElement {
+
+  // 全天日程的时间为空字符串，按 HH:mm 排序时会排在所有定时日程前面。
   const agenda = appointments?.filter(item => {
     return item.date === day.key;
   }).

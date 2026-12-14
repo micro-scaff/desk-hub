@@ -17,6 +17,7 @@ import type {
   TPage
 } from "@/shared/contracts/tools";
 
+/** 只向页面传递消息内容，返回清理函数供组件卸载时移除同一个监听器。 */
 function listen<T>(channel: string, callback: (value: T) => void): () => void {
   const handler = (_event: IpcRendererEvent, value: T): void => {
     return callback(value);

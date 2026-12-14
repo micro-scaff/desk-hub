@@ -1,7 +1,7 @@
-export { Agenda } from "./Agenda/Agenda";
-export { AppointmentDialog } from "./AppointmentDialog/AppointmentDialog";
-export { AppointmentFields } from "./AppointmentFields/AppointmentFields";
-export { AppointmentList } from "./AppointmentList/AppointmentList";
-export { DateSelect } from "./DateSelect/DateSelect";
-export { MonthGrid } from "./MonthGrid/MonthGrid";
-export { MonthToolbar } from "./MonthToolbar/MonthToolbar";
+export { default as Agenda } from "./Agenda/Agenda";
+export { default as AppointmentDialog } from "./AppointmentDialog/AppointmentDialog";
+export { default as AppointmentFields } from "./AppointmentFields/AppointmentFields";
+export { default as AppointmentList } from "./AppointmentList/AppointmentList";
+export { default as DateSelect } from "./DateSelect/DateSelect";
+export { default as MonthGrid } from "./MonthGrid/MonthGrid";
+export { default as MonthToolbar } from "./MonthToolbar/MonthToolbar";

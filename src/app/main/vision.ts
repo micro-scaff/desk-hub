@@ -26,7 +26,7 @@ interface IRequest extends IJob {
   bytes: Uint8Array;
 }
 
-// Each tool runs one inference at a time and keeps only the latest waiting image.
+/** 每个工具同时只执行一次推理。连续换图时只保留最后一个等待中的请求。 */
 function registerChannel(channel: string, processImage: (bytes: Uint8Array) => Promise<TResult>): void {
   let running = false;
 
@@ -106,6 +106,8 @@ export function registerVision(enabled: (tool: TVisionTool) => boolean): void {
         job.resolve(result);
       }
     });
+
+    // 子进程异常退出时结束所有未完成的请求，下次调用时再启动新进程。
     child.on("exit", () => {
       for (const job of jobs.values()) {
         job.reject(new Error("图像处理已中断，请重试。"));
@@ -127,6 +129,8 @@ export function registerVision(enabled: (tool: TVisionTool) => boolean): void {
     const child = worker;
 
     return new Promise<TResult>((resolve, reject) => {
+
+      // 两个工具复用一个进程，结果可能乱序返回，必须按请求编号匹配。
       const id = ++nextId;
 
       child.postMessage({

@@ -51,7 +51,7 @@ interface ITool {
   render: (context: IToolContext) => ReactNode;
 }
 
-// Only pass each module the capabilities it uses.
+// 按需加载工具，只给各页面传入实际需要的数据与回调。
 export const tools: Record<TToolId, ITool> = {
   screenshot: {
     icon: ScanLine,
@@ -71,6 +71,8 @@ export const tools: Record<TToolId, ITool> = {
     render: ({
       image, active
     }) => {
+
+      // 每次转入新截图时重新创建识别页，普通页面切换则保留已有结果。
       return (
         <OCR
           key={image?.id}

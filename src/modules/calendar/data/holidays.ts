@@ -90,6 +90,7 @@ const plans: Partial<Record<number, IHolidayPlan>> = {
   }
 };
 
+/** 空字符串表示该日没有调休，undefined 表示该年尚未收录调休安排。 */
 export function holiday(year: number, month: number, day: number): "班" | "休" | "" | undefined {
   const plan = plans[year];
 

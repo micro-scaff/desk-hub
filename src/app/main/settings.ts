@@ -61,7 +61,7 @@ export function registerSettings(capture: () => Promise<void>, onChange: (prefs:
 
     let nextShortcut = next.enabled.screenshot ? next.shortcut : undefined;
 
-    // Retry an unavailable shortcut without blocking unrelated settings changes.
+    // 重试注册原来被占用的快捷键。若用户只改了其他设置，仍允许保存。
     if (nextShortcut && nextShortcut !== activeShortcut && !tryRegister(nextShortcut)) {
       if (!prefs.enabled.screenshot || nextShortcut !== prefs.shortcut) {
         throw new Error("截图快捷键已被占用，请在设置中更换。");
@@ -80,7 +80,7 @@ export function registerSettings(capture: () => Promise<void>, onChange: (prefs:
       throw error;
     }
 
-    // Keep the previous shortcut registered until the write succeeds.
+    // 写入成功后才注销旧快捷键，保证保存失败时原来的快捷键仍可使用。
     if (activeShortcut && activeShortcut !== nextShortcut) {
       globalShortcut.unregister(activeShortcut);
     }

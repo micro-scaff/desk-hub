@@ -8,6 +8,7 @@ import {
   inferImage
 } from "@/shared/inference";
 
+/** 在推理子进程中生成与原图尺寸一致的灰度蒙版，交给页面合成底色。 */
 export async function processImage(bytes: Uint8Array, modelDir: string): Promise<Uint8Array> {
   const source = sharp(bytes);
 
@@ -15,7 +16,7 @@ export async function processImage(bytes: Uint8Array, modelDir: string): Promise
     width, height
   } = await source.metadata();
 
-  // MODNet works at multiples of 32, normally with the shorter side near 512.
+  // 短边尽量接近 512 像素，长边限制在 1024 以内，宽高都对齐 MODNet 要求的 32 的倍数。
   const scale = Math.min(512 / Math.min(width, height), 1024 / Math.max(width, height));
 
   const size = (dimension: number): number => {

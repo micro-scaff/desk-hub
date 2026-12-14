@@ -42,6 +42,8 @@ export default function Screenshot({
 
   useEffect(() => {
     return () => {
+
+      // 示例图由构建工具管理，仅释放本页为截图创建的临时地址。
       if (source !== landscape) {
         URL.revokeObjectURL(source);
       }

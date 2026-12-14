@@ -5,7 +5,7 @@ import type {
 
 import styles from "./ImagePanelRow.module.css";
 
-export function ImagePanelRow({
+export default function ImagePanelRow({
   children
 }: PropsWithChildren): ReactElement {
   return (

@@ -7,13 +7,14 @@ import type {
 } from "react";
 
 import type {
+  TOutput
+} from "../types";
+import type {
   IRect
 } from "../utils/geometry";
 import {
   cropImage
 } from "../utils/drawing";
-
-type TOutput = "copy" | "save" | "extract";
 
 interface IActionOptions {
   overlay: boolean;
@@ -31,7 +32,8 @@ interface IEditorActions {
   output: (action: TOutput) => Promise<void>;
 }
 
-export function useEditorActions({
+/** 统一处理快捷键和工具栏动作，导出期间阻止重复提交。 */
+export default function useEditorActions({
   overlay, canvasRef, selection, undo, redo, selectAll, onExtractText, setNotice
 }: IActionOptions): IEditorActions {
   const [
@@ -77,6 +79,8 @@ export function useEditorActions({
 
   useEffect(() => {
     function keyDown(event: KeyboardEvent): void {
+
+      // 隐藏页仍然挂载，正在输入标注或使用输入法时也应让出快捷键。
       if (!canvasRef.current?.offsetWidth || busy || event.target instanceof HTMLInputElement || event.isComposing) {
         return;
       }
@@ -118,5 +122,3 @@ export function useEditorActions({
     output
   };
 }
-
-export type { TOutput };

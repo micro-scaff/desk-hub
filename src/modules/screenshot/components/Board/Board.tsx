@@ -9,15 +9,13 @@ import {
   getCanvasContext
 } from "@/shared/utils/image";
 
-import {
-  Selection
-} from "../Selection/Selection";
+import Selection from "../Selection/Selection";
 import {
   useBoardDrag
-} from "../../hooks/useBoardDrag";
+} from "../../hooks";
 import type {
   IBoardControls
-} from "../../hooks/useBoardDrag";
+} from "../../types";
 import {
   paint
 } from "../../utils/drawing";
@@ -32,7 +30,7 @@ interface IBoardProps extends IBoardControls {
   copy: () => void;
 }
 
-export function Board(props: IBoardProps): JSX.Element {
+export default function Board(props: IBoardProps): JSX.Element {
   const {
     image, canvas, overlay, tool, marks, selection, commit, copy
   } = props;
@@ -52,6 +50,7 @@ export function Board(props: IBoardProps): JSX.Element {
 
     const context = getCanvasContext(canvas.current);
 
+    // 从原图逐层重绘，拖动中的草稿始终置于已提交标注之上。
     context.clearRect(0, 0, image.naturalWidth, image.naturalHeight);
     context.drawImage(image, 0, 0);
 

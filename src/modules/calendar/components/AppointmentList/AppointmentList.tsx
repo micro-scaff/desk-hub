@@ -11,7 +11,7 @@ import {
 import type {
   IAppointment,
   IEditor
-} from "../../services/appointments";
+} from "../../types";
 import calendar from "../../calendar.module.css";
 import styles from "./AppointmentList.module.css";
 
@@ -20,7 +20,7 @@ interface IListProps {
   open: (editor: IEditor) => void;
 }
 
-export function AppointmentList({
+export default function AppointmentList({
   items, open
 }: IListProps): ReactElement {
   if (items.length === 0) {

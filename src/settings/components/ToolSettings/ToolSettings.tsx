@@ -14,7 +14,7 @@ interface IToolSettingsProps {
   onChange: (value: Pick<ISettings, "enabled">) => Promise<void>;
 }
 
-export function ToolSettings({
+export default function ToolSettings({
   enabled, busy, onChange
 }: IToolSettingsProps): React.JSX.Element {
   return (

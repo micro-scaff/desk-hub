@@ -13,7 +13,7 @@ import type {
 
 import {
   separatePortrait
-} from "../utils/matte";
+} from "../utils";
 
 interface IPortrait {
   photo?: HTMLCanvasElement;
@@ -73,6 +73,7 @@ export function usePortrait(): IPortrait {
           return;
         }
 
+        // 预览使用带透明通道的 PNG，导出时复用人像画布。两者都无需在换色时重新推理。
         const png = await canvasBytes(portrait);
 
         if (task.signal.aborted) {

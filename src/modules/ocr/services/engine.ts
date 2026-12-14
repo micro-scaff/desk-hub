@@ -20,7 +20,7 @@ import {
   textRegions
 } from "./regions";
 
-// Greedy CTC decoding: repeated symbols merge unless separated by a blank.
+// 按 CTC 贪心解码，合并连续重复字符，遇到空白标记后允许同一字符再次出现。
 function decode(probabilities: Float32Array, alphabet: string[]): string {
   let previous = 0;
 
@@ -62,6 +62,7 @@ async function prepareImage(bytes: Uint8Array): Promise<IRawImage> {
 
   const longEdge = Math.max(width, height);
 
+  // 小图最多放大两倍，大图长边限制为 1600 像素，再将宽高对齐到 32 的倍数。
   const scale = Math.min(2, Math.max(1, 960 / longEdge), 1600 / longEdge);
 
   const size = (dimension: number): number => {
@@ -82,6 +83,7 @@ async function prepareImage(bytes: Uint8Array): Promise<IRawImage> {
       });
 }
 
+// 识别模型接收高为 48 像素的横向文字行，狭长竖框需先旋转并交换宽高比。
 async function cropText(image: IRawImage, box: Region): Promise<IRawImage> {
   const vertical = box.height > box.width * 2;
 
@@ -107,6 +109,7 @@ async function cropText(image: IRawImage, box: Region): Promise<IRawImage> {
       });
 }
 
+/** 在推理子进程中检测文字区域，逐框识别后按原图中的分行顺序拼接文本。 */
 export async function processImage(bytes: Uint8Array, modelDir: string): Promise<string> {
   const image = await prepareImage(bytes);
 
@@ -132,6 +135,7 @@ export async function processImage(bytes: Uint8Array, modelDir: string): Promise
 
   const keys = await readFile(join(modelDir, "ppocr_keys_v1.txt"), "utf8");
 
+  // 模型把第 0 类留给 CTC 空白标记，最后一类才是实际的空格字符。
   const alphabet = [
     "",
     ...keys.trimEnd().split(/\r?\n/),
@@ -147,10 +151,10 @@ export async function processImage(bytes: Uint8Array, modelDir: string): Promise
 
     for (const box of row) {
 
-      // eslint-disable-next-line no-await-in-loop -- Only keep one crop and its inference tensors in memory.
+      // eslint-disable-next-line no-await-in-loop -- 逐框裁剪，避免同时保留整页文字行及其推理张量。
       const line = await cropText(image, box);
 
-      // eslint-disable-next-line no-await-in-loop -- Run the shared recognizer in reading order.
+      // eslint-disable-next-line no-await-in-loop -- 按阅读顺序串行调用共享识别模型。
       const text = decode(await inferImage(recognizer, line, {
         order: "bgr"
       }), alphabet);

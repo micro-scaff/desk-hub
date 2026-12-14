@@ -13,6 +13,7 @@ import {
   ImagePanelRow
 } from "@/shared/components";
 
+import defaultColor from "./defaultColor";
 import styles from "./PortraitControls.module.css";
 
 interface IPortraitControlsProps {
@@ -24,8 +25,6 @@ interface IPortraitControlsProps {
   onFormatChange: (format: "jpg" | "png") => void;
   onToggleZoom: () => void;
 }
-
-const defaultColor = "#438EDB";
 
 const colors = [
   {
@@ -42,9 +41,7 @@ const colors = [
   }
 ];
 
-export { defaultColor };
-
-export function PortraitControls({
+export default function PortraitControls({
   color, format, photo, zoom, onColorChange, onFormatChange, onToggleZoom
 }: IPortraitControlsProps): ReactElement {
   return (

@@ -5,6 +5,7 @@ import {
   processImage as cutout
 } from "@/modules/id-photo/services/engine";
 
+// 模型在独立进程中执行，主进程通过原请求编号将结果发回对应工具。
 process.parentPort.on("message", async ({
   data
 }) => {

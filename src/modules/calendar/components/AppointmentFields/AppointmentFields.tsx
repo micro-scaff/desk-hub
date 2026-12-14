@@ -3,12 +3,11 @@ import type {
 } from "react";
 
 import {
-  maxDate,
-  minDate
-} from "../../utils/month";
+  dateRange
+} from "../../utils";
 import type {
   IAppointment
-} from "../../services/appointments";
+} from "../../types";
 import styles from "./AppointmentFields.module.css";
 
 interface IFieldsProps {
@@ -19,7 +18,7 @@ interface IFieldsProps {
   saving: boolean;
 }
 
-export function AppointmentFields({
+export default function AppointmentFields({
   draft, setDraft, allDay, setAllDay, saving
 }: IFieldsProps): ReactElement {
   return (
@@ -49,8 +48,8 @@ export function AppointmentFields({
         <input
           type="date"
           required
-          min={minDate}
-          max={maxDate}
+          min={dateRange.min}
+          max={dateRange.max}
           value={draft.date}
           onChange={event => {
             return setDraft({

@@ -12,13 +12,11 @@ import {
   X
 } from "lucide-react";
 
-import {
-  AppointmentFields
-} from "../AppointmentFields/AppointmentFields";
+import AppointmentFields from "../AppointmentFields/AppointmentFields";
 import type {
   IAppointment,
   IEditor
-} from "../../services/appointments";
+} from "../../types";
 import calendar from "../../calendar.module.css";
 import styles from "./AppointmentDialog.module.css";
 
@@ -35,7 +33,7 @@ const headings = {
   delete: "删除日程"
 };
 
-export function AppointmentDialog({
+export default function AppointmentDialog({
   editor, active, cancel, save
 }: IEditorProps): ReactElement {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -63,6 +61,8 @@ export function AppointmentDialog({
   const deleting = editor.action === "delete";
 
   useEffect(() => {
+
+    // 切换页面时关闭原生模态框，回到日历后可继续编辑同一份草稿。
     const element = dialogRef.current;
 
     if (!element || !active) {

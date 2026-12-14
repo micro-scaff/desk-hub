@@ -12,12 +12,9 @@ import type {
 
 import {
   chinaToday,
-  maxDate,
-  minDate
-} from "../../utils/month";
-import {
-  DateSelect
-} from "../DateSelect/DateSelect";
+  dateRange
+} from "../../utils";
+import DateSelect from "../DateSelect/DateSelect";
 import calendar from "../../calendar.module.css";
 import styles from "./MonthToolbar.module.css";
 
@@ -26,9 +23,9 @@ interface IToolbarProps {
   onSelect: (key: string) => void;
 }
 
-const firstYear = Number(minDate.slice(0, 4));
+const firstYear = Number(dateRange.min.slice(0, 4));
 
-const lastYear = Number(maxDate.slice(0, 4));
+const lastYear = Number(dateRange.max.slice(0, 4));
 
 const years = Array.from({
   length: lastYear - firstYear + 1
@@ -42,7 +39,7 @@ const months = Array.from({
   return i + 1;
 });
 
-export function MonthToolbar({
+export default function MonthToolbar({
   date, onSelect
 }: IToolbarProps): ReactElement {
   const year = date.getYear();

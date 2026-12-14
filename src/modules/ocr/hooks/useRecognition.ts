@@ -56,6 +56,7 @@ export function useRecognition(incoming?: IImageInput): IRecognition {
 
   const copyRequestRef = useRef(0);
 
+  // 切换图片或编辑文字后，即使旧的剪贴板请求完成，也应忽略它的成功提示。
   function cancelCopy(): void {
     copyRequestRef.current++;
     window.clearTimeout(copyTimeoutRef.current);
@@ -83,6 +84,7 @@ export function useRecognition(incoming?: IImageInput): IRecognition {
       return;
     }
 
+    // 已发往子进程的识别任务可能稍后才完成。只允许当前图片的请求更新界面。
     let current = true;
 
     async function recognize(blob: Blob): Promise<void> {

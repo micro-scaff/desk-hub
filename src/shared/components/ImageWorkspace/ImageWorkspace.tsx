@@ -14,7 +14,7 @@ interface IWorkspaceProps {
   children: ReactNode;
 }
 
-export function ImageWorkspace({
+export default function ImageWorkspace({
   title, status, action, error, sidebar = false, children
 }: IWorkspaceProps): ReactElement {
   return (

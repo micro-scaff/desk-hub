@@ -17,6 +17,7 @@ import type {
 } from "@/settings/schema";
 import "@/theme/tokens.css";
 
+// 截图浮层和主窗口共享入口，按窗口类型加载所需的组件。
 const overlay = new URLSearchParams(location.search).has("overlay");
 
 const Overlay = lazy(async () => {
@@ -62,6 +63,8 @@ function Root({
 }
 
 window.deskHub.settings().then(initial => {
+
+  // 首次渲染前写入主题变量，避免窗口启动时短暂显示默认配色。
   applyTheme(initial.appearance);
   const root = document.querySelector("#root");
 

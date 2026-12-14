@@ -21,7 +21,7 @@ interface ISidebarProps {
   navigate: (page: TPage) => void;
 }
 
-export function Sidebar({
+export default function Sidebar({
   visible, page, navigate
 }: ISidebarProps): React.JSX.Element {
   return (

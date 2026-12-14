@@ -75,6 +75,8 @@ function initializeApp(): void {
       canExtract: () => {
         return getSettings().enabled.ocr;
       },
+
+      // 由主窗口接收截图并切换到文字识别页，截图模块无需直接依赖识别模块。
       onExtractText: png => {
         showMain();
         main.webContents.send("extract", png);

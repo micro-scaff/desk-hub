@@ -8,9 +8,7 @@ import type {
   JSX
 } from "react";
 
-import {
-  Board
-} from "../Board/Board";
+import Board from "../Board/Board";
 import {
   imageBounds
 } from "../../utils/geometry";
@@ -20,18 +18,12 @@ import type {
 import type {
   TDrawingTool
 } from "../../utils/drawing";
+import Toolbar from "../Toolbar/Toolbar";
 import {
-  Toolbar
-} from "../Toolbar/Toolbar";
-import {
-  useAnnotationHistory
-} from "../../hooks/useAnnotationHistory";
-import {
-  useEditorActions
-} from "../../hooks/useEditorActions";
-import {
+  useAnnotationHistory,
+  useEditorActions,
   useEditorImage
-} from "../../hooks/useEditorImage";
+} from "../../hooks";
 import styles from "./Editor.module.css";
 
 interface IEditorProps {
@@ -41,6 +33,7 @@ interface IEditorProps {
   onExtractText?: (image: Blob) => void;
 }
 
+/** 浮动工具栏跟随选区下沿，空间不足时贴住窗口底部。 */
 function toolbarPosition(box: IRect, image: HTMLImageElement): CSSProperties {
   const bottom = (box.y + box.height) / image.naturalHeight * window.innerHeight;
 
@@ -51,7 +44,7 @@ function toolbarPosition(box: IRect, image: HTMLImageElement): CSSProperties {
   };
 }
 
-export function Editor({
+export default function Editor({
   source, demo, overlay = false, onExtractText
 }: IEditorProps): JSX.Element {
   const [
