@@ -88,6 +88,7 @@ export default function Portrait({
     const revision = revisionRef.current;
 
     setSaving(true);
+    setSaved(false);
     setError("");
 
     try {
@@ -153,10 +154,18 @@ export default function Portrait({
         photo={photo}
         zoom={zoom}
         onColorChange={hex => {
+          if (hex === color) {
+            return;
+          }
+
           setColor(hex);
           resetExport();
         }}
         onFormatChange={ext => {
+          if (ext === format) {
+            return;
+          }
+
           setFormat(ext);
           resetExport();
         }}

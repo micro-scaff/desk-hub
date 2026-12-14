@@ -17,6 +17,9 @@ import type {
   IAppointment,
   IEditor
 } from "../../types";
+import {
+  titleLimit
+} from "../../utils";
 import calendar from "../../calendar.module.css";
 import styles from "./AppointmentDialog.module.css";
 
@@ -60,6 +63,12 @@ export default function AppointmentDialog({
 
   const deleting = editor.action === "delete";
 
+  const title = draft.title.trim();
+
+  const tooLong = !deleting && title.length > titleLimit;
+
+  const disabled = saving || tooLong || (!deleting && !title);
+
   useEffect(() => {
 
     // 切换页面时关闭原生模态框，回到日历后可继续编辑同一份草稿。
@@ -80,9 +89,8 @@ export default function AppointmentDialog({
 
   async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();
-    const title = draft.title.trim();
 
-    if (saving || (!deleting && !title)) {
+    if (disabled) {
       return;
     }
 
@@ -142,11 +150,11 @@ export default function AppointmentDialog({
             saving={saving} />
         )}
 
-        {error && (
+        {(error || tooLong) && (
           <p
             role="alert"
             className={styles.error}>
-            保存失败，请重试。
+            {tooLong ? `日程标题不能超过 ${titleLimit} 个字符。` : "保存失败，请重试。"}
           </p>
         )}
 
@@ -162,7 +170,7 @@ export default function AppointmentDialog({
           <button
             type="submit"
             className={deleting ? `btn ${styles.remove}` : "btn primary"}
-            disabled={saving || (!deleting && !draft.title.trim())}>
+            disabled={disabled}>
             {deleting ? "删除" : "保存"}
           </button>
         </footer>

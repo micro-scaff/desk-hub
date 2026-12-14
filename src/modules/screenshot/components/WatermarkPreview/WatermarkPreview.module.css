@@ -1,0 +1,29 @@
+.preview {
+  display: grid;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  min-width: 0;
+  overflow: hidden;
+  place-items: center;
+  container-type: size;
+}
+
+.preview canvas {
+  background-color: white;
+  background-image: repeating-conic-gradient(#e1e1e8 0% 25%, transparent 25% 50%);
+  background-size: 16px 16px;
+  max-width: 100cqw;
+  max-height: 100cqh;
+  touch-action: none;
+}
+
+.preview canvas[data-movable="true"] {
+  cursor: move;
+}
+
+@media (max-width: 650px) {
+  .preview {
+    height: 28vh;
+  }
+}

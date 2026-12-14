@@ -89,6 +89,8 @@ export function useToolNavigation(enabled: ISettings["enabled"]): IToolNavigatio
       }));
     });
 
+    api.navigationReady();
+
     return () => {
       removeNavigate();
       removeExtract();

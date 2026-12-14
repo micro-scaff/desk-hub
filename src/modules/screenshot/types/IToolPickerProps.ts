@@ -7,6 +7,7 @@ interface IToolPickerProps {
   tool: TDrawingTool;
   setTool: (tool: TDrawingTool) => void;
   color: string;
+  setNotice: (message: string) => void;
   setColor: (color: string) => void;
 }
 

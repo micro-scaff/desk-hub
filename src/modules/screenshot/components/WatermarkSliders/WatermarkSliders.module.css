@@ -1,0 +1,16 @@
+.slider {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr) 3em;
+  align-items: center;
+  gap: 10px;
+}
+
+.slider span {
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.slider input {
+  cursor: pointer;
+}

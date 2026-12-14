@@ -1,5 +1,5 @@
 import {
-  useEffect,
+  useRef,
   useState
 } from "react";
 import type {
@@ -7,82 +7,109 @@ import type {
 } from "react";
 
 import {
+  Clipboard,
+  ImagePlus,
   ScanLine
 } from "lucide-react";
 
 import {
   Editor
 } from "./components";
+import {
+  useScreenshotSource
+} from "./hooks";
 import landscape from "./assets/landscape.jpg";
 import styles from "./screenshot.module.css";
 
 interface IScreenshotProps {
+  active: boolean;
   shortcut: string;
   onSettings: () => void;
   onExtractText?: (image: Blob) => void;
 }
 
 export default function Screenshot({
-  shortcut, onSettings, onExtractText
+  active, shortcut, onSettings, onExtractText
 }: IScreenshotProps): JSX.Element {
-  const [
-    source,
-    setSource
-  ] = useState(landscape);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const [
-    capturing,
-    setCapturing
+    dragging,
+    setDragging
   ] = useState(false);
 
-  const [
-    errorMessage,
-    setErrorMessage
-  ] = useState("");
-
-  useEffect(() => {
-    return () => {
-
-      // 示例图由构建工具管理，仅释放本页为截图创建的临时地址。
-      if (source !== landscape) {
-        URL.revokeObjectURL(source);
-      }
-    };
-  }, [
-    source
-  ]);
-
-  async function start(): Promise<void> {
-    setCapturing(true);
-    setErrorMessage("");
-
-    try {
-      const png = await window.deskHub.capture.start();
-
-      if (png) {
-        const blob = new Blob([
-          new Uint8Array(png)
-        ], {
-          type: "image/png"
-        });
-
-        setSource(URL.createObjectURL(blob));
-      }
-    } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message.replace(/^.*Error: /, "") : "无法开始截图，请重试。");
-    } finally {
-      setCapturing(false);
-    }
-  }
+  const {
+    source, capturing, errorMessage, load, paste
+  } = useScreenshotSource(active);
 
   const hotkey = window.deskHub.mac
     ? shortcut.replace("Command", "⌘").replace("Control", "⌃").replace("Shift", "⇧").replace("Alt", "⌥").replaceAll("+", " ")
     : shortcut.replace("Control", "Ctrl").replaceAll("+", " + ");
 
   return (
-    <section className={styles.page}>
+    <section
+      className={styles.page}
+      onDragOver={event => {
+        if (!event.dataTransfer.types.includes("Files")) {
+          return;
+        }
+
+        event.preventDefault();
+        setDragging(!capturing && !document.querySelector("dialog[open]"));
+      }}
+      onDragLeave={event => {
+        if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {
+          setDragging(false);
+        }
+      }}
+      onDrop={event => {
+        setDragging(false);
+        const file = event.dataTransfer.files.item(0);
+
+        if (!file) {
+          return;
+        }
+
+        event.preventDefault();
+        void load(file);
+      }}>
       <header className={styles.header}>
         <h1>屏幕截图</h1>
+
+        <input
+          ref={inputRef}
+          type="file"
+          hidden
+          accept="image/png,image/jpeg,image/webp"
+          onChange={event => {
+            const file = event.target.files?.item(0);
+
+            if (file) {
+              void load(file);
+            }
+
+            event.target.value = "";
+          }} />
+
+        <button
+          className="btn"
+          title="打开图片，也可以将图片拖入编辑区"
+          disabled={capturing}
+          onClick={() => {
+            inputRef.current?.click();
+          }}>
+          <ImagePlus />
+          打开图片
+        </button>
+
+        <button
+          className="btn"
+          title={window.deskHub.mac ? "粘贴图片 (⌘ V)" : "粘贴图片 (Ctrl + V)"}
+          disabled={capturing}
+          onClick={paste}>
+          <Clipboard />
+          粘贴图片
+        </button>
 
         <button
           className={styles.hotkey}
@@ -95,7 +122,9 @@ export default function Screenshot({
 
         <button
           className="btn primary"
-          onClick={start}
+          onClick={() => {
+            void load("capture");
+          }}
           disabled={capturing}>
           <ScanLine />
           {capturing ? "截图中…" : "开始截图"}
@@ -112,9 +141,12 @@ export default function Screenshot({
 
       <Editor
         key={source}
-        source={source}
-        demo={source === landscape}
+        active={active}
+        source={source ?? landscape}
+        demo={!source}
         onExtractText={onExtractText} />
+
+      {dragging && <div className={styles.dropHint}>松开以编辑图片</div>}
     </section>
   );
 }

@@ -16,7 +16,7 @@ function isCalendarDate(value: unknown): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-/** 本地文件和表单提交共用同一套日程校验规则。 */
+/** 读取和提交时都要校验存档结构，新增和修改的标题限制在保存时检查。 */
 export default function isAppointment(value: unknown): value is IAppointment {
   if (!value || typeof value !== "object") {
     return false;

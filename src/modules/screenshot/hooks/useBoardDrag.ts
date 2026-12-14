@@ -32,7 +32,7 @@ interface IDragState {
   clearLabel: () => void;
   start: (event: PointerEvent<HTMLDivElement>) => void;
   update: (event: PointerEvent<HTMLDivElement>, final?: boolean) => void;
-  stop: (event: PointerEvent<HTMLDivElement>) => void;
+  stop: (event: PointerEvent<HTMLDivElement>, cancelled?: boolean) => void;
 }
 
 /** 按指针编号跟踪拖拽，避免其他触点改写或提前结束当前操作。 */
@@ -115,11 +115,11 @@ export default function useBoardDrag({
     const point = toPoint(event, rect, bounds, action.type === "paint" ? action.bounds : bounds);
 
     if (action.type !== "paint") {
-      const next = selectionAt(action, point, bounds, final);
-
-      if (next) {
-        select(next);
+      if (action.type === "select" && (point.x !== action.start.x || point.y !== action.start.y)) {
+        action.moved = true;
       }
+
+      select(selectionAt(action, point, bounds, final));
 
       return;
     }
@@ -127,15 +127,33 @@ export default function useBoardDrag({
     action.mark = extendMark(action.mark, point);
 
     if (final) {
+      const [
+        origin
+      ] = action.mark.points;
+
+      // 零面积的遮挡不会修改像素，跳过提交，保留已有的重做记录。
+      const mask = action.mark.tool === "mosaic" || typeof action.mark.tool === "object";
+
+      if (mask && (origin.x === point.x || origin.y === point.y)) {
+        return;
+      }
+
       commit(action.mark);
     } else {
       setDraft(action.mark);
     }
   }
 
-  function stop(event: PointerEvent<HTMLDivElement>): void {
-    if (dragRef.current?.pointerId !== event.pointerId) {
+  function stop(event: PointerEvent<HTMLDivElement>, cancelled = false): void {
+    const action = dragRef.current;
+
+    if (!action || action.pointerId !== event.pointerId) {
       return;
+    }
+
+    // 系统取消手势或提前丢失指针捕获时，撤回这次拖动中的临时选区。
+    if (cancelled && action.type !== "paint") {
+      select(action.type === "select" ? action.previous : action.box);
     }
 
     dragRef.current = undefined;

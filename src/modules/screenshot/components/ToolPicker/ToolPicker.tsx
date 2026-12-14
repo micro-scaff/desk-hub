@@ -4,7 +4,7 @@ import type {
 
 import {
   ArrowUpRight,
-  Blend,
+  Grid3X3,
   Circle,
   MousePointer2,
   Pencil,
@@ -15,6 +15,7 @@ import {
 import type {
   IToolPickerProps
 } from "../../types";
+import CoverPicker from "../CoverPicker/CoverPicker";
 import styles from "./ToolPicker.module.css";
 
 const tools = [
@@ -51,12 +52,12 @@ const tools = [
   [
     "mosaic",
     "马赛克",
-    Blend
+    Grid3X3
   ]
 ] as const;
 
 export default function ToolPicker({
-  tool, setTool, color, setColor
+  tool, setTool, color, setColor, setNotice
 }: IToolPickerProps): JSX.Element {
   return (
     <>
@@ -81,6 +82,11 @@ export default function ToolPicker({
           </button>
         );
       })}
+
+      <CoverPicker
+        tool={tool}
+        setTool={setTool}
+        setNotice={setNotice} />
 
       <input
         className={styles.swatch}

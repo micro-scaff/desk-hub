@@ -81,8 +81,8 @@ export default function textRegions(scores: Float32Array, width: number, height:
       continue;
     }
 
-    // 检测模型给出的是文字行的内部区域，向四边补足笔画并限制在图像范围内。
-    const padding = Math.round(0.8 * boxWidth * boxHeight / (boxWidth + boxHeight));
+    // 得分图只覆盖文字内部。按面积与半周长之比补足笔画和留白，减少英文单词粘连。
+    const padding = Math.round(boxWidth * boxHeight / (boxWidth + boxHeight));
 
     left = Math.max(0, left - padding);
     top = Math.max(0, top - padding);

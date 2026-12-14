@@ -7,13 +7,23 @@ import {
 } from "../utils";
 
 function subscribeToDate(refresh: () => void): () => void {
-  const timer = window.setInterval(refresh, 60_000);
+  let timer: number;
+
+  // 按整分钟刷新，避免按打开页面的秒数计时，让新的一天延迟近一分钟才生效。
+  function schedule(): void {
+    timer = window.setTimeout(() => {
+      schedule();
+      refresh();
+    }, 60_000 - Date.now() % 60_000);
+  }
+
+  schedule();
 
   // 设备休眠跨过午夜时，恢复焦点后立即刷新日期。
   window.addEventListener("focus", refresh);
 
   return () => {
-    window.clearInterval(timer);
+    window.clearTimeout(timer);
     window.removeEventListener("focus", refresh);
   };
 }

@@ -11,6 +11,7 @@ type TDrag =
   | {
     type: "select";
     start: IPoint;
+    moved?: boolean;
     previous?: IRect;
   }
   | {

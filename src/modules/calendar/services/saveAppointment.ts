@@ -2,6 +2,9 @@ import type {
   IAppointment,
   IEditor
 } from "../types";
+import {
+  titleLimit
+} from "../utils";
 import isAppointment from "./isAppointment";
 
 /** 基于原列表生成新列表，写入成功后再交给页面更新，失败时保留原数据。 */
@@ -22,7 +25,18 @@ export default async function saveAppointment(appointments: IAppointment[], edit
   }
 
   if (action !== "delete") {
-    next.push(item);
+
+    // 只限制新写入的标题，旧存档中超长或空白的记录仍能读取、修正和删除。
+    const title = item.title.trim();
+
+    if (!title || title.length > titleLimit) {
+      throw new Error(`日程标题不能为空，且不能超过 ${titleLimit} 个字符。`);
+    }
+
+    next.push({
+      ...item,
+      title
+    });
   }
 
   await window.deskHub.writeData("calendar", next);

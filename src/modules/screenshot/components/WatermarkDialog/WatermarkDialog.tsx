@@ -1,0 +1,178 @@
+import {
+  useLayoutEffect,
+  useRef,
+  useState
+} from "react";
+import type {
+  JSX,
+  RefObject
+} from "react";
+
+import {
+  useWatermarkSource
+} from "../../hooks";
+import type {
+  IWatermark
+} from "../../utils/drawing";
+import type {
+  IRect
+} from "../../utils/geometry";
+import WatermarkPreview from "../WatermarkPreview/WatermarkPreview";
+import WatermarkSliders from "../WatermarkSliders/WatermarkSliders";
+import WatermarkSource from "../WatermarkSource/WatermarkSource";
+import styles from "./WatermarkDialog.module.css";
+
+interface IDialogProps {
+  active: boolean;
+  canvas: RefObject<HTMLCanvasElement | null>;
+  bounds: IRect;
+  onClose: (mark?: IWatermark) => void;
+}
+
+export default function WatermarkDialog({
+  active, canvas, bounds, onClose
+}: IDialogProps): JSX.Element {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  const source = useWatermarkSource();
+
+  const [
+    values,
+    setValues
+  ] = useState({
+    size: 35,
+    opacity: 65,
+    angle: 0
+  });
+
+  const [
+    position,
+    setPosition
+  ] = useState({
+    x: 0.5,
+    y: 0.5
+  });
+
+  const [
+    tiled,
+    setTiled
+  ] = useState(false);
+
+  const draft: IWatermark = {
+    position,
+    tiled,
+    content: source.content,
+    color: source.color,
+    angle: values.angle,
+    size: values.size / 100,
+    opacity: values.opacity / 100
+  };
+
+  // 托盘可以直接切换页面，隐藏截图页时暂时关闭弹窗并保留草稿。
+  useLayoutEffect(() => {
+    const element = dialogRef.current;
+
+    if (!active || !element) {
+      return;
+    }
+
+    element.showModal();
+
+    return () => {
+      return element.close();
+    };
+  }, [
+    active
+  ]);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className={styles.dialog}
+      aria-labelledby="watermark-title"
+      onCancel={() => {
+        return onClose();
+      }}
+      onDragOver={event => {
+        event.preventDefault();
+        event.stopPropagation();
+      }}
+      onDrop={event => {
+        event.preventDefault();
+        event.stopPropagation();
+        const file = event.dataTransfer.files.item(0);
+
+        if (file) {
+          void source.load(file);
+        }
+      }}
+      onPaste={event => {
+        const file = event.clipboardData.files.item(0);
+
+        if (file?.type.startsWith("image/")) {
+          event.preventDefault();
+          event.stopPropagation();
+          void source.load(file);
+        }
+      }}>
+      <h2 id="watermark-title">添加水印</h2>
+
+      <form onSubmit={event => {
+        event.preventDefault();
+
+        if (draft.content) {
+          onClose(draft);
+        }
+      }}>
+        <div className={styles.body}>
+          <WatermarkPreview
+            canvas={canvas}
+            bounds={bounds}
+            draft={draft}
+            move={setPosition} />
+
+          <div className={styles.controls}>
+            <WatermarkSource {...source} />
+
+            <WatermarkSliders
+              values={values}
+              setValues={setValues} />
+
+            <label className={styles.tile}>
+              <input
+                type="checkbox"
+                checked={tiled}
+                onChange={event => {
+                  return setTiled(event.target.checked);
+                }} />
+
+              <span>平铺水印</span>
+            </label>
+          </div>
+        </div>
+
+        <footer>
+          <p>
+            {source.imageMode && !source.image ? "支持选择、拖放或粘贴图片" : (tiled ? "水印仅在当前选区内平铺" : "在预览图上点击或拖动可调整位置")}
+          </p>
+
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              return onClose();
+            }}>
+            取消
+          </button>
+
+          <button
+            type="submit"
+            disabled={!draft.content}
+            className="btn primary">
+            应用水印
+          </button>
+        </footer>
+      </form>
+    </dialog>
+  );
+}

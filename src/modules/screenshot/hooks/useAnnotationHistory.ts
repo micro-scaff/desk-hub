@@ -3,12 +3,12 @@ import {
 } from "react";
 
 import type {
-  IShape
+  TAnnotation
 } from "../utils/drawing";
 
 interface IHistory {
-  marks: IShape[];
-  commit: (mark: IShape) => void;
+  marks: TAnnotation[];
+  commit: (mark: TAnnotation) => void;
   undo?: () => void;
   redo?: () => void;
 }
@@ -18,14 +18,14 @@ export default function useAnnotationHistory(): IHistory {
   const [
     marks,
     setMarks
-  ] = useState<IShape[]>([]);
+  ] = useState<TAnnotation[]>([]);
 
   const [
     redo,
     setRedo
-  ] = useState<IShape[]>([]);
+  ] = useState<TAnnotation[]>([]);
 
-  function commit(mark: IShape): void {
+  function commit(mark: TAnnotation): void {
     setMarks([
       ...marks,
       mark

@@ -41,9 +41,16 @@ export default function Calendar({
   const today = useToday(active);
 
   const [
-    selected,
-    setSelected
-  ] = useState(today);
+    pickedDate,
+    setPickedDate
+  ] = useState<string>();
+
+  // 默认跟随北京时间跨日。手动查看其他日期时保持选中，回到今天后恢复跟随。
+  const selected = pickedDate ?? today;
+
+  function selectDate(key: string): void {
+    setPickedDate(key === today ? undefined : key);
+  }
 
   const [
     appointments,
@@ -101,7 +108,7 @@ export default function Calendar({
     });
 
     setAppointments(next);
-    setSelected(item.date);
+    selectDate(item.date);
     setEditor(undefined);
   }
 
@@ -129,14 +136,14 @@ export default function Calendar({
         <div className={styles.month}>
           <MonthToolbar
             date={date}
-            onSelect={setSelected} />
+            onSelect={selectDate} />
 
           <MonthGrid
             days={days}
             today={today}
             selected={selected}
             marked={marked}
-            onSelect={setSelected} />
+            onSelect={selectDate} />
         </div>
 
         <Agenda

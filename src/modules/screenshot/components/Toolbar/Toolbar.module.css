@@ -61,12 +61,13 @@
   background: var(--accent-hover);
 }
 
-@media (max-width: 1010px) {
+@media (max-width: 1110px) {
   .toolbar {
     gap: 2px;
   }
 
   .toolbar button {
-    min-width: 31px;
+    padding: 0 5px;
+    min-width: 30px;
   }
 }

@@ -1,8 +1,4 @@
 import sharp from "sharp";
-import type {
-  OutputInfo,
-  Region
-} from "sharp";
 
 import {
   readFile
@@ -16,8 +12,12 @@ import {
 } from "@/shared/inference";
 
 import {
+  cropText,
   lineGroups,
   textRegions
+} from "./regions";
+import type {
+  IRawImage
 } from "./regions";
 
 // 按 CTC 贪心解码，合并连续重复字符，遇到空白标记后允许同一字符再次出现。
@@ -48,11 +48,6 @@ function decode(probabilities: Float32Array, alphabet: string[]): string {
   return score >= 0.5 * symbols.length ? symbols.join("").trim() : "";
 }
 
-interface IRawImage {
-  data: Buffer;
-  info: OutputInfo;
-}
-
 async function prepareImage(bytes: Uint8Array): Promise<IRawImage> {
   const source = sharp(bytes);
 
@@ -77,32 +72,6 @@ async function prepareImage(bytes: Uint8Array): Promise<IRawImage> {
         background: "white"
       }).
       toColourspace("srgb").
-      raw().
-      toBuffer({
-        resolveWithObject: true
-      });
-}
-
-// 识别模型接收高为 48 像素的横向文字行，狭长竖框需先旋转并交换宽高比。
-async function cropText(image: IRawImage, box: Region): Promise<IRawImage> {
-  const vertical = box.height > box.width * 2;
-
-  const ratio = vertical ? box.height / box.width : box.width / box.height;
-
-  const textWidth = Math.max(16, Math.min(1920, Math.round(48 * ratio)));
-
-  const crop = sharp(image.data, {
-    raw: image.info
-  }).extract(box);
-
-  if (vertical) {
-    crop.rotate(270);
-  }
-
-  return crop.
-      resize(textWidth, 48, {
-        fit: "fill"
-      }).
       raw().
       toBuffer({
         resolveWithObject: true
@@ -144,30 +113,44 @@ export async function processImage(bytes: Uint8Array, modelDir: string): Promise
 
   const recognizer = join(modelDir, "ch_PP-OCRv4_rec_infer.onnx");
 
-  const lines: string[] = [];
+  const rows = lineGroups(regions);
 
-  for (const row of lineGroups(regions)) {
-    const words: string[] = [];
+  async function recognize(reversed: boolean): Promise<string> {
+    const lines: string[] = [];
 
-    for (const box of row) {
+    const orderedRows = reversed ? rows.toReversed() : rows;
 
-      // eslint-disable-next-line no-await-in-loop -- 逐框裁剪，避免同时保留整页文字行及其推理张量。
-      const line = await cropText(image, box);
+    for (const row of orderedRows) {
+      const words: string[] = [];
 
-      // eslint-disable-next-line no-await-in-loop -- 按阅读顺序串行调用共享识别模型。
-      const text = decode(await inferImage(recognizer, line, {
-        order: "bgr"
-      }), alphabet);
+      const boxes = reversed ? row.toReversed() : row;
 
-      if (text) {
-        words.push(text);
+      for (const box of boxes) {
+
+        // eslint-disable-next-line no-await-in-loop -- 逐框裁剪，避免同时保留整页文字行及其推理张量。
+        const line = await cropText(image, box, reversed);
+
+        // eslint-disable-next-line no-await-in-loop -- 按阅读顺序串行调用共享识别模型。
+        const text = decode(await inferImage(recognizer, line, {
+          order: "bgr"
+        }), alphabet);
+
+        if (text) {
+          words.push(text);
+        }
+      }
+
+      if (words.length > 0) {
+        lines.push(words.join(" "));
       }
     }
 
-    if (words.length > 0) {
-      lines.push(words.join(" "));
-    }
+    return lines.join("\n");
   }
 
-  return lines.join("\n");
+  // 已经检测到文字框但整页都没有可用结果时，再尝试相反方向。
+  // 倒置的图片还需同时反转行序和行内顺序，正常图片无需重复推理。
+  const text = await recognize(false);
+
+  return text || recognize(true);
 }

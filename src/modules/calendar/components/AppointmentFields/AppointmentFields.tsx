@@ -3,7 +3,8 @@ import type {
 } from "react";
 
 import {
-  dateRange
+  dateRange,
+  titleLimit
 } from "../../utils";
 import type {
   IAppointment
@@ -31,7 +32,7 @@ export default function AppointmentFields({
         <input
           autoFocus
           required
-          maxLength={100}
+          maxLength={titleLimit}
           placeholder="输入日程标题"
           value={draft.title}
           onChange={event => {

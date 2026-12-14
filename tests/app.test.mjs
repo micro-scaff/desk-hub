@@ -1,0 +1,123 @@
+import assert from "node:assert/strict";
+import {
+  EventEmitter
+} from "node:events";
+import test from "node:test";
+
+import {
+  defaultSettings,
+  normalizeShortcut,
+  parseSettings
+} from "@/settings/schema";
+import createNavigation from "@/app/main/windows/createNavigation";
+
+function makeWindow() {
+  const messages = [];
+
+  // eslint-disable-next-line unicorn/prefer-event-target -- 与 Electron 的 WebContents 保持相同的事件接口。
+  const contents = new EventEmitter();
+
+  // eslint-disable-next-line unicorn/prefer-event-target -- 模拟窗口独立的 IPC 消息总线。
+  contents.ipc = new EventEmitter();
+
+  contents.isDestroyed = () => {
+    return false;
+  };
+
+  contents.send = (...args) => {
+    messages.push(args);
+  };
+
+  return {
+    navigate: createNavigation(contents),
+    messages,
+    contents,
+    ready: () => {
+      return contents.ipc.emit("navigation:ready");
+    }
+  };
+}
+
+test("主窗口加载期间保留最新截图和之后的导航，重复就绪不重复识别", () => {
+  const {
+    navigate, messages, ready
+  } = makeWindow();
+
+  const latest = Uint8Array.of(2);
+
+  navigate("settings");
+  navigate(Uint8Array.of(1));
+  navigate(latest);
+  navigate("calendar");
+  assert.equal(messages.length, 0);
+  ready();
+  ready();
+  assert.deepEqual(messages, [
+    [
+      "extract",
+      latest
+    ],
+    [
+      "navigate",
+      "calendar"
+    ]
+  ]);
+});
+
+test("主文档重载后重新等待监听器，页内导航不影响后续投递", () => {
+  const {
+    navigate, messages, ready, contents
+  } = makeWindow();
+
+  const image = Uint8Array.of(3);
+
+  ready();
+  contents.emit("did-start-navigation", {
+    isMainFrame: true,
+    isSameDocument: true
+  });
+  navigate("calendar");
+  assert.equal(messages.length, 1);
+  contents.emit("did-start-navigation", {
+    isMainFrame: true,
+    isSameDocument: false
+  });
+  navigate("settings");
+  navigate(image);
+  assert.equal(messages.length, 1);
+  ready();
+  assert.deepEqual(messages.at(-1), [
+    "extract",
+    image
+  ]);
+});
+
+test("快捷键按平台校验，顺序不同的修饰键映射到同一个组合", () => {
+  assert.equal(defaultSettings(true).shortcut, "Command+Shift+2");
+  assert.equal(defaultSettings(false).shortcut, "Alt+Shift+S");
+  assert.equal(normalizeShortcut("Shift+Alt+S", false), "Alt+Shift+S");
+  assert.equal(normalizeShortcut("Command+Shift+2", false), undefined);
+  assert.equal(normalizeShortcut("Alt+Alt+S", true), undefined);
+  assert.equal(normalizeShortcut("Shift+2", true), undefined);
+});
+
+test("旧设置缺少工具时补齐默认值，非法字段不会污染后续设置", () => {
+  const next = parseSettings({
+    enabled: {
+      ocr: false,
+      calendar: "false"
+    },
+    appearance: {
+      mode: "dark",
+      primaryColor: "invalid"
+    },
+    shortcut: "F21"
+  }, false);
+
+  assert.equal(next.enabled.ocr, false);
+  assert.equal(next.enabled.calendar, true);
+  assert.equal(next.appearance.mode, "dark");
+  assert.equal(next.appearance.primaryColor, "#8050C7");
+  assert.equal(next.shortcut, "Alt+Shift+S");
+  assert.equal(defaultSettings(false).enabled.ocr, true);
+});

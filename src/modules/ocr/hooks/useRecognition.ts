@@ -65,13 +65,13 @@ export function useRecognition(incoming?: IImageInput): IRecognition {
   function editText(value: string): void {
     cancelCopy();
     setText(value);
+    setError("");
     setCopied(false);
   }
 
   function selectImage(next: IImageInput): void {
     setInput(next);
     setBusy(true);
-    setError("");
     editText("");
   }
 
@@ -127,7 +127,13 @@ export function useRecognition(incoming?: IImageInput): IRecognition {
   ]);
 
   async function copy(): Promise<void> {
-    const request = ++copyRequestRef.current;
+
+    // 重试时清除上一次的提示，避免同时显示复制成功与失败。
+    cancelCopy();
+    const request = copyRequestRef.current;
+
+    setCopied(false);
+    setError("");
 
     try {
       await window.deskHub.copyText(text);
@@ -137,7 +143,6 @@ export function useRecognition(incoming?: IImageInput): IRecognition {
       }
 
       setCopied(true);
-      window.clearTimeout(copyTimeoutRef.current);
       copyTimeoutRef.current = window.setTimeout(() => {
         return setCopied(false);
       }, 1800);

@@ -80,8 +80,11 @@ export default function useEditorActions({
   useEffect(() => {
     function keyDown(event: KeyboardEvent): void {
 
-      // 隐藏页仍然挂载，正在输入标注或使用输入法时也应让出快捷键。
-      if (!canvasRef.current?.offsetWidth || busy || event.target instanceof HTMLInputElement || event.isComposing) {
+      // 编辑文字和使用输入法时让出快捷键。选色后焦点仍留在颜色控件，需保留 Esc 等操作。
+      const input = event.target instanceof HTMLInputElement;
+
+      if (!canvasRef.current?.offsetWidth || busy || event.isComposing || (input && event.target.type !== "color")
+        || document.querySelector("dialog[open]")) {
         return;
       }
 
@@ -101,7 +104,7 @@ export default function useEditorActions({
         void output("copy");
       } else if (command && event.code === "KeyS") {
         void output("save");
-      } else if (event.key === "Enter" && !(event.target instanceof HTMLButtonElement)) {
+      } else if (event.key === "Enter" && !input && !(event.target instanceof HTMLButtonElement)) {
         void output("copy");
       } else {
         return;

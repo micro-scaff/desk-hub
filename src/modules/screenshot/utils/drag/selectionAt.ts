@@ -18,8 +18,14 @@ export default function selectionAt(action: Exclude<TDrag, { type: "paint" }>, p
       return next;
     }
 
-    // 单击未拖出面积时恢复上次选区，首次单击则选中整张图。
-    return final ? action.previous ?? image : undefined;
+    if (!final) {
+      return;
+    }
+
+    // 仅在首次单击时全选。单向拖动或拖回起点都不应意外选中整个屏幕。
+    const click = !action.moved && !next.width && !next.height;
+
+    return action.previous ?? (click ? image : undefined);
   }
 
   const {
@@ -29,7 +35,12 @@ export default function selectionAt(action: Exclude<TDrag, { type: "paint" }>, p
   if (action.type === "resize") {
     const next = resize(box, action.direction, point);
 
-    return next.width && next.height ? next : undefined;
+    if (next.width && next.height) {
+      return next;
+    }
+
+    // 恰好缩到对边时恢复原选区，避免采用上一次移动事件留下的中间尺寸。
+    return final ? action.box : undefined;
   }
 
   return {

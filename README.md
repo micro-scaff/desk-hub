@@ -10,10 +10,19 @@
 
 ## 使用
 
-- 默认截图快捷键为 macOS 的 `⌘ Shift 2` 和 Windows 的 `Alt Shift S`。首次在 macOS 截图时，按系统提示授予屏幕录制权限。框选后可标注、保存或提取文字，按 Esc 取消。
+- 默认截图快捷键为 macOS 的 `⌘ Shift 2` 和 Windows 的 `Alt Shift S`。首次在 macOS 截图时，按系统提示授予屏幕录制权限。框选后可直接编辑，按 Esc 取消。
 - 图片转文字和证件照换底支持拖放、粘贴或打开本地图片。模型随程序分发，来源和许可见 [NOTICE](resources/models/NOTICE.txt)。
 - 中国日历内置 2026、2027 年中国大陆放假调休安排，日程保存在应用用户数据目录。
 - 设置中可以调整工具开关、截图快捷键、常驻行为和主题。默认主题色为 `#8050C7`。
+
+### 截图与图片编辑
+
+在「屏幕截图」页点击「打开图片」，或直接拖入、粘贴 PNG、JPG、WebP 图片。导入后默认选中整张图片，可拖动边框调整导出范围。换图成功会重置标注，换图失败会保留当前编辑内容。
+
+- **标注**可选矩形、椭圆、箭头、画笔和文字。用色块切换标注颜色。
+- **马赛克**会将拖框内的区域像素化。也可以使用旁边的「图片遮挡」，选好自定义图片后在原图上拖框。遮挡区域会先铺白底，再居中裁切素材填满，透明部分不会露出原图。
+- **水印**支持文字和自定义图片。在弹窗内选择、拖入或粘贴图片可保留透明背景。可在预览中点击或拖动定位，调节大小、不透明度、旋转角度，或勾选「平铺水印」。按 Esc 只关闭弹窗。
+- **撤销和重做**使用 `⌘/Ctrl + Z` 和 `⌘/Ctrl + Shift + Z`。复制、另存 PNG 和提取文字均使用带标注的选区，按原图像素输出。
 
 ## 项目结构
 
@@ -32,12 +41,14 @@ desk-hub/
 ├── src/                                             # 应用源码
 │   ├── modules/                                     # 四个独立工具，按侧边栏顺序排列
 │   │   ├── screenshot/                              # 屏幕截图
-│   │   │   ├── index.tsx                            # 截图页入口与截图快捷键展示
+│   │   │   ├── index.tsx                            # 截图、打开图片、拖放及粘贴入口
 │   │   │   ├── components/
 │   │   │   │   ├── index.ts                         # 统一导出截图组件
 │   │   │   │   ├── Board/
 │   │   │   │   │   ├── Board.tsx                    # 绘制画布与标注文字输入
 │   │   │   │   │   └── Board.module.css
+│   │   │   │   ├── CoverPicker/
+│   │   │   │   │   └── CoverPicker.tsx              # 选择局部遮挡所用的自定义图片
 │   │   │   │   ├── Editor/
 │   │   │   │   │   ├── Editor.tsx                   # 组合画布、工具栏与标注状态
 │   │   │   │   │   └── Editor.module.css
@@ -47,18 +58,33 @@ desk-hub/
 │   │   │   │   ├── Selection/
 │   │   │   │   │   ├── Selection.tsx                # 选区边框、手柄与尺寸
 │   │   │   │   │   └── Selection.module.css
+│   │   │   │   ├── Toolbar/
+│   │   │   │   │   ├── Toolbar.tsx                  # 撤销、重做、提取文字、复制与保存
+│   │   │   │   │   └── Toolbar.module.css
 │   │   │   │   ├── ToolPicker/
 │   │   │   │   │   ├── ToolPicker.tsx               # 标注工具与颜色选择
 │   │   │   │   │   └── ToolPicker.module.css
-│   │   │   │   └── Toolbar/
-│   │   │   │       ├── Toolbar.tsx                  # 撤销、重做、提取文字、复制与保存
-│   │   │   │       └── Toolbar.module.css
+│   │   │   │   ├── WatermarkDialog/
+│   │   │   │   │   ├── WatermarkDialog.tsx          # 水印预览与确认，取消时保留原图
+│   │   │   │   │   └── WatermarkDialog.module.css
+│   │   │   │   ├── WatermarkPreview/
+│   │   │   │   │   ├── WatermarkPreview.tsx         # 按当前选区预览水印并拖动定位
+│   │   │   │   │   └── WatermarkPreview.module.css
+│   │   │   │   ├── WatermarkSliders/
+│   │   │   │   │   ├── WatermarkSliders.tsx         # 调节大小、不透明度与旋转角度
+│   │   │   │   │   └── WatermarkSliders.module.css
+│   │   │   │   └── WatermarkSource/
+│   │   │   │       ├── WatermarkSource.tsx          # 文字颜色和水印图片选择
+│   │   │   │       └── WatermarkSource.module.css
 │   │   │   ├── hooks/
 │   │   │   │   ├── index.ts                         # 统一导出截图交互逻辑
 │   │   │   │   ├── useAnnotationHistory.ts          # 标注历史与撤销重做
 │   │   │   │   ├── useBoardDrag.ts                  # 指针事件与拖拽状态
 │   │   │   │   ├── useEditorActions.ts              # 快捷键和选区导出
-│   │   │   │   └── useEditorImage.ts                # 加载图片与初始化选区
+│   │   │   │   ├── useEditorImage.ts                # 加载图片与初始化选区
+│   │   │   │   ├── useEditorNotice.ts               # 管理截图编辑器的操作提示
+│   │   │   │   ├── useScreenshotSource.ts           # 导入、粘贴和截图，校验换图并释放旧地址
+│   │   │   │   └── useWatermarkSource.ts            # 保留文字及图片草稿，处理异步换图
 │   │   │   ├── types/                               # 截图交互类型
 │   │   │   │   ├── index.ts                         # 统一导出截图交互类型
 │   │   │   │   ├── IBoardControls.ts                # 画布与拖拽共享的状态及回调
@@ -69,8 +95,13 @@ desk-hub/
 │   │   │   │   │   ├── index.ts                     # 统一导出画布绘制与裁剪
 │   │   │   │   │   ├── cropImage.ts                 # 裁出带标注的选区图片
 │   │   │   │   │   ├── IShape.ts                    # 单条标注的几何与样式信息
+│   │   │   │   │   ├── IWatermark.ts                # 水印内容、样式和相对位置
 │   │   │   │   │   ├── paint.ts                     # 重绘图形、文字和马赛克
-│   │   │   │   │   └── TDrawingTool.ts              # 标注工具类型
+│   │   │   │   │   ├── paintCover.ts                # 为局部遮挡铺底并居中裁剪自定义图片
+│   │   │   │   │   ├── paintWatermark.ts            # 在原图选区内绘制单枚或平铺水印
+│   │   │   │   │   ├── TAnnotation.ts               # 标注历史中的绘图或水印记录
+│   │   │   │   │   ├── TDrawingTool.ts              # 标注工具类型
+│   │   │   │   │   └── validateSource.ts            # 校验编辑器及标注素材的格式
 │   │   │   │   ├── drag/                            # 选区拖拽和标注轨迹
 │   │   │   │   │   ├── index.ts                     # 统一导出选区拖拽和标注轨迹
 │   │   │   │   │   ├── beginDrag.ts                 # 根据落点和工具确定拖拽行为
@@ -113,6 +144,9 @@ desk-hub/
 │   │   │       ├── engine.ts                        # 预处理、模型推理与识别解码
 │   │   │       └── regions/                         # 文字区域检测与排序
 │   │   │           ├── index.ts                     # 统一导出文字区域检测与排序
+│   │   │           ├── cropText.ts                  # 按原图位置裁剪并旋转识别区域
+│   │   │           ├── IRawImage.ts                 # 解码后的图像数据与像素格式
+│   │   │           ├── isVertical.ts                # 根据文字框宽高判断阅读方向
 │   │   │           ├── lineGroups.ts                # 对文字区域分行并按阅读顺序排列
 │   │   │           └── textRegions.ts               # 查找文字连通区域并补齐边缘
 │   │   ├── calendar/                                # 中国日历
@@ -153,7 +187,8 @@ desk-hub/
 │   │   │   │   ├── chinaToday.ts                    # 按北京时间计算今天的日期
 │   │   │   │   ├── dateRange.ts                     # 日历和日程支持的日期范围
 │   │   │   │   ├── monthGrid.ts                     # 构建月历并标记农历、节气与调休
-│   │   │   │   └── solarDate.ts                     # 将日期字符串转为公历日期
+│   │   │   │   ├── solarDate.ts                     # 将日期字符串转为公历日期
+│   │   │   │   └── titleLimit.ts                    # 新增和编辑日程的标题长度上限
 │   │   │   ├── data/
 │   │   │   │   └── holidays.ts                      # 年度放假调休安排
 │   │   │   ├── types/
@@ -186,6 +221,7 @@ desk-hub/
 │   │   │   ├── windows/                             # 窗口创建和加载
 │   │   │   │   ├── index.ts                         # 统一导出窗口创建和加载
 │   │   │   │   ├── createMainWindow.ts              # 创建主窗口并处理关闭与常驻行为
+│   │   │   │   ├── createNavigation.ts              # 页面就绪后投递跳转和截图识别请求
 │   │   │   │   ├── createOverlay.ts                 # 按显示器边界创建截图浮层
 │   │   │   │   ├── loadWindow.ts                    # 加载开发或生产入口并限制窗口导航
 │   │   │   │   └── webPreferences.ts                # 主窗口和浮层的预加载与隔离配置
@@ -288,6 +324,14 @@ desk-hub/
 │       └── tokens.css                               # 明暗模式变量与全局基础样式
 ├── scripts/
 │   └── check-lines.mjs                              # 检查源码文件行数
+├── tests/                                           # Node 内置回归测试
+│   ├── app.test.mjs                                 # 设置校验与启动时的页面跳转
+│   ├── calendar.test.mjs                            # 日历边界、时区与日程增删改
+│   ├── ocr.test.mjs                                 # 识别框分组、裁剪和阅读方向
+│   ├── portrait.test.mjs                            # 人像蒙版、换底合成和取消任务
+│   ├── register.mjs                                 # 为 Node 测试解析源码别名与 TypeScript 扩展名
+│   ├── screenshot.test.mjs                          # 截图选区、坐标换算与自定义图片遮挡
+│   └── watermark.test.mjs                           # 文字和图片水印的布局、旋转与裁剪
 ├── resources/                                       # 随应用分发的资源
 │   ├── models/                                      # 离线模型、字典与许可文件
 │   │   ├── ch_PP-OCRv4_det_infer.onnx
@@ -332,6 +376,7 @@ desk-hub/
 
 | 命令                    | 配置或脚本                                 | 检查范围                                          |
 | ----------------------- | ------------------------------------------ | ------------------------------------------------- |
+| `npm test`              | [tests](tests/register.mjs)                | 主窗口和四个工具的业务回归测试                    |
 | `npm run lint:lines`    | [check-lines.mjs](scripts/check-lines.mjs) | `src/` 下的脚本、组件、样式和 HTML                |
 | `npm run lint:eslint`   | `@mt-kit/eslint-config` 的 `REACT` 预设    | JS、TS、TSX、JSON、单文件导出数量和模块边界       |
 | `npm run lint:css`      | `@mt-kit/stylelint-config/react`           | CSS 与 CSS Modules，包括样式格式化                |

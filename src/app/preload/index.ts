@@ -45,6 +45,9 @@ const deskHub = {
   shortcutAvailable: (): Promise<boolean> => {
     return ipcRenderer.invoke("shortcut:available");
   },
+  navigationReady: (): void => {
+    ipcRenderer.send("navigation:ready");
+  },
   onNavigate: (callback: (page: TPage) => void) => {
     return listen("navigate", callback);
   },

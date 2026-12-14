@@ -1,0 +1,167 @@
+import {
+  useLayoutEffect,
+  useRef,
+  useState
+} from "react";
+
+import {
+  useImagePaste
+} from "@/shared/hooks/useImagePaste";
+import {
+  describeError
+} from "@/shared/utils/image";
+
+import {
+  validateSource
+} from "../utils/drawing";
+
+interface IScreenshotSource {
+  source?: string;
+  capturing: boolean;
+  errorMessage: string;
+  load: (input: Blob | "capture") => Promise<void>;
+  paste: () => void;
+}
+
+async function capture(): Promise<Blob | undefined> {
+  const png = await window.deskHub.capture.start();
+
+  if (png) {
+    return new Blob([
+      new Uint8Array(png)
+    ], {
+      type: "image/png"
+    });
+  }
+}
+
+async function checkImage(url: string): Promise<void> {
+  const image = new Image();
+
+  image.src = url;
+  await image.decode().catch(() => {
+    throw new Error("无法打开图片，请检查文件是否损坏。");
+  });
+
+  const {
+    naturalWidth: width, naturalHeight: height
+  } = image;
+
+  if (width * height > 40_000_000 || Math.max(width, height) > 16_384) {
+    throw new Error("图片分辨率过高，请先缩小图片。");
+  }
+}
+
+/** 多种输入共用一个编辑器。只有新图解码成功后，才替换旧图并重置标注历史。 */
+export default function useScreenshotSource(active: boolean): IScreenshotSource {
+  const [
+    source,
+    setSource
+  ] = useState<string>();
+
+  const [
+    capturing,
+    setCapturing
+  ] = useState(false);
+
+  const [
+    errorMessage,
+    setErrorMessage
+  ] = useState("");
+
+  const sourceRef = useRef({
+    revision: 0,
+    url: ""
+  });
+
+  const {
+    paste, cancel
+  } = useImagePaste(active && !capturing, ({
+    blob
+  }) => {
+    void load(blob);
+  }, message => {
+    if (!document.querySelector("dialog[open]")) {
+      setErrorMessage(message);
+    }
+  });
+
+  useLayoutEffect(() => {
+    const slot = sourceRef.current;
+
+    return () => {
+      slot.revision++;
+
+      if (slot.url) {
+        URL.revokeObjectURL(slot.url);
+      }
+    };
+  }, []);
+
+  async function load(input: Blob | "capture"): Promise<void> {
+    if (!active || capturing || document.querySelector("dialog[open]")) {
+      return;
+    }
+
+    cancel();
+    const slot = sourceRef.current;
+
+    const request = ++slot.revision;
+
+    setErrorMessage("");
+    setCapturing(input === "capture");
+    let url: string | undefined;
+
+    try {
+      const image = input === "capture" ? await capture() : input;
+
+      if (!image || request !== slot.revision) {
+        return;
+      }
+
+      validateSource(image);
+      url = URL.createObjectURL(image);
+      await checkImage(url);
+
+      // 导入期间可能再次换图或打开水印弹窗，迟到的结果不能覆盖当前编辑内容。
+      if (request !== slot.revision || document.querySelector("dialog[open]")) {
+        return;
+      }
+
+      if (slot.url) {
+        URL.revokeObjectURL(slot.url);
+      }
+
+      slot.url = url;
+      setSource(url);
+    } catch (error) {
+      if (request === slot.revision) {
+        setErrorMessage(describeError(error));
+      }
+    } finally {
+      if (url && url !== slot.url) {
+        URL.revokeObjectURL(url);
+      }
+
+      if (request === slot.revision) {
+        setCapturing(false);
+      }
+    }
+  }
+
+  return {
+    source,
+    capturing,
+    errorMessage,
+    load,
+    paste: () => {
+      if (!active || capturing || document.querySelector("dialog[open]")) {
+        return;
+      }
+
+      sourceRef.current.revision++;
+      setErrorMessage("");
+      void paste();
+    }
+  };
+}

@@ -9,6 +9,7 @@ import {
   Download,
   Redo2,
   ScanText,
+  Stamp,
   Undo2,
   X
 } from "lucide-react";
@@ -27,11 +28,12 @@ interface IToolbarProps extends IToolPickerProps {
   redo?: () => void;
   canExtract: boolean;
   disabled: boolean;
+  onWatermark: () => void;
   output: (action: TOutput) => Promise<void>;
 }
 
 export default function Toolbar({
-  tool, setTool, color, setColor, floating, position, undo, redo, canExtract, disabled, output
+  tool, setTool, color, setColor, setNotice, floating, position, undo, redo, canExtract, disabled, onWatermark, output
 }: IToolbarProps): JSX.Element {
   return (
     <div
@@ -44,7 +46,18 @@ export default function Toolbar({
         tool={tool}
         setTool={setTool}
         color={color}
+        setNotice={setNotice}
         setColor={setColor} />
+
+      <button
+        title="添加水印"
+        aria-label="添加水印"
+        aria-haspopup="dialog"
+        disabled={disabled}
+        onClick={onWatermark}>
+        <Stamp />
+        {!floating && "水印"}
+      </button>
 
       <span />
 

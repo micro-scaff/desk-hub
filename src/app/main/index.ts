@@ -27,6 +27,7 @@ import {
 } from "./vision";
 import {
   createMainWindow,
+  createNavigation,
   createOverlay,
   loadWindow
 } from "./windows";
@@ -34,7 +35,9 @@ import {
 function initializeApp(): void {
   let main: BrowserWindow;
 
-  function showMain(page?: TPage): void {
+  let navigate: ReturnType<typeof createNavigation>;
+
+  function showMain(target?: TPage | Uint8Array): void {
     if (!main || main.isDestroyed()) {
       return;
     }
@@ -46,8 +49,8 @@ function initializeApp(): void {
     main.show();
     main.focus();
 
-    if (page) {
-      main.webContents.send("navigate", page);
+    if (target) {
+      navigate(target);
     }
   }
 
@@ -59,6 +62,7 @@ function initializeApp(): void {
     main = createMainWindow(() => {
       return getSettings().closeToTray;
     });
+    navigate = createNavigation(main.webContents);
     main.once("ready-to-show", () => {
       return showMain();
     });
@@ -77,10 +81,7 @@ function initializeApp(): void {
       },
 
       // 由主窗口接收截图并切换到文字识别页，截图模块无需直接依赖识别模块。
-      onExtractText: png => {
-        showMain();
-        main.webContents.send("extract", png);
-      }
+      onExtractText: showMain
     });
 
     async function capture(): Promise<void> {

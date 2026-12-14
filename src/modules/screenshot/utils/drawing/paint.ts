@@ -8,7 +8,9 @@ import {
 import type {
   IRect
 } from "../geometry";
-import type IShape from "./IShape";
+import type TAnnotation from "./TAnnotation";
+import paintCover from "./paintCover";
+import paintWatermark from "./paintWatermark";
 
 /** 先缩小局部图像，再关闭平滑插值放大，得到边缘清晰的马赛克。 */
 function pixelate(context: CanvasRenderingContext2D, box: IRect, size: number): void {
@@ -26,13 +28,20 @@ function pixelate(context: CanvasRenderingContext2D, box: IRect, size: number): 
 
   getCanvasContext(mosaic).drawImage(context.canvas, x, y, width, height, 0, 0, mosaic.width, mosaic.height);
   context.save();
+
+  // 半透明原图要先清空旧像素，避免缩放后的色块与原来细节叠加。
+  context.clearRect(x, y, width, height);
   context.imageSmoothingEnabled = false;
   context.drawImage(mosaic, x, y, width, height);
   context.restore();
 }
 
 /** 按原图坐标重绘一条标注，供预览与历史回放共用。 */
-export default function paint(context: CanvasRenderingContext2D, shape: IShape): void {
+export default function paint(context: CanvasRenderingContext2D, shape: TAnnotation): void {
+  if (shape.tool === "watermark") {
+    return paintWatermark(context, shape.bounds, shape.watermark);
+  }
+
   const {
     points, lineWidth, color
   } = shape;
@@ -44,6 +53,10 @@ export default function paint(context: CanvasRenderingContext2D, shape: IShape):
   const end = points[points.length - 1];
 
   const box = rectangle(start, end);
+
+  if (typeof shape.tool === "object") {
+    return paintCover(context, box, shape.tool.cover);
+  }
 
   context.lineWidth = lineWidth;
   context.strokeStyle = color;

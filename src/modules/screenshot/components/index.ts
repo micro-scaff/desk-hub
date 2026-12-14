@@ -4,3 +4,8 @@ export { default as Overlay } from "./Overlay/Overlay";
 export { default as Selection } from "./Selection/Selection";
 export { default as Toolbar } from "./Toolbar/Toolbar";
 export { default as ToolPicker } from "./ToolPicker/ToolPicker";
+export { default as WatermarkDialog } from "./WatermarkDialog/WatermarkDialog";
+export { default as WatermarkPreview } from "./WatermarkPreview/WatermarkPreview";
+export { default as WatermarkSource } from "./WatermarkSource/WatermarkSource";
+export { default as WatermarkSliders } from "./WatermarkSliders/WatermarkSliders";
+export { default as CoverPicker } from "./CoverPicker/CoverPicker";

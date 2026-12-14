@@ -20,13 +20,13 @@ import {
   paint
 } from "../../utils/drawing";
 import type {
-  IShape
+  TAnnotation
 } from "../../utils/drawing";
 import styles from "./Board.module.css";
 
 interface IBoardProps extends IBoardControls {
   overlay: boolean;
-  marks: IShape[];
+  marks: TAnnotation[];
   copy: () => void;
 }
 
@@ -94,10 +94,12 @@ export default function Board(props: IBoardProps): JSX.Element {
         update(event, true);
         stop(event);
       }}
-      onPointerCancel={stop}
+      onPointerCancel={event => {
+        stop(event, true);
+      }}
       onLostPointerCapture={event => {
         if (event.target === event.currentTarget) {
-          stop(event);
+          stop(event, true);
         }
       }}
       onDoubleClick={event => {

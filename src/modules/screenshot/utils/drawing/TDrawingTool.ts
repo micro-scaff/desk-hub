@@ -1,4 +1,6 @@
-/** 工具栏可选的操作，选择工具只调整选区，不产生标注。 */
-type TDrawingTool = "select" | "rectangle" | "ellipse" | "arrow" | "pen" | "text" | "mosaic";
+/** 图片遮挡随工具携带已解码的图像，使每次拖动都能使用同一份素材。 */
+type TDrawingTool = "select" | "rectangle" | "ellipse" | "arrow" | "pen" | "text" | "mosaic" | {
+  cover: HTMLCanvasElement;
+};
 
 export type { TDrawingTool as default };

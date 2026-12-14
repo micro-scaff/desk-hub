@@ -1,6 +1,7 @@
 .page {
   display: flex;
   flex-direction: column;
+  position: relative;
   padding: 30px;
   height: 100%;
   gap: 18px;
@@ -8,8 +9,9 @@
 
 .header {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 10px;
 }
 
 .header h1 {
@@ -36,4 +38,19 @@
 
 .error {
   color: var(--danger);
+}
+
+.dropHint {
+  display: grid;
+  position: absolute;
+  inset: 16px;
+  z-index: 6;
+  border: 2px dashed var(--accent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--accent-text);
+  place-items: center;
+  pointer-events: none;
 }

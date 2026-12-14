@@ -1,5 +1,4 @@
 import {
-  useEffect,
   useRef,
   useState
 } from "react";
@@ -19,15 +18,18 @@ import type {
   TDrawingTool
 } from "../../utils/drawing";
 import Toolbar from "../Toolbar/Toolbar";
+import WatermarkDialog from "../WatermarkDialog/WatermarkDialog";
 import {
   useAnnotationHistory,
   useEditorActions,
-  useEditorImage
+  useEditorImage,
+  useEditorNotice
 } from "../../hooks";
 import styles from "./Editor.module.css";
 
 interface IEditorProps {
   source: string;
+  active?: boolean;
   demo?: boolean;
   overlay?: boolean;
   onExtractText?: (image: Blob) => void;
@@ -45,12 +47,16 @@ function toolbarPosition(box: IRect, image: HTMLImageElement): CSSProperties {
 }
 
 export default function Editor({
-  source, demo, overlay = false, onExtractText
+  source, demo, active = true, overlay = false, onExtractText
 }: IEditorProps): JSX.Element {
   const [
-    notice,
-    setNotice
-  ] = useState("");
+    addingWatermark,
+    setAddingWatermark
+  ] = useState(false);
+
+  const {
+    notice, setNotice
+  } = useEditorNotice();
 
   const {
     image, selection, setSelection
@@ -97,27 +103,11 @@ export default function Editor({
     setNotice
   });
 
-  useEffect(() => {
-    if (!notice) {
-      return;
-    }
-
-    const timeout = setTimeout(() => {
-      return setNotice("");
-    }, 2600);
-
-    return () => {
-      return clearTimeout(timeout);
-    };
-  }, [
-    notice
-  ]);
-
   return (
     <div
       className={styles.editor}
       onContextMenu={event => {
-        if (!overlay || busy) {
+        if (!overlay || busy || addingWatermark) {
           return;
         }
 
@@ -150,13 +140,35 @@ export default function Editor({
           setTool={setTool}
           color={color}
           setColor={setColor}
+          setNotice={setNotice}
           floating={overlay}
           position={overlay && selection && image ? toolbarPosition(selection, image) : undefined}
           undo={undo}
           redo={redo}
+          onWatermark={() => {
+            return setAddingWatermark(true);
+          }}
           canExtract={Boolean(onExtractText)}
           disabled={busy || !selection}
           output={output} />
+      )}
+
+      {addingWatermark && selection && (
+        <WatermarkDialog
+          active={active}
+          canvas={canvasRef}
+          bounds={selection}
+          onClose={watermark => {
+            if (watermark) {
+              commit({
+                tool: "watermark",
+                bounds: selection,
+                watermark
+              });
+            }
+
+            setAddingWatermark(false);
+          }} />
       )}
 
       {notice && (

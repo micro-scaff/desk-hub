@@ -56,10 +56,11 @@ export const tools: Record<TToolId, ITool> = {
   screenshot: {
     icon: ScanLine,
     render: ({
-      shortcut, openSettings, extractText
+      active, shortcut, openSettings, extractText
     }) => {
       return (
         <Screenshot
+          active={active}
           shortcut={shortcut}
           onSettings={openSettings}
           onExtractText={extractText} />
