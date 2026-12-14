@@ -24,7 +24,7 @@ interface IScreenshotSource {
   clearBoard: () => void;
 }
 
-/** 只释放导入图片的临时地址，示例图由应用资源管理。 */
+/** 换图、清理画板或离开编辑器时释放临时图片地址。 */
 function releaseImage(slot: { url: string }): void {
   if (!slot.url) {
     return;
@@ -64,11 +64,11 @@ async function checkImage(url: string): Promise<void> {
 }
 
 /** 多种输入共用一个编辑器。只有新图解码成功后，才替换旧图并重置标注历史。 */
-export default function useScreenshotSource(active: boolean, initialSource?: string): IScreenshotSource {
+export default function useScreenshotSource(active: boolean): IScreenshotSource {
   const [
     source,
     setSource
-  ] = useState(initialSource);
+  ] = useState<string>();
 
   const [
     capturing,

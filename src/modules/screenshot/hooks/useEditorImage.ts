@@ -12,7 +12,6 @@ import type {
 
 interface IImageOptions {
   source: string;
-  demo?: boolean;
   overlay: boolean;
   setNotice: (message: string) => void;
 }
@@ -23,9 +22,9 @@ interface IEditorImage {
   setSelection: (box?: IRect) => void;
 }
 
-/** 浮层等待用户框选，普通图片默认全选，示例图留出能拖动边框的区域。 */
+/** 截图浮层等待用户框选，编辑器载入图片后默认选中整张图。 */
 export default function useEditorImage({
-  source, demo, overlay, setNotice
+  source, overlay, setNotice
 }: IImageOptions): IEditorImage {
   const [
     image,
@@ -42,16 +41,7 @@ export default function useEditorImage({
 
     function handleLoad(): void {
       if (!overlay) {
-        const rect = imageBounds(img);
-
-        if (demo) {
-          rect.x = Math.round(rect.width * 0.08);
-          rect.y = Math.round(rect.height * 0.09);
-          rect.width -= 2 * rect.x;
-          rect.height -= 2 * rect.y;
-        }
-
-        setSelection(rect);
+        setSelection(imageBounds(img));
       }
 
       setImage(img);
@@ -75,7 +65,6 @@ export default function useEditorImage({
     };
   }, [
     source,
-    demo,
     overlay,
     setNotice
   ]);

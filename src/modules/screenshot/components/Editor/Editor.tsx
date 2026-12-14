@@ -30,13 +30,12 @@ import styles from "./Editor.module.css";
 interface IEditorProps {
   source: string;
   active?: boolean;
-  demo?: boolean;
   overlay?: boolean;
   onExtractText?: (image: Blob) => void;
 }
 
 export default function Editor({
-  source, demo, active = true, overlay = false, onExtractText
+  source, active = true, overlay = false, onExtractText
 }: IEditorProps): JSX.Element {
   const [
     addingWatermark,
@@ -51,7 +50,6 @@ export default function Editor({
     image, selection, setSelection
   } = useEditorImage({
     source,
-    demo,
     overlay,
     setNotice
   });

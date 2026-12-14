@@ -19,7 +19,6 @@ import {
 import {
   useScreenshotSource
 } from "./hooks";
-import landscape from "./assets/landscape.jpg";
 import styles from "./screenshot.module.css";
 
 interface IScreenshotProps {
@@ -39,10 +38,9 @@ export default function Screenshot({
     setDragging
   ] = useState(false);
 
-  // 示例图只用于首次打开页面，清理画板后保留空白状态。
   const {
     source, capturing, errorMessage, load, paste, clearBoard
-  } = useScreenshotSource(active, landscape);
+  } = useScreenshotSource(active);
 
   function openImage(): void {
     inputRef.current?.click();
@@ -158,7 +156,6 @@ export default function Screenshot({
           key={source}
           active={active}
           source={source}
-          demo={source === landscape}
           onExtractText={onExtractText} />
       ) : (
         <button
