@@ -1,0 +1,17 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin: 0 6px 14px;
+  gap: 4px;
+}
+
+.toolbar label:last-of-type {
+  margin-right: auto;
+}
+
+.toolbar :global(.btn) {
+  padding: 4px 12px;
+  min-height: 30px;
+  font-size: 13px;
+}

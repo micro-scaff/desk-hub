@@ -1,0 +1,33 @@
+.board {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.board[data-overlay="true"] {
+  border-radius: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.board canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.label {
+  position: absolute;
+  z-index: 2;
+  padding: 0;
+  border: none;
+  background: #fff4;
+  min-width: 4em;
+  font:
+    500 17.5px/1.2 system-ui,
+    sans-serif;
+  field-sizing: content;
+}

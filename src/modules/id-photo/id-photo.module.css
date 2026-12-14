@@ -1,0 +1,8 @@
+.loading {
+  display: flex;
+  flex: 1;
+  align-items: safe center;
+  justify-content: safe center;
+  min-height: 0;
+  overflow: auto;
+}

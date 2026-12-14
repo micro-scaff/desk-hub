@@ -1,5 +1,5 @@
 import {
-  useEffect,
+  useRef,
   useState
 } from "react";
 import type {
@@ -7,82 +7,49 @@ import type {
 } from "react";
 
 import {
-  Check,
-  Download,
-  ZoomIn,
-  ZoomOut
+  Download
 } from "lucide-react";
 
 import {
+  ImagePreview,
+  ImageWorkspace,
   ImportArea
-} from "@/shared/image/ImportArea";
+} from "@/shared/components";
 import {
-  canvasBytes,
   describeError
-} from "@/shared/image/input";
+} from "@/shared/utils/image";
 import type {
   IImageInput
-} from "@/shared/image/input";
-import css from "@/shared/image/Image.module.css";
+} from "@/shared/utils/image";
 
 import {
-  composite,
-  separatePortrait
-} from "./matte";
-import styles from "./Portrait.module.css";
-
-const colors = [
-  {
-    name: "蓝底",
-    hex: "#438EDB"
-  },
-  {
-    name: "白底",
-    hex: "#FFFFFF"
-  },
-  {
-    name: "红底",
-    hex: "#D7292E"
-  }
-];
+  composite
+} from "./utils/matte";
+import {
+  defaultColor,
+  PortraitControls
+} from "./components";
+import {
+  usePortrait
+} from "./hooks/usePortrait";
+import styles from "./id-photo.module.css";
 
 export default function Portrait({
   active
 }: { active: boolean }): ReactElement {
-  const [
-    input,
-    setInput
-  ] = useState<IImageInput>();
-
-  const [
-    photo,
-    setPhoto
-  ] = useState<HTMLCanvasElement>();
-
-  const [
-    preview,
-    setPreview
-  ] = useState("");
+  const {
+    photo, preview, busy, error, importPhoto, setError
+  } = usePortrait();
 
   const [
     color,
     setColor
-  ] = useState(colors[0].hex);
+  ] = useState(defaultColor);
 
   const [
     format,
     setFormat
   ] = useState<"jpg" | "png">("jpg");
-
-  const [
-    error,
-    setError
-  ] = useState("");
-
-  const [
-    busy,
-    setBusy
-  ] = useState(false);
 
   const [
     saving,
@@ -99,74 +66,25 @@ export default function Portrait({
     setSaved
   ] = useState(false);
 
-  function importPhoto(next: IImageInput): void {
-    setInput(next);
-    setBusy(true);
-    setPhoto(undefined);
-    setPreview("");
+  const revisionRef = useRef(0);
+
+  function resetExport(): void {
+    revisionRef.current++;
     setSaved(false);
-    setZoom(false);
-    setError("");
   }
 
-  useEffect(() => {
-    if (!input) {
-      return;
-    }
-
-    let current = true;
-
-    let url: string | undefined;
-
-    async function prepare(blob: Blob): Promise<void> {
-      try {
-        const portrait = await separatePortrait(blob);
-
-        if (!current) {
-          return;
-        }
-
-        const png = await canvasBytes(portrait);
-
-        if (!current) {
-          return;
-        }
-
-        url = URL.createObjectURL(new Blob([
-          new Uint8Array(png)
-        ], {
-          type: "image/png"
-        }));
-        setPreview(url);
-        setPhoto(portrait);
-      } catch (error) {
-        if (current) {
-          setError(describeError(error));
-        }
-      } finally {
-        if (current) {
-          setBusy(false);
-        }
-      }
-    }
-
-    void prepare(input.blob);
-
-    return () => {
-      current = false;
-
-      if (url) {
-        URL.revokeObjectURL(url);
-      }
-    };
-  }, [
-    input
-  ]);
+  function selectPhoto(next: IImageInput): void {
+    resetExport();
+    setZoom(false);
+    importPhoto(next);
+  }
 
   async function save(): Promise<void> {
-    if (!photo) {
+    if (!photo || saving) {
       return;
     }
+
+    const revision = revisionRef.current;
 
     setSaving(true);
     setError("");
@@ -174,20 +92,31 @@ export default function Portrait({
     try {
       const bytes = await composite(photo, color, format);
 
-      setSaved(await window.deskHub.saveImage(bytes, format));
+      if (revision !== revisionRef.current) {
+        return;
+      }
+
+      const ok = await window.deskHub.saveImage(bytes, format);
+
+      if (revision === revisionRef.current) {
+        setSaved(ok);
+      }
     } catch (error) {
-      setError(describeError(error));
+      if (revision === revisionRef.current) {
+        setError(describeError(error));
+      }
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <div className={css.page}>
-      <header className={css.header}>
-        <h1>证件照换底</h1>
-        {saved && <span role="status">图片已保存</span>}
-
+    <ImageWorkspace
+      title="证件照换底"
+      sidebar
+      status={saved && <span role="status">图片已保存</span>}
+      error={error}
+      action={(
         <button
           className="btn primary"
           disabled={!photo || saving}
@@ -195,108 +124,44 @@ export default function Portrait({
           <Download />
           {saving ? "正在保存…" : "导出照片"}
         </button>
-      </header>
-
-      <div className={`${css.columns} ${styles.columns}`}>
-        <ImportArea
-          active={active}
-          onInput={importPhoto}
-          onError={setError}
-          hint="选择光线均匀、轮廓清晰的单人正面照">
-          {busy ? (
-            <div
-              className={css.preview}
-              role="status">
-              正在本地提取人像…
-            </div>
-          ) :
-            preview && (
-              <div
-                className={css.preview}
-                data-zoom={zoom}>
-                <img
-                  src={preview}
-                  alt="换底效果"
-                  style={{
-                    background: color
-                  }} />
-              </div>
-            )}
-        </ImportArea>
-
-        <div className={css.panel}>
-          <div className={css.row}>背景颜色</div>
-
-          <div className={styles.colors}>
-            {colors.map(({
-              name, hex
-            }) => {
-              return (
-                <button
-                  key={name}
-                  aria-pressed={color === hex}
-                  onClick={() => {
-                    setColor(hex);
-                    setSaved(false);
-                  }}>
-                  <span style={{
-                    background: hex,
-                    color: hex === "#FFFFFF" ? "#222" : "#fff"
-                  }}>
-                    {color === hex && <Check size={20} />}
-                  </span>
-
-                  {name}
-                </button>
-              );
-            })}
+      )}>
+      <ImportArea
+        active={active}
+        onInput={selectPhoto}
+        onError={setError}
+        hint="选择光线均匀、轮廓清晰的单人正面照">
+        {busy ? (
+          <div
+            className={styles.loading}
+            role="status">
+            正在本地提取人像…
           </div>
-
-          <div className={css.row}>导出格式</div>
-
-          <div className={styles.format}>
-            {([
-              "jpg",
-              "png"
-            ] as const).map(ext => {
-              return (
-                <button
-                  key={ext}
-                  aria-pressed={ext === format}
-                  onClick={() => {
-                    setFormat(ext);
-                    setSaved(false);
-                  }}>
-                  {ext.toUpperCase()}
-                </button>
-              );
-            })}
-          </div>
-
-          <p className={css.note}>
-            {photo ? `原始尺寸 · ${photo.width} × ${photo.height} px` : "按照片原始尺寸导出"}
-          </p>
-
-          {photo && (
-            <button
-              className="btn"
-              onClick={() => {
-                return setZoom(!zoom);
-              }}>
-              {zoom ? <ZoomOut /> : <ZoomIn />}
-              {zoom ? "适应窗口" : "查看原始大小"}
-            </button>
+        ) :
+          preview && (
+            <ImagePreview
+              source={preview}
+              alt="换底效果"
+              zoom={zoom}
+              background={color} />
           )}
-        </div>
-      </div>
+      </ImportArea>
 
-      {error && (
-        <p
-          role="alert"
-          className={css.error}>
-          {error}
-        </p>
-      )}
-    </div>
+      <PortraitControls
+        color={color}
+        format={format}
+        photo={photo}
+        zoom={zoom}
+        onColorChange={hex => {
+          setColor(hex);
+          resetExport();
+        }}
+        onFormatChange={ext => {
+          setFormat(ext);
+          resetExport();
+        }}
+        onToggleZoom={() => {
+          setZoom(!zoom);
+        }} />
+    </ImageWorkspace>
   );
 }

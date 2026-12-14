@@ -1,9 +1,9 @@
 import {
   processImage as recognize
-} from "@/modules/ocr/engine";
+} from "@/modules/ocr/services/engine";
 import {
   processImage as cutout
-} from "@/modules/id-photo/engine";
+} from "@/modules/id-photo/services/engine";
 
 process.parentPort.on("message", async ({
   data

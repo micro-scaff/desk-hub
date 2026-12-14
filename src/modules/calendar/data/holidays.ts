@@ -1,0 +1,116 @@
+// 国务院办公厅年度通知。日期以 MMDD 编码，区间包含首尾两天。
+interface IHolidayPlan {
+  breaks: [number, number][];
+  workdays: number[];
+}
+
+const plans: Partial<Record<number, IHolidayPlan>> = {
+
+  // 国办发明电〔2025〕7号
+  2026: {
+    breaks: [
+      [
+        101,
+        103
+      ],
+      [
+        215,
+        223
+      ],
+      [
+        404,
+        406
+      ],
+      [
+        501,
+        505
+      ],
+      [
+        619,
+        621
+      ],
+      [
+        925,
+        927
+      ],
+      [
+        1001,
+        1007
+      ]
+    ],
+    workdays: [
+      104,
+      214,
+      228,
+      509,
+      920,
+      1010
+    ]
+  },
+
+  // 国办发明电〔2026〕10号
+  2027: {
+    breaks: [
+      [
+        101,
+        103
+      ],
+      [
+        205,
+        213
+      ],
+      [
+        403,
+        405
+      ],
+      [
+        501,
+        505
+      ],
+      [
+        609,
+        609
+      ],
+      [
+        915,
+        915
+      ],
+      [
+        1001,
+        1007
+      ]
+    ],
+    workdays: [
+      131,
+      214,
+      508,
+      926,
+      1009
+    ]
+  }
+};
+
+export function holiday(year: number, month: number, day: number): "班" | "休" | "" | undefined {
+  const plan = plans[year];
+
+  if (!plan) {
+    return undefined;
+  }
+
+  const code = month * 100 + day;
+
+  if (plan.workdays.includes(code)) {
+    return "班";
+  }
+
+  if (plan.breaks.some(([
+    start,
+    end
+  ]) => {
+    return start <= code && code <= end;
+  })) {
+    return "休";
+  }
+
+  return "";
+}

@@ -1,0 +1,115 @@
+import {
+  useState,
+  useCallback,
+  useEffect
+} from "react";
+
+import type {
+  ISettings
+} from "@/settings/schema";
+import {
+  toolIds
+} from "@/shared/contracts/tools";
+import type {
+  TPage,
+  TToolId
+} from "@/shared/contracts/tools";
+import type {
+  IImageInput
+} from "@/shared/utils/image";
+
+interface IToolNavigation {
+  page: TPage;
+  opened: Set<TPage>;
+  visible: TToolId[];
+  image?: IImageInput & { id: string };
+  navigate: (page: TPage) => void;
+  extract: (blob: Blob) => void;
+}
+
+export function useToolNavigation(enabled: ISettings["enabled"]): IToolNavigation {
+  const visible = toolIds.filter(id => {
+    return enabled[id];
+  });
+
+  const first = visible[0] ?? "settings";
+
+  const [
+    page,
+    setPage
+  ] = useState<TPage>(first);
+
+  const [
+    opened,
+    setOpened
+  ] = useState<Set<TPage>>(() => {
+    return new Set([
+      first
+    ]);
+  });
+
+  const [
+    image,
+    setImage
+  ] = useState<IToolNavigation["image"]>();
+
+  const navigate = useCallback((next: TPage) => {
+    setPage(next);
+    setOpened(previous => {
+      return (previous.has(next) ? previous : new Set([
+        ...previous,
+        next
+      ]));
+    });
+  }, []);
+
+  const extract = useCallback((blob: Blob) => {
+    setImage({
+      id: crypto.randomUUID(),
+      blob,
+      name: "屏幕截图.png"
+    });
+    navigate("ocr");
+  }, [
+    navigate
+  ]);
+
+  useEffect(() => {
+    const api = window.deskHub;
+
+    const removeNavigate = api.onNavigate(navigate);
+
+    const removeExtract = api.onExtract(bytes => {
+      return extract(new Blob([
+        new Uint8Array(bytes)
+      ], {
+        type: "image/png"
+      }));
+    });
+
+    return () => {
+      removeNavigate();
+      removeExtract();
+    };
+  }, [
+    navigate,
+    extract
+  ]);
+
+  if (page !== "settings" && enabled[page] === false) {
+    navigate(first);
+  }
+
+  if (image && !enabled.ocr) {
+    setImage(undefined);
+  }
+
+  return {
+    page,
+    opened,
+    visible,
+    image,
+    navigate,
+    extract
+  };
+}

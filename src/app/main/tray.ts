@@ -1,0 +1,86 @@
+import {
+  app,
+  Menu,
+  nativeImage,
+  Tray
+} from "electron";
+
+import {
+  join
+} from "node:path";
+
+import type {
+  ISettings
+} from "@/settings/schema";
+import {
+  toolIds,
+  toolNames
+} from "@/shared/contracts/tools";
+import type {
+  TPage
+} from "@/shared/contracts/tools";
+
+export function createTray(showMain: (page?: TPage) => void, capture: () => Promise<void>): (prefs: ISettings) => void {
+  const mac = process.platform === "darwin";
+
+  const root = app.isPackaged ? process.resourcesPath : join(app.getAppPath(), "resources");
+
+  const icon = nativeImage.createFromPath(join(root, "tray.png")).resize({
+    width: mac ? 18 : 24
+  });
+
+  if (mac) {
+    icon.setTemplateImage(true);
+  }
+
+  const tray = new Tray(icon);
+
+  tray.setToolTip("DeskHub");
+
+  if (!mac) {
+    tray.on("click", () => {
+      return showMain();
+    });
+  }
+
+  return (prefs: ISettings): void => {
+    const menu = Menu.buildFromTemplate([
+      {
+        label: "打开 DeskHub",
+        click: () => {
+          return showMain();
+        }
+      },
+      {
+        type: "separator"
+      },
+      ...toolIds.filter(id => {
+        return prefs.enabled[id];
+      }).map(id => {
+        return {
+          label: id === "screenshot" ? "开始截图" : toolNames[id],
+          click: () => {
+            return (id === "screenshot" ? void capture() : showMain(id));
+          }
+        };
+      }),
+      {
+        type: "separator"
+      },
+      {
+        label: "设置",
+        click: () => {
+          return showMain("settings");
+        }
+      },
+      {
+        label: "退出 DeskHub",
+        click: () => {
+          return app.quit();
+        }
+      }
+    ]);
+
+    tray.setContextMenu(menu);
+  };
+}

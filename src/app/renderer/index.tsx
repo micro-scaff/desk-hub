@@ -19,12 +19,24 @@ import "@/theme/tokens.css";
 
 const overlay = new URLSearchParams(location.search).has("overlay");
 
-const Overlay = lazy(() => {
-  return import("@/modules/screenshot/Overlay");
+const Overlay = lazy(async () => {
+  const {
+    Overlay
+  } = await import("@/modules/screenshot/components");
+
+  return {
+    default: Overlay
+  };
 });
 
-const App = lazy(() => {
-  return import("./App");
+const App = lazy(async () => {
+  const {
+    App
+  } = await import("./components");
+
+  return {
+    default: App
+  };
 });
 
 function Root({

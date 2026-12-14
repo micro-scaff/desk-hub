@@ -1,0 +1,19 @@
+.swatch {
+  margin: 0 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: none;
+  width: 26px;
+  height: 26px;
+  cursor: pointer;
+}
+
+.swatch::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.swatch::-webkit-color-swatch {
+  border: none;
+  border-radius: 50%;
+}

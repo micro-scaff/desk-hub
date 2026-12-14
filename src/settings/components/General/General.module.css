@@ -1,0 +1,11 @@
+.shortcut {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.shortcut button + button {
+  display: flex;
+  padding: 4px;
+  color: var(--muted);
+}

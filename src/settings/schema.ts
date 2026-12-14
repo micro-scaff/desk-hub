@@ -16,6 +16,41 @@ export interface ISettings {
   enabled: Record<TToolId, boolean>;
 }
 
+// Use a stable modifier order so equivalent accelerators never compete for the same key.
+export function normalizeShortcut(input: unknown, mac: boolean): string | undefined {
+  if (typeof input !== "string") {
+    return;
+  }
+
+  const parts = input.split("+");
+
+  const key = parts.pop();
+
+  if (!key || !(/^(?:[A-Z0-9]|F(?:[1-9]|1[0-2]))$/).test(key)) {
+    return;
+  }
+
+  const modifiers = [
+    "Command",
+    "Control",
+    "Alt",
+    "Shift"
+  ].filter(name => {
+    return (mac || name !== "Command") && parts.includes(name);
+  });
+
+  if (modifiers.length !== parts.length || modifiers.every(name => {
+    return name === "Shift";
+  })) {
+    return;
+  }
+
+  return [
+    ...modifiers,
+    key
+  ].join("+");
+}
+
 export function defaultSettings(mac: boolean): ISettings {
   return {
     appearance: {
@@ -41,7 +76,7 @@ export function parseSettings(input: unknown, mac: boolean): ISettings {
 
   const saved = input as Partial<ISettings>;
 
-  if (saved.appearance && isHex(saved.appearance.primaryColor)) {
+  if (typeof saved.appearance?.primaryColor === "string" && isHex(saved.appearance.primaryColor)) {
     prefs.appearance.primaryColor = saved.appearance.primaryColor.toUpperCase();
   }
 
@@ -57,10 +92,7 @@ export function parseSettings(input: unknown, mac: boolean): ISettings {
     prefs.closeToTray = saved.closeToTray;
   }
 
-  if (typeof saved.shortcut === "string" &&
-      (/^(?:(?:Command|Control|Alt|Shift)\+){1,4}(?:[A-Z0-9]|F(?:[1-9]|1[0-2]))$/).test(saved.shortcut)) {
-    prefs.shortcut = saved.shortcut;
-  }
+  prefs.shortcut = normalizeShortcut(saved.shortcut, mac) ?? prefs.shortcut;
 
   for (const id of toolIds) {
     const enabled = saved.enabled?.[id];

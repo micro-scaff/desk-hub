@@ -10,8 +10,10 @@ import {
   ScanLine
 } from "lucide-react";
 
-import Editor from "./Editor";
-import landscape from "./landscape.jpg";
+import {
+  Editor
+} from "./components";
+import landscape from "./assets/landscape.jpg";
 import styles from "./screenshot.module.css";
 
 interface IScreenshotProps {

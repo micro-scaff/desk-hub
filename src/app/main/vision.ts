@@ -22,12 +22,63 @@ interface IJob {
   reject: (error: Error) => void;
 }
 
+interface IRequest extends IJob {
+  bytes: Uint8Array;
+}
+
+// Each tool runs one inference at a time and keeps only the latest waiting image.
+function registerChannel(channel: string, processImage: (bytes: Uint8Array) => Promise<TResult>): void {
+  let running = false;
+
+  let pending: IRequest | undefined;
+
+  async function start(request: IRequest): Promise<void> {
+    running = true;
+
+    try {
+      request.resolve(await processImage(request.bytes));
+    } catch (error) {
+      request.reject(error instanceof Error ? error : new Error("图像处理失败。"));
+    } finally {
+      running = false;
+      const next = pending;
+
+      pending = undefined;
+
+      if (next) {
+        void start(next);
+      }
+    }
+  }
+
+  ipcMain.handle(channel, (_event, bytes: Uint8Array) => {
+    validateImage(bytes);
+
+    return new Promise<TResult>((resolve, reject) => {
+      const request = {
+        bytes,
+        resolve,
+        reject
+      };
+
+      if (running) {
+        pending?.reject(new Error("已切换到更新的图片。"));
+        pending = request;
+      } else {
+        void start(request);
+      }
+    });
+  });
+}
+
 export function registerVision(enabled: (tool: TVisionTool) => boolean): void {
   const modelDir = app.isPackaged
     ? join(process.resourcesPath, "models")
     : join(app.getAppPath(), "resources/models");
 
   let worker: UtilityProcess | undefined;
+
+  let quitting = false;
 
   const jobs = new Map<number, IJob>();
 
@@ -68,11 +119,10 @@ export function registerVision(enabled: (tool: TVisionTool) => boolean): void {
   }
 
   function run(tool: TVisionTool, bytes: Uint8Array): Promise<TResult> {
-    if (!enabled(tool)) {
+    if (quitting || !enabled(tool)) {
       throw new Error("工具已停用");
     }
 
-    validateImage(bytes);
     worker ??= startWorker();
     const child = worker;
 
@@ -92,13 +142,15 @@ export function registerVision(enabled: (tool: TVisionTool) => boolean): void {
     });
   }
 
-  ipcMain.handle("ocr:recognize", (_event, bytes) => {
+  registerChannel("ocr:recognize", bytes => {
     return run("ocr", bytes);
   });
-  ipcMain.handle("portrait:cutout", (_event, bytes) => {
+  registerChannel("portrait:cutout", bytes => {
     return run("id-photo", bytes);
   });
   app.on("before-quit", () => {
+    quitting = true;
+
     return worker?.kill();
   });
 }

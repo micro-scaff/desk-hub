@@ -20,7 +20,7 @@ import type {
 } from "@/shared/contracts/tools";
 import type {
   IImageInput
-} from "@/shared/image/input";
+} from "@/shared/utils/image";
 
 const Screenshot = lazy(() => {
   return import("@/modules/screenshot");

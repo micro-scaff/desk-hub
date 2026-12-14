@@ -1,0 +1,58 @@
+.selection {
+  position: absolute;
+  box-shadow: 0 0 0 100vmax #05061178;
+  outline: 2px solid var(--accent);
+}
+
+.handle {
+  position: absolute;
+  z-index: 1;
+  border: 2px solid var(--accent);
+  border-radius: 2px;
+  outline: 1px solid #14161d2b;
+  background: white;
+  width: 11px;
+  height: 11px;
+  transform: translate(-50%, -50%);
+}
+
+.handle::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+
+.size {
+  position: absolute;
+  left: 0;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: #171622df;
+  font-size: 12px;
+  white-space: nowrap;
+  color: white;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: #07061447;
+}
+
+.shade span {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  z-index: 5;
+  padding: 8px 14px;
+  border-radius: 7px;
+  background: #171622df;
+  font-size: 14px;
+  white-space: nowrap;
+  color: white;
+  font-variant-numeric: tabular-nums;
+  transform: translateX(-50%);
+  pointer-events: none;
+}

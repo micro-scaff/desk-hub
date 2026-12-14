@@ -1,0 +1,56 @@
+.segment,
+.segment button,
+.palette,
+.palette button {
+  display: flex;
+  align-items: center;
+}
+
+.segment {
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--bg);
+}
+
+.segment button {
+  padding: 6px 16px;
+  border-radius: 7px;
+  font-size: 13px;
+  color: var(--muted);
+  gap: 7px;
+}
+
+.segment button[aria-pressed="true"] {
+  box-shadow: 0 1px 4px #0002;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.palette {
+  gap: 13px;
+}
+
+.palette button {
+  justify-content: center;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  color: var(--on-accent);
+}
+
+.palette button[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.palette input {
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg);
+  width: 95px;
+  height: 32px;
+  font:
+    13px ui-monospace,
+    monospace;
+}

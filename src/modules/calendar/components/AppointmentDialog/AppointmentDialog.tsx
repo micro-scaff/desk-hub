@@ -1,0 +1,172 @@
+import {
+  useEffect,
+  useRef,
+  useState
+} from "react";
+import type {
+  FormEvent,
+  ReactElement
+} from "react";
+
+import {
+  X
+} from "lucide-react";
+
+import {
+  AppointmentFields
+} from "../AppointmentFields/AppointmentFields";
+import type {
+  IAppointment,
+  IEditor
+} from "../../services/appointments";
+import calendar from "../../calendar.module.css";
+import styles from "./AppointmentDialog.module.css";
+
+interface IEditorProps {
+  editor: IEditor;
+  active: boolean;
+  cancel: () => void;
+  save: (item: IAppointment) => Promise<void>;
+}
+
+const headings = {
+  create: "新建日程",
+  edit: "编辑日程",
+  delete: "删除日程"
+};
+
+export function AppointmentDialog({
+  editor, active, cancel, save
+}: IEditorProps): ReactElement {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  const [
+    draft,
+    setDraft
+  ] = useState(editor.item);
+
+  const [
+    allDay,
+    setAllDay
+  ] = useState(!editor.item.time);
+
+  const [
+    saving,
+    setSaving
+  ] = useState(false);
+
+  const [
+    error,
+    setError
+  ] = useState(false);
+
+  const deleting = editor.action === "delete";
+
+  useEffect(() => {
+    const element = dialogRef.current;
+
+    if (!element || !active) {
+      return;
+    }
+
+    element.showModal();
+
+    return () => {
+      return element.close();
+    };
+  }, [
+    active
+  ]);
+
+  async function submit(event: FormEvent): Promise<void> {
+    event.preventDefault();
+    const title = draft.title.trim();
+
+    if (saving || (!deleting && !title)) {
+      return;
+    }
+
+    setSaving(true);
+    setError(false);
+
+    try {
+      await save({
+        ...draft,
+        title,
+        time: allDay ? "" : draft.time
+      });
+    } catch {
+      setError(true);
+      setSaving(false);
+    }
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className={styles.dialog}
+      aria-labelledby="appointment-title"
+      onCancel={event => {
+        event.preventDefault();
+
+        if (!saving) {
+          cancel();
+        }
+      }}>
+      <form onSubmit={submit}>
+        <header>
+          <h2 id="appointment-title">
+            {headings[editor.action]}
+          </h2>
+
+          <button
+            className={calendar.icon}
+            type="button"
+            aria-label="关闭"
+            onClick={cancel}
+            disabled={saving}>
+            <X size={17} />
+          </button>
+        </header>
+
+        {deleting ? (
+          <p>
+            {`确定删除「${draft.title}」吗？`}
+          </p>
+        ) : (
+          <AppointmentFields
+            draft={draft}
+            setDraft={setDraft}
+            allDay={allDay}
+            setAllDay={setAllDay}
+            saving={saving} />
+        )}
+
+        {error && (
+          <p
+            role="alert"
+            className={styles.error}>
+            保存失败，请重试。
+          </p>
+        )}
+
+        <footer>
+          <button
+            type="button"
+            className="btn"
+            onClick={cancel}
+            disabled={saving}>
+            取消
+          </button>
+
+          <button
+            type="submit"
+            className={deleting ? `btn ${styles.remove}` : "btn primary"}
+            disabled={saving || (!deleting && !draft.title.trim())}>
+            {deleting ? "删除" : "保存"}
+          </button>
+        </footer>
+      </form>
+    </dialog>
+  );
+}

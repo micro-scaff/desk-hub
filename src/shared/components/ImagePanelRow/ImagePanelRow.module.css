@@ -1,0 +1,16 @@
+.row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  font-size: 15px;
+  font-weight: 600;
+  gap: 10px;
+}
+
+.row small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}

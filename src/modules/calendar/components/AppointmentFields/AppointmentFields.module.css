@@ -1,0 +1,32 @@
+.fields {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  gap: 14px;
+}
+
+.fields label {
+  display: grid;
+  gap: 6px;
+}
+
+.fields .allDay {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.allDay input {
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.fields input:not([type="checkbox"]) {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  width: 100%;
+}
