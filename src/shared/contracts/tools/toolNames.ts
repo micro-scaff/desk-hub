@@ -21,7 +21,7 @@ const toolNames = {
   "text-extract": "信息提取",
   "text-mask": "敏感信息脱敏",
   "id-check": "身份证信息校验",
-  "calendar": "中国日历",
+  "calendar": "日历",
   "notes": "桌面便签",
   "tasks": "待办事项",
   "pets": "桌面宠物"

@@ -119,7 +119,7 @@ export default function Calendar({
   return (
     <section className={styles.calendar}>
       <header>
-        <h1>中国日历</h1>
+        <h1>日历</h1>
 
         <button
           className="btn primary"
