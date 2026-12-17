@@ -34,7 +34,7 @@ interface IRename {
   message: string;
   rule: IRenameRule;
   update: (next: IRenameRule) => void;
-  reset: () => void;
+  reset?: () => void;
   run: (action: TAction) => Promise<void>;
 }
 
@@ -150,6 +150,10 @@ export default function useRename(active: boolean): IRename {
     }
   }
 
+  const changed = (Object.keys(initial) as (keyof IRenameRule)[]).some(key => {
+    return rule[key] !== initial[key];
+  });
+
   return {
     batch,
     rule,
@@ -158,9 +162,9 @@ export default function useRename(active: boolean): IRename {
     error: problem,
     message,
     update,
-    reset: () => {
-      return update(initial);
-    },
+    reset: changed ? () => {
+      update(initial);
+    } : undefined,
     run
   };
 }

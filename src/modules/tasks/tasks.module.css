@@ -1,50 +1,55 @@
 .root {
-  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto;
+  padding: var(--page-padding) var(--page-padding) 0;
+  width: 100%;
+  max-width: 1120px;
+  height: 100%;
+  min-height: 460px;
+  container-type: inline-size;
 }
 
-.root p,
-.root nav span,
-.empty {
-  color: var(--muted);
-}
-
-.root p {
-  margin: 8px 0;
-  font-size: 13px;
-}
-
-.root p[role="alert"] {
-  color: var(--danger);
-}
-
-.root nav {
+.header,
+.header span,
+.alert {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.root nav button {
-  padding: 6px 14px;
-  border-radius: 8px;
+.header {
+  margin-bottom: 22px;
 }
 
-.root nav button:hover {
-  background: var(--hover);
+.header h1 {
+  margin-right: auto;
 }
 
-.root nav button[aria-pressed="true"] {
-  background: var(--accent-soft);
-  font-weight: 600;
-  color: var(--accent-text);
+.pending {
+  margin-right: 12px;
+  animation: show 0s 0.4s backwards;
 }
 
-.root nav span {
-  margin-left: auto;
+@keyframes show {
+  from {
+    opacity: 0;
+  }
 }
 
-.empty {
-  display: grid;
-  place-items: center;
-  gap: 12px;
-  margin-top: 16vh;
+.header span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.alert {
+  margin-top: 12px;
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root button {
+    transition: none;
+  }
 }

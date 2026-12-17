@@ -1,24 +1,80 @@
 .form {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 24px 0;
-}
-
-.form input {
-  padding: 0 11px;
+  position: relative;
+  padding: 12px 12px 12px 18px;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
   background: var(--surface);
-  height: 40px;
+  gap: 12px;
 }
 
-.form input[type="text"] {
+.form:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.field {
+  display: flex;
   flex: 1;
-  min-width: 90px;
+  align-items: center;
+  min-width: 0;
+  cursor: text;
+  color: var(--muted);
+  gap: 12px;
 }
 
-.form input[type="datetime-local"] {
-  font-size: 13px;
+.field:focus-within {
+  color: var(--accent);
+}
+
+.field input {
+  flex: 1;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  min-width: 0;
+  height: 40px;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.field input::placeholder {
   color: var(--muted);
+}
+
+.form > button {
+  border-radius: 9px;
+  min-height: 38px;
+}
+
+.form > button[type="submit"] {
+  min-width: 88px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .form {
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+}
+
+@container (max-width: 570px) {
+  .form {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .field {
+    flex-basis: 100%;
+    padding-left: 8px;
+  }
+
+  .form > button:first-of-type {
+    margin-left: auto;
+  }
 }

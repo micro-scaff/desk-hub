@@ -7,10 +7,12 @@ import type {
 } from "react";
 
 import {
-  Mouse,
   ScanLine
 } from "lucide-react";
 
+import {
+  FileArtwork
+} from "@/shared/components";
 import {
   describeError
 } from "@/shared/utils/image";
@@ -105,16 +107,27 @@ export default function ScrollCapture({
           onExtractText={onExtractText} />
       ) : (
         <div className={styles.guide}>
-          <Mouse size={42} />
-          <h2>框选一次，向下滚动生成长图</h2>
+          <FileArtwork kind="scroll" />
+          <h2>向下滚动，截取完整长图</h2>
 
           <ol>
-            <li>打开网页或文档，框选可滚动的正文，避开固定的页眉和工具栏。</li>
-            <li>在原窗口向下滚动，每次不超过半屏，稍停至浮窗显示高度增加。</li>
-            <li>点击浮窗的「完成」，检查长图后即可标注、复制或保存。</li>
+            <li>
+              <strong>框选正文</strong>
+              <span>避开网页或文档中固定的页眉和工具栏。</span>
+            </li>
+
+            <li>
+              <strong>向下滚动</strong>
+              <span>每次不超过半屏，等浮窗显示的高度增加后再继续。</span>
+            </li>
+
+            <li>
+              <strong>完成截图</strong>
+              <span>点击浮窗的「完成」，即可标注、复制或保存长图。</span>
+            </li>
           </ol>
 
-          <p>单次最多截取 3 分钟，到时自动进入编辑器。取消会丢弃本次采集的画面。</p>
+          <p>3 分钟后自动进入编辑器。取消会丢弃本次截图。</p>
         </div>
       )}
     </section>

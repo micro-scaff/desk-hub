@@ -1,48 +1,100 @@
 .root {
-  padding: 30px;
+  margin: 0 auto;
+  padding: 0 var(--page-padding) var(--page-padding);
+  max-width: 1020px;
   height: 100%;
   overflow: auto;
+  scroll-padding-block: 92px 16px;
+  container-type: inline-size;
 }
 
-.root section {
-  margin: 24px auto 0;
-  max-width: 840px;
+.header,
+.header p,
+.root h2,
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.header {
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--page-padding) 0 18px;
+  background: var(--surface);
+  gap: 16px;
+}
+
+.header p {
+  font-size: 13px;
+  color: var(--muted);
+  gap: 6px;
+}
+
+.header p[data-saved="true"],
+.root h2 svg {
+  color: var(--accent-text);
+}
+
+.header .error,
+.root [role="alert"] {
+  color: var(--danger);
+}
+
+.root section + section {
+  margin-top: 24px;
 }
 
 .root h2 {
-  margin: 0 0 10px 2px;
-  font-size: 14px;
-  font-weight: 550;
-  color: var(--muted);
+  margin-bottom: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  gap: 8px;
 }
 
 .group {
   padding: 0 20px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--panel-radius);
 }
 
 .row {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  padding: 10px 0;
-  min-height: 58px;
+  padding: 12px 0;
+  min-height: 64px;
   font-weight: 500;
-  gap: 24px;
+  gap: 16px;
 }
 
 .row + .row {
   border-top: 1px solid var(--border);
 }
 
+.row small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.root label {
+  cursor: pointer;
+}
+
 .root input[type="checkbox"] {
+  --track-edge: var(--muted);
+
+  flex: none;
   margin: 0;
   padding: 3px;
+  border: 0;
   border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--track-edge);
   background: var(--switch-track);
-  width: 36px;
-  height: 21px;
+  width: 38px;
+  height: 22px;
   cursor: pointer;
   appearance: none;
 }
@@ -53,22 +105,50 @@
   border-radius: 50%;
   box-shadow: 0 1px 3px #0002;
   background: white;
-  width: 15px;
-  height: 15px;
-  transition: transform 0.16s;
+  width: 16px;
+  height: 16px;
 }
 
 .root input[type="checkbox"]:checked {
+  --track-edge: var(--accent-text);
+
   background: var(--accent);
 }
 
 .root input[type="checkbox"]:checked::before {
   background: var(--on-accent);
-  transform: translateX(15px);
+  transform: translateX(16px);
 }
 
-.error {
-  margin: 14px auto;
-  max-width: 840px;
-  color: var(--danger);
+.root label:hover input[type="checkbox"] {
+  box-shadow:
+    inset 0 0 0 1px var(--track-edge),
+    0 0 0 3px var(--accent-soft);
+}
+
+.root [aria-disabled="true"] {
+  cursor: wait;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .root input[type="checkbox"] {
+    transition:
+      background 0.16s,
+      box-shadow 0.16s;
+  }
+
+  .root input[type="checkbox"]::before {
+    transition: transform 0.16s;
+  }
+}
+
+@container (max-width: 580px) {
+  .group {
+    padding: 0 14px;
+  }
+
+  .row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
 }

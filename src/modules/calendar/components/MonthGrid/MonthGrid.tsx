@@ -1,9 +1,15 @@
+import {
+  useLayoutEffect,
+  useRef
+} from "react";
 import type {
+  KeyboardEvent,
   ReactElement
 } from "react";
 
 import {
-  dateRange
+  dateRange,
+  solarDate
 } from "../../utils";
 import type {
   ICalendarDay
@@ -28,9 +34,48 @@ const weekdays = [
   "日"
 ];
 
+const offsets: Record<string, number> = {
+  ArrowLeft: -1,
+  ArrowRight: 1,
+  ArrowUp: -7,
+  ArrowDown: 7
+};
+
 export default function MonthGrid({
   days, today, selected, marked, onSelect
 }: IMonthGridProps): ReactElement {
+  const selectedButtonRef = useRef<HTMLButtonElement>(null);
+
+  const movingRef = useRef(false);
+
+  // 跨月时目标日期的按钮可能尚未挂载。仅方向键操作跟随焦点，月份选择器保留焦点。
+  useLayoutEffect(() => {
+    if (!movingRef.current) {
+      return;
+    }
+
+    selectedButtonRef.current?.focus();
+    movingRef.current = false;
+  }, [
+    selected
+  ]);
+
+  function move(event: KeyboardEvent<HTMLButtonElement>): void {
+    const offset = offsets[event.key];
+
+    if (!offset || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+      return;
+    }
+
+    event.preventDefault();
+    const next = solarDate(selected).next(offset).toYmd();
+
+    if (next >= dateRange.min && next <= dateRange.max) {
+      movingRef.current = true;
+      onSelect(next);
+    }
+  }
+
   return (
     <>
       <div className={styles.weekdays}>
@@ -43,22 +88,31 @@ export default function MonthGrid({
         })}
       </div>
 
-      <div className={styles.grid}>
+      <div
+        className={styles.grid}
+        role="group"
+        aria-label="月历，使用方向键切换日期">
         {days.map(day => {
+          const chosen = day.key === selected;
+
           return (
             <button
               key={day.key}
+              ref={chosen ? selectedButtonRef : undefined}
+              tabIndex={chosen ? 0 : -1}
               disabled={day.key < dateRange.min || day.key > dateRange.max}
               aria-label={[
                 day.key,
                 day.weekday,
+                day.lunarDate,
                 day.festivals,
                 day.status,
                 marked.has(day.key) && "有日程"
               ].filter(Boolean).join(" ")}
-              aria-pressed={day.key === selected}
+              aria-pressed={chosen}
               aria-current={day.key === today ? "date" : undefined}
               data-outside={day.outside}
+              onKeyDown={move}
               onClick={() => {
                 return onSelect(day.key);
               }}>
@@ -76,7 +130,7 @@ export default function MonthGrid({
                 </small>
               )}
 
-              {marked.has(day.key) && <i />}
+              {marked.has(day.key) && <i aria-hidden />}
             </button>
           );
         })}

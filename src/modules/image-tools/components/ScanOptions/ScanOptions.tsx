@@ -15,7 +15,6 @@ export default function ScanOptions({
 }: IFilterProps): ReactElement {
   return (
     <>
-      <h2>文稿增强</h2>
 
       <label>
         <span>输出模式</span>

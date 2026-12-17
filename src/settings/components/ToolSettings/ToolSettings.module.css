@@ -1,23 +1,130 @@
+.heading,
+.search,
+.option,
+.section h3,
+.empty {
+  display: flex;
+  align-items: center;
+}
+
+.heading {
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  gap: 12px;
+}
+
+.heading h2 {
+  margin: 0;
+}
+
+.heading span,
+.section h3 span {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.heading .search {
+  margin-left: auto;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--bg);
+  width: 192px;
+  cursor: text;
+  color: var(--muted);
+  gap: 7px;
+}
+
+.search:focus-within {
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+  background: var(--surface);
+}
+
+.search input {
+  flex: 1;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  min-width: 0;
+  height: 32px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.search input::placeholder {
+  color: var(--muted);
+}
+
 .section {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 32px;
-  margin-bottom: 14px;
-  padding-block: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 24px;
+  padding: 16px 0 12px;
+}
+
+.section + .section {
+  border-top: 1px solid var(--border);
 }
 
 .section h3 {
   margin-bottom: 4px;
   font-size: 14px;
+  font-weight: 600;
   color: var(--accent-text);
   grid-column: 1/-1;
+  gap: 10px;
+}
+
+.section h3 span {
+  font-size: 12px;
 }
 
 .option {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 40px;
-  cursor: pointer;
+  border-radius: var(--control-radius);
+  min-height: 42px;
+  gap: 8px;
+}
+
+.option:hover,
+.option:focus-within {
+  box-shadow: 0 0 0 4px var(--accent-faint);
+  background: var(--accent-faint);
+}
+
+.empty {
+  justify-content: center;
+  min-height: 92px;
+  color: var(--muted);
+  gap: 8px;
+}
+
+.empty button {
+  padding: 6px 10px;
+  border-radius: var(--control-radius);
+  color: var(--accent-text);
+}
+
+.empty button:hover {
+  background: var(--accent-soft);
+}
+
+@container (max-width: 620px) {
+  .section {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 400px) {
+  .section {
+    grid-template-columns: 1fr;
+  }
+
+  .heading .search {
+    width: 100%;
+  }
 }

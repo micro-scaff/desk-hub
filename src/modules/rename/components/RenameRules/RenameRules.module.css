@@ -1,12 +1,48 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex: none;
   margin: 0;
-  padding: 16px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--bg);
-  gap: 14px 18px;
+  padding: 10px 16px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius);
+  min-width: 0;
+  gap: 12px 16px;
+}
+
+.top,
+.top button,
+.sequence label,
+.sequence > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.top {
+  margin-bottom: -6px;
+  color: var(--accent-text);
+  grid-column: 1 / -1;
+}
+
+.top h2 {
+  margin-right: auto;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.top button {
+  padding: 4px 8px;
+  border-radius: var(--control-radius);
+  min-height: 30px;
+  font-size: 13px;
+  color: var(--muted);
+  gap: 6px;
+}
+
+.top button:hover:enabled {
+  background: var(--hover);
+  color: var(--text);
 }
 
 .grid > label,
@@ -22,29 +58,48 @@
 .grid select {
   padding: 6px 10px;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--control-radius);
   background-color: var(--surface);
   width: 100%;
   min-width: 0;
-  height: 34px;
+  height: 36px;
 }
 
-.grid :disabled {
-  opacity: 0.55;
+.grid input:not([type="checkbox"])[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.sequence select {
+  max-width: 80px;
+}
+
+.grid input:disabled,
+.grid select:disabled {
+  background-color: var(--bg);
+  color: var(--muted);
+}
+
+.grid input::placeholder {
+  color: var(--muted);
 }
 
 .sequence label,
-.sequence > div {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.sequence input[type="checkbox"],
+.sequence select:enabled {
+  cursor: pointer;
 }
 
 .sequence input[type="checkbox"] {
   margin: 0;
+  width: 16px;
+  height: 16px;
   accent-color: var(--accent);
 }
 
-.sequence select {
-  max-width: 82px;
+.sequence > div {
+  color: var(--muted);
+}
+
+.sequence > div :enabled {
+  color: var(--text);
 }

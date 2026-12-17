@@ -40,13 +40,17 @@
 .row button {
   display: grid;
   border-radius: 6px;
-  width: 25px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   place-items: center;
 }
 
 .row button:hover:not(:disabled) {
   background: var(--hover);
+}
+
+.row button:last-child:hover:not(:disabled) {
+  color: var(--danger);
 }
 
 .row button svg {

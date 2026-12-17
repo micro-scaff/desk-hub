@@ -64,6 +64,12 @@ export function useImagePaste(
 
   // 仅接管图片粘贴，保留文字输入框的原生粘贴行为。
   const onPaste = useEffectEvent((event: ClipboardEvent) => {
+    const editing = event.target instanceof HTMLElement && event.target.matches("input[type=search], input[type=text], textarea, [contenteditable=true]");
+
+    if (event.defaultPrevented || editing) {
+      return;
+    }
+
     const image = event.clipboardData?.files.item(0);
 
     if (image?.type.startsWith("image/")) {

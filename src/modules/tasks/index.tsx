@@ -6,15 +6,19 @@ import type {
 } from "react";
 
 import {
-  ListChecks
+  CalendarDays
 } from "lucide-react";
 
 import {
+  TaskEmpty,
+  TaskFilters,
   TaskList,
   TaskForm
 } from "./components";
 import {
-  useTasks
+  useTaskEditor,
+  useTasks,
+  useTaskTime
 } from "./hooks";
 import {
   sortTasks
@@ -24,119 +28,158 @@ import type {
 } from "./types";
 import styles from "./tasks.module.css";
 
-export default function Tasks(): JSX.Element {
-  const [
-    editing,
-    setEditing
-  ] = useState<ITask>();
+const dateLabel = new Intl.DateTimeFormat("zh-CN", {
+  month: "long",
+  day: "numeric"
+});
 
+export default function Tasks(): JSX.Element {
   const [
     filter,
     setFilter
   ] = useState("全部");
 
+  const [
+    query,
+    setQuery
+  ] = useState("");
+
+  const now = useTaskTime();
+
   const {
-    items, busy, message, write
+    items, busy, message, retry, save, remove
   } = useTasks();
 
-  const visible = sortTasks(items.filter(item => {
+  const {
+    current, edit, finish
+  } = useTaskEditor(items);
+
+  const keyword = query.trim().toLowerCase();
+
+  const matches = items.filter(item => {
+    return item.title.toLowerCase().includes(keyword);
+  });
+
+  const done = matches.filter(item => {
+    return item.done;
+  }).length;
+
+  const visible = sortTasks(matches.filter(item => {
     return filter === "全部" || filter === (item.done ? "已完成" : "待完成");
   }));
 
-  async function save(next: ITask): Promise<boolean> {
-    const ok = await write(editing
-      ? items.map(item => {
-        return item.id === next.id ? next : item;
-      })
-      : [
-        next,
-        ...items
-      ]);
+  async function submit(next: ITask): Promise<boolean> {
+    const ok = await save(next);
 
-    if (ok && !editing) {
-      setFilter("全部");
+    if (!ok) {
+      return false;
     }
 
-    return ok;
+    finish(next.id);
+
+    if (!current) {
+      setQuery("");
+
+      if (filter === "已完成") {
+        setFilter("全部");
+      }
+    }
+
+    return true;
   }
 
   return (
     <section className={styles.root}>
-      <h1>待办事项</h1>
-      <p>可选填截止时间。DeskHub 运行期间通过系统通知提醒。</p>
+      <header className={styles.header}>
+        <h1>待办事项</h1>
 
-      <TaskForm
-        key={editing?.id ?? "create"}
-        item={editing}
-        busy={busy}
-        save={save}
-        cancel={() => {
-          return setEditing(undefined);
-        }} />
+        {busy && !message && (
+          <span
+            role="status"
+            className={styles.pending}>
+            正在处理待办…
+          </span>
+        )}
+
+        <span>
+          <CalendarDays
+            size={16}
+            aria-hidden />
+
+          {dateLabel.format(now)}
+
+          <span>
+            {new Date(now).toLocaleDateString("zh-CN", {
+              weekday: "long"
+            })}
+          </span>
+        </span>
+      </header>
+
+      {/* 编辑已有事项时保留新增表单和未提交的内容。 */}
+      <div hidden={Boolean(current)}>
+        <TaskForm
+          now={now}
+          busy={busy}
+          save={submit} />
+      </div>
+
+      {current && (
+        <TaskForm
+          item={current}
+          now={now}
+          busy={busy}
+          save={submit}
+          cancel={() => {
+            finish(current.id);
+          }} />
+      )}
 
       {message && (
-        <p role="alert">
+        <p
+          role="alert"
+          className={styles.alert}>
           {message}
+
+          {retry && (
+            <button
+              className="btn"
+              onClick={retry}>
+              重新加载
+            </button>
+          )}
         </p>
       )}
 
-      <nav>
-        {[
-          "全部",
-          "待完成",
-          "已完成"
-        ].map(label => {
-          return (
-            <button
-              key={label}
-              aria-pressed={label === filter}
-              onClick={() => {
-                return setFilter(label);
-              }}>
-              {label}
-            </button>
-          );
-        })}
+      <TaskFilters
+        filter={filter}
+        query={query}
+        total={matches.length}
+        done={done}
+        setFilter={setFilter}
+        setQuery={setQuery} />
 
-        <span>
-          {`共 ${visible.length} 项`}
-        </span>
-      </nav>
-
-      <TaskList
-        items={visible}
-        busy={busy}
-        edit={setEditing}
-        toggle={async item => {
-          const ok = await write(items.map(task => {
-            return task.id === item.id ? {
+      {visible.length > 0 ? (
+        <TaskList
+          items={visible}
+          now={now}
+          busy={busy}
+          editing={current?.id}
+          edit={edit}
+          toggle={item => {
+            return save({
               ...item,
               done: !item.done
-            } : task;
-          }));
-
-          if (ok && editing?.id === item.id) {
-            setEditing({
-              ...editing,
-              done: !item.done
             });
-          }
-        }}
-        remove={async item => {
-          const ok = await write(items.filter(task => {
-            return task.id !== item.id;
-          }));
-
-          if (ok && editing?.id === item.id) {
-            setEditing(undefined);
-          }
-        }} />
-
-      {!busy && visible.length === 0 && (
-        <div className={styles.empty}>
-          <ListChecks size={40} />
-          {filter === "已完成" ? "暂无已完成事项" : "当前没有待办事项"}
-        </div>
+          }}
+          remove={remove} />
+      ) : !busy && (
+        <TaskEmpty
+          filter={filter}
+          searching={Boolean(keyword)}
+          clear={() => {
+            setQuery("");
+          }} />
       )}
     </section>
   );

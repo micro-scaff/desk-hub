@@ -1,10 +1,10 @@
 .page {
   display: flex;
   flex-direction: column;
-  padding: 30px;
+  padding: var(--page-padding);
   height: 100%;
   min-height: 490px;
-  gap: 24px;
+  gap: 22px;
 }
 
 .header {
@@ -27,11 +27,11 @@
   grid-template-columns: 1fr 1fr;
   flex: 1;
   min-height: 0;
-  gap: 20px;
+  gap: 18px;
 }
 
 .columns[data-sidebar="true"] {
-  grid-template-columns: 1fr clamp(228px, 24vw, 290px);
+  grid-template-columns: 1fr clamp(246px, 24vw, 302px);
 }
 
 .columns > * {
@@ -40,7 +40,14 @@
 }
 
 .error {
-  font-size: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: var(--control-radius);
+  background: var(--bg);
+  font-size: 13px;
   color: var(--danger);
+  overflow-wrap: anywhere;
   user-select: text;
 }

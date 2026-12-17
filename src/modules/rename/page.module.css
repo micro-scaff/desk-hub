@@ -1,38 +1,81 @@
 .page {
   display: flex;
   flex-direction: column;
-  padding: 30px;
+  padding: var(--page-padding);
   height: 100%;
   gap: 16px;
 }
 
 .header,
-.line {
+.line,
+.error,
+.success {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
 
-.header h1,
-.line span {
+.header h1 {
   margin-right: auto;
 }
 
+.hint,
 .line {
   font-size: 13px;
   color: var(--muted);
 }
 
+.hint {
+  margin-top: -6px;
+}
+
+.line {
+  margin-bottom: -8px;
+}
+
+.line h2 {
+  font-size: 15px;
+  color: var(--text);
+}
+
 .line button {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  margin-left: auto;
+  padding: 5px 8px;
+  border-radius: var(--control-radius);
   color: var(--accent-text);
+  gap: 6px;
+}
+
+.line button:hover:enabled {
+  background: var(--accent-soft);
+}
+
+.error,
+.success {
+  flex: none;
+  flex-wrap: nowrap;
+  font-size: 13px;
+  color: var(--accent-text);
+  gap: 6px;
+  overflow-wrap: anywhere;
 }
 
 .error {
   color: var(--danger);
   user-select: text;
-  overflow-wrap: anywhere;
+}
+
+.line .error {
+  display: inline-flex;
+  margin-left: 10px;
+  vertical-align: middle;
+}
+
+.page > .error {
+  align-items: flex-start;
+  max-height: 120px;
+  overflow-y: auto;
 }

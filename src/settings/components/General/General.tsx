@@ -1,4 +1,5 @@
 import {
+  useId,
   useState
 } from "react";
 import type {
@@ -7,7 +8,8 @@ import type {
 
 import {
   Keyboard,
-  RotateCcw
+  RotateCcw,
+  SlidersHorizontal
 } from "lucide-react";
 
 import {
@@ -38,32 +40,46 @@ function keyCombination(event: KeyboardEvent): string | undefined {
 interface IGeneralProps {
   shortcut: string;
   closeToTray: boolean;
+  screenshot: boolean;
   busy: boolean;
-  onChange: (value: Partial<Pick<ISettings, "shortcut" | "closeToTray">>) => Promise<void>;
-  onError: (message: string) => void;
+  onChange: (value: Partial<Pick<ISettings, "shortcut" | "closeToTray">>) => Promise<boolean>;
 }
 
 export default function General({
-  shortcut, closeToTray, busy, onChange, onError
+  shortcut, closeToTray, screenshot, busy, onChange
 }: IGeneralProps): React.JSX.Element {
+  const hintId = useId();
+
   const [
-    recording,
-    setRecording
-  ] = useState(false);
+    phase,
+    setPhase
+  ] = useState<"idle" | "recording" | "invalid">("idle");
+
+  const recording = phase !== "idle";
+
+  const {
+    mac
+  } = window.deskHub;
+
+  const trayLabel = `关闭窗口后常驻${mac ? "菜单栏" : "系统托盘"}`;
+
+  const standard = defaultSettings(mac).shortcut;
+
+  const hint = {
+    idle: screenshot ? "点击组合键可重新录制" : "启用屏幕截图后生效",
+    recording: "按 Esc 取消录制",
+    invalid: `请配合 ${mac ? "⌘、Ctrl 或 ⌥" : "Ctrl 或 Alt"} 按下字母、数字或 F1 至 F12`
+  };
 
   function record(event: KeyboardEvent<HTMLButtonElement>): void {
-    if (!recording) {
-      return;
-    }
-
-    if (event.key === "Tab") {
+    if (!recording || event.key === "Tab" || busy) {
       return;
     }
 
     event.preventDefault();
 
     if (event.key === "Escape") {
-      setRecording(false);
+      setPhase("idle");
 
       return;
     }
@@ -71,7 +87,7 @@ export default function General({
     const next = keyCombination(event);
 
     if (next) {
-      setRecording(false);
+      setPhase("idle");
       void onChange({
         shortcut: next
       });
@@ -81,60 +97,96 @@ export default function General({
       "Alt",
       "Meta"
     ].includes(event.key)) {
-      onError("请配合 Ctrl、Alt 或 ⌘ 按下字母、数字或 F1 至 F12。");
+      setPhase("invalid");
     }
   }
 
   const text = shortcut.replace("Command", "⌘").replace("Control", "Ctrl");
 
-  const label = window.deskHub.mac ? text.replace("Alt", "⌥") : text;
+  const label = mac ? text.replace("Alt", "⌥") : text;
 
   return (
     <section>
-      <h2>通用</h2>
+      <h2>
+        <SlidersHorizontal
+          size={18}
+          aria-hidden />
+        通用
+      </h2>
 
       <div className={settings.group}>
         <div className={settings.row}>
-          <span>截图快捷键</span>
+          <span>
+            <span>截图快捷键</span>
+
+            <small
+              id={hintId}
+              role={phase === "invalid" ? "alert" : undefined}>
+              {hint[phase]}
+            </small>
+          </span>
 
           <div className={styles.shortcut}>
             <button
-              className="btn"
-              disabled={busy}
+              className={styles.record}
+              aria-label={recording ? "按下新的快捷键" : `更改截图快捷键，当前为 ${label}`}
+              aria-pressed={recording}
+              aria-describedby={hintId}
+              aria-disabled={busy}
               onClick={() => {
-                return setRecording(true);
+                if (!busy) {
+                  setPhase(recording ? "idle" : "recording");
+                }
               }}
               onBlur={() => {
-                return setRecording(false);
+                setPhase("idle");
               }}
               onKeyDown={record}>
-              <Keyboard size={16} />
-              {recording ? "按下新的快捷键…" : label.replaceAll("+", " + ")}
+              <Keyboard
+                size={17}
+                aria-hidden />
+
+              {recording ? "按下新的快捷键…" : label.split("+").map(key => {
+                return (
+                  <kbd key={key}>
+                    {key}
+                  </kbd>
+                );
+              })}
             </button>
 
             <button
+              className={styles.restore}
               title="恢复默认快捷键"
               aria-label="恢复默认快捷键"
-              disabled={busy}
+              disabled={busy || shortcut === standard}
               onClick={() => {
                 return onChange({
-                  shortcut: defaultSettings(window.deskHub.mac).shortcut
+                  shortcut: standard
                 });
               }}>
-              <RotateCcw size={16} />
+              <RotateCcw
+                size={16}
+                aria-hidden />
             </button>
           </div>
         </div>
 
         <label className={settings.row}>
-          关闭窗口后常驻
-          {window.deskHub.mac ? "菜单栏" : "系统托盘"}
+          <span>
+            {trayLabel}
+
+            <small>
+              {closeToTray ? "关闭主窗口后，DeskHub 将在后台运行" : "关闭主窗口将退出 DeskHub"}
+            </small>
+          </span>
 
           <input
             type="checkbox"
             role="switch"
+            aria-label={trayLabel}
             checked={closeToTray}
-            disabled={busy}
+            aria-disabled={busy}
             onChange={() => {
               return onChange({
                 closeToTray: !closeToTray

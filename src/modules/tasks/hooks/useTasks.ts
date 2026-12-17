@@ -18,7 +18,9 @@ interface IState {
   items: ITask[];
   busy: boolean;
   message: string;
-  write: (items: ITask[]) => Promise<boolean>;
+  retry?: () => void;
+  save: (item: ITask) => Promise<boolean>;
+  remove: (item: ITask) => Promise<boolean>;
 }
 
 export default function useTasks(): IState {
@@ -36,6 +38,11 @@ export default function useTasks(): IState {
     message,
     setMessage
   ] = useState("");
+
+  const [
+    attempt,
+    setAttempt
+  ] = useState(0);
 
   useEffect(() => {
     let current = true;
@@ -59,7 +66,15 @@ export default function useTasks(): IState {
     return () => {
       current = false;
     };
-  }, []);
+  }, [
+    attempt
+  ]);
+
+  // 读失败时保持禁写，只有读回并校验原始存档后才允许保存。
+  function retry(): void {
+    setMessage("");
+    setAttempt(attempt + 1);
+  }
 
   async function write(next: ITask[]): Promise<boolean> {
     if (busy) {
@@ -83,10 +98,36 @@ export default function useTasks(): IState {
     }
   }
 
+  function save(next: ITask): Promise<boolean> {
+    const index = items.findIndex(item => {
+      return item.id === next.id;
+    });
+
+    const updated = [
+      ...items
+    ];
+
+    if (index === -1) {
+      updated.unshift(next);
+    } else {
+      updated[index] = next;
+    }
+
+    return write(updated);
+  }
+
+  function remove(item: ITask): Promise<boolean> {
+    return write(items.filter(task => {
+      return task.id !== item.id;
+    }));
+  }
+
   return {
     items,
     busy,
     message,
-    write
+    retry: busy && message ? retry : undefined,
+    save,
+    remove
   };
 }

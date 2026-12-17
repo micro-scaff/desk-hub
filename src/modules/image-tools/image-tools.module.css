@@ -35,11 +35,11 @@
 .group > label > select,
 .group > label > input[type="color"] {
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--control-radius);
   background: var(--surface);
   width: 100%;
   min-width: 0;
-  height: 34px;
+  height: 36px;
 }
 
 .group > label > input[type="color"] {
@@ -56,11 +56,15 @@
 }
 
 .group > p {
+  line-height: 1.7;
   font-size: 13px;
   color: var(--muted);
 }
 
 .group > h2 {
+  margin-top: 2px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border);
   font-size: 15px;
   font-weight: 600;
 }

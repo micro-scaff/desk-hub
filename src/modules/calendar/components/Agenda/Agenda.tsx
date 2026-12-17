@@ -60,7 +60,15 @@ export default function Agenda({
       )}
 
       {day.status === undefined && <p>该年暂无调休数据</p>}
-      <h3>当日日程</h3>
+
+      <h3>
+        当日日程
+        {agenda && agenda.length > 0 && (
+          <span>
+            {`${agenda.length} 项`}
+          </span>
+        )}
+      </h3>
 
       {retry ? (
         <div
@@ -76,6 +84,7 @@ export default function Agenda({
         </div>
       ) : agenda && (
         <AppointmentList
+          date={day.key}
           items={agenda}
           open={open} />
       )}

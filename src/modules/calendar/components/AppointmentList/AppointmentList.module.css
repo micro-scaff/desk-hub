@@ -1,3 +1,17 @@
+.create {
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: var(--control-radius);
+  font-weight: 550;
+  color: var(--accent-text);
+  gap: 4px;
+}
+
+.create:hover {
+  background: var(--accent-soft);
+}
+
 .items {
   margin: 0;
   padding: 0;
@@ -10,6 +24,7 @@
   align-items: flex-start;
   padding: 10px 0;
   border-bottom: 1px solid var(--border);
+  gap: 2px;
 }
 
 .items li > div {
@@ -18,7 +33,8 @@
 }
 
 .items time {
-  font-size: 12px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
   color: var(--accent-text);
 }
@@ -30,10 +46,10 @@
 }
 
 .items button {
-  width: 25px;
-  height: 25px;
+  width: 28px;
+  height: 28px;
 }
 
-.items button:last-child:hover {
+.items button:last-child:hover:enabled {
   color: var(--danger);
 }

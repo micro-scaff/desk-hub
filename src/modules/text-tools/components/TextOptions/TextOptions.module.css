@@ -1,23 +1,90 @@
 .options {
+  flex: none;
+  padding: 10px 16px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius);
+  container-type: inline-size;
+}
+
+.top,
+.top button,
+.choices label {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px 22px;
-  padding: 14px 16px;
-  border-radius: 10px;
+  align-items: center;
+  gap: 8px;
+}
+
+.top {
+  margin-bottom: 6px;
+  color: var(--accent-text);
+}
+
+.top h2 {
+  margin-right: auto;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.top button {
+  padding: 4px 8px;
+  border-radius: var(--control-radius);
+  min-height: 30px;
+  font-size: 13px;
+  color: var(--muted);
+  gap: 6px;
+}
+
+.top button:hover:enabled {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.choices {
+  display: grid;
+  gap: 4px 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.choices[data-count="8"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.choices label {
+  border-radius: 6px;
+  min-width: 0;
+  min-height: 32px;
+  cursor: pointer;
+  font-size: 13px;
+  padding-inline: 6px;
+  margin-inline: -6px 0;
+}
+
+.choices label:hover {
   background: var(--bg);
 }
 
-.options label {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  cursor: pointer;
-}
-
-.options input {
+.choices input {
+  flex: none;
   margin: 0;
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   cursor: pointer;
   accent-color: var(--accent);
+}
+
+.choices label:has(:checked) {
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+@container (min-width: 646px) {
+  .choices[data-count="6"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 560px) {
+  .choices[data-count] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

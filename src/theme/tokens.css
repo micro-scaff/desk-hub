@@ -1,5 +1,9 @@
 :root {
-  --accent-hover: color-mix(in srgb, var(--accent) 91%, var(--on-accent));
+  --page-padding: 30px;
+  --panel-radius: 14px;
+  --control-radius: 9px;
+  --focus-ring: var(--accent-text);
+  --accent-hover: color-mix(in srgb, var(--accent) 90%, var(--accent-edge));
   --shadow: 0 6px 26px #1711270f, 0 1px 3px #17112709;
   --bg: light-dark(#f6f6fa, #19191f);
   --surface: light-dark(#fff, #212127);
@@ -7,8 +11,9 @@
   --muted: light-dark(#686b7a, #acaebb);
   --border: light-dark(#e6e6ed, #36363e);
   --hover: light-dark(#eeeef4, #303039);
+  --accent-faint: light-dark(color-mix(in srgb, var(--accent) 4%, white), color-mix(in srgb, var(--accent) 9%, #212127));
   --accent-soft: light-dark(color-mix(in srgb, var(--accent) 12%, white), color-mix(in srgb, var(--accent) 25%, #212127));
-  --accent-text: light-dark(color-mix(in srgb, var(--accent) 61%, #15151d), color-mix(in srgb, var(--accent) 48%, #fff));
+  --accent-text: light-dark(color-mix(in srgb, var(--accent) var(--accent-weight), #15151d), color-mix(in srgb, var(--accent) 42%, #fff));
   --danger: light-dark(#be3745, #ff8b93);
   --drop-border: color-mix(in srgb, var(--muted) 40%, transparent);
   --drop-surface: color-mix(in srgb, var(--surface) 92%, transparent);
@@ -16,6 +21,7 @@
   --selection: color-mix(in srgb, var(--accent) 22%, transparent);
 
   color-scheme: light;
+  accent-color: var(--accent);
 }
 
 /* 仅缺少 light-dark() 的旧版 Chromium 会设置 data-palette。 */
@@ -52,6 +58,12 @@
 @media (prefers-color-scheme: dark) {
   :root[data-mode="system"] {
     color-scheme: dark;
+  }
+}
+
+@media (width <= 1050px), (height <= 700px) {
+  :root {
+    --page-padding: 24px;
   }
 }
 
@@ -105,15 +117,16 @@ textarea {
 }
 
 button:disabled {
-  opacity: 0.46;
+  opacity: 0.56;
   cursor: default;
 }
 
+summary:focus-visible,
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -133,44 +146,4 @@ h1 {
 
 svg {
   flex-shrink: 0;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 7px 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  min-height: 36px;
-  line-height: 20px;
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
-  transition: background 0.13s;
-  gap: 8px;
-}
-
-.btn:hover:not(:disabled) {
-  background: var(--hover);
-}
-
-.btn.primary {
-  border-color: transparent;
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.btn.primary:hover:not(:disabled) {
-  background: var(--accent-hover);
-}
-
-.btn svg {
-  width: 17px;
-  height: 17px;
-}
-
-::selection {
-  background: var(--selection);
 }

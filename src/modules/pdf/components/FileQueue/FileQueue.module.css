@@ -1,21 +1,6 @@
-.panel {
-  display: flex;
-  flex-direction: column;
-  padding: 15px;
-  border: 1px dashed var(--border);
-  border-radius: 14px;
-  background: var(--bg);
-  min-height: 0;
-  gap: 12px;
-}
-
-.panel[data-dragging="true"] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
 .list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   margin: 0;
   padding: 0;
@@ -25,43 +10,4 @@
 .list[data-multiple="true"] {
   flex: 1;
   overflow: auto;
-}
-
-.empty {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-
-.empty span {
-  display: grid;
-  border-radius: 18px;
-  background: var(--accent-soft);
-  width: 62px;
-  height: 62px;
-  color: var(--accent-text);
-  place-items: center;
-}
-
-.empty strong {
-  font-size: 16px;
-}
-
-.empty small {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
-.actions:empty {
-  display: none;
 }

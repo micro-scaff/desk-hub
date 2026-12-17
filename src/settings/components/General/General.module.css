@@ -1,11 +1,53 @@
-.shortcut {
+.shortcut,
+.shortcut button {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 6px;
 }
 
-.shortcut button + button {
-  display: flex;
-  padding: 4px;
+.shortcut button {
+  justify-content: center;
+  border-radius: var(--control-radius);
   color: var(--muted);
+}
+
+.shortcut button:hover:enabled {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.record {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  min-height: 36px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.record svg {
+  margin-right: 4px;
+}
+
+.record kbd {
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  box-shadow: 0 1px 1px var(--bg);
+  background: var(--surface);
+  min-width: 23px;
+  line-height: 21px;
+  font-family: inherit;
+  color: var(--text);
+}
+
+.shortcut .record[aria-pressed="true"] {
+  border-color: var(--focus-ring);
+  background: var(--accent-faint);
+  color: var(--accent-text);
+}
+
+.restore {
+  width: 34px;
+  height: 34px;
 }

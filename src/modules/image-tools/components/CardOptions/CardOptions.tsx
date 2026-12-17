@@ -12,7 +12,6 @@ export default function CardOptions({
 }: IProps): ReactElement {
   return (
     <>
-      <h2>正反面排版</h2>
       <p>两张照片按顺序排在一张 A4 纸上。请先裁去证件外的背景，避免打印后尺寸偏小。</p>
 
       <label>

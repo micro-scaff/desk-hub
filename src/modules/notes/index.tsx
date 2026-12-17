@@ -1,4 +1,5 @@
 import {
+  useRef,
   useState
 } from "react";
 import type {
@@ -7,8 +8,8 @@ import type {
 
 import {
   Plus,
-  Trash2,
-  Pin,
+  Search,
+  SearchX,
   StickyNote
 } from "lucide-react";
 
@@ -17,8 +18,8 @@ import {
 } from "@/shared/utils/image";
 
 import {
-  tones
-} from "./utils";
+  NoteCard
+} from "./components";
 import {
   useNotes
 } from "./hooks";
@@ -35,51 +36,84 @@ export default function Notes(): JSX.Element {
   ] = useState("");
 
   const [
-    removing,
-    setRemoving
-  ] = useState<string>();
+    busy,
+    setBusy
+  ] = useState(false);
 
-  const api = window.deskHub;
+  const searchRef = useRef<HTMLInputElement>(null);
 
-  function run(job: Promise<void>): void {
-    setMessage("");
-    setRemoving(undefined);
-    void job.catch(error => {
-      return setMessage(describeError(error));
-    });
-  }
+  const keyword = query.trim().toLowerCase();
 
   const filtered = items.
       filter(note => {
-        return note.text.toLowerCase().includes(query.trim().toLowerCase());
+        return note.text.toLowerCase().includes(keyword);
       }).
       toSorted((a, b) => {
         return b.modified - a.modified;
       });
+
+  async function run(job: () => Promise<void>): Promise<void> {
+    if (busy) {
+      return;
+    }
+
+    setMessage("");
+    setBusy(true);
+
+    try {
+      await job();
+    } catch (error) {
+      setMessage(describeError(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const create = (
+    <button
+      className="btn primary"
+      disabled={busy}
+      onClick={() => {
+        void run(async () => {
+          await window.deskHub.notes.open();
+          setQuery("");
+        });
+      }}>
+      <Plus aria-hidden />
+      新建便签
+    </button>
+  );
 
   return (
     <section className={styles.page}>
       <header>
         <h1>桌面便签</h1>
 
-        <input
-          type="search"
-          placeholder="查找便签"
-          aria-label="查找便签"
-          value={query}
-          onChange={event => {
-            return setQuery(event.target.value);
-          }} />
+        {(items.length > 0 || query) && (
+          <>
+            <span role="status">
+              {`${keyword ? "找到" : "共"} ${filtered.length} 张`}
+            </span>
 
-        <button
-          className="btn primary"
-          onClick={() => {
-            setQuery("");
-            run(api.notes.open());
-          }}>
-          <Plus />
-          新建便签
-        </button>
+            <label className={styles.search}>
+              <Search
+                size={16}
+                aria-hidden />
+
+              <input
+                ref={searchRef}
+                type="search"
+                placeholder="搜索便签"
+                aria-label="搜索便签"
+                value={query}
+                onChange={event => {
+                  setQuery(event.target.value);
+                }} />
+            </label>
+
+            {create}
+          </>
+        )}
       </header>
 
       {message && (
@@ -88,70 +122,63 @@ export default function Notes(): JSX.Element {
         </p>
       )}
 
-      {filtered.length === 0 && (
+      {filtered.length === 0 ? (
         <div className={styles.empty}>
-          <StickyNote size={42} />
+          {query ? (
+            <>
+              <SearchX
+                size={40}
+                strokeWidth={1.5}
+                aria-hidden />
 
-          <p>
-            {items.length > 0 ? "没有匹配的便签" : "新建一张便签，放在桌面随时记录"}
-          </p>
+              <h2>没有匹配的便签</h2>
+
+              <button
+                className="btn"
+                onClick={() => {
+                  setQuery("");
+                  searchRef.current?.focus();
+                }}>
+                清除搜索
+              </button>
+            </>
+          ) : (
+            <>
+              <div className={styles.graphic}>
+                <StickyNote
+                  size={52}
+                  strokeWidth={1.4}
+                  aria-hidden />
+              </div>
+
+              <h2>还没有便签</h2>
+              <p>把灵感或备忘写在桌面上，随时查看和编辑。</p>
+              {create}
+            </>
+          )}
+        </div>
+      ) : (
+        <div className={styles.grid}>
+          {filtered.map(item => {
+            return (
+              <NoteCard
+                key={item.id}
+                item={item}
+                busy={busy}
+                open={() => {
+                  void run(() => {
+                    return window.deskHub.notes.open(item.id);
+                  });
+                }}
+                remove={() => {
+                  void run(() => {
+                    return window.deskHub.notes.remove(item.id);
+                  });
+                }} />
+            );
+          })}
         </div>
       )}
-
-      <div className={styles.grid}>
-        {filtered.map(item => {
-          return (
-            <article
-              key={item.id}
-              style={{
-                background: tones[item.tone]
-              }}>
-              <button
-                className={styles.paper}
-                title="在桌面打开"
-                onClick={() => {
-                  return run(api.notes.open(item.id));
-                }}>
-                {item.text || "空白便签"}
-              </button>
-
-              <footer>
-                {item.pinned && <Pin size={14} />}
-
-                <time>
-                  {new Date(item.modified).toLocaleDateString("zh-CN")}
-                </time>
-
-                {removing === item.id ? (
-                  <>
-                    <button
-                      onClick={() => {
-                        return setRemoving(undefined);
-                      }}>
-                      取消
-                    </button>
-
-                    <button
-                      onClick={() => {
-                        return run(api.notes.remove(item.id));
-                      }}>
-                      确认删除
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    aria-label="删除便签"
-                    onClick={() => {
-                      return setRemoving(item.id);
-                    }}>
-                    <Trash2 size={16} />
-                  </button>
-                )}
-              </footer>
-            </article>
-          );
-        })}
-      </div>
     </section>
   );
 }

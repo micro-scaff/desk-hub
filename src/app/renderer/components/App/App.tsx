@@ -6,6 +6,7 @@ import {
 } from "react";
 
 import {
+  CircleAlert,
   X
 } from "lucide-react";
 
@@ -26,6 +27,14 @@ const Preferences = lazy(() => {
   return import("@/settings");
 });
 
+const loading = (
+  <div
+    className={styles.loading}
+    role="status">
+正在加载…
+  </div>
+);
+
 export default function App({
   prefs
 }: { prefs: ISettings }): React.JSX.Element {
@@ -43,7 +52,7 @@ export default function App({
 
     void window.deskHub.shortcutAvailable().then(available => {
       if (current) {
-        setWarning(available ? "" : "截图快捷键已被占用，请在设置中更换。");
+        setWarning(available ? "" : "截图快捷键已被占用");
       }
     });
 
@@ -59,6 +68,7 @@ export default function App({
       className={styles.frame}
       data-mac={window.deskHub.mac}>
       <Sidebar
+        alternateSearch={prefs.enabled.screenshot && prefs.shortcut === (window.deskHub.mac ? "Command+K" : "Control+K")}
         visible={visible}
         page={page}
         navigate={navigate} />
@@ -72,7 +82,7 @@ export default function App({
               key={id}
               className={styles.page}
               hidden={page !== id}>
-              <Suspense>
+              <Suspense fallback={loading}>
                 {renderTool({
                   id,
                   active: page === id,
@@ -89,17 +99,24 @@ export default function App({
         })}
 
         {page === "settings" && (
-          <Suspense>
+          <Suspense fallback={loading}>
             <Preferences prefs={prefs} />
           </Suspense>
         )}
       </main>
 
-      {warning && (
+      {warning && page !== "settings" && (
         <div
           className={styles.warning}
           role="alert">
+          <CircleAlert size={17} />
           {warning}
+
+          <button onClick={() => {
+            navigate("settings");
+          }}>
+            打开设置
+          </button>
 
           <button
             aria-label="关闭提示"

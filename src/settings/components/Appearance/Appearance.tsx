@@ -1,12 +1,11 @@
 import {
+  useId,
   useState
 } from "react";
 
 import {
   Check,
-  Monitor,
-  Moon,
-  Sun
+  Palette
 } from "lucide-react";
 
 import {
@@ -18,102 +17,102 @@ import type {
   ISettings
 } from "../../schema";
 import settings from "../../Settings.module.css";
+import ModePicker from "../ModePicker/ModePicker";
 import styles from "./Appearance.module.css";
-
-const modes = [
-  {
-    id: "system",
-    name: "跟随系统",
-    icon: Monitor
-  },
-  {
-    id: "light",
-    name: "浅色",
-    icon: Sun
-  },
-  {
-    id: "dark",
-    name: "深色",
-    icon: Moon
-  }
-] as const;
 
 interface IAppearanceProps {
   appearance: ISettings["appearance"];
   busy: boolean;
-  onChange: (value: Partial<ISettings["appearance"]>) => Promise<void>;
-  onError: (message: string) => void;
+  onChange: (value: Partial<ISettings["appearance"]>) => Promise<boolean>;
 }
 
 export default function Appearance({
-  appearance, busy, onChange, onError
+  appearance, busy, onChange
 }: IAppearanceProps): React.JSX.Element {
+  const errorId = useId();
 
-  // 编辑期间保留尚未输入完整的颜色，失焦或回车时再校验并保存。
   const [
     color,
     setColor
   ] = useState<string>();
 
-  function commitColor(): void {
-    if (color === undefined) {
+  const [
+    invalid,
+    setInvalid
+  ] = useState(false);
+
+  const hex = (color ?? appearance.primaryColor).trim().replace(/^#?/, "#").toUpperCase();
+
+  function reset(): void {
+    setColor(undefined);
+    setInvalid(false);
+  }
+
+  function commitColor(value: string): void {
+    if (busy) {
       return;
     }
 
-    const hex = color.trim().replace(/^#?/, "#").toUpperCase();
+    if (!isHex(value)) {
+      setInvalid(true);
 
-    if (!isHex(hex)) {
-      setColor(undefined);
-      onError("请输入六位十六进制色值，例如 #8050C7。");
-    } else if (hex === appearance.primaryColor) {
-      setColor(undefined);
-      onError("");
-    } else {
-      setColor(hex);
-      void onChange({
-        primaryColor: hex
-      }).finally(() => {
-        setColor(undefined);
-      });
+      return;
     }
+
+    if (value === appearance.primaryColor) {
+      reset();
+
+      return;
+    }
+
+    void onChange({
+      primaryColor: value
+    }).then(saved => {
+      if (saved) {
+        reset();
+      }
+    });
   }
 
   return (
     <section>
-      <h2>外观</h2>
+      <h2>
+        <Palette
+          size={18}
+          aria-hidden />
+        外观
+      </h2>
 
       <div className={settings.group}>
         <div className={settings.row}>
           <span>显示模式</span>
 
-          <div className={styles.segment}>
-            {modes.map(({
-              id, name, icon
-            }) => {
-              const Icon = icon;
-
-              return (
-                <button
-                  key={id}
-                  aria-pressed={appearance.mode === id}
-                  disabled={busy}
-                  onClick={() => {
-                    return onChange({
-                      mode: id
-                    });
-                  }}>
-                  <Icon size={15} />
-                  {name}
-                </button>
-              );
-            })}
-          </div>
+          <ModePicker
+            mode={appearance.mode}
+            busy={busy}
+            change={mode => {
+              void onChange({
+                mode
+              });
+            }} />
         </div>
 
         <div className={settings.row}>
-          <span>主题色</span>
+          <span>
+            主题色
+            {invalid && (
+              <small
+                role="alert"
+                id={errorId}>
+                请输入六位色值，如 #8050C7
+              </small>
+            )}
+          </span>
 
-          <div className={styles.palette}>
+          <div
+            className={styles.palette}
+            role="group"
+            aria-label="主题色">
             {presets.map(({
               color, name
             }) => {
@@ -123,40 +122,54 @@ export default function Appearance({
                   title={name}
                   aria-label={name}
                   aria-pressed={color === appearance.primaryColor}
-                  disabled={busy}
+                  aria-disabled={busy}
                   onClick={() => {
-                    return onChange({
-                      primaryColor: color
-                    });
+                    commitColor(color);
                   }}
                   style={{
                     background: color
                   }}>
                   {color === appearance.primaryColor && (
                     <Check
-                      size={15}
-                      strokeWidth={3} />
+                      size={16}
+                      strokeWidth={3}
+                      aria-hidden />
                   )}
                 </button>
               );
             })}
 
-            <input
-              type="text"
-              aria-label="自定义主题色"
-              value={color ?? appearance.primaryColor}
-              maxLength={7}
-              onChange={event => {
-                return setColor(event.target.value);
-              }}
-              onBlur={commitColor}
-              onKeyDown={event => {
-                if (event.key === "Enter") {
-                  event.currentTarget.blur();
-                } else if (event.key === "Escape") {
-                  setColor(undefined);
-                }
-              }} />
+            <label className={styles.custom}>
+              <span
+                style={{
+                  background: isHex(hex) ? hex : appearance.primaryColor
+                }} />
+
+              <input
+                type="text"
+                aria-label="自定义主题色"
+                aria-invalid={invalid}
+                aria-describedby={invalid ? errorId : undefined}
+                readOnly={busy}
+                value={color ?? appearance.primaryColor}
+                maxLength={7}
+                onChange={event => {
+                  setInvalid(false);
+                  setColor(event.target.value);
+                }}
+                onBlur={() => {
+                  if (color !== undefined) {
+                    commitColor(hex);
+                  }
+                }}
+                onKeyDown={event => {
+                  if (event.key === "Enter") {
+                    commitColor(hex);
+                  } else if (event.key === "Escape") {
+                    reset();
+                  }
+                }} />
+            </label>
           </div>
         </div>
       </div>

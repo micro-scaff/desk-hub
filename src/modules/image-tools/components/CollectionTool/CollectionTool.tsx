@@ -85,7 +85,7 @@ export default function CollectionTool(props: ITool): ReactElement {
         hint={hint}
         busy={result.busy} />
 
-      <ImagePanel>
+      <ImagePanel title={batch ? "统一水印" : (card ? "正反面排版" : "拼接设置")}>
         <fieldset
           className={styles.group}
           disabled={disabled}>

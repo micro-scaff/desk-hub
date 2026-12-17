@@ -1,0 +1,102 @@
+.zone {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 20px 12px;
+  border: 1px dashed var(--drop-border);
+  border-radius: var(--panel-radius);
+  background: var(--accent-faint);
+  text-align: center;
+  gap: 7px;
+  container-type: inline-size;
+  isolation: isolate;
+}
+
+.zone::before {
+  content: "";
+  position: absolute;
+  opacity: 0.15;
+  z-index: -1;
+  background-image: radial-gradient(var(--accent-text) 0.8px, transparent 1px);
+  background-position: center;
+  background-size: 17px 17px;
+  inset: 0;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse 75% 60% at 50% 35%, #000, transparent 78%);
+}
+
+.zone > svg {
+  margin-bottom: 6px;
+  color: var(--accent-text);
+}
+
+.zone strong {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.zone p {
+  line-height: 1.6;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 16px;
+  gap: 10px;
+}
+
+.actions button {
+  box-shadow: 0 1px 3px #00000008;
+}
+
+.actions .browse {
+  border-color: transparent;
+  background: var(--accent-soft);
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.actions .browse:hover:not(:disabled) {
+  border-color: var(--accent-text);
+  background: var(--accent-soft);
+}
+
+/* 让空白区域也能打开文件，粘贴按钮保留独立点击和焦点。 */
+.browse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--panel-radius);
+}
+
+.zone:has(.browse:hover:enabled) {
+  border-color: var(--accent-text);
+}
+
+.paste {
+  position: relative;
+}
+
+.paste kbd {
+  font:
+    500 12px/1.3 system-ui,
+    sans-serif;
+  color: var(--muted);
+}
+
+@container (max-width: 335px) {
+  .actions button {
+    padding-inline: 11px;
+  }
+
+  .paste kbd {
+    display: none;
+  }
+}

@@ -19,6 +19,7 @@ import type {
   ISettings
 } from "@/settings/schema";
 import "@/theme/tokens.css";
+import "@/theme/controls.css";
 
 type TView = ComponentType<{ prefs: ISettings }>;
 

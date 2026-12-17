@@ -2,6 +2,10 @@ import type {
   JSX
 } from "react";
 
+import {
+  SlidersHorizontal
+} from "lucide-react";
+
 import type {
   usePdfJob
 } from "../../hooks";
@@ -13,7 +17,7 @@ import styles from "./OptionsPanel.module.css";
 
 const hints: Record<TPdfMode, string> = {
   "images-pdf": "每张图片独占一页。用列表箭头调整顺序，页面方向自动匹配图片。",
-  "pdf-merge": "按列表顺序合并所有页面。用上下箭头调整顺序，源文件保持不变。",
+  "pdf-merge": "用上下箭头调整合并顺序。合并后会保留源文件。",
   "pdf-split": "可逐页打包，也可以按指定顺序抽取页面，合成一份新 PDF。",
   "pdf-watermark": "在左侧预览下方设置文字或图片水印，可调整位置和透明度。水印只加到指定页。",
   "pdf-text": "没有文字层的页面将使用本地 OCR 识别。",
@@ -48,6 +52,10 @@ export default function OptionsPanel({
   return (
     <aside className={styles.panel}>
       <h2>
+        <SlidersHorizontal
+          size={16}
+          aria-hidden />
+
         {mode === "pdf-merge" ? "合并顺序" : "处理选项"}
       </h2>
 
@@ -56,7 +64,7 @@ export default function OptionsPanel({
       </p>
 
       {mode === "images-pdf" || mode === "pdf-merge" ? (
-        <strong>
+        <strong role="status">
           {`已添加 ${items.length} 个文件，共 ${total} 页`}
         </strong>
       ) : (

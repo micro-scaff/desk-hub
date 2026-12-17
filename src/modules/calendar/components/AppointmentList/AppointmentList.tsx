@@ -5,9 +5,13 @@ import type {
 import {
   CalendarDays,
   Pencil,
+  Plus,
   Trash2
 } from "lucide-react";
 
+import {
+  newAppointment
+} from "../../services";
 import type {
   IAppointment,
   IEditor
@@ -16,20 +20,33 @@ import calendar from "../../calendar.module.css";
 import styles from "./AppointmentList.module.css";
 
 interface IListProps {
+  date: string;
   items: IAppointment[];
   open: (editor: IEditor) => void;
 }
 
 export default function AppointmentList({
-  items, open
+  date, items, open
 }: IListProps): ReactElement {
   if (items.length === 0) {
     return (
       <div className={calendar.empty}>
         <CalendarDays
-          size={29}
-          strokeWidth={1.5} />
+          size={26}
+          strokeWidth={1.6}
+          aria-hidden />
         当天暂无日程
+
+        <button
+          className={styles.create}
+          onClick={() => {
+            open(newAppointment(date));
+          }}>
+          <Plus
+            size={15}
+            aria-hidden />
+          添加日程
+        </button>
       </div>
     );
   }
@@ -59,7 +76,9 @@ export default function AppointmentList({
                   item
                 });
               }}>
-              <Pencil size={15} />
+              <Pencil
+                size={15}
+                aria-hidden />
             </button>
 
             <button
@@ -72,7 +91,9 @@ export default function AppointmentList({
                   item
                 });
               }}>
-              <Trash2 size={15} />
+              <Trash2
+                size={15}
+                aria-hidden />
             </button>
           </li>
         );

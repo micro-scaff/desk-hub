@@ -2,21 +2,23 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 3px;
+  gap: 4px;
   text-align: center;
 }
 
 .weekdays {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   padding: 8px 0 12px;
   border-bottom: 1px solid var(--border);
   font-size: 13px;
+  font-weight: 500;
   color: var(--muted);
 }
 
 .grid {
   grid-auto-rows: 1fr;
   flex: 1;
+  min-height: 0;
 }
 
 .grid button {
@@ -25,11 +27,13 @@
   align-items: center;
   justify-content: center;
   position: relative;
+  padding-bottom: 4px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--control-radius);
+  min-width: 0;
   font-size: 12px;
   color: var(--muted);
-  gap: 3px;
+  gap: 2px;
 }
 
 .grid span {
@@ -44,9 +48,16 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  font-size: 16px;
-  font-weight: 550;
+  line-height: 1;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
   color: var(--text);
+}
+
+.grid button[data-outside="true"] strong {
+  font-weight: 400;
+  color: var(--muted);
 }
 
 .grid button[aria-current="date"] strong {
@@ -68,7 +79,7 @@
 
 .grid i {
   position: absolute;
-  bottom: 7%;
+  bottom: 5%;
   border-radius: 50%;
   background: var(--accent-text);
   width: 5px;
@@ -81,15 +92,26 @@
   color: var(--accent-text);
 }
 
-.grid button:hover {
-  background: var(--bg);
+.grid button:focus-visible {
+  outline-offset: 1px;
 }
 
-.grid button[data-outside="true"] {
-  opacity: 0.5;
+.grid button:hover:enabled {
+  background: var(--accent-faint);
 }
 
-.grid button[aria-pressed="true"] {
-  border-color: var(--accent);
+.grid button:active:enabled {
   background: var(--accent-soft);
+}
+
+.grid button[aria-pressed="true"]:enabled {
+  border-color: var(--focus-ring);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .grid button {
+    transition: background-color 0.13s;
+  }
 }

@@ -3,7 +3,10 @@ import type {
 } from "react";
 
 import {
-  Files
+  ArrowRight,
+  CircleAlert,
+  FolderPen,
+  PencilLine
 } from "lucide-react";
 
 import type {
@@ -23,21 +26,25 @@ export default function RenamePreview({
   if (!batch) {
     return (
       <div className={styles.empty}>
-        <Files size={34} />
-        <strong>选择文件后在这里预览新名称</strong>
-        <p>支持多选，按文件名排序，保留原目录和扩展名</p>
+        <FolderPen
+          size={34}
+          strokeWidth={1.6}
+          aria-hidden />
+
+        <h2>选择文件后预览新名称</h2>
+        <p>可一次选择多个文件。调整命名规则时，预览会自动更新。</p>
       </div>
     );
   }
 
   return (
     <div className={styles.table}>
-      <table>
+      <table aria-label="文件名变更预览">
         <thead>
           <tr>
-            <th>原文件名</th>
-            <th>新文件名</th>
-            <th>状态</th>
+            <th scope="col">原文件名</th>
+            <th scope="col">新文件名</th>
+            <th scope="col">状态</th>
           </tr>
         </thead>
 
@@ -52,7 +59,9 @@ export default function RenamePreview({
             return (
               <tr key={`${folder}/${name}`}>
                 <td>
-                  {name}
+                  <bdi>
+                    {name}
+                  </bdi>
 
                   <small>
                     {folder}
@@ -60,11 +69,38 @@ export default function RenamePreview({
                 </td>
 
                 <td className={changed ? styles.changed : undefined}>
-                  {row?.next ?? "…"}
+                  <div className={styles.next}>
+                    <ArrowRight
+                      size={15}
+                      aria-hidden />
+
+                    <bdi>
+                      {row?.next ?? "…"}
+                    </bdi>
+                  </div>
                 </td>
 
-                <td className={row?.issue ? styles.error : undefined}>
-                  {row?.issue ?? (row ? (changed ? "待修改" : "不变") : "—")}
+                <td>
+                  {row?.issue ? (
+                    <span className={styles.error}>
+                      <CircleAlert
+                        size={14}
+                        aria-hidden />
+
+                      {row.issue}
+                    </span>
+                  ) : (changed ? (
+                    <span className={styles.pending}>
+                      <PencilLine
+                        size={14}
+                        aria-hidden />
+                      待修改
+                    </span>
+                  ) : (
+                    <span>
+                      {row ? "不变" : "—"}
+                    </span>
+                  ))}
                 </td>
               </tr>
             );

@@ -3,10 +3,12 @@ import type {
 } from "react";
 
 import {
+  CircleAlert,
+  CircleCheck,
   Files,
   PencilLine,
-  Undo2,
-  RefreshCw
+  RefreshCw,
+  Undo2
 } from "lucide-react";
 
 import {
@@ -33,7 +35,7 @@ export default function Rename({
     return row.next !== batch?.items[index].name;
   }).length ?? 0;
 
-  const disabled = busy || !changed || Boolean(conflicts);
+  const disabled = busy || Boolean(error) || !changed || Boolean(conflicts);
 
   return (
     <section className={styles.page}>
@@ -41,63 +43,81 @@ export default function Rename({
         <h1>批量重命名</h1>
 
         <button
-          className="btn"
+          className={batch ? "btn" : "btn primary"}
           disabled={busy}
           onClick={() => {
-            return void run("pick");
+            void run("pick");
           }}>
-          <Files />
-          选择文件
+          <Files aria-hidden />
+          {batch ? "重新选择" : "选择文件"}
         </button>
 
-        <button
-          className="btn"
-          disabled={busy || !batch?.canUndo}
-          onClick={() => {
-            return void run("undo");
-          }}>
-          <Undo2 />
-          撤销上次
-        </button>
+        {batch && (
+          <>
+            <button
+              className="btn"
+              disabled={busy || !batch.canUndo}
+              onClick={() => {
+                void run("undo");
+              }}>
+              <Undo2 aria-hidden />
+              撤销上次
+            </button>
 
-        <button
-          className="btn primary"
-          disabled={disabled}
-          onClick={() => {
-            return void run("apply");
-          }}>
-          <PencilLine />
-          执行重命名
-        </button>
+            <button
+              className="btn primary"
+              disabled={disabled}
+              onClick={() => {
+                void run("apply");
+              }}>
+              <PencilLine aria-hidden />
+              执行重命名
+            </button>
+          </>
+        )}
       </header>
 
-      <div className={styles.line}>
-        <span>先预览再确认。重新选择文件后无法撤销上一批。</span>
-
-        <button
-          disabled={busy}
-          onClick={reset}>
-          重置规则
-        </button>
-      </div>
+      <p className={styles.hint}>
+        {batch?.canUndo
+          ? "可撤销最近一次重命名。重新选择文件后，将无法撤销上一批操作。"
+          : "文件按名称排序，保留原目录和扩展名。确认后才会修改文件名。"}
+      </p>
 
       <RenameRules
         rule={rule}
         busy={busy}
+        reset={reset}
         update={update} />
 
       {batch && (
         <div className={styles.line}>
+          <h2>文件预览</h2>
+
           <span role="status">
-            {rows ? `共 ${batch.items.length} 个文件 · ${changed} 个待修改 · ${conflicts} 个冲突` : "等待预览"}
+            {`共 ${batch.items.length} 个文件`}
+            {rows && ` · ${changed} 个待修改`}
+
+            {rows && conflicts > 0 && (
+              <span className={styles.error}>
+                <CircleAlert
+                  size={14}
+                  aria-hidden />
+
+                {`${conflicts} 个冲突，请调整规则`}
+              </span>
+            )}
+
+            {!rows && !error && (busy ? " · 正在处理…" : " · 正在预览…")}
           </span>
 
           <button
             disabled={busy}
             onClick={() => {
-              return update(rule);
+              update(rule);
             }}>
-            <RefreshCw size={14} />
+            <RefreshCw
+              size={14}
+              aria-hidden />
             刷新预览
           </button>
         </div>
@@ -111,12 +131,22 @@ export default function Rename({
         <p
           role="alert"
           className={styles.error}>
+          <CircleAlert
+            size={16}
+            aria-hidden />
+
           {error}
         </p>
       )}
 
       {message && (
-        <p role="status">
+        <p
+          role="status"
+          className={styles.success}>
+          <CircleCheck
+            size={16}
+            aria-hidden />
+
           {message}
         </p>
       )}

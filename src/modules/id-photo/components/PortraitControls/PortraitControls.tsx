@@ -46,7 +46,7 @@ export default function PortraitControls({
   settings, update, photo, zoom, disabled, onToggleZoom
 }: IProps): ReactElement {
   return (
-    <ImagePanel>
+    <ImagePanel title="照片设置">
       <fieldset
         className={styles.controls}
         disabled={disabled}>

@@ -158,7 +158,7 @@ export default function DocumentTool({
           )))}
       </ImportArea>
 
-      <ImagePanel>
+      <ImagePanel title={signature ? "提取笔迹" : "文稿增强"}>
         <fieldset
           className={styles.group}
           disabled={output.saving}>

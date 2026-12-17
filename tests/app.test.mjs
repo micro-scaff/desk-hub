@@ -9,6 +9,10 @@ import {
   normalizeShortcut,
   parseSettings
 } from "@/settings/schema";
+import {
+  filterTools,
+  toolGroups
+} from "@/shared/contracts/tools";
 import createNavigation from "@/app/main/windows/createNavigation";
 
 function makeWindow() {
@@ -139,4 +143,29 @@ test("旧设置缺少工具时补齐默认值，非法字段不会污染后续�
   assert.equal(next.appearance.primaryColor, "#8050C7");
   assert.equal(next.shortcut, "Alt+Shift+S");
   assert.equal(defaultSettings(false).enabled.ocr, true);
+});
+
+test("导航与设置统一按分组、工具名和英文标识搜索，忽略空格与大小写", () => {
+  assert.deepEqual(filterTools(" ".repeat(3)), toolGroups);
+  assert.deepEqual(filterTools("P d F 文档"), [
+    toolGroups[2]
+  ]);
+  assert.deepEqual(filterTools("Ocr")[0].ids, [
+    "ocr"
+  ]);
+  assert.deepEqual(filterTools("代 办")[0].ids, [
+    "tasks"
+  ]);
+  assert.deepEqual(filterTools("日 常", [
+    "tasks",
+    "notes",
+    "ocr"
+  ])[0].ids, [
+    "notes",
+    "tasks"
+  ]);
+  assert.deepEqual(filterTools("图片转文字", [
+    "notes"
+  ]), []);
+  assert.deepEqual(filterTools("", []), []);
 });

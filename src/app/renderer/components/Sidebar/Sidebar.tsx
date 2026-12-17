@@ -6,11 +6,11 @@ import {
 
 import {
   Settings2,
-  Search,
   ChevronDown
 } from "lucide-react";
 
 import {
+  filterTools,
   toolNames,
   toolGroups
 } from "@/shared/contracts/tools";
@@ -21,60 +21,77 @@ import type {
 
 import Brand from "../Brand/Brand";
 import icons from "../../../registry/icons";
+import ToolSearch from "../ToolSearch/ToolSearch";
 import styles from "./Sidebar.module.css";
 
 interface ISidebarProps {
   visible: TToolId[];
+  alternateSearch: boolean;
   page: TPage;
   navigate: (page: TPage) => void;
 }
 
 export default function Sidebar({
-  visible, page, navigate
+  visible, page, navigate, alternateSearch
 }: ISidebarProps): React.JSX.Element {
+  const navRef = useRef<HTMLElement>(null);
+
+  const focusSelectionRef = useRef(false);
+
   const [
     search,
     setSearch
-  ] = useState("");
+  ] = useState({
+    page,
+    query: ""
+  });
 
-  const navRef = useRef<HTMLElement>(null);
+  // 托盘和跨工具跳转时同步退出搜索。
+  if (search.page !== page) {
+    setSearch({
+      page,
+      query: ""
+    });
+  }
 
-  const filter = search.replaceAll(/\s/g, "").toLowerCase();
+  const filtering = Boolean(search.query.trim());
 
-  const initialGroup = toolGroups[0].ids;
-
-  const groups = toolGroups.
-      map(({
-        label, ids
-      }) => {
-        return {
-          label,
-          ids: ids.filter(id => {
-            return visible.includes(id) && (label + toolNames[id]).replaceAll(/\s/g, "").toLowerCase().includes(filter);
-          })
-        };
-      }).
-      filter(group => {
-        return group.ids.length > 0;
-      });
+  const groups = filterTools("", visible);
 
   useLayoutEffect(() => {
+    if (filtering) {
+      return;
+    }
 
-    // 托盘跳转、跨工具识别后展开所在分组，避免选中的工具留在滚动区域之外。
-    const button = navRef.current?.querySelector("button[aria-current]");
+    const button = navRef.current?.querySelector<HTMLButtonElement>("button[aria-current]");
 
     const group = button?.closest("details");
 
-    if (group) {
+    if (group && button) {
       group.open = true;
-      button?.scrollIntoView({
+      button.scrollIntoView({
         block: "nearest"
       });
+
+      if (focusSelectionRef.current) {
+        button.focus();
+      }
     }
+
+    focusSelectionRef.current = false;
   }, [
     page,
-    filter
+    filtering
   ]);
+
+  function select(next: TPage): void {
+    focusSelectionRef.current = filtering;
+    setSearch({
+      page: next,
+      query: ""
+    });
+    navigate(next);
+  }
 
   return (
     <aside
@@ -82,30 +99,22 @@ export default function Sidebar({
       data-mac={window.deskHub.mac}>
       <Brand />
 
-      <label className={styles.search}>
-        <Search size={16} />
-
-        <input
-          type="search"
-          placeholder="搜索工具"
-          aria-label="搜索工具"
-          value={search}
-          onChange={event => {
-            return setSearch(event.target.value);
-          }}
-          onKeyDown={event => {
-            if (!(event.key === "Enter" && !event.nativeEvent.isComposing && groups.length > 0)) {
-              return;
-            }
-
-            navigate(groups[0].ids[0]);
-            setSearch("");
-          }} />
-      </label>
+      <ToolSearch
+        shift={alternateSearch}
+        query={search.query}
+        visible={visible}
+        select={select}
+        onSearch={query => {
+          setSearch({
+            page,
+            query
+          });
+        }} />
 
       <nav
         ref={navRef}
-        aria-label="工具">
+        aria-label="工具"
+        hidden={filtering}>
         {groups.map(({
           label, ids
         }) => {
@@ -113,8 +122,8 @@ export default function Sidebar({
 
           return (
             <details
-              key={label + Boolean(filter)}
-              open={selected || Boolean(filter) || (label === "日常办公" && page !== "settings" && initialGroup.includes(page))}>
+              key={label}
+              open={selected || (label === "日常办公" && page !== "settings" && toolGroups[0].ids.includes(page))}>
               <summary>
                 {label}
                 <ChevronDown size={15} />
@@ -128,8 +137,7 @@ export default function Sidebar({
                     key={id}
                     aria-current={page === id ? "page" : undefined}
                     onClick={() => {
-                      navigate(id);
-                      setSearch("");
+                      select(id);
                     }}>
                     <Icon
                       size={17}
@@ -143,23 +151,19 @@ export default function Sidebar({
           );
         })}
 
-        {groups.length === 0 && (
-          <p>
-            {filter ? "未找到工具" : "请在设置中启用工具"}
-          </p>
-        )}
+        {groups.length === 0 && <p>请在设置中启用工具</p>}
       </nav>
 
-      <button
-        className={styles.settings}
-        aria-current={page === "settings" ? "page" : undefined}
-        onClick={() => {
-          setSearch("");
-          navigate("settings");
-        }}>
-        <Settings2 size={18} />
-        设置
-      </button>
+      <footer>
+        <button
+          aria-current={page === "settings" ? "page" : undefined}
+          onClick={() => {
+            select("settings");
+          }}>
+          <Settings2 size={18} />
+          设置
+        </button>
+      </footer>
     </aside>
   );
 }

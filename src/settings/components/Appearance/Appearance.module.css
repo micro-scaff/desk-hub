@@ -1,56 +1,73 @@
-.segment,
-.segment button,
 .palette,
-.palette button {
+.palette button,
+.custom {
   display: flex;
   align-items: center;
 }
 
-.segment {
-  padding: 3px;
-  border-radius: 9px;
-  background: var(--bg);
-}
-
-.segment button {
-  padding: 6px 16px;
-  border-radius: 7px;
-  font-size: 13px;
-  color: var(--muted);
-  gap: 7px;
-}
-
-.segment button[aria-pressed="true"] {
-  box-shadow: 0 1px 4px #0002;
-  background: var(--surface);
-  color: var(--text);
-}
-
 .palette {
-  gap: 13px;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
 .palette button {
   justify-content: center;
   border-radius: 50%;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   color: var(--on-accent);
 }
 
 .palette button[aria-pressed="true"] {
-  outline: 2px solid var(--accent);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--accent);
+}
+
+.palette button:hover {
+  outline: 2px solid var(--muted);
   outline-offset: 2px;
 }
 
-.palette input {
-  padding: 0 10px;
+.palette button:focus-visible {
+  outline-offset: 6px;
+}
+
+.palette .custom {
+  position: relative;
+  cursor: text;
+}
+
+.custom span {
+  position: absolute;
+  left: 10px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--drop-border);
+  width: 16px;
+  height: 16px;
+}
+
+.custom input {
+  padding: 0 10px 0 34px;
   border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--bg);
-  width: 95px;
-  height: 32px;
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  width: 110px;
+  height: 34px;
   font:
     13px ui-monospace,
     monospace;
+}
+
+.custom input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .palette button {
+    transition:
+      background 0.15s,
+      box-shadow 0.15s,
+      border-color 0.15s;
+  }
 }

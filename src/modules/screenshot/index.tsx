@@ -7,13 +7,17 @@ import type {
 } from "react";
 
 import {
-  BrushCleaning,
   Clipboard,
   ImagePlus,
   ScanLine
 } from "lucide-react";
 
 import {
+  FileDrop
+} from "@/shared/components";
+
+import {
+  ClearBoard,
   Editor
 } from "./components";
 import {
@@ -95,37 +99,38 @@ export default function Screenshot({
             event.target.value = "";
           }} />
 
-        <button
-          type="button"
-          className="btn"
-          title="移除当前图片、选区和全部标注，无法撤销"
-          disabled={capturing || !source}
-          onClick={clearBoard}>
-          <BrushCleaning />
-          清理画板
-        </button>
+        {source && (
+          <>
+            {active && (
+              <ClearBoard
+                disabled={capturing}
+                clear={clearBoard} />
+            )}
 
-        <button
-          className="btn"
-          title="打开图片，也可以将图片拖入编辑区"
-          disabled={capturing}
-          onClick={openImage}>
-          <ImagePlus />
-          打开图片
-        </button>
+            <button
+              className="btn"
+              title="打开图片，也可以将图片拖入编辑区"
+              disabled={capturing}
+              onClick={openImage}>
+              <ImagePlus />
+              打开图片
+            </button>
 
-        <button
-          className="btn"
-          title={window.deskHub.mac ? "粘贴图片 (⌘ V)" : "粘贴图片 (Ctrl + V)"}
-          disabled={capturing}
-          onClick={paste}>
-          <Clipboard />
-          粘贴图片
-        </button>
+            <button
+              className="btn"
+              title={window.deskHub.mac ? "粘贴图片 (⌘ V)" : "粘贴图片 (Ctrl + V)"}
+              disabled={capturing}
+              onClick={paste}>
+              <Clipboard />
+              粘贴图片
+            </button>
+          </>
+        )}
 
         <button
           className={styles.hotkey}
           title="修改截图快捷键"
+          aria-label={`修改截图快捷键，当前为 ${hotkey}`}
           onClick={onSettings}>
           <kbd>
             {hotkey}
@@ -158,15 +163,12 @@ export default function Screenshot({
           source={source}
           onExtractText={onExtractText} />
       ) : (
-        <button
-          type="button"
-          className={styles.empty}
+        <FileDrop
+          title="拖入图片，开始标注"
+          hint="支持 PNG、JPG 和 WebP 图片"
           disabled={capturing}
-          onClick={openImage}>
-          <ImagePlus size={36} />
-          <strong>点击选择或拖入图片</strong>
-          <span>也可以粘贴图片或开始截图</span>
-        </button>
+          browse={openImage}
+          paste={paste} />
       )}
 
       {dragging && <div className={styles.dropHint}>松开以编辑图片</div>}

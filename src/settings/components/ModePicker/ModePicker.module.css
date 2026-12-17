@@ -1,0 +1,71 @@
+.modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex: 0 1 462px;
+  gap: 12px;
+}
+
+.modes button {
+  padding: 5px 5px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  font-size: 13px;
+}
+
+.modes button:hover {
+  background: var(--bg);
+}
+
+.modes button[aria-pressed="true"] {
+  border-color: var(--focus-ring);
+  box-shadow: inset 0 0 0 1px var(--focus-ring);
+  background: var(--accent-faint);
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.preview {
+  display: block;
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  height: 58px;
+  overflow: hidden;
+}
+
+.preview svg {
+  display: block;
+  background: #fff;
+  width: 100%;
+  height: 100%;
+  color: #20212a;
+}
+
+.preview svg[data-dark="true"] {
+  background: #212127;
+  color: #f3f3f7;
+}
+
+.preview svg + svg {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(56% 0, 100% 0, 100% 100%, 44% 100%);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+  min-height: 30px;
+  text-align: start;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .modes button {
+    transition:
+      background 0.15s,
+      box-shadow 0.15s,
+      border-color 0.15s;
+  }
+}

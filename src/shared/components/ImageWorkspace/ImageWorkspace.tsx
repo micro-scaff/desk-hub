@@ -3,6 +3,10 @@ import type {
   ReactNode
 } from "react";
 
+import {
+  CircleAlert
+} from "lucide-react";
+
 import css from "./ImageWorkspace.module.css";
 
 interface IWorkspaceProps {
@@ -38,6 +42,10 @@ export default function ImageWorkspace({
         <p
           className={css.error}
           role="alert">
+          <CircleAlert
+            size={16}
+            aria-hidden />
+
           {error}
         </p>
       )}

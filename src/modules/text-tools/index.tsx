@@ -10,7 +10,10 @@ import type {
 import {
   Copy,
   Download,
-  FileText
+  FileInput,
+  LockKeyhole,
+  CircleAlert,
+  CircleCheck
 } from "lucide-react";
 
 import {
@@ -77,13 +80,12 @@ export default function TextTools({
   ]);
 
   const {
-    busy, message, setMessage, act
-  } = useTextActions(title, output, setInput);
+    busy, message, error, update, clear, undo, resetStatus, act
+  } = useTextActions(title, output, input, setInput);
 
-  function update(value: string): void {
-    setMessage("");
-    setInput(value);
-  }
+  const empty = mode === "id-check" && selected.has("onlyErrors") && input.trim()
+    ? "没有需要列出的异常号码"
+    : "当前规则下没有结果";
 
   return (
     <section className={styles.page}>
@@ -114,7 +116,7 @@ export default function TextTools({
           onClick={() => {
             return pickerRef.current?.click();
           }}>
-          <FileText />
+          <FileInput aria-hidden />
           导入文本
         </button>
 
@@ -125,7 +127,7 @@ export default function TextTools({
           onClick={() => {
             return void act("save");
           }}>
-          <Download />
+          <Download aria-hidden />
           保存结果
         </button>
 
@@ -136,7 +138,7 @@ export default function TextTools({
           onClick={() => {
             return void act("copy");
           }}>
-          <Copy />
+          <Copy aria-hidden />
           复制结果
         </button>
       </header>
@@ -147,10 +149,12 @@ export default function TextTools({
 
       <TextOptions
         options={options}
+        defaults={defaults}
+        disabled={busy}
         selected={selected}
         onChange={next => {
           setSelected(next);
-          setMessage("");
+          resetStatus();
         }} />
 
       <div className={styles.panes}>
@@ -160,27 +164,36 @@ export default function TextTools({
           placeholder={mode === "id-check" ? "粘贴身份证号码，每行一个" : "输入、粘贴文字或导入文本文件"}
           disabled={busy}
           onChange={update}
-          extra={(
-            <button
-              type="button"
-              disabled={!input || busy}
-              onClick={() => {
-                return update("");
-              }}>
-              清空
-            </button>
-          )} />
+          clear={clear}
+          undo={undo} />
 
         <TextPanel
           title="处理结果"
           value={output}
-          placeholder={input ? "当前规则下没有结果" : "处理结果会实时显示在这里"} />
+          placeholder={input ? empty : "输入原文后，这里会实时显示结果"} />
       </div>
 
-      <footer
-        className={styles.foot}
-        role="status">
-        {message || (input ? summary : "内容仅在本机处理")}
+      <footer className={styles.foot}>
+        <span role={error ? "alert" : "status"}>
+          {error ? (
+            <CircleAlert
+              size={15}
+              aria-hidden />
+          ) : message && (
+            <CircleCheck
+              size={15}
+              aria-hidden />
+          )}
+
+          {error || message || (input ? summary : "支持 TXT、CSV、TSV，每个文件不超过 5 MB")}
+        </span>
+
+        <span>
+          <LockKeyhole
+            size={14}
+            aria-hidden />
+          仅在本机处理
+        </span>
       </footer>
     </section>
   );

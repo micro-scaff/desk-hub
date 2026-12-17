@@ -1,3 +1,6 @@
+export { default as FileArea } from "./FileArea/FileArea";
+export { default as FileDrop } from "./FileDrop/FileDrop";
+export { default as FileArtwork } from "./FileDrop/FileArtwork";
 export { default as ImagePanel } from "./ImagePanel/ImagePanel";
 export { default as ImagePanelRow } from "./ImagePanelRow/ImagePanelRow";
 export { default as ImagePreview } from "./ImagePreview/ImagePreview";

@@ -52,8 +52,14 @@ function updatePalette(): void {
   const dark = mode === "dark" || (mode === "system" && legacyScheme?.matches);
 
   root.dataset.palette = dark ? "dark" : "light";
+  root.style.setProperty("--accent-faint", dark ? mix(primaryColor, "#212127", 0.09) : mix(primaryColor, "#ffffff", 0.04));
   root.style.setProperty("--accent-soft", dark ? mix(primaryColor, "#212127", 0.25) : mix(primaryColor, "#ffffff", 0.12));
-  root.style.setProperty("--accent-text", dark ? mix(primaryColor, "#ffffff", 0.48) : mix(primaryColor, "#15151d", 0.61));
+  root.style.setProperty("--accent-text", dark ? mix(primaryColor, "#ffffff", 0.42) : mix(primaryColor, "#15151d", lightWeight(primaryColor)));
+}
+
+// 高亮度自定义色在浅底上需要混入更多深色，确保选中项与焦点仍然可见。
+function lightWeight(color: string): number {
+  return luminance(color) > 0.35 ? 0.34 : 0.66;
 }
 
 legacyScheme?.addEventListener("change", updatePalette);
@@ -67,10 +73,14 @@ export function applyTheme(appearance: typeof defaultAppearance): void {
   // 在黑白文字对比度相等的亮度附近切换前景色，兼顾深浅两类自定义主题色。
   const onAccent = luminance(appearance.primaryColor) > 0.179 ? "#000000" : "#ffffff";
 
+  const edge = onAccent === "#ffffff" ? "#000000" : "#ffffff";
+
   root.style.setProperty("--on-accent", onAccent);
+  root.style.setProperty("--accent-edge", edge);
+  root.style.setProperty("--accent-weight", `${lightWeight(appearance.primaryColor) * 100}%`);
 
   if (legacyScheme) {
-    root.style.setProperty("--accent-hover", mix(appearance.primaryColor, onAccent, 0.91));
+    root.style.setProperty("--accent-hover", mix(appearance.primaryColor, edge, 0.9));
     root.style.setProperty("--selection", `${appearance.primaryColor}38`);
     updatePalette();
   }

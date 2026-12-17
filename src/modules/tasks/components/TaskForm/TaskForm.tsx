@@ -1,30 +1,38 @@
 import {
+  useRef,
   useState
 } from "react";
 import type {
+  FormEvent,
   JSX
 } from "react";
 
 import {
-  Plus,
-  Check
+  Check,
+  CircleDashed,
+  PencilLine,
+  Plus
 } from "lucide-react";
 
 import type {
   ITask
 } from "../../types";
+import DeadlinePicker from "../DeadlinePicker/DeadlinePicker";
 import styles from "./TaskForm.module.css";
 
 interface IFormProps {
   item?: ITask;
+  now: number;
   busy: boolean;
-  cancel: () => void;
+  cancel?: () => void;
   save: (item: ITask) => Promise<boolean>;
 }
 
 export default function TaskForm({
-  item, busy, cancel, save
+  item, now, busy, cancel, save
 }: IFormProps): JSX.Element {
+  const inputRef = useRef<HTMLInputElement>(null);
+
   const [
     title,
     setTitle
@@ -35,49 +43,77 @@ export default function TaskForm({
     setDue
   ] = useState(item?.due ?? "");
 
+  const disabled = busy || !title.trim();
+
+  async function submit(event: FormEvent): Promise<void> {
+    event.preventDefault();
+
+    if (disabled) {
+      return;
+    }
+
+    inputRef.current?.focus();
+
+    const ok = await save({
+      title: title.trim(),
+      due,
+      done: item?.done ?? false,
+      id: item?.id ?? crypto.randomUUID()
+    });
+
+    if (ok && !item) {
+      setTitle("");
+      setDue("");
+    }
+  }
+
   return (
     <form
       className={styles.form}
-      onSubmit={async event => {
-        event.preventDefault();
-
-        if (!title.trim() || busy) {
-          return;
-        }
-
-        const ok = await save({
-          title: title.trim(),
-          due,
-          done: item?.done ?? false,
-          id: item?.id ?? crypto.randomUUID()
-        });
-
-        if (ok) {
-          setTitle("");
-          setDue("");
-          cancel();
+      aria-label={item ? "编辑待办" : "新建待办"}
+      onSubmit={submit}
+      onKeyDown={event => {
+        if (event.key === "Escape" && !event.nativeEvent.isComposing && !busy) {
+          cancel?.();
         }
       }}>
-      <input
-        type="text"
-        required
-        aria-label="待办内容"
-        disabled={busy}
-        placeholder="添加一项待办…"
-        maxLength={240}
-        value={title}
-        onChange={event => {
-          return setTitle(event.target.value);
-        }} />
+      <label className={styles.field}>
+        {item ? (
+          <PencilLine
+            size={19}
+            aria-hidden />
+        ) : (
+          <CircleDashed
+            size={20}
+            aria-hidden />
+        )}
 
-      <input
-        type="datetime-local"
-        aria-label="截止时间"
-        title="截止时间（可选）"
-        disabled={busy}
+        <input
+          type="text"
+          id={item ? "task-edit-title" : "task-new-title"}
+          ref={inputRef}
+          autoFocus={Boolean(item)}
+          required
+          aria-label="待办内容"
+          readOnly={busy}
+          placeholder="添加一项待办…"
+          maxLength={240}
+          value={title}
+          onChange={event => {
+            setTitle(event.target.value);
+          }} />
+      </label>
+
+      <DeadlinePicker
         value={due}
-        onChange={event => {
-          return setDue(event.target.value);
+        now={now}
+        disabled={busy}
+        change={(value, focus) => {
+          setDue(value);
+
+          if (focus) {
+            inputRef.current?.focus();
+          }
         }} />
 
       {item && (
@@ -93,8 +129,8 @@ export default function TaskForm({
       <button
         className="btn primary"
         type="submit"
-        disabled={busy || !title.trim()}>
-        {item ? <Check /> : <Plus />}
+        disabled={disabled}>
+        {item ? <Check aria-hidden /> : <Plus aria-hidden />}
         {item ? "保存" : "添加"}
       </button>
     </form>

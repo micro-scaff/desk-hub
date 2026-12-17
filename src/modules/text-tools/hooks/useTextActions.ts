@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useState
 } from "react";
 
@@ -9,15 +10,29 @@ import {
 interface ITextActions {
   busy: boolean;
   message: string;
-  setMessage: (message: string) => void;
+  error: string;
+  resetStatus: () => void;
+  update: (value: string) => void;
+  clear: () => void;
+  undo?: () => void;
   act: (action: "save" | "copy" | File) => Promise<void>;
 }
 
 /** 输入仅在内存中保存。导出 UTF-8 时加字节顺序标记，方便 Windows 软件判断编码。 */
-export default function useTextActions(title: string, output: string, setInput: (value: string) => void): ITextActions {
+export default function useTextActions(title: string, output: string, input: string, setInput: (value: string) => void): ITextActions {
   const [
     message,
     setMessage
+  ] = useState("");
+
+  const [
+    problem,
+    setProblem
+  ] = useState("");
+
+  const [
+    previous,
+    setPrevious
   ] = useState("");
 
   const [
@@ -25,9 +40,43 @@ export default function useTextActions(title: string, output: string, setInput: 
     setBusy
   ] = useState(false);
 
+  useEffect(() => {
+    if (!message) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setMessage("");
+    }, 3000);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [
+    message
+  ]);
+
+  function resetStatus(): void {
+    setMessage("");
+    setProblem("");
+  }
+
+  // 仅保留清空或导入前的一份原文，继续手动编辑后由文本框接管撤销。
+  function update(value: string): void {
+    resetStatus();
+    setPrevious("");
+    setInput(value);
+  }
+
+  function replace(value: string): void {
+    resetStatus();
+    setPrevious(input);
+    setInput(value);
+  }
+
   async function act(action: "save" | "copy" | File): Promise<void> {
     setBusy(true);
-    setMessage("");
+    resetStatus();
 
     try {
       if (action === "copy") {
@@ -43,10 +92,11 @@ export default function useTextActions(title: string, output: string, setInput: 
           setMessage("已保存文本");
         }
       } else {
-        setInput(await loadText(action));
+        replace(await loadText(action));
+        setMessage(`已导入 ${action.name}`);
       }
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "处理失败，请重试。");
+      setProblem(error instanceof Error ? error.message : "处理失败，请重试。");
     } finally {
       setBusy(false);
     }
@@ -55,7 +105,15 @@ export default function useTextActions(title: string, output: string, setInput: 
   return {
     busy,
     message,
-    setMessage,
+    error: problem,
+    resetStatus,
+    update,
+    clear: () => {
+      replace("");
+    },
+    undo: previous ? () => {
+      update(previous);
+    } : undefined,
     act
   };
 }

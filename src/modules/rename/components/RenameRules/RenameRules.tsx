@@ -2,6 +2,11 @@ import type {
   JSX
 } from "react";
 
+import {
+  RotateCcw,
+  SlidersHorizontal
+} from "lucide-react";
+
 import type {
   IRenameRule
 } from "../../types";
@@ -10,6 +15,7 @@ import styles from "./RenameRules.module.css";
 interface IProps {
   rule: IRenameRule;
   busy: boolean;
+  reset?: () => void;
   update: (rule: IRenameRule) => void;
 }
 
@@ -27,28 +33,45 @@ const fields = [
   [
     "replacement",
     "替换为",
-    "留空即删除"
+    "留空则删除匹配文字"
   ],
   [
     "prefix",
     "前缀",
-    "行政部_"
+    "例如 行政部_"
   ],
   [
     "suffix",
     "后缀",
-    "_归档"
+    "例如 _归档"
   ]
 ] as const;
 
 export default function RenameRules({
-  rule, busy, update
+  rule, busy, reset, update
 }: IProps): JSX.Element {
   return (
     <fieldset
       className={styles.grid}
       disabled={busy}
       aria-label="命名规则">
+      <div className={styles.top}>
+        <SlidersHorizontal
+          size={16}
+          aria-hidden />
+
+        <h2>命名规则</h2>
+
+        <button
+          onClick={reset}
+          disabled={!reset}>
+          <RotateCcw
+            size={14}
+            aria-hidden />
+          重置规则
+        </button>
+      </div>
+
       {fields.map(([
         key,
         label,
@@ -91,12 +114,15 @@ export default function RenameRules({
         </label>
 
         <div>
+          <span>从</span>
+
           <input
             aria-label="起始序号"
             title="起始序号"
             disabled={!rule.numbered}
             value={rule.start}
             maxLength={9}
+            aria-invalid={rule.numbered && !(/^\d{1,9}$/u).test(rule.start)}
             placeholder="起始序号"
             inputMode="numeric"
             onChange={event => {

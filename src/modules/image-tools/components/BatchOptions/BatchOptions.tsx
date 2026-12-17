@@ -39,7 +39,6 @@ export default function BatchOptions({
 
   return (
     <>
-      <h2>统一水印</h2>
       <p>水印位置和大小随图片比例调整，点击文件名可切换预览。</p>
 
       <button

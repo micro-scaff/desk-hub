@@ -20,7 +20,7 @@ npm run boot
 npm run dev
 ```
 
-启动 Electron 应用，界面代码支持热更新。
+启动 Electron 应用，界面代码支持热更新。macOS 下，开发和预览命令会在 `node_modules/.cache/` 中生成并复用 `DeskHub.app`，让程序坞显示 DeskHub 的名称和图标。更新 `resources/icon.png` 后，完全退出并重新启动应用即可生效。
 
 ### 构建与本地预览
 
@@ -69,7 +69,7 @@ Win7 版的图片处理仍需系统提供通用 C 运行库。若提示缺少 `a
 
 ## 使用
 
-侧边栏按用途分成五组，点击组名展开或收起。输入工具名或分类名可以筛选，回车打开第一项。设置页和托盘菜单使用同一份分组。
+侧边栏按用途分成五组，点击组名展开或收起。按 `⌘ K`（Windows 上按 `Ctrl K`）聚焦搜索框，输入工具名、分类或英文标识（如 OCR）查找已启用的工具。用 ↑ 和 ↓ 选择，按 Enter 打开，按 Esc 退出搜索。若已将这组快捷键用于截图，搜索时再加按 Shift。设置页可以搜索全部工具，并调整是否在侧边栏和托盘中显示。
 
 | 分类       | 工具                                                                                |
 | ---------- | ----------------------------------------------------------------------------------- |
@@ -77,7 +77,7 @@ Win7 版的图片处理仍需系统提供通用 C 运行库。若提示缺少 `a
 | 图片处理   | 证件照制作、身份证排版、批量加水印、图片拼接、扫描件优化、签名提取                  |
 | PDF 文档   | 图片转 PDF、PDF 合并、PDF 拆分、PDF 加水印、PDF 提取文字、PDF 转 Word、PDF 转 Excel |
 | 文字与文件 | 批量重命名、文字格式清理、信息提取、敏感信息脱敏、身份证信息校验                    |
-| 日常办公   | 日历、桌面便签、待办事项、桌面宠物                                              |
+| 日常办公   | 日历、桌面便签、待办事项、桌面宠物                                                  |
 
 - 默认截图快捷键为 macOS 的 `⌘ Shift 2` 和 Windows 的 `Alt Shift S`。首次在 macOS 截图时，按系统提示授予屏幕录制权限。框选后可直接编辑，按 Esc 取消。
 - 图片转文字和证件照制作支持拖放、粘贴或打开本地图片。模型随程序分发，来源和许可见 [NOTICE](resources/models/NOTICE.txt)。
@@ -86,13 +86,13 @@ Win7 版的图片处理仍需系统提供通用 C 运行库。若提示缺少 `a
 
 ### 截图与图片编辑
 
-「屏幕截图」页首次打开时显示空白画板。可以直接开始截图，点击画板选择图片，或拖入、粘贴 PNG、JPG、WebP 图片。导入后默认选中整张图片，可拖动边框调整导出范围。换图成功会重置标注，换图失败会保留当前编辑内容。
+在「屏幕截图」页可直接开始截图，也可以点击导入区选择图片，或拖入、粘贴 PNG、JPG、WebP 图片。导入后默认选中整张图片，可拖动边框调整导出范围。换图成功会重置标注，换图失败会保留当前编辑内容。
 
 - **标注**可选矩形、椭圆、箭头、画笔和文字。用色块切换标注颜色。
 - **马赛克**会将拖框内的区域像素化。也可以使用旁边的「图片遮挡」，选好自定义图片后在原图上拖框。遮挡区域会先铺白底，再居中裁切素材填满，透明部分不会露出原图。
 - **水印**支持文字和自定义图片。在弹窗内选择、拖入或粘贴图片可保留透明背景。可在预览中点击或拖动定位，调节大小、不透明度、旋转角度，或勾选「平铺水印」。按 Esc 只关闭弹窗。
 - **清空标注**点击重做旁的橡皮擦按钮，一次移除当前图片上添加的所有标注，包括水印、马赛克和图片遮挡。原图和选区保持不变，可一次撤销恢复全部标注。清空后请检查敏感内容是否重新可见。
-- **清理画板**点击「打开图片」左侧的「清理画板」，移除当前图片、选区、全部标注和编辑历史。此操作无法撤销，原文件、剪贴板和桌面贴图不受影响。清理后可以重新导入图片或开始截图。
+- **清理画板**点击「打开图片」左侧的「清理画板」，确认后移除当前图片、选区、全部标注和编辑历史。此操作无法撤销，原文件、剪贴板和桌面贴图不受影响。清理后可以重新导入图片或开始截图。
 - **撤销和重做**使用 `⌘/Ctrl + Z` 和 `⌘/Ctrl + Shift + Z`。复制、另存 PNG 和提取文字均使用带标注的选区，按原图像素输出。
 
 ### 桌面贴图
@@ -129,9 +129,11 @@ Win7 版的图片处理仍需系统提供通用 C 运行库。若提示缺少 `a
 
 ### 文字、文件与日常办公
 
-- 文字工具支持粘贴或导入 TXT、CSV、TSV。信息提取和脱敏使用匹配规则，分享前请复核遗漏和误匹配。身份证信息校验只检查 18 位号码的格式、出生日期与校验码，不能核实身份。
+- 文字工具支持粘贴或导入 TXT、CSV、TSV。清空或导入后，在下次手动编辑前可恢复上一次的原文。信息提取和脱敏使用匹配规则，分享前请复核遗漏和误匹配。身份证信息校验只检查 18 位号码的格式、出生日期与校验码，不能核实身份。
 - 批量重命名会预览变化和冲突，确认后在原目录执行。当前批次支持撤销上一次操作。为避免覆盖同名文件，改名需要所在文件系统支持硬链接。
-- 桌面便签可以独立打开、改色和置顶。待办事项可设置截止时间，应用运行且系统允许通知时才会提醒。
+- 在日历中用 Tab 聚焦选中日期，按 ← 和 → 逐日切换，按 ↑ 和 ↓ 逐周切换。
+- 桌面便签可以独立打开、改色和置顶。可按内容搜索便签，按 Esc 取消删除确认。
+- 在待办事项中输入内容后按 Enter 添加，编辑时按 Esc 取消。可按标题搜索，也可按完成状态筛选。截止时间可选，支持快捷设置、自定义和清除。应用运行且系统允许通知时才会提醒。
 
 ### 桌面宠物
 
@@ -163,6 +165,9 @@ desk-hub/
 │   │   │   │   ├── Board/
 │   │   │   │   │   ├── Board.tsx                    # 原图、已提交标注和独立拖动预览层
 │   │   │   │   │   └── Board.module.css
+│   │   │   │   ├── ClearBoard/
+│   │   │   │   │   ├── ClearBoard.tsx               # 清理画板前确认
+│   │   │   │   │   └── ClearBoard.module.css
 │   │   │   │   ├── CoverPicker/
 │   │   │   │   │   └── CoverPicker.tsx              # 选择局部遮挡所用的自定义图片
 │   │   │   │   ├── Editor/
@@ -542,6 +547,9 @@ desk-hub/
 │   │   │   ├── notes.module.css
 │   │   │   ├── components/                          # 页面组件
 │   │   │   │   ├── index.ts                         # 统一导出页面组件
+│   │   │   │   ├── NoteCard/
+│   │   │   │   │   ├── NoteCard.tsx                 # 便签预览、打开与删除确认
+│   │   │   │   │   └── NoteCard.module.css
 │   │   │   │   └── StickyWindow/
 │   │   │   │       ├── StickyWindow.tsx             # 独立桌面便签编辑窗
 │   │   │   │       └── StickyWindow.module.css
@@ -573,6 +581,9 @@ desk-hub/
 │   │       ├── tasks.module.css
 │   │       ├── components/                          # 页面组件
 │   │       │   ├── index.ts                         # 统一导出页面组件
+│   │       │   ├── DeadlinePicker/                  # 快捷选择、自定义或清除截止时间
+│   │       │   ├── TaskEmpty/                       # 空列表和无搜索结果提示
+│   │       │   ├── TaskFilters/                     # 状态计数、筛选与搜索
 │   │       │   ├── TaskForm/
 │   │       │   │   ├── TaskForm.tsx                 # 新增或编辑待办事项
 │   │       │   │   └── TaskForm.module.css
@@ -581,7 +592,9 @@ desk-hub/
 │   │       │       └── TaskList.module.css
 │   │       ├── hooks/                               # 交互逻辑
 │   │       │   ├── index.ts                         # 统一导出交互逻辑
-│   │       │   └── useTasks.ts                      # 管理待办数据和保存状态
+│   │       │   ├── useTaskEditor.ts                 # 编辑状态与保存后的列表定位
+│   │       │   ├── useTasks.ts                      # 管理待办数据和保存状态
+│   │       │   └── useTaskTime.ts                   # 刷新日期与逾期状态
 │   │       ├── types/                               # 类型定义
 │   │       │   ├── index.ts                         # 统一导出类型定义
 │   │       │   └── ITask.ts                         # 待办内容、时间和完成状态
@@ -589,7 +602,9 @@ desk-hub/
 │   │       │   └── index.ts                         # 应用运行期间的到期提醒
 │   │       └── utils/                               # 工具函数
 │   │           ├── index.ts                         # 统一导出工具函数
+│   │           ├── formatDeadline.ts                # 按本地日期显示截止时间
 │   │           ├── parseTasks.ts                    # 校验本地待办记录
+│   │           ├── quickDeadline.ts                 # 计算快捷选项的本地时间
 │   │           └── sortTasks.ts                     # 按完成状态和时间排列待办
 │   ├── app/                                         # 应用启动与工具间协作
 │   │   ├── main/                                    # Electron 主进程及图像处理进程入口
@@ -625,10 +640,14 @@ desk-hub/
 │   │       │   ├── Sidebar/
 │   │       │   │   ├── Sidebar.tsx                  # 搜索与分组导航
 │   │       │   │   └── Sidebar.module.css
+│   │       │   ├── ToolSearch/
+│   │       │   │   ├── ToolSearch.tsx               # 快捷键、搜索结果与键盘选择
+│   │       │   │   └── ToolSearch.module.css
 │   │       │   └── Brand/
 │   │       │       ├── Brand.tsx                    # 侧边栏品牌标识
 │   │       │       └── Brand.module.css
 │   │       ├── hooks/
+│   │       │   ├── useSearchShortcut.ts             # 工具搜索快捷键与冲突避让
 │   │       │   └── useToolNavigation.ts             # 页面状态、导航事件与截图转文字
 │   │       └── env.d.ts                             # 渲染进程全局类型声明
 │   ├── platform/                                    # 通用系统能力
@@ -650,6 +669,13 @@ desk-hub/
 │   ├── shared/                                      # 跨工具复用的类型、组件与方法
 │   │   ├── components/                              # 跨工具复用的界面组件
 │   │   │   ├── index.ts                             # 统一导出公共组件
+│   │   │   ├── FileArea/
+│   │   │   │   ├── FileArea.tsx                     # 图片与 PDF 的选择、拖放及队列操作
+│   │   │   │   └── FileArea.module.css
+│   │   │   ├── FileDrop/
+│   │   │   │   ├── FileDrop.tsx                     # 空白导入区与粘贴入口
+│   │   │   │   ├── FileDrop.module.css
+│   │   │   │   └── FileArtwork.tsx                  # 图片与文档插图
 │   │   │   ├── ImagePanel/
 │   │   │   │   ├── ImagePanel.tsx                   # 图片工具的操作面板
 │   │   │   │   └── ImagePanel.module.css
@@ -663,8 +689,7 @@ desk-hub/
 │   │   │   │   ├── ImageWorkspace.tsx               # 图片工具的双栏布局、操作区与错误提示
 │   │   │   │   └── ImageWorkspace.module.css
 │   │   │   ├── ImportArea/
-│   │   │   │   ├── ImportArea.tsx                   # 文件选择、拖放与导入控件
-│   │   │   │   └── ImportArea.module.css
+│   │   │   │   └── ImportArea.tsx                   # 单张图片校验与导入
 │   │   │   ├── CanvasPreview/
 │   │   │   │   ├── CanvasPreview.tsx                # 按容器大小预览画布
 │   │   │   │   └── CanvasPreview.module.css
@@ -709,6 +734,7 @@ desk-hub/
 │   │   │   └── tools/                               # 工具标识与名称
 │   │   │       ├── index.ts                         # 统一导出工具标识与名称
 │   │   │       ├── toolIds.ts                       # 从工具分组生成导航顺序
+│   │   │       ├── filterTools.ts                   # 侧边栏与设置页共用的工具搜索
 │   │   │       ├── toolNames.ts                     # 工具标识与中文名称
 │   │   │       ├── TPage.ts                         # 工具页面与设置页标识
 │   │   │       ├── TToolId.ts                       # 根据工具名称表推导的工具标识
@@ -725,6 +751,9 @@ desk-hub/
 │   │   │   ├── General/
 │   │   │   │   ├── General.tsx                      # 快捷键录制与常驻行为
 │   │   │   │   └── General.module.css
+│   │   │   ├── ModePicker/
+│   │   │   │   ├── ModePicker.tsx                   # 主题模式预览与选择
+│   │   │   │   └── ModePicker.module.css
 │   │   │   └── ToolSettings/
 │   │   │       ├── ToolSettings.tsx                 # 工具开关列表
 │   │   │       └── ToolSettings.module.css
@@ -742,9 +771,11 @@ desk-hub/
 │       │   ├── isHex.ts                             # 校验六位十六进制色值
 │       │   └── presets.ts                           # 预设主题色，首项为 #8050C7
 │       ├── apply.ts                                 # 应用主题模式、主色与按钮文字色
+│       ├── controls.css                            # 按钮、输入提示与选择状态
 │       └── tokens.css                               # 明暗模式变量与全局基础样式
 ├── scripts/
 │   ├── win7/                                        # Win7 运行时依赖、锁文件和 PDF Worker 入口
+│   ├── run-electron.mjs                             # 启动开发或预览环境，设置 macOS 应用名称和图标
 │   ├── prepare-win7-sharp.mjs                        # 获取并校验 Win7 版原生图像处理依赖
 │   ├── check-lines.mjs                              # 检查源码文件行数
 │   ├── check-win.mjs                                # 生成安装包前检查 Windows 运行时文件

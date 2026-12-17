@@ -3,8 +3,10 @@
   align-items: center;
   position: relative;
   padding: 4px 6px;
-  border-radius: 6px;
-  font-size: 17px;
+  border-radius: var(--control-radius);
+  min-height: 34px;
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
   font-weight: 600;
   gap: 4px;
 }
@@ -20,11 +22,12 @@
   cursor: pointer;
 }
 
-.dateSelect:focus-within {
-  outline: 2px solid var(--accent);
-}
-
 .dateSelect:hover {
   background: var(--hover);
   color: var(--text);
+}
+
+.dateSelect:has(select:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
 }

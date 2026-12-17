@@ -1,5 +1,4 @@
 import {
-  useEffect,
   useState
 } from "react";
 import type {
@@ -7,60 +6,69 @@ import type {
 } from "react";
 
 import {
+  Check,
+  Clock3,
   Pencil,
-  Trash2,
-  Clock3
+  Trash2
 } from "lucide-react";
 
 import type {
   ITask
 } from "../../types";
+import {
+  formatDeadline
+} from "../../utils";
 import styles from "./TaskList.module.css";
 
 interface IListProps {
   items: ITask[];
+  now: number;
   busy: boolean;
-  edit: (item: ITask) => void;
+  editing?: string;
+  edit: (id: string) => void;
   toggle: (item: ITask) => void;
-  remove: (item: ITask) => void;
+  remove: (item: ITask) => Promise<boolean>;
 }
 
 export default function TaskList({
-  items, busy, edit, toggle, remove
+  items, now, busy, editing, edit, toggle, remove
 }: IListProps): JSX.Element {
   const [
     removing,
     setRemoving
   ] = useState<string>();
 
-  const [
-    now,
-    setNow
-  ] = useState(Date.now);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setNow(Date.now());
-    }, 15_000);
-
-    return () => {
-      return clearInterval(timer);
-    };
-  }, []);
-
   return (
-    <ul className={styles.list}>
+    <ul
+      className={styles.list}
+      aria-label="待办列表">
       {items.map(item => {
+        const late = !item.done && Date.parse(item.due) <= now;
+
+        const due = formatDeadline(item.due, now);
+
+        const selected = editing === item.id;
+
         return (
-          <li key={item.id}>
+          <li
+            key={item.id}
+            id={`task-${item.id}`}
+            data-editing={selected}>
             <label>
               <input
                 type="checkbox"
-                disabled={busy}
+                aria-disabled={busy}
                 checked={item.done}
                 onChange={() => {
-                  return toggle(item);
+                  if (!busy) {
+                    toggle(item);
+                  }
                 }} />
+
+              <Check
+                size={14}
+                strokeWidth={3}
+                aria-hidden />
 
               <span>
                 {item.title}
@@ -68,49 +76,83 @@ export default function TaskList({
             </label>
 
             {item.due && (
-              <time data-late={!item.done && Date.parse(item.due) < now}>
-                <Clock3 size={14} />
-                {item.due.replace("T", " ")}
+              <time
+                dateTime={item.due}
+                title={item.due.replace("T", " ")}
+                data-late={late}
+                data-today={!item.done && due.startsWith("今天")}>
+                <Clock3
+                  size={14}
+                  aria-hidden />
+
+                {late && "已逾期 · "}
+                {due}
               </time>
             )}
 
-            <button
-              disabled={busy}
-              onClick={() => {
-                return edit(item);
-              }}
-              aria-label="编辑待办">
-              <Pencil size={16} />
-            </button>
-
-            {removing === item.id ? (
-              <>
-                <button
-                  disabled={busy}
-                  onClick={() => {
-                    return setRemoving(undefined);
-                  }}>
-                  取消
-                </button>
-
-                <button
-                  disabled={busy}
-                  onClick={() => {
-                    remove(item);
+            {selected ? <span className={styles.editing}>正在编辑</span> : (
+              <div
+                className={styles.actions}
+                onBlur={event => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) {
                     setRemoving(undefined);
-                  }}>
-                  确认删除
-                </button>
-              </>
-            ) : (
-              <button
-                disabled={busy}
-                onClick={() => {
-                  return setRemoving(item.id);
+                  }
                 }}
-                aria-label="删除待办">
-                <Trash2 size={16} />
-              </button>
+                onKeyDown={event => {
+                  if (event.key === "Escape") {
+                    setRemoving(undefined);
+                  }
+                }}>
+                {removing === item.id ? (
+                  <>
+                    <button
+                      className={styles.confirm}
+                      disabled={busy}
+                      onClick={async () => {
+                        if (await remove(item)) {
+                          setRemoving(undefined);
+                        }
+                      }}>
+                      确认删除
+                    </button>
+
+                    <button
+                      disabled={busy}
+                      onClick={() => {
+                        setRemoving(undefined);
+                      }}>
+                      取消
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      disabled={busy || Boolean(editing)}
+                      onClick={() => {
+                        edit(item.id);
+                      }}
+                      title="编辑待办"
+                      aria-label={`编辑待办：${item.title}`}>
+                      <Pencil
+                        size={16}
+                        aria-hidden />
+                    </button>
+
+                    <button
+                      disabled={busy}
+                      className={styles.delete}
+                      onClick={() => {
+                        setRemoving(item.id);
+                      }}
+                      title="删除待办"
+                      aria-label={`删除待办：${item.title}`}>
+                      <Trash2
+                        size={16}
+                        aria-hidden />
+                    </button>
+                  </>
+                )}
+              </div>
             )}
           </li>
         );

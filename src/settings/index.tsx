@@ -1,6 +1,12 @@
 import {
+  useEffect,
   useState
 } from "react";
+
+import {
+  CircleAlert,
+  CircleCheck
+} from "lucide-react";
 
 import {
   Appearance,
@@ -12,6 +18,12 @@ import type {
 } from "./schema";
 import styles from "./Settings.module.css";
 
+const captions = {
+  idle: "更改自动保存",
+  saving: "正在保存…",
+  saved: "已保存"
+};
+
 export default function Preferences({
   prefs
 }: { prefs: ISettings }): React.JSX.Element {
@@ -21,12 +33,34 @@ export default function Preferences({
   ] = useState("");
 
   const [
-    busy,
-    setBusy
-  ] = useState(false);
+    status,
+    setStatus
+  ] = useState<keyof typeof captions>("idle");
 
-  async function save(changes: Partial<ISettings>): Promise<void> {
-    setBusy(true);
+  const busy = status === "saving";
+
+  useEffect(() => {
+    if (status !== "saved") {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setStatus("idle");
+    }, 2500);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [
+    status
+  ]);
+
+  async function save(changes: Partial<ISettings>): Promise<boolean> {
+    if (busy) {
+      return false;
+    }
+
+    setStatus("saving");
     setError("");
 
     try {
@@ -34,14 +68,18 @@ export default function Preferences({
         ...prefs,
         ...changes
       });
+      setStatus("saved");
+
+      return true;
     } catch (error) {
+      setStatus("idle");
       setError(String(error).includes("快捷键") ? "快捷键已被占用，请尝试其他组合。" : "设置保存失败，请重试。");
-    } finally {
-      setBusy(false);
+
+      return false;
     }
   }
 
-  function updateAppearance(value: Partial<ISettings["appearance"]>): Promise<void> {
+  function updateAppearance(value: Partial<ISettings["appearance"]>): Promise<boolean> {
     return save({
       appearance: {
         ...prefs.appearance,
@@ -52,28 +90,45 @@ export default function Preferences({
 
   return (
     <div className={styles.root}>
-      <h1>设置</h1>
+      <header className={styles.header}>
+        <h1>设置</h1>
+
+        {error ? (
+          <p
+            role="alert"
+            className={styles.error}>
+            <CircleAlert
+              size={16}
+              aria-hidden />
+
+            {error}
+          </p>
+        ) : (
+          <p
+            role="status"
+            data-saved={status === "saved"}>
+            {status === "saved" && (
+              <CircleCheck
+                size={16}
+                aria-hidden />
+            )}
+
+            {captions[status]}
+          </p>
+        )}
+      </header>
 
       <Appearance
         appearance={prefs.appearance}
         busy={busy}
-        onChange={updateAppearance}
-        onError={setError} />
+        onChange={updateAppearance} />
 
       <General
         shortcut={prefs.shortcut}
         closeToTray={prefs.closeToTray}
+        screenshot={prefs.enabled.screenshot}
         busy={busy}
-        onChange={save}
-        onError={setError} />
-
-      {error && (
-        <p
-          role="alert"
-          className={styles.error}>
-          {error}
-        </p>
-      )}
+        onChange={save} />
 
       <ToolSettings
         enabled={prefs.enabled}

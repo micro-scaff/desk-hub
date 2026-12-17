@@ -11,7 +11,6 @@ export default function SignatureOptions({
 }: IFilterProps): ReactElement {
   return (
     <>
-      <h2>提取笔迹</h2>
 
       <label>
         {`提取阈值 · ${options.threshold}`}

@@ -7,7 +7,9 @@ import {
   tones
 } from "@/modules/notes/utils";
 import {
+  formatDeadline,
   parseTasks,
+  quickDeadline,
   sortTasks
 } from "@/modules/tasks/utils";
 import {
@@ -115,6 +117,25 @@ test("待办先显示临期项目，未设时间的排在其后，完成的置�
       make("B", "不合法")
     ]);
   });
+});
+
+test("待办截止时间按本地自然日显示相对日期，跨年时补充年份", () => {
+  const now = Date.parse("2026-12-31T23:50");
+
+  assert.equal(formatDeadline("", now), "");
+  assert.equal(formatDeadline("2026-12-30T09:00", now), "昨天 09:00");
+  assert.equal(formatDeadline("2026-12-31T09:00", now), "今天 09:00");
+  assert.equal(formatDeadline("2027-01-01T00:05", now), "明天 00:05");
+  assert.equal(formatDeadline("2026-12-25T17:30", now), "12月25日 17:30");
+  assert.equal(formatDeadline("2027-01-02T09:00", now), "2027年1月2日 09:00");
+});
+
+test("快捷截止时间跨年后仍使用本地日期和分钟", () => {
+  const now = Date.parse("2026-12-31T23:50:30");
+
+  assert.equal(quickDeadline("15 分钟后", now), "2027-01-01T00:05");
+  assert.equal(quickDeadline("1 小时后", now), "2027-01-01T00:50");
+  assert.equal(quickDeadline("明天 09:00", now), "2027-01-01T09:00");
 });
 
 test("副屏逻辑坐标与原图物理像素换算正确，控制条避开小选区", () => {
