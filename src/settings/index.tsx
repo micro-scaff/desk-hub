@@ -81,7 +81,7 @@ export default function Preferences({
       return true;
     } catch (error) {
       setStatus("idle");
-      setError(String(error).includes("快捷键") ? "快捷键已被占用，请尝试其他组合。" : "设置保存失败，请重试。");
+      setError(String(error).includes("快捷键") ? "快捷键已被占用或系统不支持，请换一个组合。" : "设置保存失败，请重试。");
 
       return false;
     }

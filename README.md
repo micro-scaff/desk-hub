@@ -4,7 +4,7 @@
 
 ## 本地运行与构建
 
-使用 Node.js 24 和 npm。以下命令均在仓库根目录执行。
+使用 Node.js 24 和 npm。macOS 开发与构建还需要 Xcode Command Line Tools，以编译 Fn 全局快捷键模块。以下命令均在仓库根目录执行。
 
 ### 初始化项目
 
@@ -84,6 +84,8 @@ Win7 版的图片处理仍需系统提供通用 C 运行库。若提示缺少 `a
 | 日常办公   | 日历、桌面便签、待办事项、桌面宠物                                                  |
 
 - 默认截图快捷键为 macOS 的 `⌘ Shift 2` 和 Windows 的 `Alt Shift S`。首次在 macOS 截图时，按系统提示授予屏幕录制权限。框选后可直接编辑，按 Esc 取消。
+- 在「设置 → 通用 → 截图快捷键」点击当前按键即可录制，按 Esc 取消。也可以点「手动设置」选择修饰键和主键。普通单键可能影响其他应用输入，需确认后才会启用。注册失败时保留原快捷键。
+- 在 Mac 上可直接点「手动设置 → Fn + 2 → 应用」。按住 Fn 再按数字行的 2 即可截图。该组合与 F2、单独的数字 2 和数字小键盘的 2 分开处理。Fn 可搭配字母、数字行和常用标点。将含 Fn 的设置导入 Windows 时保留本机快捷键。
 - 图片转文字和证件照制作支持拖放、粘贴或打开本地图片。模型随程序分发，来源和许可见 [NOTICE](resources/models/NOTICE.txt)。
 - 日历内置 2026、2027 年中国大陆放假调休安排，日程保存在应用用户数据目录。
 - 设置中可以调整工具开关、截图快捷键、常驻行为和主题。默认主题色为 `#8050C7`。
@@ -285,12 +287,14 @@ desk-hub/
 │   │   │   │   ├── combineSignals.ts                # 兼容旧版 Electron 的截图中止信号
 │   │   │   │   ├── overlayPool.ts                   # 按显示器预加载、分配和释放空白浮层
 │   │   │   │   ├── screens/                         # 屏幕采集与权限
+│   │   │   │   │   ├── hideOverlay.ts               # 刷新或结束截图时收起浮层
 │   │   │   │   │   ├── index.ts                     # 统一导出屏幕采集与权限
 │   │   │   │   │   ├── IScreenImage.ts              # 显示器与原始截图的对应关系
 │   │   │   │   │   ├── needsPermission.ts           # 判断是否需要屏幕录制权限
 │   │   │   │   │   ├── overlayBitmap.ts             # 构造无压缩预览位图并校正分数缩放尺寸
 │   │   │   │   │   ├── readScreens.ts               # 按物理分辨率采集画面并处理超时
 │   │   │   │   │   ├── requestPermission.ts         # 引导用户打开屏幕录制权限设置
+│   │   │   │   │   ├── showOverlays.ts              # 同步显示各屏幕截图浮层并聚焦目标屏幕
 │   │   │   │   │   ├── takeScreens.ts               # 按窗口可见性和截图入口安排取屏时机
 │   │   │   │   │   └── watchDisplays.ts             # 监听显示器增减与尺寸变化
 │   │   │   │   ├── overlays.ts                      # 并行加载各屏幕浮层，统一显示与释放
@@ -899,7 +903,7 @@ desk-hub/
 工具之间不直接导入，公共层也不依赖具体工具。运行 `npm run lint` 可检查这些依赖规则。
 
 - **截图转文字**由 [useToolNavigation.ts](src/app/renderer/hooks/useToolNavigation.ts) 接收截图、切换到 OCR 页面，再通过[工具注册表](src/app/registry/tools.tsx)把图片传给 OCR。
-- **截图启动**在启用屏幕截图或滚动截图时，为每块屏幕预加载一个空白浮层。仅在触发截图时读取屏幕。快捷键触发时，若主窗口或桌面宠物可见，先隐藏并等待约一帧，否则直接取屏。普通截图优先使用无压缩位图预览，尺寸异常时回退到 PNG。所有画布就绪后一起显示，截图结束后销毁本次浮层。
+- **截图启动**在启用屏幕截图或滚动截图时，为每块屏幕预加载一个空白浮层。仅在触发截图时读取屏幕。快捷键触发时，若主窗口或桌面宠物可见，先隐藏并等待桌面刷新，否则直接取屏。macOS 上会先将主窗口设为全透明再隐藏，等待至少 34 毫秒，避免截到淡出动画。普通截图优先使用无压缩位图预览，尺寸异常时回退到 PNG。所有画布就绪后一起显示，截图结束后销毁本次浮层。
 - **截图与贴图**共用编辑器的裁剪结果。拖动时按刷新频率更新预览，松手后在原分辨率画布上追加标注。每个贴图窗口只接收自己的 PNG，解码完成后才关闭原截图浮层。
 - **图片转文字和证件照制作**共用 [图片导入](src/shared/components/ImportArea/ImportArea.tsx)、[预览](src/shared/components/ImagePreview/ImagePreview.tsx) 和 [ONNX 推理方法](src/shared/inference/index.ts)。[图像处理子进程](src/app/main/inference.ts)按任务调用各自的 `services/engine.ts`，文字识别和人像分割算法分别维护。
 - **截图与批量加水印**共用[水印面板](src/shared/components/WatermarkDialog/WatermarkDialog.tsx)和[画布绘制方法](src/shared/utils/watermark/index.ts)。PDF 模块通过应用层调用文字识别，构建时复制 PDF.js 所需的本地字体、字符映射和解码资源。

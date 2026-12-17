@@ -15,6 +15,7 @@ extraResources:
   - from: resources/tray.png
     to: tray.png
 asarUnpack:
+  - out/main/mac-fn.node
   - node_modules/onnxruntime-node/bin/**/*
   - node_modules/onnxruntime-web/dist/**/*
   - node_modules/sharp/build/Release/**/*
@@ -33,6 +34,7 @@ mac:
 win:
   files:
     - out/**/*
+    - "!out/main/mac-fn.node"
     - package.json
     - "!node_modules/onnxruntime-node/bin/napi-v6/darwin/**/*"
     - "!node_modules/sharp/vendor/**/lib/**/*"

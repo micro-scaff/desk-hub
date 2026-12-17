@@ -1,0 +1,84 @@
+.panel {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 13px;
+}
+
+.panel:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.fields,
+.fields label,
+.actions,
+.modifiers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fields button,
+.fields select {
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  min-width: 36px;
+  height: 34px;
+}
+
+.fields button:hover:enabled {
+  background: var(--hover);
+}
+
+.fields button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.fields .clear {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.fields .preset {
+  color: var(--accent-text);
+}
+
+.fields label {
+  margin-left: auto;
+}
+
+.fields select {
+  width: 132px;
+  cursor: pointer;
+}
+
+.actions {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.preview {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.preview strong {
+  font-size: 14px;
+  color: var(--accent-text);
+}
+
+.preview span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

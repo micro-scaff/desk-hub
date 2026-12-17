@@ -17,6 +17,8 @@ import {
   isBuiltin
 } from "node:module";
 
+import macFn from "./scripts/mac-fn";
+
 // 主进程、预加载和渲染进程共用这份映射，与 tsconfig.json 的 paths 保持一致。
 const alias = [
   {
@@ -49,6 +51,7 @@ const config = defineConfig({
       alias
     },
     plugins: [
+      macFn(),
       externalizeDepsPlugin({
 
         // 数据迁移校验会间接引用日历。安装包不单独携带农历库，交给 Vite 编译进代码。

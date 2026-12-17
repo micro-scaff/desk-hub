@@ -23,13 +23,16 @@ interface IOptions {
   signal: AbortSignal;
 }
 
-/** 按主窗口所在屏幕的刷新率留出一帧。系统未提供刷新率时按 60 Hz 计算。 */
-function refreshDelay(main: BrowserWindow): number {
+/** 按主窗口所在屏幕的刷新率计算，系统未提供刷新率时按 60 Hz 计算。 */
+function refreshDelay(main: BrowserWindow, macMain: boolean): number {
   const {
     displayFrequency
   } = screen.getDisplayMatching(main.getBounds());
 
-  return Math.min(34, Math.ceil(1000 / (displayFrequency > 0 ? displayFrequency : 60)));
+  const frame = Math.min(34, Math.ceil(1000 / (displayFrequency > 0 ? displayFrequency : 60)));
+
+  // macOS 需要提交透明度和隐藏操作，给合成器留出两帧，高刷屏也至少等待 34 ms。
+  return macMain ? Math.max(34, frame * 2) : frame;
 }
 
 /**
@@ -47,17 +50,32 @@ export default async function takeScreens({
   main, hide, overlayHidden, tray, scroll, signal
 }: IOptions): Promise<IScreenImage[]> {
   if (hide || overlayHidden || tray) {
+    const macMain = hide && process.platform === "darwin";
+
+    const opacity = macMain ? main.getOpacity() : undefined;
 
     // 托盘菜单有额外的系统收起动画，保留原有等待时间。
-    const wait = tray ? 140 : refreshDelay(main);
+    const wait = tray ? 140 : refreshDelay(main, macMain);
 
-    if (hide) {
-      main.hide();
+    try {
+
+      // macOS 在 isVisible() 变为 false 后仍会显示淡出动画，先让动画从完全透明开始。
+      if (macMain) {
+        main.setOpacity(0);
+      }
+
+      if (hide) {
+        main.hide();
+      }
+
+      await delay(wait, undefined, {
+        signal
+      });
+    } finally {
+      if (opacity !== undefined && !main.isDestroyed()) {
+        main.setOpacity(opacity);
+      }
     }
-
-    await delay(wait, undefined, {
-      signal
-    });
 
     if (hide && main.isVisible()) {
       throw new Error("主窗口未能隐藏，请重试。");

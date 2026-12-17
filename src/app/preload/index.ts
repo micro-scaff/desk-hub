@@ -73,6 +73,9 @@ const deskHub = {
     return ipcRenderer.invoke("file:export", bytes, name);
   },
   mac: process.platform === "darwin",
+  fnPressed: (): boolean => {
+    return process.platform === "darwin" && ipcRenderer.sendSync("shortcut:fn") === true;
+  },
   settings: (): Promise<ISettings> => {
     return ipcRenderer.invoke("settings:read");
   },

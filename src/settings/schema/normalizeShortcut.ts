@@ -1,6 +1,18 @@
-/** 统一修饰键顺序，避免顺序不同的同一个快捷键被重复注册。 */
+import shortcutKeys from "./shortcutKeys";
+import shortcutModifiers from "./shortcutModifiers";
+
+const keys = new Set(Object.values(shortcutKeys).flat());
+
+// 只允许原生热键模块有独立物理键码的键，Fn + 2 和 F2 是两个不同的快捷键。
+const fnKeys = new Set([
+  ...shortcutKeys.字母,
+  ...shortcutKeys.数字,
+  ...shortcutKeys.标点
+]);
+
+/** 允许单个主键，修饰键可选。按平台规范化顺序，拒绝重复、未知或缺失的键。 */
 export default function normalizeShortcut(input: unknown, mac: boolean): string | undefined {
-  if (typeof input !== "string") {
+  if (typeof input !== "string" || input.length > 64) {
     return;
   }
 
@@ -8,23 +20,15 @@ export default function normalizeShortcut(input: unknown, mac: boolean): string 
 
   const key = parts.pop();
 
-  if (!key || !(/^(?:[A-Z0-9]|F(?:[1-9]|1[0-2]))$/).test(key)) {
+  if (!key || !keys.has(key) || (parts.includes("Fn") && !fnKeys.has(key))) {
     return;
   }
 
-  const modifiers = [
-    "Command",
-    "Control",
-    "Alt",
-    "Shift"
-  ].filter(name => {
-    return (mac || name !== "Command") && parts.includes(name);
+  const modifiers = shortcutModifiers(mac).filter(name => {
+    return parts.includes(name);
   });
 
-  // 过滤后的数量应与输入一致，以排除重复键、未知键和非 Mac 平台的 Command 键。
-  if (modifiers.length !== parts.length || modifiers.every(name => {
-    return name === "Shift";
-  })) {
+  if (modifiers.length !== parts.length) {
     return;
   }
 

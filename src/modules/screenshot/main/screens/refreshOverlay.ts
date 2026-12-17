@@ -7,6 +7,8 @@ import type {
 } from "../overlays";
 import readScreens from "./readScreens";
 import needsPermission from "./needsPermission";
+import hideOverlay from "./hideOverlay";
+import showOverlays from "./showOverlays";
 
 /** 只更新发起刷新的屏幕，其他屏幕上的标注、选区始终保持原样。 */
 export default function refreshOverlay(overlays: ReturnType<typeof createOverlays>) {
@@ -27,7 +29,7 @@ export default function refreshOverlay(overlays: ReturnType<typeof createOverlay
 
     try {
       for (const win of visible) {
-        win.hide();
+        hideOverlay(win, "refresh");
       }
 
       await wait(50, undefined, {
@@ -55,16 +57,14 @@ export default function refreshOverlay(overlays: ReturnType<typeof createOverlay
         mime: next.mime
       };
     } finally {
-      busy = false;
-
-      for (const win of visible) {
-        if (!win.isDestroyed()) {
-          win.showInactive();
+      try {
+        if (!signal.aborted) {
+          await showOverlays(visible.filter(win => {
+            return !win.isDestroyed();
+          }), frame.window);
         }
-      }
-
-      if (!frame.window.isDestroyed()) {
-        frame.window.focus();
+      } finally {
+        busy = false;
       }
     }
   };

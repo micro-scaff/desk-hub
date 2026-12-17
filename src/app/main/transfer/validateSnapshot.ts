@@ -29,8 +29,10 @@ import type ISnapshot from "./ISnapshot";
 
 function validateSettings(raw?: ISettings): ISettings {
 
-  // 先按包含 Command 的完整键集校验，跨平台适配在与本机数据对比时进行。
-  if (!raw || typeof raw.closeToTray !== "boolean" || !normalizeShortcut(raw.shortcut, true)
+  // 按来源平台保留 Command 或 Super，合并时再判断目标系统能否使用。
+  const mac = Boolean(normalizeShortcut(raw?.shortcut, true));
+
+  if (!raw || typeof raw.closeToTray !== "boolean" || (!mac && !normalizeShortcut(raw.shortcut, false))
     || typeof raw.appearance?.primaryColor !== "string" || !isHex(raw.appearance.primaryColor)
     || ![
       "dark",
@@ -47,7 +49,7 @@ function validateSettings(raw?: ISettings): ISettings {
     throw new Error("CSV 工具收藏列表无效。");
   }
 
-  const parsed = parseSettings(raw, true);
+  const parsed = parseSettings(raw, mac);
 
   if(raw.annotation !== undefined && !parsed.annotation) {
     throw new Error("CSV 标注偏好无效。");

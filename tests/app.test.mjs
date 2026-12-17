@@ -121,7 +121,8 @@ test("快捷键按平台校验，顺序不同的修饰键映射到同一个组�
   assert.equal(normalizeShortcut("Shift+Alt+S", false), "Alt+Shift+S");
   assert.equal(normalizeShortcut("Command+Shift+2", false), undefined);
   assert.equal(normalizeShortcut("Alt+Alt+S", true), undefined);
-  assert.equal(normalizeShortcut("Shift+2", true), undefined);
+  assert.equal(normalizeShortcut("Shift+2", true), "Shift+2");
+  assert.equal(normalizeShortcut("Shift", true), undefined);
 });
 
 test("旧设置缺少工具时补齐默认值，非法字段不会污染后续设置", () => {
@@ -134,7 +135,7 @@ test("旧设置缺少工具时补齐默认值，非法字段不会污染后续�
       mode: "dark",
       primaryColor: "invalid"
     },
-    shortcut: "F21"
+    shortcut: "F25"
   }, false);
 
   assert.equal(next.enabled.ocr, false);

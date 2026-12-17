@@ -21,12 +21,19 @@ const fake =
   export const desktopCapturer = {};
   export const main = {
     getBounds: () => ({x:0, y:0, width:2, height:1}),
+    opacity: 0.9,
+    getOpacity() { return this.opacity; },
+    setOpacity(value) { events.push(["不透明度", value]); this.opacity = value; },
+    isDestroyed() { return false; },
     hide: () => { events.push("隐藏"); },
     isVisible() { return Boolean(this.visible); }
   };
   export const systemPreferences = {getMediaAccessStatus:()=> "granted"};
   export const events = [];
-  export async function setTimeout(ms) { events.push(ms); }
+  export async function setTimeout(ms, _, {signal}) {
+    events.push(ms);
+    signal.throwIfAborted();
+  }
 `)}`;
 
 const loader = registerHooks({
@@ -163,7 +170,8 @@ test("Electron 22 合并取消与超时信号时保留首个原因，包括已�
   assert.equal(stopped.reason, reason);
 });
 
-test("前台截图先隐藏主窗口，再等一帧，刷新率未知时使用 60 Hz", async () => {
+test("Windows 前台截图先隐藏主窗口，再等一帧，刷新率未知时使用 60 Hz", async t => {
+  t.mock.property(process, "platform", "win32");
   const {
     options
   } = fixture();
@@ -190,6 +198,55 @@ test("前台截图先隐藏主窗口，再等一帧，刷新率未知时使用 6
   ]);
 });
 
+test("macOS 在隐藏前清除主窗口的淡出残影，合成后还原原有不透明度", async t => {
+  t.mock.property(process, "platform", "darwin");
+  const {
+    options
+  } = fixture();
+
+  await takeScreens({
+    ...options,
+    hide: true
+  });
+  assert.deepEqual(events, [
+    [
+      "不透明度",
+      0
+    ],
+    "隐藏",
+    34,
+    [
+      "不透明度",
+      0.9
+    ],
+    "取屏"
+  ]);
+});
+
+test("macOS 隐藏主窗口时取消截图仍恢复不透明度，且不取屏", async t => {
+  t.mock.property(process, "platform", "darwin");
+  const {
+    options
+  } = fixture();
+
+  const controller = new AbortController();
+
+  options.main.hide = () => {
+    assert.equal(options.main.opacity, 0);
+    controller.abort();
+  };
+
+  await assert.rejects(takeScreens({
+    ...options,
+    hide: true,
+    signal: controller.signal
+  }), {
+    name: "AbortError"
+  });
+  assert.equal(options.main.opacity, 0.9);
+  assert.ok(!events.includes("取屏"));
+});
+
 test("后台截图收起桌面浮层后等待一帧，主窗口保持隐藏", async () => {
   const {
     options
@@ -205,7 +262,8 @@ test("后台截图收起桌面浮层后等待一帧，主窗口保持隐藏", as
   ]);
 });
 
-test("主窗隐藏失败时停止取屏，托盘菜单保留收起时间", async () => {
+test("主窗隐藏失败时停止取屏，托盘菜单保留收起时间", async t => {
+  t.mock.property(process, "platform", "win32");
   const {
     options
   } = fixture();

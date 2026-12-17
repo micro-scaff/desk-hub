@@ -4,6 +4,8 @@ import {
   Menu
 } from "electron";
 
+import captureShortcut from "@/platform/shortcuts/captureShortcut";
+
 import webPreferences from "./webPreferences";
 
 const mac = process.platform === "darwin";
@@ -41,7 +43,11 @@ export default function createMainWindow(shouldHide: () => boolean): BrowserWind
     }
   });
 
-  if (!mac) {
+  if (mac) {
+    main.webContents.ipc.on("shortcut:fn", event => {
+      event.returnValue = main.isFocused() && captureShortcut.fnPressed();
+    });
+  } else {
     Menu.setApplicationMenu(null);
   }
 

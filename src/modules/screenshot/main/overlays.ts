@@ -7,9 +7,9 @@ import type {
   Display
 } from "electron";
 
-import type {
-  IScreenImage
-} from "./screens";
+import hideOverlay from "./screens/hideOverlay";
+import showOverlays from "./screens/showOverlays";
+import type IScreenImage from "./screens/IScreenImage";
 
 interface IFrame {
   window: BrowserWindow;
@@ -34,6 +34,12 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
 
   function cancel(): void {
     finish?.();
+  }
+
+  function windows(): BrowserWindow[] {
+    return Array.from(frames.values(), frame => {
+      return frame.window;
+    });
   }
 
   function show(screens: Promise<IScreenImage[]>, focusId?: number): Promise<Uint8Array | undefined> {
@@ -75,15 +81,13 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
         try {
           const focusedId = focusId ?? screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).id;
 
-          for (const item of frames.values()) {
-            item.window.showInactive();
-          }
+          const focused = [
+            ...frames.values()
+          ].find(item => {
+            return item.displayId === focusedId;
+          });
 
-          for (const item of frames.values()) {
-            if (item.displayId === focusedId) {
-              item.window.focus();
-            }
-          }
+          void showOverlays(windows(), focused?.window).catch(failed);
         } catch {
           failed();
         }
@@ -108,7 +112,8 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
           frame.window.off("closed", cancel);
           frame.window.webContents.off("render-process-gone", failed);
           frame.window.webContents.off("did-fail-load", failed);
-          frame.window.destroy();
+
+          hideOverlay(frame.window, "close");
         }
 
         frames.clear();
@@ -138,12 +143,13 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
             throw new Error("显示器已变化，请重新截图。");
           }
 
-          // macOS 调整跨桌面可见性时可能改变程序坞和前台窗口，等原图读取完毕再设置。
+          // 只调整浮层的跨桌面可见性，避免切换进程类型时窗口和程序坞闪动。
           frame.window.setAlwaysOnTop(true, "screen-saver");
 
           if (process.platform === "darwin") {
             frame.window.setVisibleOnAllWorkspaces(true, {
-              visibleOnFullScreen: true
+              visibleOnFullScreen: true,
+              skipTransformProcessType: true
             });
           }
         }
@@ -182,13 +188,7 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
 
   return {
     show,
-    windows: () => {
-      return [
-        ...frames.values()
-      ].map(frame => {
-        return frame.window;
-      });
-    },
+    windows,
     frame: senderId => {
       return frames.get(senderId);
     },

@@ -2,7 +2,6 @@
 import {
   app,
   BrowserWindow,
-  globalShortcut,
   ipcMain
 } from "electron";
 import type {
@@ -10,12 +9,14 @@ import type {
 } from "electron";
 
 import parsePreferences from "@/shared/contracts/capture/parsePreferences";
+import captureShortcut from "@/platform/shortcuts/captureShortcut";
 import {
   readData,
   writeData
 } from "@/platform/storage";
 import {
   defaultSettings,
+  normalizeShortcut,
   parseSettings,
   validFavorites
 } from "@/settings/schema";
@@ -63,7 +64,7 @@ export function registerSettings(
 
   function tryRegister(key: string): boolean {
     try {
-      return globalShortcut.register(key, capture);
+      return captureShortcut.register(key, capture);
     } catch (error) {
       console.warn(error);
 
@@ -97,7 +98,7 @@ export function registerSettings(
       persist();
     } catch (error) {
       if (nextShortcut && nextShortcut !== activeShortcut) {
-        globalShortcut.unregister(nextShortcut);
+        captureShortcut.unregister(nextShortcut);
       }
 
       throw error;
@@ -105,7 +106,7 @@ export function registerSettings(
 
     // 写入成功后才注销旧快捷键，保证保存失败时原来的快捷键仍可使用。
     if (activeShortcut && activeShortcut !== nextShortcut) {
-      globalShortcut.unregister(activeShortcut);
+      captureShortcut.unregister(activeShortcut);
     }
 
     activeShortcut = nextShortcut;
@@ -149,6 +150,10 @@ export function registerSettings(
     prefs = next;
   });
   ipcMain.handle("settings:save", (_event, value) => {
+    if (!normalizeShortcut(value?.shortcut, mac)) {
+      throw new Error("当前系统不支持此截图快捷键。");
+    }
+
     const next = parseSettings(value, mac);
 
     // 普通设置表单可能仍持有旧快照，保留专用通道刚保存的收藏及调色板。
@@ -179,7 +184,7 @@ export function registerSettings(
   });
 
   app.on("will-quit", () => {
-    return globalShortcut.unregisterAll();
+    return captureShortcut.unregisterAll();
   });
   onChange(prefs);
 

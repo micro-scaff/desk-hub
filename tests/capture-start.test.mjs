@@ -14,11 +14,17 @@ const fake =
   import {EventEmitter} from "node:events";
   export const ipcMain = new EventEmitter();
   export const screen = {};
+  export const paint = {};
+  export function setTimeout(ms) {
+    Object.assign(paint, Promise.withResolvers());
+    paint.ms = ms;
+    return paint.promise;
+  }
 `)}`;
 
 const loader = registerHooks({
   resolve(specifier, context, nextResolve) {
-    return specifier === "electron"
+    return specifier === "electron" || specifier === "node:timers/promises"
       ? {
         shortCircuit: true,
         url: fake
@@ -34,7 +40,7 @@ const {
 loader.deregister();
 
 const {
-  ipcMain, screen
+  ipcMain, screen, paint
 } = await import(fake);
 
 const displays = [
@@ -82,13 +88,29 @@ function fixtures(t) {
     window.setBounds = t.mock.fn();
     window.setAlwaysOnTop = t.mock.fn();
     window.setVisibleOnAllWorkspaces = t.mock.fn();
+    window.opacity = 1;
+
+    window.setOpacity = t.mock.fn(value => {
+      window.opacity = value;
+    });
 
     window.showInactive = () => {
+      window.opacityOnShow = window.opacity;
       window.shown = true;
     };
 
     window.focus = () => {
+      window.opacityOnFocus = window.opacity;
       window.focused = true;
+    };
+
+    window.isVisible = () => {
+      return Boolean(window.shown);
+    };
+
+    window.hide = () => {
+      window.opacityOnHide = window.opacity;
+      window.shown = false;
     };
 
     window.isDestroyed = () => {
@@ -121,7 +143,80 @@ function fixtures(t) {
   };
 }
 
+async function startMacCapture(t) {
+  t.mock.property(process, "platform", "darwin");
+  const {
+    overlays, windows
+  } = fixtures(t);
+
+  const done = overlays.show(Promise.resolve(images));
+
+  await overlays.frame(1).loaded;
+
+  for (const window of windows) {
+    ipcMain.emit("capture:ready", {
+      sender: window.webContents
+    });
+  }
+
+  return {
+    overlays,
+    windows,
+    done
+  };
+}
+
+test("macOS 各屏浮层在全透明时显示，首帧合成后一起恢复并聚焦目标屏幕", async t => {
+  const {
+    overlays, windows, done
+  } = await startMacCapture(t);
+
+  assert.equal(windows[0].opacityOnShow, 0);
+  assert.equal(windows[1].opacityOnShow, 0);
+  assert.equal(windows[0].opacity, 0);
+  assert.equal(windows[1].opacity, 0);
+  assert.ok(!windows[1].focused);
+  assert.equal(paint.ms, 34);
+  paint.resolve();
+  await paint.promise;
+  assert.equal(windows[0].opacity, 1);
+  assert.equal(windows[1].opacityOnFocus, 1);
+  assert.ok(!windows[0].focused);
+
+  for (const window of windows) {
+    assert.deepEqual(window.setVisibleOnAllWorkspaces.mock.calls[0].arguments, [
+      true,
+      {
+        visibleOnFullScreen: true,
+        skipTransformProcessType: true
+      }
+    ]);
+  }
+
+  overlays.finish();
+  await done;
+  assert.equal(windows[0].opacityOnHide, 0);
+  assert.equal(windows[1].opacityOnHide, 0);
+});
+
+test("macOS 在合成首帧时取消不会再次显示或聚焦已销毁的浮层", async t => {
+  const {
+    overlays, windows, done
+  } = await startMacCapture(t);
+
+  overlays.finish();
+  await done;
+  paint.resolve();
+  await paint.promise;
+
+  for (const window of windows) {
+    assert.ok(window.closed && !window.focused);
+    assert.equal(window.opacity, 0);
+  }
+});
+
 test("采集期间并行启动隐藏浮层，乱序画面按显示器配对并等全部绘制后一起显示", async t => {
+  t.mock.property(process, "platform", "win32");
   const {
     overlays, windows
   } = fixtures(t);
@@ -147,6 +242,8 @@ test("采集期间并行启动隐藏浮层，乱序画面按显示器配对并�
     sender: windows[1].webContents
   });
   assert.ok(windows[0].shown && windows[1].shown);
+  assert.equal(windows[0].setOpacity.mock.callCount(), 0);
+  assert.equal(windows[1].setOpacity.mock.callCount(), 0);
   assert.ok(!windows[0].focused && windows[1].focused);
   overlays.finish(left.image.bytes);
   assert.deepEqual(await done, left.image.bytes);

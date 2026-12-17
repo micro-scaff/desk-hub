@@ -13,6 +13,7 @@ import {
 import {
   FileDrop
 } from "@/shared/components";
+import shortcutLabel from "@/shared/utils/shortcutLabel";
 
 import SourceMenu from "./components/Workspace/SourceMenu";
 import {
@@ -52,14 +53,13 @@ export default function Screenshot({
     inputRef.current?.click();
   }
 
-  const hotkey = window.deskHub.mac
-    ? shortcut.
-        replace("Command", "⌘").
-        replace("Control", "⌃").
-        replace("Shift", "⇧").
-        replace("Alt", "⌥").
-        replaceAll("+", " ")
-    : shortcut.replace("Control", "Ctrl").replaceAll("+", " + ");
+  const hotkey = shortcut.split("+").map(key => {
+    if (window.deskHub.mac && (key === "Control" || key === "Shift")) {
+      return key === "Control" ? "⌃" : "⇧";
+    }
+
+    return shortcutLabel(key, window.deskHub.mac);
+  }).join(window.deskHub.mac ? " " : " + ");
 
   return (
     <section

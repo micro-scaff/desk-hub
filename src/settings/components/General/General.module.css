@@ -1,3 +1,21 @@
+.hotkey.hotkey {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.shortcut {
+  flex-wrap: wrap;
+}
+
 .shortcut,
 .shortcut button {
   display: flex;
@@ -50,4 +68,19 @@
 .restore {
   width: 34px;
   height: 34px;
+}
+
+.manual {
+  padding: 0 8px;
+  min-height: 34px;
+  font-size: 13px;
+}
+
+.shortcut .manual[aria-expanded="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.manual[aria-expanded="true"] svg {
+  transform: rotate(180deg);
 }

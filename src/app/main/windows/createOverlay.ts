@@ -11,6 +11,7 @@ export default function createOverlay(bounds: Electron.Rectangle): BrowserWindow
     ...bounds,
     webPreferences,
     show: false,
+    type: process.platform === "darwin" ? "panel" : undefined,
     frame: false,
     skipTaskbar: true,
     resizable: false,
