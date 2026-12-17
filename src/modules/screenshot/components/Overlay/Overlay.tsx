@@ -21,6 +21,7 @@ export default function Overlay(): JSX.Element {
     setFrame
   ] = useState<{
     source: string;
+    decoded?: HTMLImageElement;
     canExtract: boolean;
     scrolling: boolean;
     initial?: IRect;
@@ -105,6 +106,7 @@ export default function Overlay(): JSX.Element {
       setFrame({
         ...frame,
         source,
+        decoded: img,
         initial
       });
     } catch (error) {
@@ -126,6 +128,7 @@ export default function Overlay(): JSX.Element {
         frame && (
           <CaptureContext value={{
             initial: frame.initial,
+            decoded: frame.decoded,
             ratio,
             setRatio,
             refresh

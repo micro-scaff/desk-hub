@@ -23,7 +23,7 @@ import type ICaptureOptions from "../types/ICaptureOptions";
 interface IScreenshotSource {
   source?: string;
   initialMarks?: TAnnotation[];
-  capturing: boolean;
+  captureState: "idle" | "locked" | "busy";
   errorMessage: string;
   load: (input: Blob | "capture", options?: ICaptureOptions, initialMarks?: TAnnotation[]) => Promise<void>;
   paste: () => void;
@@ -66,9 +66,9 @@ export default function useScreenshotSource(active: boolean): IScreenshotSource 
   ] = useState<TAnnotation[]>();
 
   const [
-    capturing,
-    setCapturing
-  ] = useState(false);
+    captureState,
+    setCaptureState
+  ] = useState<IScreenshotSource["captureState"]>("idle");
 
   const [
     errorMessage,
@@ -83,11 +83,9 @@ export default function useScreenshotSource(active: boolean): IScreenshotSource 
   const {
     paste, cancel
   } = useImagePaste(
-      active && !capturing,
-      ({
-        blob
-      }) => {
-        void load(blob);
+      active && captureState === "idle",
+      input => {
+        void load(input.blob);
       },
       message => {
         if (!document.querySelector("dialog[open]")) {
@@ -106,7 +104,7 @@ export default function useScreenshotSource(active: boolean): IScreenshotSource 
   }, []);
 
   function blocked(): boolean {
-    return !active || capturing || Boolean(document.querySelector("dialog[open]"));
+    return !active || captureState !== "idle" || Boolean(document.querySelector("dialog[open]"));
   }
 
   function clearBoard(): void {
@@ -136,7 +134,12 @@ export default function useScreenshotSource(active: boolean): IScreenshotSource 
     const request = ++slot.revision;
 
     setErrorMessage("");
-    setCapturing(input === "capture");
+
+    // macOS 原地取屏时只锁定交互，避免主窗按钮突然变淡或换行。延时截图保留取消按钮。
+    if (input === "capture") {
+      setCaptureState(window.deskHub.mac && !options?.delay ? "locked" : "busy");
+    }
+
     let url: string | undefined;
 
     try {
@@ -169,7 +172,7 @@ export default function useScreenshotSource(active: boolean): IScreenshotSource 
       }
 
       if (request === slot.revision) {
-        setCapturing(false);
+        setCaptureState("idle");
       }
     }
   }
@@ -177,7 +180,7 @@ export default function useScreenshotSource(active: boolean): IScreenshotSource 
   return {
     source,
     initialMarks,
-    capturing,
+    captureState,
     errorMessage,
     dismissError: () => {
       setErrorMessage("");

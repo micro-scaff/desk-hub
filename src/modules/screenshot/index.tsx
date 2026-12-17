@@ -46,8 +46,10 @@ export default function Screenshot({
   const state = useScreenshotSource(active);
 
   const {
-    source, initialMarks, capturing, errorMessage, dismissError, load, paste
+    source, initialMarks, captureState, errorMessage, dismissError, load, paste
   } = state;
+
+  const capturing = captureState === "busy";
 
   function openImage(): void {
     inputRef.current?.click();
@@ -64,6 +66,7 @@ export default function Screenshot({
   return (
     <section
       className={styles.page}
+      inert={captureState === "locked"}
       data-editing={Boolean(source)}
       onDragOver={event => {
         if (!event.dataTransfer.types.includes("Files")) {
@@ -71,7 +74,7 @@ export default function Screenshot({
         }
 
         event.preventDefault();
-        setDragging(!capturing && !document.querySelector("dialog[open]"));
+        setDragging(captureState === "idle" && !document.querySelector("dialog[open]"));
       }}
       onDragLeave={event => {
         if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {

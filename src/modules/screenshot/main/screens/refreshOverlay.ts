@@ -1,3 +1,7 @@
+import type {
+  BrowserWindow
+} from "electron";
+
 import {
   setTimeout as wait
 } from "node:timers/promises";
@@ -9,9 +13,57 @@ import readScreens from "./readScreens";
 import needsPermission from "./needsPermission";
 import hideOverlay from "./hideOverlay";
 import showOverlays from "./showOverlays";
+import loadMacCapture from "./loadMacCapture";
+import macScreens from "./macScreens";
+import type IScreenImage from "./IScreenImage";
+
+/** 仅在无法按窗口过滤时才收起浮层。原生取屏时主窗可能仍可见，回退时也必须避开它。 */
+async function fallback(visible: BrowserWindow[], focused: BrowserWindow, main: BrowserWindow, id: number, signal: AbortSignal): Promise<IScreenImage | undefined> {
+  const opacity = process.platform === "darwin" && !main.isDestroyed() && main.isVisible() && !main.isMinimized()
+    ? main.getOpacity()
+    : undefined;
+
+  try {
+    if (opacity !== undefined) {
+      main.setOpacity(0);
+    }
+
+    for (const win of visible) {
+      hideOverlay(win, "refresh");
+    }
+
+    await wait(50, undefined, {
+      signal
+    });
+
+    if (visible.some(win => {
+      return !win.isDestroyed() && win.isVisible();
+    })) {
+      throw new Error("未能收起所有截图浮层。");
+    }
+
+    const [
+      next
+    ] = await readScreens(signal, id, true);
+
+    return next;
+  } finally {
+    try {
+      if (!signal.aborted) {
+        await showOverlays(visible.filter(win => {
+          return !win.isDestroyed();
+        }), focused);
+      }
+    } finally {
+      if (opacity !== undefined && !main.isDestroyed()) {
+        main.setOpacity(opacity);
+      }
+    }
+  }
+}
 
 /** 只更新发起刷新的屏幕，其他屏幕上的标注、选区始终保持原样。 */
-export default function refreshOverlay(overlays: ReturnType<typeof createOverlays>) {
+export default function refreshOverlay(overlays: ReturnType<typeof createOverlays>, getMain: () => BrowserWindow) {
   let busy = false;
 
   return async (id: number, signal?: AbortSignal) => {
@@ -28,23 +80,26 @@ export default function refreshOverlay(overlays: ReturnType<typeof createOverlay
     busy = true;
 
     try {
-      for (const win of visible) {
-        hideOverlay(win, "refresh");
+      const main = getMain();
+
+      const binding = loadMacCapture();
+
+      let next: IScreenImage | undefined;
+
+      if (binding) {
+        const excluded = !main.isDestroyed() && main.isVisible() && !main.isMinimized() ? [
+          ...visible,
+          main
+        ] : visible;
+
+        const images = await macScreens(binding, signal, excluded, frame.displayId);
+
+        next = images?.[0];
       }
 
-      await wait(50, undefined, {
-        signal
-      });
-
-      if (visible.some(win => {
-        return !win.isDestroyed() && win.isVisible();
-      })) {
-        throw new Error("未能收起所有截图浮层。");
-      }
-
-      const [
-        next
-      ] = await readScreens(signal, frame.displayId, true);
+      signal.throwIfAborted();
+      next ??= await fallback(visible, frame.window, main, frame.displayId, signal);
+      signal.throwIfAborted();
 
       if (!next || needsPermission() || frame !== overlays.frame(id)) {
         throw new Error("未能重新获取屏幕，请检查录屏权限。");
@@ -57,15 +112,7 @@ export default function refreshOverlay(overlays: ReturnType<typeof createOverlay
         mime: next.mime
       };
     } finally {
-      try {
-        if (!signal.aborted) {
-          await showOverlays(visible.filter(win => {
-            return !win.isDestroyed();
-          }), frame.window);
-        }
-      } finally {
-        busy = false;
-      }
+      busy = false;
     }
   };
 }

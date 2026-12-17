@@ -4,7 +4,7 @@
 
 ## 本地运行与构建
 
-使用 Node.js 24 和 npm。macOS 开发与构建还需要 Xcode Command Line Tools，以编译 Fn 全局快捷键模块。以下命令均在仓库根目录执行。
+使用 Node.js 24 和 npm。macOS 开发与构建还需要带 macOS 14 或更新 SDK 的 Xcode Command Line Tools，用于编译 Fn 全局快捷键和原生取屏模块。以下命令均在仓库根目录执行。
 
 ### 初始化项目
 
@@ -290,9 +290,13 @@ desk-hub/
 │   │   │   │   │   ├── hideOverlay.ts               # 刷新或结束截图时收起浮层
 │   │   │   │   │   ├── index.ts                     # 统一导出屏幕采集与权限
 │   │   │   │   │   ├── IScreenImage.ts              # 显示器与原始截图的对应关系
+│   │   │   │   │   ├── loadMacCapture.ts            # 按系统版本加载原生取屏模块
+│   │   │   │   │   ├── macCapture.m                 # 用 ScreenCaptureKit 排除指定窗口并按屏取图
+│   │   │   │   │   ├── macScreens.ts                # 匹配系统窗口编号并校验各屏像素
 │   │   │   │   │   ├── needsPermission.ts           # 判断是否需要屏幕录制权限
 │   │   │   │   │   ├── overlayBitmap.ts             # 构造无压缩预览位图并校正分数缩放尺寸
 │   │   │   │   │   ├── readScreens.ts               # 按物理分辨率采集画面并处理超时
+│   │   │   │   │   ├── refreshOverlay.ts            # 刷新指定屏幕并保留选区
 │   │   │   │   │   ├── requestPermission.ts         # 引导用户打开屏幕录制权限设置
 │   │   │   │   │   ├── showOverlays.ts              # 同步显示各屏幕截图浮层并聚焦目标屏幕
 │   │   │   │   │   ├── takeScreens.ts               # 按窗口可见性和截图入口安排取屏时机
@@ -838,6 +842,7 @@ desk-hub/
 ├── scripts/
 │   ├── win7/                                        # Win7 运行时依赖、锁文件和 PDF Worker 入口
 │   ├── run-electron.mjs                             # 启动开发或预览环境，设置 macOS 应用名称和图标
+│   ├── mac-native.ts                                # 构建 macOS 全局快捷键和截图模块
 │   ├── prepare-win7-sharp.mjs                        # 获取并校验 Win7 版原生图像处理依赖
 │   ├── check-lines.mjs                              # 检查源码文件行数
 │   ├── check-win.mjs                                # 生成安装包前检查 Windows 运行时文件
@@ -870,6 +875,7 @@ desk-hub/
 │   ├── board-render.test.mjs                        # 标注增量绘制和历史回放测试
 │   ├── board.test.mjs                               # 拖动采样、帧合并和取消测试
 │   ├── capture-start.test.mjs                       # 截图浮层并行加载、多屏匹配与取消清理
+│   ├── mac-capture.test.mjs                         # 原生取屏的窗口过滤、多屏回退和刷新测试
 │   ├── overlay-bitmap.test.mjs                      # 位图方向、像素通道与分数缩放校验
 │   ├── overlay-pool.test.mjs                        # 浮层预加载、故障回退和退出清理
 │   ├── screen-acquisition.test.mjs                  # 截图时序、隐藏失败与图像格式回退
@@ -903,7 +909,7 @@ desk-hub/
 工具之间不直接导入，公共层也不依赖具体工具。运行 `npm run lint` 可检查这些依赖规则。
 
 - **截图转文字**由 [useToolNavigation.ts](src/app/renderer/hooks/useToolNavigation.ts) 接收截图、切换到 OCR 页面，再通过[工具注册表](src/app/registry/tools.tsx)把图片传给 OCR。
-- **截图启动**在启用屏幕截图或滚动截图时，为每块屏幕预加载一个空白浮层。仅在触发截图时读取屏幕。快捷键触发时，若主窗口或桌面宠物可见，先隐藏并等待桌面刷新，否则直接取屏。macOS 上会先将主窗口设为全透明再隐藏，等待至少 34 毫秒，避免截到淡出动画。普通截图优先使用无压缩位图预览，尺寸异常时回退到 PNG。所有画布就绪后一起显示，截图结束后销毁本次浮层。
+- **截图启动**时才读取屏幕。每块屏幕预加载一个空白浮层，所有画布就绪后一起显示，截图结束后销毁。普通截图优先使用无压缩位图预览。macOS 14 及以上通过 ScreenCaptureKit 从画面中排除主窗口，主窗口保持原位。按 F5 刷新时同时排除截图浮层，只更新当前屏幕并保留选区。其他系统、原生取屏不可用或滚动截图时，仍会先收起可见的主窗口再取屏。
 - **截图与贴图**共用编辑器的裁剪结果。拖动时按刷新频率更新预览，松手后在原分辨率画布上追加标注。每个贴图窗口只接收自己的 PNG，解码完成后才关闭原截图浮层。
 - **图片转文字和证件照制作**共用 [图片导入](src/shared/components/ImportArea/ImportArea.tsx)、[预览](src/shared/components/ImagePreview/ImagePreview.tsx) 和 [ONNX 推理方法](src/shared/inference/index.ts)。[图像处理子进程](src/app/main/inference.ts)按任务调用各自的 `services/engine.ts`，文字识别和人像分割算法分别维护。
 - **截图与批量加水印**共用[水印面板](src/shared/components/WatermarkDialog/WatermarkDialog.tsx)和[画布绘制方法](src/shared/utils/watermark/index.ts)。PDF 模块通过应用层调用文字识别，构建时复制 PDF.js 所需的本地字体、字符映射和解码资源。

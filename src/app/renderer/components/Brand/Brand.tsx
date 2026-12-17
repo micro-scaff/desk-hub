@@ -12,7 +12,6 @@ export default function Brand({
       type="button"
       className={styles.brand}
       aria-label="DeskHub，返回首页"
-      data-tip={onHome ? "返回首页" : "请先启用工具"}
       disabled={!onHome}
       onClick={onHome}>
       <svg

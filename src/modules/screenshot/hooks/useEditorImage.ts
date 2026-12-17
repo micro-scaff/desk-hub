@@ -29,7 +29,7 @@ export default function useEditorImage({
   source, overlay, setNotice
 }: IImageOptions): IEditorImage {
   const {
-    initial
+    initial, decoded
   } = use(CaptureContext);
 
   const [
@@ -43,6 +43,12 @@ export default function useEditorImage({
   ] = useState(initial);
 
   useEffect(() => {
+
+    // 刷新时已经解码并校验过尺寸，重建编辑器后首帧直接绘制这张图。
+    if (decoded) {
+      return;
+    }
+
     const img = new Image();
 
     function handleLoad(): void {
@@ -70,13 +76,14 @@ export default function useEditorImage({
       img.removeEventListener("error", handleError);
     };
   }, [
+    decoded,
     source,
     overlay,
     setNotice
   ]);
 
   return {
-    image,
+    image: decoded ?? image,
     selection,
     setSelection
   };

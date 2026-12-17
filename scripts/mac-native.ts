@@ -1,0 +1,89 @@
+import type {
+  Plugin
+} from "vite";
+
+import {
+  execFileSync
+} from "node:child_process";
+import {
+  dirname,
+  resolve
+} from "node:path";
+
+/** 开发和正式构建共用 Node-API。Windows 构建无需 Apple SDK。 */
+export default function macNative(): Plugin {
+  let enabled = false;
+
+  const source = resolve("src/platform/shortcuts/mac-fn.c");
+
+  const capture = resolve("src/modules/screenshot/main/screens/macCapture.m");
+
+  return {
+    name: "mac-native",
+    configResolved(config) {
+      enabled = process.platform === "darwin" && config.mode !== "win7";
+    },
+    buildStart() {
+      if (!enabled) {
+        return;
+      }
+
+      // eslint-disable-next-line unicorn/no-this-outside-of-class -- Rollup 将插件上下文绑定到 this。
+      this.addWatchFile(source);
+      // eslint-disable-next-line unicorn/no-this-outside-of-class -- 同步监听原生取屏模块。
+      this.addWatchFile(capture);
+    },
+    writeBundle(output) {
+      if (!enabled || !output.dir) {
+        return;
+      }
+
+      const include = resolve(dirname(process.execPath), "../include/node");
+
+      const options = [
+        "clang",
+        "-O2",
+        "-bundle",
+        "-undefined",
+        "dynamic_lookup",
+        "-mmacosx-version-min=12.0",
+        "-I",
+        include
+      ];
+
+      execFileSync("xcrun", [
+        ...options,
+        "-std=c11",
+        "-framework",
+        "Carbon",
+        "-framework",
+        "ApplicationServices",
+        source,
+        "-o",
+        resolve(output.dir, "mac-fn.node")
+      ], {
+        stdio: "inherit"
+      });
+      execFileSync("xcrun", [
+        ...options,
+        "-fobjc-arc",
+        "-fblocks",
+        "-framework",
+        "Foundation",
+        "-weak_framework",
+        "ScreenCaptureKit",
+        "-framework",
+        "CoreMedia",
+        "-framework",
+        "CoreVideo",
+        "-framework",
+        "CoreGraphics",
+        capture,
+        "-o",
+        resolve(output.dir, "mac-capture.node")
+      ], {
+        stdio: "inherit"
+      });
+    }
+  };
+}

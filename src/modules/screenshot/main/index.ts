@@ -66,9 +66,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
     plan.begin(options, options.size === undefined ? undefined : screen.getDisplayNearestPoint(screen.getCursorScreenPoint()));
     const main = host.getMainWindow();
 
-    let restore = false;
-
-    let wasFocused = false;
+    let wasFocused: boolean | undefined;
 
     active = new AbortController();
     const {
@@ -85,13 +83,13 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
       }
 
       signal.throwIfAborted();
-      restore = main.isVisible() && !main.isMinimized();
-      wasFocused = main.isFocused();
-
       const pending = takeScreens({
         main,
         overlayHidden: host.hideForCapture?.(signal),
-        hide: restore,
+        hide: main.isVisible() && !main.isMinimized(),
+        onHide: () => {
+          wasFocused = main.isFocused();
+        },
         tray,
         scroll,
         signal
@@ -125,7 +123,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
       active = undefined;
 
       // 还原截图前的可见性和焦点，后台发起的截图不抢占其他应用。
-      if (!quitting && restore && !main.isDestroyed() && !main.isVisible()) {
+      if (!quitting && wasFocused !== undefined && !main.isDestroyed() && !main.isVisible()) {
         if (wasFocused && !pinned) {
           main.show();
         } else {

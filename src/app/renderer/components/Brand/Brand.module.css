@@ -7,6 +7,11 @@
   border-radius: 12px;
   width: 46px;
   height: 46px;
+  cursor: default;
+}
+
+.brand:disabled {
+  opacity: 1;
 }
 
 .brand svg {

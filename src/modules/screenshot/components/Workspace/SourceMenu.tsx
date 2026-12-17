@@ -23,8 +23,10 @@ export default function SourceMenu({
   state, active, openImage, hotkey, onSettings
 }: IProps): React.JSX.Element {
   const {
-    load, capturing, paste, clearBoard
+    load, captureState, paste, clearBoard
   } = state;
+
+  const capturing = captureState === "busy";
 
   return (
     <>

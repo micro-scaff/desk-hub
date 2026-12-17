@@ -33,7 +33,7 @@ interface IActions {
 export default function registerActions({
   host, overlays, waitForActivation, capture, isScroll, select, plan, signal
 }: IActions): void {
-  const refresh = refreshOverlay(overlays);
+  const refresh = refreshOverlay(overlays, host.getMainWindow);
 
   registerOutput(host.getMainWindow, id => {
     return overlays.frame(id)?.ready === true;

@@ -43,7 +43,7 @@ function bitmapSize(width: number, height: number, bytes: number): Size | undefi
 }
 
 /** 仅供截图浮层临时显示。macOS 和 Windows 的屏幕 BGRA 像素可以直接装入 32 位 BMP。 */
-export default function overlayBitmap(thumbnail: NativeImage, display: Display): Uint8Array | undefined {
+export default function overlayBitmap(thumbnail: NativeImage | Buffer, display: Display): Uint8Array | undefined {
   const {
     scaleFactor, size
   } = display;
@@ -57,7 +57,7 @@ export default function overlayBitmap(thumbnail: NativeImage, display: Display):
   }
 
   try {
-    const bitmap = thumbnail.toBitmap({
+    const bitmap = Buffer.isBuffer(thumbnail) ? thumbnail : thumbnail.toBitmap({
       scaleFactor
     });
 
