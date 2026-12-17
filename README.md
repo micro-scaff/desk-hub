@@ -35,19 +35,17 @@ npm start
 
 先在构建机上执行 `npm ci`。Windows 安装包可以在 Mac 或 Windows 上构建，每条打包命令都会先执行类型检查和编译。
 
-| 命令                                       | 目标平台                 | 输出                                        |
-| ------------------------------------------ | ------------------------ | ------------------------------------------- |
-| `npm run pack:mac`                         | Apple Silicon Mac        | `release/*.dmg`                             |
-| `npm run pack:win64` 或 `npm run pack:win` | Windows 10 及以上，64 位 | `release/win64/*-x64.exe`                   |
-| `npm run pack:win32`                       | Windows 10，32 位        | `release/win32/*-ia32.exe`                  |
-| `npm run pack:win:all`                     | 新版 Windows 两种架构    | 分别生成上述两个 Windows 安装包             |
-| `npm run pack:win7:32`                     | Windows 7 SP1，32 位     | `release/win7/ia32/DeskHub-Win7-*-ia32.exe` |
-| `npm run pack:win7:64`                     | Windows 7 SP1，64 位     | `release/win7/x64/DeskHub-Win7-*-x64.exe`   |
-| `npm run pack:win7`                        | Windows 7 SP1 两种架构   | 分别生成两个 Win7 安装包                    |
+| 命令                                         | 目标平台          | 输出                                          |
+| -------------------------------------------- | ----------------- | --------------------------------------------- |
+| `npm run pack:win` 或 `npm run pack:win:all` | Windows 10 和 11  | `release/windows/DeskHub-*-Windows-10-11.exe` |
+| `npm run pack:win7`                          | Windows 7 SP1     | `release/win7/DeskHub-*-Windows-7-SP1.exe`    |
+| `npm run pack:mac`                           | Apple Silicon Mac | `release/*.dmg`                               |
 
-分发时请从上表对应的子目录选择带架构后缀的 Windows 安装包。旧构建可能在 `release/` 根目录留下 `DeskHub Setup 1.0.0.exe` 等文件，其中可能缺少 Windows 版 `sharp`。请将这些旧包和配套的 `.blockmap` 移到 `release-archive/` 单独保存。
+两个 Windows 离线安装包各自包含 32 位和 64 位程序。用户只需按 Windows 版本下载，安装器会自动识别系统位数，仅安装匹配的程序。分发时请使用上表中的文件。旧构建可能在 `release/` 根目录留下 `DeskHub Setup 1.0.0.exe` 等文件，其中可能缺少 Windows 版 `sharp`。请将这些旧包和配套的 `.blockmap` 移到 `release-archive/` 单独保存。
 
-首次构建需要联网下载依赖和 Electron 运行时。Windows 打包脚本在独立目录里按锁文件安装目标架构的 `sharp`。生成安装包前会读取程序、原生模块和 DLL 的文件头，检查实际架构，并核对本地推理所需的文件。
+开发时仍可分别构建 64 位或 32 位安装包。运行 `npm run pack:win64`、`npm run pack:win32`、`npm run pack:win7:64` 或 `npm run pack:win7:32`，输出目录依次为 `release/win64/`、`release/win32/`、`release/win7/x64/` 和 `release/win7/ia32/`。
+
+首次构建需要联网下载依赖和 Electron 运行时。Windows 打包脚本在临时目录里按架构依次安装锁定的依赖，分别检查程序、原生模块和 DLL 的实际架构，并核对本地推理所需的文件。两套程序都通过检查后，NSIS 才会把它们打进同一个安装包。
 
 文字识别和证件照抠图均可离线使用。普通 Windows x64 版优先使用原生 ONNX Runtime。如果原生模块因缺少系统运行库等原因无法加载，应用会自动切换到随包提供的单线程 WebAssembly，处理速度可能较慢。模型文件损坏等错误仍会正常报告。普通 32 位版和 Win7 兼容版直接使用 WebAssembly。
 
@@ -55,13 +53,13 @@ npm start
 
 每次推送到 `main` 时，[发布工作流](.github/workflows/release.yml) 会自动测试和打包。本地 `git commit` 不会触发构建。一次推送包含多个提交时，只为最后一个提交生成一份 Release。标题使用 `DeskHub` 和 `package.json` 中的版本号，例如 `DeskHub 1.0.0`。同一版本的多次构建通过 Git 标签 `build-运行编号-提交短哈希` 区分。
 
-在 [Actions](https://github.com/micro-scaff/desk-hub/actions/workflows/release.yml) 查看进度和错误日志，也可以选择 `main` 手动运行。两个平台都成功且安装包齐全后，工作流会公开发布到 [Releases](https://github.com/micro-scaff/desk-hub/releases)。发布说明顶部的下载表仅列出 5 个安装包，按系统版本和位数选择即可。例如，点击 `DeskHub-1.0.0-Windows 7 SP1 32 位.exe`，下载的文件名为 `DeskHub-1.0.0-Windows-7-SP1-32bit.exe`。
+在 [Actions](https://github.com/micro-scaff/desk-hub/actions/workflows/release.yml) 查看进度和错误日志，也可以选择 `main` 手动运行。两个平台都成功且安装包齐全后，工作流会公开发布到 [Releases](https://github.com/micro-scaff/desk-hub/releases)。展开 **Assets**，按系统选择 Windows 10 和 11、Windows 7 SP1 或 macOS Apple Silicon 安装包。
 
 仓库需要启用 GitHub Actions，并允许发布任务使用内置的 `GITHUB_TOKEN` 写入仓库内容（`contents: write`）。构建任务只需要读取权限。
 
 ### Windows 7 兼容版
 
-在「计算机 → 属性 → 系统类型」查看系统位数，选择对应的「Windows 7 SP1 64 位」或「Windows 7 SP1 32 位」安装包。普通 Windows 包使用 Electron 42，安装器会在卸载已有版本之前检查系统，低于 Windows 10 时停止安装。静默安装时返回退出码 `1150`。
+Windows 7 SP1 用户请下载「Windows 7 SP1」安装包。普通 Windows 包使用 Electron 42，安装器会在卸载已有版本之前检查系统，低于 Windows 10 时停止安装。静默安装时返回退出码 `1150`。
 
 Win7 版的图片处理仍需系统提供通用 C 运行库。若提示缺少 `api-ms-win-crt-*.dll`，请在 Win7 SP1 上通过 Windows Update 安装[微软通用 C 运行库更新 KB2999226](https://support.microsoft.com/en-us/servicing/os/windows/2020/04/update-for-universal-c-runtime-in-windows)。
 

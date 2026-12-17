@@ -1,5 +1,6 @@
 import {
-  Arch
+  Arch,
+  Platform
 } from "electron-builder";
 
 import assert from "node:assert/strict";
@@ -17,7 +18,67 @@ import {
 } from "node:path";
 import test from "node:test";
 
+import pkg from "../package.json" with { type: "json" };
 import checkWindowsPackage from "../scripts/check-win.mjs";
+import windowsInstaller from "../scripts/pack-win.mjs";
+
+test("常规版和 Win7 各生成一个包含 x64、ia32 的离线 NSIS 安装包", () => {
+  for (const win7 of [
+    false,
+    true
+  ]) {
+    const archs = win7 ? [
+      "ia32",
+      "x64"
+    ] : [
+      "x64",
+      "ia32"
+    ];
+
+    const {
+      targets, config
+    } = windowsInstaller("app", archs, win7);
+
+    const windows = targets.get(Platform.WINDOWS);
+
+    assert.deepEqual(windows.get(Arch.x64), [
+      "nsis"
+    ]);
+    assert.deepEqual(windows.get(Arch.ia32), [
+      "nsis"
+    ]);
+    assert.equal(config.concurrency.jobs, 1);
+    assert.equal(config.nsis.buildUniversalInstaller, true);
+    assert.equal(config.directories.output, win7 ? "release/win7" : "release/windows");
+    assert.equal(config.nsis.artifactName, `DeskHub-${pkg.version}-Windows-${win7 ? "7-SP1" : "10-11"}.exe`);
+    assert.equal(config.nsis.include, win7 ? undefined : "scripts/require-windows-10.nsh");
+    assert.equal(config.electronVersion, win7 ? "22.3.27" : undefined);
+  }
+});
+
+test("单架构构建不能覆盖双架构安装包，重复架构不能冒充双架构", () => {
+  for (const arch of [
+    "ia32",
+    "x64"
+  ]) {
+    const modern = windowsInstaller("app", [
+      arch
+    ], false);
+
+    const legacy = windowsInstaller("app", [
+      arch
+    ], true);
+
+    assert.equal(modern.config.directories.output, arch === "x64" ? "release/win64" : "release/win32");
+    assert.equal(legacy.config.directories.output, `release/win7/${arch}`);
+    assert.throws(() => {
+      return windowsInstaller("app", [
+        arch,
+        arch
+      ], false);
+    }, /不支持的 Windows 架构/);
+  }
+});
 
 // 只构造检查器会读取的字段。测试无需下载真实的 Windows 程序或运行安装器。
 function executable(arch, subsystem = 10) {

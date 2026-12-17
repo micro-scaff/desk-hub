@@ -25,9 +25,7 @@ import pkg from "../package.json" with { type: "json" };
 import prepareWin7Sharp from "./prepare-win7-sharp.mjs";
 import win7Runtime from "./win7/package.json" with { type: "json" };
 
-const win7 = process.argv[2] === "--win7";
-
-function prepareApp(app, arch) {
+function writeManifest(app, arch, win7) {
   const {
     name, productName, version, description, main
   } = pkg;
@@ -50,10 +48,10 @@ function prepareApp(app, arch) {
     main,
     dependencies
   }));
-  copyFileSync(win7 ? "scripts/win7/package-lock.json" : "package-lock.json", join(app, "package-lock.json"));
-  cpSync(win7 ? "dist/win7" : "out", join(app, "out"), {
-    recursive: true
-  });
+}
+
+async function installRuntime(app, arch, win7) {
+  writeManifest(app, arch, win7);
 
   // 只在临时应用目录安装目标平台的预编译包，保留本机开发环境。
   execFileSync(process.execPath, [
@@ -71,43 +69,82 @@ function prepareApp(app, arch) {
     cwd: app,
     stdio: "inherit"
   });
+
+  if (win7) {
+    await prepareWin7Sharp(app, arch);
+  }
 }
 
-async function pack(arch) {
-  if (arch !== "x64" && arch !== "ia32") {
-    throw new Error(`不支持的 Windows 架构：${arch}`);
-  }
-
-  const app = mkdtempSync(join(tmpdir(), `deskhub-${arch}-`));
-
-  try {
-    prepareApp(app, arch);
-
-    const config = {
-      directories: {
-        app,
-        output: arch === "x64" ? "release/win64" : "release/win32"
-      }
-    };
-
-    if (win7) {
-      await prepareWin7Sharp(app, arch);
-      config.electronVersion = "22.3.27";
-      config.directories.output = `release/win7/${arch}`;
-      config.nsis = {
-        artifactName: `DeskHub-Win7-${pkg.version}-${arch}.exe`
-      };
-    } else {
-      config.nsis = {
-        include: "scripts/require-windows-10.nsh"
-      };
+function windowsInstaller(app, archs, win7) {
+  const targets = archs.map(arch => {
+    if (arch !== "x64" && arch !== "ia32") {
+      throw new Error(`不支持的 Windows 架构：${arch}`);
     }
 
-    await build({
-      targets: Platform.WINDOWS.createTarget("nsis", Arch[arch]),
-      publish: "never",
-      config
+    return Arch[arch];
+  });
+
+  if (targets.length === 0 || new Set(targets).size !== targets.length) {
+    throw new Error(`不支持的 Windows 架构：${archs.join(", ")}`);
+  }
+
+  const config = {
+    directories: {
+      app
+    },
+
+    // 共用一个临时目录。上一架构拷贝和校验完成后，才允许 npm ci 替换其依赖。
+    concurrency: {
+      jobs: 1
+    },
+    beforePack(context) {
+      return installRuntime(app, Arch[context.arch], win7);
+    },
+    nsis: {}
+  };
+
+  if (win7) {
+    config.electronVersion = "22.3.27";
+  } else {
+    config.nsis.include = "scripts/require-windows-10.nsh";
+  }
+
+  // 双架构文件名包含 ${arch} 时，electron-builder 还会额外生成两个单架构包。
+  if (archs.length === 2) {
+    config.directories.output = win7 ? "release/win7" : "release/windows";
+    config.nsis.buildUniversalInstaller = true;
+    config.nsis.artifactName = `DeskHub-${pkg.version}-Windows-${win7 ? "7-SP1" : "10-11"}.exe`;
+  } else if (win7) {
+    config.directories.output = `release/win7/${archs[0]}`;
+    config.nsis.artifactName = `DeskHub-Win7-${pkg.version}-${archs[0]}.exe`;
+  } else {
+    config.directories.output = archs[0] === "x64" ? "release/win64" : "release/win32";
+  }
+
+  return {
+    targets: Platform.WINDOWS.createTarget("nsis", ...targets),
+    publish: "never",
+    config
+  };
+}
+
+if (import.meta.main) {
+  const win7 = process.argv[2] === "--win7";
+
+  const archs = process.argv.slice(win7 ? 3 : 2);
+
+  const app = mkdtempSync(join(tmpdir(), "deskhub-windows-"));
+
+  try {
+    const options = windowsInstaller(app, archs, win7);
+
+    // electron-builder 会在首次 beforePack 之前读取应用元数据。
+    writeManifest(app, archs[0], win7);
+    copyFileSync(win7 ? "scripts/win7/package-lock.json" : "package-lock.json", join(app, "package-lock.json"));
+    cpSync(win7 ? "dist/win7" : "out", join(app, "out"), {
+      recursive: true
     });
+    await build(options);
   } finally {
     rmSync(app, {
       recursive: true,
@@ -116,9 +153,4 @@ async function pack(arch) {
   }
 }
 
-const targets = process.argv.slice(win7 ? 3 : 2);
-
-for (const arch of targets) {
-  // eslint-disable-next-line no-await-in-loop -- 两次打包共用 electron-builder 的工具缓存。
-  await pack(arch);
-}
+export default windowsInstaller;

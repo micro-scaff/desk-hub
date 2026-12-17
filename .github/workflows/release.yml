@@ -19,7 +19,7 @@ jobs:
     outputs:
       version: ${{ steps.collect.outputs.version }}
     strategy:
-      # 矩阵会启动两台独立的构建机，分别生成 1 个 Mac 包和 4 个 Windows 包。
+      # 矩阵会启动两台独立的构建机，分别生成 1 个 Mac 包和 2 个 Windows 包。
       # 两台机器不共享文件，后面通过 Actions 的临时构建产物传给发布任务。
       matrix:
         os: [macos-15, windows-2025]
@@ -59,10 +59,10 @@ jobs:
         if: runner.os == 'Windows'
         shell: bash
         run: |
-          # 常规版依次生成 x64（64 位）和 ia32（32 位）两个 NSIS 安装包。
+          # 常规版和兼容版各生成一个 NSIS 安装包，安装时自动选择 x64 或 ia32。
           npm run pack:win:all
           # 在同一台现代 Windows 构建机上单独编译 Win7 SP1 兼容版，输出到 dist/win7。
-          # 兼容版使用 Electron 22 和 scripts/win7 下锁定的依赖，分别打包 x64 和 ia32。
+          # 兼容版使用 Electron 22 和 scripts/win7 下锁定的依赖。
           # scripts/check-win.mjs 会在打包时检查程序架构、最低系统版本及 sharp 所需文件。
           npm run pack:win7
 
@@ -76,14 +76,11 @@ jobs:
           version=$(node -e 'process.stdout.write(require("./package.json").version)')
           echo "version=$version" >> "$GITHUB_OUTPUT"
           mkdir installers
-          base="installers/DeskHub-${version}"
           if [[ "$RUNNER_OS" == "macOS" ]]; then
-            cp "release/DeskHub-${version}-arm64.dmg" "$base-macOS-Apple-Silicon-arm64.dmg"
+            cp "release/DeskHub-${version}-arm64.dmg" "installers/DeskHub-${version}-macOS-Apple-Silicon-arm64.dmg"
           else
-            cp "release/win64/DeskHub Setup ${version}-x64.exe" "$base-Windows-10-11-64bit.exe"
-            cp "release/win32/DeskHub Setup ${version}-ia32.exe" "$base-Windows-10-32bit.exe"
-            cp "release/win7/x64/DeskHub-Win7-${version}-x64.exe" "$base-Windows-7-SP1-64bit.exe"
-            cp "release/win7/ia32/DeskHub-Win7-${version}-ia32.exe" "$base-Windows-7-SP1-32bit.exe"
+            cp "release/windows/DeskHub-${version}-Windows-10-11.exe" installers/
+            cp "release/win7/DeskHub-${version}-Windows-7-SP1.exe" installers/
           fi
 
       # 两个平台分别上传 installers-macOS 和 installers-Windows，避免同名冲突。
@@ -106,7 +103,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      # 下载本次运行中两个平台的安装包，合并到同一目录。前面的文件名已包含平台和架构。
+      # 下载本次运行中两个平台的安装包，按系统版本区分文件名，合并到同一目录。
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           pattern: installers-*
@@ -125,9 +122,8 @@ jobs:
           # 标签示例 build-27-a1b2c3d4。重跑同一次工作流时，运行编号和提交哈希保持不变。
           tag="build-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:8}"
           title="DeskHub $VERSION"
-          url="$GITHUB_SERVER_URL/$GH_REPO/releases/download/$tag"
 
-          # 下载地址使用固定文件名，gh 的「文件名#显示名」让 Assets 和正文都能显示中文与空格。
+          # 只在 Assets 提供下载。gh 用「文件名#显示名」保留中文与空格。
           assets=()
           add_installer() {
             local file="DeskHub-$VERSION-$1" label="DeskHub-$VERSION-$2"
@@ -136,16 +132,11 @@ jobs:
               exit 1
             fi
             assets+=("$file#$label")
-            printf '| [%s](%s/%s) | %s |\n' "$label" "$url" "$file" "$3" >> notes.md
           }
 
-          echo '| 下载安装包 | 适用电脑 |' > notes.md
-          echo '| --- | --- |' >> notes.md
-          add_installer Windows-10-11-64bit.exe 'Windows 10 或 11 64 位.exe' '运行 64 位 Windows 10 或 Windows 11 的 Intel / AMD 电脑'
-          add_installer Windows-10-32bit.exe 'Windows 10 32 位.exe' '运行 32 位 Windows 10 的电脑'
-          add_installer Windows-7-SP1-64bit.exe 'Windows 7 SP1 64 位.exe' '已安装 Service Pack 1 的 64 位 Windows 7 电脑'
-          add_installer Windows-7-SP1-32bit.exe 'Windows 7 SP1 32 位.exe' '已安装 Service Pack 1 的 32 位 Windows 7 电脑'
-          add_installer macOS-Apple-Silicon-arm64.dmg 'macOS Apple Silicon ARM64.dmg' '搭载苹果 M 系列芯片的 Mac'
+          add_installer Windows-10-11.exe 'Windows 10 和 11.exe'
+          add_installer Windows-7-SP1.exe 'Windows 7 SP1.exe'
+          add_installer macOS-Apple-Silicon-arm64.dmg 'macOS Apple Silicon.dmg'
 
           if draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null); then
             # 已公开的版本保持原样。若上次上传中断并留下草稿，覆盖同名附件后继续发布。
@@ -155,7 +146,7 @@ jobs:
             # 首次发布先创建草稿并上传全部附件。用完整提交哈希绑定实际构建的代码，
             # 即使构建期间 main 又收到新提交，标签也能指向本次构建对应的源码。
             gh release create "$tag" "${assets[@]}" \
-              --draft --target "$GITHUB_SHA" --title "$title" --notes-file notes.md
+              --draft --target "$GITHUB_SHA" --title "$title" --notes ""
           fi
 
           # 连续推送时，较早的构建可能更晚完成。发布前再次读取 main 的最新提交，
@@ -163,4 +154,4 @@ jobs:
           head_sha=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
           latest=false
           if [[ "$head_sha" == "$GITHUB_SHA" ]]; then latest=true; fi
-          gh release edit "$tag" --title "$title" --notes-file notes.md --draft=false --latest="$latest"
+          gh release edit "$tag" --title "$title" --notes "" --draft=false --latest="$latest"
