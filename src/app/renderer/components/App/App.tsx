@@ -13,6 +13,9 @@ import {
 import type {
   ISettings
 } from "@/settings/schema";
+import type {
+  TPage
+} from "@/shared/contracts/tools";
 
 import {
   renderTool
@@ -39,8 +42,31 @@ export default function App({
   prefs
 }: { prefs: ISettings }): React.JSX.Element {
   const {
-    page, opened, visible, image, navigate, extract
+    page, backTarget, opened, visible, image, navigate, extract
   } = useToolNavigation(prefs.enabled);
+
+  const [
+    versions,
+    setVersions
+  ] = useState<Partial<Record<TPage, number>>>({});
+
+  useEffect(() => {
+
+    // 只重新加载导入的工具，其他已打开页面的预览与编辑状态保持不变。
+    return window.deskHub.onImported(keys => {
+      setVersions(previous => {
+        const next = {
+          ...previous
+        };
+
+        for (const key of keys) {
+          next[key] = (next[key] ?? 0) + 1;
+        }
+
+        return next;
+      });
+    });
+  }, []);
 
   const [
     warning,
@@ -79,7 +105,7 @@ export default function App({
         }).map(id => {
           return (
             <div
-              key={id}
+              key={`${id}-${versions[id] ?? 0}`}
               className={styles.page}
               hidden={page !== id}>
               <Suspense fallback={loading}>
@@ -100,7 +126,11 @@ export default function App({
 
         {page === "settings" && (
           <Suspense fallback={loading}>
-            <Preferences prefs={prefs} />
+            <Preferences
+              prefs={prefs}
+              onBack={backTarget ? () => {
+                navigate(backTarget);
+              } : undefined} />
           </Suspense>
         )}
       </main>

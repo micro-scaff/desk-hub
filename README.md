@@ -69,6 +69,8 @@ Win7 版的图片处理仍需系统提供通用 C 运行库。若提示缺少 `a
 
 ## 使用
 
+点击左上角的 DeskHub 标志返回首页，即侧边栏第一个已启用的工具（默认是「屏幕截图」）。点击「设置」标题左侧的返回箭头可回到刚才使用的工具。若该工具已停用，则返回首页。
+
 侧边栏按用途分成五组，点击组名展开或收起。按 `⌘ K`（Windows 上按 `Ctrl K`）聚焦搜索框，输入工具名、分类或英文标识（如 OCR）查找已启用的工具。用 ↑ 和 ↓ 选择，按 Enter 打开，按 Esc 退出搜索。若已将这组快捷键用于截图，搜索时再加按 Shift。设置页可以搜索全部工具，并调整是否在侧边栏和托盘中显示。
 
 | 分类       | 工具                                                                                |
@@ -83,6 +85,16 @@ Win7 版的图片处理仍需系统提供通用 C 运行库。若提示缺少 `a
 - 图片转文字和证件照制作支持拖放、粘贴或打开本地图片。模型随程序分发，来源和许可见 [NOTICE](resources/models/NOTICE.txt)。
 - 日历内置 2026、2027 年中国大陆放假调休安排，日程保存在应用用户数据目录。
 - 设置中可以调整工具开关、截图快捷键、常驻行为和主题。默认主题色为 `#8050C7`。
+
+### 换机与 CSV 数据迁移
+
+1. 在原电脑打开「设置 → 数据迁移」，点击「导出 CSV」。DeskHub 会将已保存的待办、日程、便签、应用设置和已有的宠物档案写入一个文件。
+2. 把文件复制到新电脑，在同一位置点击「导入 CSV」。核对预览中的新增、更新和相同数量，勾选需要的类别后点击「确认导入」。
+3. 导入后所选工具会重新载入数据。迁移前请保存草稿，关闭需要更新的桌面便签。此功能用于手动迁移，两台电脑之间不会自动传输数据。
+
+待办、日程和便签按编号合并。同编号以文件中的内容为准，本机独有条目保留，删除操作不会传播。选中的应用设置、宠物档案会整体替换。文件中的截图快捷键与当前系统不兼容时，保留本机快捷键。
+
+请使用 DeskHub 导出的 UTF-8 CSV 原文件（最大 32 MB）。文件包含明文数据，建议妥善保管，避免用表格软件重新保存后改变编号、时间或换行。导入前会在应用用户数据目录下保存一份 `backups/before-import.csv`，仅保留最近一次。可通过「导入 CSV」重新合并该备份，导入后新增的条目仍会保留。
 
 ### 截图与图片编辑
 
@@ -620,11 +632,23 @@ desk-hub/
 │   │   │   │   ├── createScrollBar.ts               # 创建滚动截图控制条
 │   │   │   │   ├── loadWindow.ts                    # 加载开发或生产入口并限制窗口导航
 │   │   │   │   └── webPreferences.ts                # 主窗口和浮层的预加载与隔离配置
+│   │   │   ├── transfer/                           # 数据迁移
+│   │   │   │   ├── index.ts                         # 迁移服务入口
+│   │   │   │   ├── ISnapshot.ts                     # 五类本地存档
+│   │   │   │   ├── csv/                             # 版本化 CSV 格式、字段编解码与逐行解析
+│   │   │   │   ├── readSnapshot.ts                  # 读取迁移数据
+│   │   │   │   ├── validateSnapshot.ts              # 使用各工具的存档规则校验
+│   │   │   │   ├── planImport.ts                    # 按编号合并并统计预览
+│   │   │   │   ├── verifySelection.ts               # 校验勾选项和预览后的数据变更
+│   │   │   │   ├── replaceFiles.ts                  # 暂存新文件及失败回滚
+│   │   │   │   ├── transferFile.ts                  # 原生文件选择与 CSV 读写
+│   │   │   │   └── registerTransfer.ts              # 主窗口导出、预览和确认导入
 │   │   │   ├── tray.ts                              # 托盘图标、菜单与工具入口
 │   │   │   ├── settings.ts                          # 设置读写、全局快捷键与变更通知
 │   │   │   ├── vision.ts                            # 推理进程生命周期与各工具的请求队列
 │   │   │   └── inference.ts                         # 子进程调用 OCR 或人像分割引擎
 │   │   ├── preload/
+│   │   │   ├── transfer.ts                          # 数据迁移接口
 │   │   │   └── index.ts                             # 向页面提供 window.deskHub 接口
 │   │   ├── registry/
 │   │   │   ├── tools.tsx                            # 按需加载并组合工具页面
@@ -731,6 +755,7 @@ desk-hub/
 │   │   │       ├── IWatermark.ts                    # 水印内容、样式和相对位置
 │   │   │       └── paintWatermark.ts                # 在原图选区内绘制单枚或平铺水印
 │   │   ├── contracts/
+│   │   │   ├── transfer/                            # 数据迁移类别和预览统计类型
 │   │   │   └── tools/                               # 工具标识与名称
 │   │   │       ├── index.ts                         # 统一导出工具标识与名称
 │   │   │       ├── toolIds.ts                       # 从工具分组生成导航顺序
@@ -748,6 +773,12 @@ desk-hub/
 │   │   │   ├── Appearance/
 │   │   │   │   ├── Appearance.tsx                   # 外观模式、预设色与自定义主题色
 │   │   │   │   └── Appearance.module.css
+│   │   │   ├── DataTransfer/
+│   │   │   │   ├── DataTransfer.tsx                 # CSV 导出导入与结果提示
+│   │   │   │   └── DataTransfer.module.css
+│   │   │   ├── ImportPreview/
+│   │   │   │   ├── ImportPreview.tsx                # 比对统计、选择类别和确认
+│   │   │   │   └── ImportPreview.module.css
 │   │   │   ├── General/
 │   │   │   │   ├── General.tsx                      # 快捷键录制与常驻行为
 │   │   │   │   └── General.module.css
@@ -783,6 +814,8 @@ desk-hub/
 │   └── pack-win.mjs                                 # 按目标架构安装依赖并生成 Windows 安装包
 ├── tests/                                           # Node 内置回归测试
 │   ├── app.test.mjs                                 # 设置校验与启动时的页面跳转
+│   ├── transfer-csv.test.mjs                        # CSV 往返、转义和格式校验
+│   ├── transfer-import.test.mjs                     # 合并、选择、跨平台和回滚保护
 │   ├── calendar.test.mjs                            # 日历边界、时区与日程增删改
 │   ├── inference.test.mjs                           # 原生推理库选择、缺少 DLL 时回退及离线模型推理
 │   ├── windows-package.test.mjs                     # Windows 架构、系统版本和随包依赖校验

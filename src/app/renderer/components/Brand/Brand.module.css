@@ -1,7 +1,11 @@
 .brand {
   display: flex;
+  flex: none;
   align-items: center;
-  margin: 0 0 20px 9px;
+  align-self: flex-start;
+  margin-bottom: 20px;
+  padding: 0 9px;
+  border-radius: var(--control-radius);
   font-size: 22px;
   font-weight: 730;
   letter-spacing: -0.9px;

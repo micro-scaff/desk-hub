@@ -36,6 +36,9 @@ import {
   registerSettings
 } from "./settings";
 import {
+  registerTransfer
+} from "./transfer";
+import {
   createTray
 } from "./tray";
 import {
@@ -52,10 +55,6 @@ import {
   loadWindow
 } from "./windows";
 
-/**
- * 初始化单实例事件和应用就绪回调。
- * @returns {void} 无返回值。
- */
 function initializeApp(): void {
   let main: BrowserWindow;
 
@@ -78,10 +77,6 @@ function initializeApp(): void {
     }
   }
 
-  /**
-   * 准备窗口并将偏好变更传递给各工具。
-   * @returns {void} 无返回值。
-   */
   function start(): void {
     const updateTray = createTray(showMain, () => {
       return capture(true);
@@ -102,7 +97,7 @@ function initializeApp(): void {
         }
     );
 
-    const getSettings = registerSettings(
+    const settings = registerSettings(
         capture,
         prefs => {
           tasksEnabled = prefs.enabled.tasks;
@@ -118,23 +113,28 @@ function initializeApp(): void {
     );
 
     main = createMainWindow(() => {
-      return getSettings().closeToTray;
+      return settings.getSettings().closeToTray;
     });
     navigate = createNavigation(main.webContents);
     pets = registerPets(main, createPet);
-    pets.setEnabled(getSettings().enabled.pets);
+    pets.setEnabled(settings.getSettings().enabled.pets);
 
     registerImageIo();
     registerFileExport();
     registerRename();
-    registerNotes({
-      main,
-      create: createNote
+    registerTransfer(main, {
+      ...settings,
+      isNoteOpen: registerNotes({
+        main,
+        create: createNote
+      }),
+      updateTasks,
+      refreshPets: pets.refresh
     });
     registerVision(id => {
       const {
         enabled
-      } = getSettings();
+      } = settings.getSettings();
 
       return enabled[id] || (id === "ocr" && (enabled["pdf-text"] || enabled["pdf-word"] || enabled["pdf-excel"]));
     });
@@ -147,7 +147,7 @@ function initializeApp(): void {
         return main;
       },
       canExtract: () => {
-        return getSettings().enabled.ocr;
+        return settings.getSettings().enabled.ocr;
       },
 
       // 由主窗口接收截图并切换到文字识别页，截图模块无需直接依赖识别模块。
@@ -158,14 +158,14 @@ function initializeApp(): void {
       showMain();
       const {
         enabled
-      } = getSettings();
+      } = settings.getSettings();
 
       updateCapture = captureService.setEnabled;
       updateCapture(enabled.screenshot || enabled.scroll);
     });
 
     async function capture(fromTray = false): Promise<void> {
-      if (!getSettings().enabled.screenshot) {
+      if (!settings.getSettings().enabled.screenshot) {
         return;
       }
 
@@ -183,12 +183,12 @@ function initializeApp(): void {
     loadWindow(main);
   }
 
-  app.on("second-instance", () => {
-    return showMain();
-  });
-  app.on("activate", () => {
-    return showMain();
-  });
+  function activate(): void {
+    showMain();
+  }
+
+  app.on("second-instance", activate);
+  app.on("activate", activate);
   void app.whenReady().then(start);
 }
 

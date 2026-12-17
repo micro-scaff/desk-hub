@@ -1,0 +1,79 @@
+import {
+  isAppointment
+} from "@/modules/calendar/services";
+import {
+  validNotes
+} from "@/modules/notes/utils";
+import {
+  parseHome
+} from "@/modules/pets/utils";
+import {
+  parseTasks
+} from "@/modules/tasks/utils";
+import {
+  normalizeShortcut,
+  parseSettings
+} from "@/settings/schema";
+import type {
+  ISettings
+} from "@/settings/schema";
+import {
+  toolIds
+} from "@/shared/contracts/tools";
+import {
+  isHex
+} from "@/theme/defaults";
+
+import type ISnapshot from "./ISnapshot";
+
+function validateSettings(raw?: ISettings): ISettings {
+
+  // 先按包含 Command 的完整键集校验，跨平台适配在与本机数据对比时进行。
+  if (!raw || typeof raw.closeToTray !== "boolean" || !normalizeShortcut(raw.shortcut, true)
+    || typeof raw.appearance?.primaryColor !== "string" || !isHex(raw.appearance.primaryColor)
+    || ![
+      "dark",
+      "light",
+      "system"
+    ].includes(raw.appearance.mode)
+    || toolIds.some(id => {
+      return typeof raw.enabled?.[id] !== "boolean";
+    })) {
+    throw new Error("设置数据不完整或无效。");
+  }
+
+  return parseSettings(raw, true);
+}
+
+/** 使用各工具的原生校验规则，禁止以缺失或损坏的记录覆盖本机数据。 */
+export default function validateSnapshot(input: unknown): ISnapshot {
+  const data = input as Partial<ISnapshot> | null;
+
+  if (!data || !Array.isArray(data.tasks) || data.pets === undefined) {
+    throw new Error("迁移数据不完整。");
+  }
+
+  const {
+    calendar, notes
+  } = data;
+
+  if (!Array.isArray(calendar) || !calendar.every(isAppointment) || new Set(calendar.map(item => {
+    return item.id;
+  })).size !== calendar.length) {
+    throw new Error("日程内容无效或编号重复。");
+  }
+
+  if (!validNotes(notes)) {
+    throw new Error("便签内容无效或编号重复。");
+  }
+
+  return {
+    settings: validateSettings(data.settings),
+    tasks: parseTasks(data.tasks),
+    calendar,
+    notes,
+
+    // 导入导出期间不结算宠物状态，也不为尚未打开过的工具创建档案。
+    pets: data.pets === null ? null : parseHome(data.pets, 0)
+  };
+}

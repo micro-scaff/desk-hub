@@ -1,0 +1,103 @@
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  renameSync,
+  rmSync,
+  unlinkSync,
+  writeFileSync
+} from "node:fs";
+import {
+  dirname,
+  join
+} from "node:path";
+
+interface ICommitted {
+  path: string;
+  original?: string;
+}
+
+interface IFile {
+  path: string;
+  text: string;
+}
+
+/** 所有新文件及回滚副本准备好后才逐个原子替换。临时目录与目标同卷。 */
+export default function replaceFiles(files: IFile[]): void {
+  const folders: string[] = [];
+
+  const committed: ICommitted[] = [];
+
+  let restored = true;
+
+  try {
+    const staged = files.map(({
+      path, text
+    }) => {
+      const dir = dirname(path);
+
+      mkdirSync(dir, {
+        recursive: true
+      });
+
+      const folder = mkdtempSync(join(dir, ".import-"));
+
+      folders.push(folder);
+      const pending = join(folder, "pending");
+
+      const original = existsSync(path) ? join(folder, "original") : undefined;
+
+      writeFileSync(pending, text, {
+        mode: 0o600
+      });
+
+      if (original) {
+        copyFileSync(path, original);
+      }
+
+      return {
+        path,
+        original,
+        pending
+      };
+    });
+
+    for (const file of staged) {
+      renameSync(file.pending, file.path);
+      committed.push(file);
+    }
+  } catch (error) {
+    for (const {
+      path, original
+    } of committed) {
+      try {
+        if (original) {
+          renameSync(original, path);
+        } else {
+          unlinkSync(path);
+        }
+      } catch (rollbackError) {
+        restored = false;
+        console.error(rollbackError);
+      }
+    }
+
+    throw new Error(restored ? "无法写入迁移数据，原有数据已保留。请检查磁盘空间和目录权限。" : "恢复原文件失败，请保留数据目录中的 .import- 临时文件夹并检查存档。", {
+      cause: error
+    });
+  } finally {
+    if (restored) {
+      for (const folder of folders) {
+        try {
+          rmSync(folder, {
+            recursive: true,
+            force: true
+          });
+        } catch (error) {
+          console.warn(error);
+        }
+      }
+    }
+  }
+}

@@ -20,6 +20,7 @@ import type {
 
 interface IToolNavigation {
   page: TPage;
+  backTarget: TToolId | undefined;
   opened: Set<TPage>;
   visible: TToolId[];
   image?: IImageInput & { id: string };
@@ -33,12 +34,22 @@ export function useToolNavigation(enabled: ISettings["enabled"]): IToolNavigatio
   });
 
   // 关闭全部工具后仍可进入设置，重新启用需要的工具。
-  const first = visible[0] ?? "settings";
+  const home = visible.at(0);
+
+  const first = home ?? "settings";
+
+  // 进入设置时保留当前工具，即使从托盘再次打开设置也能原路返回。
+  const [
+    tool,
+    setTool
+  ] = useState(home);
 
   const [
-    page,
-    setPage
-  ] = useState<TPage>(first);
+    settingsOpen,
+    setSettingsOpen
+  ] = useState(first === "settings");
+
+  const page = settingsOpen || !tool ? "settings" : tool;
 
   // 记录已打开的页面，切换工具时保留页面上的编辑状态。
   const [
@@ -56,7 +67,12 @@ export function useToolNavigation(enabled: ISettings["enabled"]): IToolNavigatio
   ] = useState<IToolNavigation["image"]>();
 
   const navigate = useCallback((next: TPage) => {
-    setPage(next);
+    setSettingsOpen(next === "settings");
+
+    if (next !== "settings") {
+      setTool(next);
+    }
+
     setOpened(previous => {
       return (previous.has(next) ? previous : new Set([
         ...previous,
@@ -110,6 +126,7 @@ export function useToolNavigation(enabled: ISettings["enabled"]): IToolNavigatio
 
   return {
     page,
+    backTarget: tool && visible.includes(tool) ? tool : home,
     opened,
     visible,
     image,

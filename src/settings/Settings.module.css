@@ -9,6 +9,7 @@
 }
 
 .header,
+.heading,
 .header p,
 .root h2,
 .row {
@@ -24,6 +25,15 @@
   padding: var(--page-padding) 0 18px;
   background: var(--surface);
   gap: 16px;
+}
+
+.heading {
+  gap: 10px;
+}
+
+.heading button {
+  padding: 0;
+  width: 36px;
 }
 
 .header p {

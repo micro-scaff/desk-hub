@@ -26,6 +26,11 @@ import type {
 
 const mac = process.platform === "darwin";
 
+interface ISettingsService {
+  getSettings: () => ISettings;
+  saveSettings: (value: ISettings, persist: () => void) => ISettings;
+}
+
 function readSettings(): ISettings {
   try {
     return parseSettings(readData("settings"), mac);
@@ -41,13 +46,13 @@ function readSettings(): ISettings {
  * @param capture 快捷键触发的截图操作。
  * @param onChange 设置读取或成功保存后的通知。
  * @param onSaved 工具数据保存后的通知。
- * @returns 获取当前设置的函数。
+ * @returns 读取和提交设置的接口，供常规保存与数据迁移共用。
  */
 export function registerSettings(
     capture: () => Promise<void>,
     onChange: (prefs: ISettings) => void,
     onSaved: (key: TToolId, value: unknown) => void
-): () => ISettings {
+): ISettingsService {
   let prefs = readSettings();
 
   function tryRegister(key: string): boolean {
@@ -68,9 +73,9 @@ export function registerSettings(
   ipcMain.handle("shortcut:available", () => {
     return Boolean(activeShortcut) || !prefs.enabled.screenshot;
   });
-  ipcMain.handle("settings:save", (_event, value) => {
-    const next = parseSettings(value, mac);
 
+  // 校验快捷键成功后再执行持久化。迁移可在同一次提交中写入其他存档。
+  function saveSettings(next: ISettings, persist: () => void): ISettings {
     let nextShortcut = next.enabled.screenshot ? next.shortcut : undefined;
 
     // 重试注册原来被占用的快捷键。若用户只改了其他设置，仍允许保存。
@@ -83,7 +88,7 @@ export function registerSettings(
     }
 
     try {
-      writeData("settings", next);
+      persist();
     } catch (error) {
       if (nextShortcut && nextShortcut !== activeShortcut) {
         globalShortcut.unregister(nextShortcut);
@@ -106,6 +111,14 @@ export function registerSettings(
     }
 
     return prefs;
+  }
+
+  ipcMain.handle("settings:save", (_event, value) => {
+    const next = parseSettings(value, mac);
+
+    return saveSettings(next, () => {
+      writeData("settings", next);
+    });
   });
   ipcMain.handle("data:read", (_event, key: TToolId) => {
     if (!toolIds.includes(key) || key === "pets") {
@@ -128,7 +141,10 @@ export function registerSettings(
   });
   onChange(prefs);
 
-  return () => {
-    return prefs;
+  return {
+    getSettings: () => {
+      return prefs;
+    },
+    saveSettings
   };
 }

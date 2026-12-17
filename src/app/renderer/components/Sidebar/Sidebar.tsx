@@ -56,6 +56,8 @@ export default function Sidebar({
 
   const filtering = Boolean(search.query.trim());
 
+  const home = visible.at(0);
+
   const groups = filterTools("", visible);
 
   useLayoutEffect(() => {
@@ -80,7 +82,7 @@ export default function Sidebar({
 
     focusSelectionRef.current = false;
   }, [
-    page,
+    search,
     filtering
   ]);
 
@@ -97,7 +99,9 @@ export default function Sidebar({
     <aside
       className={styles.sidebar}
       data-mac={window.deskHub.mac}>
-      <Brand />
+      <Brand onHome={home ? () => {
+        select(home);
+      } : undefined} />
 
       <ToolSearch
         shift={alternateSearch}

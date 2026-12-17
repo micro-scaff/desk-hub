@@ -1,0 +1,124 @@
+.dialog {
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  width: min(570px, 94vw);
+  max-height: calc(100vh - 56px);
+  overflow: auto;
+  color: var(--text);
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: #10102070;
+}
+
+.dialog h2 {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.file,
+.dialog label,
+.backup,
+.dialog footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.file {
+  margin: 6px 0 18px;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.dialog table {
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  border-spacing: 0;
+  width: 100%;
+  overflow: hidden;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.dialog th,
+.dialog td {
+  padding: 0 14px;
+  height: 41px;
+  font-weight: 400;
+}
+
+.dialog thead th {
+  background: var(--bg);
+  height: 36px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.dialog tbody tr {
+  position: relative;
+}
+
+.dialog tbody th,
+.dialog td {
+  border-top: 1px solid var(--border);
+}
+
+.dialog th:first-child {
+  text-align: left;
+}
+
+.dialog input {
+  position: relative;
+  margin: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.dialog label::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.dialog tr[data-enabled="false"] {
+  color: var(--muted);
+}
+
+.dialog tr[data-enabled="true"] label,
+.dialog input:enabled {
+  cursor: pointer;
+}
+
+.dialog tr[data-enabled="true"]:is(:hover, :focus-within) {
+  background: var(--accent-faint);
+}
+
+.notes {
+  display: grid;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--muted);
+  gap: 5px;
+}
+
+.backup {
+  margin-top: 5px;
+  color: var(--accent-text);
+}
+
+.dialog footer {
+  justify-content: flex-end;
+  margin-top: 22px;
+}
+
+.dialog footer span {
+  margin-right: auto;
+  font-size: 13px;
+  color: var(--muted);
+}

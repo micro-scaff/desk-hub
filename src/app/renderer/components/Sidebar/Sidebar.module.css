@@ -82,7 +82,7 @@
   border-top: 1px solid var(--border);
 }
 
-.sidebar button:hover,
+.sidebar button:where(:enabled):hover,
 .sidebar summary:hover {
   background: var(--hover);
 }

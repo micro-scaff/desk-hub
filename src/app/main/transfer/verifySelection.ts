@@ -1,0 +1,42 @@
+import {
+  isDeepStrictEqual
+} from "node:util";
+
+import type {
+  TTransferKey
+} from "@/shared/contracts/transfer";
+
+import type ISnapshot from "./ISnapshot";
+import type planImport from "./planImport";
+
+/** 用户查看预览时，便签窗仍可能写入。仅检查本次勾选的存档，避免覆盖刚保存的内容。 */
+export default function verifySelection(
+    plan: ReturnType<typeof planImport>,
+    keys: TTransferKey[],
+    current: ISnapshot,
+    isNoteOpen: (id: string) => boolean
+): void {
+  if (!Array.isArray(keys) || keys.length === 0 || keys.length > plan.preview.items.length || new Set(keys).size !== keys.length) {
+    throw new Error("请选择要导入的数据。");
+  }
+
+  for (const key of keys) {
+    const item = plan.preview.items.find(row => {
+      return row.key === key;
+    });
+
+    if (!item || !(item.added + item.updated)) {
+      throw new Error("导入选项无效，请重新选择文件。");
+    }
+
+    if (!isDeepStrictEqual(current[key], plan.base[key])) {
+      throw new Error("预览后本机数据已变化，请重新选择文件并确认。");
+    }
+  }
+
+  if (keys.includes("notes") && plan.changedNotes.some(id => {
+    return isNoteOpen(id);
+  })) {
+    throw new Error("要更新的便签正在桌面打开，请关闭对应便签后重新导入，或取消勾选便签。");
+  }
+}

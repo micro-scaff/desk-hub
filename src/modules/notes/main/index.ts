@@ -30,7 +30,7 @@ interface IHost {
 /** 同一便签仅开一个编辑窗口。按发送窗口查找记录，不接受任意编号的跨窗口写入。 */
 export function registerNotes({
   main, create
-}: IHost): void {
+}: IHost): (id: string) => boolean {
   const windows = new Map<string, BrowserWindow>();
 
   function list(): INote[] {
@@ -157,4 +157,8 @@ export function registerNotes({
     }));
     windows.get(id)?.close();
   });
+
+  return id => {
+    return windows.has(id);
+  };
 }

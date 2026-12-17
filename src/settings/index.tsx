@@ -4,12 +4,14 @@ import {
 } from "react";
 
 import {
+  ArrowLeft,
   CircleAlert,
   CircleCheck
 } from "lucide-react";
 
 import {
   Appearance,
+  DataTransfer,
   General,
   ToolSettings
 } from "./components";
@@ -24,9 +26,14 @@ const captions = {
   saved: "已保存"
 };
 
+interface IPreferencesProps {
+  prefs: ISettings;
+  onBack?: () => void;
+}
+
 export default function Preferences({
-  prefs
-}: { prefs: ISettings }): React.JSX.Element {
+  prefs, onBack
+}: IPreferencesProps): React.JSX.Element {
   const [
     error,
     setError
@@ -91,7 +98,19 @@ export default function Preferences({
   return (
     <div className={styles.root}>
       <header className={styles.header}>
-        <h1>设置</h1>
+        <div className={styles.heading}>
+          <button
+            type="button"
+            className="btn"
+            aria-label="返回"
+            title={onBack ? "返回" : "请先启用工具"}
+            disabled={!onBack}
+            onClick={onBack}>
+            <ArrowLeft aria-hidden />
+          </button>
+
+          <h1>设置</h1>
+        </div>
 
         {error ? (
           <p
@@ -129,6 +148,8 @@ export default function Preferences({
         screenshot={prefs.enabled.screenshot}
         busy={busy}
         onChange={save} />
+
+      <DataTransfer busy={busy} />
 
       <ToolSettings
         enabled={prefs.enabled}

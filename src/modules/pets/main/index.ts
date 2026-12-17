@@ -25,6 +25,7 @@ import {
 import createDesktop from "./createDesktop";
 
 interface IPetService {
+  refresh: () => void;
   setEnabled: (enabled: boolean) => void;
   hideForCapture: (signal: AbortSignal) => boolean;
 }
@@ -173,6 +174,14 @@ export function registerPets(main: BrowserWindow, create: (bounds: Rectangle) =>
 
   return {
     setEnabled,
+    refresh: () => {
+      if (!enabled) {
+        return;
+      }
+
+      setEnabled(false);
+      setEnabled(true);
+    },
     hideForCapture: desktop.hideForCapture
   };
 }

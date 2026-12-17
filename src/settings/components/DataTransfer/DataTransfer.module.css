@@ -1,0 +1,17 @@
+.actions,
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.actions button[aria-disabled="true"] {
+  opacity: 0.6;
+}
+
+.notice {
+  padding: 0 0 12px;
+  font-size: 13px;
+  color: var(--accent-text);
+  overflow-wrap: anywhere;
+}

@@ -32,6 +32,11 @@ import type {
   TToolId,
   TPage
 } from "@/shared/contracts/tools";
+import type {
+  TTransferKey
+} from "@/shared/contracts/transfer";
+
+import transfer from "./transfer";
 
 /** 只向页面传递消息内容，返回清理函数供组件卸载时移除同一个监听器。 */
 function listen<T>(channel: string, callback: (value: T) => void): () => void {
@@ -47,6 +52,10 @@ function listen<T>(channel: string, callback: (value: T) => void): () => void {
 }
 
 const deskHub = {
+  transfer,
+  onImported: (callback: (keys: TTransferKey[]) => void) => {
+    return listen("transfer:imported", callback);
+  },
   capture,
   pin,
   rename,
