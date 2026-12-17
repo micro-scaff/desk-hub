@@ -1,0 +1,90 @@
+.dialog {
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  width: 480px;
+  max-width: calc(100% - 48px);
+  color: var(--text);
+}
+
+.dialog::backdrop {
+  background: #12121b66;
+}
+
+.dialog h2 {
+  font-size: 18px;
+}
+
+.dialog p {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.dialog [role="alert"] {
+  color: var(--danger);
+}
+
+.dialog header,
+.dialog > div,
+.dialog label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dialog header {
+  justify-content: space-between;
+}
+
+.dialog > div {
+  margin-top: 16px;
+}
+
+.dialog input,
+.dialog select {
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.dialog input[type="color"] {
+  padding: 2px;
+  height: 32px;
+  cursor: pointer;
+}
+
+.dialog input[type="number"] {
+  width: 65px;
+}
+
+.dialog input[type="text"] {
+  flex: 1;
+}
+
+.dialog button {
+  padding: 4px 10px;
+}
+
+.preview {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--accent-faint);
+}
+
+.preview div {
+  width: 100%;
+}
+
+.preview span {
+  display: inline-block;
+  margin: 3px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+}

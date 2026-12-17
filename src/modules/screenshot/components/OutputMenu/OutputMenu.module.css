@@ -1,0 +1,78 @@
+.preview {
+  display: grid;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background-color: #fdfdfe;
+  background-image: repeating-conic-gradient(#e6e6ec 0% 25%, transparent 0% 50%);
+  background-size: 18px 18px;
+  height: 158px;
+  overflow: hidden;
+  place-items: center;
+}
+
+.preview canvas {
+  max-width: 100%;
+  max-height: 156px;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  min-height: 34px;
+  gap: 12px;
+}
+
+.line label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 18px;
+}
+
+.line input[type="range"] {
+  flex: 1;
+  min-width: 80px;
+  cursor: pointer;
+}
+
+.line output {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 10px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border);
+  gap: 8px;
+}
+
+.actions button {
+  justify-content: flex-start;
+}
+
+.code {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.code span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.code pre {
+  margin: 8px 0;
+  white-space: pre-wrap;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+
+.code button + button {
+  margin-left: 8px;
+}

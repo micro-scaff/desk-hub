@@ -8,6 +8,8 @@ import type {
 import type {
   IRect
 } from "../../utils/geometry";
+import PrecisionCursor from "./PrecisionCursor";
+import SizeControls from "./SizeControls";
 import styles from "./Selection.module.css";
 
 interface ISelectionProps {
@@ -17,6 +19,8 @@ interface ISelectionProps {
   height: number;
   overlay: boolean;
   dragging: boolean;
+  hasMarks: boolean;
+  select: (box: IRect) => void;
 }
 
 const handles = [
@@ -63,53 +67,68 @@ const handles = [
 ] as const;
 
 export default function Selection({
-  selection, width, height, tool, overlay, dragging
+  selection, width, height, tool, overlay, dragging, hasMarks, select
 }: ISelectionProps): JSX.Element {
-  if (!selection) {
-    return (
-      <div className={styles.shade}>
-        {!dragging && <span>拖动框选截图区域，单击选中全屏，Esc 退出</span>}
-      </div>
-    );
-  }
+  const controls = tool !== "object" && tool !== "lasso";
 
   return (
-    <div
-      className={styles.selection}
-      style={{
-        left: `${selection.x / width * 100}%`,
-        top: `${selection.y / height * 100}%`,
-        width: `${selection.width / width * 100}%`,
-        height: `${selection.height / height * 100}%`,
-        cursor: tool === "select" ? "move" : (tool === "text" ? "text" : "crosshair")
-      }}>
-      {handles.map(([
-        direction,
-        x,
-        y
-      ]) => {
-        return (
-          <div
-            key={direction}
-            data-direction={direction}
-            className={styles.handle}
-            style={{
-              left: `${x}%`,
-              top: `${y}%`,
-              cursor: `${direction}-resize`
-            }} />
-        );
-      })}
-
-      {(overlay || dragging) && (
-        <span
-          className={styles.size}
+    <>
+      {selection ? (
+        <div
+          className={styles.selection}
           style={{
-            top: selection.y < 40 * (window.devicePixelRatio || 1) ? "8px" : "-32px"
+            left: `${selection.x / width * 100}%`,
+            top: `${selection.y / height * 100}%`,
+            width: `${selection.width / width * 100}%`,
+            height: `${selection.height / height * 100}%`,
+            cursor: tool === "select" ? "move" : (tool === "text" ? "text" : "crosshair")
           }}>
-          {`${selection.width} × ${selection.height}`}
-        </span>
+          {controls && handles.map(([
+            direction,
+            x,
+            y
+          ]) => {
+            return (
+              <div
+                key={direction}
+                data-direction={direction}
+                className={styles.handle}
+                style={{
+                  left: `${x}%`,
+                  top: `${y}%`,
+                  cursor: `${direction}-resize`
+                }} />
+            );
+          })}
+
+          {!overlay && controls && dragging && (
+            <span
+              className={styles.size}
+              style={{
+                top: selection.y < 40 * (window.devicePixelRatio || 1) ? "8px" : "-32px"
+              }}>
+              {`${selection.width} × ${selection.height}`}
+            </span>
+          )}
+        </div>
+      ) : <div className={styles.shade} />}
+
+      {overlay && controls && (
+        <SizeControls
+          width={width}
+          height={height}
+          selection={selection}
+          select={select}
+          dragging={dragging}
+          hasMarks={hasMarks} />
       )}
-    </div>
+
+      {overlay && tool === "select" && !dragging && (
+        <PrecisionCursor
+          width={width}
+          height={height}
+          select={select} />
+      )}
+    </>
   );
 }

@@ -14,52 +14,63 @@ import Selection from "../Selection/Selection";
 import {
   useBoardDrag
 } from "../../hooks";
+import useObjectGesture from "../../hooks/useObjectGesture";
+import useObjectKeys from "../../hooks/useObjectKeys";
 import type {
   IBoardControls
 } from "../../types";
 import {
   paintCommitted
 } from "../../utils/drawing";
-import type {
-  TAnnotation
-} from "../../utils/drawing";
+import {
+  imageBounds,
+  toPoint
+} from "../../utils/geometry";
+import Handles from "./Handles";
+import LabelInput from "./LabelInput";
 import styles from "./Board.module.css";
 
 interface IBoardProps extends IBoardControls {
   overlay: boolean;
-  marks: TAnnotation[];
   copy: () => void;
 }
 
 export default function Board(props: IBoardProps): JSX.Element {
   const {
-    image, canvas, overlay, tool, marks, commit, copy
+    image, canvas, overlay, tool, marks, objects, commit, copy, replace, polyline: poly
   } = props;
 
   const {
-    preview, selection, label, dragging, clearLabel, start, update, stop
-  } = useBoardDrag(props);
+    preview, selection, label, dragging, setLabel, start, update, stop
+  } = useBoardDrag(props, poly.append);
+
+  const edit = useObjectGesture(props);
+
+  const picking = tool === "object" || tool === "lasso";
 
   const sceneRef = useRef<ReturnType<typeof paintCommitted> | undefined>(undefined);
 
+  const bounds = imageBounds(image);
+
   const {
-    naturalWidth: width, naturalHeight: height
-  } = image;
+    width, height
+  } = bounds;
+
+  const scene = edit.draft ?? marks;
+
+  const active = dragging || Boolean(edit.draft || edit.outline);
+
+  useObjectKeys(props, Boolean(poly.line), poly.finish);
 
   useLayoutEffect(() => {
-    if (!canvas.current) {
-      return;
+    if (canvas.current) {
+      sceneRef.current = paintCommitted(getCanvasContext(canvas.current), image, scene, sceneRef.current);
     }
-
-    const context = getCanvasContext(canvas.current);
-
-    sceneRef.current = paintCommitted(context, image, marks, sceneRef.current);
   }, [
     canvas,
     image,
-    marks
+    scene
   ]);
-
   useLayoutEffect(() => {
     if (overlay) {
       window.deskHub.capture.ready();
@@ -75,27 +86,66 @@ export default function Board(props: IBoardProps): JSX.Element {
       height: `min(100cqh, ${(100 * height) / width}cqw)`
     };
 
+  function finish(value: string): void {
+    if (label && value.trim() && label.text !== value) {
+      const next = {
+        ...label,
+        text: value
+      };
+
+      if (label.id) {
+        replace(marks.map(mark => {
+          return mark === label ? next : mark;
+        }));
+      } else {
+        commit(next);
+      }
+    }
+
+    setLabel(undefined);
+  }
+
   return (
     <div
       className={styles.board}
       data-overlay={overlay}
-      data-dragging={dragging}
+      data-dragging={active}
       style={boardSize}
-      onPointerDown={start}
-      onPointerMove={update}
+      onPointerDown={picking ? edit.start : start}
+      onPointerMove={event => {
+        if (picking) {
+          edit.drag(event);
+        } else if (poly.line) {
+          poly.setCursor(toPoint(event, event.currentTarget.getBoundingClientRect(), bounds, selection));
+        } else {
+          update(event);
+        }
+      }}
       onPointerUp={event => {
-        stop(event);
+        if (picking) {
+          edit.drag(event, true);
+        } else {
+          stop(event);
+        }
       }}
       onPointerCancel={event => {
+        edit.cancel();
         stop(event, true);
       }}
       onLostPointerCapture={event => {
-        if (event.target === event.currentTarget) {
-          stop(event, true);
+        if (event.target !== event.currentTarget) {
+          return;
         }
+
+        edit.cancel();
+        stop(event, true);
       }}
       onDoubleClick={event => {
-        if (tool === "select" && selection && !(event.target as HTMLElement).dataset.direction) {
+        if (poly.line) {
+          poly.finish();
+        } else if (picking && objects[0]?.tool === "text") {
+          setLabel(objects[0]);
+        } else if (tool === "select" && selection && !(event.target as HTMLElement).dataset.direction) {
           copy();
         }
       }}>
@@ -117,43 +167,27 @@ export default function Board(props: IBoardProps): JSX.Element {
         tool={tool}
         selection={selection}
         overlay={overlay}
-        dragging={dragging} />
+        dragging={active}
+        select={props.select}
+        hasMarks={marks.length > 0} />
+
+      <Handles
+        width={width}
+        height={height}
+        line={poly.line}
+        cursor={poly.cursor}
+        objects={scene.filter(mark => {
+          return objects.some(item => {
+            return item.id === mark.id;
+          });
+        })}
+        outline={edit.outline} />
 
       {label && (
-        <input
-          className={styles.label}
-          aria-label="输入标注文字"
-          autoFocus
-          style={{
-            left: `${(label.points[0].x / width) * 100}%`,
-            top: `${(label.points[0].y / height) * 100}%`,
-            color: label.color
-          }}
-          onKeyDown={event => {
-            if (event.nativeEvent.isComposing) {
-              return;
-            }
-
-            if (event.key === "Escape") {
-              event.currentTarget.value = "";
-            }
-
-            if (event.key === "Enter" || event.key === "Escape") {
-              event.currentTarget.blur();
-            }
-
-            event.stopPropagation();
-          }}
-          onBlur={event => {
-            if (event.currentTarget.value.trim()) {
-              commit({
-                ...label,
-                text: event.currentTarget.value
-              });
-            }
-
-            clearLabel();
-          }} />
+        <LabelInput
+          label={label}
+          image={bounds}
+          finish={finish} />
       )}
     </div>
   );

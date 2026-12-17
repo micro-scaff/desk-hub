@@ -8,73 +8,53 @@ import type {
 } from "react";
 
 import PinToolbar from "../PinToolbar/PinToolbar";
-import {
-  usePinCommands,
-  usePinGestures
-} from "../../hooks";
+import PinCard from "../PinCard/PinCard";
+import PinSelect from "../PinSelect/PinSelect";
+import PinSize from "../PinSelect/PinSize";
+import usePinState from "../../hooks/usePinState";
+import usePinCommands from "../../hooks/usePinCommands";
+import usePinGestures from "../../hooks/usePinGestures";
+import usePinImage from "../../hooks/usePinImage";
+import addPinInput from "../../utils/pin/addPinInput";
 import styles from "./PinWindow.module.css";
 
-/** 独立贴图窗口只接收自己的图片。初次显示时工具条即可操作。 */
 export default function PinWindow(): JSX.Element {
   const rootRef = useRef<HTMLDivElement>(null);
+
+  const ref = useRef<HTMLImageElement>(null);
 
   const [
     image,
     setImage
-  ] = useState<{
-    blob: Blob;
-    url: string;
-  }>();
+  ] = useState<HTMLImageElement>();
 
   const {
-    notice, pinned, run
-  } = usePinCommands(image?.blob);
+    state, url
+  } = usePinState();
+
+  const {
+    notice, setNotice, mode, cancel, run
+  } = usePinCommands(state);
 
   usePinGestures(rootRef, run);
+  const style = usePinImage(ref, state, Boolean(mode));
 
   const {
     pin
   } = window.deskHub;
 
   useEffect(() => {
-    let disposed = false;
+    const paste = (event: ClipboardEvent): void => {
+      void addPinInput(event, setNotice);
+    };
 
-    let url: string | undefined;
-
-    void pin.
-        image().
-        then(png => {
-          if (disposed) {
-            return;
-          }
-
-          const blob = new Blob([
-            new Uint8Array(png)
-          ], {
-            type: "image/png"
-          });
-
-          url = URL.createObjectURL(blob);
-          setImage({
-            blob,
-            url
-          });
-        }).
-        catch(() => {
-          if (!disposed) {
-            pin.ready(false);
-          }
-        });
+    window.addEventListener("paste", paste);
 
     return () => {
-      disposed = true;
-
-      if (url) {
-        URL.revokeObjectURL(url);
-      }
+      window.removeEventListener("paste", paste);
     };
   }, [
-    pin
+    setNotice
   ]);
 
   return (
@@ -82,17 +62,28 @@ export default function PinWindow(): JSX.Element {
       ref={rootRef}
       className={styles.frame}
       aria-label="桌面贴图"
+      data-selected={state?.selected}
+      data-bg={state?.background}
+      onDrop={event => {
+        void addPinInput(event, setNotice);
+      }}
+      onDragOver={event => {
+        event.preventDefault();
+      }}
       onDoubleClick={event => {
-        if (!(event.target as HTMLElement).closest("button")) {
+        if (!mode && !(event.target as HTMLElement).closest("button,input,textarea,[data-control]")) {
           pin.close();
         }
       }}>
-      {image && (
+      {url && (
         <img
-          src={image.url}
+          src={url}
+          ref={ref}
+          style={style}
           alt="桌面贴图"
           draggable={false}
-          onLoad={() => {
+          onLoad={event => {
+            setImage(event.currentTarget);
             pin.ready(true);
           }}
           onError={() => {
@@ -100,9 +91,32 @@ export default function PinWindow(): JSX.Element {
           }} />
       )}
 
-      <PinToolbar
-        pinned={pinned}
-        run={run} />
+      {state?.card && (
+        <PinCard
+          card={state.card}
+          notice={setNotice} />
+      )}
+
+      {state && !mode && (
+        <PinToolbar
+          state={state}
+          run={run} />
+      )}
+
+      {state && mode === "size" && (
+        <PinSize
+          state={state}
+          cancel={cancel}
+          notice={setNotice} />
+      )}
+
+      {mode && mode !== "size" && image && (
+        <PinSelect
+          mode={mode}
+          image={image}
+          cancel={cancel}
+          notice={setNotice} />
+      )}
 
       {notice && (
         <span

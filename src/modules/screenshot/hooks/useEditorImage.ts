@@ -1,8 +1,10 @@
 import {
+  use,
   useEffect,
   useState
 } from "react";
 
+import CaptureContext from "../components/Overlay/CaptureContext";
 import {
   imageBounds
 } from "../utils/geometry";
@@ -26,6 +28,10 @@ interface IEditorImage {
 export default function useEditorImage({
   source, overlay, setNotice
 }: IImageOptions): IEditorImage {
+  const {
+    initial
+  } = use(CaptureContext);
+
   const [
     image,
     setImage
@@ -34,7 +40,7 @@ export default function useEditorImage({
   const [
     selection,
     setSelection
-  ] = useState<IRect>();
+  ] = useState(initial);
 
   useEffect(() => {
     const img = new Image();

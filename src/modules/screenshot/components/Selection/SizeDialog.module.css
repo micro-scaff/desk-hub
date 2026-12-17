@@ -1,0 +1,65 @@
+.dialog {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  width: 336px;
+  cursor: default;
+  color: var(--text);
+}
+
+.dialog::backdrop {
+  background: #10111840;
+}
+
+.dialog form {
+  display: grid;
+  gap: 14px;
+}
+
+.dialog h2 {
+  font-size: 17px;
+}
+
+.dialog form > div,
+.dialog label,
+.dialog footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dialog label,
+.dialog form > div {
+  font-size: 14px;
+}
+
+.dialog input,
+.dialog select {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--bg);
+  width: 96px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dialog select {
+  width: 184px;
+}
+
+.dialog p {
+  font-size: 13px;
+  white-space: normal;
+  color: var(--muted);
+}
+
+.dialog p[role="alert"] {
+  color: var(--danger);
+}
+
+.dialog footer {
+  justify-content: flex-end;
+}

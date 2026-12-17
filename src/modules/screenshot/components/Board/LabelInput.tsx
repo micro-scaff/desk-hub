@@ -1,0 +1,66 @@
+import type {
+  JSX
+} from "react";
+
+import type {
+  IShape
+} from "../../utils/drawing";
+import type {
+  IRect
+} from "../../utils/geometry";
+import styles from "./Board.module.css";
+
+interface IProps {
+  label: IShape;
+  image: IRect;
+  finish: (value: string) => void;
+}
+
+export default function LabelInput({
+  label, image, finish
+}: IProps): JSX.Element {
+  const [
+    p
+  ] = label.points;
+
+  return (
+    <textarea
+      className={styles.label}
+      aria-label="输入标注文字"
+      autoFocus
+      rows={2}
+      title="Enter 确认，Shift + Enter 换行，Esc 取消"
+      defaultValue={label.text}
+      style={{
+        left: `${Math.max(0, Math.min(70, (p.x / image.width) * 100))}%`,
+        top: `${Math.max(0, Math.min(75, (p.y / image.height) * 100))}%`,
+        color: label.color,
+        background: label.backgroundOpacity ? label.background : undefined
+      }}
+      onKeyDown={event => {
+        event.stopPropagation();
+
+        if (event.nativeEvent.isComposing) {
+          return;
+        }
+
+        if (event.key === "Escape") {
+          event.currentTarget.value = "";
+        }
+
+        if ((event.key === "Enter" && !event.shiftKey) || event.key === "Escape") {
+          event.preventDefault();
+          event.currentTarget.blur();
+        }
+      }}
+      onPointerDown={event => {
+        return event.stopPropagation();
+      }}
+      onDoubleClick={event => {
+        return event.stopPropagation();
+      }}
+      onBlur={event => {
+        return finish(event.target.value);
+      }} />
+  );
+}

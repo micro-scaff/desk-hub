@@ -1,19 +1,15 @@
 import {
   BrowserWindow,
   clipboard,
-  dialog,
   ipcMain,
   nativeImage
 } from "electron";
 
-import {
-  writeFile
-} from "node:fs/promises";
-
+import saveImageAs from "./saveImageAs";
 import validateImage from "./validateImage";
 
 /** 剪贴板和文件写入都由主进程执行，保存对话框归属于发起请求的窗口。 */
-export default function registerImageIo(): void {
+export default function registerImageIo(hideForSave?: (owner: BrowserWindow) => (() => void) | undefined): void {
   ipcMain.handle("image:copy", (_event, bytes: Uint8Array) => {
     validateImage(bytes);
     const image = nativeImage.createFromBuffer(Buffer.from(bytes));
@@ -43,25 +39,6 @@ export default function registerImageIo(): void {
       return false;
     }
 
-    const result = await dialog.showSaveDialog(window, {
-      title: "保存图片",
-      defaultPath: `DeskHub-${Date.now()}.${format}`,
-      filters: [
-        {
-          name: format.toUpperCase(),
-          extensions: [
-            format
-          ]
-        }
-      ]
-    });
-
-    if (!result.filePath || result.canceled) {
-      return false;
-    }
-
-    await writeFile(result.filePath, bytes);
-
-    return true;
+    return saveImageAs(window, bytes, format, hideForSave);
   });
 }

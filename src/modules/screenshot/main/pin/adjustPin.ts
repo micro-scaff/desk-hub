@@ -28,7 +28,7 @@ export default function adjustPin(pin: IPin, action: TPinCommand, delta: number)
 
   switch (action) {
     case "toggle": {
-      setPinned(win, !pin.pinned);
+      setPinned(win, !pin.pinned, pin.spaces);
       pin.pinned = win.isAlwaysOnTop();
 
       break;
@@ -50,10 +50,11 @@ export default function adjustPin(pin: IPin, action: TPinCommand, delta: number)
 
       const scale = action === "zoom" ? pin.scale * Math.exp(clamp(delta, -1, 1)) : (action === "actual" ? 1 : pin.originalScale);
 
-      const next = zoomLayout(size, current, display.workArea, scale, cursor);
+      const next = zoomLayout(pin.thumb?.region ?? size, current, display.workArea, scale, cursor);
 
       win.setBounds(next.bounds);
       pin.scale = next.scale;
+      pin.stretch = false;
 
       if (action === "reset") {
         pin.opacity = 1;

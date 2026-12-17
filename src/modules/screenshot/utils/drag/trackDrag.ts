@@ -8,12 +8,15 @@ import type {
 import {
   toPoint
 } from "../geometry";
+import isFreehand from "../drawing/isFreehand";
+import constrainPoint from "./constrainPoint";
 import type TDrag from "./TDrag";
 import extendMark from "./extendMark";
 import selectionAt from "./selectionAt";
 
 interface IDragOptions {
   action: TDrag;
+  ratio?: number;
   rect: DOMRect;
   bounds: IRect;
   previewSelection: (box?: IRect) => void;
@@ -29,7 +32,7 @@ interface ITracking {
 
 /** 采样与显示分开。移动期间每个屏幕刷新周期最多绘制一次，松手时同步处理最后一个坐标。 */
 export default function trackDrag({
-  action, rect, bounds, previewSelection, previewMark, select, commit
+  action, ratio, rect, bounds, previewSelection, previewMark, select, commit
 }: IDragOptions, clock: Pick<Window, "requestAnimationFrame" | "cancelAnimationFrame"> = window): ITracking {
   let frame: number | undefined;
 
@@ -46,7 +49,7 @@ export default function trackDrag({
 
   function draw(final = false): void {
     if (action.type !== "paint") {
-      const next = selectionAt(action, point, bounds, final);
+      const next = selectionAt(action, point, bounds, final, ratio);
 
       if (final) {
         select(next);
@@ -57,7 +60,7 @@ export default function trackDrag({
       return;
     }
 
-    const mark = action.mark.tool === "pen" ? action.mark : extendMark(action.mark, point);
+    const mark = isFreehand(action.mark) ? action.mark : extendMark(action.mark, point);
 
     if (!final) {
       previewMark(mark);
@@ -69,7 +72,7 @@ export default function trackDrag({
       origin
     ] = mark.points;
 
-    const mask = mark.tool === "mosaic" || typeof mark.tool === "object";
+    const mask = mark.tool === "mosaic" || mark.tool === "blur" || mark.tool === "lens" || ((mark.tool === "marker" || mark.tool === "eraser") && !isFreehand(mark)) || typeof mark.tool === "object";
 
     // 零面积的遮挡不产生历史记录，保留原有的重做栈。
     if (!mask || (origin.x !== point.x && origin.y !== point.y)) {
@@ -80,11 +83,15 @@ export default function trackDrag({
   function sample(event: PointerEvent): void {
     point = toPoint(event, rect, bounds, action.type === "paint" ? action.bounds : bounds);
 
+    if (action.type === "paint") {
+      point = constrainPoint(action.mark, point, action.bounds, event.shiftKey);
+    }
+
     if (action.type === "select" && (point.x !== action.start.x || point.y !== action.start.y)) {
       action.moved = true;
     }
 
-    if (action.type === "paint" && action.mark.tool === "pen") {
+    if (action.type === "paint" && isFreehand(action.mark)) {
       const {
         points
       } = action.mark;
@@ -99,7 +106,7 @@ export default function trackDrag({
   }
 
   function update(event: PointerEvent, final = false): void {
-    if ((action.type === "paint" && action.mark.tool === "pen") || action.type === "select") {
+    if ((action.type === "paint" && isFreehand(action.mark)) || action.type === "select") {
       const samples = event.getCoalescedEvents?.() ?? [];
 
       for (const entry of samples) {

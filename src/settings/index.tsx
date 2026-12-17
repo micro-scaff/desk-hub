@@ -18,6 +18,7 @@ import {
 import type {
   ISettings
 } from "./schema";
+import Capture from "./components/Capture/Capture";
 import styles from "./Settings.module.css";
 
 const captions = {
@@ -149,6 +150,7 @@ export default function Preferences({
         busy={busy}
         onChange={save} />
 
+      <Capture />
       <DataTransfer busy={busy} />
 
       <ToolSettings

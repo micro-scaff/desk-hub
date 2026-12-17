@@ -1,127 +1,93 @@
-import {
-  useState
-} from "react";
 import type {
   JSX
 } from "react";
 
 import {
-  ChevronLeft,
-  ChevronRight,
-  Copy,
-  Download,
-  MoreHorizontal,
   Pin,
   PinOff,
-  RotateCcw,
-  X
+  Minimize2,
+  Maximize2,
+  Crop,
+  MoreHorizontal,
+  X,
+  Copy
 } from "lucide-react";
 
-import type {
-  TPinCommand
-} from "../../types";
+import type IPinState from "../../types/IPinState";
+import type TPinCommand from "../../types/TPinCommand";
 import styles from "./PinToolbar.module.css";
 
 interface IProps {
-  pinned: boolean;
+  state: IPinState;
   run: (action: TPinCommand) => Promise<void>;
 }
 
-/** 贴图显示时直接展开。收起状态只属于当前窗口，鼠标离开、拖动、缩放都不会改变它。 */
 export default function PinToolbar({
-  pinned, run
+  state, run
 }: IProps): JSX.Element {
-  const [
-    collapsed,
-    setCollapsed
-  ] = useState(false);
-
-  const label = collapsed ? "展开工具条" : "收起工具条";
+  const actions: Array<{
+    title: string;
+    command: TPinCommand;
+    icon: typeof Pin;
+  }> = [
+    {
+      title: state.pinned ? "取消置顶 (T)" : "始终置顶 (T)",
+      command: "toggle",
+      icon: state.pinned ? Pin : PinOff
+    },
+    state.card
+      ? {
+        title: "复制内容",
+        command: "copy",
+        icon: Copy
+      }
+      : {
+        title: "裁剪图片",
+        command: "crop",
+        icon: Crop
+      },
+    {
+      title: state.thumb ? "还原缩略图 (M)" : "快速缩略 (M)",
+      command: "thumb",
+      icon: state.thumb ? Maximize2 : Minimize2
+    },
+    {
+      title: "更多贴图操作",
+      command: "edit",
+      icon: MoreHorizontal
+    },
+    {
+      title: "关闭贴图 (Esc)",
+      command: "close",
+      icon: X
+    }
+  ];
 
   return (
     <div
       role="toolbar"
       aria-label="贴图工具"
       className={styles.actions}>
-      <button
-        type="button"
-        className={styles.more}
-        aria-label="更多贴图操作"
-        title="更多贴图操作"
-        onClick={() => {
-          window.deskHub.pin.menu();
-        }}>
-        <MoreHorizontal />
-      </button>
+      {actions.map(({
+        title, command, icon
+      }) => {
+        const Icon = icon;
 
-      <button
-        type="button"
-        className={styles.fold}
-        aria-label={label}
-        title={label}
-        aria-expanded={!collapsed}
-        onClick={() => {
-          setCollapsed(!collapsed);
-        }}>
-        {collapsed ? <ChevronLeft /> : <ChevronRight />}
-      </button>
-
-      <div
-        className={styles.items}
-        data-collapsed={collapsed}>
-        <button
-          type="button"
-          title="复制图片"
-          aria-label="复制图片"
-          onClick={() => {
-            void run("copy");
-          }}>
-          <Copy />
-        </button>
-
-        <button
-          type="button"
-          title="保存图片"
-          aria-label="保存图片"
-          onClick={() => {
-            void run("save");
-          }}>
-          <Download />
-        </button>
-
-        <button
-          type="button"
-          title="还原大小和透明度 (0)"
-          aria-label="还原大小和透明度"
-          className={styles.reset}
-          onClick={() => {
-            void run("reset");
-          }}>
-          <RotateCcw />
-        </button>
-
-        <button
-          type="button"
-          title={pinned ? "取消置顶 (T)" : "始终置顶 (T)"}
-          aria-label={pinned ? "取消置顶" : "始终置顶"}
-          aria-pressed={pinned}
-          onClick={() => {
-            void run("toggle");
-          }}>
-          {pinned ? <Pin /> : <PinOff />}
-        </button>
-
-        <button
-          type="button"
-          title="关闭贴图 (Esc)"
-          aria-label="关闭贴图"
-          className={styles.close}
-          onClick={() => {
-            void run("close");
-          }}>
-          <X />
-        </button>
-      </div>
+        return (
+          <button
+            key={command}
+            type="button"
+            title={title}
+            aria-label={title}
+            data-action={command}
+            aria-pressed={command === "toggle" ? state.pinned : undefined}
+            onClick={() => {
+              void run(command);
+            }}>
+            <Icon aria-hidden />
+          </button>
+        );
+      })}
     </div>
   );
 }

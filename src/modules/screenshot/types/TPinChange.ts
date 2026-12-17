@@ -1,0 +1,33 @@
+import type {
+  IRect
+} from "@/shared/utils/geometry";
+
+import type TPinBackground from "./TPinBackground";
+
+type TPinChange =
+  | {
+    kind: "crop" | "region";
+    rect: IRect;
+  }
+  | { kind: "left" | "right" | "horizontal" | "vertical" | "gray" | "invert" | "undo" | "original" }
+  | {
+    kind: "resize";
+    width: number;
+    height: number;
+    lock: boolean;
+  }
+  | { kind: "thumb" | "solo" | "select" | "spaces" }
+  | {
+    kind: "card";
+    text: string;
+  }
+  | {
+    kind: "group";
+    group: string;
+  }
+  | {
+    kind: "background";
+    value?: TPinBackground;
+  };
+
+export type { TPinChange as default };

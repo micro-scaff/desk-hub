@@ -6,17 +6,40 @@ import type {
   IRect
 } from "@/shared/utils/geometry";
 
+import type ICaptureOptions from "./types/ICaptureOptions";
+
 interface ICaptureFrame {
   bytes: Uint8Array<ArrayBuffer>;
   mime: "image/bmp" | "image/png";
   canExtract: boolean;
   scrolling: boolean;
+  initial?: IRect;
 }
 
 /** 截图浮层通过专用通道获取图像并回传结果，取消时不携带图像数据。 */
 export const capture = {
-  start: (): Promise<Uint8Array | undefined> => {
-    return ipcRenderer.invoke("capture:start");
+  start: (options?: ICaptureOptions): Promise<Uint8Array | undefined> => {
+    return ipcRenderer.invoke("capture:start", options);
+  },
+  abortDelay: () => {
+    ipcRenderer.send("capture:abort-delay");
+  },
+  onCountdown: (callback: (seconds: number) => void) => {
+    const receive = (_event: Electron.IpcRendererEvent, seconds: number): void => {
+      callback(seconds);
+    };
+
+    ipcRenderer.on("capture:countdown", receive);
+
+    return () => {
+      ipcRenderer.off("capture:countdown", receive);
+    };
+  },
+  remember: (box: IRect) => {
+    ipcRenderer.send("capture:remember", box);
+  },
+  refresh: (): Promise<Pick<ICaptureFrame, "bytes" | "mime">> => {
+    return ipcRenderer.invoke("capture:refresh");
   },
   scroll: (): Promise<Uint8Array | undefined> => {
     return ipcRenderer.invoke("capture:scroll");

@@ -1,0 +1,46 @@
+.choices {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.choices button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.choices button {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.path {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.args {
+  flex: 1;
+  min-width: 240px;
+}
+
+.args textarea,
+.choices select {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--bg);
+  font-size: 13px;
+}
+
+.args textarea {
+  display: block;
+  margin-top: 8px;
+  width: 100%;
+  resize: vertical;
+}
+
+.error {
+  padding-block: 12px;
+}

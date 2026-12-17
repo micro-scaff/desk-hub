@@ -8,7 +8,8 @@
   border-radius: 13px;
   box-shadow: var(--shadow);
   background: var(--surface);
-  gap: clamp(3px, 0.55vw, 9px);
+  max-width: min(990px, 100%);
+  gap: 3px;
 }
 
 .toolbar[data-floating="true"] {
@@ -16,11 +17,11 @@
   left: 0;
   z-index: 3;
   box-shadow: 0 6px 24px #08081238;
-  max-width: calc(100% - 4px);
+  max-width: min(990px, calc(100% - 4px));
   transform: translateX(clamp(2px, calc(var(--selection-right) - 100%), calc(100vw - 100% - 2px)));
 }
 
-.toolbar button {
+.toolbar :where(button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -69,14 +70,40 @@
     gap: 2px;
   }
 
-  .toolbar button {
+  .toolbar :where(button) {
     padding: 0 5px;
     min-width: 30px;
   }
 }
 
+@container (max-width: 840px) {
+  .action {
+    display: none;
+  }
+
+  .toolbar .confirm {
+    padding: 0 6px;
+  }
+}
+
+@container (max-width: 705px) {
+  .toolbar {
+    padding-inline: 5px;
+    gap: 1px;
+  }
+
+  .toolbar :where(button) {
+    padding: 0 3px;
+    min-width: 27px;
+  }
+
+  .toolbar > span {
+    margin: 0 1px;
+  }
+}
+
 /* 窄窗口优先保留贴图、复制的文字，避免按钮换行挤压画布。 */
-@container (max-width: 850px) {
+@container (max-width: 940px) {
   .caption {
     display: none;
   }
@@ -89,7 +116,7 @@
     gap: 1px;
   }
 
-  .toolbar[data-floating="true"] button {
+  .toolbar[data-floating="true"] > button {
     padding: 0 4px;
     min-width: 28px;
   }

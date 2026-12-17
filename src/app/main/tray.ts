@@ -9,6 +9,7 @@ import {
   join
 } from "node:path";
 
+import pinTray from "@/modules/screenshot/main/pin/pinTray";
 import type {
   ISettings
 } from "@/settings/schema";
@@ -56,6 +57,20 @@ export function createTray(showMain: (page?: TPage) => void, capture: () => Prom
         type: "separator"
       },
 
+      ...(prefs.enabled.screenshot || prefs.enabled.scroll ? [
+        {
+          label: "从剪贴板贴图",
+          click: () => {
+            void pinTray.run();
+          }
+        }
+      ] : []),
+      {
+        label: "显示全部贴图",
+        click: () => {
+          pinTray.restore?.();
+        }
+      },
       ...toolGroups.map(({
         label, ids
       }) => {

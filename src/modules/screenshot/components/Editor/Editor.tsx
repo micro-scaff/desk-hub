@@ -14,10 +14,13 @@ import Board from "../Board/Board";
 import {
   imageBounds
 } from "../../utils/geometry";
+import cancelContext from "./cancelContext";
 import toolbarPosition from "./toolbarPosition";
 import type {
-  TDrawingTool
+  TAnnotation
 } from "../../utils/drawing";
+import OutputMenu from "../OutputMenu/OutputMenu";
+import useAnnotationTools from "../../hooks/useAnnotationTools";
 import Toolbar from "../Toolbar/Toolbar";
 import {
   useAnnotationHistory,
@@ -28,6 +31,7 @@ import {
 import styles from "./Editor.module.css";
 
 interface IEditorProps {
+  initialMarks?: TAnnotation[];
   source: string;
   active?: boolean;
   overlay?: boolean;
@@ -35,7 +39,7 @@ interface IEditorProps {
 }
 
 export default function Editor({
-  source, active = true, overlay = false, onExtractText
+  source, initialMarks, active = true, overlay = false, onExtractText
 }: IEditorProps): JSX.Element {
   const [
     addingWatermark,
@@ -54,27 +58,36 @@ export default function Editor({
     setNotice
   });
 
-  const [
-    tool,
-    setTool
-  ] = useState<TDrawingTool>("select");
-
-  const [
-    color,
-    setColor
-  ] = useState("#ee3939");
-
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const {
-    marks, commit, clear, undo, redo
-  } = useAnnotationHistory();
+    marks, commit, clear, undo, redo, replace
+  } = useAnnotationHistory(initialMarks);
+
+  const tools = useAnnotationTools({
+    marks,
+    commit,
+    replace,
+    setNotice
+  });
+
+  const target = tools.objects.length === 1 && tools.objects[0].tool === "watermark" ? tools.objects[0] : undefined;
+
+  const display =
+    addingWatermark && target
+      ? marks.filter(mark => {
+        return mark !== target;
+      })
+      : marks;
 
   const {
-    busy, output
+    busy, output, styleOptions
   } = useEditorActions({
     overlay,
+    pending: Boolean(tools.polyline.line),
     canvasRef,
+    image,
+    marks,
     selection,
     undo,
     redo,
@@ -84,7 +97,7 @@ export default function Editor({
       }
 
       setSelection(imageBounds(image));
-      setTool("select");
+      tools.setTool("select");
     },
     onExtractText,
     setNotice
@@ -93,14 +106,9 @@ export default function Editor({
   return (
     <div
       className={styles.editor}
-      onContextMenu={event => {
-        if (!overlay || busy || addingWatermark) {
-          return;
-        }
-
-        event.preventDefault();
-        window.deskHub.capture.cancel();
-      }}>
+      onContextMenu={overlay && !busy && !addingWatermark ? event => {
+        return cancelContext(event, tools.polyline);
+      } : undefined}>
       <div
         className={styles.stage}
         data-overlay={overlay}>
@@ -109,12 +117,10 @@ export default function Editor({
             image={image}
             canvas={canvasRef}
             overlay={overlay}
-            tool={tool}
-            color={color}
-            marks={marks}
+            {...tools}
+            marks={display}
             selection={selection}
             select={setSelection}
-            commit={commit}
             copy={() => {
               return void output("copy");
             }} />
@@ -123,18 +129,23 @@ export default function Editor({
 
       {(!overlay || selection) && (
         <Toolbar
-          tool={tool}
-          setTool={setTool}
-          color={color}
-          setColor={setColor}
-          setNotice={setNotice}
+          {...tools}
+          controls={(
+            <OutputMenu
+              canvas={canvasRef}
+              selection={selection}
+              output={output}
+              setNotice={setNotice}
+              {...styleOptions} />
+          )}
           floating={overlay}
           position={overlay && selection && image ? toolbarPosition(selection, image) : undefined}
           undo={undo}
           redo={redo}
           clear={clear}
           onWatermark={() => {
-            return setAddingWatermark(true);
+            tools.polyline.finish();
+            setAddingWatermark(true);
           }}
           canExtract={Boolean(onExtractText)}
           disabled={busy || !selection}
@@ -145,9 +156,19 @@ export default function Editor({
         <WatermarkDialog
           active={active}
           canvas={canvasRef}
-          bounds={selection}
+          bounds={target?.bounds ?? selection}
+          initial={target?.watermark}
           onClose={watermark => {
-            if (watermark) {
+            if (watermark && target) {
+              replace(marks.map(mark => {
+                return mark === target
+                  ? {
+                    ...target,
+                    watermark
+                  }
+                  : mark;
+              }));
+            } else if (watermark) {
               commit({
                 tool: "watermark",
                 bounds: selection,

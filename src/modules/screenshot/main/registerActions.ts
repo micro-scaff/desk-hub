@@ -10,6 +10,10 @@ import {
 } from "@/platform/images";
 
 import type ICaptureHost from "./ICaptureHost";
+import type ICaptureOptions from "../types/ICaptureOptions";
+import type capturePlan from "./screens/capturePlan";
+import registerOutput from "./output/registerOutput";
+import refreshOverlay from "./screens/refreshOverlay";
 import type {
   createOverlays
 } from "./overlays";
@@ -18,21 +22,48 @@ interface IActions {
   host: Pick<ICaptureHost, "getMainWindow" | "canExtract" | "onExtractText">;
   overlays: ReturnType<typeof createOverlays>;
   waitForActivation: (id: number) => Promise<void> | undefined;
-  capture: (scroll?: boolean) => Promise<Uint8Array | undefined>;
+  capture: (scroll?: boolean, tray?: boolean, options?: ICaptureOptions) => Promise<Uint8Array | undefined>;
+  plan: ReturnType<typeof capturePlan>;
+  signal: () => AbortSignal | undefined;
   isScroll: () => boolean;
   select: (box: Rectangle, displayId: number) => void;
 }
 
 /** 普通截图与滚动选区都只响应对应窗口的请求。 */
 export default function registerActions({
-  host, overlays, waitForActivation, capture, isScroll, select
+  host, overlays, waitForActivation, capture, isScroll, select, plan, signal
 }: IActions): void {
-  ipcMain.handle("capture:start", event => {
+  const refresh = refreshOverlay(overlays);
+
+  registerOutput(host.getMainWindow, id => {
+    return overlays.frame(id)?.ready === true;
+  });
+
+  ipcMain.handle("capture:start", (event, options?: ICaptureOptions) => {
     if (event.sender !== host.getMainWindow().webContents) {
       throw new Error("截图窗口无效");
     }
 
-    return capture();
+    return capture(false, false, options);
+  });
+  ipcMain.on("capture:abort-delay", event => {
+    if (event.sender === host.getMainWindow().webContents) {
+      plan.cancelDelay();
+    }
+  });
+  ipcMain.on("capture:remember", (event, box: Rectangle) => {
+    const frame = overlays.frame(event.sender.id);
+
+    if (frame?.ready && frame.image && !isScroll()) {
+      plan.remember(frame.image, box);
+    }
+  });
+  ipcMain.handle("capture:refresh", event => {
+    if (isScroll()) {
+      throw new Error("滚动截图期间无法刷新。");
+    }
+
+    return refresh(event.sender.id, signal());
   });
   ipcMain.handle("capture:scroll", event => {
     if (event.sender !== host.getMainWindow().webContents) {
@@ -87,6 +118,7 @@ export default function registerActions({
     return {
       bytes: frame.image.bytes,
       mime: frame.image.mime,
+      initial: plan.initial(frame.displayId),
       scrolling: isScroll(),
       canExtract: host.canExtract()
     };

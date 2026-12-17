@@ -1,7 +1,6 @@
 import {
   useCallback,
   useRef,
-  useEffect,
   useState
 } from "react";
 
@@ -9,67 +8,128 @@ import {
   describeError
 } from "@/shared/utils/image";
 
-import type {
-  TPinCommand
-} from "../types";
+import usePinKeys from "./usePinKeys";
+import type TPinCommand from "../types/TPinCommand";
+import type IPinState from "../types/IPinState";
 import useEditorNotice from "./useEditorNotice";
 
+type TMode = "crop" | "region" | "pick" | "size";
 interface IPinActions {
   notice: string;
-  pinned: boolean;
-  run: (action: TPinCommand, delta?: number) => Promise<void>;
+  setNotice: (value: string) => void;
+  mode?: TMode;
+  cancel: () => void;
+  run: (command: TPinCommand, delta?: number) => Promise<void>;
 }
 
-/** 复制和保存使用原始标注 PNG，不会把悬浮按钮、缩放或窗口透明度写进图片。 */
-export default function usePinCommands(blob?: Blob): IPinActions {
+export default function usePinCommands(state?: IPinState): IPinActions {
   const {
     notice, setNotice
   } = useEditorNotice();
 
   const [
-    pinned,
-    setPinned
-  ] = useState(true);
+    mode,
+    setMode
+  ] = useState<TMode>();
 
   const savingRef = useRef(false);
 
+  const {
+    pin
+  } = window.deskHub;
+
+  const text = state?.card?.text;
+
+  const thumb = state?.thumb;
+
   const run = useCallback(
       async (action: TPinCommand, delta?: number): Promise<void> => {
-        const {
-          pin
-        } = window.deskHub;
-
         try {
-          if (action === "close") {
-            pin.close();
-          } else if (action === "copy" && blob) {
-            await window.deskHub.copyImage(new Uint8Array(await blob.arrayBuffer()));
-            setNotice("图片已复制");
-          } else if (action === "save" && blob) {
-            if (savingRef.current) {
+          switch (action) {
+            case "close": {
+              pin.close();
+
               return;
             }
-
-            savingRef.current = true;
-
-            try {
-              if (await window.deskHub.saveImage(new Uint8Array(await blob.arrayBuffer()), "png")) {
-                setNotice("图片已保存");
+            case "copy": {
+              if (text) {
+                await window.deskHub.copyText(text);
+              } else {
+                await window.deskHub.copyImage(await pin.image());
               }
-            } finally {
-              savingRef.current = false;
+
+              setNotice("已复制");
+
+              return;
             }
-          } else if (blob) {
-            const view = await pin.adjust(action, delta);
+            case "save": {
+              if (savingRef.current || text) {
+                return;
+              }
 
-            setPinned(view.pinned);
+              savingRef.current = true;
 
-            if (action === "toggle") {
-              setNotice(view.pinned ? "已置顶" : "已取消置顶");
-            } else if (action === "opacity") {
-              setNotice(`不透明度 ${Math.round(view.opacity * 100)}%`);
-            } else {
-              setNotice(`${Math.round(view.scale * 100)}%`);
+              try {
+                if (await window.deskHub.saveImage(await pin.image(), "png")) {
+                  setNotice("图片已保存");
+                }
+              } finally {
+                savingRef.current = false;
+              }
+
+              return;
+            }
+            case "paste": {
+              await pin.add({
+                kind: "clipboard"
+              });
+
+              return;
+            }
+            case "edit": {
+              pin.menu();
+
+              return;
+            }
+            case "crop":
+            case "region":
+            case "pick":
+            case "size": {
+              if (thumb && action !== "size") {
+                await pin.change({
+                  kind: "thumb"
+                });
+              }
+
+              setMode(action);
+
+              return;
+            }
+            case "actual":
+            case "reset":
+            case "zoom":
+            case "opacity":
+            case "toggle": {
+              const view = await pin.adjust(action, delta);
+
+              if (action === "toggle") {
+                setNotice(view.pinned ? "已置顶" : "已取消置顶");
+              } else {
+                setNotice(action === "opacity" ? `不透明度 ${Math.round(view.opacity * 100)}%` : `${Math.round(view.scale * 100)}%`);
+              }
+
+              return;
+            }
+            case "card":
+            case "resize":
+            case "background":
+            case "group": {
+              return;
+            }
+            default: {
+              await pin.change({
+                kind: action
+              });
             }
           }
         } catch (error) {
@@ -77,57 +137,22 @@ export default function usePinCommands(blob?: Blob): IPinActions {
         }
       },
       [
-        blob,
+        pin,
+        text,
+        thumb,
         setNotice
       ]
   );
 
-  useEffect(() => {
-    function keyDown(event: KeyboardEvent): void {
-      const cmd = event.ctrlKey || event.metaKey;
-
-      let action: TPinCommand;
-
-      if (event.key === "Escape") {
-        action = "close";
-      } else if (cmd && event.code === "KeyS") {
-        action = "save";
-      } else if (cmd && event.code === "KeyC") {
-        action = "copy";
-      } else if (!cmd && event.code === "KeyT") {
-        action = "toggle";
-      } else if (event.key === "0") {
-        action = "reset";
-      } else if (event.key === "1") {
-        action = "actual";
-      } else {
-        return;
-      }
-
-      event.preventDefault();
-
-      if (!event.repeat) {
-        void run(action);
-      }
-    }
-
-    const off = window.deskHub.pin.onCommand(action => {
-      void run(action);
-    });
-
-    window.addEventListener("keydown", keyDown);
-
-    return () => {
-      off();
-      window.removeEventListener("keydown", keyDown);
-    };
-  }, [
-    run
-  ]);
+  usePinKeys(run, mode, text, setMode);
 
   return {
     notice,
-    pinned,
-    run
+    setNotice,
+    run,
+    mode,
+    cancel: () => {
+      setMode(undefined);
+    }
   };
 }

@@ -1,3 +1,4 @@
+import parsePreferences from "@/shared/contracts/capture/parsePreferences";
 import {
   isHex
 } from "@/theme/defaults";
@@ -29,6 +30,16 @@ export default function parseSettings(input: unknown, mac: boolean): ISettings {
     "system"
   ].includes(saved.appearance.mode)) {
     prefs.appearance.mode = saved.appearance.mode;
+  }
+
+  if(saved.annotation !== undefined) {
+    try{
+      prefs.annotation = parsePreferences(saved.annotation);
+    }catch{
+
+      // 损坏的调色板不影响其他设置。
+      delete prefs.annotation;
+    }
   }
 
   if (typeof saved.closeToTray === "boolean") {

@@ -1,4 +1,5 @@
 import {
+  use,
   useRef,
   useState,
   useLayoutEffect
@@ -28,13 +29,14 @@ import {
 import type {
   IRect
 } from "../utils/geometry";
+import CaptureContext from "../components/Overlay/CaptureContext";
 
 interface IDragState {
   preview: RefObject<HTMLCanvasElement | null>;
   selection?: IRect;
   label?: IShape;
   dragging: boolean;
-  clearLabel: () => void;
+  setLabel: (mark?: IShape) => void;
   start: (event: PointerEvent<HTMLDivElement>) => void;
   update: (event: PointerEvent<HTMLDivElement>) => void;
   stop: (event: PointerEvent<HTMLDivElement>, cancelled?: boolean) => void;
@@ -47,9 +49,16 @@ interface IGesture {
 }
 
 /** 选区草稿只更新画板，松手后才刷新外层编辑器和工具栏。系统取消手势时丢弃本次草稿。 */
-export default function useBoardDrag({
-  image, canvas, tool, color, selection, select, commit
-}: IBoardControls): IDragState {
+export default function useBoardDrag(
+    {
+      image, canvas, tool, ink, selection, select, commit
+    }: IBoardControls,
+    append: (mark: IShape) => void
+): IDragState {
+  const {
+    ratio
+  } = use(CaptureContext);
+
   const previewRef = useRef<HTMLCanvasElement>(null);
 
   const dragRef = useRef<IGesture | undefined>(undefined);
@@ -82,7 +91,7 @@ export default function useBoardDrag({
     }
 
     if (label) {
-      event.currentTarget.querySelector("input")?.blur();
+      event.currentTarget.querySelector("textarea")?.blur();
 
       return;
     }
@@ -97,7 +106,8 @@ export default function useBoardDrag({
       selection,
       direction: (event.target as HTMLElement).dataset.direction,
       tool,
-      color,
+      ink,
+      color: ink.color,
       scale: bounds.width / rect.width
     });
 
@@ -108,11 +118,18 @@ export default function useBoardDrag({
       return;
     }
 
+    if (action.type === "paint" && action.mark.tool === "polyline") {
+      append(action.mark);
+
+      return;
+    }
+
     event.currentTarget.setPointerCapture(event.pointerId);
-    const draft = createDraft(canvas.current, previewRef.current, rect);
+    const draft = createDraft(canvas.current, previewRef.current, rect, image);
 
     const tracker = trackDrag({
       action,
+      ratio,
       rect,
       bounds,
       select,
@@ -162,9 +179,7 @@ export default function useBoardDrag({
     selection: dragging ? box : selection,
     label,
     dragging,
-    clearLabel: () => {
-      return setLabel(undefined);
-    },
+    setLabel,
     start,
     update,
     stop

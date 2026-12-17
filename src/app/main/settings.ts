@@ -6,6 +6,7 @@ import {
   ipcMain
 } from "electron";
 
+import parsePreferences from "@/shared/contracts/capture/parsePreferences";
 import {
   readData,
   writeData
@@ -113,8 +114,21 @@ export function registerSettings(
     return prefs;
   }
 
+  ipcMain.handle("settings:palette", (_event, input:unknown) => {
+    const next = {
+      ...prefs,
+      annotation: parsePreferences(input)
+    };
+
+    writeData("settings", next);
+    prefs = next;
+  });
   ipcMain.handle("settings:save", (_event, value) => {
     const next = parseSettings(value, mac);
+
+    if(prefs.annotation) {
+      next.annotation = prefs.annotation;
+    }
 
     return saveSettings(next, () => {
       writeData("settings", next);

@@ -8,6 +8,11 @@ import type {
 
 import ScrollSelection from "../ScrollSelection/ScrollSelection";
 import Editor from "../Editor/Editor";
+import type {
+  IRect
+} from "../../utils/geometry";
+import checkImage from "../../hooks/checkImage";
+import CaptureContext from "./CaptureContext";
 import styles from "./Overlay.module.css";
 
 export default function Overlay(): JSX.Element {
@@ -18,7 +23,13 @@ export default function Overlay(): JSX.Element {
     source: string;
     canExtract: boolean;
     scrolling: boolean;
+    initial?: IRect;
   }>();
+
+  const [
+    ratio,
+    setRatio
+  ] = useState<number>();
 
   useEffect(() => {
     let source: string | undefined;
@@ -45,6 +56,7 @@ export default function Overlay(): JSX.Element {
           }));
           setFrame({
             source,
+            initial: result.initial,
             canExtract,
             scrolling
           });
@@ -55,12 +67,52 @@ export default function Overlay(): JSX.Element {
 
     return () => {
       disposed = true;
-
-      if (source) {
-        URL.revokeObjectURL(source);
-      }
     };
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (frame) {
+        URL.revokeObjectURL(frame.source);
+      }
+    };
+  }, [
+    frame
+  ]);
+
+  async function refresh(initial?: IRect): Promise<void> {
+    if (!frame) {
+      return;
+    }
+
+    const {
+      bytes, mime
+    } = await window.deskHub.capture.refresh();
+
+    const source = URL.createObjectURL(new Blob([
+      bytes
+    ], {
+      type: mime
+    }));
+
+    try {
+      const img = await checkImage(source);
+
+      if (initial && (initial.x + initial.width > img.naturalWidth || initial.y + initial.height > img.naturalHeight)) {
+        throw new Error("新画面尺寸已变化，无法保留当前选区。");
+      }
+
+      setFrame({
+        ...frame,
+        source,
+        initial
+      });
+    } catch (error) {
+      URL.revokeObjectURL(source);
+
+      throw error;
+    }
+  }
 
   async function extract(blob: Blob): Promise<void> {
     window.deskHub.capture.finish(new Uint8Array(await blob.arrayBuffer()), true);
@@ -72,10 +124,18 @@ export default function Overlay(): JSX.Element {
         <ScrollSelection source={frame.source} />
       ) : (
         frame && (
-          <Editor
-            source={frame.source}
-            overlay
-            onExtractText={frame.canExtract ? extract : undefined} />
+          <CaptureContext value={{
+            initial: frame.initial,
+            ratio,
+            setRatio,
+            refresh
+          }}>
+            <Editor
+              key={frame.source}
+              source={frame.source}
+              overlay
+              onExtractText={frame.canExtract ? extract : undefined} />
+          </CaptureContext>
         )
       )}
     </section>

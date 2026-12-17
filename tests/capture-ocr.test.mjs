@@ -1,0 +1,172 @@
+import sharp from "sharp";
+
+import assert from "node:assert/strict";
+import {
+  mkdtemp,
+  rm
+} from "node:fs/promises";
+import {
+  registerHooks
+} from "node:module";
+import {
+  tmpdir
+} from "node:os";
+import {
+  join
+} from "node:path";
+import test from "node:test";
+
+// 只替换窗口和系统接口，使用实际截图 IPC、输出归档、识别工具开关。
+const fake = `data:text/javascript,${encodeURIComponent(`
+  import { EventEmitter } from "node:events";
+  export const handlers = {};
+  export const ipcMain = new EventEmitter(), app = new EventEmitter();
+  ipcMain.handle = (channel, fn) => { handlers[channel] = fn; };
+  export const BrowserWindow = { fromWebContents: () => ({}) };
+  export const clipboard = {}, dialog = {}, nativeImage = {}, utilityProcess = {};
+  export const screen = {}, desktopCapturer = {}, systemPreferences = {}, shell = {};
+`)}`;
+
+const loader = registerHooks({
+  resolve(specifier, context, next) {
+    return specifier === "electron" ? {
+      shortCircuit: true,
+      url: fake
+    } : next(specifier, context);
+  }
+});
+
+const {
+  default: registerActions
+} = await import("@/modules/screenshot/main/registerActions");
+
+const {
+  registerVision
+} = await import("@/app/main/vision");
+
+loader.deregister();
+const {
+  handlers, ipcMain, app
+} = await import(fake);
+
+test("截图只传递已确认的选区成图，提取文字在浮层加载和完成时均检查开关", async t => {
+  const root = await mkdtemp(join(tmpdir(), "deskhub-ocr-"));
+
+  t.after(async () => {
+    app.emit("will-quit");
+    await rm(root, {
+      recursive: true,
+      force: true
+    });
+  });
+
+  app.getPath = () => {
+    return root;
+  };
+
+  app.getAppPath = app.getPath;
+
+  const event = {
+    sender: {
+      id: 7
+    }
+  };
+
+  const main = {
+    isDestroyed: () => {
+      return false;
+    },
+    webContents: {
+      id: 1
+    }
+  };
+
+  const image = sharp({
+    create: {
+      width: 32,
+      height: 32,
+      channels: 3,
+      background: "white"
+    }
+  });
+
+  const frame = {
+    ready: true,
+    image: {
+      bytes: await image.clone().png().toBuffer(),
+      mime: "image/png"
+    }
+  };
+
+  const crop = await image.extract({
+    left: 8,
+    top: 8,
+    width: 16,
+    height: 16
+  }).png().toBuffer();
+
+  const extract = t.mock.fn();
+
+  let enabled = false;
+
+  const canExtract = () => {
+    return enabled;
+  };
+
+  registerVision(canExtract);
+  registerActions({
+    host: {
+      getMainWindow: () => {
+        return main;
+      },
+      canExtract,
+      onExtractText: extract
+    },
+    overlays: {
+      frame: id => {
+        return id === event.sender.id ? frame : undefined;
+      },
+      finish: t.mock.fn()
+    },
+    waitForActivation: t.mock.fn(),
+    isScroll: () => {
+      return false;
+    },
+    plan: {
+      initial: t.mock.fn()
+    }
+  });
+
+  const disabledFrame = await handlers["capture:frame"](event);
+
+  assert.equal(disabledFrame.canExtract, false);
+  await assert.rejects(handlers["ocr:recognize"](event, crop), /工具已停用/u);
+
+  enabled = true;
+  const enabledFrame = await handlers["capture:frame"](event);
+
+  assert.equal(enabledFrame.canExtract, true);
+  enabled = false;
+  ipcMain.emit("capture:finish", event, crop, true);
+  enabled = true;
+  ipcMain.emit("capture:finish", event, crop, false);
+  ipcMain.emit("capture:finish", {
+    sender: main.webContents
+  }, crop, true);
+  assert.equal(extract.mock.callCount(), 0);
+
+  assert.equal(await handlers["output:finish"](event, "extract", crop), true);
+  ipcMain.emit("capture:finish", event, crop, true);
+  assert.equal(extract.mock.callCount(), 1);
+  assert.deepEqual(extract.mock.calls[0].arguments, [
+    crop
+  ]);
+  const [
+    item
+  ] = await handlers["output:history"]({
+    sender: main.webContents
+  });
+
+  assert.equal(item.width, 16);
+  assert.equal(item.saved, false);
+});

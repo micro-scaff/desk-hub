@@ -2,14 +2,17 @@ import type {
   IPoint
 } from "../geometry";
 import type TDrawingTool from "./TDrawingTool";
+import type IInk from "./IInk";
 
-/** 每条标注保存自己的颜色和线宽，切换工具或撤销时仍可按原样重绘。 */
-interface IShape {
-  tool: Exclude<TDrawingTool, "select">;
+interface IShape extends IInk {
+  id?: string;
+  tool: Exclude<TDrawingTool, "select" | "object" | "lasso">;
   points: IPoint[];
-  color: string;
-  lineWidth: number;
   text?: string;
+  scale?: number;
+
+  /** 放大镜的取样中心独立于镜片位置。 */
+  sample?: IPoint;
 }
 
 export type { IShape as default };

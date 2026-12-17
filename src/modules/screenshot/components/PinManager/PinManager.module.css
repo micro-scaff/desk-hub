@@ -1,0 +1,165 @@
+.panel {
+  margin: auto;
+  padding: 22px 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  width: min(780px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  color: var(--text);
+}
+
+.panel::backdrop {
+  background: #13132266;
+}
+
+.heading,
+.row,
+.row form,
+.item,
+.item label,
+.row [role="group"],
+.panel button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.heading {
+  gap: 12px;
+}
+
+.heading > svg,
+.panel button[aria-pressed="true"],
+.message {
+  color: var(--accent-text);
+}
+
+.heading h2 {
+  margin-right: auto;
+  font-size: 19px;
+}
+
+.panel p,
+.panel small,
+.row span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.panel p {
+  margin-top: 10px;
+}
+
+.panel details {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.panel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.panel .message {
+  color: var(--accent-text);
+}
+
+.panel button:not(:global(.btn)) {
+  justify-content: center;
+  padding: 4px 7px;
+  border-radius: 7px;
+  min-height: 30px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.panel input:not([type="checkbox"]),
+.panel select {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  max-width: 125px;
+  font-size: 13px;
+}
+
+.row {
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.row form,
+.item small,
+.row [role="group"] {
+  margin-left: auto;
+}
+
+.row strong {
+  margin-right: auto;
+}
+
+.panel .danger {
+  color: var(--danger);
+}
+
+.group {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.group .row {
+  margin: 0;
+  padding: 8px;
+  background: var(--bg);
+  gap: 4px;
+}
+
+.item {
+  padding: 7px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.item[data-selected="true"] {
+  background: var(--accent-faint);
+}
+
+.item label {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.item label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty {
+  display: grid;
+  margin-top: 16px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  min-height: 150px;
+  color: var(--muted);
+  place-items: center;
+}
+
+.panel .row [role="group"] {
+  gap: 0;
+}
+
+.panel .row [role="group"] button {
+  padding: 4px;
+}
+
+.panel button:not(:global(.btn)):hover:enabled {
+  background: var(--hover);
+}

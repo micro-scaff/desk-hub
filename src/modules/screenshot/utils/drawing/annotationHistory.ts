@@ -1,76 +1,63 @@
 import type TAnnotation from "./TAnnotation";
 
-type TStep = TAnnotation | "clear";
-
 interface IHistory {
   marks: TAnnotation[];
-  cleared: TAnnotation[][];
-  redo: TStep[];
+  past?: TAnnotation[][];
+  redo: TAnnotation[][];
 }
 
-/** 每次清空只保留当时的标注列表引用，撤销时整组恢复，无需存储截图或复制笔迹。 */
-export default function annotationHistory(state: IHistory, action: TStep | "undo" | "redo"): IHistory {
+type TAction = TAnnotation | TAnnotation[] | "clear" | "undo" | "redo";
+
+/** 不可变对象使各版本共享未改动的标注和图像资源，一次手势只提交一版。 */
+export default function annotationHistory(state: IHistory, action: TAction): IHistory {
   const {
-    marks, cleared, redo
+    marks, past = [], redo
   } = state;
 
   if (action === "undo") {
-    const last = marks.at(-1);
+    const previous = past.at(-1);
 
-    if (last) {
-      return {
-        marks: marks.slice(0, -1),
-        cleared,
+    return previous
+      ? {
+        marks: previous,
+        past: past.slice(0, -1),
         redo: [
           ...redo,
-          last
+          marks
         ]
-      };
-    }
-
-    // 后续新增的标注都已撤销，下一步才跨过上一次清空。
-    const previous = cleared.at(-1);
-
-    if (!previous) {
-      return state;
-    }
-
-    return {
-      marks: previous,
-      cleared: cleared.slice(0, -1),
-      redo: [
-        ...redo,
-        "clear"
-      ]
-    };
+      }
+      : state;
   }
 
-  const step = action === "redo" ? redo.at(-1) : action;
+  let next: TAnnotation[] | undefined;
 
-  if (!step || (step === "clear" && marks.length === 0)) {
+  if (action === "clear") {
+    next = [];
+  } else if (action === "redo") {
+    next = redo.at(-1);
+  } else {
+    next = Array.isArray(action) ? action : [
+      ...marks,
+      action
+    ];
+  }
+
+  if (
+    !next ||
+    (next.length === marks.length &&
+      next.every((mark, i) => {
+        return mark === marks[i];
+      }))
+  ) {
     return state;
   }
 
-  // 新操作会取代已撤销的分支，重做则只消费栈顶的一步。
-  const remaining = action === "redo" ? redo.slice(0, -1) : [];
-
-  if (step === "clear") {
-    return {
-      marks: [],
-      cleared: [
-        ...cleared,
-        marks
-      ],
-      redo: remaining
-    };
-  }
-
   return {
-    marks: [
-      ...marks,
-      step
+    marks: next,
+    past: [
+      ...past.slice(-149),
+      marks
     ],
-    cleared,
-    redo: remaining
+    redo: action === "redo" ? redo.slice(0, -1) : []
   };
 }

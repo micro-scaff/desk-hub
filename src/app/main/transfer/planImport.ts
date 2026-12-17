@@ -73,6 +73,7 @@ export default function planImport(base: ISnapshot, file: ISnapshot, name: strin
   const shortcut = normalizeShortcut(file.settings.shortcut, mac);
 
   const settings = {
+    ...base.settings,
     ...file.settings,
     shortcut: shortcut ?? base.settings.shortcut
   };

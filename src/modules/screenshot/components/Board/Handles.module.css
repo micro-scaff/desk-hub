@@ -1,0 +1,59 @@
+.layer,
+.layer svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.layer {
+  z-index: 2;
+}
+
+.path {
+  stroke: var(--accent);
+  fill: var(--accent-faint);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
+  vector-effect: non-scaling-stroke;
+  fill-opacity: 0.25;
+}
+
+.layer span {
+  position: absolute;
+  border: 2px solid var(--accent);
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px #2223;
+  background: white;
+  width: 12px;
+  height: 12px;
+  cursor: move;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.layer span::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
+.layer span[data-node="scale"] {
+  cursor: nwse-resize;
+}
+
+.layer span[data-node="rotate"] {
+  border-color: white;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: grab;
+}
+
+.layer span[data-node="sample"] {
+  border-color: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px white;
+  background: transparent;
+  cursor: crosshair;
+}

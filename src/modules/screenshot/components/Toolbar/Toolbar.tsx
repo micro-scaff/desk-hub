@@ -1,5 +1,6 @@
 import type {
   CSSProperties,
+  ReactNode,
   JSX
 } from "react";
 
@@ -7,7 +8,7 @@ import {
   Check,
   Copy,
   Download,
-  Eraser,
+  BrushCleaning,
   Pin,
   Redo2,
   ScanText,
@@ -16,6 +17,7 @@ import {
   X
 } from "lucide-react";
 
+import InkPanel from "../ToolPicker/InkPanel";
 import ToolPicker from "../ToolPicker/ToolPicker";
 import type {
   IToolPickerProps,
@@ -24,6 +26,7 @@ import type {
 import styles from "./Toolbar.module.css";
 
 interface IToolbarProps extends IToolPickerProps {
+  controls?: ReactNode;
   floating: boolean;
   position?: CSSProperties;
   undo?: () => void;
@@ -36,7 +39,17 @@ interface IToolbarProps extends IToolPickerProps {
 }
 
 export default function Toolbar({
-  tool, setTool, color, setColor, setNotice, floating, position, undo, redo, clear, canExtract, disabled, onWatermark, output
+  controls,
+  floating,
+  position,
+  undo,
+  redo,
+  clear,
+  canExtract,
+  disabled,
+  onWatermark,
+  output,
+  ...tools
 }: IToolbarProps): JSX.Element {
   return (
     <div
@@ -45,16 +58,11 @@ export default function Toolbar({
       aria-label="标注工具"
       data-floating={floating}
       style={position}>
-      <ToolPicker
-        tool={tool}
-        setTool={setTool}
-        color={color}
-        setNotice={setNotice}
-        setColor={setColor} />
+      <ToolPicker {...tools} />
 
       <button
-        title="添加水印"
-        aria-label="添加水印"
+        title={tools.kind === "watermark" ? "编辑水印" : "添加水印"}
+        aria-label={tools.kind === "watermark" ? "编辑水印" : "添加水印"}
         aria-haspopup="dialog"
         disabled={disabled}
         onClick={onWatermark}>
@@ -86,7 +94,7 @@ export default function Toolbar({
         aria-label="清空标注"
         disabled={disabled || !clear}
         onClick={clear}>
-        <Eraser />
+        <BrushCleaning />
         {!floating && <span className={styles.caption}>清空</span>}
       </button>
 
@@ -114,7 +122,7 @@ export default function Toolbar({
           return void output("pin");
         }}>
         <Pin />
-        {!floating && "钉在桌面"}
+        {!floating && <span className={styles.action}>钉在桌面</span>}
       </button>
 
       <button
@@ -136,6 +144,8 @@ export default function Toolbar({
         </button>
       )}
 
+      {controls}
+
       <button
         title="复制图片"
         aria-label="复制图片"
@@ -144,13 +154,17 @@ export default function Toolbar({
         onClick={() => {
           return void output("copy");
         }}>
-        {floating ? <Check /> : (
+        {floating ? (
+          <Check />
+        ) : (
           <>
             <Copy />
-            复制图片
+            <span className={styles.action}>复制图片</span>
           </>
         )}
       </button>
+
+      <InkPanel {...tools} />
     </div>
   );
 }

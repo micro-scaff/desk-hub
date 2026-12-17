@@ -1,0 +1,90 @@
+.stage,
+.size {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+}
+
+.target {
+  position: absolute;
+  touch-action: none;
+}
+
+.target span {
+  position: absolute;
+  box-shadow:
+    0 0 0 1px var(--accent) inset,
+    0 0 0 20000px #0007;
+  outline: 1px solid white;
+  pointer-events: none;
+}
+
+.confirm {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: #222d;
+  font-size: 12px;
+  color: white;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.confirm button {
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  width: 26px;
+  height: 26px;
+  pointer-events: auto;
+}
+
+.confirm button:hover {
+  background: #fff3;
+}
+
+.size {
+  display: flex;
+  flex-wrap: wrap;
+  place-content: safe center center;
+  align-items: center;
+  padding: 8px;
+  background: var(--surface);
+  overflow: auto;
+  cursor: default;
+  gap: 8px;
+}
+
+.size label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.size input[type="number"] {
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  max-width: 84px;
+}
+
+@media (width<170px) or (height<92px) {
+  .confirm {
+    top: 0;
+    right: 0;
+    bottom: auto;
+    padding: 0;
+    font-size: 0;
+    gap: 0;
+  }
+
+  .confirm button {
+    width: 23px;
+    height: 23px;
+  }
+}

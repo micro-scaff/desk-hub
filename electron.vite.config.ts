@@ -13,6 +13,9 @@ import {
 import {
   cpSync
 } from "node:fs";
+import {
+  isBuiltin
+} from "node:module";
 
 // 主进程、预加载和渲染进程共用这份映射，与 tsconfig.json 的 paths 保持一致。
 const alias = [
@@ -36,6 +39,10 @@ for (const folder of [
   });
 }
 
+// 仅打包 ZXing 读码模块及其许可证，解码器按需加载。
+cpSync(resolve("node_modules/zxing-wasm/LICENSE"), resolve(publicDir, "licenses/zxing-wasm-MIT.txt"));
+cpSync(resolve("resources/models/LICENSE-Apache-2.0.txt"), resolve(publicDir, "licenses/zxing-cpp-Apache-2.0.txt"));
+
 const config = defineConfig({
   main: {
     resolve: {
@@ -43,10 +50,43 @@ const config = defineConfig({
     },
     plugins: [
       externalizeDepsPlugin({
+
+        // 数据迁移校验会间接引用日历。安装包不单独携带农历库，交给 Vite 编译进代码。
+        exclude: [
+          "lunar-javascript"
+        ],
         include: [
           "onnxruntime-web"
         ]
-      })
+      }),
+      {
+        name: "check-main-dependencies",
+        apply: "build",
+        generateBundle(_options, bundle) {
+
+          // 除了 Electron 和内置模块，所有平台共同安装的主进程依赖只有 sharp。
+          function needsPackage(id: string): boolean {
+            return !Object.hasOwn(bundle, id) && !isBuiltin(id) && id !== "electron" && id !== "sharp";
+          }
+
+          for (const chunk of Object.values(bundle)) {
+            if (chunk.type !== "chunk") {
+              continue;
+            }
+
+            // Mac、Win7 和常规 Windows 携带的推理库不同，只能按运行环境动态加载。
+            const missing = chunk.imports.find(id => {
+              return needsPackage(id);
+            }) ?? chunk.dynamicImports.find(id => {
+              return needsPackage(id) && id !== "onnxruntime-node" && id !== "onnxruntime-web";
+            });
+
+            if (missing) {
+              throw new Error(`${chunk.fileName} 依赖未随所有安装包提供的模块 ${missing}，请检查主进程打包配置。`);
+            }
+          }
+        }
+      }
     ],
     build: {
       rollupOptions: {

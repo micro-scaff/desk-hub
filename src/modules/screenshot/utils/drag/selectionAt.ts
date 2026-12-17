@@ -8,11 +8,12 @@ import type {
   IRect
 } from "../geometry";
 import type TDrag from "./TDrag";
+import fitAspect from "../geometry/fitAspect";
 
 /** 根据当前指针位置计算选区。移动选区时保留宽高，限制左上角的活动范围。 */
-export default function selectionAt(action: Exclude<TDrag, { type: "paint" }>, point: IPoint, image: IRect, final: boolean): IRect | undefined {
+export default function selectionAt(action: Exclude<TDrag, { type: "paint" }>, point: IPoint, image: IRect, final: boolean, ratio?: number): IRect | undefined {
   if (action.type === "select") {
-    const next = rectangle(action.start, point);
+    const next = ratio ? fitAspect(action.start, point, image, ratio) : rectangle(action.start, point);
 
     if (next.width && next.height) {
       return next;
@@ -33,7 +34,7 @@ export default function selectionAt(action: Exclude<TDrag, { type: "paint" }>, p
   } = action;
 
   if (action.type === "resize") {
-    const next = resize(box, action.direction, point);
+    const next = ratio ? fitAspect(box, point, image, ratio, action.direction) : resize(box, action.direction, point);
 
     if (next.width && next.height) {
       return next;

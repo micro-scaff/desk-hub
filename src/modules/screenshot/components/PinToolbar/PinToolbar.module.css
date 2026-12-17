@@ -35,39 +35,24 @@
   background: #ffffff38;
 }
 
-.actions .close:hover {
+.actions [data-action="close"]:hover {
   background: #c43246;
 }
 
-.items {
-  display: contents;
-}
-
-.actions .more,
-.items[data-collapsed="true"] {
-  display: none;
-}
-
-/* 长条形贴图可沿长边排列。两边都很小时，仍可右键打开完整菜单。 */
-@media (width < 188px) and (height >= 188px) {
+@media (width < 160px) and (height >= 160px) {
   .actions {
     flex-direction: column;
   }
 }
 
-@media (width < 188px) and (height < 188px) {
-  .actions .reset {
+@media (width < 160px) and (height < 160px) {
+  .actions button:not([data-action="edit"]) {
     display: none;
   }
 }
 
-@media (width < 160px) and (height < 188px) {
-  .actions .more {
-    display: grid;
-  }
-
-  .actions .fold,
-  .actions .items {
-    display: none;
+@media (height < 90px) or (width < 90px) {
+  .actions:not(:hover, :focus-within) {
+    opacity: 0.55;
   }
 }

@@ -20,7 +20,8 @@ interface IFrame {
 }
 
 interface IOverlays {
-  show: (screens: Promise<IScreenImage[]>) => Promise<Uint8Array | undefined>;
+  show: (screens: Promise<IScreenImage[]>, focusId?: number) => Promise<Uint8Array | undefined>;
+  windows: () => BrowserWindow[];
   frame: (senderId: number) => IFrame | undefined;
   finish: (png?: Uint8Array, error?: Error) => void;
 }
@@ -35,7 +36,7 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
     finish?.();
   }
 
-  function show(screens: Promise<IScreenImage[]>): Promise<Uint8Array | undefined> {
+  function show(screens: Promise<IScreenImage[]>, focusId?: number): Promise<Uint8Array | undefined> {
     return new Promise<Uint8Array | undefined>((resolve, reject) => {
       let release: () => void;
 
@@ -72,14 +73,14 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
         clearTimeout(timeout);
 
         try {
-          const focused = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
+          const focusedId = focusId ?? screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).id;
 
           for (const item of frames.values()) {
             item.window.showInactive();
           }
 
           for (const item of frames.values()) {
-            if (item.displayId === focused.id) {
+            if (item.displayId === focusedId) {
               item.window.focus();
             }
           }
@@ -181,6 +182,13 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
 
   return {
     show,
+    windows: () => {
+      return [
+        ...frames.values()
+      ].map(frame => {
+        return frame.window;
+      });
+    },
     frame: senderId => {
       return frames.get(senderId);
     },

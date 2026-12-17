@@ -37,6 +37,7 @@ import type {
 } from "@/shared/contracts/transfer";
 
 import transfer from "./transfer";
+import output from "./output";
 
 /** 只向页面传递消息内容，返回清理函数供组件卸载时移除同一个监听器。 */
 function listen<T>(channel: string, callback: (value: T) => void): () => void {
@@ -52,6 +53,10 @@ function listen<T>(channel: string, callback: (value: T) => void): () => void {
 }
 
 const deskHub = {
+  output,
+  savePalette: (value:unknown):Promise<void> => {
+    return ipcRenderer.invoke("settings:palette", value);
+  },
   transfer,
   onImported: (callback: (keys: TTransferKey[]) => void) => {
     return listen("transfer:imported", callback);

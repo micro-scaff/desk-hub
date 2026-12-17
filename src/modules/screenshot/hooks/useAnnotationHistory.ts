@@ -12,35 +12,57 @@ import type {
 interface IHistory {
   marks: TAnnotation[];
   commit: (mark: TAnnotation) => void;
+  replace: (marks: TAnnotation[]) => void;
   clear?: () => void;
   undo?: () => void;
   redo?: () => void;
 }
 
-/** 原图和选区由编辑器单独管理，清空、撤销和重做仅影响当前图片的标注。 */
-export default function useAnnotationHistory(): IHistory {
+function identify(mark: TAnnotation): TAnnotation {
+  return {
+    ...mark,
+    id: crypto.randomUUID()
+  };
+}
+
+export default function useAnnotationHistory(initial: TAnnotation[] = []): IHistory {
   const [
     {
-      marks, cleared, redo
+      marks, past, redo
     },
     dispatch
-  ] = useReducer(annotationHistory, {
-    marks: [],
-    cleared: [],
-    redo: []
+  ] = useReducer(annotationHistory, initial, items => {
+    return {
+      marks: items.map(item => {
+        return identify(item);
+      }),
+      past: [],
+      redo: []
+    };
   });
 
   return {
     marks,
-    commit: dispatch,
-    clear: marks.length > 0 ? () => {
-      return dispatch("clear");
-    } : undefined,
-    undo: marks.length > 0 || cleared.length > 0 ? () => {
-      return dispatch("undo");
-    } : undefined,
-    redo: redo.length > 0 ? () => {
-      return dispatch("redo");
-    } : undefined
+    commit: mark => {
+      return dispatch(identify(mark));
+    },
+    replace: dispatch,
+    clear:
+      marks.length > 0
+        ? () => {
+          return dispatch("clear");
+        }
+        : undefined,
+    undo: past?.length
+      ? () => {
+        return dispatch("undo");
+      }
+      : undefined,
+    redo:
+      redo.length > 0
+        ? () => {
+          return dispatch("redo");
+        }
+        : undefined
   };
 }

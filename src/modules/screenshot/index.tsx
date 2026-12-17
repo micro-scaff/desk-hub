@@ -8,8 +8,7 @@ import type {
 
 import {
   Clipboard,
-  ImagePlus,
-  ScanLine
+  ImagePlus
 } from "lucide-react";
 
 import {
@@ -23,6 +22,8 @@ import {
 import {
   useScreenshotSource
 } from "./hooks";
+import Workspace from "./components/Workspace/Workspace";
+import CaptureOptions from "./components/CaptureOptions/CaptureOptions";
 import styles from "./screenshot.module.css";
 
 interface IScreenshotProps {
@@ -43,7 +44,7 @@ export default function Screenshot({
   ] = useState(false);
 
   const {
-    source, capturing, errorMessage, load, paste, clearBoard
+    source, initialMarks, capturing, errorMessage, load, paste, clearBoard
   } = useScreenshotSource(active);
 
   function openImage(): void {
@@ -99,33 +100,9 @@ export default function Screenshot({
             event.target.value = "";
           }} />
 
-        {source && (
-          <>
-            {active && (
-              <ClearBoard
-                disabled={capturing}
-                clear={clearBoard} />
-            )}
-
-            <button
-              className="btn"
-              title="打开图片，也可以将图片拖入编辑区"
-              disabled={capturing}
-              onClick={openImage}>
-              <ImagePlus />
-              打开图片
-            </button>
-
-            <button
-              className="btn"
-              title={window.deskHub.mac ? "粘贴图片 (⌘ V)" : "粘贴图片 (Ctrl + V)"}
-              disabled={capturing}
-              onClick={paste}>
-              <Clipboard />
-              粘贴图片
-            </button>
-          </>
-        )}
+        <Workspace
+          load={load}
+          disabled={capturing} />
 
         <button
           className={styles.hotkey}
@@ -137,16 +114,38 @@ export default function Screenshot({
           </kbd>
         </button>
 
-        <button
-          className="btn primary"
-          onClick={() => {
-            void load("capture");
-          }}
-          disabled={capturing}>
-          <ScanLine />
-          {capturing ? "截图中…" : "开始截图"}
-        </button>
+        <CaptureOptions
+          load={load}
+          capturing={capturing} />
       </header>
+
+      {source && (
+        <div className={styles.fileControls}>
+          {active && (
+            <ClearBoard
+              disabled={capturing}
+              clear={clearBoard} />
+          )}
+
+          <button
+            className="btn"
+            title="打开图片，也可以将图片拖入编辑区"
+            disabled={capturing}
+            onClick={openImage}>
+            <ImagePlus />
+            打开图片
+          </button>
+
+          <button
+            className="btn"
+            title={window.deskHub.mac ? "粘贴图片 (⌘ V)" : "粘贴图片 (Ctrl + V)"}
+            disabled={capturing}
+            onClick={paste}>
+            <Clipboard />
+            粘贴图片
+          </button>
+        </div>
+      )}
 
       {errorMessage && (
         <p
@@ -159,6 +158,7 @@ export default function Screenshot({
       {source ? (
         <Editor
           key={source}
+          initialMarks={initialMarks}
           active={active}
           source={source}
           onExtractText={onExtractText} />

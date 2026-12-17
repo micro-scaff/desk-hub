@@ -42,7 +42,13 @@ function validateSettings(raw?: ISettings): ISettings {
     throw new Error("设置数据不完整或无效。");
   }
 
-  return parseSettings(raw, true);
+  const parsed = parseSettings(raw, true);
+
+  if(raw.annotation !== undefined && !parsed.annotation) {
+    throw new Error("CSV 标注偏好无效。");
+  }
+
+  return parsed;
 }
 
 /** 使用各工具的原生校验规则，禁止以缺失或损坏的记录覆盖本机数据。 */

@@ -28,7 +28,7 @@ export default function paintCommitted(context: CanvasRenderingContext2D, image:
   }
 
   for (let i = append ? previous.marks.length : 0; i < marks.length; i++) {
-    paint(context, marks[i]);
+    paint(context, marks[i], canvas, image);
   }
 
   return {

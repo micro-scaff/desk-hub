@@ -14,12 +14,18 @@ import {
 import {
   validateSource
 } from "../utils/drawing";
+import type {
+  TAnnotation
+} from "../utils/drawing";
+import checkImage from "./checkImage";
+import type ICaptureOptions from "../types/ICaptureOptions";
 
 interface IScreenshotSource {
   source?: string;
+  initialMarks?: TAnnotation[];
   capturing: boolean;
   errorMessage: string;
-  load: (input: Blob | "capture") => Promise<void>;
+  load: (input: Blob | "capture", options?: ICaptureOptions, initialMarks?: TAnnotation[]) => Promise<void>;
   paste: () => void;
   clearBoard: () => void;
 }
@@ -34,8 +40,8 @@ function releaseImage(slot: { url: string }): void {
   slot.url = "";
 }
 
-async function capture(): Promise<Blob | undefined> {
-  const png = await window.deskHub.capture.start();
+async function capture(options?: ICaptureOptions): Promise<Blob | undefined> {
+  const png = await window.deskHub.capture.start(options);
 
   if (png) {
     return new Blob([
@@ -46,29 +52,17 @@ async function capture(): Promise<Blob | undefined> {
   }
 }
 
-async function checkImage(url: string): Promise<void> {
-  const image = new Image();
-
-  image.src = url;
-  await image.decode().catch(() => {
-    throw new Error("无法打开图片，请检查文件是否损坏。");
-  });
-
-  const {
-    naturalWidth: width, naturalHeight: height
-  } = image;
-
-  if (width * height > 40_000_000 || Math.max(width, height) > 16_384) {
-    throw new Error("图片分辨率过高，请先缩小图片。");
-  }
-}
-
 /** 多种输入共用一个编辑器。只有新图解码成功后，才替换旧图并重置标注历史。 */
 export default function useScreenshotSource(active: boolean): IScreenshotSource {
   const [
     source,
     setSource
   ] = useState<string>();
+
+  const [
+    initialMarks,
+    setInitialMarks
+  ] = useState<TAnnotation[]>();
 
   const [
     capturing,
@@ -122,10 +116,11 @@ export default function useScreenshotSource(active: boolean): IScreenshotSource 
     slot.revision++;
     releaseImage(slot);
     setSource(undefined);
+    setInitialMarks(undefined);
     setErrorMessage("");
   }
 
-  async function load(input: Blob | "capture"): Promise<void> {
+  async function load(input: Blob | "capture", options?: ICaptureOptions, marks?: TAnnotation[]): Promise<void> {
     if (blocked()) {
       return;
     }
@@ -140,7 +135,7 @@ export default function useScreenshotSource(active: boolean): IScreenshotSource 
     let url: string | undefined;
 
     try {
-      const image = input === "capture" ? await capture() : input;
+      const image = input === "capture" ? await capture(options) : input;
 
       if (!image || request !== slot.revision) {
         return;
@@ -158,6 +153,7 @@ export default function useScreenshotSource(active: boolean): IScreenshotSource 
       releaseImage(slot);
       slot.url = url;
       setSource(url);
+      setInitialMarks(marks);
     } catch (error) {
       if (request === slot.revision) {
         setErrorMessage(describeError(error));
@@ -175,6 +171,7 @@ export default function useScreenshotSource(active: boolean): IScreenshotSource 
 
   return {
     source,
+    initialMarks,
     capturing,
     errorMessage,
     load,

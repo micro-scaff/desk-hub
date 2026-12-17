@@ -24,15 +24,24 @@
   inset: 0;
 }
 
+.board[data-overlay="false"] {
+  background: repeating-conic-gradient(var(--border) 0% 25%, var(--surface) 0% 50%) 0 0 / 16px 16px;
+}
+
 .label {
   position: absolute;
-  z-index: 2;
-  padding: 0;
-  border: none;
-  background: #fff4;
-  min-width: 4em;
+  z-index: 3;
+  padding: 3px 6px;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  min-width: min(8em, 30%);
+  max-width: 30%;
+  max-height: 25%;
   font:
-    500 17.5px/1.2 system-ui,
+    500 17.5px/1.4 system-ui,
     sans-serif;
   field-sizing: content;
+  resize: none;
 }

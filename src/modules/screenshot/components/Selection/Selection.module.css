@@ -41,18 +41,96 @@
   background: #07061447;
 }
 
-.shade span {
+.controls,
+.cursor span {
+  display: flex;
+  align-items: center;
   position: absolute;
-  top: 24px;
-  left: 50%;
-  z-index: 5;
-  padding: 8px 14px;
-  border-radius: 7px;
-  background: #171622df;
-  font-size: 14px;
+  z-index: 2;
+  padding: 3px;
+  border: 1px solid #ffffff30;
+  border-radius: var(--control-radius);
+  box-shadow: 0 2px 6px #07071826;
+  background: #171622ed;
+  line-height: 1.4;
+  cursor: default;
+  font-size: 13px;
   white-space: nowrap;
   color: white;
   font-variant-numeric: tabular-nums;
-  transform: translateX(-50%);
+}
+
+.controls > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 7px;
+  border-radius: 6px;
+  min-width: 26px;
+  height: 26px;
+}
+
+.controls > span {
+  padding-inline: 8px;
+}
+
+.controls > button[aria-pressed="true"],
+.controls > button:hover {
+  background: #ffffff35;
+}
+
+.controls > button:focus-visible {
+  outline-color: white;
+}
+
+.controls[data-dragging="true"] {
   pointer-events: none;
+}
+
+.controls > [role="alert"] {
+  position: absolute;
+  top: 105%;
+  left: 0;
+  padding: 6px;
+  background: #171622ed;
+  max-width: 260px;
+  white-space: normal;
+}
+
+.cursor {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.point {
+  position: absolute;
+  background: white;
+}
+
+.point::before,
+.point::after {
+  content: "";
+  position: absolute;
+  box-shadow: 0 0 0 1px #171622ab;
+  background: white;
+  transform: translate(-50%, -50%);
+}
+
+.point::before {
+  width: 35px;
+  height: 1px;
+}
+
+.point::after {
+  width: 1px;
+  height: 35px;
+}
+
+.cursor span {
+  bottom: 26px;
+  left: 50%;
+  padding: 8px 12px;
+  transform: translateX(-50%);
 }

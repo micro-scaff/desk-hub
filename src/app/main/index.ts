@@ -16,6 +16,7 @@ import {
 import {
   registerCapture
 } from "@/modules/screenshot/main";
+import hideForSave from "@/modules/screenshot/main/output/hideForSave";
 import {
   registerReminders
 } from "@/modules/tasks/main";
@@ -119,7 +120,7 @@ function initializeApp(): void {
     pets = registerPets(main, createPet);
     pets.setEnabled(settings.getSettings().enabled.pets);
 
-    registerImageIo();
+    registerImageIo(hideForSave);
     registerFileExport();
     registerRename();
     registerTransfer(main, {

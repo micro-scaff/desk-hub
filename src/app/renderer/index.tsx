@@ -12,6 +12,7 @@ import {
   createRoot
 } from "react-dom/client";
 
+import preferencesKey from "@/modules/screenshot/utils/palette/preferencesKey";
 import {
   applyTheme
 } from "@/theme/apply";
@@ -70,6 +71,23 @@ async function loadView(): Promise<TView> {
   return App;
 }
 
+function syncPalette(prefs:ISettings):void {
+  if(!prefs.annotation) {
+    return;
+  }
+
+  try{
+    const text = JSON.stringify(prefs.annotation);
+
+    if(localStorage.getItem(preferencesKey) !== text) {
+      localStorage.setItem(preferencesKey, text);
+      window.dispatchEvent(new Event(preferencesKey));
+    }
+  }catch{
+    console.warn("本地调色板不可用。");
+  }
+}
+
 function Root({
   initial, view
 }: IRootProps): JSX.Element {
@@ -82,6 +100,7 @@ function Root({
 
   useEffect(() => {
     return window.deskHub.onSettings(next => {
+      syncPalette(next);
       applyTheme(next.appearance);
       setPrefs(next);
     });
@@ -106,6 +125,7 @@ if (!container.dataset.mounted && !container.hasChildNodes()) {
     initial,
     view
   ]) => {
+    syncPalette(initial);
     applyTheme(initial.appearance);
     createRoot(container).render(<Root
       initial={initial}

@@ -1,0 +1,87 @@
+import {
+  useState
+} from "react";
+import type {
+  JSX
+} from "react";
+
+import {
+  describeError
+} from "@/shared/utils/image";
+
+import type IPinCard from "../../types/IPinCard";
+import PinColor from "./PinColor";
+import styles from "./PinCard.module.css";
+
+interface IProps {
+  card: IPinCard;
+  notice: (value: string) => void;
+}
+
+export default function PinCard({
+  card, notice
+}: IProps): JSX.Element {
+  const {
+    kind, text
+  } = card;
+
+  const [
+    draft,
+    setDraft
+  ] = useState(text);
+
+  function update(value: string): void {
+    void window.deskHub.pin.
+        change({
+          kind: "card",
+          text: value
+        }).
+        catch(error => {
+          notice(describeError(error));
+        });
+  }
+
+  return (
+    <div className={styles.card}>
+      <strong>
+        {kind === "color" ? "颜色" : (kind === "file" ? "文件" : "文字")}
+      </strong>
+
+      {kind === "text" && (
+        <textarea
+          aria-label="文字卡片"
+          value={draft}
+          maxLength={20_000}
+          onChange={event => {
+            const {
+              value
+            } = event.target;
+
+            setDraft(value);
+
+            if (value) {
+              update(value);
+            }
+          }}
+          onBlur={() => {
+            if (!draft) {
+              setDraft(text);
+            }
+          }} />
+      )}
+
+      {kind === "file" && (
+        <p data-control="true">
+          {text}
+        </p>
+      )}
+
+      {kind === "color" && (
+        <PinColor
+          value={text}
+          update={update}
+          notice={notice} />
+      )}
+    </div>
+  );
+}

@@ -6,17 +6,26 @@ import type {
   RefObject
 } from "react";
 
+import {
+  describeError
+} from "@/shared/utils/image";
+
 import type {
   TOutput
 } from "../types";
 import type {
   IRect
 } from "../utils/geometry";
-import {
-  cropImage
+import type {
+  TAnnotation
 } from "../utils/drawing";
+import performOutput from "../utils/output/performOutput";
+import frameStyle from "../utils/output/frameStyle";
 
 interface IActionOptions {
+  image?: HTMLImageElement;
+  pending?: boolean;
+  marks: TAnnotation[];
   overlay: boolean;
   setNotice: (message: string) => void;
   canvasRef: RefObject<HTMLCanvasElement | null>;
@@ -28,57 +37,68 @@ interface IActionOptions {
 }
 
 interface IEditorActions {
+  styleOptions: {
+    style: typeof frameStyle;
+    change: (value: typeof frameStyle) => void;
+    busy: boolean;
+  };
   busy: boolean;
-  output: (action: TOutput) => Promise<void>;
+  output: (action: TOutput, override?: typeof frameStyle) => Promise<void>;
 }
 
 /** 统一处理快捷键和工具栏动作，导出期间阻止重复提交。 */
 export default function useEditorActions({
-  overlay, canvasRef, selection, undo, redo, selectAll, onExtractText, setNotice
+  image,
+  marks,
+  pending,
+  overlay,
+  canvasRef,
+  selection,
+  undo,
+  redo,
+  selectAll,
+  onExtractText,
+  setNotice
 }: IActionOptions): IEditorActions {
   const [
     busy,
     setBusy
   ] = useState(false);
 
-  async function output(action: TOutput): Promise<void> {
+  const [
+    style,
+    setStyle
+  ] = useState(frameStyle);
+
+  async function output(action: TOutput, override = style): Promise<void> {
     if (!selection || !canvasRef.current || busy) {
+      return;
+    }
+
+    if (pending) {
+      setNotice("请按 Enter 完成折线，或按 Esc 取消。");
+
       return;
     }
 
     setBusy(true);
 
     try {
-      const blob = await cropImage(canvasRef.current, selection);
+      const message = await performOutput(action, {
+        canvas: canvasRef.current,
+        image,
+        selection,
+        style: override,
+        overlay,
+        marks,
+        onExtractText
+      });
 
-      if (action === "extract") {
-        await onExtractText?.(blob);
-
-        return;
-      }
-
-      const bytes = new Uint8Array(await blob.arrayBuffer());
-
-      if (action === "pin") {
-        await window.deskHub.pin.create(bytes, selection);
-        setNotice("已钉在桌面，滚轮缩放，双击关闭");
-
-        return;
-      }
-
-      if (action === "copy") {
-        await window.deskHub.copyImage(bytes);
-      } else if (!await window.deskHub.saveImage(bytes, "png")) {
-        return;
-      }
-
-      if (overlay) {
-        window.deskHub.capture.finish(bytes);
-      } else {
-        setNotice(action === "copy" ? "图片已复制" : "图片已保存");
+      if (message) {
+        setNotice(message);
       }
     } catch (error) {
-      setNotice(error instanceof Error ? error.message.replace(/^.*Error: /, "") : "处理图片失败，请重试。");
+      setNotice(describeError(error));
     } finally {
       setBusy(false);
     }
@@ -90,8 +110,16 @@ export default function useEditorActions({
       // 编辑文字和使用输入法时让出快捷键。选色后焦点仍留在颜色控件，需保留 Esc 等操作。
       const input = event.target instanceof HTMLInputElement;
 
-      if (!canvasRef.current?.offsetWidth || busy || event.isComposing || (input && event.target.type !== "color")
-        || document.querySelector("dialog[open]")) {
+      if (
+        event.defaultPrevented ||
+        event.target instanceof HTMLTextAreaElement ||
+        event.target instanceof HTMLSelectElement ||
+        !canvasRef.current?.offsetWidth ||
+        busy ||
+        event.isComposing ||
+        (input && event.target.type !== "color") ||
+        document.querySelector("dialog[open]")
+      ) {
         return;
       }
 
@@ -119,7 +147,9 @@ export default function useEditorActions({
           void output("pin");
         }
       } else if (command && event.code === "KeyS") {
-        void output("save");
+        if (!event.repeat) {
+          void output(event.shiftKey ? "quick" : "save");
+        }
       } else if (event.key === "Enter" && !input && !(event.target instanceof HTMLButtonElement)) {
         void output("copy");
       } else {
@@ -138,6 +168,11 @@ export default function useEditorActions({
 
   return {
     busy,
+    styleOptions: {
+      style,
+      change: setStyle,
+      busy
+    },
     output
   };
 }

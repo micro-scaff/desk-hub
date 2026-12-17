@@ -4,99 +4,181 @@ import type {
 
 import {
   ArrowUpRight,
-  Grid3X3,
   Circle,
+  CircleDotDashed,
+  CirclePlus,
+  Eraser,
+  Grid3X3,
+  Highlighter,
+  LassoSelect,
+  LineSquiggle,
+  Minus,
   MousePointer2,
+  Move,
   Pencil,
   Square,
-  Type
+  SquareRoundCorner,
+  Type,
+  ZoomIn
 } from "lucide-react";
 
 import type {
   IToolPickerProps
 } from "../../types";
 import CoverPicker from "../CoverPicker/CoverPicker";
-import styles from "./ToolPicker.module.css";
+import ToolGroup from "./ToolGroup";
 
-const tools = [
+const groups = [
   [
-    "select",
-    "调整选区",
-    MousePointer2
+    "选择标注方式",
+    [
+      [
+        "object",
+        "选中标注",
+        MousePointer2
+      ],
+      [
+        "lasso",
+        "套索选中",
+        LassoSelect
+      ]
+    ]
   ],
   [
-    "rectangle",
-    "矩形",
-    Square
+    "图形工具",
+    [
+      [
+        "rectangle",
+        "矩形",
+        Square
+      ],
+      [
+        "ellipse",
+        "椭圆",
+        Circle
+      ],
+      [
+        "round",
+        "圆角矩形",
+        SquareRoundCorner
+      ]
+    ]
   ],
   [
-    "ellipse",
-    "椭圆",
-    Circle
+    "线条工具",
+    [
+      [
+        "arrow",
+        "箭头",
+        ArrowUpRight
+      ],
+      [
+        "line",
+        "直线",
+        Minus
+      ],
+      [
+        "polyline",
+        "折线",
+        LineSquiggle
+      ]
+    ]
   ],
   [
-    "arrow",
-    "箭头",
-    ArrowUpRight
+    "绘画工具",
+    [
+      [
+        "pen",
+        "画笔",
+        Pencil
+      ],
+      [
+        "marker",
+        "记号笔",
+        Highlighter
+      ]
+    ]
   ],
   [
-    "pen",
-    "画笔",
-    Pencil
+    "文字与编号",
+    [
+      [
+        "text",
+        "文字",
+        Type
+      ],
+      [
+        "badge",
+        "序号",
+        CirclePlus
+      ]
+    ]
   ],
   [
-    "text",
-    "文字",
-    Type
-  ],
-  [
-    "mosaic",
-    "马赛克",
-    Grid3X3
+    "遮挡与擦除",
+    [
+      [
+        "mosaic",
+        "马赛克",
+        Grid3X3
+      ],
+      [
+        "blur",
+        "模糊",
+        CircleDotDashed
+      ],
+      [
+        "eraser",
+        "橡皮擦",
+        Eraser
+      ]
+    ]
   ]
 ] as const;
 
 export default function ToolPicker({
-  tool, setTool, color, setColor, setNotice
+  tool, setTool, ...rest
 }: IToolPickerProps): JSX.Element {
   return (
     <>
-      {tools.map(item => {
-        const [
-          id,
-          name,
-          Icon
-        ] = item;
+      <button
+        title="调整截图选区"
+        aria-label="调整选区"
+        aria-pressed={tool === "select"}
+        onClick={() => {
+          return setTool("select");
+        }}>
+        <Move />
+      </button>
 
+      {groups.map(([
+        title,
+        items
+      ]) => {
         return (
-          <button
-            key={id}
-            type="button"
-            title={name}
-            aria-label={name}
-            aria-pressed={tool === id}
-            onClick={() => {
-              return setTool(id);
-            }}>
-            <Icon />
-          </button>
+          <ToolGroup
+            key={title}
+            title={title}
+            items={items}
+            tool={tool}
+            setTool={setTool} />
         );
       })}
+
+      <button
+        title="拖动画出放大镜，选中后拖动圆心取样"
+        aria-label="放大镜"
+        aria-pressed={tool === "lens"}
+        onClick={() => {
+          return setTool("lens");
+        }}>
+        <ZoomIn />
+      </button>
 
       <CoverPicker
         tool={tool}
         setTool={setTool}
-        setNotice={setNotice} />
-
-      <input
-        className={styles.swatch}
-        title="标注颜色"
-        aria-label="标注颜色"
-        type="color"
-        value={color}
-        onChange={event => {
-          return setColor(event.target.value);
-        }} />
+        {...rest} />
     </>
   );
 }

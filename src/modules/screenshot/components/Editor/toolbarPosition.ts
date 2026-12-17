@@ -14,7 +14,7 @@ export default function toolbarPosition(box: IRect, image: HTMLImageElement): CS
 
   const bottom = (box.y + box.height) * scale;
 
-  const room = window.innerWidth < 600 ? 118 : 78;
+  const room = window.innerWidth < 750 ? 205 : 155;
 
   const position: CSSProperties & { "--selection-right": string } = {
     "--selection-right": `${(box.x + box.width) / image.naturalWidth * window.innerWidth}px`

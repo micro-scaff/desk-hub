@@ -1,0 +1,112 @@
+.panel,
+.panel label,
+.colors,
+.nibs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.panel {
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  width: 100%;
+  font-size: 12px;
+  color: var(--muted);
+  gap: 5px;
+}
+
+.panel select,
+.panel input {
+  padding: 2px 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  height: 27px;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.panel input[type="number"] {
+  width: 46px;
+  cursor: text;
+}
+
+.panel input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.panel input[type="color"] {
+  padding: 1px;
+  width: 26px;
+}
+
+.panel button {
+  min-width: 26px;
+  height: 27px;
+}
+
+.panel button svg {
+  width: 16px;
+}
+
+.colors button,
+.nibs button {
+  padding: 0;
+  border-radius: 50%;
+  min-width: 19px;
+  height: 22px;
+}
+
+.colors button {
+  border: 1px solid var(--border);
+  width: 19px;
+  height: 19px;
+}
+
+.colors button:hover,
+.colors button[aria-pressed="true"] {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 1px;
+}
+
+.colors[data-all="true"] button {
+  width: 29px;
+  min-width: 29px;
+  height: 29px;
+}
+
+.nibs span {
+  display: block;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.panel .nibs button {
+  width: 22px;
+  color: var(--text);
+}
+
+.panel .nibs button[aria-pressed="true"] {
+  outline: 1px solid var(--accent-text);
+}
+
+.panel .nibs {
+  gap: 1px;
+}
+
+@container (max-width: 940px) {
+  .panel[data-editing="true"] {
+    align-content: center;
+    min-height: 66px;
+  }
+}
+
+@container (max-width: 850px) {
+  .panel .colors button:nth-child(n + 4) {
+    display: none;
+  }
+}

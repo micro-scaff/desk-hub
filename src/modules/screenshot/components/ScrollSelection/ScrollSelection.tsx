@@ -6,6 +6,7 @@ import type {
   JSX
 } from "react";
 
+import useAnnotationTools from "../../hooks/useAnnotationTools";
 import Board from "../Board/Board";
 import {
   useEditorImage
@@ -27,6 +28,13 @@ export default function ScrollSelection({
   } = useEditorImage({
     source,
     overlay: true,
+    setNotice: ignore
+  });
+
+  const tools = useAnnotationTools({
+    marks: [],
+    commit: ignore,
+    replace: ignore,
     setNotice: ignore
   });
 
@@ -73,13 +81,10 @@ export default function ScrollSelection({
         <Board
           image={image}
           canvas={canvasRef}
-          tool="select"
-          color=""
+          {...tools}
           overlay
-          marks={[]}
           selection={selection}
           select={setSelection}
-          commit={ignore}
           copy={begin} />
       )}
 

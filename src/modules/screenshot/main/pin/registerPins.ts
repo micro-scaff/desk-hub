@@ -1,20 +1,24 @@
 import {
-  ipcMain
+  ipcMain,
+  dialog
 } from "electron";
 import type {
   BrowserWindow,
-  Rectangle
+  Rectangle,
+  WebContents
 } from "electron";
 
-import type {
-  TPinCommand
-} from "../../types";
-import type IPin from "./IPin";
-import setPinned from "./setPinned";
-import pinMenu from "./pinMenu";
-import pinLayout from "./pinLayout";
-import adjustPin from "./adjustPin";
-import waitForPin from "./waitForPin";
+import type TPinSource from "../../types/TPinSource";
+import type TPinManage from "../../types/TPinManage";
+import registerPinWindow from "./registerPinWindow";
+import recordOutput from "../output/recordOutput";
+import type IPinSet from "./IPinSet";
+import managePins from "./managePins";
+import pinPanel from "./pinPanel";
+import updatePins from "./updatePins";
+import openPin from "./openPin";
+import resolvePin from "./resolvePin";
+import pinTray from "./pinTray";
 
 interface IPinHost {
   create: (bounds: Rectangle) => BrowserWindow;
@@ -26,11 +30,52 @@ interface IPinHost {
   finish: () => void;
 }
 
-/** 主窗口、滚动截图编辑器和本次截图浮层都能创建贴图，贴图只能操作自身。 */
+/** 原截屏与用户直接粘贴分开验证。仅主窗口可查询和管理其他贴图。 */
 export default function registerPins(host: IPinHost): void {
-  const pins = new Map<number, IPin>();
+  const set: IPinSet = {
+    pins: new Map(),
+    groups: [],
+    solo: false,
+    background: "light",
+    main: host.getMainWindow
+  };
+
+  const {
+    pins
+  } = set;
+
+  const open = openPin(set, host.create);
 
   const pending = new Set<number>();
+
+  function authorize(sender: WebContents): void {
+    if (sender !== set.main().webContents) {
+      throw new Error("请在主窗口管理贴图。");
+    }
+  }
+
+  const add = async (source: TPinSource): Promise<void> => {
+    const data = await resolvePin(source);
+
+    if (data) {
+      await open({
+        data
+      });
+    }
+  };
+
+  pinTray.paste = () => {
+    return add({
+      kind: "clipboard"
+    });
+  };
+
+  pinTray.restore = () => {
+    managePins(set, {
+      kind: "showAll"
+    });
+    updatePins(set);
+  };
 
   ipcMain.handle("pin:create", async ({
     sender
@@ -41,126 +86,105 @@ export default function registerPins(host: IPinHost): void {
 
     const frame = host.frame(id);
 
-    const main = host.getMainWindow();
-
-    if ((sender !== main.webContents && !frame?.ready) || pending.has(id)) {
+    if ((sender !== set.main().webContents && !frame?.ready) || pending.has(id) || !(png instanceof Uint8Array) || !box) {
       throw new Error("请在有效的截图窗口中操作。");
     }
 
     pending.add(id);
 
     try {
-      const {
-        bounds, scale
-      } = await pinLayout(png, box, main, frame?.displayId);
-
-      if (sender.isDestroyed() || (frame && host.frame(id) !== frame)) {
-        return;
-      }
-
-      const win = host.create(bounds);
-
-      const key = win.webContents.id;
-
-      const item: IPin = {
-        win,
-        size: {
-          width: box.width,
-          height: box.height
-        },
-        scale,
-        originalScale: scale,
-        opacity: 1,
-        pinned: true,
-        png
+      const valid = (): boolean => {
+        return !sender.isDestroyed() && (!frame || host.frame(id) === frame);
       };
 
-      pins.set(key, item);
-      win.once("closed", () => {
-        pins.delete(key);
-      });
-
-      try {
-        setPinned(win, true);
-        await waitForPin(win);
-
-        if (sender.isDestroyed() || (frame && host.frame(id) !== frame)) {
-          win.destroy();
-
-          return;
-        }
-
-        win.webContents.on("context-menu", () => {
-          pinMenu(item);
-        });
-        win.webContents.once("render-process-gone", () => {
-          if (!win.isDestroyed()) {
-            win.destroy();
-          }
-        });
-        win.show();
+      if (
+        await open({
+          data: png,
+          box,
+          displayId: frame?.displayId,
+          valid
+        })
+      ) {
+        recordOutput(png, "pin");
 
         if (frame) {
           host.finish();
         }
-      } catch (error) {
-        if (!win.isDestroyed()) {
-          win.destroy();
-        }
-
-        throw error;
       }
     } finally {
       pending.delete(id);
     }
   });
+  ipcMain.handle("pin:add", async ({
+    sender
+  }, source: TPinSource) => {
+    if (pins.get(sender.id)?.win.webContents !== sender) {
+      authorize(sender);
+    }
 
-  ipcMain.handle("pin:image", ({
+    if (pending.has(sender.id)) {
+      throw new Error("请等待当前贴图完成。");
+    }
+
+    pending.add(sender.id);
+
+    try {
+      await add(source);
+    } finally {
+      pending.delete(sender.id);
+    }
+  });
+  ipcMain.handle("pin:panel", async ({
     sender
   }) => {
-    const pin = pins.get(sender.id);
+    authorize(sender);
+    const {
+      default: archives
+    } = await import("./pinArchives");
 
-    if (!pin?.png) {
-      throw new Error("贴图已失效。");
+    return pinPanel(set, await archives.list());
+  });
+  ipcMain.handle("pin:manage", async ({
+    sender
+  }, action: TPinManage) => {
+    authorize(sender);
+
+    if (action.kind === "close" || action.kind === "forget") {
+      const {
+        response
+      } = await dialog.showMessageBox(set.main(), {
+        type: "warning",
+        title: "贴图管理",
+        message: action.kind === "close" ? "关闭选中贴图？未保存的内容将丢失。" : "删除所选存档？当前贴图不受影响。",
+        buttons: [
+          "取消",
+          action.kind === "close" ? "关闭贴图" : "删除存档"
+        ],
+        defaultId: 0,
+        cancelId: 0
+      });
+
+      if (response !== 1) {
+        return;
+      }
     }
 
-    // 仅允许同一窗口重复读取，页面刷新时不需要重新截图。
-    return pin.png;
-  });
+    if ([
+      "archive",
+      "restore",
+      "forget"
+    ].includes(action.kind)) {
+      const {
+        default: archives
+      } = await import("./pinArchives");
 
-  ipcMain.on("pin:menu", ({
-    sender
-  }) => {
-    const pin = pins.get(sender.id);
-
-    if (pin) {
-      pinMenu(pin);
-    }
-  });
-
-  ipcMain.handle("pin:adjust", ({
-    sender
-  }, action: TPinCommand, delta: number) => {
-    const pin = pins.get(sender.id);
-
-    if (!pin) {
-      throw new Error("贴图已经关闭。");
+      await archives.run(set, action, open);
+    } else {
+      managePins(set, action);
     }
 
-    return adjustPin(pin, action, delta);
+    updatePins(set);
   });
-  ipcMain.on("pin:move", ({
-    sender
-  }, x: number, y: number) => {
-    const pin = pins.get(sender.id);
 
-    if (pin && Number.isSafeInteger(x) && Number.isSafeInteger(y) && Math.abs(x) < 1_000_000 && Math.abs(y) < 1_000_000) {
-      pin.win.setPosition(x, y);
-    }
-  });
-  ipcMain.on("pin:close", ({
-    sender
-  }) => {
-    pins.get(sender.id)?.win.close();
-  });
+  registerPinWindow(set);
 }

@@ -1,6 +1,5 @@
 .frame {
   position: fixed;
-  background: var(--surface);
   overflow: hidden;
   cursor: grab;
   inset: 0;
@@ -21,9 +20,7 @@
 
 .frame img {
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  position: absolute;
   pointer-events: none;
 }
 
@@ -46,4 +43,27 @@
   transform: translateX(-50%);
   pointer-events: none;
   font-variant-numeric: tabular-nums;
+}
+
+body:has(.frame) {
+  background: transparent;
+}
+
+/* 保留极低的命中层，避免系统把透明可拖动区域视作空洞。 */
+.frame[data-bg="glass"] {
+  background: #00000001;
+}
+
+.frame[data-bg="light"] {
+  background: repeating-conic-gradient(#e1e1e6 0 25%, #fff 0 50%) 0 0/18px 18px;
+}
+
+.frame[data-bg="dark"] {
+  background: repeating-conic-gradient(#26252b 0 25%, #3e3e44 0 50%) 0 0/18px 18px;
+}
+
+.frame[data-selected="true"]::after {
+  box-shadow:
+    inset 0 0 0 3px var(--accent),
+    inset 0 0 0 4px white;
 }

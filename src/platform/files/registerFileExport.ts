@@ -18,6 +18,7 @@ const formats = new Set([
   "zip",
   "txt",
   "csv",
+  "json",
   "png",
   "jpg",
   "jpeg",

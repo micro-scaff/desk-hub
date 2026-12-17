@@ -25,7 +25,8 @@ export default function createPin(bounds: Rectangle): BrowserWindow {
     roundedCorners: false,
     enableLargerThanScreen: true,
     acceptFirstMouse: true,
-    backgroundColor: "#26252B"
+    transparent: true,
+    backgroundColor: "#00000000"
   });
 
   loadWindow(win, "pin");

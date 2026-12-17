@@ -24,8 +24,10 @@ import {
 
 /** 选好素材后直接在原图上拖框，可以连续遮挡多个区域。 */
 export default function CoverPicker({
-  tool, setTool, setNotice
-}: Pick<IToolPickerProps, "tool" | "setTool" | "setNotice">): JSX.Element {
+  tool, setTool, setNotice, kind, objects, marks, replace
+}: IToolPickerProps): JSX.Element {
+  const target = typeof kind === "object" && objects.length === 1 ? objects[0] : undefined;
+
   const inputRef = useRef<HTMLInputElement>(null);
 
   const revisionRef = useRef({
@@ -41,7 +43,9 @@ export default function CoverPicker({
       revision.value++;
     };
   }, [
-    tool
+    tool,
+    target,
+    marks
   ]);
 
   async function choose(file: File): Promise<void> {
@@ -52,6 +56,21 @@ export default function CoverPicker({
       const cover = await decodeImage(file);
 
       if (request === revisionRef.current.value) {
+        if (target && target.tool !== "watermark") {
+          replace(marks.map(mark => {
+            return mark === target
+              ? {
+                ...target,
+                tool: {
+                  cover
+                }
+              }
+              : mark;
+          }));
+
+          return;
+        }
+
         setTool({
           cover
         });
@@ -84,9 +103,9 @@ export default function CoverPicker({
 
       <button
         type="button"
-        aria-label="图片遮挡"
+        aria-label={target ? "替换遮挡图片" : "图片遮挡"}
         aria-pressed={typeof tool === "object"}
-        title="图片遮挡（选择图片后拖动框选）"
+        title={target ? "替换遮挡图片" : "图片遮挡（选择图片后拖动框选）"}
         onClick={() => {
           return inputRef.current?.click();
         }}>

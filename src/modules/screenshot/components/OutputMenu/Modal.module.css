@@ -1,0 +1,83 @@
+.dialog {
+  padding: 20px 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  width: min(500px, 94vw);
+  max-height: 90vh;
+  color: var(--text);
+}
+
+.dialog::backdrop {
+  background: #11112155;
+}
+
+.dialog header,
+.dialog footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dialog header {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.dialog header button {
+  display: grid;
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+}
+
+.dialog header button:hover {
+  background: var(--hover);
+}
+
+.dialog h2 {
+  font-size: 18px;
+  font-weight: 630;
+}
+
+.dialog footer {
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+.dialog p {
+  margin-top: 12px;
+  line-height: 1.65;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.dialog p[role="alert"] {
+  color: var(--danger);
+}
+
+.dialog input:not([type="checkbox"], [type="range"]),
+.dialog select {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  min-width: 0;
+  height: 36px;
+}
+
+.dialog input[type="color"] {
+  cursor: pointer;
+}
+
+.dialog input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.dialog output {
+  font-variant-numeric: tabular-nums;
+}

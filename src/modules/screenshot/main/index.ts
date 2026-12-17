@@ -1,6 +1,7 @@
 /** 统一调度普通截图、滚动采集与贴图的窗口生命周期。 */
 import {
-  app
+  app,
+  screen
 } from "electron";
 
 import type ICaptureHost from "./ICaptureHost";
@@ -8,12 +9,12 @@ import type ICaptureService from "./ICaptureService";
 import type IScrollRegion from "./IScrollRegion";
 import overlayPool from "./overlayPool";
 import registerActions from "./registerActions";
+import capturePlan from "./screens/capturePlan";
+import type ICaptureOptions from "../types/ICaptureOptions";
 import {
   registerPins
 } from "./pin";
-import {
-  captureScroll
-} from "./scroll";
+import finishSelection from "./screens/finishSelection";
 import {
   createOverlays
 } from "./overlays";
@@ -24,15 +25,12 @@ import {
   watchDisplays
 } from "./screens";
 
-/**
- * 主窗口、托盘和快捷键共享同一条截图流程，同时只允许一次采集。
- * @param host 应用提供的窗口工厂和联动回调。
- * @returns 启动截图和按需启用待命窗口的接口。
- */
 export function registerCapture(host: ICaptureHost): ICaptureService {
   const pool = overlayPool(host.createOverlay);
 
   const overlays = createOverlays(pool.take);
+
+  const plan = capturePlan();
 
   let enabled = false;
 
@@ -44,11 +42,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
 
   let pinned = false;
 
-  let target: IScrollRegion | undefined;
-
-  function region(): typeof target {
-    return target;
-  }
+  const scrollSelection: { current?: IScrollRegion } = {};
 
   function cancel(): void {
     active?.abort();
@@ -61,25 +55,20 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
     }
   }
 
-  /**
-   * 暂时收起桌面浮层。结束或取消时中止未完成的采集，忽略迟到的图像并恢复桌面。
-   * @param scroll 是否采集滚动长图。
-   * @param tray 是否从托盘启动。
-   * @returns 采集的图片数据，取消时为空。
-   */
-  async function capture(scroll = false, tray = false): Promise<Uint8Array | undefined> {
+  async function capture(scroll = false, tray = false, options: ICaptureOptions = {}): Promise<Uint8Array | undefined> {
     if (active || quitting) {
       return;
     }
 
     scrolling = scroll;
     pinned = false;
-    target = undefined;
+    delete scrollSelection.current;
+    plan.begin(options, options.size === undefined ? undefined : screen.getDisplayNearestPoint(screen.getCursorScreenPoint()));
     const main = host.getMainWindow();
 
-    const restore = main.isVisible() && !main.isMinimized();
+    let restore = false;
 
-    const wasFocused = main.isFocused();
+    let wasFocused = false;
 
     active = new AbortController();
     const {
@@ -87,6 +76,18 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
     } = active;
 
     try {
+      if (options.delay !== undefined) {
+        await plan.countdown(active, value => {
+          if (!main.isDestroyed()) {
+            main.webContents.send("capture:countdown", value);
+          }
+        }, options.delay);
+      }
+
+      signal.throwIfAborted();
+      restore = main.isVisible() && !main.isMinimized();
+      wasFocused = main.isFocused();
+
       const pending = takeScreens({
         main,
         overlayHidden: host.hideForCapture?.(signal),
@@ -94,25 +95,19 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
         tray,
         scroll,
         signal
-      });
+      }).then(plan.prepare);
 
-      const result = await overlays.show(pending);
+      const result = await overlays.show(pending, plan.displayId);
 
-      const selected = region();
-
-      if (!scroll || !selected) {
-        return result;
+      if (result || pinned) {
+        plan.confirm();
       }
 
-      const screens = await pending;
-
-      const first = screens.find(item => {
-        return item.display.id === selected.displayId;
-      });
-
-      if (first) {
-        return await captureScroll(first, selected.box, host.createScrollBar, signal);
+      if (scroll && !signal.aborted) {
+        return await finishSelection(pending, scrollSelection.current, host, signal);
       }
+
+      return result;
     } catch (error) {
       if (signal.aborted) {
         return;
@@ -144,6 +139,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
 
   // 屏幕变更时待命窗口同样失效，按最新的显示器列表重新准备。
   const stopWatching = watchDisplays(() => {
+    plan.reset();
     cancel();
     pool.clear();
     prepare();
@@ -169,13 +165,17 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
   registerActions({
     host,
     overlays,
+    plan,
+    signal: () => {
+      return active?.signal;
+    },
     waitForActivation: pool.waitForActivation,
     capture,
     isScroll: () => {
       return scrolling;
     },
     select: (box, displayId) => {
-      target = {
+      scrollSelection.current = {
         box,
         displayId
       };

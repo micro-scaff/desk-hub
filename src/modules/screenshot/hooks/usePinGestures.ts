@@ -35,7 +35,13 @@ export default function usePinGestures(ref: RefObject<HTMLDivElement | null>, ru
     let opacity = 0;
 
     function start(e: PointerEvent): void {
-      if (!root || e.button !== 0 || grab || (e.target instanceof Element && e.target.closest("button"))) {
+      if (!root || e.button !== 0 || grab || (e.target instanceof Element && e.target.closest("button, input, textarea, [data-control]"))) {
+        return;
+      }
+
+      if (e.ctrlKey || e.metaKey) {
+        void run("select");
+
         return;
       }
 
@@ -92,6 +98,10 @@ export default function usePinGestures(ref: RefObject<HTMLDivElement | null>, ru
     }
 
     function wheel(e: WheelEvent): void {
+      if (e.target instanceof Element && e.target.closest("textarea, input, [data-control]")) {
+        return;
+      }
+
       e.preventDefault();
 
       if (grab) {

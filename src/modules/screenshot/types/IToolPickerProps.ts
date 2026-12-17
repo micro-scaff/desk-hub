@@ -1,14 +1,28 @@
 import type {
-  TDrawingTool
+  TDrawingTool,
+  TAnnotation
 } from "../utils/drawing";
+import type IInk from "../utils/drawing/IInk";
+import type IPreferences from "../utils/palette/IPreferences";
+import type usePolyline from "../hooks/usePolyline";
 
-/** 编辑器保存当前工具和色值，工具栏与选择器通过回调更新。 */
 interface IToolPickerProps {
+  polyline: ReturnType<typeof usePolyline>;
   tool: TDrawingTool;
   setTool: (tool: TDrawingTool) => void;
-  color: string;
   setNotice: (message: string) => void;
-  setColor: (color: string) => void;
+  kind: TDrawingTool | "watermark";
+  ink: IInk;
+  change: (patch: Partial<IInk>) => void;
+  prefs: IPreferences;
+  savePrefs: (patch: Partial<IPreferences>) => void;
+  marks: TAnnotation[];
+  objects: TAnnotation[];
+  choose: (ids: string[]) => void;
+  replace: (marks: TAnnotation[]) => void;
+  commit: (mark: TAnnotation) => void;
+  duplicate: () => void;
+  remove: () => void;
 }
 
 export type { IToolPickerProps as default };
