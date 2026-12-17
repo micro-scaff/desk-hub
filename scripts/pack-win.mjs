@@ -22,6 +22,10 @@ import {
 } from "node:path";
 
 import pkg from "../package.json" with { type: "json" };
+import prepareWin7Sharp from "./prepare-win7-sharp.mjs";
+import win7Runtime from "./win7/package.json" with { type: "json" };
+
+const win7 = process.argv[2] === "--win7";
 
 function prepareApp(app, arch) {
   const {
@@ -31,7 +35,7 @@ function prepareApp(app, arch) {
   // 渲染进程依赖已由 Vite 打包，主进程和推理进程只需下面两个运行时依赖。
   const runtime = arch === "ia32" ? "onnxruntime-web" : "onnxruntime-node";
 
-  const dependencies = {
+  const dependencies = win7 ? win7Runtime.dependencies : {
     sharp: pkg.dependencies.sharp,
     [runtime]: pkg.dependencies[runtime] ?? pkg.devDependencies[runtime]
   };
@@ -44,8 +48,8 @@ function prepareApp(app, arch) {
     main,
     dependencies
   }));
-  copyFileSync("package-lock.json", join(app, "package-lock.json"));
-  cpSync("out", join(app, "out"), {
+  copyFileSync(win7 ? "scripts/win7/package-lock.json" : "package-lock.json", join(app, "package-lock.json"));
+  cpSync(win7 ? "dist/win7" : "out", join(app, "out"), {
     recursive: true
   });
 
@@ -77,15 +81,26 @@ async function pack(arch) {
   try {
     prepareApp(app, arch);
 
+    const config = {
+      directories: {
+        app,
+        output: arch === "x64" ? "release/win64" : "release/win32"
+      }
+    };
+
+    if (win7) {
+      await prepareWin7Sharp(app, arch);
+      config.electronVersion = "22.3.27";
+      config.directories.output = `release/win7/${arch}`;
+      config.nsis = {
+        artifactName: `DeskHub-Win7-${pkg.version}-${arch}.exe`
+      };
+    }
+
     await build({
       targets: Platform.WINDOWS.createTarget("nsis", Arch[arch]),
       publish: "never",
-      config: {
-        directories: {
-          app,
-          output: arch === "x64" ? "release/win64" : "release/win32"
-        }
-      }
+      config
     });
   } finally {
     rmSync(app, {
@@ -95,7 +110,9 @@ async function pack(arch) {
   }
 }
 
-for (const arch of process.argv.slice(2)) {
+const targets = process.argv.slice(win7 ? 3 : 2);
+
+for (const arch of targets) {
   // eslint-disable-next-line no-await-in-loop -- 两次打包共用 electron-builder 的工具缓存。
   await pack(arch);
 }

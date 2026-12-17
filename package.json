@@ -22,7 +22,11 @@
     "pack:win": "npm run pack:win64",
     "pack:win64": "npm run build && node scripts/pack-win.mjs x64",
     "pack:win32": "npm run build && node scripts/pack-win.mjs ia32",
-    "pack:win:all": "npm run build && node scripts/pack-win.mjs x64 ia32"
+    "pack:win:all": "npm run build && node scripts/pack-win.mjs x64 ia32",
+    "build:win7": "npm run typecheck && electron-vite build --mode win7",
+    "pack:win7": "npm run build:win7 && node scripts/pack-win.mjs --win7 ia32 x64",
+    "pack:win7:32": "npm run build:win7 && node scripts/pack-win.mjs --win7 ia32",
+    "pack:win7:64": "npm run build:win7 && node scripts/pack-win.mjs --win7 x64"
   },
   "main": "out/main/index.js",
   "prettier": "@mt-kit/prettier-config",
@@ -43,6 +47,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.1.0",
+    "core-js": "3.51.0",
     "docx": "^9.16.2",
     "electron": "^42.0.0",
     "electron-builder": "^26.0.0",

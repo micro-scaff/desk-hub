@@ -114,6 +114,28 @@ test("猫狗共用一个桌面窗口，截图期间保持隐藏，切换显示�
   assert.ok(win.closed);
 });
 
+test("Electron 22 的桌面宠物在主文档重载期间隐藏，重新就绪后才显示", t => {
+  const {
+    service, windows, update
+  } = fixture(t);
+
+  service.setEnabled(true);
+  update("cat", "toggle");
+  const [
+    win
+  ] = windows;
+
+  const contents = win.webContents;
+
+  contents.ipc.emit("pets:ready", {}, true);
+  contents.emit("did-start-navigation", {}, "file:///pets.html#anchor", true, true);
+  assert.ok(win.isVisible());
+  contents.emit("did-start-navigation", {}, "file:///pets.html", false, true);
+  assert.ok(!win.isVisible());
+  contents.ipc.emit("pets:ready", {}, true);
+  assert.ok(win.isVisible());
+});
+
 test("主窗口独占写入权限，禁用时收起，重启时按存档恢复，加载失败允许重试", t => {
   const {
     service, windows, update, event

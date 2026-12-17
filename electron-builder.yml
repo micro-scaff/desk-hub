@@ -17,6 +17,7 @@ extraResources:
 asarUnpack:
   - node_modules/onnxruntime-node/bin/**/*
   - node_modules/onnxruntime-web/dist/**/*
+  - node_modules/sharp/build/Release/**/*
   - node_modules/@img/**/*
 npmRebuild: false
 afterPack: scripts/check-win.mjs
@@ -34,8 +35,10 @@ win:
     - out/**/*
     - package.json
     - "!node_modules/onnxruntime-node/bin/napi-v6/darwin/**/*"
+    - "!node_modules/sharp/vendor/**/lib/**/*"
     - "!node_modules/onnxruntime-web/{docs,lib}/**/*"
-    - "!node_modules/onnxruntime-web/dist/!(ort.node.min.js|ort.node.min.mjs|ort-wasm-simd-threaded.mjs|ort-wasm-simd-threaded.wasm)"
+    - "!node_modules/onnxruntime-web/dist/{esm,cjs}/**/*"
+    - "!node_modules/onnxruntime-web/dist/!(ort.node.min.js|ort.node.min.mjs|ort-wasm-simd-threaded.mjs|ort-wasm-simd-threaded.wasm|ort-wasm-simd.wasm|ort-wasm.wasm)"
   icon: resources/icon.png
   target: nsis
 nsis:

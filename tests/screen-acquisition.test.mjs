@@ -1,9 +1,14 @@
 /** 验证前后台窗口与桌面浮层对截图采集时机的影响。 */
 import assert from "node:assert/strict";
 import {
+  getEventListeners
+} from "node:events";
+import {
   registerHooks
 } from "node:module";
 import test from "node:test";
+
+import combineSignals from "@/modules/screenshot/main/combineSignals";
 
 // 记录等待参数与取屏顺序，避免依赖测试机的刷新率、屏幕权限和计时精度。
 const fake =
@@ -114,6 +119,48 @@ test("主窗隐藏时快捷键同步发起取屏，普通截图跳过 PNG 编码
 
   assert.equal(image.mime, "image/bmp");
   assert.equal(image.bytes.toString("ascii", 0, 2), "BM");
+});
+
+test("Electron 22 的连续取屏在每帧结束后解除取消监听", async t => {
+  t.mock.property(globalThis, "AbortSignal", class extends AbortSignal {
+    static any = undefined;
+  });
+  const {
+    options
+  } = fixture();
+
+  await takeScreens(options);
+  await takeScreens(options);
+  assert.equal(getEventListeners(options.signal, "abort").length, 0);
+});
+
+test("Electron 22 合并取消与超时信号时保留首个原因，包括已经中止的信号", t => {
+  t.mock.property(globalThis, "AbortSignal", class extends AbortSignal {
+    static any = undefined;
+  });
+  const cancel = new AbortController();
+
+  const deadline = new AbortController();
+
+  const signal = combineSignals([
+    cancel.signal,
+    deadline.signal
+  ]);
+
+  const reason = new Error("滚动截图时间已到");
+
+  deadline.abort(reason);
+  assert.equal(signal.reason, reason);
+  assert.equal(getEventListeners(cancel.signal, "abort").length, 0);
+  const stopped = combineSignals([
+    cancel.signal,
+    deadline.signal
+  ]);
+
+  assert.equal(getEventListeners(cancel.signal, "abort").length, 0);
+  cancel.abort();
+  assert.equal(signal.reason, reason);
+  assert.equal(stopped.reason, reason);
 });
 
 test("前台截图先隐藏主窗口，再等一帧，刷新率未知时使用 60 Hz", async () => {

@@ -92,6 +92,25 @@ test("主文档重载后重新等待监听器，页内导航不影响后续投�
   ]);
 });
 
+test("Electron 22 位置参数只在主文档重载时重置导航状态", () => {
+  const {
+    navigate, messages, ready, contents
+  } = makeWindow();
+
+  ready();
+  contents.emit("did-start-navigation", {}, "file:///page.html#anchor", true, true);
+  contents.emit("did-start-navigation", {}, "file:///frame.html", false, false);
+  navigate("calendar");
+  contents.emit("did-start-navigation", {}, "file:///page.html", false, true);
+  navigate("settings");
+  assert.equal(messages.length, 1);
+  ready();
+  assert.deepEqual(messages.at(-1), [
+    "navigate",
+    "settings"
+  ]);
+});
+
 test("快捷键按平台校验，顺序不同的修饰键映射到同一个组合", () => {
   assert.equal(defaultSettings(true).shortcut, "Command+Shift+2");
   assert.equal(defaultSettings(false).shortcut, "Alt+Shift+S");

@@ -49,6 +49,24 @@
   color: light-dark(#96560b, #ffca7a);
 }
 
+:root[data-palette="light"] .calendar [data-status="\4F11"] {
+  background: #fce6e9;
+}
+
+:root[data-palette="dark"] .calendar [data-status="\4F11"] {
+  background: #50232b;
+}
+
+:root[data-palette="light"] .calendar [data-status="\73ED"] {
+  background: #fff0cf;
+  color: #96560b;
+}
+
+:root[data-palette="dark"] .calendar [data-status="\73ED"] {
+  background: #4a3825;
+  color: #ffca7a;
+}
+
 .empty {
   display: flex;
   flex-direction: column;

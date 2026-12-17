@@ -7,6 +7,8 @@ import type {
   Rectangle
 } from "electron";
 
+import onDocumentNavigation from "@/platform/windows/onDocumentNavigation";
+
 interface IDesktop {
   readonly window: BrowserWindow | undefined;
   open: () => void;
@@ -98,8 +100,8 @@ export default function createDesktop(main: BrowserWindow, create: (bounds: Rect
 
     contents.once("did-fail-load", abort);
     contents.once("render-process-gone", abort);
-    contents.on("did-start-navigation", event => {
-      if (!event.isMainFrame || event.isSameDocument || current !== win) {
+    onDocumentNavigation(contents, () => {
+      if (current !== win) {
         return;
       }
 

@@ -3,6 +3,9 @@ import {
   externalizeDepsPlugin
 } from "electron-vite";
 import react from "@vitejs/plugin-react";
+import {
+  mergeConfig
+} from "vite";
 
 import {
   resolve
@@ -12,9 +15,12 @@ import {
 } from "node:fs";
 
 // 主进程、预加载和渲染进程共用这份映射，与 tsconfig.json 的 paths 保持一致。
-const alias = {
-  "@": resolve("src")
-};
+const alias = [
+  {
+    find: "@",
+    replacement: resolve("src")
+  }
+];
 
 // 开发和打包共用一份离线字体、色彩配置和编解码资源，不从网络加载 PDF 依赖。
 const publicDir = resolve("node_modules/.cache/deskhub-public");
@@ -30,7 +36,7 @@ for (const folder of [
   });
 }
 
-export default defineConfig({
+const config = defineConfig({
   main: {
     resolve: {
       alias
@@ -94,4 +100,76 @@ export default defineConfig({
       }
     }
   }
+});
+
+export default defineConfig(({
+  mode
+}) => {
+  if (mode !== "win7") {
+    return config;
+  }
+
+  // Electron 22 使用 Node 16 和 Chromium 108。仅在兼容版的三个独立入口补齐新 API。
+  const polyfills = {
+    name: "win7-polyfills",
+    transform(code: string, id: string) {
+      if ((/\/src\/app\/(?:main\/(?:index|inference)\.ts|renderer\/index\.tsx)$/).test(id)) {
+        return `import "core-js/actual/array/to-reversed";
+          import "core-js/actual/array/to-sorted";
+          import "core-js/actual/array/to-spliced";
+          import "core-js/actual/promise/with-resolvers";
+          ${code}`;
+      }
+    }
+  };
+
+  return mergeConfig(config, {
+    main: {
+      plugins: [
+        polyfills
+      ],
+      build: {
+        outDir: resolve("dist/win7/main"),
+        target: "node16.17",
+        rollupOptions: {
+          output: {
+
+            // Electron 22 使用 require。sharp 继承了可枚举属性，不能逐个读取自有属性描述符。
+            dynamicImportInCjs: false,
+            externalLiveBindings: false
+          }
+        }
+      }
+    },
+    preload: {
+      build: {
+        outDir: resolve("dist/win7/preload"),
+        target: "node16.17"
+      }
+    },
+    renderer: {
+      plugins: [
+        polyfills
+      ],
+      resolve: {
+        alias: [
+          {
+            find: /^pdfjs-dist$/,
+            replacement: "pdfjs-dist/legacy/build/pdf.mjs"
+          },
+          {
+            find: "pdfjs-dist/build/pdf.worker.min.mjs?url",
+            replacement: `${resolve("scripts/win7/pdf-worker.mjs") }?worker&url`
+          }
+        ]
+      },
+      worker: {
+        format: "es"
+      },
+      build: {
+        outDir: resolve("dist/win7/renderer"),
+        target: "chrome108"
+      }
+    }
+  });
 });

@@ -10,8 +10,39 @@
   --accent-soft: light-dark(color-mix(in srgb, var(--accent) 12%, white), color-mix(in srgb, var(--accent) 25%, #212127));
   --accent-text: light-dark(color-mix(in srgb, var(--accent) 61%, #15151d), color-mix(in srgb, var(--accent) 48%, #fff));
   --danger: light-dark(#be3745, #ff8b93);
+  --drop-border: color-mix(in srgb, var(--muted) 40%, transparent);
+  --drop-surface: color-mix(in srgb, var(--surface) 92%, transparent);
+  --switch-track: color-mix(in srgb, var(--muted) 36%, var(--surface));
+  --selection: color-mix(in srgb, var(--accent) 22%, transparent);
 
   color-scheme: light;
+}
+
+/* 仅缺少 light-dark() 的旧版 Chromium 会设置 data-palette。 */
+:root[data-palette="light"] {
+  --bg: #f6f6fa;
+  --surface: #fff;
+  --text: #20212a;
+  --muted: #686b7a;
+  --border: #e6e6ed;
+  --hover: #eeeef4;
+  --danger: #be3745;
+  --drop-border: #686b7a66;
+  --drop-surface: #ffffffeb;
+  --switch-track: #c9cacf;
+}
+
+:root[data-palette="dark"] {
+  --bg: #19191f;
+  --surface: #212127;
+  --text: #f3f3f7;
+  --muted: #acaebb;
+  --border: #36363e;
+  --hover: #303039;
+  --danger: #ff8b93;
+  --drop-border: #acaebb66;
+  --drop-surface: #212127eb;
+  --switch-track: #53545c;
 }
 
 :root[data-mode="dark"] {
@@ -141,5 +172,5 @@ svg {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  background: var(--selection);
 }

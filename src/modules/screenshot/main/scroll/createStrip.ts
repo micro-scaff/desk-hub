@@ -1,4 +1,6 @@
-import sharp from "sharp";
+import type {
+  Sharp
+} from "sharp";
 
 import type {
   IRect
@@ -14,10 +16,14 @@ interface IStrip {
 /** 每次只保留新增的像素条带和上一帧的灰度样本。结束时一次性合成 PNG。 */
 export default async function createStrip(first: Uint8Array, box: IRect, skip: number): Promise<IStrip> {
   const {
+    default: sharp
+  } = await import("sharp");
+
+  const {
     x: left, y: top, width, height
   } = box;
 
-  const crop = (source: Uint8Array): sharp.Sharp => {
+  const crop = (source: Uint8Array): Sharp => {
     return sharp(source).extract({
       left,
       top,

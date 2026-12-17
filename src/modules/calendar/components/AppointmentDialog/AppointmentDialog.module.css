@@ -37,6 +37,14 @@
   color: light-dark(white, black);
 }
 
+:root[data-palette="light"] .dialog .remove {
+  color: white;
+}
+
+:root[data-palette="dark"] .dialog .remove {
+  color: black;
+}
+
 .dialog .remove:hover:not(:disabled) {
   opacity: 0.9;
   background: var(--danger);

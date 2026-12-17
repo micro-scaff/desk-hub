@@ -13,6 +13,7 @@ import {
 
 import waitForControls from "./waitForControls";
 import controlBounds from "./controlBounds";
+import combineSignals from "../combineSignals";
 import {
   readScreens
 } from "../screens";
@@ -40,7 +41,7 @@ export default async function captureScroll(initial: IScreenImage, box: Rectangl
 
   const deadline = AbortSignal.timeout(180_000);
 
-  const signal = AbortSignal.any([
+  const signal = combineSignals([
     cancel,
     stop.signal,
     deadline

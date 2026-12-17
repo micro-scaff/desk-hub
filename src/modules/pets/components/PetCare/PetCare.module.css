@@ -104,6 +104,56 @@
   transform: translateY(1px);
 }
 
+/* 用透明色叠在表面色上，旧版 Chromium 也能保留三种照顾操作的色调。 */
+@supports not (color: color-mix(in srgb, black, white)) {
+  .card {
+    --channels: 255 153 70;
+    --ink: #a6470a;
+    --tint: rgb(var(--channels) / 9%);
+
+    border: 1px solid rgb(var(--channels) / 24%);
+    background: linear-gradient(var(--tint), var(--tint)), var(--surface);
+  }
+
+  .card[data-action="play"] {
+    --channels: 242 106 152;
+    --ink: #b72c5b;
+  }
+
+  .card[data-action="rest"] {
+    --channels: 154 122 233;
+    --ink: #6741ae;
+  }
+
+  :root[data-palette="dark"] .card {
+    --ink: #ffbd80;
+  }
+
+  :root[data-palette="dark"] .card[data-action="play"] {
+    --ink: #ff9fc1;
+  }
+
+  :root[data-palette="dark"] .card[data-action="rest"] {
+    --ink: #cbb3ff;
+  }
+
+  .picture {
+    filter: drop-shadow(0 4px 4px rgb(var(--channels) / 22%));
+  }
+
+  .meter progress::-webkit-progress-bar {
+    background: rgb(var(--channels) / 23%);
+  }
+
+  .card button {
+    box-shadow: 0 2px 5px rgb(var(--channels) / 14%);
+  }
+
+  .card button:hover:enabled {
+    box-shadow: 0 4px 9px rgb(var(--channels) / 25%);
+  }
+}
+
 @media (max-width: 1020px) {
   .card {
     column-gap: 10px;

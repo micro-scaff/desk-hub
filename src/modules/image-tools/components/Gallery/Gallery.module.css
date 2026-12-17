@@ -25,7 +25,7 @@
 }
 
 .drop {
-  border: 1.5px dashed color-mix(in srgb, var(--muted) 40%, transparent);
+  border: 1.5px dashed var(--drop-border);
   border-radius: 10px;
 }
 

@@ -5,7 +5,6 @@ import type {
   Rectangle,
   BrowserWindow
 } from "electron";
-import sharp from "sharp";
 
 import {
   validateImage
@@ -21,6 +20,12 @@ import type {
 /** 使用实际 PNG 的尺寸计算窗口大小，框选位置从目标显示器的原图像素转换为桌面逻辑坐标。 */
 export default async function pinLayout(png: Uint8Array, box: Rectangle, main: BrowserWindow, displayId?: number): Promise<IPinLayout> {
   validateImage(png);
+
+  // 在使用贴图时加载原生模块，旧系统缺少运行库时仍能启动主窗口。
+  const {
+    default: sharp
+  } = await import("sharp");
+
   const meta = await sharp(png, {
     limitInputPixels: 40_000_000
   }).metadata();

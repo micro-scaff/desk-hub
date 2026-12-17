@@ -33,16 +33,25 @@ npm start
 
 ### 生成安装包
 
-先在构建机上执行 `npm ci`。Windows 安装包可以在 Mac 或 Windows 上构建，每条打包命令都会先执行 `npm run build`。
+先在构建机上执行 `npm ci`。Windows 安装包可以在 Mac 或 Windows 上构建，每条打包命令都会先执行类型检查和编译。
 
-| 命令                                       | 目标平台          | 输出                       |
-| ------------------------------------------ | ----------------- | -------------------------- |
-| `npm run pack:mac`                         | Apple Silicon Mac | `release/*.dmg`            |
-| `npm run pack:win64` 或 `npm run pack:win` | Windows 64 位     | `release/win64/*-x64.exe`  |
-| `npm run pack:win32`                       | Windows 32 位     | `release/win32/*-ia32.exe` |
-| `npm run pack:win:all`                     | Windows 两种架构  | 分别生成上述两个安装包     |
+| 命令                                       | 目标平台                 | 输出                                        |
+| ------------------------------------------ | ------------------------ | ------------------------------------------- |
+| `npm run pack:mac`                         | Apple Silicon Mac        | `release/*.dmg`                             |
+| `npm run pack:win64` 或 `npm run pack:win` | Windows 10 及以上，64 位 | `release/win64/*-x64.exe`                   |
+| `npm run pack:win32`                       | Windows 10，32 位        | `release/win32/*-ia32.exe`                  |
+| `npm run pack:win:all`                     | 新版 Windows 两种架构    | 分别生成上述两个 Windows 安装包             |
+| `npm run pack:win7:32`                     | Windows 7 SP1，32 位     | `release/win7/ia32/DeskHub-Win7-*-ia32.exe` |
+| `npm run pack:win7:64`                     | Windows 7 SP1，64 位     | `release/win7/x64/DeskHub-Win7-*-x64.exe`   |
+| `npm run pack:win7`                        | Windows 7 SP1 两种架构   | 分别生成两个 Win7 安装包                    |
 
-Windows 打包脚本会按锁文件在独立临时目录安装目标架构的 `sharp`，并在生成安装包前检查解包后的依赖。首次构建需要联网下载对应的依赖和 Electron 运行时。64 位版使用原生 ONNX Runtime，32 位版使用随包提供的单线程 WebAssembly 运行文字识别和证件照抠图，两者都可以离线使用。
+Windows 打包脚本按锁文件在独立临时目录安装目标架构的 `sharp`，并在生成安装包前检查解包后的依赖。首次构建需要联网下载对应的依赖和 Electron 运行时。新版 Windows 64 位使用原生 ONNX Runtime，其余 Windows 安装包使用单线程 WebAssembly。文字识别和证件照抠图均可离线使用。
+
+### Windows 7 兼容版
+
+在「计算机 → 属性 → 系统类型」查看系统位数，安装文件名带 `Win7` 的对应版本。普通 Windows 包使用 Electron 42，即使选择 32 位也无法在 Win7 上启动。若提示缺少 `api-ms-win-crt-*.dll`，请在 Win7 SP1 上通过 Windows Update 安装[微软通用 C 运行库更新 KB2999226](https://support.microsoft.com/en-us/servicing/os/windows/2020/04/update-for-universal-c-runtime-in-windows)。
+
+兼容版由现代构建机执行 `npm run build:win7`，将代码编译到 `dist/win7/`。打包时使用 `scripts/win7/` 下的独立锁文件，校验原生模块架构和最低 Windows 子系统版本。[Electron 22.3.27 已停止维护](https://releases.electronjs.org/release/v22.3.27)，兼容版仅建议在必须使用 Win7 时处理可信的本地文件。
 
 ## 使用
 
@@ -215,6 +224,7 @@ desk-hub/
 │   │   │   ├── main/                                # 截图主进程与多屏管理
 │   │   │   │   ├── index.ts                         # 截图调度、超时取消与主窗口恢复
 │   │   │   │   ├── ICaptureHost.ts                  # 应用提供的窗口管理和文字识别接口
+│   │   │   │   ├── combineSignals.ts                # 兼容旧版 Electron 的截图中止信号
 │   │   │   │   ├── overlayPool.ts                   # 按显示器预加载、分配和释放空白浮层
 │   │   │   │   ├── screens/                         # 屏幕采集与权限
 │   │   │   │   │   ├── index.ts                     # 统一导出屏幕采集与权限
@@ -608,6 +618,8 @@ desk-hub/
 │   │       │   └── useToolNavigation.ts             # 页面状态、导航事件与截图转文字
 │   │       └── env.d.ts                             # 渲染进程全局类型声明
 │   ├── platform/                                    # 通用系统能力
+│   │   ├── windows/
+│   │   │   └── onDocumentNavigation.ts              # 兼容不同版本的主文档导航事件
 │   │   ├── images/                                  # 系统图片操作
 │   │   │   ├── index.ts                             # 统一导出系统图片操作
 │   │   │   ├── registerImageIo.ts                   # 注册剪贴板与保存对话框操作
@@ -718,6 +730,8 @@ desk-hub/
 │       ├── apply.ts                                 # 应用主题模式、主色与按钮文字色
 │       └── tokens.css                               # 明暗模式变量与全局基础样式
 ├── scripts/
+│   ├── win7/                                        # Win7 运行时依赖、锁文件和 PDF Worker 入口
+│   ├── prepare-win7-sharp.mjs                        # 获取并校验 Win7 版原生图像处理依赖
 │   ├── check-lines.mjs                              # 检查源码文件行数
 │   ├── check-win.mjs                                # 生成安装包前检查 Windows 运行时文件
 │   └── pack-win.mjs                                 # 按目标架构安装依赖并生成 Windows 安装包

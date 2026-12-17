@@ -2,6 +2,7 @@ import type {
   WebContents
 } from "electron";
 
+import onDocumentNavigation from "@/platform/windows/onDocumentNavigation";
 import type {
   TPage
 } from "@/shared/contracts/tools";
@@ -30,10 +31,8 @@ export default function createNavigation(contents: WebContents): (target: TPage 
     }
   }
 
-  contents.on("did-start-navigation", event => {
-    if (event.isMainFrame && !event.isSameDocument) {
-      ready = false;
-    }
+  onDocumentNavigation(contents, () => {
+    ready = false;
   });
 
   // 只接收本窗口的就绪信号，截图浮层与主窗口共用同一个预加载脚本。

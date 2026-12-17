@@ -7,6 +7,7 @@ import {
   setTimeout as delay
 } from "node:timers/promises";
 
+import combineSignals from "../combineSignals";
 import type IScreenImage from "./IScreenImage";
 import overlayBitmap from "./overlayBitmap";
 
@@ -79,7 +80,7 @@ export default async function readScreens(cancel: AbortSignal, displayId?: numbe
   cancel.throwIfAborted();
   const controller = new AbortController();
 
-  const signal = AbortSignal.any([
+  const signal = combineSignals([
     cancel,
     controller.signal
   ]);

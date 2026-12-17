@@ -8,9 +8,9 @@ interface IModel {
   Tensor: typeof Tensor;
 }
 
-// ONNX Runtime 不提供 Windows x86 原生绑定，32 位版在同一子进程内使用离线 WASM。
+// Windows x86 和 Win7 兼容版均使用离线 WASM，不加载仅适用于新版 Windows 的原生绑定。
 async function createModel(path: string): Promise<IModel> {
-  const wasm = process.platform === "win32" && process.arch === "ia32";
+  const wasm = import.meta.env?.MODE === "win7" || (process.platform === "win32" && process.arch === "ia32");
 
   const runtime = wasm ? await import("onnxruntime-web") : await import("onnxruntime-node");
 
