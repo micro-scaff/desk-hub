@@ -13,8 +13,6 @@ import type IOutputSettings from "@/shared/contracts/capture/IOutputSettings";
 
 const initial: IOutputSettings = {
   directory: "",
-  application: "",
-  args: [],
   automatic: [],
   disk: false,
   days: 7,
@@ -23,15 +21,10 @@ const initial: IOutputSettings = {
 
 function parse(input: Partial<IOutputSettings>): IOutputSettings {
   const {
-    args, automatic, disk, days, listary
+    automatic, disk, days, listary
   } = input;
 
   if (
-    !Array.isArray(args) ||
-    args.length > 32 ||
-    args.some(arg => {
-      return typeof arg !== "string" || arg.length > 1024 || arg.includes("\0");
-    }) ||
     !Array.isArray(automatic) ||
     automatic.length > 3 ||
     automatic.some(item => {
@@ -48,12 +41,11 @@ function parse(input: Partial<IOutputSettings>): IOutputSettings {
     days < 1 ||
     days > 365
   ) {
-    throw new Error("请检查保存期限或程序参数。");
+    throw new Error("请检查自动保存和历史设置。");
   }
 
   return {
     ...initial,
-    args,
     automatic,
     disk,
     days,
@@ -61,7 +53,7 @@ function parse(input: Partial<IOutputSettings>): IOutputSettings {
   };
 }
 
-/** 用户只能通过本机的文件选择框指定可写目录与可执行文件。 */
+/** 保存目录只能通过本机的目录选择框修改。 */
 const state = {
   path: "",
   value: initial
@@ -73,14 +65,13 @@ function open(root: string): void {
   try {
     const saved = JSON.parse(readFileSync(state.path, "utf8")) as IOutputSettings;
 
-    if (typeof saved.application !== "string" || typeof saved.directory !== "string") {
+    if (typeof saved.directory !== "string") {
       throw new TypeError("设置损坏");
     }
 
     state.value = {
       ...parse(saved),
-      directory: saved.directory,
-      application: saved.application
+      directory: saved.directory
     };
   } catch {
     state.value = initial;
@@ -109,23 +100,19 @@ const config = {
   get: () => {
     return state.value;
   },
-  update: (changes: Partial<IOutputSettings>) => {
+  update: (changes: Partial<Omit<IOutputSettings, "directory">>) => {
     return save({
       ...parse({
         ...state.value,
         ...changes
       }),
-      directory: state.value.directory,
-      application: state.value.application
+      directory: state.value.directory
     });
   },
-  select: (key: "application" | "directory", file: string) => {
+  selectDirectory: (directory: string) => {
     return save({
       ...state.value,
-      [key]: file,
-      ...(key === "application" && {
-        args: []
-      })
+      directory
     });
   }
 };

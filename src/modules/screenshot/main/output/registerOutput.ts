@@ -20,17 +20,15 @@ import History from "./History";
 import pngSize from "./pngSize";
 import quickSave from "./quickSave";
 import archiveOutput from "./archiveOutput";
-import sharedImages from "./sharedImages";
+import cleanupLegacyOutbox from "./cleanupLegacyOutbox";
 import recordOutput from "./recordOutput";
-import selectPath from "./selectPath";
-import sendImage from "./sendImage";
+import selectDirectory from "./selectDirectory";
 
 export default function registerOutput(main: () => BrowserWindow, overlay: (id: number) => boolean): void {
   const root = join(app.getPath("userData"), "modules", "screenshot");
 
   config.open(root);
-  sharedImages.open(root);
-  app.once("will-quit", sharedImages.clear);
+  cleanupLegacyOutbox(root);
   const history = new History(join(root, "history"));
 
   let pending = history.open(config.get().days).catch(() => {
@@ -65,11 +63,11 @@ export default function registerOutput(main: () => BrowserWindow, overlay: (id: 
 
     return config.get();
   });
-  ipcMain.handle("output:choose", async ({
+  ipcMain.handle("output:choose-directory", async ({
     sender
-  }, kind) => {
+  }) => {
     authorize(sender);
-    await selectPath(main(), kind);
+    await selectDirectory(main());
 
     return config.get();
   });
@@ -170,7 +168,6 @@ export default function registerOutput(main: () => BrowserWindow, overlay: (id: 
 
     if (![
       "quick",
-      "send",
       "copy",
       "save",
       "extract",
@@ -184,10 +181,6 @@ export default function registerOutput(main: () => BrowserWindow, overlay: (id: 
     }
 
     if (action === "quick" && !(await quickSave(win, png))) {
-      return false;
-    }
-
-    if (action === "send" && !(await sendImage(win, png))) {
       return false;
     }
 

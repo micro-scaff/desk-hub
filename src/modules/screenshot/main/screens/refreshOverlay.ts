@@ -19,12 +19,14 @@ import type IScreenImage from "./IScreenImage";
 
 /** 仅在无法按窗口过滤时才收起浮层。原生取屏时主窗可能仍可见，回退时也必须避开它。 */
 async function fallback(visible: BrowserWindow[], focused: BrowserWindow, main: BrowserWindow, id: number, signal: AbortSignal): Promise<IScreenImage | undefined> {
+
+  // 首次取屏已经清除的主窗由截图会话恢复，F5 结束时不能再把它设回透明。
   const opacity = process.platform === "darwin" && !main.isDestroyed() && main.isVisible() && !main.isMinimized()
     ? main.getOpacity()
-    : undefined;
+    : 0;
 
   try {
-    if (opacity !== undefined) {
+    if (opacity > 0) {
       main.setOpacity(0);
     }
 
@@ -55,7 +57,7 @@ async function fallback(visible: BrowserWindow[], focused: BrowserWindow, main: 
         }), focused);
       }
     } finally {
-      if (opacity !== undefined && !main.isDestroyed()) {
+      if (opacity > 0 && !main.isDestroyed()) {
         main.setOpacity(opacity);
       }
     }

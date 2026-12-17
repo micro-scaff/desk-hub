@@ -1,4 +1,4 @@
-/** 灰度缩略图保留原图行数。只搜索向下滚动，重叠过少或接缝不唯一时宁可暂不拼接。 */
+/** 保留原图行数，搜索第二帧相对第一帧的向下位移。接缝不唯一时等待下一帧。 */
 export default function findOffset(previous: Uint8Array, current: Uint8Array, skip: number, width = 64): number | undefined {
   const height = previous.length / width;
 
@@ -8,7 +8,7 @@ export default function findOffset(previous: Uint8Array, current: Uint8Array, sk
 
   const minimum = Math.max(12, Math.ceil(height * 0.1));
 
-  const limit = Math.min(Math.floor(height * 0.7), height - skip - minimum);
+  const limit = height - skip - minimum;
 
   let best = Infinity;
 
@@ -18,10 +18,17 @@ export default function findOffset(previous: Uint8Array, current: Uint8Array, sk
 
   for (let dy = 0; dy <= limit; dy++) {
 
+    // 快速滚动可能越过七成屏。短接缝只接受采样像素完全相同且有多处纵向变化的匹配。
+    const short = dy > height * 0.7;
+
     // 不在纵向跳行，保留白底文档中的细线。误差累积超过整段容许值时提前结束比对。
     const count = (height - dy - skip) * Math.ceil((width - 4) / 2);
 
-    const maximum = Math.min(4, second) * count;
+    const maximum = short ? 0 : Math.min(4, second) * count;
+
+    let firstChange = height;
+
+    let lastChange = 0;
 
     let difference = 0;
 
@@ -38,6 +45,11 @@ export default function findOffset(previous: Uint8Array, current: Uint8Array, sk
         difference += Math.abs(value - previous[start + x + dy * width]);
         darkest = Math.min(darkest, value);
         lightest = Math.max(lightest, value);
+
+        if (short && y > skip && Math.abs(value - current[start + x - width]) >= 10) {
+          firstChange = Math.min(firstChange, y);
+          lastChange = y;
+        }
       }
     }
 
@@ -45,7 +57,7 @@ export default function findOffset(previous: Uint8Array, current: Uint8Array, sk
       return 0;
     }
 
-    if (difference > maximum || lightest - darkest < 10) {
+    if (difference > maximum || lightest - darkest < 10 || (short && lastChange - firstChange < (height - dy - skip) / 4)) {
       continue;
     }
 

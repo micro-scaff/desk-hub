@@ -3,6 +3,7 @@ import {
   Circle,
   CircleDotDashed,
   CirclePlus,
+  Crop,
   Eraser,
   Grid3X3,
   Highlighter,
@@ -20,6 +21,11 @@ const groups = [
   [
     "选择标注方式",
     [
+      [
+        "select",
+        "裁剪",
+        Crop
+      ],
       [
         "object",
         "选中标注",

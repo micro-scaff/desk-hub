@@ -1,8 +1,6 @@
-/** 目录、程序和执行参数只保存在本机。 */
+/** 仅保存在本机的截图保存与历史设置。 */
 interface IOutputSettings {
   directory: string;
-  application: string;
-  args: string[];
   automatic: ("copy" | "pin" | "extract")[];
   disk: boolean;
   days: number;

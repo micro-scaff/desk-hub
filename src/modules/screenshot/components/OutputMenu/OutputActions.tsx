@@ -1,19 +1,23 @@
 import {
+  Check,
   Copy,
   Download,
+  FolderDown,
+  Frame,
+  Layers,
   Pin,
   ScanBarcode,
-  ScanText
+  ScanText,
+  X
 } from "lucide-react";
 
 import type {
   TOutput
 } from "../../types";
-import ExportCommands from "./ExportCommands";
-import ActionMenu from "../Editor/ActionMenu";
 import styles from "./OutputActions.module.css";
 
 interface IProps {
+  overlay: boolean;
   disabled: boolean;
   canExtract: boolean;
   output: (action: TOutput) => Promise<void>;
@@ -23,6 +27,7 @@ interface IProps {
 }
 
 export default function OutputActions({
+  overlay,
   disabled,
   canExtract,
   output,
@@ -33,34 +38,33 @@ export default function OutputActions({
   const command = window.deskHub.mac ? "⌘ " : "Ctrl + ";
 
   return (
-    <div className={styles.actions}>
-      <ActionMenu
-        label="识别"
-        disabled={disabled}
-        caption={(
-          <>
-            <ScanText size={17} />
-            识别
-          </>
-        )}>
-        {canExtract && (
-          <button
-            onClick={() => {
-              void output("extract");
-            }}>
-            <ScanText />
-            提取文字
-          </button>
-        )}
-
-        <button onClick={read}>
-          <ScanBarcode />
-          识别二维码 / 条形码
+    <div
+      className={styles.actions}
+      data-overlay={overlay}>
+      {canExtract && (
+        <button
+          title="提取文字"
+          aria-label="提取文字"
+          disabled={disabled}
+          onClick={() => {
+            void output("extract");
+          }}>
+          <ScanText />
+          <span>提取文字</span>
         </button>
-      </ActionMenu>
+      )}
 
       <button
-        className={styles.pin}
+        title="识别二维码 / 条形码"
+        aria-label="识别二维码 / 条形码"
+        aria-haspopup="dialog"
+        disabled={disabled}
+        onClick={read}>
+        <ScanBarcode />
+        <span>识码</span>
+      </button>
+
+      <button
         aria-label="钉在桌面"
         title={`钉在桌面 (${command}P 或 F3)`}
         aria-keyshortcuts="Meta+P Control+P F3"
@@ -68,42 +72,74 @@ export default function OutputActions({
         onClick={() => {
           void output("pin");
         }}>
-        <Pin size={16} />
-        贴图
+        <Pin />
+        <span>贴图</span>
       </button>
 
-      <div className={styles.save}>
-        <button
-          className="btn"
-          aria-label="保存图片"
-          title={`保存图片 (${command}S)`}
-          disabled={disabled}
-          onClick={() => {
-            void output("save");
-          }}>
-          <Download />
-          保存
-        </button>
-
-        <ActionMenu
-          label="更多保存与输出选项"
-          disabled={disabled}>
-          <ExportCommands
-            run={output}
-            editStyle={editStyle}
-            confirmDraft={confirmDraft} />
-        </ActionMenu>
-      </div>
+      <span className={styles.divider} />
 
       <button
-        className="btn primary"
+        title="导出样式"
+        aria-label="导出样式"
+        aria-haspopup="dialog"
+        disabled={disabled}
+        onClick={editStyle}>
+        <Frame />
+        <span>导出样式</span>
+      </button>
+
+      <button
+        title="保留可编辑副本"
+        aria-label="保留可编辑副本"
+        aria-haspopup="dialog"
+        disabled={disabled}
+        onClick={confirmDraft}>
+        <Layers />
+        <span>副本</span>
+      </button>
+
+      <button
+        title={window.deskHub.mac ? "快速保存 (⌘ ⇧ S)" : "快速保存 (Ctrl + Shift + S)"}
+        aria-label="快速保存"
+        disabled={disabled}
+        onClick={() => {
+          void output("quick");
+        }}>
+        <FolderDown />
+        <span>快速保存</span>
+      </button>
+
+      <button
+        className={styles.save}
+        aria-label="保存图片"
+        title={`保存图片 (${command}S)`}
+        disabled={disabled}
+        onClick={() => {
+          void output("save");
+        }}>
+        <Download />
+        <span>保存</span>
+      </button>
+
+      {overlay && (
+        <button
+          title="取消截图 (Esc)"
+          aria-label="取消截图"
+          onClick={window.deskHub.capture.cancel}>
+          <X />
+        </button>
+      )}
+
+      <button
+        className={styles.copy}
+        aria-label="复制图片"
         title={`复制图片 (${command}C)`}
         disabled={disabled}
         onClick={() => {
           void output("copy");
         }}>
-        <Copy />
-        复制图片
+        {overlay ? <Check /> : <Copy />}
+        <span>复制图片</span>
       </button>
     </div>
   );

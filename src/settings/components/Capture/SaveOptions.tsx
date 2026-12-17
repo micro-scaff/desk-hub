@@ -57,7 +57,7 @@ export default function SaveOptions({
           className="btn"
           disabled={busy}
           onClick={() => {
-            return void run(output.choose("directory"));
+            return void run(output.chooseDirectory());
           }}>
           <FolderOpen />
           选择目录

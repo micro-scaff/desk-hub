@@ -98,9 +98,5 @@ export default async function performOutput(
     api.capture.finish(bytes);
   }
 
-  if (action === "send") {
-    return "已发送到应用";
-  }
-
   return action === "copy" ? "图片已复制" : "图片已保存";
 }

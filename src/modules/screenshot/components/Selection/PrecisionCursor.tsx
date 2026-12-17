@@ -87,7 +87,8 @@ export default function PrecisionCursor({
 
     function press(event: KeyboardEvent): void {
       if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey ||
-        document.querySelector("dialog[open]") || event.target instanceof HTMLInputElement) {
+        document.querySelector("dialog[open]") || event.target instanceof HTMLInputElement ||
+        event.target instanceof HTMLButtonElement || event.target instanceof HTMLSelectElement) {
         return;
       }
 

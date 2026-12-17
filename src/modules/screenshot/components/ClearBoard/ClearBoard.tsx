@@ -10,18 +10,19 @@ import {
 } from "react-dom";
 
 import {
-  BrushCleaning
+  Trash2
 } from "lucide-react";
 
 import styles from "./ClearBoard.module.css";
 
 interface IClearProps {
   disabled: boolean;
+  long?: boolean;
   clear: () => void;
 }
 
 export default function ClearBoard({
-  disabled, clear
+  disabled, long = false, clear
 }: IClearProps): JSX.Element {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -29,18 +30,24 @@ export default function ClearBoard({
 
   const descriptionId = useId();
 
+  const label = long ? "清空长图" : "清空画板";
+
   return (
     <>
       <button
         type="button"
-        className="btn"
+        title={label}
+        aria-label={label}
         aria-haspopup="dialog"
         disabled={disabled}
         onClick={() => {
           dialogRef.current?.showModal();
         }}>
-        <BrushCleaning />
-        清理画板
+        <Trash2 aria-hidden="true" />
+
+        <span>
+          {label}
+        </span>
       </button>
 
       {createPortal(
@@ -49,8 +56,15 @@ export default function ClearBoard({
             ref={dialogRef}
             aria-labelledby={titleId}
             aria-describedby={descriptionId}>
-            <h2 id={titleId}>清理画板？</h2>
-            <p id={descriptionId}>当前图片、选区和全部标注将被移除，无法撤销。原文件会保留。</p>
+            <h2 id={titleId}>
+              {`${label}？`}
+            </h2>
+
+            <p id={descriptionId}>
+              {long
+                ? "将移除当前长图、选区和全部标注，无法撤销。已保存的文件会保留。"
+                : "将移除当前图片、选区和全部标注，无法撤销。原文件会保留。"}
+            </p>
 
             <div>
               <button
@@ -58,7 +72,7 @@ export default function ClearBoard({
                 onClick={() => {
                   dialogRef.current?.close();
                 }}>
-              取消
+                取消
               </button>
 
               <button
@@ -67,7 +81,7 @@ export default function ClearBoard({
                   dialogRef.current?.close();
                   clear();
                 }}>
-              确认清理
+                确认清空
               </button>
             </div>
           </dialog>,

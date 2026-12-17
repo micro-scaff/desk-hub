@@ -72,26 +72,34 @@ export default function Workspace({
       className={styles.actions}
       data-compact={compact}>
       <button
-        className="btn"
+        className={compact ? undefined : "btn"}
+        title="白板"
+        aria-label="白板"
+        aria-haspopup="dialog"
         disabled={disabled}
         onClick={() => {
           return setPanel("whiteboard");
         }}>
         <Presentation />
-        白板
+        <span>白板</span>
       </button>
 
       <button
-        className="btn"
+        className={compact ? undefined : "btn"}
+        title="历史"
+        aria-label="历史"
+        aria-haspopup="dialog"
         disabled={disabled}
         onClick={() => {
           return setPanel("history");
         }}>
         <History />
-        历史
+        <span>历史</span>
       </button>
 
-      <PinManager compact={compact} />
+      <PinManager
+        compact={compact}
+        disabled={disabled} />
 
       {panel === "whiteboard" && (
         <Whiteboard

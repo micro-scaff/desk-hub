@@ -156,8 +156,7 @@ export default function Editor({
         toolbar={toolbar}
         controls={controls}
         actions={actions}
-        output={output}
-        canExtract={canExtract} />
+        output={output} />
 
       {addingWatermark && selection && (
         <WatermarkDialog

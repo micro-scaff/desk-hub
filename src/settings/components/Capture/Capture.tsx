@@ -14,7 +14,6 @@ import {
 
 import settings from "../../Settings.module.css";
 import SaveOptions from "./SaveOptions";
-import SendOptions from "./SendOptions";
 import styles from "./Capture.module.css";
 
 export default function Capture(): React.JSX.Element {
@@ -70,12 +69,6 @@ export default function Capture(): React.JSX.Element {
         {prefs && (
           <>
             <SaveOptions
-              prefs={prefs}
-              busy={busy}
-              run={run} />
-
-            <SendOptions
-              key={prefs.application}
               prefs={prefs}
               busy={busy}
               run={run} />

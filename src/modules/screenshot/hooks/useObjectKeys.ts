@@ -5,7 +5,6 @@ import {
 import type {
   IBoardControls
 } from "../types";
-import hasEditorMenu from "./hasEditorMenu";
 
 export default function useObjectKeys(
     {
@@ -20,7 +19,6 @@ export default function useObjectKeys(
         event.isComposing ||
         event.defaultPrevented ||
         !canvas.current?.offsetWidth ||
-        hasEditorMenu(canvas.current) ||
         document.querySelector("dialog[open]") ||
         event.target instanceof HTMLInputElement ||
         event.target instanceof HTMLTextAreaElement ||

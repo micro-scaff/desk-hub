@@ -45,6 +45,7 @@ const fake =
       setOpacity(value) { events.push("opacity " + id + "=" + value); this.opacity = value; },
       isDestroyed: () => false,
       isMinimized: () => false,
+      isFocused: () => true,
       isVisible() { return this.visible; },
       hide() { events.push("hide " + id); this.visible = false; },
       showInactive() { events.push("show " + id); this.visible = true; },
@@ -192,6 +193,34 @@ for (const [
   });
 }
 
+test("后台主窗回退到 Electron 时保持层级，整轮截图结束后原位恢复透明度", async t => {
+  const {
+    options, controller
+  } = fixture(t);
+
+  options.main.isFocused = () => {
+    return false;
+  };
+
+  binding.capture.mock.mockImplementation(async () => {
+    return undefined;
+  });
+  await takeScreens(options);
+  assert.equal(options.onHide.mock.callCount(), 0);
+  assert.ok(options.main.isVisible());
+  assert.equal(options.main.getOpacity(), 0);
+  assert.deepEqual(events, [
+    "opacity 1=0",
+    34,
+    "Electron",
+    "Electron"
+  ]);
+  controller.abort();
+  assert.equal(options.main.getOpacity(), 0.9);
+  assert.equal(events.at(-1), "opacity 1=0.9");
+  assert.equal(events.length, 5);
+});
+
 test("不能解析主窗编号时禁止以空排除列表取屏", async t => {
   const {
     options
@@ -281,6 +310,7 @@ function refreshFixture(t) {
   return {
     refresh,
     frame,
+    options,
     controller
   };
 }
@@ -341,4 +371,33 @@ test("F5 原生取屏不可用时临时清除主窗，恢复浮层后还原主�
   assert.ok(events.includes("hide 2") && events.includes("hide 3"));
   assert.ok(events.includes("show 2") && events.includes("show 3"));
   assert.ok(!events.includes("hide 1"));
+});
+
+test("后台截图期间按 F5 又退出，刷新清理不会把已恢复的主窗再次设为透明", async t => {
+  const {
+    options, refresh, controller, frame
+  } = refreshFixture(t);
+
+  options.main.isFocused = () => {
+    return false;
+  };
+
+  binding.capture.mock.mockImplementation(async () => {
+    return undefined;
+  });
+  await takeScreens(options);
+  const overlay = frame.window;
+
+  // 在刷新确实开始收起浮层后取消，复现退出先于刷新清理的顺序。
+  const hide = overlay.hide.bind(overlay);
+
+  overlay.hide = () => {
+    hide();
+    controller.abort();
+  };
+
+  await assert.rejects(refresh(2, controller.signal), {
+    name: "AbortError"
+  });
+  assert.equal(options.main.getOpacity(), 0.9);
 });

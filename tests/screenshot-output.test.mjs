@@ -2,12 +2,14 @@ import sharp from "sharp";
 
 import assert from "node:assert/strict";
 import {
+  mkdir,
   mkdtemp,
   rm,
   writeFile,
   readdir,
   readFile,
-  rename
+  rename,
+  symlink
 } from "node:fs/promises";
 import {
   tmpdir
@@ -19,7 +21,7 @@ import test from "node:test";
 
 import History from "@/modules/screenshot/main/output/History";
 import saveUnique from "@/modules/screenshot/main/output/saveUnique";
-import sharedImages from "@/modules/screenshot/main/output/sharedImages";
+import cleanupLegacyOutbox from "@/modules/screenshot/main/output/cleanupLegacyOutbox";
 import config from "@/modules/screenshot/main/output/config";
 import pngSize from "@/modules/screenshot/main/output/pngSize";
 
@@ -143,27 +145,50 @@ test("同一毫秒并发快存排他创建，已保存的文件不被替换", as
   await assert.rejects(saveUnique(join(dir, "missing"), png));
 });
 
-test("临时发送文件在退出和异常重启后清理，只清理专属文件", async t => {
+const legacyName = "DeskHub-88ba2d8a-b66b-4d02-b6b0-78a20426bc45.png";
+
+test("升级时只清理旧版临时目录中符合专属命名的 PNG", async t => {
   const dir = await temp(t);
 
-  sharedImages.open(dir);
-  const keep = join(dir, "outbox", "notes.png");
+  const outbox = join(dir, "outbox");
 
-  const first = sharedImages.allocate();
-
-  await writeFile(first, png);
-  await writeFile(keep, png);
-  sharedImages.clear();
-  await assert.rejects(readFile(first));
-  const second = sharedImages.allocate();
-
-  await writeFile(second, png);
-  sharedImages.open(dir);
-  await assert.rejects(readFile(second));
-  assert.deepEqual(await readFile(keep), png);
+  cleanupLegacyOutbox(dir);
+  await mkdir(outbox);
+  await writeFile(join(outbox, legacyName), png);
+  await writeFile(join(outbox, "DeskHub-notes.png"), png);
+  cleanupLegacyOutbox(dir);
+  assert.deepEqual(await readdir(outbox), [
+    "DeskHub-notes.png"
+  ]);
 });
 
-test("设置更新不允许通过参数替换本机目录或应用，未选目录不能自动保存", async t => {
+test("清理旧版临时图片跳过符号链接，不跟随重定向的目录", {
+  skip: process.platform === "win32"
+}, async t => {
+  const dir = await temp(t);
+
+  const outbox = join(dir, "outbox");
+
+  const other = join(dir, "other");
+
+  await mkdir(other);
+  const file = join(other, legacyName);
+
+  await writeFile(file, png);
+  await symlink(other, outbox, "dir");
+  cleanupLegacyOutbox(dir);
+  assert.deepEqual(await readFile(file), png);
+
+  await rm(outbox);
+  await mkdir(outbox);
+  const link = join(outbox, legacyName);
+
+  await symlink(file, link);
+  cleanupLegacyOutbox(dir);
+  assert.deepEqual(await readFile(link), png);
+});
+
+test("设置更新不允许通过参数替换本机目录，未选目录不能自动保存", async t => {
   const dir = await temp(t);
 
   config.open(dir);
@@ -179,28 +204,71 @@ test("设置更新不允许通过参数替换本机目录或应用，未选目�
       days: 0
     });
   });
-  assert.throws(() => {
-    config.update({
-      args: [
-        "\0"
-      ]
-    });
-  });
-  config.select("directory", dir);
+  config.selectDirectory(dir);
   config.update({
     directory: "/elsewhere",
-    application: "unknown.exe",
     automatic: [
       "copy"
     ]
   });
   config.open(dir);
-  assert.equal(config.get().application, "");
   assert.equal(config.get().directory, dir);
   assert.deepEqual(config.get().automatic, [
     "copy"
   ]);
 });
+
+const legacyFields = {
+  有效: {
+    application: "example.exe",
+    args: [
+      "--open"
+    ]
+  },
+  损坏: {
+    application: 42,
+    args: [
+      "\0"
+    ]
+  }
+};
+
+for (const [
+  name,
+  legacy
+] of Object.entries(legacyFields)) {
+  test(`旧版应用字段${name}时仍保留其他截图设置，重新保存后移除废弃字段`, async t => {
+    const dir = await temp(t);
+
+    const file = join(dir, "output.json");
+
+    const settings = {
+      directory: dir,
+      automatic: [
+        "copy",
+        "pin",
+        "extract"
+      ],
+      disk: true,
+      days: 15,
+      listary: true
+    };
+
+    await writeFile(file, JSON.stringify({
+      ...settings,
+      ...legacy
+    }));
+    config.open(dir);
+    assert.deepEqual(config.get(), settings);
+    config.update({
+      days: 30
+    });
+    assert.deepEqual(JSON.parse(await readFile(file, "utf8")), {
+      ...settings,
+      days: 30
+    });
+  });
+}
 
 test("图片跨进程读取按子数组的偏移校验尺寸并拒绝无效、超大的图片", () => {
   const invalid = Buffer.from(png);

@@ -6,7 +6,6 @@ import type {
 } from "react";
 
 import {
-  Ellipsis,
   Frame
 } from "lucide-react";
 
@@ -22,20 +21,18 @@ import type {
 } from "../../types";
 import compose from "../../utils/output/compose";
 import frameStyle from "../../utils/output/frameStyle";
-import ExportCommands from "./ExportCommands";
 import OutputActions from "./OutputActions";
 import ConfirmDraft from "./ConfirmDraft";
 import Modal from "./Modal";
 import FramePanel from "./FramePanel";
 import CodeResults from "./CodeResults";
-import styles from "./OutputMenu.module.css";
 
 interface IProps {
   canvas: RefObject<HTMLCanvasElement | null>;
   selection?: IRect;
   style: typeof frameStyle;
   change: (style: typeof frameStyle) => void;
-  output: (action: TOutput, override?: typeof frameStyle) => Promise<void>;
+  output: (action: TOutput) => Promise<void>;
   setNotice: (message: string) => void;
   busy: boolean;
   overlay: boolean;
@@ -79,12 +76,6 @@ export default function OutputMenu({
     setOpen(false);
   }
 
-  function run(action: TOutput): void {
-    change(preview);
-    close();
-    void output(action, preview);
-  }
-
   function read(): void {
     if (!selection || !canvas.current) {
       return;
@@ -93,7 +84,7 @@ export default function OutputMenu({
     try {
       setScan(compose(canvas.current, selection, {
         ...frameStyle,
-        radius: (overlay ? preview : style).radius
+        radius: style.radius
       }).canvas);
     } catch (error) {
       close();
@@ -106,35 +97,22 @@ export default function OutputMenu({
     setOpen(true);
   }
 
-  const panelTitle = overlay ? "导出与识别" : "导出样式";
-
   return (
     <>
-      {overlay ? (
-        <button
-          title="导出样式、快速保存与识码"
-          aria-label="更多输出"
-          aria-haspopup="dialog"
-          disabled={!selection || busy}
-          onClick={editStyle}>
-          <Ellipsis />
-        </button>
-      ) : (
-        <OutputActions
-          disabled={!selection || busy}
-          canExtract={canExtract}
-          output={output}
-          read={read}
-          editStyle={editStyle}
-          confirmDraft={() => {
-            setPreview(style);
-            setDraft(true);
-          }} />
-      )}
+      <OutputActions
+        overlay={overlay}
+        disabled={!selection || busy}
+        canExtract={canExtract}
+        output={output}
+        read={read}
+        editStyle={editStyle}
+        confirmDraft={() => {
+          setDraft(true);
+        }} />
 
       {(open || scan || draft) && selection && (
         <Modal
-          title={scan ? "二维码与条形码" : (draft ? "保存可编辑副本？" : panelTitle)}
+          title={scan ? "二维码与条形码" : (draft ? "保存可编辑副本？" : "导出样式")}
           close={close}>
           {scan ? (
             <CodeResults source={scan} />
@@ -142,7 +120,8 @@ export default function OutputMenu({
             <ConfirmDraft
               close={close}
               save={() => {
-                run("draft");
+                close();
+                void output("draft");
               }} />
           ) : (
             <>
@@ -151,17 +130,6 @@ export default function OutputMenu({
                 selection={selection}
                 style={preview}
                 change={setPreview} />
-
-              {overlay && (
-                <div className={styles.actions}>
-                  <ExportCommands
-                    run={run}
-                    read={read}
-                    confirmDraft={() => {
-                      setDraft(true);
-                    }} />
-                </div>
-              )}
 
               <footer>
                 <button

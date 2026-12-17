@@ -46,7 +46,7 @@ const {
 
 loader.deregister();
 const {
-  handlers, ipcMain, app
+  handlers, ipcMain, app, dialog
 } = await import(fake);
 
 test("截图只传递已确认的选区成图，提取文字在浮层加载和完成时均检查开关", async t => {
@@ -155,6 +155,31 @@ test("截图只传递已确认的选区成图，提取文字在浮层加载和�
   }, crop, true);
   assert.equal(extract.mock.callCount(), 0);
 
+  // 旧界面的请求也必须被拒绝。选择目录仍然只能由主窗口发起。
+  assert.equal(handlers["output:choose"], undefined);
+  await assert.rejects(handlers["output:finish"](event, "send", crop), /无效操作/u);
+  await assert.rejects(handlers["output:choose-directory"](event), /主窗口/u);
+
+  dialog.showOpenDialog = async (owner, options) => {
+    assert.equal(owner, main);
+    assert.deepEqual(options.properties, [
+      "openDirectory",
+      "createDirectory"
+    ]);
+
+    return {
+      canceled: false,
+      filePaths: [
+        root
+      ]
+    };
+  };
+
+  const prefs = await handlers["output:choose-directory"]({
+    sender: main.webContents
+  });
+
+  assert.equal(prefs.directory, root);
   assert.equal(await handlers["output:finish"](event, "extract", crop), true);
   ipcMain.emit("capture:finish", event, crop, true);
   assert.equal(extract.mock.callCount(), 1);

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import toolbarPosition from "@/modules/screenshot/components/Editor/toolbarPosition";
 import {
   beginDrag,
   extendMark,
@@ -25,6 +26,59 @@ const origin = {
   x: 120,
   y: 150
 };
+
+test("全局截图按显示比例定位平铺工具栏，窄屏换行时与尺寸按钮分开", () => {
+  const box = {
+    x: 100,
+    y: 600,
+    width: 600,
+    height: 540
+  };
+
+  const wide = toolbarPosition(box, 2560, 1440, {
+    innerWidth: 1280,
+    innerHeight: 720
+  });
+
+  assert.equal(wide.position["--selection-right"], "350px");
+  assert.equal(wide.position.top, 582);
+  assert.ok(wide.controlsTop + 34 < 300);
+
+  const narrow = toolbarPosition(box, 1600, 1440, {
+    innerWidth: 800,
+    innerHeight: 720
+  });
+
+  assert.equal(narrow.position.bottom, 432);
+  assert.ok(narrow.controlsTop > 300);
+});
+
+test("贴边小选区的尺寸按钮不被工具栏覆盖，整屏选区的工具栏留在窗口内", () => {
+  const viewport = {
+    innerWidth: 800,
+    innerHeight: 600
+  };
+
+  const small = {
+    x: 0,
+    y: 2,
+    width: 80,
+    height: 8
+  };
+
+  const top = toolbarPosition(small, 800, 600, viewport);
+
+  assert.ok(top.position.top > top.controlsTop + 34);
+
+  const bottom = toolbarPosition({
+    ...small,
+    y: 592
+  }, 800, 600, viewport);
+
+  assert.ok(600 - bottom.position.bottom < bottom.controlsTop);
+  assert.ok(bottom.controlsTop + 34 <= 600);
+  assert.equal(toolbarPosition(bounds, 1920, 1080, viewport).position.bottom, 12);
+});
 
 test("单击可全选，单向拖动和拖回原点不能误选整屏", () => {
   const select = {

@@ -24,6 +24,7 @@ const fake =
     opacity: 0.9,
     getOpacity() { return this.opacity; },
     setOpacity(value) { events.push(["不透明度", value]); this.opacity = value; },
+    isFocused: () => true,
     isDestroyed() { return false; },
     hide: () => { events.push("隐藏"); },
     isVisible() { return Boolean(this.visible); }
@@ -198,7 +199,7 @@ test("Windows 前台截图先隐藏主窗口，再等一帧，刷新率未知时
   ]);
 });
 
-test("macOS 在隐藏前清除主窗口的淡出残影，合成后还原原有不透明度", async t => {
+test("macOS 前台主窗在隐藏前清除淡出残影，合成后还原原有不透明度", async t => {
   t.mock.property(process, "platform", "darwin");
   const {
     options
@@ -221,6 +222,33 @@ test("macOS 在隐藏前清除主窗口的淡出残影，合成后还原原有�
     ],
     "取屏"
   ]);
+});
+
+test("macOS 无原生模块时，后台主窗取屏失败也原位恢复", async t => {
+  t.mock.property(process, "platform", "darwin");
+  const {
+    options
+  } = fixture();
+
+  options.main.visible = true;
+
+  options.main.isFocused = () => {
+    return false;
+  };
+
+  desktopCapturer.getSources = async () => {
+    assert.equal(options.main.opacity, 0);
+
+    throw new Error("取屏失败");
+  };
+
+  await assert.rejects(takeScreens({
+    ...options,
+    hide: true
+  }), /取屏失败/u);
+  assert.equal(options.main.opacity, 0.9);
+  assert.ok(!events.includes("隐藏"));
+  assert.equal(getEventListeners(options.signal, "abort").length, 0);
 });
 
 test("macOS 隐藏主窗口时取消截图仍恢复不透明度，且不取屏", async t => {

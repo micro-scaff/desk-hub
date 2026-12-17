@@ -45,7 +45,6 @@ export default function PaletteDialog(props: IProps): JSX.Element {
 
   return createPortal(
       <dialog
-        data-editor-palette
         className={styles.dialog}
         ref={dialogRef}
         onClose={close}

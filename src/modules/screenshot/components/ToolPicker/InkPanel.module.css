@@ -9,14 +9,17 @@
 
 .panel {
   flex-wrap: wrap;
-  justify-content: center;
-  margin-top: 4px;
-  padding-top: 6px;
+  margin-top: 6px;
+  padding: 6px 3px 0;
   border-top: 1px solid var(--border);
-  width: 100%;
+  min-height: 35px;
   font-size: 12px;
   color: var(--muted);
-  gap: 5px;
+  gap: 6px;
+}
+
+[data-floating="true"] .panel {
+  justify-content: center;
 }
 
 .panel select,
@@ -45,26 +48,34 @@
 }
 
 .panel button {
-  min-width: 26px;
+  display: inline-grid;
+  border-radius: 6px;
+  min-width: 27px;
   height: 27px;
+  place-items: center;
 }
 
 .panel button svg {
   width: 16px;
+  height: 16px;
+}
+
+.panel button:where(:hover) {
+  background: var(--hover);
+  color: var(--text);
 }
 
 .colors button,
 .nibs button {
   padding: 0;
   border-radius: 50%;
-  min-width: 19px;
-  height: 22px;
+  min-width: 21px;
+  height: 21px;
 }
 
 .colors button {
   border: 1px solid var(--border);
-  width: 19px;
-  height: 19px;
+  width: 21px;
 }
 
 .colors button:hover,
@@ -98,84 +109,8 @@
   gap: 1px;
 }
 
-@container (max-width: 940px) {
-  .panel[data-editing="true"] {
-    align-content: center;
-    min-height: 66px;
-  }
-}
-
-@container (max-width: 850px) {
-  .panel:not([data-popup="true"]) .colors button:nth-child(n + 4) {
+@container (width < 1000px) {
+  .panel .colors button:nth-child(n + 4) {
     display: none;
   }
-}
-
-.selection {
-  display: contents;
-}
-
-.panel[data-popup="true"] {
-  justify-content: flex-start;
-  margin: 0;
-  padding: 0;
-  border: none;
-  min-height: 0;
-  font-size: 13px;
-  gap: 10px;
-}
-
-.panel[data-popup="true"] > label,
-.panel[data-popup="true"] > select {
-  flex: 1 1 140px;
-  justify-content: space-between;
-}
-
-.panel[data-popup="true"] input,
-.panel[data-popup="true"] select {
-  height: 30px;
-}
-
-.panel[data-popup="true"] input[type="number"] {
-  width: 56px;
-}
-
-.panel[data-popup="true"] .selection {
-  display: flex;
-  align-items: center;
-  order: -2;
-  width: 100%;
-  gap: 4px;
-}
-
-.panel[data-popup="true"] .selection span {
-  margin-right: auto;
-}
-
-.panel[data-popup="true"] > input,
-.panel[data-popup="true"] .palette,
-.panel[data-popup="true"] .colors {
-  order: -1;
-}
-
-.panel[data-popup="true"] .colors {
-  flex: 1;
-  justify-content: center;
-  gap: 10px;
-}
-
-.panel[data-popup="true"] .nibs {
-  gap: 4px;
-}
-
-.panel[data-popup="true"] .nibs button,
-.panel[data-popup="true"] .colors button {
-  display: inline-flex;
-  width: 25px;
-  min-width: 25px;
-  height: 25px;
-}
-
-.panel[data-popup="true"] .colors button:focus-visible {
-  outline-offset: 3px;
 }

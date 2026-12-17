@@ -9,14 +9,20 @@ import {
 } from "react-dom";
 
 import {
+  PanelsTopLeft,
   Pin
 } from "lucide-react";
 
 import PinPanel from "./PinPanel";
 
+interface IProps {
+  compact?: boolean;
+  disabled: boolean;
+}
+
 export default function PinManager({
-  compact
-}: { compact?: boolean }): JSX.Element {
+  compact, disabled
+}: IProps): JSX.Element {
   const [
     open,
     setOpen
@@ -26,13 +32,19 @@ export default function PinManager({
     <>
       <button
         type="button"
-        className="btn"
+        className={compact ? undefined : "btn"}
+        aria-label="贴图管理"
+        aria-haspopup="dialog"
+        disabled={disabled}
         onClick={() => {
           setOpen(true);
         }}
         title="贴图管理">
-        <Pin />
-        {compact ? "贴图管理" : "贴图"}
+        {compact ? <PanelsTopLeft /> : <Pin />}
+
+        <span>
+          {compact ? "贴图管理" : "贴图"}
+        </span>
       </button>
 
       {open &&

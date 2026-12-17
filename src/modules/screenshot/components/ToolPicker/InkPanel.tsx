@@ -24,7 +24,7 @@ import StyleFields from "./StyleFields";
 import TextFields from "./TextFields";
 import styles from "./InkPanel.module.css";
 
-export default function InkPanel(props: IToolPickerProps & { popup?: boolean }): JSX.Element | null {
+export default function InkPanel(props: IToolPickerProps & { floating: boolean }): JSX.Element | null {
   const {
     tool, kind, ink, change, objects, duplicate, remove
   } = props;
@@ -34,8 +34,12 @@ export default function InkPanel(props: IToolPickerProps & { popup?: boolean }):
     setOpen
   ] = useState(false);
 
-  if (tool === "select") {
-    return null;
+  if (tool === "select" || typeof tool === "object") {
+    return props.floating ? null : (
+      <div className={styles.panel}>
+        {tool === "select" ? "拖动框选裁剪区域，拖动边缘调整大小" : "在选区内拖动，用图片遮挡内容"}
+      </div>
+    );
   }
 
   const editing = tool === "object" || tool === "lasso";
@@ -59,12 +63,11 @@ export default function InkPanel(props: IToolPickerProps & { popup?: boolean }):
   return (
     <div
       className={styles.panel}
-      data-popup={props.popup}
-      data-editing={editing}
+      role="group"
       aria-label="标注属性">
       {editing &&
         (objects.length > 0 ? (
-          <div className={styles.selection}>
+          <>
             <span>
               已选
               {objects.length}
@@ -83,7 +86,7 @@ export default function InkPanel(props: IToolPickerProps & { popup?: boolean }):
               onClick={remove}>
               <Trash2 />
             </button>
-          </div>
+          </>
         ) : (
           <span>
             点击选中，拖动
@@ -117,7 +120,6 @@ export default function InkPanel(props: IToolPickerProps & { popup?: boolean }):
             }} />
 
           <button
-            className={styles.palette}
             title="调色板与笔尖"
             aria-label="调色板与笔尖"
             aria-haspopup="dialog"

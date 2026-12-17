@@ -38,11 +38,54 @@ function refreshDelay(main: BrowserWindow, macMain: boolean): number {
   return macMain ? Math.max(34, frame * 2) : frame;
 }
 
+async function readDesktop(signal: AbortSignal, scroll: boolean): Promise<IScreenImage[]> {
+  const screens = await readScreens(signal, undefined, !scroll);
+
+  signal.throwIfAborted();
+
+  if (needsPermission()) {
+    throw new Error("未获得屏幕录制权限。");
+  }
+
+  return screens;
+}
+
+/** macOS 的 showInactive 也会把窗口移到前面。后台主窗留在原层级，直到整轮截图结束再恢复。 */
+async function readBehindMain(main: BrowserWindow, wait: number, signal: AbortSignal): Promise<IScreenImage[]> {
+  const opacity = main.getOpacity();
+
+  function restore(): void {
+    if (!main.isDestroyed()) {
+      main.setOpacity(opacity);
+    }
+  }
+
+  try {
+    main.setOpacity(0);
+    await delay(wait, undefined, {
+      signal
+    });
+    const images = await readDesktop(signal, false);
+
+    // 采集完成后还要等画布就绪。立即恢复会让主窗在浮层出现前闪现。
+    signal.throwIfAborted();
+    signal.addEventListener("abort", restore, {
+      once: true
+    });
+
+    return images;
+  } catch (error) {
+    restore();
+
+    throw error;
+  }
+}
+
 /**
  * 普通截图优先直接排除主窗。滚动长图需要让出桌面，沿用隐藏主窗和 PNG 采集。
  * @param options 捕获模式和本次临时收起的窗口状态。
  * @param options.main 主窗口实例。
- * @param options.hide 是否需要在采集前隐藏主窗口。
+ * @param options.hide 是否需要从画面中排除主窗口。
  * @param options.onHide 仅在实际执行隐藏时登记恢复操作。
  * @param options.overlayHidden 是否刚刚收起桌面浮层。
  * @param options.tray 是否通过托盘菜单触发。
@@ -77,10 +120,14 @@ export default async function takeScreens({
   if (hide || (!binding && (overlayHidden || tray))) {
     const macMain = hide && process.platform === "darwin";
 
-    const opacity = macMain ? main.getOpacity() : undefined;
-
     // 托盘菜单有额外的系统收起动画，保留原有等待时间。
     const wait = tray && !binding ? 140 : refreshDelay(main, macMain);
+
+    if (macMain && !scroll && !main.isFocused()) {
+      return readBehindMain(main, wait, signal);
+    }
+
+    const opacity = macMain ? main.getOpacity() : undefined;
 
     try {
 
@@ -108,13 +155,5 @@ export default async function takeScreens({
     }
   }
 
-  const screens = await readScreens(signal, undefined, !scroll);
-
-  signal.throwIfAborted();
-
-  if (needsPermission()) {
-    throw new Error("未获得屏幕录制权限。");
-  }
-
-  return screens;
+  return readDesktop(signal, scroll);
 }

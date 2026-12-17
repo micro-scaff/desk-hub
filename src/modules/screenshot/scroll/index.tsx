@@ -21,6 +21,7 @@ import {
 
 import page from "../screenshot.module.css";
 import {
+  ClearBoard,
   Editor
 } from "../components";
 import styles from "./scroll.module.css";
@@ -48,6 +49,8 @@ export default function ScrollCapture({
     message,
     setMessage
   ] = useState("");
+
+  const retakeLabel = busy ? "截图中…" : "重新截图";
 
   useEffect(() => {
     return () => {
@@ -109,13 +112,28 @@ export default function ScrollCapture({
           long
           source={url}
           controls={(
-            <button
-              className={styles.retake}
-              disabled={busy}
-              onClick={start}>
-              <RefreshCcw size={15} />
-              {busy ? "截图中…" : "重新截图"}
-            </button>
+            <>
+              <button
+                type="button"
+                title={retakeLabel}
+                aria-label={retakeLabel}
+                disabled={busy}
+                onClick={start}>
+                <RefreshCcw aria-hidden="true" />
+
+                <span>
+                  {retakeLabel}
+                </span>
+              </button>
+
+              <ClearBoard
+                long
+                disabled={busy}
+                clear={() => {
+                  setUrl("");
+                  setMessage("");
+                }} />
+            </>
           )}
           onExtractText={onExtractText} />
       ) : (
@@ -144,7 +162,7 @@ export default function ScrollCapture({
 
               <li>
                 <strong>向下滚动</strong>
-                <span>每次不超过半屏，等浮窗显示的高度增加后再继续。</span>
+                <span>每次不超过半屏。未对齐时向上慢滚，按浮窗提示再向下滚。</span>
               </li>
 
               <li>

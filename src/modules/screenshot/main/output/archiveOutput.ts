@@ -6,7 +6,7 @@ import type History from "./History";
 import config from "./config";
 import saveUnique from "./saveUnique";
 
-/** 用户请求的复制、发送等已完成。历史和自动保存独立失败时不重试原动作。 */
+/** 用户请求的复制、保存等已完成。历史和自动保存独立失败时不重试原动作。 */
 export default async function archiveOutput(
     history: History,
     png: Uint8Array,

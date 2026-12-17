@@ -12,6 +12,7 @@ import type {
   IRect
 } from "../../utils/geometry";
 import CaptureContext from "../Overlay/CaptureContext";
+import toolbarPosition from "../Editor/toolbarPosition";
 import pixelUnit from "./pixelUnit";
 import Refresh from "./Refresh";
 import SizeDialog from "./SizeDialog";
@@ -56,13 +57,7 @@ export default function SizeControls({
     y: dip ? sy : 1
   };
 
-  const y = selection ? selection.y / sy : 0;
-
   const x = selection ? selection.x / sx : 0;
-
-  const bottom = selection ? (selection.y + selection.height) / sy : 0;
-
-  const aboveToolbar = bottom > window.innerHeight - 105;
 
   const unit = dip ? "DIP" : "px";
 
@@ -72,7 +67,7 @@ export default function SizeControls({
       data-dragging={dragging}
       style={{
         left: selection ? `clamp(6px, ${x}px, calc(100% - 278px))` : "50%",
-        top: selection ? (y >= 45 && !aboveToolbar ? y - 42 : Math.min(y + 10, window.innerHeight - 45)) : 24,
+        top: selection ? toolbarPosition(selection, width, height).controlsTop : 24,
         transform: selection ? undefined : "translateX(-50%)"
       }}
       onPointerDown={event => {

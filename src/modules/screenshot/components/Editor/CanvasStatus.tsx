@@ -29,10 +29,6 @@ interface IProps {
 
 const names = new Map<string, string>([
   [
-    "select",
-    "裁剪"
-  ],
-  [
     "lens",
     "放大镜"
   ]

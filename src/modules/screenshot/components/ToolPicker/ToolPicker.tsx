@@ -1,3 +1,6 @@
+import {
+  createElement
+} from "react";
 import type {
   JSX
 } from "react";
@@ -11,37 +14,52 @@ import type {
   IToolPickerProps
 } from "../../types";
 import CoverPicker from "../CoverPicker/CoverPicker";
-import ToolGroup from "./ToolGroup";
 import groups from "./toolGroups";
 
 export default function ToolPicker({
-  tool, setTool, ...rest
-}: IToolPickerProps): JSX.Element {
+  floating, ...tools
+}: IToolPickerProps & { floating: boolean }): JSX.Element {
+  const {
+    tool, setTool
+  } = tools;
+
   return (
     <>
-      <button
-        title="调整截图选区"
-        aria-label="调整选区"
-        aria-pressed={tool === "select"}
-        onClick={() => {
-          return setTool("select");
-        }}>
-        <Move />
-      </button>
-
       {groups.map(([
         title,
         items
       ]) => {
         return (
-          <ToolGroup
+          <div
             key={title}
-            title={title}
-            items={items}
-            tool={tool}
-            setTool={setTool} />
+            role="group"
+            aria-label={title}>
+            {items.map(([
+              value,
+              name,
+              icon
+            ]) => {
+              const adjust = floating && value === "select";
+
+              return (
+                <button
+                  key={value}
+                  title={adjust ? "调整截图选区" : name}
+                  aria-label={adjust ? "调整选区" : name}
+                  aria-pressed={tool === value}
+                  onClick={() => {
+                    return setTool(value);
+                  }}>
+                  {createElement(adjust ? Move : icon)}
+                </button>
+              );
+            })}
+
+          </div>
         );
       })}
+
+      <CoverPicker {...tools} />
 
       <button
         title="拖动画出放大镜，选中后拖动圆心取样"
@@ -52,11 +70,6 @@ export default function ToolPicker({
         }}>
         <ZoomIn />
       </button>
-
-      <CoverPicker
-        tool={tool}
-        setTool={setTool}
-        {...rest} />
     </>
   );
 }

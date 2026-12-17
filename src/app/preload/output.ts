@@ -13,11 +13,11 @@ const output = {
   settings: (): Promise<IOutputSettings> => {
     return ipcRenderer.invoke("output:settings");
   },
-  update: (changes: Partial<Omit<IOutputSettings, "directory" | "application">>): Promise<IOutputSettings> => {
+  update: (changes: Partial<Omit<IOutputSettings, "directory">>): Promise<IOutputSettings> => {
     return ipcRenderer.invoke("output:update", changes);
   },
-  choose: (kind: "application" | "directory"): Promise<IOutputSettings> => {
-    return ipcRenderer.invoke("output:choose", kind);
+  chooseDirectory: (): Promise<IOutputSettings> => {
+    return ipcRenderer.invoke("output:choose-directory");
   },
   history: (): Promise<IHistoryItem[]> => {
     return ipcRenderer.invoke("output:history");
@@ -29,7 +29,7 @@ const output = {
     return ipcRenderer.invoke("output:remove", id);
   },
   finish: (
-      action: "copy" | "save" | "quick" | "send" | "extract" | "draft",
+      action: "copy" | "save" | "quick" | "extract" | "draft",
       png: Uint8Array,
       draft?: string
   ): Promise<boolean> => {

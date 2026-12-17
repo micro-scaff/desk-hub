@@ -15,7 +15,7 @@ const box = {
 };
 
 // 生成可复现的彩色长图。每行引入独立纹理，同时保留横向变化来检查裁剪起点。
-function documentImage(width, height) {
+function documentImage(width, height, repeated = false) {
   const pixels = Buffer.alloc(width * height * 3);
 
   let seed = 42;
@@ -30,6 +30,14 @@ function documentImage(width, height) {
       pixels[offset + 1] = seed >>> 16;
       pixels[offset + 2] = x;
     }
+  }
+
+  if (repeated) {
+
+    // 第 200 行起重复前 181 行。向上回滚 80 像素和向下移动 120 像素有相同的局部接缝。
+    const stride = width * 3;
+
+    pixels.copy(pixels, 200 * stride, 0, 181 * stride);
   }
 
   return sharp(pixels, {
@@ -87,8 +95,8 @@ test("高分屏副屏位于主屏左侧时，控制条按逻辑坐标避开选�
   }).skip, 0);
 });
 
-async function frame(top, covered = 0) {
-  const image = source.clone().extract({
+async function frame(top, covered = 0, input = source) {
+  const image = input.clone().extract({
     left: 0,
     top,
     width: 160,
@@ -117,7 +125,7 @@ async function frame(top, covered = 0) {
   return image.png().toBuffer();
 }
 
-async function expectStrip(strip, height) {
+async function expectStrip(strip, height, input = source) {
   const actual = await sharp(await strip.finish()).
       removeAlpha().
       raw().
@@ -125,7 +133,7 @@ async function expectStrip(strip, height) {
         resolveWithObject: true
       });
 
-  const expected = await source.
+  const expected = await input.
       clone().
       extract({
         left: box.x,
@@ -185,9 +193,111 @@ test("滚动过快或回滚时拒绝错误接缝，回到可匹配区域后仍�
   assert.match(await strip.add(await frame(340)), /未对齐|回滚/u);
   await expectStrip(strip, box.height);
   await strip.add(await frame(120));
-  assert.match(await strip.add(await frame(31)), /未对齐|回滚/u);
+  assert.match(await strip.add(await frame(31)), /已截.*向下/u);
   await strip.add(await frame(213));
   await expectStrip(strip, box.height + 213);
+});
+
+test("漏拍后回到已截区域，再向下跨过七成屏仍可续接", async () => {
+  const strip = await createStrip(await frame(0), box, 0);
+
+  await strip.add(await frame(120));
+  assert.match(await strip.add(await frame(430)), /未对齐|回滚/u);
+  const message = await strip.add(await frame(40));
+
+  await expectStrip(strip, box.height + 120);
+  await strip.add(await frame(302));
+  await strip.add(await frame(410));
+  await expectStrip(strip, box.height + 410);
+  assert.match(message, /已截.*向下 80 px/u);
+});
+
+test("重复图案下回滚命中已截区域，不能把回滚的像素当作新内容", async () => {
+  const repeated = documentImage(160, 900, true);
+
+  const page = top => {
+    return frame(top, 0, repeated);
+  };
+
+  const strip = await createStrip(await page(0), box, 0);
+
+  await strip.add(await page(120));
+  assert.match(await strip.add(await page(450)), /未对齐|回滚/u);
+  const message = await strip.add(await page(40));
+
+  await expectStrip(strip, box.height + 120, repeated);
+  assert.match(message, /已截.*向下/u);
+  await strip.add(await page(240));
+  await expectStrip(strip, box.height + 240, repeated);
+});
+
+test("向上回滚两屏后再向下，经过已截范围时只提示方向，越过原末尾才增长", async () => {
+  const strip = await createStrip(await frame(0), box, 0);
+
+  await strip.add(await frame(130));
+  await strip.add(await frame(260));
+  await strip.add(await frame(390));
+  await strip.add(await frame(520));
+  assert.match(await strip.add(await frame(19)), /已截.*向下 501 px/u);
+  assert.match(await strip.add(await frame(245)), /已截.*向下 275 px/u);
+  assert.match(await strip.add(await frame(472)), /已截.*向下 48 px/u);
+  await expectStrip(strip, box.height + 520);
+  await strip.add(await frame(599));
+  await expectStrip(strip, box.height + 599);
+});
+
+test("顶部控制条遮挡时漏拍、回滚、停留和再次下滚，拼接不重行也不混入控制条", async () => {
+  const covered = 42;
+
+  const strip = await createStrip(await frame(0), box, covered);
+
+  await strip.add(await frame(120, covered));
+  assert.match(await strip.add(await frame(430, covered)), /未对齐|回滚/u);
+  const back = await frame(40, covered);
+
+  assert.match(await strip.add(back), /已截.*向下 80 px/u);
+  assert.match(await strip.add(back), /已截.*向下/u);
+  await expectStrip(strip, box.height + 120);
+  await strip.add(await frame(292, covered));
+  assert.match(await strip.add(await frame(220, covered)), /已截.*向下/u);
+  await strip.add(await frame(400, covered));
+  await expectStrip(strip, box.height + 400);
+});
+
+test("滚过起始位置时提示向下，回到起点后可继续拼接", async () => {
+  const start = source.clone().extract({
+    left: 0,
+    top: 120,
+    width: 160,
+    height: 780
+  });
+
+  const strip = await createStrip(await frame(120), box, 0);
+
+  assert.match(await strip.add(await frame(40)), /向下/u);
+  await strip.add(await frame(120));
+  await strip.add(await frame(195));
+  await expectStrip(strip, box.height + 75, start);
+});
+
+test("短接缝只有孤立横线或存在多个相同候选时不拼接", () => {
+  const width = 64;
+
+  const previous = Buffer.alloc(box.height * width);
+
+  const next = Buffer.alloc(box.height * width, 255);
+
+  next.fill(0, 14 * width, 15 * width);
+  next.copy(previous, 192 * width, 0, 48 * width);
+  assert.equal(findOffset(previous, next, 0), undefined);
+
+  // 末尾 60 行以 6 行为周期，在多个偏移量上都有完全相同的短接缝。
+  for (let y = 0; y < 60; y++) {
+    next.fill(y % 6 < 3 ? 100 : 240, y * width, (y + 1) * width);
+  }
+
+  next.copy(previous, 180 * width, 0, 60 * width);
+  assert.equal(findOffset(previous, next, 0), undefined);
 });
 
 test("重复纯色页无新增内容，无法对齐的纯色页保留首帧", async () => {

@@ -8,7 +8,6 @@ import type {
   TOutput
 } from "../../types";
 import Board from "../Board/Board";
-import AnnotationBar from "../Toolbar/AnnotationBar";
 import Toolbar from "../Toolbar/Toolbar";
 import CanvasStage from "./CanvasStage";
 import toolbarPosition from "./toolbarPosition";
@@ -19,11 +18,10 @@ interface IProps {
   long: boolean;
   overlay: boolean;
   board?: IBoardControls;
-  toolbar: ComponentProps<typeof AnnotationBar>;
+  toolbar: ComponentProps<typeof Toolbar>;
   controls?: ReactNode;
   actions: ReactNode;
   output: (action: TOutput) => Promise<void>;
-  canExtract: boolean;
 }
 
 export default function EditorLayout({
@@ -34,8 +32,7 @@ export default function EditorLayout({
   toolbar,
   controls,
   actions,
-  output,
-  canExtract
+  output
 }: IProps): React.JSX.Element {
   function copy(): void {
     void output("copy");
@@ -56,11 +53,8 @@ export default function EditorLayout({
         {board?.selection && (
           <Toolbar
             {...toolbar}
-            controls={actions}
-            floating
-            position={toolbarPosition(board.selection, board.image)}
-            canExtract={canExtract}
-            output={output} />
+            actions={actions}
+            position={toolbarPosition(board.selection, board.image.naturalWidth, board.image.naturalHeight).position} />
         )}
       </>
     );
@@ -68,16 +62,21 @@ export default function EditorLayout({
 
   return (
     <>
-      <header className={styles.header}>
+      <header
+        className={styles.header}
+        data-long={long}>
         <h1>
           {long ? "滚动截图" : "屏幕截图"}
         </h1>
 
-        {controls}
+        <div className={styles.sources}>
+          {controls}
+        </div>
+
         {actions}
       </header>
 
-      <AnnotationBar {...toolbar} />
+      <Toolbar {...toolbar} />
 
       {board && (
         <CanvasStage

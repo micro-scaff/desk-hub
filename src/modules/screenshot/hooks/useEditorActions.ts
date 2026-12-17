@@ -19,7 +19,6 @@ import type {
 import type {
   TAnnotation
 } from "../utils/drawing";
-import hasEditorMenu from "./hasEditorMenu";
 import performOutput from "../utils/output/performOutput";
 import frameStyle from "../utils/output/frameStyle";
 
@@ -44,7 +43,7 @@ interface IEditorActions {
     busy: boolean;
   };
   busy: boolean;
-  output: (action: TOutput, override?: typeof frameStyle) => Promise<void>;
+  output: (action: TOutput) => Promise<void>;
 }
 
 /** 统一处理快捷键和工具栏动作，导出期间阻止重复提交。 */
@@ -71,7 +70,7 @@ export default function useEditorActions({
     setStyle
   ] = useState(frameStyle);
 
-  async function output(action: TOutput, override = style): Promise<void> {
+  async function output(action: TOutput): Promise<void> {
     if (!selection || !canvasRef.current || busy) {
       return;
     }
@@ -89,7 +88,7 @@ export default function useEditorActions({
         canvas: canvasRef.current,
         image,
         selection,
-        style: override,
+        style,
         overlay,
         marks,
         onExtractText
@@ -119,7 +118,6 @@ export default function useEditorActions({
         busy ||
         event.isComposing ||
         (input && event.target.type !== "color") ||
-        hasEditorMenu(canvasRef.current) ||
         document.querySelector("dialog[open]")
       ) {
         return;

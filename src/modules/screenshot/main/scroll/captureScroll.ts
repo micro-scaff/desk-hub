@@ -83,8 +83,10 @@ export default async function captureScroll(initial: IScreenImage, box: Rectangl
     await waitForControls(controls, signal);
 
     while (!signal.aborted) {
-      // eslint-disable-next-line no-await-in-loop -- 串行采集，前一帧处理完再等待下一次滚动。
-      await delay(480, undefined, {
+
+      // 缩短两帧之间的等待，减少回滚后再次下滚时越过接缝的情况。
+      // eslint-disable-next-line no-await-in-loop -- 每帧处理完再等下一次滚动，避免采集请求堆积。
+      await delay(200, undefined, {
         signal
       });
 

@@ -1,20 +1,3 @@
-.retake {
-  display: flex;
-  align-items: center;
-  padding: 0 10px;
-  border-radius: 8px;
-  height: 34px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
-  gap: 7px;
-}
-
-.retake:hover:not(:disabled) {
-  background: var(--hover);
-  color: var(--text);
-}
-
 .guide {
   display: flex;
   flex: 1;

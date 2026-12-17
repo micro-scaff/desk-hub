@@ -15,7 +15,7 @@ import {
 } from "@/shared/components";
 import shortcutLabel from "@/shared/utils/shortcutLabel";
 
-import SourceMenu from "./components/Workspace/SourceMenu";
+import SourceActions from "./components/Workspace/SourceActions";
 import {
   Editor
 } from "./components";
@@ -128,7 +128,7 @@ export default function Screenshot({
           active={active}
           source={source}
           controls={(
-            <SourceMenu
+            <SourceActions
               state={state}
               active={active}
               openImage={openImage}
