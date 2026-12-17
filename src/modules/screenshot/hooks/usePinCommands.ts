@@ -13,7 +13,7 @@ import type TPinCommand from "../types/TPinCommand";
 import type IPinState from "../types/IPinState";
 import useEditorNotice from "./useEditorNotice";
 
-type TMode = "crop" | "region" | "pick" | "size";
+type TMode = "crop" | "region" | "pick" | "size" | "annotate";
 interface IPinActions {
   notice: string;
   setNotice: (value: string) => void;
@@ -22,7 +22,7 @@ interface IPinActions {
   run: (command: TPinCommand, delta?: number) => Promise<void>;
 }
 
-export default function usePinCommands(state?: IPinState): IPinActions {
+export default function usePinCommands(state: IPinState | undefined, decoded: boolean): IPinActions {
   const {
     notice, setNotice
   } = useEditorNotice();
@@ -34,6 +34,8 @@ export default function usePinCommands(state?: IPinState): IPinActions {
 
   const savingRef = useRef(false);
 
+  const openingRef = useRef(false);
+
   const {
     pin
   } = window.deskHub;
@@ -44,7 +46,13 @@ export default function usePinCommands(state?: IPinState): IPinActions {
 
   const run = useCallback(
       async (action: TPinCommand, delta?: number): Promise<void> => {
+        if (mode === "annotate" || openingRef.current) {
+          return;
+        }
+
         try {
+          setNotice("");
+
           switch (action) {
             case "close": {
               pin.close();
@@ -94,14 +102,31 @@ export default function usePinCommands(state?: IPinState): IPinActions {
             case "crop":
             case "region":
             case "pick":
+            case "annotate":
             case "size": {
-              if (thumb && action !== "size") {
-                await pin.change({
-                  kind: "thumb"
-                });
+              if (action !== "size" && !decoded) {
+                setNotice("正在载入贴图，请稍后再试");
+
+                return;
               }
 
-              setMode(action);
+              openingRef.current = true;
+
+              try {
+                if (thumb && action !== "size") {
+                  await pin.change({
+                    kind: "thumb"
+                  });
+                }
+
+                if (action === "annotate") {
+                  await pin.workspace(true);
+                }
+
+                setMode(action);
+              } finally {
+                openingRef.current = false;
+              }
 
               return;
             }
@@ -122,8 +147,7 @@ export default function usePinCommands(state?: IPinState): IPinActions {
             }
             case "card":
             case "resize":
-            case "background":
-            case "group": {
+            case "background": {
               return;
             }
             default: {
@@ -138,6 +162,8 @@ export default function usePinCommands(state?: IPinState): IPinActions {
       },
       [
         pin,
+        mode,
+        decoded,
         text,
         thumb,
         setNotice

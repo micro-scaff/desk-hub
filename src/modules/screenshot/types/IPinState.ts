@@ -10,6 +10,7 @@ interface IPinState extends IPinView {
   width: number;
   height: number;
   revision: number;
+  canUndo: boolean;
   selected: boolean;
   solo: boolean;
   thumb: boolean;

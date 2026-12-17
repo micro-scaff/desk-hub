@@ -5,6 +5,7 @@ import {
 import type TPinCommand from "../types/TPinCommand";
 
 const keys: Record<string, TPinCommand> = {
+  KeyE: "annotate",
   KeyT: "toggle",
   KeyR: "right",
   KeyG: "gray",
@@ -20,6 +21,10 @@ export default function usePinKeys(run: (action: TPinCommand) => Promise<void>, 
   } = window.deskHub;
 
   useEffect(() => {
+    if (mode === "annotate") {
+      return;
+    }
+
     function keyDown(event: KeyboardEvent): void {
       if (event.defaultPrevented || event.isComposing) {
         return;

@@ -2,7 +2,7 @@ import type TPinBackground from "./TPinBackground";
 
 type TPinManage =
   | {
-    kind: "create" | "assign" | "dissolve" | "archive";
+    kind: "create" | "dissolve" | "archive";
     group: string;
   }
   | {

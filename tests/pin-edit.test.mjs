@@ -131,6 +131,40 @@ test("灰度、反色和裁剪可叠加，滤镜开关不改底图，拒绝越�
   }), /超出/);
 });
 
+test("贴图标注只接收同尺寸且可解码的 PNG，保留标注颜色、透明度并避免重复应用滤镜", async () => {
+  const base = {
+    ...source,
+    gray: true,
+    invert: true
+  };
+
+  const submit = png => {
+    return pinTransform(base, {
+      kind: "annotate",
+      revision: 1,
+      png
+    });
+  };
+
+  const result = await submit(bytes);
+
+  assert.deepEqual(await raw(result.png), pixels);
+  assert.equal(result.base.gray, false);
+  assert.equal(result.base.invert, false);
+  assert.ok(base.gray && base.invert);
+
+  const rotated = await sharp(bytes).rotate(90).png().toBuffer();
+
+  await assert.rejects(submit(rotated), /尺寸/);
+  await assert.rejects(submit(await sharp(bytes).jpeg().toBuffer()), /格式/);
+  await assert.rejects(submit(bytes.subarray(0, 33)), /无法读取/);
+  await assert.rejects(submit(new Uint8Array()), /为空/);
+  const oversized = Buffer.from(bytes);
+
+  oversized.writeUInt32BE(16_385, 16);
+  await assert.rejects(submit(oversized), /过大/);
+});
+
 test("颜色卡片解析短色值、透明度与 RGB，拒绝普通文字和越界分量", () => {
   assert.equal(parsePinColor(" #09f "), "#0099ffff");
   assert.equal(parsePinColor("#ABCD"), "#aabbccdd");

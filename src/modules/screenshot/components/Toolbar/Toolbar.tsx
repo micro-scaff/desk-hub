@@ -22,6 +22,7 @@ import styles from "./Toolbar.module.css";
 interface IToolbarProps extends IToolPickerProps {
   actions?: ReactNode;
   position?: CSSProperties;
+  showLens?: boolean;
   undo?: () => void;
   redo?: () => void;
   clear?: () => void;
@@ -32,6 +33,7 @@ interface IToolbarProps extends IToolPickerProps {
 export default function Toolbar({
   actions,
   position,
+  showLens = true,
   undo,
   redo,
   clear,
@@ -55,6 +57,7 @@ export default function Toolbar({
         onKeyDown={navigateAnnotationBar}>
         <ToolPicker
           {...tools}
+          showLens={showLens}
           floating={floating} />
 
         <button

@@ -48,6 +48,7 @@ function item(x, y, selected, hidden = false) {
 
   return {
     win,
+    history: [],
     group: "",
     opacity: 1,
     selected,

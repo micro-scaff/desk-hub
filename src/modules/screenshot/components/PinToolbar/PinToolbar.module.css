@@ -6,11 +6,12 @@
   right: 6px;
   padding: 3px;
   border: 1px solid #ffffff29;
-  border-radius: 9px;
-  box-shadow: 0 3px 14px #10101b26;
-  background: #1f1c29eb;
+  border-radius: 10px;
+  box-shadow: 0 3px 14px #10101b33;
+  background: #1f1c29ed;
   cursor: default;
   color: white;
+  gap: 1px;
 }
 
 .actions button {
@@ -31,7 +32,12 @@
   color: var(--on-accent);
 }
 
-.actions button:hover {
+.actions button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -2px;
+}
+
+.actions button:enabled:hover {
   background: #ffffff38;
 }
 
@@ -39,20 +45,56 @@
   background: #c43246;
 }
 
-@media (width < 160px) and (height >= 160px) {
+/* 细长截图沿长边排布。缩小时先保留标注、旋转和完整菜单。 */
+@media (aspect-ratio < 1/1) and (width < 400px) {
   .actions {
     flex-direction: column;
   }
 }
 
-@media (width < 160px) and (height < 160px) {
-  .actions button:not([data-action="edit"]) {
+@media (width < 400px) and (height < 400px) {
+  .actions [data-action="left"],
+  .actions [data-action="rectangle"],
+  .actions [data-action="arrow"],
+  .actions [data-action="text"] {
     display: none;
   }
 }
 
-@media (height < 90px) or (width < 90px) {
-  .actions:not(:hover, :focus-within) {
-    opacity: 0.55;
+@media (width < 282px) and (height < 282px) {
+  .actions[data-card="false"] [data-action="copy"],
+  .actions [data-action="undo"] {
+    display: none;
+  }
+}
+
+@media (width < 224px) and (height < 224px) {
+  .actions [data-action="thumb"],
+  .actions [data-action="crop"] {
+    display: none;
+  }
+}
+
+@media (width < 166px) and (height < 166px) {
+  .actions [data-action="toggle"] {
+    display: none;
+  }
+}
+
+@media (width < 136px) and (height < 136px) {
+  .actions [data-action="close"] {
+    display: none;
+  }
+}
+
+@media (width < 108px) and (height < 108px) {
+  .actions [data-action="right"] {
+    display: none;
+  }
+}
+
+@media (width < 78px) and (height < 78px) {
+  .actions button:not([data-action="edit"]) {
+    display: none;
   }
 }

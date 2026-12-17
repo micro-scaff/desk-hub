@@ -6,6 +6,7 @@ import type {
   ISettings
 } from "../../schema";
 import settings from "../../Settings.module.css";
+import LoginItem from "./LoginItem";
 import Shortcut from "./Shortcut";
 
 interface IGeneralProps {
@@ -44,6 +45,8 @@ export default function General({
               shortcut: next
             });
           }} />
+
+        <LoginItem busy={busy} />
 
         <label className={settings.row}>
           <span>

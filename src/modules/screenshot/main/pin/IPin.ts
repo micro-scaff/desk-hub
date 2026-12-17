@@ -29,6 +29,10 @@ interface IPin extends IPinView {
   passthrough?: boolean;
   busy?: boolean;
   loading?: boolean;
+  workspace?: {
+    before: Rectangle;
+    after: Rectangle;
+  };
   turn?: {
     bounds: Rectangle;
     after: Rectangle;

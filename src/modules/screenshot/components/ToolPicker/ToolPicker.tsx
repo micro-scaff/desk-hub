@@ -16,9 +16,15 @@ import type {
 import CoverPicker from "../CoverPicker/CoverPicker";
 import groups from "./toolGroups";
 
+interface IProps extends IToolPickerProps {
+  floating: boolean;
+  showLens: boolean;
+  allowCrop?: boolean;
+}
+
 export default function ToolPicker({
-  floating, ...tools
-}: IToolPickerProps & { floating: boolean }): JSX.Element {
+  floating, showLens, allowCrop = true, ...tools
+}: IProps): JSX.Element {
   const {
     tool, setTool
   } = tools;
@@ -39,6 +45,10 @@ export default function ToolPicker({
               name,
               icon
             ]) => {
+              if (value === "select" && !allowCrop) {
+                return null;
+              }
+
               const adjust = floating && value === "select";
 
               return (
@@ -61,15 +71,17 @@ export default function ToolPicker({
 
       <CoverPicker {...tools} />
 
-      <button
-        title="拖动画出放大镜，选中后拖动圆心取样"
-        aria-label="放大镜"
-        aria-pressed={tool === "lens"}
-        onClick={() => {
-          return setTool("lens");
-        }}>
-        <ZoomIn />
-      </button>
+      {showLens && (
+        <button
+          title="拖动画出放大镜，选中后拖动圆心取样"
+          aria-label="放大镜"
+          aria-pressed={tool === "lens"}
+          onClick={() => {
+            return setTool("lens");
+          }}>
+          <ZoomIn />
+        </button>
+      )}
     </>
   );
 }

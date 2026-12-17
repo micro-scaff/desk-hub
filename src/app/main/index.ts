@@ -31,6 +31,7 @@ import type {
   TPage
 } from "@/shared/contracts/tools";
 
+import registerLoginItem from "./loginItem";
 import {
   registerSettings
 } from "./settings";
@@ -116,6 +117,7 @@ function initializeApp(): void {
     });
     main.webContents.ipc.handle("settings:favorites", settings.saveFavorites);
     navigate = createNavigation(main.webContents);
+    registerLoginItem(main, showMain);
     pets = registerPets(main, createPet);
     pets.setEnabled(settings.getSettings().enabled.pets);
     registerImageIo(hideForSave, outputDirectory.ensure);
@@ -154,7 +156,6 @@ function initializeApp(): void {
     });
 
     main.once("ready-to-show", () => {
-      showMain();
       const {
         enabled
       } = settings.getSettings();
@@ -182,12 +183,6 @@ function initializeApp(): void {
     loadWindow(main);
   }
 
-  function activate(): void {
-    showMain();
-  }
-
-  app.on("second-instance", activate);
-  app.on("activate", activate);
   void app.whenReady().then(start);
 }
 

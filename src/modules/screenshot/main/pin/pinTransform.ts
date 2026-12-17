@@ -1,8 +1,11 @@
+import validateImage from "@/platform/images/validateImage";
+
 import validatePinRect from "./validatePinRect";
+import pngSize from "../output/pngSize";
 import type TPinChange from "../../types/TPinChange";
 import type IPinBase from "./IPinBase";
 
-type TChange = Exclude<TPinChange, { kind: "card" | "resize" | "thumb" | "solo" | "spaces" | "select" | "group" | "background" }>;
+type TChange = Exclude<TPinChange, { kind: "card" | "resize" | "thumb" | "solo" | "spaces" | "select" | "background" }>;
 
 /** 保存无滤镜底图；切换滤镜只合成输出，灰度和反色均保留 alpha。 */
 export default async function pinTransform(current: IPinBase, action?: TChange): Promise<{
@@ -17,7 +20,28 @@ export default async function pinTransform(current: IPinBase, action?: TChange):
     default: sharp
   } = await import("sharp");
 
-  if (action) {
+  if (action?.kind === "annotate") {
+    const {
+      width, height
+    } = pngSize(action.png);
+
+    if (width !== base.size.width || height !== base.size.height) {
+      throw new Error("标注图片尺寸与贴图不一致。");
+    }
+
+    // 画布已合成当前滤镜与标注。重新编码确认整图可解码，旧滤镜状态保留在撤销历史中。
+    try {
+      base.bytes = await sharp(action.png, {
+        limitInputPixels: width * height
+      }).png().toBuffer();
+    } catch {
+      throw new Error("无法读取标注图片，请重新标注。");
+    }
+
+    validateImage(base.bytes);
+    base.gray = false;
+    base.invert = false;
+  } else if (action) {
     if (action.kind === "gray" || action.kind === "invert") {
       base[action.kind] = base[action.kind] === false;
     } else {

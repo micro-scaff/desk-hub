@@ -15,6 +15,7 @@ import changePin from "./changePin";
 import pinState from "./pinState";
 import managePins from "./managePins";
 import updatePins from "./updatePins";
+import setWorkspace from "./pinWorkspace";
 
 export default function registerPinWindow(set: IPinSet): void {
   const {
@@ -36,6 +37,11 @@ export default function registerPinWindow(set: IPinSet): void {
   }) => {
     return pinState(set, self(sender));
   });
+  ipcMain.handle("pin:workspace", ({
+    sender
+  }, active: boolean) => {
+    setWorkspace(self(sender), active);
+  });
   ipcMain.handle("pin:image", ({
     sender
   }) => {
@@ -54,7 +60,7 @@ export default function registerPinWindow(set: IPinSet): void {
   }, action: TPinChange) => {
     const pin = self(sender);
 
-    if (pin.busy) {
+    if (pin.busy || (pin.workspace && action.kind !== "annotate")) {
       throw new Error("请等待当前操作完成。");
     }
 
@@ -72,7 +78,7 @@ export default function registerPinWindow(set: IPinSet): void {
   }) => {
     const pin = pins.get(sender.id);
 
-    if (pin) {
+    if (pin && !pin.workspace) {
       pinMenu(pin, set);
     }
   });
@@ -80,6 +86,10 @@ export default function registerPinWindow(set: IPinSet): void {
     sender
   }, action: TPinCommand, delta: number) => {
     const pin = self(sender);
+
+    if (pin.workspace && action !== "toggle" && action !== "opacity") {
+      throw new Error("请先完成贴图标注。");
+    }
 
     const view = adjustPin(pin, action, delta);
 

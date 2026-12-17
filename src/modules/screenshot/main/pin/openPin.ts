@@ -137,7 +137,9 @@ export default function openPin(set: IPinSet, create: (bounds: Rectangle) => Bro
       }
 
       win.webContents.on("context-menu", () => {
-        pinMenu(item, set);
+        if (!item.workspace) {
+          pinMenu(item, set);
+        }
       });
       win.webContents.once("render-process-gone", () => {
         if (!win.isDestroyed()) {

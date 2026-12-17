@@ -3,91 +3,127 @@ import type {
 } from "react";
 
 import {
+  ArrowUpRight,
+  Copy,
+  Crop,
+  Maximize2,
+  Minimize2,
+  MoreHorizontal,
+  Pencil,
   Pin,
   PinOff,
-  Minimize2,
-  Maximize2,
-  Crop,
-  MoreHorizontal,
-  X,
-  Copy
+  RotateCcw,
+  RotateCw,
+  Square,
+  Type,
+  Undo2,
+  X
 } from "lucide-react";
 
 import type IPinState from "../../types/IPinState";
 import type TPinCommand from "../../types/TPinCommand";
+import type {
+  TDrawingTool
+} from "../../utils/drawing";
+import navigateAnnotationBar from "../Toolbar/navigateAnnotationBar";
 import styles from "./PinToolbar.module.css";
 
 interface IProps {
   state: IPinState;
   run: (action: TPinCommand) => Promise<void>;
+  draw: (tool: TDrawingTool) => void;
 }
 
+const brushes = [
+  [
+    "pen",
+    "标注图片",
+    Pencil
+  ],
+  [
+    "rectangle",
+    "矩形",
+    Square
+  ],
+  [
+    "arrow",
+    "箭头",
+    ArrowUpRight
+  ],
+  [
+    "text",
+    "文字",
+    Type
+  ]
+] as const;
+
 export default function PinToolbar({
-  state, run
+  state, run, draw
 }: IProps): JSX.Element {
-  const actions: Array<{
-    title: string;
-    command: TPinCommand;
-    icon: typeof Pin;
-  }> = [
-    {
-      title: state.pinned ? "取消置顶 (T)" : "始终置顶 (T)",
-      command: "toggle",
-      icon: state.pinned ? Pin : PinOff
-    },
-    state.card
-      ? {
-        title: "复制内容",
-        command: "copy",
-        icon: Copy
-      }
-      : {
-        title: "裁剪图片",
-        command: "crop",
-        icon: Crop
-      },
-    {
-      title: state.thumb ? "还原缩略图 (M)" : "快速缩略 (M)",
-      command: "thumb",
-      icon: state.thumb ? Maximize2 : Minimize2
-    },
-    {
-      title: "更多贴图操作",
-      command: "edit",
-      icon: MoreHorizontal
-    },
-    {
-      title: "关闭贴图 (Esc)",
-      command: "close",
-      icon: X
-    }
-  ];
+  function action(command: TPinCommand, title: string, icon: typeof Pin, disabled = false): JSX.Element {
+    const Icon = icon;
+
+    return (
+      <button
+        type="button"
+        title={title}
+        aria-label={title}
+        data-action={command}
+        disabled={disabled}
+        aria-pressed={command === "toggle" ? state.pinned : undefined}
+        onClick={() => {
+          void run(command);
+        }}>
+        <Icon aria-hidden />
+      </button>
+    );
+  }
 
   return (
     <div
       role="toolbar"
+      data-control="true"
+      data-card={Boolean(state.card)}
       aria-label="贴图工具"
+      onKeyDown={navigateAnnotationBar}
       className={styles.actions}>
-      {actions.map(({
-        title, command, icon
-      }) => {
-        const Icon = icon;
+      {action("toggle", state.pinned ? "取消置顶 (T)" : "始终置顶 (T)", state.pinned ? Pin : PinOff)}
 
-        return (
-          <button
-            key={command}
-            type="button"
-            title={title}
-            aria-label={title}
-            data-action={command}
-            aria-pressed={command === "toggle" ? state.pinned : undefined}
-            onClick={() => {
-              void run(command);
-            }}>
-            <Icon aria-hidden />
-          </button>
-        );
-      })}
+      {state.card ? action("copy", "复制内容", Copy) : (
+        <>
+          {brushes.map(([
+            tool,
+            title,
+            icon
+          ]) => {
+            const Icon = icon;
+
+            return (
+              <button
+                key={tool}
+                type="button"
+                title={tool === "pen" ? "标注图片 (E)" : title}
+                aria-label={title}
+                data-action={tool}
+                onClick={() => {
+                  draw(tool);
+                }}>
+                <Icon aria-hidden />
+              </button>
+            );
+          })}
+
+          {action("left", "左转 90°", RotateCcw)}
+          {action("right", "右转 90°", RotateCw)}
+          {action("crop", "裁剪图片", Crop)}
+          {action("undo", "撤销编辑", Undo2, !state.canUndo)}
+          {action("copy", "复制图片", Copy)}
+        </>
+      )}
+
+      {action("thumb", state.thumb ? "还原缩略图 (M)" : "快速缩略 (M)", state.thumb ? Maximize2 : Minimize2)}
+      {action("edit", "更多贴图操作", MoreHorizontal)}
+      {action("close", "关闭贴图 (Esc)", X)}
     </div>
   );
 }

@@ -26,7 +26,8 @@ import {
   rename
 } from "@/modules/rename/preload";
 import type {
-  ISettings
+  ISettings,
+  TLoginItem
 } from "@/settings/schema";
 import type {
   TToolId,
@@ -78,6 +79,9 @@ const deskHub = {
   },
   settings: (): Promise<ISettings> => {
     return ipcRenderer.invoke("settings:read");
+  },
+  loginItem: (enabled?: boolean): Promise<TLoginItem> => {
+    return ipcRenderer.invoke("settings:login-item", enabled);
   },
   saveSettings: (prefs: ISettings): Promise<ISettings> => {
     return ipcRenderer.invoke("settings:save", prefs);

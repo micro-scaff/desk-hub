@@ -57,36 +57,6 @@ export default function PinBatch({
           {data.solo ? "退出 Solo" : "Solo"}
         </button>
 
-        <select
-          aria-label="移到组"
-          disabled={!count}
-          value="choose"
-          onChange={event => {
-            manage({
-              kind: "assign",
-              group: event.target.value.slice(1)
-            });
-          }}>
-          <option
-            value="choose"
-            disabled>
-            移到组…
-          </option>
-
-          {[
-            ...data.groups,
-            ""
-          ].map(group => {
-            return (
-              <option
-                key={group}
-                value={`-${group}`}>
-                {group || "未分组"}
-              </option>
-            );
-          })}
-        </select>
-
         <form
           onSubmit={event => {
             event.preventDefault();
@@ -98,8 +68,9 @@ export default function PinBatch({
           }}>
           <input
             aria-label="新组名"
+            disabled={!count}
             maxLength={40}
-            placeholder="输入组名"
+            placeholder={count ? "输入组名" : "请先选择贴图"}
             value={name}
             onChange={event => {
               setName(event.target.value);
@@ -107,8 +78,8 @@ export default function PinBatch({
 
           <button
             type="submit"
-            disabled={!name.trim()}>
-            {count ? "选中项建组" : "新建组"}
+            disabled={!count || !name.trim()}>
+            选中项建组
           </button>
         </form>
       </div>

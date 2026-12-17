@@ -21,6 +21,7 @@ import type TPinManage from "../../types/TPinManage";
 import type IPinSet from "./IPinSet";
 import type openPin from "./openPin";
 import restorePins from "./restorePins";
+import pinBounds from "./pinBounds";
 
 const folder = (): string => {
   return join(app.getPath("userData"), "modules", "screenshot", "pin-groups");
@@ -95,7 +96,7 @@ async function run(set: IPinSet, action: TPinManage, open: ReturnType<typeof ope
         background,
         card,
         stretch: pin.thumb?.stretch ?? pin.stretch,
-        bounds: pin.thumb?.bounds ?? pin.win.getBounds(),
+        bounds: pin.thumb?.bounds ?? pinBounds(pin),
         image: png ? Buffer.from(png).toString("base64") : undefined
       };
     });

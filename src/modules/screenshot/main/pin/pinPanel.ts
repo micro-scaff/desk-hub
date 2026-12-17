@@ -1,5 +1,6 @@
 import type IPinPanel from "../../types/IPinPanel";
 import type IPinSet from "./IPinSet";
+import pinBounds from "./pinBounds";
 
 export default function pinPanel(set: IPinSet, archives: IPinPanel["archives"]): IPinPanel {
   const {
@@ -19,12 +20,12 @@ export default function pinPanel(set: IPinSet, archives: IPinPanel["archives"]):
         pin
       ]) => {
         const {
-          group, selected, hidden, pinned, opacity, win
+          group, selected, hidden, pinned, opacity
         } = pin;
 
         const {
           width, height
-        } = win.getBounds();
+        } = pinBounds(pin);
 
         return {
           id,

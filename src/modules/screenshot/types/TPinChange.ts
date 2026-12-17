@@ -22,8 +22,9 @@ type TPinChange =
     text: string;
   }
   | {
-    kind: "group";
-    group: string;
+    kind: "annotate";
+    revision: number;
+    png: Uint8Array;
   }
   | {
     kind: "background";

@@ -68,19 +68,6 @@ export default function managePins(set: IPinSet, action: TPinManage): void {
 
       break;
     }
-    case "assign": {
-      if (action.group !== "" && !groups.includes(action.group)) {
-        throw new Error("贴图组不存在。");
-      }
-
-      for (const pin of list) {
-        if (pin.selected) {
-          pin.group = action.group;
-        }
-      }
-
-      break;
-    }
     case "dissolve": {
       groups.splice(index, 1);
 

@@ -1,0 +1,69 @@
+.editor,
+.body {
+  display: flex;
+  flex-direction: column;
+}
+
+.editor {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 13px;
+  gap: 3px;
+}
+
+.header svg {
+  width: 16px;
+  height: 16px;
+}
+
+.header > svg {
+  color: var(--muted);
+}
+
+.header strong {
+  margin-right: auto;
+}
+
+.header button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border-radius: 7px;
+  height: 30px;
+  gap: 4px;
+}
+
+.header button:hover {
+  background: var(--hover);
+}
+
+.header .done {
+  padding-inline: 12px;
+  background: var(--accent);
+  font-weight: 600;
+  color: var(--on-accent);
+}
+
+.header .done:hover {
+  background: var(--accent-hover);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  cursor: default;
+  container-type: inline-size;
+}

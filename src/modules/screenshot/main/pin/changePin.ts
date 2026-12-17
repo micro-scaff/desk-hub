@@ -62,13 +62,6 @@ export default async function changePin(set: IPinSet, pin: IPin, action: TPinCha
 
       return;
     }
-    case "group": {
-      if (action.group === "" || set.groups.includes(action.group)) {
-        pin.group = action.group;
-      }
-
-      return;
-    }
     case "background": {
       if (!action.value || [
         "glass",
@@ -119,6 +112,10 @@ export default async function changePin(set: IPinSet, pin: IPin, action: TPinCha
 
   if (!base || !pin.original) {
     throw new Error("此功能仅适用于图片。");
+  }
+
+  if (action.kind === "annotate" && (pin.thumb || action.revision !== pin.revision)) {
+    throw new Error("贴图已变化，请在当前完整图片上重新标注。");
   }
 
   const undo = action.kind === "undo";

@@ -54,6 +54,9 @@ export const pin = {
   change: (command: TPinChange): Promise<void> => {
     return ipcRenderer.invoke("pin:change", command);
   },
+  workspace: (active: boolean): Promise<void> => {
+    return ipcRenderer.invoke("pin:workspace", active);
+  },
   ready: (success: boolean) => {
     ipcRenderer.send("pin:ready", success);
   },

@@ -8,6 +8,10 @@ import type {
 } from "react";
 
 import PinToolbar from "../PinToolbar/PinToolbar";
+import PinEditor from "../PinEditor/PinEditor";
+import type {
+  TDrawingTool
+} from "../../utils/drawing";
 import PinCard from "../PinCard/PinCard";
 import PinSelect from "../PinSelect/PinSelect";
 import PinSize from "../PinSelect/PinSize";
@@ -18,6 +22,11 @@ import usePinImage from "../../hooks/usePinImage";
 import addPinInput from "../../utils/pin/addPinInput";
 import styles from "./PinWindow.module.css";
 
+interface IDecoded {
+  element: HTMLImageElement;
+  revision: number;
+}
+
 export default function PinWindow(): JSX.Element {
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -26,15 +35,20 @@ export default function PinWindow(): JSX.Element {
   const [
     image,
     setImage
-  ] = useState<HTMLImageElement>();
+  ] = useState<IDecoded>();
+
+  const [
+    initialTool,
+    setInitialTool
+  ] = useState<TDrawingTool>("pen");
 
   const {
-    state, url
+    state, source
   } = usePinState();
 
   const {
     notice, setNotice, mode, cancel, run
-  } = usePinCommands(state);
+  } = usePinCommands(state, Boolean(image && state?.revision === image.revision));
 
   usePinGestures(rootRef, run);
   const style = usePinImage(ref, state, Boolean(mode));
@@ -44,6 +58,10 @@ export default function PinWindow(): JSX.Element {
   } = window.deskHub;
 
   useEffect(() => {
+    if (mode === "annotate") {
+      return;
+    }
+
     const paste = (event: ClipboardEvent): void => {
       void addPinInput(event, setNotice);
     };
@@ -54,6 +72,7 @@ export default function PinWindow(): JSX.Element {
       window.removeEventListener("paste", paste);
     };
   }, [
+    mode,
     setNotice
   ]);
 
@@ -65,7 +84,11 @@ export default function PinWindow(): JSX.Element {
       data-selected={state?.selected}
       data-bg={state?.background}
       onDrop={event => {
-        void addPinInput(event, setNotice);
+        if (mode === "annotate") {
+          event.preventDefault();
+        } else {
+          void addPinInput(event, setNotice);
+        }
       }}
       onDragOver={event => {
         event.preventDefault();
@@ -75,15 +98,19 @@ export default function PinWindow(): JSX.Element {
           pin.close();
         }
       }}>
-      {url && (
+      {source && (
         <img
-          src={url}
+          key={source.revision}
+          src={source.url}
           ref={ref}
           style={style}
           alt="桌面贴图"
           draggable={false}
           onLoad={event => {
-            setImage(event.currentTarget);
+            setImage({
+              element: event.currentTarget,
+              revision: source.revision
+            });
             pin.ready(true);
           }}
           onError={() => {
@@ -100,6 +127,10 @@ export default function PinWindow(): JSX.Element {
       {state && !mode && (
         <PinToolbar
           state={state}
+          draw={tool => {
+            setInitialTool(tool);
+            void run("annotate");
+          }}
           run={run} />
       )}
 
@@ -110,10 +141,19 @@ export default function PinWindow(): JSX.Element {
           notice={setNotice} />
       )}
 
-      {mode && mode !== "size" && image && (
+      {mode === "annotate" && image && (
+        <PinEditor
+          image={image.element}
+          revision={image.revision}
+          initialTool={initialTool}
+          cancel={cancel}
+          notice={setNotice} />
+      )}
+
+      {mode && mode !== "size" && mode !== "annotate" && image && (
         <PinSelect
           mode={mode}
-          image={image}
+          image={image.element}
           cancel={cancel}
           notice={setNotice} />
       )}

@@ -76,7 +76,9 @@ export default function EditorLayout({
         {actions}
       </header>
 
-      <Toolbar {...toolbar} />
+      <Toolbar
+        {...toolbar}
+        showLens={!long} />
 
       {board && (
         <CanvasStage

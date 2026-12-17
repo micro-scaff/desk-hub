@@ -5,10 +5,15 @@ import {
 
 import type IPinState from "../types/IPinState";
 
+interface ISource {
+  url: string;
+  revision: number;
+}
+
 /** 窗口缩放或组操作不重复传送图像，只在编辑版本改变时读取 PNG。 */
 export default function usePinState(): {
   state?: IPinState;
-  url?: string;
+  source?: ISource;
   } {
   const {
     pin
@@ -20,9 +25,9 @@ export default function usePinState(): {
   ] = useState<IPinState>();
 
   const [
-    url,
-    setUrl
-  ] = useState<string>();
+    source,
+    setSource
+  ] = useState<ISource>();
 
   useEffect(() => {
     let pending = true;
@@ -81,7 +86,10 @@ export default function usePinState(): {
           ], {
             type: "image/png"
           }));
-          setUrl(current);
+          setSource({
+            url: current,
+            revision
+          });
         }).
         catch(() => {
           if (!disposed) {
@@ -104,6 +112,6 @@ export default function usePinState(): {
 
   return {
     state,
-    url
+    source
   };
 }

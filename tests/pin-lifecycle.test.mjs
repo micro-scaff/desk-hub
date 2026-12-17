@@ -230,6 +230,128 @@ test("剪贴板卡片、贴图编辑、缩略与用户主动保存组均按窗�
 
   const original = send(picture, "image");
 
+  await t.test("标注工具条临时扩展窗口，管理面板仍显示原尺寸，退出后保留移动距离", async () => {
+    assert.throws(() => {
+      return send(main, "workspace", true);
+    }, /贴图已失效/);
+    assert.throws(() => {
+      return send(card, "workspace", true);
+    }, /无法切换/);
+    assert.throws(() => {
+      return send(picture, "workspace", "true");
+    }, /无法切换/);
+    send(picture, "workspace", true);
+    const expanded = picture.getBounds();
+
+    assert.ok(expanded.width > initial.width && expanded.height > initial.height);
+    const panel = await send(main, "panel");
+
+    const entry = panel.pins.find(item => {
+      return item.id === picture.webContents.id;
+    });
+
+    assert.equal(entry.width, initial.width);
+    assert.equal(entry.height, initial.height);
+    await assert.rejects(change({
+      kind: "right"
+    }), /等待/);
+    picture.setBounds({
+      ...expanded,
+      x: expanded.x + 7,
+      y: expanded.y - 3
+    });
+    send(picture, "workspace", false);
+    assert.deepEqual(picture.getBounds(), {
+      ...initial,
+      x: initial.x + 7,
+      y: initial.y - 3
+    });
+    assert.equal(send(picture, "image"), original);
+    picture.setBounds(initial);
+  });
+
+  await t.test("标注保留窗口，可继续旋转、撤销和还原，过期或损坏的提交不影响内容", async () => {
+    const state = () => {
+      return send(picture, "state");
+    };
+
+    const marked = await sharp(image).negate({
+      alpha: false
+    }).png().toBuffer();
+
+    const action = {
+      kind: "annotate",
+      revision: state().revision,
+      png: marked
+    };
+
+    assert.equal(state().canUndo, false);
+    await assert.rejects(send(card, "change", action), /仅适用于图片/);
+    await assert.rejects(change({
+      ...action,
+      png: marked.subarray(0, 33)
+    }), /无法读取/);
+    await change({
+      kind: "thumb"
+    });
+    assert.throws(() => {
+      return send(picture, "workspace", true);
+    }, /无法切换/);
+    await assert.rejects(change(action), /贴图已变化/);
+    assert.ok(state().thumb);
+    await change({
+      kind: "thumb"
+    });
+    assert.equal(state().revision, action.revision);
+    assert.equal(state().canUndo, false);
+    assert.equal(send(picture, "image"), original);
+    await change({
+      kind: "gray"
+    });
+    const filtered = send(picture, "image");
+
+    await assert.rejects(change(action), /贴图已变化/);
+    assert.equal(send(picture, "image"), filtered);
+    send(picture, "workspace", true);
+    await change({
+      ...action,
+      revision: state().revision
+    });
+    send(picture, "workspace", false);
+    assert.equal(windows.length, 2);
+    assert.deepEqual(picture.getBounds(), initial);
+    assert.equal(state().canUndo, true);
+    assert.equal(state().revision, action.revision + 2);
+    const edited = send(picture, "image");
+
+    assert.deepEqual(await sharp(edited).raw().toBuffer(), await sharp(marked).raw().toBuffer());
+    await change({
+      kind: "right"
+    });
+    assert.equal(state().width, 200);
+    await change({
+      kind: "undo"
+    });
+    assert.equal(send(picture, "image"), edited);
+    await change({
+      kind: "undo"
+    });
+    assert.deepEqual(send(picture, "image"), filtered);
+    await change({
+      kind: "undo"
+    });
+    assert.equal(state().canUndo, false);
+    assert.equal(send(picture, "image"), original);
+    await change({
+      ...action,
+      revision: state().revision
+    });
+    await change({
+      kind: "original"
+    });
+    assert.equal(send(picture, "image"), original);
+  });
+
   const edge = {
     ...initial,
     x: 1151,

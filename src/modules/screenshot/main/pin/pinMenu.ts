@@ -45,6 +45,7 @@ export default function pinMenu(pin: IPin, set: IPinSet): void {
   const editing = card
     ? []
     : [
+      item("标注图片…", "annotate"),
       item("裁剪…", "crop"),
       item("左转 90°", "left"),
       item("右转 90°", "right"),
@@ -56,22 +57,6 @@ export default function pinMenu(pin: IPin, set: IPinSet): void {
       item("撤销编辑", "undo"),
       item("还原原图", "original")
     ];
-
-  const group = (name: string): MenuItemConstructorOptions => {
-    return {
-      label: name || "未分组",
-      type: "radio",
-      checked: pin.group === name,
-      click: () => {
-        if (name && !set.groups.includes(name)) {
-          return;
-        }
-
-        pin.group = name;
-        updatePins(set);
-      }
-    };
-  };
 
   Menu.buildFromTemplate([
     item("始终置顶  T", "toggle", pin.pinned),
@@ -113,15 +98,6 @@ export default function pinMenu(pin: IPin, set: IPinSet): void {
     },
     item("选中此贴图", "select", pin.selected),
     item(set.solo ? "退出 Solo" : "仅显示选中贴图", "solo", set.solo),
-    {
-      label: "移到组",
-      submenu: [
-        "",
-        ...set.groups
-      ].map(name => {
-        return group(name);
-      })
-    },
     {
       type: "separator"
     },
