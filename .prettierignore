@@ -14,5 +14,6 @@
 out/
 dist/
 release/
+release-archive/
 .cache/
 resources/

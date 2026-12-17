@@ -13,8 +13,8 @@ import {
   join
 } from "node:path";
 
-// Windows 在启动 Electron 之前就会检查 PE 头中的架构和最低系统版本。
-function checkWin7Executable(file, arch) {
+// 文件名无法证明二进制文件的实际平台。逐个检查 Electron、原生模块及关联 DLL 的 PE 头。
+function checkExecutable(file, arch, win7) {
   const fd = openSync(file, "r");
 
   try {
@@ -35,8 +35,11 @@ function checkWin7Executable(file, arch) {
       return major > 6 || (major === 6 && header.readUInt16LE(offset + 2) > 1);
     }
 
-    if (header.readUInt32LE(0) !== 0x45_50 || header.readUInt16LE(4) !== machine ||
-        needsNewerWindows(64) || needsNewerWindows(72)) {
+    if (header.readUInt32LE(0) !== 0x45_50 || header.readUInt16LE(4) !== machine) {
+      throw new Error(`${file} 不是 Windows ${arch} 可执行文件`);
+    }
+
+    if (win7 && (needsNewerWindows(64) || needsNewerWindows(72))) {
       throw new Error(`${file} 不兼容 Windows 7 ${arch}`);
     }
   } finally {
@@ -54,9 +57,11 @@ export default function checkWindowsPackage(context) {
 
   const modules = join(context.appOutDir, "resources", "app.asar.unpacked", "node_modules");
 
-  if (context.packager.config.electronVersion?.startsWith("22.")) {
-    checkWin7Executable(join(context.appOutDir, "DeskHub.exe"), arch);
+  const win7 = context.packager.config.electronVersion?.startsWith("22.");
 
+  checkExecutable(join(context.appOutDir, "DeskHub.exe"), arch, win7);
+
+  if (win7) {
     for (const file of [
       `sharp-win32-${arch}.node`,
       "libvips-42.dll",
@@ -64,7 +69,7 @@ export default function checkWindowsPackage(context) {
       "libglib-2.0-0.dll",
       "libgobject-2.0-0.dll"
     ]) {
-      checkWin7Executable(join(modules, "sharp/build/Release", file), arch);
+      checkExecutable(join(modules, "sharp/build/Release", file), arch, win7);
     }
 
     for (const file of [
@@ -80,31 +85,35 @@ export default function checkWindowsPackage(context) {
     return;
   }
 
-  const sharp = `@img/sharp-win32-${arch}/lib`;
-
-  const runtime = arch === "ia32"
-    ? [
-      "onnxruntime-web/dist/ort.node.min.mjs",
-      "onnxruntime-web/dist/ort-wasm-simd-threaded.mjs",
-      "onnxruntime-web/dist/ort-wasm-simd-threaded.wasm"
-    ] : [
-      "onnxruntime-node/bin/napi-v6/win32/x64/onnxruntime_binding.node",
-      "onnxruntime-node/bin/napi-v6/win32/x64/onnxruntime.dll"
-    ];
-
+  // x64 也必须包含 WASM 的入口、加载脚本和模型执行引擎，三者缺一不可。
   for (const file of [
-    `${sharp}/sharp-win32-${arch}.node`,
-    `${sharp}/libvips-42.dll`,
-    ...runtime
+    "ort.node.min.mjs",
+    "ort-wasm-simd-threaded.mjs",
+    "ort-wasm-simd-threaded.wasm"
   ]) {
-    if (!existsSync(join(modules, file))) {
+    if (!existsSync(join(modules, "onnxruntime-web/dist", file))) {
       throw new Error(`Windows ${arch} 安装包缺少 ${file}`);
     }
   }
 
-  if (readdirSync(join(modules, sharp)).every(file => {
-    return !(/^libvips-cpp-.*\.dll$/).test(file);
-  })) {
+  const sharp = join(modules, `@img/sharp-win32-${arch}/lib`);
+
+  const vips = readdirSync(sharp).find(file => {
+    return (/^libvips-cpp-.*\.dll$/).test(file);
+  });
+
+  if (!vips) {
     throw new Error(`Windows ${arch} 安装包缺少 libvips-cpp DLL`);
+  }
+
+  checkExecutable(join(sharp, `sharp-win32-${arch}.node`), arch, win7);
+  checkExecutable(join(sharp, "libvips-42.dll"), arch, win7);
+  checkExecutable(join(sharp, vips), arch, win7);
+
+  if (arch === "x64") {
+    const native = join(modules, "onnxruntime-node/bin/napi-v6/win32/x64");
+
+    checkExecutable(join(native, "onnxruntime_binding.node"), arch, win7);
+    checkExecutable(join(native, "onnxruntime.dll"), arch, win7);
   }
 }

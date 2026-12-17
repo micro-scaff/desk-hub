@@ -97,7 +97,8 @@ export default [
   {
     ignores: [
       "out/**",
-      "release/**"
+      "release/**",
+      "release-archive/**"
     ]
   },
   {

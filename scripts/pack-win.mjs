@@ -32,12 +32,14 @@ function prepareApp(app, arch) {
     name, productName, version, description, main
   } = pkg;
 
-  // 渲染进程依赖已由 Vite 打包，主进程和推理进程只需下面两个运行时依赖。
-  const runtime = arch === "ia32" ? "onnxruntime-web" : "onnxruntime-node";
-
+  // 常规版都带本地 WASM。x64 优先加载原生绑定，缺少系统运行库时仍能离线推理。
+  // Win7 沿用独立锁文件，避免把需要新版 Node 的依赖带进 Electron 22。
   const dependencies = win7 ? win7Runtime.dependencies : {
     sharp: pkg.dependencies.sharp,
-    [runtime]: pkg.dependencies[runtime] ?? pkg.devDependencies[runtime]
+    "onnxruntime-web": pkg.devDependencies["onnxruntime-web"],
+    ...(arch === "x64") && {
+      "onnxruntime-node": pkg.dependencies["onnxruntime-node"]
+    }
   };
 
   writeFileSync(join(app, "package.json"), JSON.stringify({
@@ -94,6 +96,10 @@ async function pack(arch) {
       config.directories.output = `release/win7/${arch}`;
       config.nsis = {
         artifactName: `DeskHub-Win7-${pkg.version}-${arch}.exe`
+      };
+    } else {
+      config.nsis = {
+        include: "scripts/require-windows-10.nsh"
       };
     }
 

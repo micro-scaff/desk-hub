@@ -8,35 +8,74 @@ interface IModel {
   Tensor: typeof Tensor;
 }
 
-// Windows x86 和 Win7 兼容版均使用离线 WASM，不加载仅适用于新版 Windows 的原生绑定。
-async function createModel(path: string): Promise<IModel> {
-  const wasm = import.meta.env?.MODE === "win7" || (process.platform === "win32" && process.arch === "ia32");
+interface IRuntime {
+  api: typeof import("onnxruntime-web");
+  options: InferenceSession.SessionOptions;
+}
 
-  const runtime = wasm ? await import("onnxruntime-web") : await import("onnxruntime-node");
+async function loadRuntime(): Promise<IRuntime> {
+  const windows = process.platform === "win32";
 
-  if (wasm) {
-    runtime.env.wasm.numThreads = 1;
+  // Win7 和 32 位 Windows 没有可用的原生绑定，直接使用随应用安装的 WASM。
+  if (import.meta.env?.MODE !== "win7" && !(windows && process.arch === "ia32")) {
+    try {
+      return {
+        api: await import("onnxruntime-node"),
+        options: {
+          intraOpNumThreads: 2
+        }
+      };
+    } catch (error) {
+      if (!windows || process.arch !== "x64") {
+        throw error;
+      }
+
+      console.warn("无法加载 Windows x64 原生推理库，改用本地 WASM。", error);
+    }
   }
 
-  const session = await runtime.InferenceSession.create(path, wasm ? {
-    executionProviders: [
-      "wasm"
-    ]
-  } : {
-    intraOpNumThreads: 2
-  });
+  const api = await import("onnxruntime-web");
+
+  api.env.wasm.numThreads = 1;
 
   return {
-    session,
-    Tensor: runtime.Tensor
+    api,
+    options: {
+      executionProviders: [
+        "wasm"
+      ]
+    }
   };
 }
 
-// 缓存加载中的任务，避免多个请求同时初始化同一份模型。
-const sessions = new Map<string, Promise<IModel>>();
+// 两个工具在同一进程中共用运行时和模型，同时请求时只初始化一次。
+const cache: {
+  runtime?: Promise<IRuntime>;
+  sessions: Map<string, Promise<IModel>>;
+} = {
+  sessions: new Map()
+};
+
+async function createModel(path: string): Promise<IModel> {
+  cache.runtime ??= loadRuntime().catch(error => {
+    cache.runtime = undefined;
+
+    throw error;
+  });
+
+  const {
+    api, options
+  } = await cache.runtime;
+
+  // 回退只处理原生库导入错误，模型损坏或加载失败时保留原始错误。
+  return {
+    session: await api.InferenceSession.create(path, options),
+    Tensor: api.Tensor
+  };
+}
 
 function loadModel(path: string): Promise<IModel> {
-  const existing = sessions.get(path);
+  const existing = cache.sessions.get(path);
 
   if (existing) {
     return existing;
@@ -45,12 +84,12 @@ function loadModel(path: string): Promise<IModel> {
   const pending = createModel(path).catch(error => {
 
     // 失败的任务不能复用，下次请求需要重新加载。
-    sessions.delete(path);
+    cache.sessions.delete(path);
 
     throw error;
   });
 
-  sessions.set(path, pending);
+  cache.sessions.set(path, pending);
 
   return pending;
 }

@@ -45,7 +45,11 @@ npm start
 | `npm run pack:win7:64`                     | Windows 7 SP1，64 位     | `release/win7/x64/DeskHub-Win7-*-x64.exe`   |
 | `npm run pack:win7`                        | Windows 7 SP1 两种架构   | 分别生成两个 Win7 安装包                    |
 
-Windows 打包脚本按锁文件在独立临时目录安装目标架构的 `sharp`，并在生成安装包前检查解包后的依赖。首次构建需要联网下载对应的依赖和 Electron 运行时。新版 Windows 64 位使用原生 ONNX Runtime，其余 Windows 安装包使用单线程 WebAssembly。文字识别和证件照抠图均可离线使用。
+分发时请从上表对应的子目录选择带架构后缀的 Windows 安装包。旧构建可能在 `release/` 根目录留下 `DeskHub Setup 1.0.0.exe` 等文件，其中可能缺少 Windows 版 `sharp`。请将这些旧包和配套的 `.blockmap` 移到 `release-archive/` 单独保存。
+
+首次构建需要联网下载依赖和 Electron 运行时。Windows 打包脚本在独立目录里按锁文件安装目标架构的 `sharp`。生成安装包前会读取程序、原生模块和 DLL 的文件头，检查实际架构，并核对本地推理所需的文件。
+
+文字识别和证件照抠图均可离线使用。普通 Windows x64 版优先使用原生 ONNX Runtime。如果原生模块因缺少系统运行库等原因无法加载，应用会自动切换到随包提供的单线程 WebAssembly，处理速度可能较慢。模型文件损坏等错误仍会正常报告。普通 32 位版和 Win7 兼容版直接使用 WebAssembly。
 
 ### GitHub 自动发布
 
@@ -57,7 +61,9 @@ Windows 打包脚本按锁文件在独立临时目录安装目标架构的 `shar
 
 ### Windows 7 兼容版
 
-在「计算机 → 属性 → 系统类型」查看系统位数，安装文件名带 `Win7` 的对应版本。普通 Windows 包使用 Electron 42，即使选择 32 位也无法在 Win7 上启动。若提示缺少 `api-ms-win-crt-*.dll`，请在 Win7 SP1 上通过 Windows Update 安装[微软通用 C 运行库更新 KB2999226](https://support.microsoft.com/en-us/servicing/os/windows/2020/04/update-for-universal-c-runtime-in-windows)。
+在「计算机 → 属性 → 系统类型」查看系统位数。Windows 7 SP1 的 64 位系统选择 `Win7-x64`，32 位系统选择 `Win7-ia32`。普通 Windows 包使用 Electron 42，安装器会在卸载已有版本之前检查系统，低于 Windows 10 时停止安装。静默安装时返回退出码 `1150`。
+
+Win7 版的图片处理仍需系统提供通用 C 运行库。若提示缺少 `api-ms-win-crt-*.dll`，请在 Win7 SP1 上通过 Windows Update 安装[微软通用 C 运行库更新 KB2999226](https://support.microsoft.com/en-us/servicing/os/windows/2020/04/update-for-universal-c-runtime-in-windows)。
 
 兼容版由现代构建机执行 `npm run build:win7`，将代码编译到 `dist/win7/`。打包时使用 `scripts/win7/` 下的独立锁文件，校验原生模块架构和最低 Windows 子系统版本。[Electron 22.3.27 已停止维护](https://releases.electronjs.org/release/v22.3.27)，兼容版仅建议在必须使用 Win7 时处理可信的本地文件。
 
@@ -708,7 +714,7 @@ desk-hub/
 │   │   │       ├── TToolId.ts                       # 根据工具名称表推导的工具标识
 │   │   │       └── toolGroups.ts                    # 侧边栏、托盘与设置共用的工具分组
 │   │   └── inference/
-│   │       └── index.ts                             # ONNX 会话缓存、张量转换与推理
+│   │       └── index.ts                             # ONNX 运行时选择、离线回退、会话缓存与推理
 │   ├── settings/                                    # 全局设置
 │   │   ├── index.tsx                                # 设置页面组合、保存与错误提示
 │   │   ├── components/
@@ -742,11 +748,13 @@ desk-hub/
 │   ├── prepare-win7-sharp.mjs                        # 获取并校验 Win7 版原生图像处理依赖
 │   ├── check-lines.mjs                              # 检查源码文件行数
 │   ├── check-win.mjs                                # 生成安装包前检查 Windows 运行时文件
+│   ├── require-windows-10.nsh                        # 普通版安装前检查 Windows 版本
 │   └── pack-win.mjs                                 # 按目标架构安装依赖并生成 Windows 安装包
 ├── tests/                                           # Node 内置回归测试
 │   ├── app.test.mjs                                 # 设置校验与启动时的页面跳转
 │   ├── calendar.test.mjs                            # 日历边界、时区与日程增删改
-│   ├── inference.test.mjs                           # Windows 32 位离线模型推理
+│   ├── inference.test.mjs                           # 原生推理库选择、缺少 DLL 时回退及离线模型推理
+│   ├── windows-package.test.mjs                     # Windows 架构、系统版本和随包依赖校验
 │   ├── ocr.test.mjs                                 # 识别框分组、裁剪和阅读方向
 │   ├── portrait.test.mjs                            # 人像蒙版、换底合成和取消任务
 │   ├── register.mjs                                 # 为 Node 测试解析源码别名与 TypeScript 扩展名
