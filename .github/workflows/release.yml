@@ -16,6 +16,8 @@ jobs:
   build:
     # 手动运行时可以选择其他分支或标签，这里统一限定为 main。
     if: github.ref == 'refs/heads/main'
+    outputs:
+      version: ${{ steps.collect.outputs.version }}
     strategy:
       # 矩阵会启动两台独立的构建机，分别生成 1 个 Mac 包和 4 个 Windows 包。
       # 两台机器不共享文件，后面通过 Actions 的临时构建产物传给发布任务。
@@ -67,24 +69,21 @@ jobs:
       # 只复制指定的最终安装包，排除解包目录中的 DeskHub.exe、卸载程序和 .blockmap。
       # Bash 遇到复制失败会中止任务。调整打包输出路径或命名规则时，需同步更新这里。
       - name: 收集安装包
+        id: collect
         shell: bash
         run: |
-          # version 是应用版本号，运行编号用于区分同一版本的多次构建。
-          # 例如 DeskHub-1.0.0-build.27-Win7-ia32.exe 表示第 27 次运行生成的 Win7 32 位包。
+          # 两台构建机读取同一提交的版本号。运行编号只用于 Git 标签。
           version=$(node -e 'process.stdout.write(require("./package.json").version)')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
           mkdir installers
-          base="installers/DeskHub-${version}-build.${GITHUB_RUN_NUMBER}"
+          base="installers/DeskHub-${version}"
           if [[ "$RUNNER_OS" == "macOS" ]]; then
-            cp "release/DeskHub-${version}-arm64.dmg" "$base-macOS-arm64.dmg"
+            cp "release/DeskHub-${version}-arm64.dmg" "$base-macOS-Apple-Silicon-arm64.dmg"
           else
-            # 常规版目录按位数命名（win64、win32），Win7 目录按架构命名（x64、ia32）。
-            # 常规版文件名由 electron-builder.yml 定义，Win7 文件名由 scripts/pack-win.mjs 指定。
-            for arch in x64 ia32; do
-              folder=win64
-              if [[ "$arch" == "ia32" ]]; then folder=win32; fi
-              cp "release/$folder/DeskHub Setup ${version}-$arch.exe" "$base-Windows-$arch.exe"
-              cp "release/win7/$arch/DeskHub-Win7-${version}-$arch.exe" "$base-Win7-$arch.exe"
-            done
+            cp "release/win64/DeskHub Setup ${version}-x64.exe" "$base-Windows-10-11-64bit.exe"
+            cp "release/win32/DeskHub Setup ${version}-ia32.exe" "$base-Windows-10-32bit.exe"
+            cp "release/win7/x64/DeskHub-Win7-${version}-x64.exe" "$base-Windows-7-SP1-64bit.exe"
+            cp "release/win7/ia32/DeskHub-Win7-${version}-ia32.exe" "$base-Windows-7-SP1-32bit.exe"
           fi
 
       # 两个平台分别上传 installers-macOS 和 installers-Windows，避免同名冲突。
@@ -121,31 +120,42 @@ jobs:
           # 发布任务无需检出源码。gh 使用工作流自带的临时令牌和当前仓库名调用 GitHub。
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
         run: |
-          # nullglob 让没有匹配文件的通配符展开为空，避免把通配符本身算作安装包。
-          # 预期共 5 个文件（1 个 DMG、2 个常规 EXE、2 个 Win7 EXE）。增减平台时同步修改数量。
-          shopt -s nullglob
-          files=(DeskHub-*.dmg DeskHub-*.exe)
-          if [[ ${#files[@]} -ne 5 ]]; then
-            echo "::error::需要 5 个安装包，实际收到 ${#files[@]} 个"
-            exit 1
-          fi
-          # 发现空文件时立即停止发布。检查通过后生成 SHA-256 校验清单，供用户下载后核对。
-          for file in "${files[@]}"; do test -s "$file"; done
-          sha256sum "${files[@]}" > SHA256SUMS.txt
-
           # 标签示例 build-27-a1b2c3d4。重跑同一次工作流时，运行编号和提交哈希保持不变。
           tag="build-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:8}"
+          title="DeskHub $VERSION"
+          url="$GITHUB_SERVER_URL/$GH_REPO/releases/download/$tag"
+
+          # 下载地址使用固定文件名，gh 的「文件名#显示名」让 Assets 和正文都能显示中文与空格。
+          assets=()
+          add_installer() {
+            local file="DeskHub-$VERSION-$1" label="DeskHub-$VERSION-$2"
+            if [[ ! -s "$file" ]]; then
+              echo "::error::安装包缺失或为空：$file" >&2
+              exit 1
+            fi
+            assets+=("$file#$label")
+            printf '| [%s](%s/%s) | %s |\n' "$label" "$url" "$file" "$3" >> notes.md
+          }
+
+          echo '| 下载安装包 | 适用电脑 |' > notes.md
+          echo '| --- | --- |' >> notes.md
+          add_installer Windows-10-11-64bit.exe 'Windows 10 或 11 64 位.exe' '运行 64 位 Windows 10 或 Windows 11 的 Intel / AMD 电脑'
+          add_installer Windows-10-32bit.exe 'Windows 10 32 位.exe' '运行 32 位 Windows 10 的电脑'
+          add_installer Windows-7-SP1-64bit.exe 'Windows 7 SP1 64 位.exe' '已安装 Service Pack 1 的 64 位 Windows 7 电脑'
+          add_installer Windows-7-SP1-32bit.exe 'Windows 7 SP1 32 位.exe' '已安装 Service Pack 1 的 32 位 Windows 7 电脑'
+          add_installer macOS-Apple-Silicon-arm64.dmg 'macOS Apple Silicon ARM64.dmg' '搭载苹果 M 系列芯片的 Mac'
+
           if draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null); then
             # 已公开的版本保持原样。若上次上传中断并留下草稿，覆盖同名附件后继续发布。
             if [[ "$draft" == false ]]; then exit 0; fi
-            gh release upload "$tag" "${files[@]}" SHA256SUMS.txt --clobber
+            gh release upload "$tag" "${assets[@]}" --clobber
           else
             # 首次发布先创建草稿并上传全部附件。用完整提交哈希绑定实际构建的代码，
             # 即使构建期间 main 又收到新提交，标签也能指向本次构建对应的源码。
-            gh release create "$tag" "${files[@]}" SHA256SUMS.txt \
-              --draft --target "$GITHUB_SHA" --title "DeskHub #$GITHUB_RUN_NUMBER" \
-              --notes "Windows 10/11 请选择 Windows，Windows 7 SP1 请选择 Win7。x64 为 64 位，ia32 为 32 位。macOS 版适用于 Apple Silicon。"
+            gh release create "$tag" "${assets[@]}" \
+              --draft --target "$GITHUB_SHA" --title "$title" --notes-file notes.md
           fi
 
           # 连续推送时，较早的构建可能更晚完成。发布前再次读取 main 的最新提交，
@@ -153,4 +163,4 @@ jobs:
           head_sha=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
           latest=false
           if [[ "$head_sha" == "$GITHUB_SHA" ]]; then latest=true; fi
-          gh release edit "$tag" --draft=false --latest="$latest"
+          gh release edit "$tag" --title "$title" --notes-file notes.md --draft=false --latest="$latest"

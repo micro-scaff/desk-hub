@@ -53,15 +53,15 @@ npm start
 
 ### GitHub 自动发布
 
-每次推送到 `main` 时，[发布工作流](.github/workflows/release.yml) 会自动测试和打包。本地 `git commit` 不会触发构建。一次推送包含多个提交时，只为最后一个提交生成一份 Release，标签格式为 `build-运行编号-提交短哈希`，无需手动打标签或修改版本号。
+每次推送到 `main` 时，[发布工作流](.github/workflows/release.yml) 会自动测试和打包。本地 `git commit` 不会触发构建。一次推送包含多个提交时，只为最后一个提交生成一份 Release。标题使用 `DeskHub` 和 `package.json` 中的版本号，例如 `DeskHub 1.0.0`。同一版本的多次构建通过 Git 标签 `build-运行编号-提交短哈希` 区分。
 
-在 [Actions](https://github.com/micro-scaff/desk-hub/actions/workflows/release.yml) 查看进度和错误日志，也可以选择 `main` 手动运行。两个平台都成功且安装包齐全后，工作流会公开发布到 [Releases](https://github.com/micro-scaff/desk-hub/releases)。展开 **Assets** 可下载 Windows 和 Win7 各自的 `x64`、`ia32` 安装包、Apple Silicon Mac 的 `.dmg` 和校验文件 `SHA256SUMS.txt`。
+在 [Actions](https://github.com/micro-scaff/desk-hub/actions/workflows/release.yml) 查看进度和错误日志，也可以选择 `main` 手动运行。两个平台都成功且安装包齐全后，工作流会公开发布到 [Releases](https://github.com/micro-scaff/desk-hub/releases)。发布说明顶部的下载表仅列出 5 个安装包，按系统版本和位数选择即可。例如，点击 `DeskHub-1.0.0-Windows 7 SP1 32 位.exe`，下载的文件名为 `DeskHub-1.0.0-Windows-7-SP1-32bit.exe`。
 
 仓库需要启用 GitHub Actions，并允许发布任务使用内置的 `GITHUB_TOKEN` 写入仓库内容（`contents: write`）。构建任务只需要读取权限。
 
 ### Windows 7 兼容版
 
-在「计算机 → 属性 → 系统类型」查看系统位数。Windows 7 SP1 的 64 位系统选择 `Win7-x64`，32 位系统选择 `Win7-ia32`。普通 Windows 包使用 Electron 42，安装器会在卸载已有版本之前检查系统，低于 Windows 10 时停止安装。静默安装时返回退出码 `1150`。
+在「计算机 → 属性 → 系统类型」查看系统位数，选择对应的「Windows 7 SP1 64 位」或「Windows 7 SP1 32 位」安装包。普通 Windows 包使用 Electron 42，安装器会在卸载已有版本之前检查系统，低于 Windows 10 时停止安装。静默安装时返回退出码 `1150`。
 
 Win7 版的图片处理仍需系统提供通用 C 运行库。若提示缺少 `api-ms-win-crt-*.dll`，请在 Win7 SP1 上通过 Windows Update 安装[微软通用 C 运行库更新 KB2999226](https://support.microsoft.com/en-us/servicing/os/windows/2020/04/update-for-universal-c-runtime-in-windows)。
 
