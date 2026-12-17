@@ -1,0 +1,115 @@
+name: 发布 DeskHub
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      matrix:
+        os: [macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            scripts/win7/package-lock.json
+
+      - run: npm ci --include=optional
+      - run: npm test
+
+      - name: 构建 Apple Silicon 安装包
+        if: runner.os == 'macOS'
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npm run pack:mac -- --publish never
+
+      - name: 构建 Windows 和 Win7 安装包
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          npm run pack:win:all
+          npm run pack:win7
+
+      - name: 收集安装包
+        shell: bash
+        run: |
+          version=$(node -e 'process.stdout.write(require("./package.json").version)')
+          mkdir installers
+          base="installers/DeskHub-${version}-build.${GITHUB_RUN_NUMBER}"
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            cp "release/DeskHub-${version}-arm64.dmg" "$base-macOS-arm64.dmg"
+          else
+            for arch in x64 ia32; do
+              folder=win64
+              if [[ "$arch" == "ia32" ]]; then folder=win32; fi
+              cp "release/$folder/DeskHub Setup ${version}-$arch.exe" "$base-Windows-$arch.exe"
+              cp "release/win7/$arch/DeskHub-Win7-${version}-$arch.exe" "$base-Win7-$arch.exe"
+            done
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: installers-${{ runner.os }}
+          path: installers/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
+          overwrite: true
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: installers-*
+          path: installers
+          merge-multiple: true
+
+      - name: 校验并发布到 GitHub Releases
+        shell: bash
+        working-directory: installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          shopt -s nullglob
+          files=(DeskHub-*.dmg DeskHub-*.exe)
+          if [[ ${#files[@]} -ne 5 ]]; then
+            echo "::error::需要 5 个安装包，实际收到 ${#files[@]} 个"
+            exit 1
+          fi
+          for file in "${files[@]}"; do test -s "$file"; done
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+
+          tag="build-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:8}"
+          if draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null); then
+            if [[ "$draft" == false ]]; then exit 0; fi
+            gh release upload "$tag" "${files[@]}" SHA256SUMS.txt --clobber
+          else
+            gh release create "$tag" "${files[@]}" SHA256SUMS.txt \
+              --draft --target "$GITHUB_SHA" --title "DeskHub #$GITHUB_RUN_NUMBER" \
+              --notes "Windows 10/11 请选择 Windows，Windows 7 SP1 请选择 Win7。x64 为 64 位，ia32 为 32 位。macOS 版适用于 Apple Silicon。"
+          fi
+
+          # 连续推送时，较早的构建即使较晚完成，也不应覆盖最新版本。
+          head_sha=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+          latest=false
+          if [[ "$head_sha" == "$GITHUB_SHA" ]]; then latest=true; fi
+          gh release edit "$tag" --draft=false --latest="$latest"

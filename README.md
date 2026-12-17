@@ -47,6 +47,14 @@ npm start
 
 Windows 打包脚本按锁文件在独立临时目录安装目标架构的 `sharp`，并在生成安装包前检查解包后的依赖。首次构建需要联网下载对应的依赖和 Electron 运行时。新版 Windows 64 位使用原生 ONNX Runtime，其余 Windows 安装包使用单线程 WebAssembly。文字识别和证件照抠图均可离线使用。
 
+### GitHub 自动发布
+
+每次推送到 `main` 时，[发布工作流](.github/workflows/release.yml) 会自动测试和打包。本地 `git commit` 不会触发构建。一次推送包含多个提交时，只为最后一个提交生成一份 Release，标签格式为 `build-运行编号-提交短哈希`，无需手动打标签或修改版本号。
+
+在 [Actions](https://github.com/micro-scaff/desk-hub/actions/workflows/release.yml) 查看进度和错误日志，也可以选择 `main` 手动运行。两个平台都成功且安装包齐全后，工作流会公开发布到 [Releases](https://github.com/micro-scaff/desk-hub/releases)。展开 **Assets** 可下载 Windows 和 Win7 各自的 `x64`、`ia32` 安装包、Apple Silicon Mac 的 `.dmg` 和校验文件 `SHA256SUMS.txt`。
+
+仓库需要启用 GitHub Actions，并允许发布任务使用内置的 `GITHUB_TOKEN` 写入仓库内容（`contents: write`）。构建任务只需要读取权限。
+
 ### Windows 7 兼容版
 
 在「计算机 → 属性 → 系统类型」查看系统位数，安装文件名带 `Win7` 的对应版本。普通 Windows 包使用 Electron 42，即使选择 32 位也无法在 Win7 上启动。若提示缺少 `api-ms-win-crt-*.dll`，请在 Win7 SP1 上通过 Windows Update 安装[微软通用 C 运行库更新 KB2999226](https://support.microsoft.com/en-us/servicing/os/windows/2020/04/update-for-universal-c-runtime-in-windows)。
