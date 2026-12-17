@@ -87,7 +87,7 @@ export default function TextFields({
           <NumberField
             label="描边宽度"
             max={50}
-            value={ink.outlineWidth ?? 0}
+            value={ink.outlineWidth ?? 2}
             change={outlineWidth => {
               return change({
                 outlineWidth

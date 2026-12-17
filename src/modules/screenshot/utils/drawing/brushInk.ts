@@ -31,6 +31,12 @@ start: number; }): IInk {
     color: color.slice(0, 7),
     opacity: Number.parseInt(color.slice(7), 16) / 255,
     lineWidth: brush?.width ?? (tool === "marker" || tool === "eraser" ? 18 : 2.5),
-    counter: tool === "badge" ? counter : undefined
+    counter: tool === "badge" ? counter : undefined,
+
+    // 文字标注默认透明底 + 描边，让文字在深浅背景上都不被底色遮挡且清晰可读。
+    ...(tool === "text" && {
+      outline: "#ffffff",
+      outlineWidth: 2
+    })
   };
 }
