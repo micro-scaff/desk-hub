@@ -1,21 +1,48 @@
-import {
+import type {
   InferenceSession,
   Tensor
 } from "onnxruntime-node";
 
-// 缓存加载中的任务，避免多个请求同时初始化同一份模型。
-const sessions = new Map<string, Promise<InferenceSession>>();
+interface IModel {
+  session: InferenceSession;
+  Tensor: typeof Tensor;
+}
 
-function loadModel(path: string): Promise<InferenceSession> {
+// ONNX Runtime 不提供 Windows x86 原生绑定，32 位版在同一子进程内使用离线 WASM。
+async function createModel(path: string): Promise<IModel> {
+  const wasm = process.platform === "win32" && process.arch === "ia32";
+
+  const runtime = wasm ? await import("onnxruntime-web") : await import("onnxruntime-node");
+
+  if (wasm) {
+    runtime.env.wasm.numThreads = 1;
+  }
+
+  const session = await runtime.InferenceSession.create(path, wasm ? {
+    executionProviders: [
+      "wasm"
+    ]
+  } : {
+    intraOpNumThreads: 2
+  });
+
+  return {
+    session,
+    Tensor: runtime.Tensor
+  };
+}
+
+// 缓存加载中的任务，避免多个请求同时初始化同一份模型。
+const sessions = new Map<string, Promise<IModel>>();
+
+function loadModel(path: string): Promise<IModel> {
   const existing = sessions.get(path);
 
   if (existing) {
     return existing;
   }
 
-  const pending = InferenceSession.create(path, {
-    intraOpNumThreads: 2
-  }).catch(error => {
+  const pending = createModel(path).catch(error => {
 
     // 失败的任务不能复用，下次请求需要重新加载。
     sessions.delete(path);
@@ -44,7 +71,9 @@ interface INormalization {
 
 /** 把 Sharp 逐像素交错存储的 RGB 转为模型需要的「批次、通道、高、宽」布局。 */
 export async function inferImage(path: string, image: IImageInput, normalization: INormalization): Promise<Float32Array> {
-  const session = await loadModel(path);
+  const {
+    session, Tensor
+  } = await loadModel(path);
 
   const {
     width, height

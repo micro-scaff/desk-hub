@@ -1,6 +1,6 @@
 # DeskHub
 
-面向 Apple Silicon Mac 和 Windows x64 的桌面办公工具箱。截图、图片、文档和文字在本地处理。
+面向 Apple Silicon Mac、Windows x64 和 Windows x86（32 位）的桌面办公工具箱。截图、图片、文档和文字在本地处理。
 
 ## 本地运行与构建
 
@@ -33,10 +33,16 @@ npm start
 
 ### 生成安装包
 
-在对应平台安装依赖后，运行该平台的打包命令。打包脚本会先执行 `npm run build`，安装包输出到 `release/`。
+先在构建机上执行 `npm ci`。Windows 安装包可以在 Mac 或 Windows 上构建，每条打包命令都会先执行 `npm run build`。
 
-- Apple Silicon Mac 运行 `npm run pack:mac`，生成 ARM64 的 `.dmg`。
-- Windows x64 运行 `npm run pack:win`，生成 x64 的 NSIS 安装程序（`.exe`）。
+| 命令                                       | 目标平台          | 输出                       |
+| ------------------------------------------ | ----------------- | -------------------------- |
+| `npm run pack:mac`                         | Apple Silicon Mac | `release/*.dmg`            |
+| `npm run pack:win64` 或 `npm run pack:win` | Windows 64 位     | `release/win64/*-x64.exe`  |
+| `npm run pack:win32`                       | Windows 32 位     | `release/win32/*-ia32.exe` |
+| `npm run pack:win:all`                     | Windows 两种架构  | 分别生成上述两个安装包     |
+
+Windows 打包脚本会按锁文件在独立临时目录安装目标架构的 `sharp`，并在生成安装包前检查解包后的依赖。首次构建需要联网下载对应的依赖和 Electron 运行时。64 位版使用原生 ONNX Runtime，32 位版使用随包提供的单线程 WebAssembly 运行文字识别和证件照抠图，两者都可以离线使用。
 
 ## 使用
 
@@ -712,10 +718,13 @@ desk-hub/
 │       ├── apply.ts                                 # 应用主题模式、主色与按钮文字色
 │       └── tokens.css                               # 明暗模式变量与全局基础样式
 ├── scripts/
-│   └── check-lines.mjs                              # 检查源码文件行数
+│   ├── check-lines.mjs                              # 检查源码文件行数
+│   ├── check-win.mjs                                # 生成安装包前检查 Windows 运行时文件
+│   └── pack-win.mjs                                 # 按目标架构安装依赖并生成 Windows 安装包
 ├── tests/                                           # Node 内置回归测试
 │   ├── app.test.mjs                                 # 设置校验与启动时的页面跳转
 │   ├── calendar.test.mjs                            # 日历边界、时区与日程增删改
+│   ├── inference.test.mjs                           # Windows 32 位离线模型推理
 │   ├── ocr.test.mjs                                 # 识别框分组、裁剪和阅读方向
 │   ├── portrait.test.mjs                            # 人像蒙版、换底合成和取消任务
 │   ├── register.mjs                                 # 为 Node 测试解析源码别名与 TypeScript 扩展名

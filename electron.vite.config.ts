@@ -36,7 +36,11 @@ export default defineConfig({
       alias
     },
     plugins: [
-      externalizeDepsPlugin()
+      externalizeDepsPlugin({
+        include: [
+          "onnxruntime-web"
+        ]
+      })
     ],
     build: {
       rollupOptions: {
