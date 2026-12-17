@@ -11,7 +11,10 @@ import {
 
 import type IOutputSettings from "@/shared/contracts/capture/IOutputSettings";
 
-const initial: IOutputSettings = {
+// 空目录代表跟随本机的系统图片目录，不把自动解析的绝对路径写入配置。
+type TStored = Omit<IOutputSettings, "usingDefault">;
+
+const initial: TStored = {
   directory: "",
   automatic: [],
   disk: false,
@@ -19,7 +22,7 @@ const initial: IOutputSettings = {
   listary: false
 };
 
-function parse(input: Partial<IOutputSettings>): IOutputSettings {
+function parse(input: Partial<TStored>): TStored {
   const {
     automatic, disk, days, listary
   } = input;
@@ -53,7 +56,7 @@ function parse(input: Partial<IOutputSettings>): IOutputSettings {
   };
 }
 
-/** 保存目录只能通过本机的目录选择框修改。 */
+/** 自定义目录只能来自本机的目录选择框。 */
 const state = {
   path: "",
   value: initial
@@ -63,7 +66,7 @@ function open(root: string): void {
   state.path = join(root, "output.json");
 
   try {
-    const saved = JSON.parse(readFileSync(state.path, "utf8")) as IOutputSettings;
+    const saved = JSON.parse(readFileSync(state.path, "utf8")) as TStored;
 
     if (typeof saved.directory !== "string") {
       throw new TypeError("设置损坏");
@@ -78,11 +81,7 @@ function open(root: string): void {
   }
 }
 
-function save(next: IOutputSettings): IOutputSettings {
-  if (next.automatic.length > 0 && !next.directory) {
-    throw new Error("请先选择截图目录。");
-  }
-
+function save(next: TStored): TStored {
   mkdirSync(dirname(state.path), {
     recursive: true
   });
@@ -100,7 +99,7 @@ const config = {
   get: () => {
     return state.value;
   },
-  update: (changes: Partial<Omit<IOutputSettings, "directory">>) => {
+  update: (changes: Partial<Omit<TStored, "directory">>) => {
     return save({
       ...parse({
         ...state.value,

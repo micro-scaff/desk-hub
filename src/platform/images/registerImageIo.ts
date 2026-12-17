@@ -9,7 +9,10 @@ import saveImageAs from "./saveImageAs";
 import validateImage from "./validateImage";
 
 /** 剪贴板和文件写入都由主进程执行，保存对话框归属于发起请求的窗口。 */
-export default function registerImageIo(hideForSave?: (owner: BrowserWindow) => (() => void) | undefined): void {
+export default function registerImageIo(
+    hideForSave?: (owner: BrowserWindow) => (() => void) | undefined,
+    imageDirectory?: () => Promise<string>
+): void {
   ipcMain.handle("image:copy", (_event, bytes: Uint8Array) => {
     validateImage(bytes);
     const image = nativeImage.createFromBuffer(Buffer.from(bytes));
@@ -39,6 +42,6 @@ export default function registerImageIo(hideForSave?: (owner: BrowserWindow) => 
       return false;
     }
 
-    return saveImageAs(window, bytes, format, hideForSave);
+    return saveImageAs(window, bytes, format, hideForSave, imageDirectory);
   });
 }

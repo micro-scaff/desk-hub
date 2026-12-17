@@ -6,6 +6,7 @@ import test from "node:test";
 import controlBounds from "@/modules/screenshot/main/scroll/controlBounds";
 import createStrip from "@/modules/screenshot/main/scroll/createStrip";
 import findOffset from "@/modules/screenshot/main/scroll/findOffset";
+import overlayBitmap from "@/modules/screenshot/main/screens/overlayBitmap";
 
 const box = {
   x: 13,
@@ -125,6 +126,42 @@ async function frame(top, covered = 0, input = source) {
   return image.png().toBuffer();
 }
 
+async function flicker(image, row) {
+  return sharp(image).composite([
+    {
+      input: {
+        create: {
+          width: 2,
+          height: 1,
+          channels: 3,
+          background: "red"
+        }
+      },
+      left: box.x + 64,
+      top: box.y + row
+    }
+  ]).png().toBuffer();
+}
+
+async function bitmap(png) {
+  const pixels = await sharp(png).ensureAlpha().raw().toBuffer();
+
+  for (let i = 0; i < pixels.length; i += 4) {
+    const red = pixels[i];
+
+    pixels[i] = pixels[i + 2];
+    pixels[i + 2] = red;
+  }
+
+  return overlayBitmap(pixels, {
+    size: {
+      width: 80,
+      height: 140
+    },
+    scaleFactor: 2
+  });
+}
+
 async function expectStrip(strip, height, input = source) {
   const actual = await sharp(await strip.finish()).
       removeAlpha().
@@ -171,6 +208,103 @@ test("顶部 96 像素被遮挡时仍能匹配 240 像素窗口的半屏滚动",
 
   await strip.add(await frame(120, 96));
   await expectStrip(strip, 360);
+});
+
+test("连续手动滚动半页，回滚、再下滚和页底不足半页时位图与 PNG 交替也能无缝拼接", async () => {
+  const strip = await createStrip(await frame(0), box, 42);
+
+  assert.ok(strip.preferBitmap);
+
+  const steps = [
+    120,
+    240,
+    360,
+    240,
+    120,
+    240,
+    360,
+    480,
+    600,
+    620
+  ];
+
+  const images = await Promise.all(steps.map(async top => {
+    const png = await frame(top, 42);
+
+    return top === 360 ? png : bitmap(png);
+  }));
+
+  for (const image of images) {
+    // eslint-disable-next-line no-await-in-loop -- 回滚位置和接缝依赖前一帧的拼接结果。
+    assert.match(await strip.add(image), /已截/u);
+  }
+
+  await expectStrip(strip, box.height + 620);
+});
+
+test("首帧带广色域配置时持续使用 PNG，回滚一整屏仍能对应原位置", async () => {
+  async function displayFrame(top) {
+    return sharp(await frame(top)).withIccProfile("p3").png().toBuffer();
+  }
+
+  const first = await displayFrame(0);
+
+  const strip = await createStrip(first, box, 0);
+
+  assert.equal(strip.preferBitmap, false);
+  await strip.add(await displayFrame(120));
+  await strip.add(await displayFrame(240));
+  assert.match(await strip.add(first), /再向下 240 px/u);
+});
+
+test("奇数高度选区按半页向上取整，控制条遮挡接近四成时仍能拼接", async () => {
+  const strip = await createStrip(await frame(0), {
+    ...box,
+    height: 241
+  }, 96);
+
+  await strip.add(await frame(121, 96));
+  await strip.add(await frame(242, 96));
+  await expectStrip(strip, 483);
+});
+
+test("回滚帧仅有两像素闪动时，重复段落不能误拼，随后可按半页继续", async () => {
+  const repeated = documentImage(160, 900, true);
+
+  const strip = await createStrip(await frame(0, 0, repeated), box, 0);
+
+  await strip.add(await frame(120, 0, repeated));
+  await strip.add(await frame(450, 0, repeated));
+  const back = await flicker(await frame(40, 0, repeated), 200);
+
+  assert.match(await strip.add(back), /再向下 80 px/u);
+  await expectStrip(strip, 360, repeated);
+  await strip.add(await frame(160, 0, repeated));
+  await strip.add(await frame(280, 0, repeated));
+  await expectStrip(strip, 520, repeated);
+});
+
+test("回滚后快速向下时，短接缝的局部闪动不应让后续半页都无法续接", async () => {
+  const strip = await createStrip(await frame(0), box, 0);
+
+  await strip.add(await frame(120));
+  await strip.add(await frame(430));
+  await strip.add(await frame(40));
+  await strip.add(await flicker(await frame(302), 14));
+  await strip.add(await frame(422));
+  await expectStrip(strip, 662);
+});
+
+test("回滚超过一屏后仅有局部变化，仍能识别已截位置并指引往下滚动", async () => {
+  const strip = await createStrip(await frame(0), box, 0);
+
+  await strip.add(await frame(120));
+  await strip.add(await frame(240));
+  await strip.add(await frame(360));
+  const back = await flicker(await frame(0), 127);
+
+  assert.match(await strip.add(back), /再向下 360 px/u);
+  await expectStrip(strip, 600);
 });
 
 test("白底文档只剩两行横线作参照，不能跳过横线将滚动误判成重复帧", () => {

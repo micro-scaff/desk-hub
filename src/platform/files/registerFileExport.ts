@@ -11,22 +11,28 @@ import {
   extname
 } from "node:path";
 
-const formats = new Set([
-  "pdf",
-  "docx",
-  "xlsx",
-  "zip",
-  "txt",
-  "csv",
-  "json",
+import imageSavePath from "@/platform/images/imageSavePath";
+
+const imageFormats = new Set([
   "png",
   "jpg",
   "jpeg",
   "webp"
 ]);
 
+const formats = new Set([
+  ...imageFormats,
+  "pdf",
+  "docx",
+  "xlsx",
+  "zip",
+  "txt",
+  "csv",
+  "json"
+]);
+
 /** 页面仅提供建议文件名，实际写入位置始终由用户在原生对话框中选择。 */
-export default function registerFileExport(): void {
+export default function registerFileExport(imageDirectory?: () => Promise<string>): void {
   ipcMain.handle("file:export", async (event, bytes:Uint8Array, name:string) => {
     const owner = BrowserWindow.fromWebContents(event.sender);
 
@@ -40,13 +46,15 @@ export default function registerFileExport(): void {
       throw new Error("不支持此导出格式。");
     }
 
-    const safeName = name.replaceAll(/[\\/:*?"<>|]/g, "_").replace(/^\.+/, "");
+    const defaultPath = imageFormats.has(extension)
+      ? await imageSavePath(extension, imageDirectory)
+      : name.replaceAll(/[\\/:*?"<>|]/g, "_").replace(/^\.+/, "");
 
     const {
       canceled, filePath
     } = await dialog.showSaveDialog(owner, {
       title: "另存为",
-      defaultPath: safeName,
+      defaultPath,
       filters: [
         {
           name: extension.toUpperCase(),

@@ -125,22 +125,23 @@ test("历史容量和有效期会同时约束磁盘文件", async t => {
   assert.equal(files23.length, 23);
 });
 
-test("同一毫秒并发快存排他创建，已保存的文件不被替换", async t => {
+test("本地时间命名，同秒并发保存跨年顺延，已保存的文件不被替换", async t => {
   const dir = await temp(t);
 
-  const date = new Date();
+  const date = new Date(2026, 11, 31, 23, 59, 59, 965);
 
   const first = await saveUnique(dir, png, date);
 
+  assert.equal(first, join(dir, "20261231235959.png"));
   const next = await Promise.all([
-    saveUnique(dir, png, date),
-    saveUnique(dir, png, date)
+    saveUnique(dir, Buffer.from("second"), date),
+    saveUnique(dir, Buffer.from("third"), date)
   ]);
 
-  assert.equal(new Set([
-    first,
-    ...next
-  ]).size, 3);
+  assert.deepEqual(new Set(next), new Set([
+    join(dir, "20270101000000.png"),
+    join(dir, "20270101000001.png")
+  ]));
   assert.deepEqual(await readFile(first), png);
   await assert.rejects(saveUnique(join(dir, "missing"), png));
 });
@@ -188,17 +189,20 @@ test("清理旧版临时图片跳过符号链接，不跟随重定向的目录",
   assert.deepEqual(await readFile(link), png);
 });
 
-test("设置更新不允许通过参数替换本机目录，未选目录不能自动保存", async t => {
+test("使用默认目录可以启用自动保存，设置更新仍不允许通过参数替换本机目录", async t => {
   const dir = await temp(t);
 
   config.open(dir);
-  assert.throws(() => {
-    config.update({
-      automatic: [
-        "copy"
-      ]
-    });
+  config.update({
+    directory: "/elsewhere",
+    automatic: [
+      "copy"
+    ]
   });
+  assert.equal(config.get().directory, "");
+  assert.deepEqual(config.get().automatic, [
+    "copy"
+  ]);
   assert.throws(() => {
     config.update({
       days: 0

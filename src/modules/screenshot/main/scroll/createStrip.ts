@@ -1,15 +1,15 @@
 import type {
-  Sharp
-} from "sharp";
-
-import type {
   IRect
 } from "@/shared/utils/geometry";
 
+import cropBitmap from "./cropBitmap";
+import findHistory from "./findHistory";
 import findOffset from "./findOffset";
+import unaligned from "./unaligned";
 
 interface IStrip {
-  add: (image: Uint8Array) => Promise<string>;
+  preferBitmap: boolean;
+  add: (image: Uint8Array, signal?: AbortSignal) => Promise<string>;
   finish: () => Promise<Uint8Array>;
 }
 
@@ -25,17 +25,27 @@ export default async function createStrip(first: Uint8Array, box: IRect, skip: n
     x: left, y: top, width, height
   } = box;
 
-  const crop = (source: Uint8Array): Sharp => {
+  const crop = async (source: Uint8Array): Promise<Buffer> => {
+    if (source[0] === 0x42 && source[1] === 0x4D) {
+      return cropBitmap(source, box);
+    }
+
     return sharp(source).extract({
       left,
       top,
       width,
       height
-    });
+    }).removeAlpha().raw().toBuffer();
   };
 
-  const sample = async (source: Uint8Array): Promise<Buffer> => {
-    const pixels = await crop(source).
+  const sample = async (source: Buffer): Promise<Buffer> => {
+    const pixels = await sharp(source, {
+      raw: {
+        width,
+        height,
+        channels: 3
+      }
+    }).
         resize(columns, height, {
           fit: "fill"
         }).
@@ -65,31 +75,33 @@ export default async function createStrip(first: Uint8Array, box: IRect, skip: n
     throw new Error("滚动选区超出屏幕范围，请重新框选。");
   }
 
-  let last = await sample(first);
+  const start = await crop(first);
+
+  let last = await sample(start);
 
   const history = Buffer.alloc(limit * columns);
 
   history.set(last);
   let total = height;
 
+  // 只留选区新增行，避免滚动期间反复编解码整屏和每一条接缝。上限为 4000 万 RGB 像素。
   const parts = [
-    {
-      input: await crop(first).png().toBuffer(),
-      left: 0,
-      top: 0
-    }
+    start
   ];
 
-  async function add(image: Uint8Array): Promise<string> {
-    const next = await sample(image);
+  async function add(image: Uint8Array, signal?: AbortSignal): Promise<string> {
+    signal?.throwIfAborted();
+    const pixels = await crop(image);
+
+    const next = await sample(pixels);
+
+    signal?.throwIfAborted();
 
     // 先核对整屏可见内容，再找局部接缝。回滚到重复段落时，局部相似不能作为新增依据。
-    const seen = history.subarray(0, total * columns).lastIndexOf(next.subarray(skip * columns));
+    const remaining = findHistory(history.subarray(0, total * columns), next.subarray(skip * columns), columns);
 
-    if (seen !== -1 && seen % columns === 0) {
-      const remaining = total - height + skip - seen / columns;
-
-      return remaining > 0 ? `已截区域 · 再向下 ${remaining} px 回到末尾` : `已截 ${total} px · 继续向下滚动`;
+    if (remaining !== undefined) {
+      return remaining > 0 ? `已截区域 · 再向下 ${remaining} px 回到末尾` : `已截 ${total} px · 每次向下滚半页`;
     }
 
     const distance = findOffset(last, next, skip, columns);
@@ -99,7 +111,7 @@ export default async function createStrip(first: Uint8Array, box: IRect, skip: n
       // 滚到起始位置上方或画面有细微变化时，反向比对只用来指引方向，不改动已拼好的长图。
       const back = findOffset(next, last, skip, columns);
 
-      return back ? `已截 ${total} px · 请向下滚动` : "画面未对齐，请缓慢向上回滚";
+      return back ? `已截 ${total} px · 请向下滚动` : unaligned;
     }
 
     if (distance > 0) {
@@ -107,45 +119,29 @@ export default async function createStrip(first: Uint8Array, box: IRect, skip: n
         return "已达长度上限，请完成截图";
       }
 
-      const input = await sharp(image).
-          extract({
-            left,
-            top: top + height - distance,
-            width,
-            height: distance
-          }).
-          png().
-          toBuffer();
-
-      parts.push({
-        input,
-        top: total,
-        left: 0
-      });
+      parts.push(Buffer.from(pixels.subarray((height - distance) * width * 3)));
       history.set(next.subarray((height - distance) * columns), total * columns);
       last = next;
       total += distance;
     }
 
-    return `已截 ${total} px · 继续向下滚动`;
+    return `已截 ${total} px · 每次向下滚半页`;
   }
 
   return {
+
+    // PNG 的内嵌色彩配置会让 sharp 转换到 sRGB，原生位图没有这一步。
+    // 首帧带配置时全程沿用 PNG，避免同一页面在回滚时色差导致失配。
+    preferBitmap: !original.hasProfile,
     add,
     finish: async () => {
-      if (parts.length === 1) {
-        return parts[0].input;
-      }
-
-      return sharp({
-        create: {
+      return sharp(parts.length === 1 ? start : Buffer.concat(parts), {
+        raw: {
           width,
           height: total,
-          channels: 3,
-          background: "white"
+          channels: 3
         }
       }).
-          composite(parts).
           png().
           toBuffer();
     }

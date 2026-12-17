@@ -13,11 +13,17 @@ const output = {
   settings: (): Promise<IOutputSettings> => {
     return ipcRenderer.invoke("output:settings");
   },
-  update: (changes: Partial<Omit<IOutputSettings, "directory">>): Promise<IOutputSettings> => {
+  update: (changes: Partial<Omit<IOutputSettings, "directory" | "usingDefault">>): Promise<IOutputSettings> => {
     return ipcRenderer.invoke("output:update", changes);
   },
   chooseDirectory: (): Promise<IOutputSettings> => {
     return ipcRenderer.invoke("output:choose-directory");
+  },
+  openDirectory: (): Promise<IOutputSettings> => {
+    return ipcRenderer.invoke("output:open-directory");
+  },
+  resetDirectory: (): Promise<IOutputSettings> => {
+    return ipcRenderer.invoke("output:reset-directory");
   },
   history: (): Promise<IHistoryItem[]> => {
     return ipcRenderer.invoke("output:history");

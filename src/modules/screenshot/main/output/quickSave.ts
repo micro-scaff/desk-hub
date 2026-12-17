@@ -4,18 +4,12 @@ import type {
 
 import saveImageAs from "@/platform/images/saveImageAs";
 
-import config from "./config";
 import hideForSave from "./hideForSave";
-import selectDirectory from "./selectDirectory";
-import saveUnique from "./saveUnique";
+import outputDirectory from "./outputDirectory";
 
 export default async function quickSave(win: BrowserWindow, png: Uint8Array): Promise<boolean> {
-  if (!config.get().directory && !(await selectDirectory(win))) {
-    return false;
-  }
-
   try {
-    await saveUnique(config.get().directory, png);
+    await outputDirectory.save(png);
 
     return true;
   } catch {

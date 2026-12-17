@@ -22,7 +22,8 @@ import quickSave from "./quickSave";
 import archiveOutput from "./archiveOutput";
 import cleanupLegacyOutbox from "./cleanupLegacyOutbox";
 import recordOutput from "./recordOutput";
-import selectDirectory from "./selectDirectory";
+import outputDirectory from "./outputDirectory";
+import registerDirectory from "./registerDirectory";
 
 export default function registerOutput(main: () => BrowserWindow, overlay: (id: number) => boolean): void {
   const root = join(app.getPath("userData"), "modules", "screenshot");
@@ -56,21 +57,7 @@ export default function registerOutput(main: () => BrowserWindow, overlay: (id: 
     }
   }
 
-  ipcMain.handle("output:settings", ({
-    sender
-  }) => {
-    authorize(sender);
-
-    return config.get();
-  });
-  ipcMain.handle("output:choose-directory", async ({
-    sender
-  }) => {
-    authorize(sender);
-    await selectDirectory(main());
-
-    return config.get();
-  });
+  registerDirectory(main, authorize);
   ipcMain.handle("output:update", async ({
     sender
   }, changes) => {
@@ -81,7 +68,7 @@ export default function registerOutput(main: () => BrowserWindow, overlay: (id: 
       return history.trim(prefs.days);
     });
 
-    return prefs;
+    return outputDirectory.settings();
   });
   ipcMain.handle("output:history", ({
     sender

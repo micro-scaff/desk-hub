@@ -9,16 +9,19 @@ import {
   writeFile
 } from "node:fs/promises";
 
+import imageSavePath from "./imageSavePath";
+
 /** 保存和快存回退共用同一个原生对话框。无论是否成功都恢复临时隐藏的窗口。 */
 export default async function saveImageAs(
     window: BrowserWindow,
     bytes: Uint8Array,
     format: "png" | "jpg",
-    hideForSave?: (owner: BrowserWindow) => (() => void) | undefined
+    hideForSave?: (owner: BrowserWindow) => (() => void) | undefined,
+    imageDirectory?: () => Promise<string>
 ): Promise<boolean> {
   const options = {
     title: "保存图片",
-    defaultPath: `DeskHub-${Date.now()}.${format}`,
+    defaultPath: await imageSavePath(format, imageDirectory),
     filters: [
       {
         name: format.toUpperCase(),

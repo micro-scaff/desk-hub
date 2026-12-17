@@ -21,6 +21,9 @@ import type {
   IScreenImage
 } from "../screens";
 import createStrip from "./createStrip";
+import unaligned from "./unaligned";
+
+const frameInterval = 100;
 
 /** 首帧来自干净的截图浮层原图。控制条优先避开选区，仅拼接后续帧下方的新内容。 */
 export default async function captureScroll(initial: IScreenImage, box: Rectangle, open: (bounds: Rectangle) => BrowserWindow, cancel: AbortSignal): Promise<Uint8Array | undefined> {
@@ -47,21 +50,24 @@ export default async function captureScroll(initial: IScreenImage, box: Rectangl
     deadline
   ]);
 
+  let checking = false;
+
+  let confirmPartial = false;
+
   let save = false;
 
   let failed = false;
 
   function finish(event: IpcMainEvent, keep: boolean): void {
-    if (controls.isDestroyed() || event.sender !== controls.webContents) {
+    if (signal.aborted || controls.isDestroyed() || event.sender !== controls.webContents) {
       return;
     }
 
-    save = keep;
-
-    if (keep) {
-      controls.webContents.send("scroll:progress", "正在检查最后一屏…");
-    } else {
+    if (!keep) {
       stop.abort();
+    } else if (!checking) {
+      checking = true;
+      controls.webContents.send("scroll:progress", "正在检查最后一屏…");
     }
   }
 
@@ -82,27 +88,54 @@ export default async function captureScroll(initial: IScreenImage, box: Rectangl
   try {
     await waitForControls(controls, signal);
 
+    let nextAt = 0;
+
     while (!signal.aborted) {
 
-      // 缩短两帧之间的等待，减少回滚后再次下滚时越过接缝的情况。
-      // eslint-disable-next-line no-await-in-loop -- 每帧处理完再等下一次滚动，避免采集请求堆积。
-      await delay(200, undefined, {
-        signal
-      });
+      // 首次立即采集。后续只补足帧间隔，慢帧不额外等待，也不并发补帧。
+      const wait = Math.ceil(nextAt - performance.now());
 
-      // 完成时再读取一帧，包含最后一次滚动，取消则立即中止。
-      const finalFrame = save;
+      if (wait > 0) {
+        // eslint-disable-next-line no-await-in-loop -- 取屏和拼接串行进行，避免积压帧。
+        await delay(wait, undefined, {
+          signal
+        });
+      }
 
+      signal.throwIfAborted();
+
+      // 用户在取屏过程中点完成时，本次取屏可能早于最后一次滚动，需要再取一帧。
+      const finalFrame = checking;
+
+      nextAt = performance.now() + frameInterval;
       // eslint-disable-next-line no-await-in-loop -- 按选中屏幕顺序取帧。
-      const frames = await readScreens(signal, display.id);
+      const frames = await readScreens(signal, display.id, strip.preferBitmap);
 
+      signal.throwIfAborted();
       // eslint-disable-next-line no-await-in-loop -- 接缝计算依赖上一次成功拼接的画面。
-      const message = await strip.add(frames[0].bytes);
+      const message = await strip.add(frames[0].bytes, signal);
+
+      signal.throwIfAborted();
 
       if (finalFrame) {
-        stop.abort();
-      } else if (!controls.isDestroyed() && !save) {
-        controls.webContents.send("scroll:progress", message);
+        if (message !== unaligned || confirmPartial) {
+          save = true;
+
+          break;
+        }
+
+        checking = false;
+        confirmPartial = true;
+      }
+
+      if (!checking && !controls.isDestroyed()) {
+
+        // 重复未对齐的帧保留确认提示，滚回可拼接区域后自动恢复正常进度。
+        if (message !== unaligned) {
+          confirmPartial = false;
+        }
+
+        controls.webContents.send("scroll:progress", confirmPartial ? "末屏未对齐，再点完成只保留已截部分" : message);
       }
     }
   } catch (error) {

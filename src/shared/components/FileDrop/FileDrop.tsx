@@ -24,9 +24,13 @@ export default function FileDrop({
 }: IDropProps): JSX.Element {
   const shortcut = window.deskHub.mac ? "⌘ V" : "Ctrl V";
 
+  const kind = pdf ? "pdf" : "image";
+
   return (
-    <div className={styles.zone}>
-      <FileArtwork kind={pdf ? "pdf" : "image"} />
+    <div
+      className={styles.zone}
+      data-kind={kind}>
+      <FileArtwork kind={kind} />
 
       <strong>
         {title}

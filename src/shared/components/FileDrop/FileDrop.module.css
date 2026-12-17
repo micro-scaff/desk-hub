@@ -68,15 +68,15 @@
   background: var(--accent-soft);
 }
 
-/* 让空白区域也能打开文件，粘贴按钮保留独立点击和焦点。 */
-.browse::after {
+/* 仅 PDF 保留整区点击，图片选择限于「打开图片」按钮。 */
+.zone[data-kind="pdf"] .browse::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: var(--panel-radius);
 }
 
-.zone:has(.browse:hover:enabled) {
+.zone[data-kind="pdf"]:has(.browse:hover:enabled) {
   border-color: var(--accent-text);
 }
 

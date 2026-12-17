@@ -3,9 +3,6 @@ import {
   app,
   dialog
 } from "electron";
-import type {
-  BrowserWindow
-} from "electron";
 
 import {
   registerNotes
@@ -17,6 +14,7 @@ import {
   registerCapture
 } from "@/modules/screenshot/main";
 import hideForSave from "@/modules/screenshot/main/output/hideForSave";
+import outputDirectory from "@/modules/screenshot/main/output/outputDirectory";
 import {
   registerReminders
 } from "@/modules/tasks/main";
@@ -57,7 +55,7 @@ import {
 } from "./windows";
 
 function initializeApp(): void {
-  let main: BrowserWindow;
+  let main: Electron.BrowserWindow;
 
   let navigate: ReturnType<typeof createNavigation>;
 
@@ -120,8 +118,8 @@ function initializeApp(): void {
     navigate = createNavigation(main.webContents);
     pets = registerPets(main, createPet);
     pets.setEnabled(settings.getSettings().enabled.pets);
-    registerImageIo(hideForSave);
-    registerFileExport();
+    registerImageIo(hideForSave, outputDirectory.ensure);
+    registerFileExport(outputDirectory.ensure);
     registerRename();
     registerTransfer(main, {
       ...settings,

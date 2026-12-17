@@ -1,9 +1,6 @@
-import {
-  FolderOpen
-} from "lucide-react";
-
 import settings from "../../Settings.module.css";
 import type IOptions from "./IOptions";
+import SaveDirectory from "./SaveDirectory";
 import styles from "./Capture.module.css";
 
 const titles = {
@@ -44,32 +41,17 @@ export default function SaveOptions({
 
   return (
     <>
-      <div className={settings.row}>
-        <span className={styles.path}>
-          <span>快速保存目录</span>
-
-          <small>
-            {prefs.directory || "首次快速保存时选择，之后直接保存 PNG"}
-          </small>
-        </span>
-
-        <button
-          className="btn"
-          disabled={busy}
-          onClick={() => {
-            return void run(output.chooseDirectory());
-          }}>
-          <FolderOpen />
-          选择目录
-        </button>
-      </div>
+      <SaveDirectory
+        prefs={prefs}
+        busy={busy}
+        run={run} />
 
       <div className={settings.row}>
         <span>
           <span>自动保存</span>
 
           <small>
-            {prefs.directory ? "执行勾选的操作时，另存一份到上述目录" : "先选择快速保存目录，再勾选触发动作"}
+            {prefs.directory ? "执行勾选的操作时，将截图另存到上述目录" : "请先更改截图保存目录"}
           </small>
         </span>
 

@@ -62,7 +62,7 @@ async function collectScreens(signal: AbortSignal, displayId?: number, preview =
       throw new Error("无法获取显示器画面，请检查屏幕连接和截图权限。");
     }
 
-    // 截图编辑器直接解码无压缩位图。滚动拼接仍需 PNG，异常尺寸也回退到原生编码。
+    // 浮层和无色彩配置的滚动续帧可直接用位图。首帧、带色彩配置或尺寸异常时使用 PNG。
     const bitmap = preview ? overlayBitmap(source.thumbnail, display) : undefined;
 
     return {

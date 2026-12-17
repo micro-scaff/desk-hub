@@ -1,3 +1,5 @@
+.heading,
+.actions,
 .choices {
   display: flex;
   align-items: center;
@@ -15,9 +17,46 @@
   font-size: 13px;
 }
 
-.path {
+.details {
+  flex: 1 1 340px;
   min-width: 0;
   overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--accent-soft);
+  font-size: 11px;
+  color: var(--accent-text);
+}
+
+.path {
+  overflow: hidden;
+  cursor: text;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: all;
+}
+
+.actions {
+  flex: none;
+  gap: 8px;
+}
+
+.restore {
+  display: grid;
+  border-radius: var(--control-radius);
+  width: 34px;
+  height: 34px;
+  color: var(--muted);
+  place-items: center;
+}
+
+.restore:hover:enabled {
+  background: var(--bg);
+  color: var(--text);
 }
 
 .choices select {
@@ -30,4 +69,5 @@
 
 .error {
   padding-block: 12px;
+  overflow-wrap: anywhere;
 }

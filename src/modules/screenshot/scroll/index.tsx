@@ -161,8 +161,8 @@ export default function ScrollCapture({
               </li>
 
               <li>
-                <strong>向下滚动</strong>
-                <span>每次不超过半屏。未对齐时向上慢滚，按浮窗提示再向下滚。</span>
+                <strong>半页滚动</strong>
+                <span>按选区高度的一半连续下滚。未对齐时回滚半页，再按提示继续。</span>
               </li>
 
               <li>

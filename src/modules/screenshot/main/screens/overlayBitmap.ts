@@ -42,7 +42,7 @@ function bitmapSize(width: number, height: number, bytes: number): Size | undefi
   return match;
 }
 
-/** 仅供截图浮层临时显示。macOS 和 Windows 的屏幕 BGRA 像素可以直接装入 32 位 BMP。 */
+/** 用于浮层预览和滚动续帧。macOS 和 Windows 的屏幕 BGRA 像素可以直接装入 32 位 BMP。 */
 export default function overlayBitmap(thumbnail: NativeImage | Buffer, display: Display): Uint8Array | undefined {
   const {
     scaleFactor, size

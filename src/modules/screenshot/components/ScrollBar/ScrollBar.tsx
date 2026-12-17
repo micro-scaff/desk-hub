@@ -13,7 +13,7 @@ export default function ScrollBar(): JSX.Element {
   const [
     status,
     setStatus
-  ] = useState("向下滚动，稍停后自动拼接");
+  ] = useState("手动向下滚动，每次约半页");
 
   const api = window.deskHub.capture;
 

@@ -4,7 +4,7 @@ import {
 
 import type History from "./History";
 import config from "./config";
-import saveUnique from "./saveUnique";
+import outputDirectory from "./outputDirectory";
 
 /** 用户请求的复制、保存等已完成。历史和自动保存独立失败时不重试原动作。 */
 export default async function archiveOutput(
@@ -30,7 +30,7 @@ export default async function archiveOutput(
     file
   ] = await Promise.allSettled([
     recent,
-    triggers.includes(action) ? saveUnique(prefs.directory, png) : undefined
+    triggers.includes(action) ? outputDirectory.save(png) : undefined
   ]);
 
   const errors = [];

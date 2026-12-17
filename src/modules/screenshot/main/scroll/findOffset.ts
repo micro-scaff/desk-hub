@@ -1,3 +1,5 @@
+import localChange from "./localChange";
+
 /** 保留原图行数，搜索第二帧相对第一帧的向下位移。接缝不唯一时等待下一帧。 */
 export default function findOffset(previous: Uint8Array, current: Uint8Array, skip: number, width = 64): number | undefined {
   const height = previous.length / width;
@@ -6,9 +8,9 @@ export default function findOffset(previous: Uint8Array, current: Uint8Array, sk
     return;
   }
 
-  const minimum = Math.max(12, Math.ceil(height * 0.1));
+  const visible = height - skip;
 
-  const limit = height - skip - minimum;
+  const limit = visible - Math.max(12, Math.ceil(visible * 0.1));
 
   let best = Infinity;
 
@@ -16,15 +18,19 @@ export default function findOffset(previous: Uint8Array, current: Uint8Array, sk
 
   let shift = 0;
 
-  for (let dy = 0; dy <= limit; dy++) {
+  // 优先验证半页，再搜索其余位移。仍要检查所有可能并列的候选，避免重复图案误拼。
+  const half = Math.min(Math.round(height / 2), limit);
 
-    // 快速滚动可能越过七成屏。短接缝只接受采样像素完全相同且有多处纵向变化的匹配。
-    const short = dy > height * 0.7;
+  for (let index = 0; index <= limit; index++) {
+    const dy = index === 0 ? half : (index <= half ? index - 1 : index);
+
+    // 按未被控制条挡住的高度判断剩余接缝，半页按原选区高度取整也能匹配。
+    const short = dy > visible * 0.7;
 
     // 不在纵向跳行，保留白底文档中的细线。误差累积超过整段容许值时提前结束比对。
-    const count = (height - dy - skip) * Math.ceil((width - 4) / 2);
+    const count = (visible - dy) * (width - 4);
 
-    const maximum = short ? 0 : Math.min(4, second) * count;
+    const maximum = Math.min(short ? 1 : 4, second, best * 1.1 + 0.01) * count;
 
     let firstChange = height;
 
@@ -39,14 +45,15 @@ export default function findOffset(previous: Uint8Array, current: Uint8Array, sk
     for (let y = skip; y < height - dy && difference <= maximum; y++) {
       const start = y * width;
 
-      for (let x = 2; x < width - 2; x += 2) {
+      for (let x = 2; x < width - 2; x++) {
         const value = current[start + x];
 
         difference += Math.abs(value - previous[start + x + dy * width]);
         darkest = Math.min(darkest, value);
         lightest = Math.max(lightest, value);
 
-        if (short && y > skip && Math.abs(value - current[start + x - width]) >= 10) {
+        if (short && y > skip && Math.abs(value - current[start + x - width]) >= 10 &&
+          Math.abs(previous[start + x + dy * width] - previous[start + x + (dy - 1) * width]) >= 10) {
           firstChange = Math.min(firstChange, y);
           lastChange = y;
         }
@@ -58,6 +65,10 @@ export default function findOffset(previous: Uint8Array, current: Uint8Array, sk
     }
 
     if (difference > maximum || lightest - darkest < 10 || (short && lastChange - firstChange < (height - dy - skip) / 4)) {
+      continue;
+    }
+
+    if (short && difference && !localChange(previous.subarray((skip + dy) * width), current.subarray(skip * width, (height - dy) * width), width)) {
       continue;
     }
 
