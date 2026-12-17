@@ -11,6 +11,7 @@ import type TDrag from "./TDrag";
 interface IDragOrigin {
   point: IPoint;
   selection?: IRect;
+  redraw?: boolean;
   direction?: string;
   tool: TDrawingTool;
   color: string;
@@ -20,7 +21,7 @@ interface IDragOrigin {
 
 /** 优先响应缩放手柄。选区外开始新框选，选区内根据工具移动或标注。 */
 export default function beginDrag({
-  point, selection, direction, tool, color, scale, ink
+  point, selection, direction, tool, color, scale, ink, redraw
 }: IDragOrigin): TDrag {
   if (selection && direction) {
     return {
@@ -31,6 +32,7 @@ export default function beginDrag({
   }
 
   if (
+    redraw ||
     !selection ||
     point.x < selection.x ||
     point.y < selection.y ||

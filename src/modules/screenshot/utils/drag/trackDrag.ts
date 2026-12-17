@@ -17,7 +17,7 @@ import selectionAt from "./selectionAt";
 interface IDragOptions {
   action: TDrag;
   ratio?: number;
-  rect: DOMRect;
+  rect: DOMRect | (() => DOMRect);
   bounds: IRect;
   previewSelection: (box?: IRect) => void;
   previewMark: (mark: IShape) => void;
@@ -80,8 +80,8 @@ export default function trackDrag({
     }
   }
 
-  function sample(event: PointerEvent): void {
-    point = toPoint(event, rect, bounds, action.type === "paint" ? action.bounds : bounds);
+  function sample(event: PointerEvent, viewport: DOMRect): void {
+    point = toPoint(event, viewport, bounds, action.type === "paint" ? action.bounds : bounds);
 
     if (action.type === "paint") {
       point = constrainPoint(action.mark, point, action.bounds, event.shiftKey);
@@ -106,15 +106,17 @@ export default function trackDrag({
   }
 
   function update(event: PointerEvent, final = false): void {
+    const viewport = typeof rect === "function" ? rect() : rect;
+
     if ((action.type === "paint" && isFreehand(action.mark)) || action.type === "select") {
       const samples = event.getCoalescedEvents?.() ?? [];
 
       for (const entry of samples) {
-        sample(entry);
+        sample(entry, viewport);
       }
     }
 
-    sample(event);
+    sample(event, viewport);
 
     if (final) {
       cancel();

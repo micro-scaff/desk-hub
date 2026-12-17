@@ -24,7 +24,7 @@ import StyleFields from "./StyleFields";
 import TextFields from "./TextFields";
 import styles from "./InkPanel.module.css";
 
-export default function InkPanel(props: IToolPickerProps): JSX.Element | null {
+export default function InkPanel(props: IToolPickerProps & { popup?: boolean }): JSX.Element | null {
   const {
     tool, kind, ink, change, objects, duplicate, remove
   } = props;
@@ -59,11 +59,12 @@ export default function InkPanel(props: IToolPickerProps): JSX.Element | null {
   return (
     <div
       className={styles.panel}
+      data-popup={props.popup}
       data-editing={editing}
       aria-label="标注属性">
       {editing &&
         (objects.length > 0 ? (
-          <>
+          <div className={styles.selection}>
             <span>
               已选
               {objects.length}
@@ -82,7 +83,7 @@ export default function InkPanel(props: IToolPickerProps): JSX.Element | null {
               onClick={remove}>
               <Trash2 />
             </button>
-          </>
+          </div>
         ) : (
           <span>
             点击选中，拖动
@@ -116,8 +117,10 @@ export default function InkPanel(props: IToolPickerProps): JSX.Element | null {
             }} />
 
           <button
+            className={styles.palette}
             title="调色板与笔尖"
             aria-label="调色板与笔尖"
+            aria-haspopup="dialog"
             onClick={() => {
               return setOpen(true);
             }}>

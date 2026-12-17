@@ -5,6 +5,9 @@ import {
 import type {
   JSX
 } from "react";
+import {
+  createPortal
+} from "react-dom";
 
 import {
   BrushCleaning
@@ -40,33 +43,36 @@ export default function ClearBoard({
         清理画板
       </button>
 
-      <dialog
-        className={styles.confirm}
-        ref={dialogRef}
-        aria-labelledby={titleId}
-        aria-describedby={descriptionId}>
-        <h2 id={titleId}>清理画板？</h2>
-        <p id={descriptionId}>当前图片、选区和全部标注将被移除，无法撤销。原文件会保留。</p>
+      {createPortal(
+          <dialog
+            className={styles.confirm}
+            ref={dialogRef}
+            aria-labelledby={titleId}
+            aria-describedby={descriptionId}>
+            <h2 id={titleId}>清理画板？</h2>
+            <p id={descriptionId}>当前图片、选区和全部标注将被移除，无法撤销。原文件会保留。</p>
 
-        <div>
-          <button
-            className="btn"
-            onClick={() => {
-              dialogRef.current?.close();
-            }}>
-            取消
-          </button>
+            <div>
+              <button
+                className="btn"
+                onClick={() => {
+                  dialogRef.current?.close();
+                }}>
+              取消
+              </button>
 
-          <button
-            className="btn"
-            onClick={() => {
-              dialogRef.current?.close();
-              clear();
-            }}>
-            确认清理
-          </button>
-        </div>
-      </dialog>
+              <button
+                className="btn"
+                onClick={() => {
+                  dialogRef.current?.close();
+                  clear();
+                }}>
+              确认清理
+              </button>
+            </div>
+          </dialog>,
+          document.body
+      )}
     </>
   );
 }

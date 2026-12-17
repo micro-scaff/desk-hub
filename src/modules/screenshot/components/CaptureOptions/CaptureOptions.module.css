@@ -100,3 +100,21 @@
   width: 90px;
   font-variant-numeric: tabular-nums;
 }
+
+.launcher[data-editing="true"] > button {
+  padding: 6px 9px;
+  border-color: transparent;
+  min-height: 34px;
+  font-size: 13px;
+  color: var(--muted);
+  gap: 6px;
+}
+
+.launcher[data-editing="true"] > .more {
+  padding-inline: 5px;
+}
+
+.launcher[data-editing="true"] > button svg {
+  width: 15px;
+  height: 15px;
+}

@@ -2,26 +2,21 @@ import {
   useRef,
   useState
 } from "react";
-import type {
-  JSX
-} from "react";
 
 import {
   WatermarkDialog
 } from "@/shared/components";
 
-import Board from "../Board/Board";
+import EditorLayout from "./EditorLayout";
 import {
   imageBounds
 } from "../../utils/geometry";
 import cancelContext from "./cancelContext";
-import toolbarPosition from "./toolbarPosition";
 import type {
   TAnnotation
 } from "../../utils/drawing";
 import OutputMenu from "../OutputMenu/OutputMenu";
 import useAnnotationTools from "../../hooks/useAnnotationTools";
-import Toolbar from "../Toolbar/Toolbar";
 import {
   useAnnotationHistory,
   useEditorActions,
@@ -35,12 +30,14 @@ interface IEditorProps {
   source: string;
   active?: boolean;
   overlay?: boolean;
+  long?: boolean;
+  controls?: React.ReactNode;
   onExtractText?: (image: Blob) => void;
 }
 
 export default function Editor({
-  source, initialMarks, active = true, overlay = false, onExtractText
-}: IEditorProps): JSX.Element {
+  source, initialMarks, active = true, overlay = false, long = false, controls, onExtractText
+}: IEditorProps): React.JSX.Element {
   const [
     addingWatermark,
     setAddingWatermark
@@ -69,7 +66,7 @@ export default function Editor({
     commit,
     replace,
     setNotice
-  });
+  }, overlay ? "select" : "object");
 
   const target = tools.objects.length === 1 && tools.objects[0].tool === "watermark" ? tools.objects[0] : undefined;
 
@@ -103,54 +100,64 @@ export default function Editor({
     setNotice
   });
 
+  const board = image
+    ? {
+      ...tools,
+      image,
+      canvas: canvasRef,
+      marks: display,
+      selection,
+      select: setSelection
+    }
+    : undefined;
+
+  const toolbar = {
+    ...tools,
+    undo,
+    redo,
+    clear,
+    disabled: busy || !selection,
+    onWatermark: () => {
+      tools.polyline.finish();
+      setAddingWatermark(true);
+    }
+  };
+
+  const canExtract = Boolean(onExtractText);
+
+  const actions = (
+    <OutputMenu
+      canvas={canvasRef}
+      selection={selection}
+      output={output}
+      setNotice={setNotice}
+      overlay={overlay}
+      canExtract={canExtract}
+      {...styleOptions} />
+  );
+
   return (
     <div
       className={styles.editor}
-      onContextMenu={overlay && !busy && !addingWatermark ? event => {
-        return cancelContext(event, tools.polyline);
-      } : undefined}>
-      <div
-        className={styles.stage}
-        data-overlay={overlay}>
-        {image && (
-          <Board
-            image={image}
-            canvas={canvasRef}
-            overlay={overlay}
-            {...tools}
-            marks={display}
-            selection={selection}
-            select={setSelection}
-            copy={() => {
-              return void output("copy");
-            }} />
-        )}
-      </div>
-
-      {(!overlay || selection) && (
-        <Toolbar
-          {...tools}
-          controls={(
-            <OutputMenu
-              canvas={canvasRef}
-              selection={selection}
-              output={output}
-              setNotice={setNotice}
-              {...styleOptions} />
-          )}
-          floating={overlay}
-          position={overlay && selection && image ? toolbarPosition(selection, image) : undefined}
-          undo={undo}
-          redo={redo}
-          clear={clear}
-          onWatermark={() => {
-            tools.polyline.finish();
-            setAddingWatermark(true);
-          }}
-          canExtract={Boolean(onExtractText)}
-          disabled={busy || !selection}
-          output={output} />
-      )}
+      data-editor
+      data-overlay={overlay}
+      onContextMenu={
+        overlay && !busy && !addingWatermark
+          ? event => {
+            return cancelContext(event, tools.polyline);
+          }
+          : undefined
+      }>
+      <EditorLayout
+        active={active}
+        long={long}
+        overlay={overlay}
+        board={board}
+        toolbar={toolbar}
+        controls={controls}
+        actions={actions}
+        output={output}
+        canExtract={canExtract} />
 
       {addingWatermark && selection && (
         <WatermarkDialog

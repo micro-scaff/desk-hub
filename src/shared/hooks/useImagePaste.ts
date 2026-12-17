@@ -66,7 +66,7 @@ export function useImagePaste(
   const onPaste = useEffectEvent((event: ClipboardEvent) => {
     const editing = event.target instanceof HTMLElement && event.target.matches("input[type=search], input[type=text], textarea, [contenteditable=true]");
 
-    if (event.defaultPrevented || editing) {
+    if (event.defaultPrevented || editing || document.querySelector("dialog[open]")) {
       return;
     }
 

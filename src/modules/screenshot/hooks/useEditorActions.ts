@@ -19,6 +19,7 @@ import type {
 import type {
   TAnnotation
 } from "../utils/drawing";
+import hasEditorMenu from "./hasEditorMenu";
 import performOutput from "../utils/output/performOutput";
 import frameStyle from "../utils/output/frameStyle";
 
@@ -118,6 +119,7 @@ export default function useEditorActions({
         busy ||
         event.isComposing ||
         (input && event.target.type !== "color") ||
+        hasEditorMenu(canvasRef.current) ||
         document.querySelector("dialog[open]")
       ) {
         return;

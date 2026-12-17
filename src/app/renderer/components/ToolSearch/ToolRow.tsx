@@ -1,0 +1,107 @@
+import {
+  ArrowDown,
+  ArrowUp,
+  Star
+} from "lucide-react";
+
+import {
+  toolNames
+} from "@/shared/contracts/tools";
+import type {
+  TToolId
+} from "@/shared/contracts/tools";
+
+import icons from "../../../registry/icons";
+import styles from "./Matches.module.css";
+
+interface IProps {
+  id: TToolId;
+  active: boolean;
+  favorite: boolean;
+  position: number;
+  count: number;
+  sortable: boolean;
+  select: (id: TToolId) => void;
+  edit: (step: -1 | 0 | 1) => void;
+}
+
+export default function ToolRow({
+  id,
+  active,
+  favorite,
+  position,
+  count,
+  sortable,
+  select,
+  edit
+}: IProps): React.JSX.Element {
+  const name = toolNames[id];
+
+  const Icon = icons[id];
+
+  const label = `${favorite ? "取消收藏" : "收藏"}「${name}」`;
+
+  return (
+    <div
+      className={styles.row}
+      data-row
+      data-current={active}>
+      <button
+        data-open
+        className={styles.open}
+        aria-current={active ? "page" : undefined}
+        onClick={() => {
+          return select(id);
+        }}>
+        <Icon
+          size={17}
+          aria-hidden />
+
+        {name}
+      </button>
+
+      {sortable && (
+        <>
+          <button
+            title="上移"
+            aria-label={`上移${name}`}
+            disabled={position === 0}
+            onClick={() => {
+              return edit(-1);
+            }}>
+            <ArrowUp
+              size={16}
+              aria-hidden />
+          </button>
+
+          <button
+            title="下移"
+            aria-label={`下移${name}`}
+            disabled={position === count - 1}
+            onClick={() => {
+              return edit(1);
+            }}>
+            <ArrowDown
+              size={16}
+              aria-hidden />
+          </button>
+        </>
+      )}
+
+      <button
+        data-star
+        className={styles.star}
+        title={label}
+        aria-label={label}
+        aria-pressed={favorite}
+        onClick={() => {
+          return edit(0);
+        }}>
+        <Star
+          size={16}
+          fill={favorite ? "currentColor" : "none"}
+          aria-hidden />
+      </button>
+    </div>
+  );
+}

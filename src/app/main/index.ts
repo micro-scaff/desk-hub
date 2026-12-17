@@ -116,10 +116,10 @@ function initializeApp(): void {
     main = createMainWindow(() => {
       return settings.getSettings().closeToTray;
     });
+    main.webContents.ipc.handle("settings:favorites", settings.saveFavorites);
     navigate = createNavigation(main.webContents);
     pets = registerPets(main, createPet);
     pets.setEnabled(settings.getSettings().enabled.pets);
-
     registerImageIo(hideForSave);
     registerFileExport();
     registerRename();

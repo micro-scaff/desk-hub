@@ -17,13 +17,16 @@ import useDrawingPreferences from "./useDrawingPreferences";
 
 type TInput = Pick<IToolPickerProps, "marks" | "replace" | "commit" | "setNotice">;
 
-export default function useAnnotationTools({
-  marks, replace, commit, setNotice
-}: TInput): IToolPickerProps {
+export default function useAnnotationTools(
+    {
+      marks, replace, commit, setNotice
+    }: TInput,
+    initialTool: TDrawingTool = "select"
+): IToolPickerProps {
   const [
     tool,
     setTool
-  ] = useState<TDrawingTool>("select");
+  ] = useState<TDrawingTool>(initialTool);
 
   const [
     ids,

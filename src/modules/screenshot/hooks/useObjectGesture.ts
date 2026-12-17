@@ -27,7 +27,6 @@ import transformMark from "../utils/drawing/transformMark";
 type TEvent = PointerEvent<HTMLDivElement>;
 interface IAction {
   id: number;
-  rect: DOMRect;
   start: IPoint;
   targets: TAnnotation[];
   handle?: string;
@@ -117,7 +116,6 @@ export default function useObjectGesture({
       id: event.pointerId,
       start: point,
       handle,
-      rect,
       targets,
       path: [
         point
@@ -134,10 +132,10 @@ export default function useObjectGesture({
     }
 
     const {
-      start: origin, targets, handle, rect, extend
+      start: origin, targets, handle, extend
     } = action;
 
-    const p = toPoint(event, rect, bounds);
+    const p = toPoint(event, event.currentTarget.getBoundingClientRect(), bounds);
 
     if (targets.length > 0) {
       const scene = marks.map(mark => {

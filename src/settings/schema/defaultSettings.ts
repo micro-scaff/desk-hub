@@ -18,6 +18,11 @@ export default function defaultSettings(mac: boolean): ISettings {
     },
     closeToTray: true,
     shortcut: mac ? "Command+Shift+2" : "Alt+Shift+S",
+    favorites: [
+      "screenshot",
+      "scroll",
+      "ocr"
+    ],
     enabled: Object.fromEntries(toolIds.map(id => {
       return [
         id,

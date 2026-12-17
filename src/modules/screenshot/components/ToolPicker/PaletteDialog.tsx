@@ -45,6 +45,7 @@ export default function PaletteDialog(props: IProps): JSX.Element {
 
   return createPortal(
       <dialog
+        data-editor-palette
         className={styles.dialog}
         ref={dialogRef}
         onClose={close}
@@ -55,7 +56,9 @@ export default function PaletteDialog(props: IProps): JSX.Element {
           <button
             aria-label="关闭调色板"
             className="btn"
-            onClick={close}>
+            onClick={() => {
+              return dialogRef.current?.close();
+            }}>
             <X />
           </button>
         </header>

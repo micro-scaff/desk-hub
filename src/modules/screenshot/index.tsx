@@ -7,16 +7,15 @@ import type {
 } from "react";
 
 import {
-  Clipboard,
-  ImagePlus
+  X
 } from "lucide-react";
 
 import {
   FileDrop
 } from "@/shared/components";
 
+import SourceMenu from "./components/Workspace/SourceMenu";
 import {
-  ClearBoard,
   Editor
 } from "./components";
 import {
@@ -43,21 +42,29 @@ export default function Screenshot({
     setDragging
   ] = useState(false);
 
+  const state = useScreenshotSource(active);
+
   const {
-    source, initialMarks, capturing, errorMessage, load, paste, clearBoard
-  } = useScreenshotSource(active);
+    source, initialMarks, capturing, errorMessage, dismissError, load, paste
+  } = state;
 
   function openImage(): void {
     inputRef.current?.click();
   }
 
   const hotkey = window.deskHub.mac
-    ? shortcut.replace("Command", "⌘").replace("Control", "⌃").replace("Shift", "⇧").replace("Alt", "⌥").replaceAll("+", " ")
+    ? shortcut.
+        replace("Command", "⌘").
+        replace("Control", "⌃").
+        replace("Shift", "⇧").
+        replace("Alt", "⌥").
+        replaceAll("+", " ")
     : shortcut.replace("Control", "Ctrl").replaceAll("+", " + ");
 
   return (
     <section
       className={styles.page}
+      data-editing={Boolean(source)}
       onDragOver={event => {
         if (!event.dataTransfer.types.includes("Files")) {
           return;
@@ -82,77 +89,33 @@ export default function Screenshot({
         event.preventDefault();
         void load(file);
       }}>
-      <header className={styles.header}>
-        <h1>屏幕截图</h1>
+      <input
+        ref={inputRef}
+        type="file"
+        hidden
+        accept="image/png,image/jpeg,image/webp"
+        onChange={event => {
+          const file = event.target.files?.item(0);
 
-        <input
-          ref={inputRef}
-          type="file"
-          hidden
-          accept="image/png,image/jpeg,image/webp"
-          onChange={event => {
-            const file = event.target.files?.item(0);
+          if (file) {
+            void load(file);
+          }
 
-            if (file) {
-              void load(file);
-            }
-
-            event.target.value = "";
-          }} />
-
-        <Workspace
-          load={load}
-          disabled={capturing} />
-
-        <button
-          className={styles.hotkey}
-          title="修改截图快捷键"
-          aria-label={`修改截图快捷键，当前为 ${hotkey}`}
-          onClick={onSettings}>
-          <kbd>
-            {hotkey}
-          </kbd>
-        </button>
-
-        <CaptureOptions
-          load={load}
-          capturing={capturing} />
-      </header>
-
-      {source && (
-        <div className={styles.fileControls}>
-          {active && (
-            <ClearBoard
-              disabled={capturing}
-              clear={clearBoard} />
-          )}
-
-          <button
-            className="btn"
-            title="打开图片，也可以将图片拖入编辑区"
-            disabled={capturing}
-            onClick={openImage}>
-            <ImagePlus />
-            打开图片
-          </button>
-
-          <button
-            className="btn"
-            title={window.deskHub.mac ? "粘贴图片 (⌘ V)" : "粘贴图片 (Ctrl + V)"}
-            disabled={capturing}
-            onClick={paste}>
-            <Clipboard />
-            粘贴图片
-          </button>
-        </div>
-      )}
+          event.target.value = "";
+        }} />
 
       {errorMessage && (
-        <p
+        <div
           role="alert"
           className={styles.error}>
           {errorMessage}
-        </p>
+
+          <button
+            aria-label="关闭错误提示"
+            onClick={dismissError}>
+            <X size={16} />
+          </button>
+        </div>
       )}
 
       {source ? (
@@ -161,14 +124,46 @@ export default function Screenshot({
           initialMarks={initialMarks}
           active={active}
           source={source}
+          controls={(
+            <SourceMenu
+              state={state}
+              active={active}
+              openImage={openImage}
+              onSettings={onSettings}
+              hotkey={hotkey} />
+          )}
           onExtractText={onExtractText} />
       ) : (
-        <FileDrop
-          title="拖入图片，开始标注"
-          hint="支持 PNG、JPG 和 WebP 图片"
-          disabled={capturing}
-          browse={openImage}
-          paste={paste} />
+        <>
+          <header className={styles.header}>
+            <h1>屏幕截图</h1>
+
+            <Workspace
+              load={load}
+              disabled={capturing} />
+
+            <button
+              className={styles.hotkey}
+              title="修改截图快捷键"
+              aria-label={`修改截图快捷键，当前为 ${hotkey}`}
+              onClick={onSettings}>
+              <kbd>
+                {hotkey}
+              </kbd>
+            </button>
+
+            <CaptureOptions
+              load={load}
+              capturing={capturing} />
+          </header>
+
+          <FileDrop
+            title="拖入图片，开始标注"
+            hint="支持 PNG、JPG 和 WebP 图片"
+            disabled={capturing}
+            browse={openImage}
+            paste={paste} />
+        </>
       )}
 
       {dragging && <div className={styles.dropHint}>松开以编辑图片</div>}

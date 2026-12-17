@@ -1,4 +1,4 @@
-import type ISnapshot from "../ISnapshot";
+import type ICsvSnapshot from "../ICsvSnapshot";
 import validateSnapshot from "../validateSnapshot";
 import format from "./format";
 import readRows from "./readRows";
@@ -47,7 +47,7 @@ function requireEmpty(...values: string[]): void {
   }
 }
 
-export default function decodeCsv(text: string): ISnapshot {
+export default function decodeCsv(text: string): ICsvSnapshot {
   const rows = readRows(text);
 
   const header = rows.next().value;
@@ -62,11 +62,11 @@ export default function decodeCsv(text: string): ISnapshot {
 
   let pets: object | null = null;
 
-  const calendar: ISnapshot["calendar"] = [];
+  const calendar: ICsvSnapshot["calendar"] = [];
 
-  const notes: ISnapshot["notes"] = [];
+  const notes: ICsvSnapshot["notes"] = [];
 
-  const tasks: ISnapshot["tasks"] = [];
+  const tasks: ICsvSnapshot["tasks"] = [];
 
   function read(fields: string[]): void {
     const [
@@ -161,11 +161,18 @@ export default function decodeCsv(text: string): ISnapshot {
     throw new Error("CSV 缺少设置记录。");
   }
 
-  return validateSnapshot({
+  const snapshot: ICsvSnapshot = validateSnapshot({
     settings,
     calendar,
     notes,
     tasks,
     pets
   });
+
+  // 本地设置读取会填入初始收藏，导入旧文件时应保留本机记录，显式空列表除外。
+  if (!Object.hasOwn(settings, "favorites")) {
+    delete snapshot.settings.favorites;
+  }
+
+  return snapshot;
 }

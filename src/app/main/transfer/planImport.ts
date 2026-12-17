@@ -12,6 +12,7 @@ import type {
   IImportPreview
 } from "@/shared/contracts/transfer";
 
+import type ICsvSnapshot from "./ICsvSnapshot";
 import type ISnapshot from "./ISnapshot";
 
 interface IMerge<T> {
@@ -63,7 +64,7 @@ interface IPlan {
   changedNotes: string[];
 }
 
-export default function planImport(base: ISnapshot, file: ISnapshot, name: string, mac: boolean): IPlan {
+export default function planImport(base: ISnapshot, file: ICsvSnapshot, name: string, mac: boolean): IPlan {
   const tasks = merge(base.tasks, file.tasks);
 
   const calendar = merge(base.calendar, file.calendar);

@@ -28,6 +28,7 @@ interface IScreenshotSource {
   load: (input: Blob | "capture", options?: ICaptureOptions, initialMarks?: TAnnotation[]) => Promise<void>;
   paste: () => void;
   clearBoard: () => void;
+  dismissError: () => void;
 }
 
 /** 换图、清理画板或离开编辑器时释放临时图片地址。 */
@@ -81,15 +82,19 @@ export default function useScreenshotSource(active: boolean): IScreenshotSource 
 
   const {
     paste, cancel
-  } = useImagePaste(active && !capturing, ({
-    blob
-  }) => {
-    void load(blob);
-  }, message => {
-    if (!document.querySelector("dialog[open]")) {
-      setErrorMessage(message);
-    }
-  });
+  } = useImagePaste(
+      active && !capturing,
+      ({
+        blob
+      }) => {
+        void load(blob);
+      },
+      message => {
+        if (!document.querySelector("dialog[open]")) {
+          setErrorMessage(message);
+        }
+      }
+  );
 
   useLayoutEffect(() => {
     const slot = sourceRef.current;
@@ -174,6 +179,9 @@ export default function useScreenshotSource(active: boolean): IScreenshotSource 
     initialMarks,
     capturing,
     errorMessage,
+    dismissError: () => {
+      setErrorMessage("");
+    },
     load,
     clearBoard,
     paste: () => {

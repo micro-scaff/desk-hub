@@ -1,7 +1,20 @@
 .selection {
   position: absolute;
+}
+
+.selection[data-overlay="true"] {
   box-shadow: 0 0 0 100vmax #05061178;
+}
+
+.selection[data-overlay="true"],
+.selection[data-crop="true"] {
   outline: 2px solid var(--accent);
+}
+
+.mask {
+  position: absolute;
+  inset: 0;
+  background: #05061178;
 }
 
 .handle {

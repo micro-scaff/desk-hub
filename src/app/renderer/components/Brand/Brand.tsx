@@ -1,14 +1,18 @@
 import styles from "./Brand.module.css";
 
+interface IProps {
+  onHome?: () => void;
+}
+
 export default function Brand({
   onHome
-}: { onHome?: () => void }): React.JSX.Element {
+}: IProps): React.JSX.Element {
   return (
     <button
       type="button"
       className={styles.brand}
       aria-label="DeskHub，返回首页"
-      title={onHome ? "返回首页" : "请先启用工具"}
+      data-tip={onHome ? "返回首页" : "请先启用工具"}
       disabled={!onHome}
       onClick={onHome}>
       <svg
@@ -48,7 +52,6 @@ export default function Brand({
           opacity=".16"
           d="M2 36V18Q2 15 5 15H13Q16 15 16 18V28Z" />
       </svg>
-      DeskHub
     </button>
   );
 }

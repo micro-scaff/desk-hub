@@ -13,15 +13,20 @@ import styles from "./Board.module.css";
 interface IProps {
   label: IShape;
   image: IRect;
+  overlay: boolean;
   finish: (value: string) => void;
 }
 
 export default function LabelInput({
-  label, image, finish
+  label, image, overlay, finish
 }: IProps): JSX.Element {
   const [
     p
   ] = label.points;
+
+  const x = (p.x / image.width) * 100;
+
+  const y = (p.y / image.height) * 100;
 
   return (
     <textarea
@@ -32,8 +37,9 @@ export default function LabelInput({
       title="Enter 确认，Shift + Enter 换行，Esc 取消"
       defaultValue={label.text}
       style={{
-        left: `${Math.max(0, Math.min(70, (p.x / image.width) * 100))}%`,
-        top: `${Math.max(0, Math.min(75, (p.y / image.height) * 100))}%`,
+        left: overlay ? `${Math.max(0, Math.min(70, x))}%` : `clamp(0px, ${x}%, 100% - min(8em, 30%))`,
+        top: overlay ? `${Math.max(0, Math.min(75, y))}%` : `clamp(0px, ${y}%, 100% - min(4em, 25%))`,
+        maxWidth: overlay ? undefined : `min(30%, max(8em, ${100 - x}%))`,
         color: label.color,
         background: label.backgroundOpacity ? label.background : undefined
       }}

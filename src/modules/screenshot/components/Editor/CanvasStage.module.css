@@ -1,0 +1,163 @@
+.stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  container-type: inline-size;
+}
+
+.viewport {
+  --dot: var(--border);
+
+  flex: 1;
+  background: radial-gradient(var(--dot) 0.8px, transparent 0.9px) 0 0 / 14px 14px var(--bg);
+  overflow: auto;
+  isolation: isolate;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  scrollbar-gutter: stable both-edges;
+  scrollbar-width: thin;
+  scrollbar-color: var(--drop-border) transparent;
+}
+
+@supports (color: color-mix(in srgb, white, black)) {
+  .viewport {
+    --dot: color-mix(in srgb, var(--bg) 77%, var(--muted));
+
+    background-color: color-mix(in srgb, var(--bg) 97%, black);
+  }
+}
+
+.viewport:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.plane {
+  display: grid;
+  width: max-content;
+  min-width: 100%;
+  height: max-content;
+  min-height: 100%;
+  place-items: center;
+}
+
+.paper {
+  box-shadow:
+    0 0 0 1px #19172a0e,
+    0 2px 4px #1a173108,
+    0 4px 18px #17152914;
+}
+
+.status,
+.status div,
+.status button {
+  display: flex;
+  align-items: center;
+}
+
+.status {
+  flex: none;
+  padding: 0 20px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  height: 40px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--muted);
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.status svg {
+  width: 15px;
+  height: 15px;
+}
+
+.metadata {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  gap: 7px;
+}
+
+.tool,
+.zoom {
+  position: relative;
+  padding-left: 10px;
+}
+
+.tool::before,
+.zoom::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 7px);
+  left: 0;
+  background: var(--border);
+  width: 1px;
+  height: 14px;
+}
+
+.fit {
+  gap: 4px;
+}
+
+.status button {
+  justify-content: center;
+  padding: 0 9px;
+  border-radius: 6px;
+  min-width: 28px;
+  min-height: 28px;
+  gap: 5px;
+}
+
+.zoom button {
+  padding: 0 5px;
+}
+
+.metadata .restore {
+  padding-inline: 5px;
+  color: var(--accent-text);
+}
+
+.zoom .percent {
+  min-width: 49px;
+}
+
+.status button:enabled:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.status button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+@container (width < 770px) {
+  .status {
+    padding: 0 10px;
+  }
+}
+
+@container (width < 700px) {
+  .tool {
+    display: none;
+  }
+}
+
+@container (width < 600px) {
+  .cropSize,
+  .fit svg {
+    display: none;
+  }
+}
+
+@container (width < 455px) {
+  .metadata > :not(.restore) {
+    display: none;
+  }
+}

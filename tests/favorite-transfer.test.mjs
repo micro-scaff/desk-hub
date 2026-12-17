@@ -1,0 +1,120 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import {
+  decodeCsv,
+  encodeCsv
+} from "@/app/main/transfer/csv";
+import planImport from "@/app/main/transfer/planImport";
+import verifySelection from "@/app/main/transfer/verifySelection";
+import {
+  defaultSettings,
+  parseSettings,
+  validFavorites
+} from "@/settings/schema";
+import {
+  toolIds
+} from "@/shared/contracts/tools";
+
+function snapshot(favorites) {
+  return {
+    settings: {
+      ...defaultSettings(true),
+      favorites
+    },
+    tasks: [],
+    notes: [],
+    calendar: [],
+    pets: null
+  };
+}
+
+test("首次使用预置截图组，清空收藏和暂时停用工具后仍保留原始顺序", () => {
+  const initial = [
+    "screenshot",
+    "scroll",
+    "ocr"
+  ];
+
+  assert.deepEqual(parseSettings({}, true).favorites, initial);
+  defaultSettings(false).favorites.pop();
+  assert.deepEqual(defaultSettings(false).favorites, initial);
+  assert.deepEqual(parseSettings({
+    favorites: []
+  }, true).favorites, []);
+  const source = snapshot(toolIds.toReversed()).settings;
+
+  source.enabled.ocr = false;
+  const parsed = parseSettings(source, true);
+
+  assert.deepEqual(parsed, source);
+  assert.notEqual(parsed.favorites, source.favorites);
+});
+
+test("非法或重复的收藏编号在本地回退到初始值，导入文件则明确拒绝", () => {
+  for (const value of [
+    null,
+    "ocr",
+    {},
+    [
+      "tasks",
+      "tasks"
+    ],
+    [
+      "unknown"
+    ],
+    [
+      1
+    ],
+    [
+      ...toolIds,
+      "scroll"
+    ]
+  ]) {
+    assert.equal(validFavorites(value), false);
+    const data = snapshot(value);
+
+    assert.deepEqual(parseSettings(data.settings, true).favorites, defaultSettings(true).favorites);
+    assert.throws(() => {
+      decodeCsv(encodeCsv(data));
+    }, /收藏列表无效/);
+  }
+});
+
+test("旧 CSV 未提供收藏时保留本机顺序，含收藏的备份能改变顺序或主动清空", () => {
+  const local = snapshot([
+    "notes",
+    "tasks"
+  ]);
+
+  function preview(incoming) {
+    return planImport(local, decodeCsv(encodeCsv(incoming)), "DeskHub.csv", true);
+  }
+
+  const old = snapshot(undefined);
+
+  old.settings.closeToTray = false;
+  const legacy = preview(old);
+
+  assert.deepEqual(legacy.next.settings.favorites, local.settings.favorites);
+  assert.equal(legacy.next.settings.closeToTray, false);
+  assert.deepEqual(preview(snapshot([])).next.settings.favorites, []);
+  const reordered = snapshot([
+    "tasks",
+    "notes"
+  ]);
+
+  const plan = preview(reordered);
+
+  assert.deepEqual(plan.next.settings.favorites, reordered.settings.favorites);
+  assert.equal(plan.preview.items.find(row => {
+    return row.key === "settings";
+  }).updated, 1);
+  assert.throws(() => {
+    verifySelection(plan, [
+      "settings"
+    ], snapshot([]), () => {
+      return false;
+    });
+  }, /本机数据已变化/);
+});

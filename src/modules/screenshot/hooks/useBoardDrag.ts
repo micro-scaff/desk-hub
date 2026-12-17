@@ -51,8 +51,8 @@ interface IGesture {
 /** 选区草稿只更新画板，松手后才刷新外层编辑器和工具栏。系统取消手势时丢弃本次草稿。 */
 export default function useBoardDrag(
     {
-      image, canvas, tool, ink, selection, select, commit
-    }: IBoardControls,
+      image, canvas, tool, ink, selection, select, commit, overlay
+    }: IBoardControls & { overlay: boolean },
     append: (mark: IShape) => void
 ): IDragState {
   const {
@@ -96,7 +96,7 @@ export default function useBoardDrag(
       return;
     }
 
-    // 同一次手势使用固定坐标系，避免每个输入事件都强制浏览器重新计算布局。
+    // 浮层坐标固定。主窗口可在手势期间滚动，按最新画布位置换算采样点。
     const bounds = imageBounds(image);
 
     const rect = canvas.current.getBoundingClientRect();
@@ -104,6 +104,9 @@ export default function useBoardDrag(
     const action = beginDrag({
       point: toPoint(event, rect, bounds),
       selection,
+
+      // 主窗口全图已经占满画布，无法再移动。允许直接拖出新框，保留手柄优先级。
+      redraw: !overlay && tool === "select" && selection?.width === bounds.width && selection.height === bounds.height,
       direction: (event.target as HTMLElement).dataset.direction,
       tool,
       ink,
@@ -130,7 +133,9 @@ export default function useBoardDrag(
     const tracker = trackDrag({
       action,
       ratio,
-      rect,
+      rect: overlay ? rect : () => {
+        return canvas.current?.getBoundingClientRect() ?? rect;
+      },
       bounds,
       select,
       commit,
@@ -146,7 +151,7 @@ export default function useBoardDrag(
         draft.dispose();
       }
     };
-    setBox(action.type === "select" ? undefined : selection);
+    setBox(overlay && action.type === "select" ? undefined : selection);
     setDragging(true);
   }
 

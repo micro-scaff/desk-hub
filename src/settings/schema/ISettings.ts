@@ -13,6 +13,7 @@ interface ISettings {
   closeToTray: boolean;
   shortcut: string;
   enabled: Record<TToolId, boolean>;
+  favorites: TToolId[];
 }
 
 export type { ISettings as default };

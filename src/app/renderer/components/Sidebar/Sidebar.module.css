@@ -1,132 +1,165 @@
 .sidebar {
   display: flex;
   flex-direction: column;
-  padding: 24px 14px 12px;
+  align-items: center;
+  position: relative;
+  padding: 16px 0 12px;
   border-right: 1px solid var(--border);
   background: var(--bg);
-  min-width: 0;
   height: 100vh;
   min-height: 0;
   -webkit-app-region: drag;
 }
 
 .sidebar[data-mac="true"] {
-  padding-top: 39px;
+  padding-top: 33px;
 }
 
 .sidebar nav {
-  margin: 15px -7px 10px;
-  padding: 0 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1px 0;
+  width: 100%;
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden auto;
+  gap: 8px;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
+  scrollbar-color: var(--drop-border) transparent;
+  scrollbar-gutter: stable both-edges;
   -webkit-app-region: no-drag;
 }
 
-.sidebar summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 9px 10px;
-  border-radius: var(--control-radius);
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
+.sidebar nav::-webkit-scrollbar {
+  width: 4px;
 }
 
-.sidebar :is(button, summary):focus-visible {
+.sidebar nav::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: var(--drop-border);
+}
+
+.failure button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+
+.sidebar button[data-tip] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border-radius: 12px;
+  width: 46px;
+  height: 46px;
   outline-offset: -2px;
 }
 
-.sidebar summary::-webkit-details-marker {
-  display: none;
+.sidebar .all[data-tip] {
+  flex-direction: column;
+  width: 50px;
+  height: 55px;
+  line-height: 1.2;
+  font-size: 12px;
+  font-weight: 550;
+  gap: 4px;
 }
 
-.sidebar details:not([open]) summary svg {
-  transform: rotate(-90deg);
-}
-
-.sidebar details + details {
-  margin-top: 4px;
-}
-
-.sidebar details[open] + details {
-  margin-top: 12px;
-}
-
-.sidebar :where(nav, footer, [role="listbox"]) button {
-  display: flex;
-  align-items: center;
-  position: relative;
-  padding: 0 12px;
-  border-radius: var(--control-radius);
-  width: 100%;
-  height: 38px;
-  font-size: 14px;
-  font-weight: 500;
-  text-align: left;
-  white-space: nowrap;
-  gap: 10px;
-}
-
-.sidebar nav p {
-  padding: 15px 8px;
-  font-size: 13px;
+.sidebar .add {
+  border: 1px dashed var(--muted);
   color: var(--muted);
 }
 
 .sidebar footer {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
   margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
 }
 
-.sidebar button:where(:enabled):hover,
-.sidebar summary:hover {
+.sidebar footer::before,
+.divider {
+  content: "";
+  flex: none;
+  margin: 12px auto;
+  background: var(--border);
+  width: 40px;
+  height: 1px;
+}
+
+.sidebar button[data-tip]:where(:enabled):hover {
   background: var(--hover);
 }
 
-.sidebar button[aria-current],
-.sidebar button[aria-selected="true"] {
+.sidebar button[data-tip]:is([aria-current], [aria-expanded="true"]) {
   background: var(--accent-soft);
-  font-weight: 600;
   color: var(--accent-text);
 }
 
 .sidebar button[aria-current]::before {
   content: "";
   position: absolute;
-  left: 0;
-  border-radius: 2px;
-  background: currentcolor;
+  top: calc(50% - 9px);
+  left: -10px;
+  border-radius: 4px;
+  background: var(--accent);
   width: 3px;
-  height: 16px;
+  height: 18px;
 }
 
-@media (height <= 700px) {
-  .sidebar[data-mac="true"] {
-    padding-top: 33px;
-  }
+.sidebar[data-expanded="false"] button[data-tip]:hover::after,
+.sidebar[data-expanded="false"]:not(:has(button[data-tip]:hover)) button[data-tip]:focus-visible::after {
+  content: attr(data-tip);
+  position: fixed;
+  left: 72px;
+  z-index: 30;
+  padding: 7px 11px;
+  border: 1px solid #fff2;
+  border-radius: 7px;
+  box-shadow: var(--shadow);
+  background: #23232d;
+  width: max-content;
+  line-height: 1.5;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: white;
+  pointer-events: none;
+  animation: hint 120ms ease-out 300ms backwards;
+}
 
-  .sidebar nav button {
-    height: 34px;
-  }
+.failure {
+  display: flex;
+  align-items: center;
+  position: fixed;
+  bottom: 16px;
+  left: 94px;
+  z-index: 10;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  color: var(--danger);
+  gap: 8px;
+  -webkit-app-region: no-drag;
+}
 
-  .sidebar summary {
-    padding-block: 6px;
+@keyframes hint {
+  from {
+    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .sidebar button,
-  .sidebar summary {
+  .sidebar button {
     transition:
       background-color 150ms,
       color 150ms;
-  }
-
-  .sidebar summary svg {
-    transition: transform 150ms;
   }
 }

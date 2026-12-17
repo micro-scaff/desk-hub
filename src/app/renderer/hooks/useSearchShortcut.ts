@@ -1,9 +1,6 @@
 import {
   useEffect
 } from "react";
-import type {
-  RefObject
-} from "react";
 
 interface ISearchShortcut {
   label: string;
@@ -11,7 +8,7 @@ interface ISearchShortcut {
 }
 
 /** 截图优先使用已注册的系统快捷键。必要时为窗口内搜索加上 Shift。 */
-export default function useSearchShortcut(inputRef: RefObject<HTMLInputElement | null>, shift: boolean): ISearchShortcut {
+export default function useSearchShortcut(open: () => void, shift: boolean): ISearchShortcut {
   const {
     mac
   } = window.deskHub;
@@ -21,13 +18,28 @@ export default function useSearchShortcut(inputRef: RefObject<HTMLInputElement |
       const command = mac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
 
       if (!command || event.altKey || event.shiftKey !== shift || event.code !== "KeyK"
-        || event.defaultPrevented || event.isComposing || document.querySelector("dialog[open]")) {
+        || event.defaultPrevented || event.isComposing) {
+        return;
+      }
+
+      const dialog = document.querySelector("dialog[open]");
+
+      if (dialog) {
+
+        // 已打开搜索时再次按下快捷键可以覆盖原查询，其它对话框不响应。
+        const input = dialog.querySelector<HTMLInputElement>("input[aria-controls='tool-matches']");
+
+        if (input) {
+          event.preventDefault();
+          input.focus();
+          input.select();
+        }
+
         return;
       }
 
       event.preventDefault();
-      inputRef.current?.focus();
-      inputRef.current?.select();
+      open();
     }
 
     window.addEventListener("keydown", focusSearch);
@@ -36,7 +48,7 @@ export default function useSearchShortcut(inputRef: RefObject<HTMLInputElement |
       window.removeEventListener("keydown", focusSearch);
     };
   }, [
-    inputRef,
+    open,
     mac,
     shift
   ]);

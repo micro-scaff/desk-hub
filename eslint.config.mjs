@@ -97,6 +97,7 @@ export default [
   {
     ignores: [
       "out/**",
+      ".agents",
       "release/**",
       "release-archive/**"
     ]

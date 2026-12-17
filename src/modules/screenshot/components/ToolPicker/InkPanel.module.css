@@ -106,7 +106,76 @@
 }
 
 @container (max-width: 850px) {
-  .panel .colors button:nth-child(n + 4) {
+  .panel:not([data-popup="true"]) .colors button:nth-child(n + 4) {
     display: none;
   }
+}
+
+.selection {
+  display: contents;
+}
+
+.panel[data-popup="true"] {
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-height: 0;
+  font-size: 13px;
+  gap: 10px;
+}
+
+.panel[data-popup="true"] > label,
+.panel[data-popup="true"] > select {
+  flex: 1 1 140px;
+  justify-content: space-between;
+}
+
+.panel[data-popup="true"] input,
+.panel[data-popup="true"] select {
+  height: 30px;
+}
+
+.panel[data-popup="true"] input[type="number"] {
+  width: 56px;
+}
+
+.panel[data-popup="true"] .selection {
+  display: flex;
+  align-items: center;
+  order: -2;
+  width: 100%;
+  gap: 4px;
+}
+
+.panel[data-popup="true"] .selection span {
+  margin-right: auto;
+}
+
+.panel[data-popup="true"] > input,
+.panel[data-popup="true"] .palette,
+.panel[data-popup="true"] .colors {
+  order: -1;
+}
+
+.panel[data-popup="true"] .colors {
+  flex: 1;
+  justify-content: center;
+  gap: 10px;
+}
+
+.panel[data-popup="true"] .nibs {
+  gap: 4px;
+}
+
+.panel[data-popup="true"] .nibs button,
+.panel[data-popup="true"] .colors button {
+  display: inline-flex;
+  width: 25px;
+  min-width: 25px;
+  height: 25px;
+}
+
+.panel[data-popup="true"] .colors button:focus-visible {
+  outline-offset: 3px;
 }

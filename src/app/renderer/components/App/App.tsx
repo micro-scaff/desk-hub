@@ -34,7 +34,7 @@ const loading = (
   <div
     className={styles.loading}
     role="status">
-正在加载…
+    正在加载…
   </div>
 );
 
@@ -44,6 +44,18 @@ export default function App({
   const {
     page, backTarget, opened, visible, image, navigate, extract
   } = useToolNavigation(prefs.enabled);
+
+  const [
+    library,
+    setLibrary
+  ] = useState<TPage>();
+
+  const expanded = library === page;
+
+  // 来自托盘、快捷键或识别流程的跳转也要收起工具面板。
+  if (library && !expanded) {
+    setLibrary(undefined);
+  }
 
   const [
     versions,
@@ -86,7 +98,8 @@ export default function App({
       current = false;
     };
   }, [
-    prefs
+    prefs.enabled.screenshot,
+    prefs.shortcut
   ]);
 
   return (
@@ -94,43 +107,58 @@ export default function App({
       className={styles.frame}
       data-mac={window.deskHub.mac}>
       <Sidebar
-        alternateSearch={prefs.enabled.screenshot && prefs.shortcut === (window.deskHub.mac ? "Command+K" : "Control+K")}
+        saved={prefs.favorites}
+        expanded={expanded}
+        setExpanded={open => {
+          setLibrary(open ? page : undefined);
+        }}
+        alternateSearch={
+          prefs.enabled.screenshot && prefs.shortcut === (window.deskHub.mac ? "Command+K" : "Control+K")
+        }
         visible={visible}
         page={page}
         navigate={navigate} />
 
-      <main className={styles.workspace}>
-        {visible.filter(id => {
-          return opened.has(id);
-        }).map(id => {
-          return (
-            <div
-              key={`${id}-${versions[id] ?? 0}`}
-              className={styles.page}
-              hidden={page !== id}>
-              <Suspense fallback={loading}>
-                {renderTool({
-                  id,
-                  active: page === id,
-                  shortcut: prefs.shortcut,
-                  openSettings: () => {
-                    return navigate("settings");
-                  },
-                  extractText: prefs.enabled.ocr ? extract : undefined,
-                  image
-                })}
-              </Suspense>
-            </div>
-          );
-        })}
+      <main
+        className={styles.workspace}
+        inert={expanded}>
+        {visible.
+            filter(id => {
+              return opened.has(id);
+            }).
+            map(id => {
+              return (
+                <div
+                  key={`${id}-${versions[id] ?? 0}`}
+                  className={styles.page}
+                  hidden={page !== id}>
+                  <Suspense fallback={loading}>
+                    {renderTool({
+                      id,
+                      active: page === id,
+                      shortcut: prefs.shortcut,
+                      openSettings: () => {
+                        return navigate("settings");
+                      },
+                      extractText: prefs.enabled.ocr ? extract : undefined,
+                      image
+                    })}
+                  </Suspense>
+                </div>
+              );
+            })}
 
         {page === "settings" && (
           <Suspense fallback={loading}>
             <Preferences
               prefs={prefs}
-              onBack={backTarget ? () => {
-                navigate(backTarget);
-              } : undefined} />
+              onBack={
+                backTarget
+                  ? () => {
+                    navigate(backTarget);
+                  }
+                  : undefined
+              } />
           </Suspense>
         )}
       </main>
@@ -142,9 +170,10 @@ export default function App({
           <CircleAlert size={17} />
           {warning}
 
-          <button onClick={() => {
-            navigate("settings");
-          }}>
+          <button
+            onClick={() => {
+              navigate("settings");
+            }}>
             打开设置
           </button>
 

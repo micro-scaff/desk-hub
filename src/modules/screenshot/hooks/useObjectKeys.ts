@@ -5,21 +5,22 @@ import {
 import type {
   IBoardControls
 } from "../types";
+import hasEditorMenu from "./hasEditorMenu";
 
 export default function useObjectKeys(
     {
-      tool, objects, marks, choose, remove, duplicate, canvas, setTool
-    }: IBoardControls,
+      tool, objects, marks, choose, remove, duplicate, canvas, setTool, overlay
+    }: IBoardControls & { overlay: boolean },
     line: boolean,
     finish: (cancel: boolean) => void
 ): void {
   useEffect(() => {
     function key(event: KeyboardEvent): void {
       if (
-        document.querySelector("[aria-label=\"标注工具\"] [aria-expanded=\"true\"]") ||
         event.isComposing ||
         event.defaultPrevented ||
         !canvas.current?.offsetWidth ||
+        hasEditorMenu(canvas.current) ||
         document.querySelector("dialog[open]") ||
         event.target instanceof HTMLInputElement ||
         event.target instanceof HTMLTextAreaElement ||
@@ -32,7 +33,9 @@ export default function useObjectKeys(
 
       const picking = tool === "object" || tool === "lasso";
 
-      if (line && (event.key === "Enter" || event.key === "Escape")) {
+      const defaultTool = overlay ? "select" : "object";
+
+      if (line && (event.key === "Escape" || (event.key === "Enter" && !(event.target instanceof HTMLButtonElement)))) {
         finish(event.key === "Escape");
       } else if (picking && command && event.code === "KeyA") {
         choose(marks.map(mark => {
@@ -44,8 +47,8 @@ export default function useObjectKeys(
         duplicate();
       } else if (objects.length > 0 && event.key === "Escape") {
         choose([]);
-      } else if (tool !== "select" && event.key === "Escape") {
-        setTool("select");
+      } else if (tool !== defaultTool && event.key === "Escape") {
+        setTool(defaultTool);
       } else {
         return;
       }

@@ -66,3 +66,7 @@
 .form input[type="color"] {
   width: 78px;
 }
+
+.actions[data-compact="true"] {
+  display: contents;
+}

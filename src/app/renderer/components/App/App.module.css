@@ -1,6 +1,6 @@
 .frame {
   display: grid;
-  grid-template-columns: clamp(196px, 18.75vw, 232px) minmax(0, 1fr);
+  grid-template-columns: 80px minmax(0, 1fr);
   height: 100%;
 }
 

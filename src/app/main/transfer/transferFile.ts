@@ -20,12 +20,13 @@ import {
   decodeCsv,
   encodeCsv
 } from "./csv";
+import type ICsvSnapshot from "./ICsvSnapshot";
 import type ISnapshot from "./ISnapshot";
 import replaceFiles from "./replaceFiles";
 
 interface IFile {
   name: string;
-  data: ISnapshot;
+  data: ICsvSnapshot;
 }
 
 const filters = [

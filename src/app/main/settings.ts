@@ -5,6 +5,9 @@ import {
   globalShortcut,
   ipcMain
 } from "electron";
+import type {
+  IpcMainInvokeEvent
+} from "electron";
 
 import parsePreferences from "@/shared/contracts/capture/parsePreferences";
 import {
@@ -13,7 +16,8 @@ import {
 } from "@/platform/storage";
 import {
   defaultSettings,
-  parseSettings
+  parseSettings,
+  validFavorites
 } from "@/settings/schema";
 import type {
   ISettings
@@ -30,6 +34,7 @@ const mac = process.platform === "darwin";
 interface ISettingsService {
   getSettings: () => ISettings;
   saveSettings: (value: ISettings, persist: () => void) => ISettings;
+  saveFavorites: (event: IpcMainInvokeEvent, input: unknown) => ISettings;
 }
 
 function readSettings(): ISettings {
@@ -114,6 +119,26 @@ export function registerSettings(
     return prefs;
   }
 
+  // 收藏只影响主窗口，不重新注册快捷键或更新托盘和截图浮层。
+  function saveFavorites(event: IpcMainInvokeEvent, input: unknown): ISettings {
+    if (!validFavorites(input)) {
+      throw new Error("工具收藏列表无效。");
+    }
+
+    const next = {
+      ...prefs,
+      favorites: [
+        ...input
+      ]
+    };
+
+    writeData("settings", next);
+    prefs = next;
+    event.sender.send("settings:changed", prefs);
+
+    return prefs;
+  }
+
   ipcMain.handle("settings:palette", (_event, input:unknown) => {
     const next = {
       ...prefs,
@@ -125,6 +150,9 @@ export function registerSettings(
   });
   ipcMain.handle("settings:save", (_event, value) => {
     const next = parseSettings(value, mac);
+
+    // 普通设置表单可能仍持有旧快照，保留专用通道刚保存的收藏及调色板。
+    next.favorites = prefs.favorites;
 
     if(prefs.annotation) {
       next.annotation = prefs.annotation;
@@ -159,6 +187,7 @@ export function registerSettings(
     getSettings: () => {
       return prefs;
     },
-    saveSettings
+    saveSettings,
+    saveFavorites
   };
 }

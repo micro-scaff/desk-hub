@@ -79,6 +79,9 @@ const deskHub = {
   saveSettings: (prefs: ISettings): Promise<ISettings> => {
     return ipcRenderer.invoke("settings:save", prefs);
   },
+  saveFavorites: (favorites: TToolId[]): Promise<ISettings> => {
+    return ipcRenderer.invoke("settings:favorites", favorites);
+  },
   onSettings: (callback: (prefs: ISettings) => void) => {
     return listen("settings:changed", callback);
   },

@@ -1,15 +1,14 @@
 import {
-  useLayoutEffect,
-  useRef,
   useState
 } from "react";
-import type {
-  KeyboardEvent as KeyEvent
-} from "react";
+import {
+  createPortal
+} from "react-dom";
 
 import {
-  Search,
-  X
+  CircleAlert,
+  CircleCheck,
+  Star
 } from "lucide-react";
 
 import {
@@ -17,166 +16,183 @@ import {
   toolNames
 } from "@/shared/contracts/tools";
 import type {
+  TPage,
   TToolId
 } from "@/shared/contracts/tools";
 
-import useSearchShortcut from "../../hooks/useSearchShortcut";
-import icons from "../../../registry/icons";
+import useToolDialog from "./useToolDialog";
+import editFavorites from "./editFavorites";
+import navigateResults from "./navigateResults";
+import Matches from "./Matches";
+import SearchHeader from "./SearchHeader";
 import styles from "./ToolSearch.module.css";
 
 interface ISearchProps {
   visible: TToolId[];
-  shift: boolean;
+  favorites: TToolId[];
+  page: TPage;
   select: (id: TToolId) => void;
-  query: string;
-  onSearch: (value: string) => void;
+  close: () => void;
+  change: (next: TToolId[]) => void;
+  shortcut: string;
+  error?: string;
+}
+
+interface IFeedback {
+  message: string;
+  previous?: TToolId[];
 }
 
 export default function ToolSearch({
-  visible, select, query, onSearch, shift
+  visible,
+  favorites,
+  page,
+  select,
+  close,
+  change,
+  shortcut,
+  error
 }: ISearchProps): React.JSX.Element {
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const previousRef = useRef<HTMLElement | null>(null);
+  const [
+    query,
+    setQuery
+  ] = useState("");
 
   const [
-    cursor,
-    setCursor
-  ] = useState(0);
+    manage,
+    setManage
+  ] = useState(false);
 
-  const {
-    label, keys
-  } = useSearchShortcut(inputRef, shift);
+  const [
+    feedback,
+    setFeedback
+  ] = useState<IFeedback>();
 
-  const filter = query.trim();
+  const groups = filterTools(query, visible);
 
-  const matches = filterTools(filter, visible).flatMap(group => {
+  const enabled = favorites.filter(id => {
+    return visible.includes(id);
+  });
+
+  const hits = groups.flatMap(group => {
     return group.ids;
   });
 
-  const current = filter ? (matches[cursor] ?? matches[0]) : undefined;
+  const saved = enabled.filter(id => {
+    return hits.includes(id);
+  });
 
-  function search(value: string): void {
-    onSearch(value);
-    setCursor(0);
+  const searching = Boolean(query.trim());
+
+  const ordered = saved.length > 0 ? [
+    {
+      label: searching ? "搜索结果" : "侧边栏顺序",
+      ids: saved
+    }
+  ] : [];
+
+  if (error && feedback) {
+    setFeedback(undefined);
   }
 
-  useLayoutEffect(() => {
-    if (current) {
-      document.querySelector(`#match-${current}`)?.scrollIntoView({
-        block: "nearest"
-      });
-    }
-  }, [
-    current
-  ]);
+  const ref = useToolDialog(close, manage, query);
 
-  function keyDown(event: KeyEvent<HTMLInputElement>): void {
-    if (event.nativeEvent.isComposing) {
+  function edit(id: TToolId, step: -1 | 0 | 1): void {
+    const next = editFavorites(favorites, visible, id, step);
+
+    const name = toolNames[id];
+
+    const message = favorites.includes(id) ? `已取消收藏「${name}」` : `已收藏「${name}」`;
+
+    setFeedback({
+      previous: favorites,
+      message: step ? `${name}已移至第 ${enabled.indexOf(id) + step + 1} 位` : message
+    });
+    change(next);
+  }
+
+  function view(next: boolean): void {
+    setManage(next);
+    setQuery("");
+    setFeedback(undefined);
+  }
+
+  function undo(): void {
+    if (!feedback?.previous) {
       return;
     }
 
-    if (event.key === "Escape") {
-      event.preventDefault();
-      search("");
-      const target = previousRef.current;
-
-      inputRef.current?.blur();
-
-      // 等搜索结果收起，原先隐藏的导航按钮才可重新获取焦点。
-      window.requestAnimationFrame(() => {
-        target?.focus();
-      });
-    } else if (current && event.key === "Enter") {
-      event.preventDefault();
-      select(current);
-    } else if (current && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
-      event.preventDefault();
-      const step = event.key === "ArrowDown" ? 1 : -1;
-
-      setCursor((matches.indexOf(current) + matches.length + step) % matches.length);
-    }
+    change(feedback.previous);
+    setFeedback({
+      message: "已撤销上一步"
+    });
+    ref.current?.querySelector("input")?.focus({
+      preventScroll: true
+    });
   }
 
-  return (
-    <>
-      <div className={styles.search}>
-        <label>
-          <Search
-            size={16}
-            aria-hidden />
+  const info = manage ? "用上下箭头调整侧边栏顺序" : "点星标收藏，工具会出现在左侧";
 
-          <input
-            ref={inputRef}
-            type="search"
-            role="combobox"
-            aria-label="搜索工具"
-            aria-expanded={Boolean(filter)}
-            aria-controls={filter ? "tool-matches" : undefined}
-            aria-activedescendant={current && `match-${current}`}
-            aria-keyshortcuts={keys}
-            placeholder="搜索工具"
-            value={query}
-            onFocus={event => {
-              if (event.relatedTarget instanceof HTMLElement && !event.relatedTarget.closest(`.${styles.search}`)) {
-                previousRef.current = event.relatedTarget;
-              }
+  const hint = searching ? `找到 ${(manage ? saved : hits).length} 个工具` : info;
+
+  const Status = error ? CircleAlert : (feedback ? CircleCheck : Star);
+
+  return createPortal(
+      <>
+        <div
+          className={styles.cover}
+          aria-hidden
+          onClick={close} />
+
+        <dialog
+          ref={ref}
+          id="tool-library"
+          className={styles.picker}
+          aria-labelledby="library-title"
+          onKeyDown={navigateResults}>
+          <SearchHeader
+            total={visible.length}
+            count={enabled.length}
+            shortcut={shortcut}
+            query={query}
+            manage={manage}
+            setQuery={value => {
+              setQuery(value);
+              setFeedback(undefined);
             }}
-            onChange={event => {
-              search(event.target.value);
+            toggle={() => {
+              return view(!manage);
             }}
-            onKeyDown={keyDown} />
+            close={close} />
 
-          {!query && (
-            <kbd>
-              {label}
-            </kbd>
-          )}
-        </label>
+          <Matches
+            groups={manage ? ordered : groups}
+            page={page}
+            favorites={favorites}
+            manage={manage}
+            searching={searching}
+            empty={visible.length === 0}
+            select={select}
+            edit={edit}
+            browse={() => {
+              return view(false);
+            }} />
 
-        {query && (
-          <button
-            aria-label="清空工具搜索"
-            onClick={() => {
-              inputRef.current?.focus();
-              search("");
-            }}>
-            <X size={15} />
-          </button>
-        )}
-      </div>
+          <footer className={styles.status}>
+            <span
+              role="status"
+              data-error={Boolean(error)}>
+              <Status
+                size={16}
+                aria-hidden />
 
-      {filter && (
-        <div className={styles.results}>
-          <p role="status">
-            {matches.length > 0 ? `找到 ${matches.length} 个工具` : "未找到匹配的工具"}
-          </p>
+              {error || feedback?.message || hint}
+            </span>
 
-          <div
-            role="listbox"
-            id="tool-matches"
-            aria-label="匹配的工具">
-            {matches.map(id => {
-              const Icon = icons[id];
-
-              return (
-                <button
-                  key={id}
-                  role="option"
-                  tabIndex={-1}
-                  id={`match-${id}`}
-                  aria-selected={current === id}
-                  onClick={() => {
-                    select(id);
-                  }}>
-                  <Icon size={17} />
-                  {toolNames[id]}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </>
+            {!error && feedback?.previous && <button onClick={undo}>撤销</button>}
+          </footer>
+        </dialog>
+      </>,
+      document.body
   );
 }

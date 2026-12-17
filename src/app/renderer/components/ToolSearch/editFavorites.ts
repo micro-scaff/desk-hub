@@ -1,0 +1,47 @@
+import type {
+  TToolId
+} from "@/shared/contracts/tools";
+
+/** 使用完整收藏顺序。排序只交换两个可见位置，保留中间被停用的工具。 */
+export default function editFavorites(
+    favorites: TToolId[],
+    visible: TToolId[],
+    id: TToolId,
+    step: -1 | 0 | 1 = 0
+): TToolId[] {
+  if (!visible.includes(id)) {
+    return favorites;
+  }
+
+  const index = favorites.indexOf(id);
+
+  if (!step) {
+    return index === -1 ? [
+      ...favorites,
+      id
+    ] : favorites.filter(item => {
+      return item !== id;
+    });
+  }
+
+  if (index === -1) {
+    return favorites;
+  }
+
+  for (let i = index + step; i >= 0 && i < favorites.length; i += step) {
+    const neighbor = favorites[i];
+
+    if (visible.includes(neighbor)) {
+      const next = [
+        ...favorites
+      ];
+
+      next[index] = neighbor;
+      next[i] = id;
+
+      return next;
+    }
+  }
+
+  return favorites;
+}

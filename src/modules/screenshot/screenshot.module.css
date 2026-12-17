@@ -7,11 +7,9 @@
   gap: 16px;
 }
 
-.fileControls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+.page[data-editing="true"] {
+  padding: 0;
+  gap: 0;
 }
 
 .header {
@@ -54,7 +52,37 @@
 }
 
 .error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   color: var(--danger);
+}
+
+.error button {
+  display: grid;
+  flex: none;
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+}
+
+.error button:hover {
+  background: var(--hover);
+}
+
+.page[data-editing="true"] .error {
+  position: absolute;
+  top: 132px;
+  left: 50%;
+  z-index: 4;
+  padding: 6px 8px 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  transform: translateX(-50%);
 }
 
 .dropHint {

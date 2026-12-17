@@ -1,173 +1,193 @@
 import {
-  useState,
-  useLayoutEffect,
   useRef
 } from "react";
 
 import {
+  LayoutGrid,
+  Plus,
   Settings2,
-  ChevronDown
+  X
 } from "lucide-react";
 
 import {
-  filterTools,
-  toolNames,
-  toolGroups
+  toolNames
 } from "@/shared/contracts/tools";
 import type {
   TPage,
   TToolId
 } from "@/shared/contracts/tools";
 
-import Brand from "../Brand/Brand";
 import icons from "../../../registry/icons";
+import useSearchShortcut from "../../hooks/useSearchShortcut";
+import Brand from "../Brand/Brand";
 import ToolSearch from "../ToolSearch/ToolSearch";
+import sidebarState from "./sidebarState";
+import useFavorites from "./useFavorites";
+import useSidebarFocus from "./useSidebarFocus";
 import styles from "./Sidebar.module.css";
 
 interface ISidebarProps {
   visible: TToolId[];
+  saved: TToolId[];
   alternateSearch: boolean;
   page: TPage;
   navigate: (page: TPage) => void;
+  expanded: boolean;
+  setExpanded: (expanded: boolean) => void;
 }
 
 export default function Sidebar({
-  visible, page, navigate, alternateSearch
+  visible,
+  saved,
+  page,
+  navigate,
+  alternateSearch,
+  expanded,
+  setExpanded
 }: ISidebarProps): React.JSX.Element {
-  const navRef = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLElement>(null);
 
-  const focusSelectionRef = useRef(false);
+  const {
+    favorites, error, change, dismissError
+  } = useFavorites(saved);
 
-  const [
-    search,
-    setSearch
-  ] = useState({
-    page,
-    query: ""
-  });
+  const {
+    home, shortcuts, allCurrent
+  } = sidebarState(visible, favorites, page);
 
-  // 托盘和跨工具跳转时同步退出搜索。
-  if (search.page !== page) {
-    setSearch({
-      page,
-      query: ""
-    });
+  const focus = useSidebarFocus(ref, expanded, page, favorites);
+
+  function toggle(): void {
+    if (expanded) {
+      focus.restore();
+    } else {
+      focus.remember();
+    }
+
+    setExpanded(!expanded);
   }
 
-  const filtering = Boolean(search.query.trim());
-
-  const home = visible.at(0);
-
-  const groups = filterTools("", visible);
-
-  useLayoutEffect(() => {
-    if (filtering) {
-      return;
-    }
-
-    const button = navRef.current?.querySelector<HTMLButtonElement>("button[aria-current]");
-
-    const group = button?.closest("details");
-
-    if (group && button) {
-      group.open = true;
-      button.scrollIntoView({
-        block: "nearest"
-      });
-
-      if (focusSelectionRef.current) {
-        button.focus();
-      }
-    }
-
-    focusSelectionRef.current = false;
-  }, [
-    search,
-    filtering
-  ]);
+  const {
+    label, keys
+  } = useSearchShortcut(toggle, alternateSearch);
 
   function select(next: TPage): void {
-    focusSelectionRef.current = filtering;
-    setSearch({
-      page: next,
-      query: ""
-    });
+    setExpanded(false);
     navigate(next);
   }
 
   return (
     <aside
+      ref={ref}
+      id="sidebar"
       className={styles.sidebar}
+      aria-label="工具导航"
+      data-expanded={expanded}
       data-mac={window.deskHub.mac}>
       <Brand onHome={home ? () => {
-        select(home);
+        return select(home);
       } : undefined} />
 
-      <ToolSearch
-        shift={alternateSearch}
-        query={search.query}
-        visible={visible}
-        select={select}
-        onSearch={query => {
-          setSearch({
-            page,
-            query
-          });
-        }} />
+      <button
+        type="button"
+        className={styles.all}
+        aria-label="全部工具"
+        data-tip={`全部工具  ${label}`}
+        aria-haspopup="dialog"
+        aria-expanded={expanded}
+        aria-controls={expanded ? "tool-library" : undefined}
+        aria-current={allCurrent ? "location" : undefined}
+        aria-keyshortcuts={keys}
+        onClick={toggle}>
+        <LayoutGrid
+          size={21}
+          strokeWidth={1.8}
+          aria-hidden />
+        全部
+      </button>
 
-      <nav
-        ref={navRef}
-        aria-label="工具"
-        hidden={filtering}>
-        {groups.map(({
-          label, ids
-        }) => {
-          const selected = page !== "settings" && ids.includes(page);
+      <span className={styles.divider} />
+
+      <nav aria-label="收藏的工具">
+        {shortcuts.map(id => {
+          const Icon = icons[id];
 
           return (
-            <details
-              key={label}
-              open={selected || (label === "日常办公" && page !== "settings" && toolGroups[0].ids.includes(page))}>
-              <summary>
-                {label}
-                <ChevronDown size={15} />
-              </summary>
-
-              {ids.map(id => {
-                const Icon = icons[id];
-
-                return (
-                  <button
-                    key={id}
-                    aria-current={page === id ? "page" : undefined}
-                    onClick={() => {
-                      select(id);
-                    }}>
-                    <Icon
-                      size={17}
-                      strokeWidth={1.8} />
-
-                    {toolNames[id]}
-                  </button>
-                );
-              })}
-            </details>
+            <button
+              type="button"
+              key={id}
+              aria-label={toolNames[id]}
+              data-tip={toolNames[id]}
+              data-tool={id}
+              aria-current={id === page ? "page" : undefined}
+              onClick={() => {
+                return select(id);
+              }}>
+              <Icon
+                size={21}
+                strokeWidth={1.8}
+                aria-hidden />
+            </button>
           );
         })}
 
-        {groups.length === 0 && <p>请在设置中启用工具</p>}
+        {shortcuts.length === 0 && (
+          <button
+            type="button"
+            className={styles.add}
+            aria-label="添加收藏"
+            data-tip="添加收藏"
+            aria-haspopup="dialog"
+            aria-expanded={expanded}
+            onClick={toggle}>
+            <Plus
+              size={19}
+              aria-hidden />
+          </button>
+        )}
       </nav>
 
       <footer>
         <button
+          type="button"
           aria-current={page === "settings" ? "page" : undefined}
+          aria-label="设置"
+          data-tip="设置"
           onClick={() => {
-            select("settings");
+            return select("settings");
           }}>
-          <Settings2 size={18} />
-          设置
+          <Settings2
+            size={21}
+            strokeWidth={1.8}
+            aria-hidden />
         </button>
       </footer>
+
+      {expanded && (
+        <ToolSearch
+          visible={visible}
+          favorites={favorites}
+          page={page}
+          shortcut={label}
+          change={change}
+          select={select}
+          close={toggle}
+          error={error} />
+      )}
+
+      {error && !expanded && (
+        <div
+          role="alert"
+          className={styles.failure}>
+          {error}
+
+          <button
+            aria-label="关闭收藏提示"
+            onClick={dismissError}>
+            <X size={16} />
+          </button>
+        </div>
+      )}
     </aside>
   );
 }

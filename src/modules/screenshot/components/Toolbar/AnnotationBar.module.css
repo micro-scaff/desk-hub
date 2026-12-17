@@ -1,0 +1,145 @@
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  padding: 0 19px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  width: 100%;
+  height: 48px;
+  gap: 5px;
+}
+
+.bar :where(button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border-radius: 8px;
+  min-width: 33px;
+  height: 32px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  gap: 5px;
+}
+
+.bar svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.85;
+}
+
+.bar > span {
+  margin: 0 7px;
+  border-right: 1px solid var(--border);
+  height: 20px;
+}
+
+.undo {
+  margin-left: auto;
+}
+
+.menu {
+  position: relative;
+}
+
+.bar .style {
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 12px;
+  gap: 8px;
+}
+
+.style span {
+  border: 1px solid var(--drop-border);
+  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+}
+
+.style svg {
+  width: 14px;
+  height: 14px;
+}
+
+.more,
+.properties {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  width: max-content;
+  max-height: calc(100vh - 160px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.more {
+  display: grid;
+  min-width: 144px;
+  gap: 3px;
+}
+
+.more button {
+  justify-content: flex-start;
+  padding: 0 12px;
+  gap: 8px;
+}
+
+.more svg {
+  width: 16px;
+}
+
+.more button:last-child {
+  position: relative;
+  margin-top: 7px;
+  color: var(--danger);
+}
+
+.more button:last-child::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: 5px;
+  left: 5px;
+  border-top: 1px solid var(--border);
+}
+
+.properties {
+  padding: 14px;
+  width: 348px;
+}
+
+.bar button:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.bar button[aria-pressed="true"],
+.bar button[aria-expanded="true"] {
+  background: var(--accent-soft);
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+@container (max-width: 900px) {
+  .bar {
+    padding-inline: 12px;
+    gap: 2px;
+  }
+
+  .bar > span {
+    margin-inline: 4px;
+  }
+
+  .bar :where(button) {
+    padding-inline: 7px;
+  }
+}

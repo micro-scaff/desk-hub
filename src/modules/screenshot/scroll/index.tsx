@@ -7,7 +7,9 @@ import type {
 } from "react";
 
 import {
-  ScanLine
+  ScanLine,
+  RefreshCcw,
+  X
 } from "lucide-react";
 
 import {
@@ -17,6 +19,7 @@ import {
   describeError
 } from "@/shared/utils/image";
 
+import page from "../screenshot.module.css";
 import {
   Editor
 } from "../components";
@@ -80,55 +83,79 @@ export default function ScrollCapture({
   }
 
   return (
-    <section className={styles.page}>
-      <header>
-        <h1>滚动截图</h1>
-
-        <button
-          className="btn primary"
-          disabled={busy}
-          onClick={start}>
-          <ScanLine />
-          {busy ? "截图中…" : "开始滚动截图"}
-        </button>
-      </header>
-
+    <section
+      className={page.page}
+      data-editing={Boolean(url)}>
       {message && (
-        <p role="alert">
+        <div
+          role="alert"
+          className={page.error}>
           {message}
-        </p>
+
+          <button
+            aria-label="关闭错误提示"
+            onClick={() => {
+              setMessage("");
+            }}>
+            <X size={16} />
+          </button>
+        </div>
       )}
 
       {url ? (
         <Editor
           active={active}
           key={url}
+          long
           source={url}
+          controls={(
+            <button
+              className={styles.retake}
+              disabled={busy}
+              onClick={start}>
+              <RefreshCcw size={15} />
+              {busy ? "截图中…" : "重新截图"}
+            </button>
+          )}
           onExtractText={onExtractText} />
       ) : (
-        <div className={styles.guide}>
-          <FileArtwork kind="scroll" />
-          <h2>向下滚动，截取完整长图</h2>
+        <>
+          <header className={page.header}>
+            <h1>滚动截图</h1>
 
-          <ol>
-            <li>
-              <strong>框选正文</strong>
-              <span>避开网页或文档中固定的页眉和工具栏。</span>
-            </li>
+            <button
+              className="btn primary"
+              disabled={busy}
+              onClick={start}>
+              <ScanLine />
+              {busy ? "截图中…" : "开始滚动截图"}
+            </button>
+          </header>
 
-            <li>
-              <strong>向下滚动</strong>
-              <span>每次不超过半屏，等浮窗显示的高度增加后再继续。</span>
-            </li>
+          <div className={styles.guide}>
+            <FileArtwork kind="scroll" />
+            <h2>向下滚动，截取完整长图</h2>
 
-            <li>
-              <strong>完成截图</strong>
-              <span>点击浮窗的「完成」，即可标注、复制或保存长图。</span>
-            </li>
-          </ol>
+            <ol>
+              <li>
+                <strong>框选正文</strong>
+                <span>避开网页或文档中固定的页眉和工具栏。</span>
+              </li>
 
-          <p>3 分钟后自动进入编辑器。取消会丢弃本次截图。</p>
-        </div>
+              <li>
+                <strong>向下滚动</strong>
+                <span>每次不超过半屏，等浮窗显示的高度增加后再继续。</span>
+              </li>
+
+              <li>
+                <strong>完成截图</strong>
+                <span>点击浮窗的「完成」，即可标注、复制或保存长图。</span>
+              </li>
+            </ol>
+
+            <p>3 分钟后自动进入编辑器。取消会丢弃本次截图。</p>
+          </div>
+        </>
       )}
     </section>
   );

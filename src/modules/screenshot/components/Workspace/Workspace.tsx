@@ -20,10 +20,11 @@ import styles from "./Workspace.module.css";
 interface IProps {
   load: (input: Blob, options: undefined, initialMarks?: TAnnotation[]) => Promise<void>;
   disabled: boolean;
+  compact?: boolean;
 }
 
 export default function Workspace({
-  load, disabled
+  load, disabled, compact
 }: IProps): React.JSX.Element {
   const [
     panel,
@@ -34,10 +35,13 @@ export default function Workspace({
     setPanel("");
   }
 
-  const nextRef = useRef<{
-    file: Blob;
-    marks?: TAnnotation[];
-  } | undefined>(undefined);
+  const nextRef = useRef<
+    | {
+        file: Blob;
+        marks?: TAnnotation[];
+      }
+    | undefined
+  >(undefined);
 
   useEffect(() => {
     if (panel || !nextRef.current) {
@@ -64,7 +68,9 @@ export default function Workspace({
   }
 
   return (
-    <div className={styles.actions}>
+    <div
+      className={styles.actions}
+      data-compact={compact}>
       <button
         className="btn"
         disabled={disabled}
@@ -85,7 +91,7 @@ export default function Workspace({
         历史
       </button>
 
-      <PinManager />
+      <PinManager compact={compact} />
 
       {panel === "whiteboard" && (
         <Whiteboard

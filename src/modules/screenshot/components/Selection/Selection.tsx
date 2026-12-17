@@ -69,19 +69,47 @@ const handles = [
 export default function Selection({
   selection, width, height, tool, overlay, dragging, hasMarks, select
 }: ISelectionProps): JSX.Element {
-  const controls = tool !== "object" && tool !== "lasso";
+  const controls = overlay ? tool !== "object" && tool !== "lasso" : tool === "select";
+
+  const cropped = selection && (selection.width !== width || selection.height !== height);
+
+  const cursor = tool === "select" && (overlay || cropped) ? "move" : (tool === "text" ? "text" : "crosshair");
+
+  const left = `${((selection?.x ?? 0) / width) * 100}%`;
+
+  const top = `${((selection?.y ?? 0) / height) * 100}%`;
+
+  const right = selection && `${((selection.x + selection.width) / width) * 100}%`;
+
+  const bottom = selection && `${((selection.y + selection.height) / height) * 100}%`;
 
   return (
     <>
+      {!overlay && cropped && (
+        <div
+          className={styles.mask}
+          style={{
+            clipPath: `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${left} ${top}, ${right} ${top}, ${right} ${bottom}, ${left} ${bottom}, ${left} ${top})`,
+            cursor: controls ? "crosshair" : "default"
+          }}
+          onPointerDown={event => {
+            if (!controls) {
+              event.stopPropagation();
+            }
+          }} />
+      )}
+
       {selection ? (
         <div
           className={styles.selection}
+          data-overlay={overlay}
+          data-crop={controls}
           style={{
-            left: `${selection.x / width * 100}%`,
-            top: `${selection.y / height * 100}%`,
+            left,
+            top,
             width: `${selection.width / width * 100}%`,
             height: `${selection.height / height * 100}%`,
-            cursor: tool === "select" ? "move" : (tool === "text" ? "text" : "crosshair")
+            cursor: !overlay && tool === "object" ? "default" : cursor
           }}>
           {controls && handles.map(([
             direction,

@@ -4,6 +4,9 @@ import {
 import type {
   JSX
 } from "react";
+import {
+  createPortal
+} from "react-dom";
 
 import {
   Pin
@@ -11,7 +14,9 @@ import {
 
 import PinPanel from "./PinPanel";
 
-export default function PinManager(): JSX.Element {
+export default function PinManager({
+  compact
+}: { compact?: boolean }): JSX.Element {
   const [
     open,
     setOpen
@@ -27,15 +32,17 @@ export default function PinManager(): JSX.Element {
         }}
         title="贴图管理">
         <Pin />
-        贴图
+        {compact ? "贴图管理" : "贴图"}
       </button>
 
-      {open && (
-        <PinPanel
-          close={() => {
-            setOpen(false);
-          }} />
-      )}
+      {open &&
+        createPortal(
+            <PinPanel
+              close={() => {
+                setOpen(false);
+              }} />,
+            document.body
+        )}
     </>
   );
 }

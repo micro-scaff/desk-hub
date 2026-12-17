@@ -79,13 +79,6 @@ export default function Board(props: IBoardProps): JSX.Element {
     overlay
   ]);
 
-  const boardSize = overlay
-    ? {}
-    : {
-      width: `min(100cqw, ${(100 * width) / height}cqh)`,
-      height: `min(100cqh, ${(100 * height) / width}cqw)`
-    };
-
   function finish(value: string): void {
     if (label && value.trim() && label.text !== value) {
       const next = {
@@ -110,7 +103,6 @@ export default function Board(props: IBoardProps): JSX.Element {
       className={styles.board}
       data-overlay={overlay}
       data-dragging={active}
-      style={boardSize}
       onPointerDown={picking ? edit.start : start}
       onPointerMove={event => {
         if (picking) {
@@ -187,6 +179,7 @@ export default function Board(props: IBoardProps): JSX.Element {
         <LabelInput
           label={label}
           image={bounds}
+          overlay={overlay}
           finish={finish} />
       )}
     </div>

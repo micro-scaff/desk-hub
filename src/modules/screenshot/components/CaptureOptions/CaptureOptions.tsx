@@ -6,6 +6,7 @@ import {
 
 import {
   ScanLine,
+  RefreshCcw,
   ChevronDown,
   Timer,
   X
@@ -18,11 +19,14 @@ import styles from "./CaptureOptions.module.css";
 interface IProps {
   load: (input: "capture", options?: ICaptureOptions) => Promise<void>;
   capturing: boolean;
+  editing?: boolean;
 }
 
 export default function CaptureOptions({
-  load, capturing
+  load, capturing, editing = false
 }: IProps): React.JSX.Element {
+  const buttonStyle = editing ? "btn" : "btn primary";
+
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const [
@@ -66,13 +70,15 @@ export default function CaptureOptions({
 
     const rect = button.getBoundingClientRect();
 
-    dialog.style.right = `${Math.max(12, window.innerWidth - rect.right)}px`;
+    dialog.style.right = `${Math.max(12, Math.min(window.innerWidth - 358, window.innerWidth - rect.right))}px`;
     dialog.style.top = `${Math.min(rect.bottom + 8, window.innerHeight - 380)}px`;
     dialog.showModal();
   }
 
   return (
-    <div className={styles.launcher}>
+    <div
+      className={styles.launcher}
+      data-editing={editing}>
       {seconds ? (
         <button
           type="button"
@@ -90,18 +96,18 @@ export default function CaptureOptions({
         <>
           <button
             type="button"
-            className={`btn primary ${styles.start}`}
+            className={`${buttonStyle} ${styles.start}`}
             onClick={() => {
               return void load("capture");
             }}
             disabled={capturing}>
-            <ScanLine />
-            {capturing ? "截图中…" : "开始截图"}
+            {editing ? <RefreshCcw /> : <ScanLine />}
+            {capturing ? "截图中…" : (editing ? "重新截图" : "开始截图")}
           </button>
 
           <button
             type="button"
-            className={`btn primary ${styles.more}`}
+            className={`${buttonStyle} ${styles.more}`}
             aria-label="截图选项"
             title="延时、固定尺寸、重复上次区域"
             aria-haspopup="dialog"

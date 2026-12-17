@@ -7,11 +7,7 @@ import type {
 
 import {
   Ellipsis,
-  Frame,
-  FolderDown,
-  Send,
-  ScanBarcode,
-  Layers
+  Frame
 } from "lucide-react";
 
 import {
@@ -26,6 +22,8 @@ import type {
 } from "../../types";
 import compose from "../../utils/output/compose";
 import frameStyle from "../../utils/output/frameStyle";
+import ExportCommands from "./ExportCommands";
+import OutputActions from "./OutputActions";
 import ConfirmDraft from "./ConfirmDraft";
 import Modal from "./Modal";
 import FramePanel from "./FramePanel";
@@ -40,6 +38,8 @@ interface IProps {
   output: (action: TOutput, override?: typeof frameStyle) => Promise<void>;
   setNotice: (message: string) => void;
   busy: boolean;
+  overlay: boolean;
+  canExtract: boolean;
 }
 
 export default function OutputMenu({
@@ -49,7 +49,9 @@ export default function OutputMenu({
   setNotice,
   style,
   change,
-  busy
+  busy,
+  overlay,
+  canExtract
 }: IProps): React.JSX.Element {
   const [
     open,
@@ -91,7 +93,7 @@ export default function OutputMenu({
     try {
       setScan(compose(canvas.current, selection, {
         ...frameStyle,
-        radius: preview.radius
+        radius: (overlay ? preview : style).radius
       }).canvas);
     } catch (error) {
       close();
@@ -99,23 +101,40 @@ export default function OutputMenu({
     }
   }
 
+  function editStyle(): void {
+    setPreview(style);
+    setOpen(true);
+  }
+
+  const panelTitle = overlay ? "导出与识别" : "导出样式";
+
   return (
     <>
-      <button
-        title="导出样式、快速保存与识码"
-        aria-label="更多输出"
-        aria-haspopup="dialog"
-        disabled={!selection || busy}
-        onClick={() => {
-          setPreview(style);
-          setOpen(true);
-        }}>
-        <Ellipsis />
-      </button>
+      {overlay ? (
+        <button
+          title="导出样式、快速保存与识码"
+          aria-label="更多输出"
+          aria-haspopup="dialog"
+          disabled={!selection || busy}
+          onClick={editStyle}>
+          <Ellipsis />
+        </button>
+      ) : (
+        <OutputActions
+          disabled={!selection || busy}
+          canExtract={canExtract}
+          output={output}
+          read={read}
+          editStyle={editStyle}
+          confirmDraft={() => {
+            setPreview(style);
+            setDraft(true);
+          }} />
+      )}
 
-      {open && selection && (
+      {(open || scan || draft) && selection && (
         <Modal
-          title={scan ? "二维码与条形码" : (draft ? "保存可编辑副本？" : "导出与识别")}
+          title={scan ? "二维码与条形码" : (draft ? "保存可编辑副本？" : panelTitle)}
           close={close}>
           {scan ? (
             <CodeResults source={scan} />
@@ -133,41 +152,16 @@ export default function OutputMenu({
                 style={preview}
                 change={setPreview} />
 
-              <div className={styles.actions}>
-                <button
-                  className="btn"
-                  onClick={() => {
-                    return run("quick");
-                  }}>
-                  <FolderDown />
-                  快速保存
-                </button>
-
-                <button
-                  className="btn"
-                  onClick={read}>
-                  <ScanBarcode />
-                  识别二维码 / 条形码
-                </button>
-
-                <button
-                  className="btn"
-                  onClick={() => {
-                    return setDraft(true);
-                  }}>
-                  <Layers />
-                  保留可编辑副本
-                </button>
-
-                <button
-                  className="btn"
-                  onClick={() => {
-                    return run("send");
-                  }}>
-                  <Send />
-                  发送到应用
-                </button>
-              </div>
+              {overlay && (
+                <div className={styles.actions}>
+                  <ExportCommands
+                    run={run}
+                    read={read}
+                    confirmDraft={() => {
+                      setDraft(true);
+                    }} />
+                </div>
+              )}
 
               <footer>
                 <button

@@ -9,6 +9,7 @@ import {
 import defaultSettings from "./defaultSettings";
 import type ISettings from "./ISettings";
 import normalizeShortcut from "./normalizeShortcut";
+import validFavorites from "./validFavorites";
 
 /** 仅使用通过校验的字段覆盖默认值。旧存档缺少新工具开关时沿用默认设置。 */
 export default function parseSettings(input: unknown, mac: boolean): ISettings {
@@ -47,6 +48,12 @@ export default function parseSettings(input: unknown, mac: boolean): ISettings {
   }
 
   prefs.shortcut = normalizeShortcut(saved.shortcut, mac) ?? prefs.shortcut;
+
+  if (validFavorites(saved.favorites)) {
+    prefs.favorites = [
+      ...saved.favorites
+    ];
+  }
 
   for (const id of toolIds) {
     const enabled = saved.enabled?.[id];

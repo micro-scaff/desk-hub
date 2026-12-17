@@ -1,19 +1,18 @@
-.page {
-  display: flex;
-  flex-direction: column;
-  padding: var(--page-padding);
-  height: 100%;
-  gap: 22px;
-}
-
-.page header {
+.retake {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  padding: 0 10px;
+  border-radius: 8px;
+  height: 34px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  gap: 7px;
 }
 
-.page [role="alert"] {
-  color: var(--danger);
+.retake:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text);
 }
 
 .guide {

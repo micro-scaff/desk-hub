@@ -15,6 +15,20 @@
   width: 14px;
 }
 
+.group[data-docked="true"] {
+  border-radius: 8px;
+}
+
+.group[data-docked="true"][data-active="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.group[data-docked="true"] .toggle {
+  width: 24px;
+  min-width: 24px;
+}
+
 .group .choices {
   display: grid;
   position: absolute;
@@ -27,7 +41,12 @@
   box-shadow: var(--shadow);
   background: var(--surface);
   width: max-content;
+  color: var(--text);
   gap: 3px;
+}
+
+.group .choices[hidden] {
+  display: none;
 }
 
 [data-opens-down="true"] .choices {

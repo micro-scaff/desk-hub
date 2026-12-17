@@ -12,7 +12,8 @@ import {
 } from "@/modules/tasks/utils";
 import {
   normalizeShortcut,
-  parseSettings
+  parseSettings,
+  validFavorites
 } from "@/settings/schema";
 import type {
   ISettings
@@ -40,6 +41,10 @@ function validateSettings(raw?: ISettings): ISettings {
       return typeof raw.enabled?.[id] !== "boolean";
     })) {
     throw new Error("设置数据不完整或无效。");
+  }
+
+  if (raw.favorites !== undefined && !validFavorites(raw.favorites)) {
+    throw new Error("CSV 工具收藏列表无效。");
   }
 
   const parsed = parseSettings(raw, true);
