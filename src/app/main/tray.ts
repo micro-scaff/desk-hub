@@ -9,14 +9,9 @@ import {
   join
 } from "node:path";
 
-import pinTray from "@/modules/screenshot/main/pin/pinTray";
 import type {
   ISettings
 } from "@/settings/schema";
-import {
-  toolGroups,
-  toolNames
-} from "@/shared/contracts/tools";
 import type {
   TPage
 } from "@/shared/contracts/tools";
@@ -46,52 +41,25 @@ export function createTray(showMain: (page?: TPage) => void, capture: () => Prom
   }
 
   return (prefs: ISettings): void => {
-    const menu = Menu.buildFromTemplate([
-      {
-        label: "打开 DeskHub",
-        click: () => {
-          return showMain();
-        }
-      },
-      {
-        type: "separator"
-      },
 
-      ...(prefs.enabled.screenshot || prefs.enabled.scroll ? [
+    // 托盘菜单只保留截图、滚动截图与设置三个入口，其余工具与杂项均不展示。
+    const menu = Menu.buildFromTemplate([
+      ...(prefs.enabled.screenshot ? [
         {
-          label: "从剪贴板贴图",
+          label: "开始截图",
           click: () => {
-            void pinTray.run();
+            void capture();
           }
         }
       ] : []),
-      {
-        label: "显示全部贴图",
-        click: () => {
-          pinTray.restore?.();
+      ...(prefs.enabled.scroll ? [
+        {
+          label: "滚动截图",
+          click: () => {
+            return showMain("scroll");
+          }
         }
-      },
-      ...toolGroups.map(({
-        label, ids
-      }) => {
-        const submenu = ids.filter(id => {
-          return prefs.enabled[id];
-        }).map(id => {
-          return {
-            label: id === "screenshot" ? "开始截图" : toolNames[id],
-            click: () => {
-              return id === "screenshot" ? void capture() : showMain(id);
-            }
-          };
-        });
-
-        return {
-          label,
-          submenu
-        };
-      }).filter(group => {
-        return group.submenu.length > 0;
-      }),
+      ] : []),
       {
         type: "separator"
       },
@@ -99,12 +67,6 @@ export function createTray(showMain: (page?: TPage) => void, capture: () => Prom
         label: "设置",
         click: () => {
           return showMain("settings");
-        }
-      },
-      {
-        label: "退出 DeskHub",
-        click: () => {
-          return app.quit();
         }
       }
     ]);

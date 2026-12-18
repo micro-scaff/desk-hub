@@ -41,6 +41,7 @@ import {
 import {
   createTray
 } from "./tray";
+import registerUpdater from "./updater";
 import {
   registerVision
 } from "./vision";
@@ -116,6 +117,9 @@ function initializeApp(): void {
       return settings.getSettings().closeToTray;
     });
     main.webContents.ipc.handle("settings:favorites", settings.saveFavorites);
+
+    // 注册更新检查：启动后延时自动查一次，并提供手动检查通道。
+    registerUpdater(main);
     navigate = createNavigation(main.webContents);
     registerLoginItem(main, showMain);
     pets = registerPets(main, createPet);

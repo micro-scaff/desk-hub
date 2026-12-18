@@ -37,6 +37,9 @@ import type {
   TTransferKey
 } from "@/shared/contracts/transfer";
 
+import type {
+  IUpdateInfo
+} from "../main/updater";
 import transfer from "./transfer";
 import output from "./output";
 
@@ -82,6 +85,11 @@ const deskHub = {
   },
   loginItem: (enabled?: boolean): Promise<TLoginItem> => {
     return ipcRenderer.invoke("settings:login-item", enabled);
+  },
+
+  // 手动触发版本检查，返回当前版本与最新版本信息。
+  checkForUpdates: (): Promise<IUpdateInfo> => {
+    return ipcRenderer.invoke("update:check");
   },
   saveSettings: (prefs: ISettings): Promise<ISettings> => {
     return ipcRenderer.invoke("settings:save", prefs);

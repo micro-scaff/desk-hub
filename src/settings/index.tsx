@@ -18,6 +18,7 @@ import {
 import type {
   ISettings
 } from "./schema";
+import About from "./components/About/About";
 import Capture from "./components/Capture/Capture";
 import styles from "./Settings.module.css";
 
@@ -152,6 +153,7 @@ export default function Preferences({
 
       <Capture />
       <DataTransfer busy={busy} />
+      <About />
 
       <ToolSettings
         enabled={prefs.enabled}
