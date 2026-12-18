@@ -6,7 +6,8 @@ import {
 import assert from "node:assert/strict";
 import {
   mkdirSync,
-  mkdtempDisposableSync,
+  mkdtempSync,
+  rmSync,
   writeFileSync
 } from "node:fs";
 import {
@@ -94,14 +95,17 @@ function executable(arch, subsystem = 10) {
 }
 
 function prepare(t, arch, electronVersion) {
-  const folder = mkdtempDisposableSync(join(tmpdir(), "deskhub-package-"));
+  const folder = mkdtempSync(join(tmpdir(), "deskhub-package-"));
 
   t.after(() => {
-    folder.remove();
+    rmSync(folder, {
+      recursive: true,
+      force: true
+    });
   });
 
   function write(name, bytes) {
-    const path = join(folder.path, "resources/app.asar.unpacked/node_modules", name);
+    const path = join(folder, "resources/app.asar.unpacked/node_modules", name);
 
     mkdirSync(dirname(path), {
       recursive: true
@@ -113,7 +117,7 @@ function prepare(t, arch, electronVersion) {
     checkWindowsPackage({
       electronPlatformName: "win32",
       arch: Arch[arch],
-      appOutDir: folder.path,
+      appOutDir: folder,
       packager: {
         config: {
           electronVersion
@@ -122,7 +126,7 @@ function prepare(t, arch, electronVersion) {
     });
   }
 
-  const app = join(folder.path, "DeskHub.exe");
+  const app = join(folder, "DeskHub.exe");
 
   return {
     app,

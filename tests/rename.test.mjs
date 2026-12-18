@@ -42,14 +42,17 @@ const targets = [
 
 // 每个用例仅创建、修改和清理自己的临时文件。
 async function prepare(context) {
-  const folder = await fs.mkdtempDisposable(join(tmpdir(), "desk-hub-rename-"));
+  const folder = await fs.mkdtemp(join(tmpdir(), "desk-hub-rename-"));
 
   context.after(() => {
-    return folder.remove();
+    return fs.rm(folder, {
+      recursive: true,
+      force: true
+    });
   });
 
   return Promise.all(originals.map(async name => {
-    const path = join(folder.path, name);
+    const path = join(folder, name);
 
     await fs.writeFile(path, name);
 
