@@ -121,7 +121,7 @@ jobs:
         run: |
           # 标签示例 build-27-a1b2c3d4。重跑同一次工作流时，运行编号和提交哈希保持不变。
           tag="build-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:8}"
-          title="DeskHub $VERSION"
+          title="$VERSION"
 
           # 只在 Assets 提供下载。gh 用「文件名#显示名」保留中文与空格。
           assets=()
