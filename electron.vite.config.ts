@@ -131,6 +131,7 @@ const config = defineConfig({
       }
     ],
     server: {
+      port: 7167,
       fs: {
         allow: [
           resolve(".")
