@@ -51,7 +51,12 @@ const toolGroups: {
     "ids": [
       "calendar",
       "notes",
-      "tasks",
+      "tasks"
+    ]
+  },
+  {
+    "label": "桌面美化",
+    "ids": [
       "pets"
     ]
   }
