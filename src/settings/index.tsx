@@ -6,7 +6,13 @@ import {
 import {
   ArrowLeft,
   CircleAlert,
-  CircleCheck
+  CircleCheck,
+  Database,
+  Info,
+  LayoutGrid,
+  Palette,
+  ScanLine,
+  SlidersHorizontal
 } from "lucide-react";
 
 import {
@@ -28,6 +34,42 @@ const captions = {
   saved: "已保存"
 };
 
+// 左侧导航分组，顺序与原有单页区块一致。
+const sections = [
+  {
+    id: "appearance",
+    label: "外观",
+    icon: Palette
+  },
+  {
+    id: "general",
+    label: "通用",
+    icon: SlidersHorizontal
+  },
+  {
+    id: "capture",
+    label: "截屏与贴图",
+    icon: ScanLine
+  },
+  {
+    id: "data",
+    label: "数据迁移",
+    icon: Database
+  },
+  {
+    id: "about",
+    label: "关于",
+    icon: Info
+  },
+  {
+    id: "tools",
+    label: "工具管理",
+    icon: LayoutGrid
+  }
+] as const;
+
+type TSection = (typeof sections)[number]["id"];
+
 interface IPreferencesProps {
   prefs: ISettings;
   onBack?: () => void;
@@ -36,6 +78,11 @@ interface IPreferencesProps {
 export default function Preferences({
   prefs, onBack
 }: IPreferencesProps): React.JSX.Element {
+  const [
+    section,
+    setSection
+  ] = useState<TSection>("appearance");
+
   const [
     error,
     setError
@@ -139,26 +186,62 @@ export default function Preferences({
         )}
       </header>
 
-      <Appearance
-        appearance={prefs.appearance}
-        busy={busy}
-        onChange={updateAppearance} />
+      <div className={styles.body}>
+        <nav
+          className={styles.nav}
+          aria-label="设置分类">
+          {sections.map(({
+            id, label, icon
+          }) => {
+            const Icon = icon;
 
-      <General
-        shortcut={prefs.shortcut}
-        closeToTray={prefs.closeToTray}
-        screenshot={prefs.enabled.screenshot}
-        busy={busy}
-        onChange={save} />
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-current={section === id ? "page" : undefined}
+                onClick={() => {
+                  setSection(id);
+                }}>
+                <Icon
+                  size={18}
+                  aria-hidden />
 
-      <Capture />
-      <DataTransfer busy={busy} />
-      <About />
+                {label}
+              </button>
+            );
+          })}
+        </nav>
 
-      <ToolSettings
-        enabled={prefs.enabled}
-        busy={busy}
-        onChange={save} />
+        <div className={styles.content}>
+          {section === "appearance" && (
+            <Appearance
+              appearance={prefs.appearance}
+              busy={busy}
+              onChange={updateAppearance} />
+          )}
+
+          {section === "general" && (
+            <General
+              shortcut={prefs.shortcut}
+              closeToTray={prefs.closeToTray}
+              screenshot={prefs.enabled.screenshot}
+              busy={busy}
+              onChange={save} />
+          )}
+
+          {section === "capture" && <Capture />}
+          {section === "data" && <DataTransfer busy={busy} />}
+          {section === "about" && <About />}
+
+          {section === "tools" && (
+            <ToolSettings
+              enabled={prefs.enabled}
+              busy={busy}
+              onChange={save} />
+          )}
+        </div>
+      </div>
     </div>
   );
 }
