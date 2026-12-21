@@ -165,7 +165,6 @@ export default function Sidebar({
 
       <SidebarFooter
         update={update}
-        prefs={prefs}
         current={page === "settings"}
         open={() => {
           return navigate("settings");
