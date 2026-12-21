@@ -33,6 +33,7 @@
   "dependencies": {
     "lucide-react": "^0.577.0",
     "lunar-javascript": "^1.7.4",
+    "marked": "16.4.2",
     "onnxruntime-node": "1.23.2",
     "onnxruntime-web": "1.23.2",
     "react": "^19.2.0",
