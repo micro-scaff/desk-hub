@@ -53,7 +53,7 @@ npm start
 
 Apple Silicon 和常规 Windows x64 使用 LibreOffice 26.8.3，常规 Windows 32 位使用 25.8.7，Win7 SP1 使用 25.2.7。旧版只建议处理可信文件。更新引擎时同步更新 [发行信息与校验值](scripts/office/release.mjs)。原始许可文件随程序保留，`office/NOTICE.txt` 中提供对应版本源码地址。参见 [LibreOffice 许可](https://www.libreoffice.org/licenses/)。
 
-文字识别和证件照抠图均可离线使用。普通 Windows x64 版优先使用原生 ONNX Runtime。如果原生模块因缺少系统运行库等原因无法加载，应用会自动切换到随包提供的单线程 WebAssembly，处理速度可能较慢。模型文件损坏等错误仍会正常报告。普通 32 位版和 Win7 兼容版直接使用 WebAssembly。
+文字识别和证件照抠图均可离线使用。Apple Silicon Mac 支持 macOS 12 及以上。macOS 12 至 13.3、普通 Windows 32 位版和 Win7 兼容版直接使用随包提供的单线程 WebAssembly。macOS 13.4 及以上和普通 Windows x64 版优先使用原生 ONNX Runtime，原生模块加载失败时自动切换到 WebAssembly。兼容模式可能较慢，模型文件损坏等错误仍会正常报告。
 
 ### GitHub 自动发布
 
@@ -66,6 +66,8 @@ Apple Silicon 和常规 Windows x64 使用 LibreOffice 26.8.3，常规 Windows 3
 ### Windows 7 兼容版
 
 Windows 7 SP1 用户请下载「Windows 7 SP1」安装包。普通 Windows 包使用 Electron 42，安装器会在卸载已有版本之前检查系统，低于 Windows 10 时停止安装。静默安装时返回退出码 `1150`。
+
+Windows 10/11 N 版的 64 位用户如果在文档转换时遇到 `mfplat.dll`、`mfplay.dll` 或 `mfreadwrite.dll` 缺失，请按[微软的说明](https://support.microsoft.com/en-us/windows/experience/platform-variants/media-feature-pack-for-windows-10-11-n-february-2023)添加可选功能“媒体功能包”并重启。这些系统组件由内置 LibreOffice 调用，无需另装 Office 软件。
 
 Win7 版的图片处理和文档转换仍需系统提供通用 C 运行库。若提示缺少 `api-ms-win-crt-*.dll`，请在 Win7 SP1 上通过 Windows Update 安装[微软通用 C 运行库更新 KB2999226](https://support.microsoft.com/en-us/servicing/os/windows/2020/04/update-for-universal-c-runtime-in-windows)。
 

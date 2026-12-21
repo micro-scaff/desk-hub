@@ -13,11 +13,26 @@ interface IRuntime {
   options: InferenceSession.SessionOptions;
 }
 
-async function loadRuntime(): Promise<IRuntime> {
-  const windows = process.platform === "win32";
+function supportsNative(): boolean {
+  if (import.meta.env?.MODE === "win7" || (process.platform === "win32" && process.arch === "ia32")) {
+    return false;
+  }
 
-  // Win7 和 32 位 Windows 没有可用的原生绑定，直接使用随应用安装的 WASM。
-  if (import.meta.env?.MODE !== "win7" && !(windows && process.arch === "ia32")) {
+  // Electron 的最低版本为 macOS 12，随包的 ONNX Runtime 1.23.2 原生库以 13.4 为最低目标。
+  if (process.platform === "darwin" && typeof process.getSystemVersion === "function") {
+    const [
+      major,
+      minor = 0
+    ] = process.getSystemVersion().split(".").map(Number);
+
+    return major > 13 || (major === 13 && minor >= 4);
+  }
+
+  return true;
+}
+
+async function loadRuntime(): Promise<IRuntime> {
+  if (supportsNative()) {
     try {
       return {
         api: await import("onnxruntime-node"),
@@ -26,11 +41,7 @@ async function loadRuntime(): Promise<IRuntime> {
         }
       };
     } catch (error) {
-      if (!windows || process.arch !== "x64") {
-        throw error;
-      }
-
-      console.warn("无法加载 Windows x64 原生推理库，改用本地 WASM。", error);
+      console.warn("无法加载原生推理库，改用本地 WASM。", error);
     }
   }
 

@@ -34,6 +34,7 @@
     "lucide-react": "^0.577.0",
     "lunar-javascript": "^1.7.4",
     "onnxruntime-node": "1.23.2",
+    "onnxruntime-web": "1.23.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "sharp": "^0.34.5"
@@ -55,7 +56,6 @@
     "eslint": "^10.4.0",
     "exceljs": "^4.4.0",
     "fflate": "^0.8.4",
-    "onnxruntime-web": "1.23.2",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "prettier": "^3.9.4",

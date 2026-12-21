@@ -34,7 +34,7 @@ function writeManifest(app, arch, win7) {
   // Win7 沿用独立锁文件，避免把需要新版 Node 的依赖带进 Electron 22。
   const dependencies = win7 ? win7Runtime.dependencies : {
     sharp: pkg.dependencies.sharp,
-    "onnxruntime-web": pkg.devDependencies["onnxruntime-web"],
+    "onnxruntime-web": pkg.dependencies["onnxruntime-web"],
     ...(arch === "x64") && {
       "onnxruntime-node": pkg.dependencies["onnxruntime-node"]
     }

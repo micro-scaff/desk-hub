@@ -9,6 +9,9 @@ files:
   - "!resources/**/*"
   - "!node_modules/{react,react-dom,lucide-react,lunar-javascript,scheduler}/**/*"
   - "!node_modules/onnxruntime-node/bin/napi-v6/{linux,win32/arm64,darwin/x64}/**/*"
+  - "!node_modules/onnxruntime-web/{docs,lib}/**/*"
+  - "!node_modules/onnxruntime-web/dist/{esm,cjs}/**/*"
+  - "!node_modules/onnxruntime-web/dist/!(ort.node.min.js|ort.node.min.mjs|ort-wasm-simd-threaded.mjs|ort-wasm-simd-threaded.wasm|ort-wasm-simd.wasm|ort-wasm.wasm)"
 extraResources:
   - from: resources/models
     to: models
@@ -40,9 +43,6 @@ win:
     - package.json
     - "!node_modules/onnxruntime-node/bin/napi-v6/darwin/**/*"
     - "!node_modules/sharp/vendor/**/lib/**/*"
-    - "!node_modules/onnxruntime-web/{docs,lib}/**/*"
-    - "!node_modules/onnxruntime-web/dist/{esm,cjs}/**/*"
-    - "!node_modules/onnxruntime-web/dist/!(ort.node.min.js|ort.node.min.mjs|ort-wasm-simd-threaded.mjs|ort-wasm-simd-threaded.wasm|ort-wasm-simd.wasm|ort-wasm.wasm)"
   icon: resources/icon.png
   target: nsis
 nsis:

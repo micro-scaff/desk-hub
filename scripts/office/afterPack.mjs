@@ -14,6 +14,7 @@ import {
   join
 } from "node:path";
 
+import checkWasm from "../check-wasm.mjs";
 import checkWindowsPackage, {
   checkExecutable
 } from "../check-win.mjs";
@@ -58,6 +59,10 @@ export default async function afterPack(context) {
   const installer = await downloadOffice(release);
 
   const resources = release.mac ? "DeskHub.app/Contents/Resources" : "resources";
+
+  if (release.mac) {
+    checkWasm(join(context.appOutDir, resources, "app.asar.unpacked/node_modules"), "macOS");
+  }
 
   const target = join(context.appOutDir, resources, "office");
 

@@ -4,7 +4,6 @@ import {
 
 import {
   closeSync,
-  existsSync,
   openSync,
   readSync,
   readdirSync
@@ -12,6 +11,8 @@ import {
 import {
   join
 } from "node:path";
+
+import checkWasm from "./check-wasm.mjs";
 
 // 文件名无法证明二进制文件的实际平台。逐个检查 Electron、原生模块及关联 DLL 的 PE 头。
 export function executableInfo(file) {
@@ -85,29 +86,12 @@ export default function checkWindowsPackage(context) {
       checkExecutable(join(modules, "sharp/build/Release", file), arch, win7);
     }
 
-    for (const file of [
-      "ort.node.min.js",
-      "ort-wasm-simd.wasm",
-      "ort-wasm.wasm"
-    ]) {
-      if (!existsSync(join(modules, "onnxruntime-web/dist", file))) {
-        throw new Error(`Windows 7 ${arch} 安装包缺少 ${file}`);
-      }
-    }
+    checkWasm(modules, `Windows 7 ${arch}`, true);
 
     return;
   }
 
-  // x64 也必须包含 WASM 的入口、加载脚本和模型执行引擎，三者缺一不可。
-  for (const file of [
-    "ort.node.min.mjs",
-    "ort-wasm-simd-threaded.mjs",
-    "ort-wasm-simd-threaded.wasm"
-  ]) {
-    if (!existsSync(join(modules, "onnxruntime-web/dist", file))) {
-      throw new Error(`Windows ${arch} 安装包缺少 ${file}`);
-    }
-  }
+  checkWasm(modules, `Windows ${arch}`);
 
   const sharp = join(modules, `@img/sharp-win32-${arch}/lib`);
 

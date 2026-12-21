@@ -138,15 +138,62 @@ test("Windows x64 优先加载原生库，模型损坏时直接报告错误", as
   ]);
 });
 
-test("macOS 原生库加载失败时保留错误，后续请求会重新加载", async t => {
+function systemVersion(t, version) {
+  Object.defineProperty(process, "getSystemVersion", {
+    configurable: true,
+    value: () => {
+      return version;
+    }
+  });
+  t.after(() => {
+    delete process.getSystemVersion;
+  });
+}
+
+for (const version of [
+  "12.7.6",
+  "13.3.1"
+]) {
+  test(`macOS ${version} 直接使用本地 WASM 识别文字和人像`, async t => {
+    systemVersion(t, version);
+    const {
+      run, imports
+    } = await simulate(t, "darwin", "arm64");
+
+    check(await run(detection), 64 * 64);
+    check(await run("ch_PP-OCRv4_rec_infer.onnx", 48), 8 * 6625);
+    check(await run("modnet.onnx", 64, "rgb"), 64 * 64);
+    assert.deepEqual(imports, [
+      "onnxruntime-web"
+    ]);
+  });
+}
+
+test("macOS 13.4 仍优先使用原生库，加载失败后两个工具共享离线 WASM", async t => {
+  systemVersion(t, "13.4");
+  const warn = t.mock.method(console, "warn", t.mock.fn());
+
   const {
     run, imports
   } = await simulate(t, "darwin", "arm64", missingDll);
 
-  await assert.rejects(run(detection), missingDll);
-  await assert.rejects(run(detection), missingDll);
+  check(await run(detection), 64 * 64);
+  check(await run("modnet.onnx", 64, "rgb"), 64 * 64);
   assert.deepEqual(imports, [
     "onnxruntime-node",
+    "onnxruntime-web"
+  ]);
+  assert.equal(warn.mock.callCount(), 1);
+});
+
+test("较新 macOS 的模型错误不会触发运行库回退", async t => {
+  systemVersion(t, "14.0.0");
+  const {
+    run, imports
+  } = await simulate(t, "darwin", "arm64");
+
+  await assert.rejects(run(detection), /invalid model/u);
+  assert.deepEqual(imports, [
     "onnxruntime-node"
   ]);
 });

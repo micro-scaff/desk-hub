@@ -101,6 +101,15 @@
   color: var(--danger);
 }
 
+/* Chromium 108 不支持 color-mix，沿用 7% 警示色与对应主题底色的混合结果。 */
+:root[data-palette="light"] .list time[data-late="true"] {
+  background: #faf1f2;
+}
+
+:root[data-palette="dark"] .list time[data-late="true"] {
+  background: #31282f;
+}
+
 .list li[data-editing="true"] :is(time[data-late="false"], input:checked ~ span) {
   color: var(--accent-text);
 }
