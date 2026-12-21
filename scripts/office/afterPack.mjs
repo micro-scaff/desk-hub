@@ -62,13 +62,14 @@ export default async function afterPack(context) {
   const target = join(context.appOutDir, resources, "office");
 
   console.info(`装入 LibreOffice ${release.full} → ${target}`);
-  extractOffice(installer, target, release.mac);
+  await extractOffice(installer, target, release.mac);
 
   if (!release.mac) {
     for (const file of [
       "soffice.com",
       "soffice.bin",
-      "soffice.exe"
+      "soffice.exe",
+      "mergedlo.dll"
     ]) {
       checkExecutable(join(target, "program", file), Arch[context.arch], win7);
     }

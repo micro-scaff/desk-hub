@@ -16,11 +16,16 @@ export default function skewAngle({
 
   const scale = 650 / Math.max(width, height);
 
+  // 取彩色笔迹与白纸反差最大的通道，避免红字仅因红通道亮就被当作空白。
+  function tone(i: number): number {
+    return Math.min(data[i], data[i + 1], data[i + 2]);
+  }
+
   for (let y = step; y < height; y += step) {
     for (let x = 0; x < width; x += step) {
       const i = (sideways ? (sourceHeight - 1 - x) * sourceWidth + y : y * width + x) * 4;
 
-      if (data[i] < 130 && data[i - step * (sideways ? 1 : width) * 4] > 180) {
+      if (tone(i) < 130 && tone(i - step * (sideways ? 1 : width) * 4) > 180) {
         points.push(x * scale, y * scale);
       }
     }

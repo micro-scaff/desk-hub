@@ -9,8 +9,10 @@ import {
   validCorners
 } from "@/modules/image-tools/scan";
 import enhance from "@/modules/image-tools/scan/enhance";
+import binarize from "@/modules/image-tools/scan/binarize";
 import findPaper from "@/modules/image-tools/scan/findPaper";
 import rectify from "@/modules/image-tools/scan/rectify";
+import skewAngle from "@/modules/image-tools/utils/skewAngle";
 
 function frame(width, height, pixel) {
   const data = new Uint8ClampedArray(width * height * 4);
@@ -329,6 +331,7 @@ test("原色模式不修改颜色，灰度和纯黑白可分别输出，清晰�
     ...gray,
     mode: "mono"
   });
+  binarize(source);
   assert.deepEqual(sample(source, 5, 30), [
     0,
     0,
@@ -339,6 +342,48 @@ test("原色模式不修改颜色，灰度和纯黑白可分别输出，清晰�
     255,
     255
   ]);
+});
+
+test("纯黑白在旋转插值后将所有灰阶收敛为两色，纸张边界保持不透明", () => {
+  const rotated = frame(256, 2, x => {
+    return [
+      x,
+      x,
+      x
+    ];
+  });
+
+  binarize(rotated);
+  assert.deepEqual(new Set(rotated.data), new Set([
+    0,
+    255
+  ]));
+  assert.equal(rotated.data[165 * 4], 0);
+  assert.equal(rotated.data[166 * 4], 255);
+  assert.equal(rotated.data[3], 255);
+});
+
+test("红色文字的倾斜行与黑字一样能被纠偏，原始色彩不变", () => {
+  const slope = Math.tan(4 * Math.PI / 180);
+
+  const source = frame(650, 390, (x, y) => {
+    const line = y - Math.round(slope * x);
+
+    return line >= 20 && line <= 300 && line % 22 < 4 ? [
+      220,
+      21,
+      21
+    ] : [
+      255,
+      255,
+      255
+    ];
+  });
+
+  const original = new Uint8ClampedArray(source.data);
+
+  assert.equal(skewAngle(source), -4);
+  assert.deepEqual(source.data, original);
 });
 
 test("取消后不再创建扫描识别和渲染任务", async () => {

@@ -6,6 +6,31 @@ import {
   join
 } from "node:path";
 
+function shorten(stem: string): string {
+  if (Buffer.byteLength(stem) <= 228) {
+    return stem;
+  }
+
+  // 保留页码并按完整字符截断，给重名序号和扩展名留出空间。
+  const suffix = stem.match(/-(?:\d{1,12}|长图)$/)?.[0] ?? "";
+
+  let remaining = 228 - Buffer.byteLength(suffix);
+
+  let result = "";
+
+  for (const character of stem) {
+    remaining -= Buffer.byteLength(character);
+
+    if (remaining < 0) {
+      break;
+    }
+
+    result += character;
+  }
+
+  return result + suffix;
+}
+
 function outputName(name: string, bytes: Uint8Array): string {
   if (!(bytes instanceof Uint8Array) || !bytes.byteLength || bytes.byteLength > 256 * 1024 * 1024) {
     throw new Error("导出内容为空或超过 256 MB。");
@@ -19,14 +44,7 @@ function outputName(name: string, bytes: Uint8Array): string {
 
   const prefix = (/^(?:con|prn|aux|nul|com\d|lpt\d)\./i).test(name) ? "_" : "";
 
-  let stem = name.slice(0, -extension.length);
-
-  // 给自动重名序号和后缀留够文件系统字节数。
-  while (Buffer.byteLength(stem) > 228) {
-    stem = stem.slice(0, -1);
-  }
-
-  return prefix + stem + extension;
+  return prefix + shorten(name.slice(0, -extension.length)) + extension;
 }
 
 /** 只允许在用户选中的目录内新建文件，排他写入也能避免符号链接和重名竞争。 */

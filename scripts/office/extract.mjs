@@ -18,6 +18,8 @@ import {
   join
 } from "node:path";
 
+import windowsRuntime from "./windowsRuntime.mjs";
+
 function macBundle(source, target, temp) {
   const mount = join(temp, "volume");
 
@@ -44,7 +46,7 @@ function macBundle(source, target, temp) {
   }
 }
 
-function windowsBundle(source, target, temp) {
+async function windowsBundle(source, target, temp) {
   if (process.platform === "win32") {
 
     // 管理镜像仅展开 MSI，既不在构建机安装程序，也不会在用户电脑运行安装向导。
@@ -95,9 +97,10 @@ function windowsBundle(source, target, temp) {
       return !basename(file).toLowerCase().endsWith(".msi");
     }
   });
+  await windowsRuntime(temp, join(target, "program"), source);
 }
 
-export default function extractOffice(source, target, mac) {
+export default async function extractOffice(source, target, mac) {
   const temp = mkdtempSync(join(tmpdir(), "deskhub-engine-"));
 
   mkdirSync(target, {
@@ -108,7 +111,7 @@ export default function extractOffice(source, target, mac) {
     if (mac) {
       macBundle(source, target, temp);
     } else {
-      windowsBundle(source, target, temp);
+      await windowsBundle(source, target, temp);
     }
   } finally {
 

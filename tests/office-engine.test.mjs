@@ -165,6 +165,22 @@ test("文件夹导出保留同名文件，拒绝越界路径和非文档格式",
   assert.equal(readFileSync(join(root, name), "utf8"), "original");
   assert.equal(readFileSync(join(root, "财务报表-001 (2).png"), "utf8"), "updated");
 
+  const long = "资料📄".repeat(40);
+
+  const bytes = Buffer.from("page");
+
+  for (const page of [
+    "001",
+    "002",
+    "长图"
+  ]) {
+    const filename = saveOutput.nameFor(`${long}-${page}.png`, bytes);
+
+    assert.ok(filename.endsWith(`-${page}.png`));
+    assert.ok(Buffer.byteLength(filename) <= 232);
+    assert.equal(Buffer.from(filename).toString(), filename);
+  }
+
   await Promise.all([
     "../report.pdf",
     "C:\\file.png",

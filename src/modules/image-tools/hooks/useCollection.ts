@@ -96,10 +96,13 @@ export default function useCollection(active: boolean, limit: number): ICollecti
         batch.push(await readAsset(input));
       }
 
-      setItems([
-        ...items,
-        ...batch
-      ]);
+      // 异步读取剪贴板期间仍可排序、旋转，追加到最新队列以保留这些操作。
+      setItems(previous => {
+        return [
+          ...previous,
+          ...batch
+        ];
+      });
     } catch (error) {
       setMessage(describeError(error));
     } finally {

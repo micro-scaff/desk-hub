@@ -7,6 +7,14 @@ export default async function previewPage(file: File, number: number, signal: Ab
   } = await import("./withPdf");
 
   return withPdf(file, signal, async pdf => {
-    return renderPage(await pdf.getPage(number), 1200);
+    const page = await pdf.getPage(number);
+
+    try {
+      signal.throwIfAborted();
+
+      return await renderPage(page, 1200);
+    } finally {
+      page.cleanup();
+    }
   });
 }

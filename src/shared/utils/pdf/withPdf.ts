@@ -18,55 +18,73 @@ export default async function withPdf<T>(file: File, signal: AbortSignal, read: 
     type: "module"
   });
 
-  const worker = PDFWorker.create({
-    port
-  });
+  const lifetime = new AbortController();
 
-  const loading = getDocument({
-    data,
-    worker,
-    disableWorkerRendering: true,
-    useWorkerFetch: false,
-    useWasm: true,
-    cMapUrl: new URL("pdfjs/cmaps/", document.baseURI).href,
-    standardFontDataUrl: new URL("pdfjs/standard_fonts/", document.baseURI).href,
-    wasmUrl: new URL("pdfjs/wasm/", document.baseURI).href,
-    iccUrl: new URL("pdfjs/iccs/", document.baseURI).href
-  });
-
-  let failed = false;
-
-  const interrupt = new Promise<never>((_resolve, reject) => {
-    signal.addEventListener("abort", () => {
-      reject(signal.reason);
-    }, {
-      once: true
-    });
-    port.addEventListener("error", () => {
-      failed = true;
-      reject(new Error("无法加载本地 PDF 解析器，请重新启动应用。"));
-    }, {
-      once: true
-    });
-  });
+  let worker: PDFWorker | undefined;
 
   try {
-    return await Promise.race([
-      loading.promise.then(pdf => {
-        return read(pdf);
-      }),
-      interrupt
-    ]);
-  } finally {
-    try {
+    worker = PDFWorker.create({
+      port
+    });
+    const loading = getDocument({
+      data,
+      worker,
+      disableWorkerRendering: true,
+      useWorkerFetch: false,
+      useWasm: true,
+      cMapUrl: new URL("pdfjs/cmaps/", document.baseURI).href,
+      standardFontDataUrl: new URL("pdfjs/standard_fonts/", document.baseURI).href,
+      wasmUrl: new URL("pdfjs/wasm/", document.baseURI).href,
+      iccUrl: new URL("pdfjs/iccs/", document.baseURI).href
+    });
 
-      // 脚本加载失败时，等待解析端的清理确认会导致任务一直无法退出。
-      if (!failed) {
-        await loading.destroy();
+    const listeners = {
+      signal: lifetime.signal
+    };
+
+    const canceled = new Promise<never>((_resolve, reject) => {
+      signal.addEventListener("abort", () => {
+        reject(signal.reason);
+      }, listeners);
+    });
+
+    let failed = false;
+
+    const broken = new Promise<never>((_resolve, reject) => {
+      function fail(): void {
+        failed = true;
+        reject(new Error("无法加载本地 PDF 解析器，请重新启动应用。"));
       }
+
+      port.addEventListener("error", fail, listeners);
+      port.addEventListener("messageerror", fail, listeners);
+    });
+
+    try {
+      return await Promise.race([
+        loading.promise.then(pdf => {
+          signal.throwIfAborted();
+
+          return read(pdf);
+        }),
+        canceled,
+        broken
+      ]);
     } finally {
-      worker.destroy();
-      port.terminate();
+
+      // 即使在等待销毁回执时工作线程才报错，也必须结束等待。
+      if (!failed) {
+        await Promise.race([
+          loading.destroy(),
+          broken
+        ]);
+      }
     }
+  } finally {
+
+    // 一次批量导出共用同一个取消信号，逐份文件移除监听，避免保留先前的解析任务。
+    lifetime.abort();
+    worker?.destroy();
+    port.terminate();
   }
 }

@@ -47,7 +47,7 @@ npm start
 
 首次构建需要联网下载依赖和 Electron 运行时。Windows 打包脚本在临时目录里按架构依次安装锁定的依赖，分别检查程序、原生模块和 DLL 的实际架构，并核对本地推理所需的文件。两套程序都通过检查后，NSIS 才会把它们打进同一个安装包。
 
-发行包内置独立的 LibreOffice，用户无需另行安装。打包时由 [scripts/office](scripts/office) 下载对应发行文件到 `.cache/libreoffice/`，每次校验 SHA-256 后展开到应用资源目录 `office/`。macOS 使用系统磁盘工具，Windows 使用 MSI 管理映像。若在 Mac 上交叉构建 Windows 包，需先安装提供 `msiextract` 的 `msitools`。在目标系统上打包时，脚本还会用内置程序实际转换 Word 和 PPT 样例，检查页数和文字。
+发行包内置独立的 LibreOffice，用户无需另行安装。打包时由 [scripts/office](scripts/office) 下载对应发行文件到 `.cache/libreoffice/`，每次校验 SHA-256 后展开到应用资源目录 `office/`。macOS 使用系统磁盘工具，Windows 使用 MSI 管理映像，按实际架构将随附的 Visual C++ 运行库和字体放入应用私有目录。若在 Mac 上交叉构建 Windows 包，需先安装提供 `msiextract` 的 `msitools`。在目标系统上打包时，脚本还会用内置程序实际转换 Word 和 PPT 样例，检查页数和文字。
 
 开发和预览也只用内置 LibreOffice。`npm run dev` 和 `npm start` 首次启动时准备同版本的引擎，后续复用 `.cache/office-runtime/`。如准备失败，可执行 `node scripts/office/development.mjs` 单独重试。
 
@@ -67,7 +67,7 @@ Apple Silicon 和常规 Windows x64 使用 LibreOffice 26.8.3，常规 Windows 3
 
 Windows 7 SP1 用户请下载「Windows 7 SP1」安装包。普通 Windows 包使用 Electron 42，安装器会在卸载已有版本之前检查系统，低于 Windows 10 时停止安装。静默安装时返回退出码 `1150`。
 
-Win7 版的图片处理仍需系统提供通用 C 运行库。若提示缺少 `api-ms-win-crt-*.dll`，请在 Win7 SP1 上通过 Windows Update 安装[微软通用 C 运行库更新 KB2999226](https://support.microsoft.com/en-us/servicing/os/windows/2020/04/update-for-universal-c-runtime-in-windows)。
+Win7 版的图片处理和文档转换仍需系统提供通用 C 运行库。若提示缺少 `api-ms-win-crt-*.dll`，请在 Win7 SP1 上通过 Windows Update 安装[微软通用 C 运行库更新 KB2999226](https://support.microsoft.com/en-us/servicing/os/windows/2020/04/update-for-universal-c-runtime-in-windows)。
 
 兼容版由现代构建机执行 `npm run build:win7`，将代码编译到 `dist/win7/`。打包时使用 `scripts/win7/` 下的独立锁文件，校验原生模块架构和最低 Windows 子系统版本。[Electron 22.3.27 已停止维护](https://releases.electronjs.org/release/v22.3.27)，兼容版仅建议在必须使用 Win7 时处理可信的本地文件。
 

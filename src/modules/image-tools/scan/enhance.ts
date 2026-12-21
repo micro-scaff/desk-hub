@@ -71,14 +71,4 @@ export default function enhance(image: ImageData, options: IScanOptions): void {
   if (clarity > 0) {
     sharpen(image, clarity);
   }
-
-  if (mode === "mono") {
-    for (let i = 0; i < data.length; i += 4) {
-      const value = data[i] < 166 ? 0 : 255;
-
-      data[i] = value;
-      data[i + 1] = value;
-      data[i + 2] = value;
-    }
-  }
 }

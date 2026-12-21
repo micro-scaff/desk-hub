@@ -14,7 +14,7 @@ import {
 } from "node:path";
 
 // 文件名无法证明二进制文件的实际平台。逐个检查 Electron、原生模块及关联 DLL 的 PE 头。
-export function checkExecutable(file, arch, win7) {
+export function executableInfo(file) {
   const fd = openSync(file, "r");
 
   try {
@@ -26,7 +26,7 @@ export function checkExecutable(file, arch, win7) {
       throw new Error(`Windows 可执行文件头不完整：${file}`);
     }
 
-    const machine = arch === "ia32" ? 0x1_4C : 0x86_64;
+    const machine = header.readUInt16LE(4);
 
     // PE32 和 PE32+ 在相同位置记录操作系统版本和子系统版本。Win7 的版本号为 6.1。
     function needsNewerWindows(offset) {
@@ -35,15 +35,28 @@ export function checkExecutable(file, arch, win7) {
       return major > 6 || (major === 6 && header.readUInt16LE(offset + 2) > 1);
     }
 
-    if (header.readUInt32LE(0) !== 0x45_50 || header.readUInt16LE(4) !== machine) {
-      throw new Error(`${file} 不是 Windows ${arch} 可执行文件`);
+    if (header.readUInt32LE(0) !== 0x45_50 || (machine !== 0x1_4C && machine !== 0x86_64 && machine !== 0xAA_64)) {
+      throw new Error(`不支持的 Windows 可执行文件：${file}`);
     }
 
-    if (win7 && (needsNewerWindows(64) || needsNewerWindows(72))) {
-      throw new Error(`${file} 不兼容 Windows 7 ${arch}`);
-    }
+    return {
+      arch: machine === 0x1_4C ? "ia32" : (machine === 0x86_64 ? "x64" : "arm64"),
+      needsNewerWindows: needsNewerWindows(64) || needsNewerWindows(72)
+    };
   } finally {
     closeSync(fd);
+  }
+}
+
+export function checkExecutable(file, arch, win7) {
+  const info = executableInfo(file);
+
+  if (info.arch !== arch) {
+    throw new Error(`${file} 不是 Windows ${arch} 可执行文件`);
+  }
+
+  if (win7 && info.needsNewerWindows) {
+    throw new Error(`${file} 不兼容 Windows 7 ${arch}`);
   }
 }
 

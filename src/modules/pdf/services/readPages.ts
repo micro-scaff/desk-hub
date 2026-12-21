@@ -57,9 +57,19 @@ async function extractRuns(page: PDFPageProxy): Promise<ITextRun[]> {
 async function scan(page: PDFPageProxy, signal: AbortSignal, table: boolean): Promise<string[][]> {
   const canvas = await renderPage(page, 2200);
 
-  signal.throwIfAborted();
-  const text = await window.deskHub.recognize(await canvasBytes(canvas));
+  let bytes: Uint8Array;
 
+  try {
+    signal.throwIfAborted();
+    bytes = await canvasBytes(canvas);
+  } finally {
+    canvas.width = 0;
+  }
+
+  signal.throwIfAborted();
+  const text = await window.deskHub.recognize(bytes);
+
+  signal.throwIfAborted();
   const rows = text.trim().split(/\r?\n/).filter(Boolean);
 
   // 扫描件识别结果没有原始坐标，只能用识别出的空白分列。
@@ -84,24 +94,28 @@ export default async function readPages(file: File, pages: number[], forceScan: 
       /* eslint-disable no-await-in-loop -- 每次只解码一页，及时清理该页字体和位图。 */
       const page = await input.getPage(number);
 
-      const runs = forceScan ? [] : await extractRuns(page);
+      try {
+        task.signal.throwIfAborted();
+        const runs = forceScan ? [] : await extractRuns(page);
 
-      task.signal.throwIfAborted();
-      const scanned = runs.length === 0;
+        task.signal.throwIfAborted();
+        const scanned = runs.length === 0;
 
-      if (scanned) {
-        task.progress(`正在识别第 ${number} 页`);
+        if (scanned) {
+          task.progress(`正在识别第 ${number} 页`);
+        }
+
+        const rows = scanned ? await scan(page, task.signal, table) : textRows(runs, table);
+        /* eslint-enable no-await-in-loop */
+
+        results.push({
+          number,
+          rows,
+          scanned
+        });
+      } finally {
+        page.cleanup();
       }
-
-      const rows = scanned ? await scan(page, task.signal, table) : textRows(runs, table);
-      /* eslint-enable no-await-in-loop */
-
-      results.push({
-        number,
-        rows,
-        scanned
-      });
-      page.cleanup();
     }
 
     if (results.every(result => {

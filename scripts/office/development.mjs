@@ -25,7 +25,8 @@ async function prepareDevelopment() {
 
   const engine = release.mac ? "office/LibreOffice.app/Contents/MacOS/soffice" : "office/program/soffice.com";
 
-  if (existsSync(join(directory, release.hash)) && existsSync(join(directory, engine))) {
+  if (existsSync(join(directory, release.hash)) && existsSync(join(directory, engine)) &&
+      (release.mac || existsSync(join(directory, "office/program/vcruntime140.dll")))) {
     return;
   }
 
@@ -38,7 +39,7 @@ async function prepareDevelopment() {
   const stage = mkdtempSync(join(root, "stage-"));
 
   try {
-    extractOffice(installer, join(stage, "office"), release.mac);
+    await extractOffice(installer, join(stage, "office"), release.mac);
 
     if (!existsSync(join(stage, engine))) {
       throw new Error("内置 LibreOffice 不完整。");

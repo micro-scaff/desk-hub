@@ -476,3 +476,73 @@ test("长图计算考虑每页取整误差，拼接后的总像素仍在上限�
 
   assert.ok(pixels <= 40_000_000 && pixels > 39_000_000);
 });
+
+test("等待页面加载时取消导出，迟到的页面不再渲染且正常释放", async t => {
+  const controller = new AbortController();
+
+  const {
+    pdf, emit
+  } = pagesFixture(t, [
+    [
+      300,
+      400
+    ]
+  ]);
+
+  const page = pdf.getPage(1);
+
+  const render = t.mock.method(page, "render");
+
+  pdf.getPage = () => {
+    controller.abort();
+
+    return page;
+  };
+
+  await assert.rejects(renderImages(pdf, [
+    1
+  ], options, {
+    ...task,
+    signal: controller.signal
+  }, emit), {
+    name: "AbortError"
+  });
+  assert.equal(page.cleanup.mock.callCount(), 1);
+  assert.equal(render.mock.callCount(), 0);
+});
+
+test("长图导出中页面渲染失败，释放拼接和单页画布", async t => {
+  const {
+    pdf, emit
+  } = pagesFixture(t, [
+    [
+      300,
+      400
+    ]
+  ]);
+
+  const page = pdf.getPage(1);
+
+  pdf.getPage = () => {
+    return page;
+  };
+
+  page.render = () => {
+    throw new Error("无法绘制");
+  };
+
+  const create = t.mock.method(document, "createElement");
+
+  await assert.rejects(renderImages(pdf, [
+    1
+  ], {
+    ...options,
+    long: true
+  }, task, emit), /无法绘制/);
+  assert.equal(page.cleanup.mock.callCount(), 2);
+  assert.equal(create.mock.callCount(), 2);
+
+  for (const call of create.mock.calls) {
+    assert.equal(call.result.width, 0);
+  }
+});

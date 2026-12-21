@@ -19,10 +19,16 @@ export default async function renderPage(page: PDFPageProxy, edge: number, maxSc
   canvas.width = Math.min(edge, Math.ceil(viewport.width));
   canvas.height = Math.min(edge, Math.ceil(viewport.height));
 
-  await page.render({
-    canvas,
-    viewport
-  }).promise;
+  try {
+    await page.render({
+      canvas,
+      viewport
+    }).promise;
+  } catch (error) {
+    canvas.width = 0;
+
+    throw error;
+  }
 
   return canvas;
 }

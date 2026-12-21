@@ -61,13 +61,15 @@ jobs:
         run: |
           # 常规版和兼容版各生成一个 NSIS 安装包，安装时自动选择 x64 或 ia32。
           npm run pack:win:all
+          # 常规版已封装完成，释放两套含 LibreOffice 的临时应用目录，给兼容版留出空间。
+          rm -rf release/windows/win-unpacked release/windows/win-ia32-unpacked
           # 在同一台现代 Windows 构建机上单独编译 Win7 SP1 兼容版，输出到 dist/win7。
           # 兼容版使用 Electron 22 和 scripts/win7 下锁定的依赖。
           # scripts/check-win.mjs 会在打包时检查程序架构、最低系统版本及 sharp 所需文件。
           npm run pack:win7
 
-      # 只复制指定的最终安装包，排除解包目录中的 DeskHub.exe、卸载程序和 .blockmap。
-      # Bash 遇到复制失败会中止任务。调整打包输出路径或命名规则时，需同步更新这里。
+      # 只移动指定的最终安装包，排除解包目录中的 DeskHub.exe、卸载程序和 .blockmap。
+      # Bash 遇到移动失败会中止任务。调整打包输出路径或命名规则时，需同步更新这里。
       - name: 收集安装包
         id: collect
         shell: bash
@@ -77,10 +79,10 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           mkdir installers
           if [[ "$RUNNER_OS" == "macOS" ]]; then
-            cp "release/DeskHub-${version}-arm64.dmg" "installers/DeskHub-${version}-macOS-Apple-Silicon-arm64.dmg"
+            mv "release/DeskHub-${version}-arm64.dmg" "installers/DeskHub-${version}-macOS-Apple-Silicon-arm64.dmg"
           else
-            cp "release/windows/DeskHub-${version}-Windows-10-11.exe" installers/
-            cp "release/win7/DeskHub-${version}-Windows-7-SP1.exe" installers/
+            mv "release/windows/DeskHub-${version}-Windows-10-11.exe" installers/
+            mv "release/win7/DeskHub-${version}-Windows-7-SP1.exe" installers/
           fi
 
       # 两个平台分别上传 installers-macOS 和 installers-Windows，避免同名冲突。

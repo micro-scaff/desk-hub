@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import {
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   writeFileSync
 } from "node:fs";
@@ -21,6 +22,7 @@ import test from "node:test";
 
 import pkg from "../package.json" with { type: "json" };
 import checkWindowsPackage from "../scripts/check-win.mjs";
+import windowsRuntime from "../scripts/office/windowsRuntime.mjs";
 import windowsInstaller from "../scripts/pack-win.mjs";
 
 test("常规版和 Win7 各生成一个包含 x64、ia32 的离线 NSIS 安装包", () => {
@@ -172,4 +174,69 @@ test("Win7 包拦截最低子系统版本过高的程序，常规 Windows 包允
 
   writeFileSync(app, executable("ia32"));
   assert.throws(check, /DeskHub\.exe.*Windows 7 ia32/);
+});
+
+test("内置 LibreOffice 仅复制对应架构的运行库并保留私有字体，错误架构不能冒充必需依赖", async t => {
+  async function check(arch) {
+    const {
+      app
+    } = prepare(t, arch);
+
+    const root = join(dirname(app), "msi");
+
+    const program = join(dirname(app), "office/program");
+
+    for (const folder of [
+      program,
+      join(root, "System"),
+      join(root, "System64"),
+      join(root, "Fonts"),
+      join(root, "program/shlxthdl")
+    ]) {
+      mkdirSync(folder, {
+        recursive: true
+      });
+    }
+
+    writeFileSync(join(program, "soffice.bin"), executable(arch));
+    writeFileSync(join(root, "Fonts", "Carlito.ttf"), "font");
+    writeFileSync(join(root, "program/shlxthdl/msvcp140.dll"), executable(arch));
+
+    for (const machine of [
+      "ia32",
+      "x64"
+    ]) {
+      const system = join(root, machine === "x64" ? "System64" : "System");
+
+      for (const dll of [
+        "msvcp140_1.dll",
+        "msvcp140_2.dll",
+        "msvcp140_atomic_wait.dll",
+        "vcruntime140.dll",
+        "vcruntime140_1.dll"
+      ]) {
+        writeFileSync(join(system, dll), executable(machine));
+      }
+
+      if (machine !== arch) {
+        writeFileSync(join(system, "msvcp140.dll"), executable(machine));
+      }
+    }
+
+    const arm64 = executable("x64");
+
+    arm64.writeUInt16LE(0xAA_64, 68);
+    writeFileSync(join(root, "System64", "msvcp140.dll"), arm64);
+    await assert.rejects(windowsRuntime(root, program), /缺少.*msvcp140\.dll/);
+
+    const folder = arch === "x64" ? "System64" : "System";
+
+    writeFileSync(join(root, folder, "msvcp140.dll"), executable(arch));
+    await windowsRuntime(root, program);
+    assert.deepEqual(readFileSync(join(program, "vcruntime140.dll")), executable(arch));
+    assert.equal(readFileSync(join(program, "../share/fonts/truetype/Carlito.ttf"), "utf8"), "font");
+  }
+
+  await check("x64");
+  await check("ia32");
 });

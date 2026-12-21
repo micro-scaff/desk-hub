@@ -1,5 +1,5 @@
 import type ICsvSnapshot from "../ICsvSnapshot";
-import validateSnapshot from "../validateSnapshot";
+import validateCsv from "./validateCsv";
 import format from "./format";
 import readRows from "./readRows";
 
@@ -58,7 +58,7 @@ export default function decodeCsv(text: string): ICsvSnapshot {
     throw new Error("CSV 表头有误，请使用 DeskHub 导出的文件。");
   }
 
-  let settings: { appearance?: object } | undefined;
+  let settings: object | undefined;
 
   let pets: object | null = null;
 
@@ -161,26 +161,10 @@ export default function decodeCsv(text: string): ICsvSnapshot {
     throw new Error("CSV 缺少设置记录。");
   }
 
-  const snapshot: ICsvSnapshot = validateSnapshot({
-    settings,
+  return validateCsv(settings, {
     calendar,
     notes,
     tasks,
     pets
   });
-
-  // 区分旧文件缺失的字段和用户显式导出的默认值。
-  if (settings.appearance && !Object.hasOwn(settings.appearance, "sidebarMode")) {
-    delete snapshot.settings.appearance.sidebarMode;
-  }
-
-  if (!Object.hasOwn(settings, "favorites")) {
-    delete snapshot.settings.favorites;
-  }
-
-  if (!Object.hasOwn(settings, "refreshShortcut")) {
-    delete snapshot.settings.refreshShortcut;
-  }
-
-  return snapshot;
 }

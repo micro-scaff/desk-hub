@@ -165,3 +165,30 @@ test("损坏文件、非 PDF 文件以及用户主动取消均中止转换", asy
     name: "AbortError"
   });
 });
+
+test("取消 PDF 导入后不读取当前文件之后的文档", async t => {
+  const controller = new AbortController();
+
+  const input = await source([
+    300
+  ]);
+
+  const load = t.mock.fn(() => {
+    controller.abort();
+
+    return input.arrayBuffer();
+  });
+
+  const first = {
+    name: "甲.pdf",
+    arrayBuffer: load
+  };
+
+  await assert.rejects(queueItems([
+    first,
+    first
+  ], false, controller.signal), {
+    name: "AbortError"
+  });
+  assert.equal(load.mock.callCount(), 1);
+});

@@ -37,16 +37,20 @@ async function prepareStrip(pdf: PDFDocumentProxy, pages: number[], edge: number
     // eslint-disable-next-line no-await-in-loop -- 顺序读取页面元数据，避免批量加载全部页面。
     const page = await pdf.getPage(number);
 
-    const view = page.getViewport({
-      scale: 1
-    });
+    try {
+      signal.throwIfAborted();
+      const view = page.getViewport({
+        scale: 1
+      });
 
-    const ratio = view.height / view.width;
+      const ratio = view.height / view.width;
 
-    ratios.push(ratio);
-    tallest = Math.max(tallest, ratio);
-    total += ratio;
-    page.cleanup();
+      ratios.push(ratio);
+      tallest = Math.max(tallest, ratio);
+      total += ratio;
+    } finally {
+      page.cleanup();
+    }
   }
 
   // 为每页的整数取整留出一个像素。保持与 createSurface 的长边、总像素限制一致。
@@ -86,46 +90,56 @@ export default async function renderImages(pdf: PDFDocumentProxy, pages: number[
 
   let y = 0;
 
-  for (const [
-    index,
-    number
-  ] of pages.entries()) {
-    task.signal.throwIfAborted();
-    task.progress(`正在生成第 ${index + 1} / ${pages.length} 页`);
-
-    /* eslint-disable no-await-in-loop -- 逐页输出以控制内存并保持选页顺序。 */
-    const page = await pdf.getPage(number);
-
-    const target = strip ? Math.max(strip.canvas.width, strip.heights[index]) : edge;
-
-    const canvas = await renderPage(page, target, Infinity);
-
-    try {
+  try {
+    for (const [
+      index,
+      number
+    ] of pages.entries()) {
       task.signal.throwIfAborted();
+      task.progress(`正在生成第 ${index + 1} / ${pages.length} 页`);
 
-      if (strip) {
-        const height = strip.heights[index];
+      /* eslint-disable no-await-in-loop -- 逐页输出以控制内存并保持选页顺序。 */
+      const page = await pdf.getPage(number);
 
-        getCanvasContext(strip.canvas).drawImage(canvas, 0, y, strip.canvas.width, height);
-        y += height;
-      } else {
-        const bytes = await canvasBytes(canvas, format);
+      let canvas: HTMLCanvasElement | undefined;
 
+      try {
         task.signal.throwIfAborted();
-        await emit(`-${String(number).padStart(digits, "0")}.${format}`, bytes);
+        const target = strip ? Math.max(strip.canvas.width, strip.heights[index]) : edge;
+
+        canvas = await renderPage(page, target, Infinity);
+        task.signal.throwIfAborted();
+
+        if (strip) {
+          const height = strip.heights[index];
+
+          getCanvasContext(strip.canvas).drawImage(canvas, 0, y, strip.canvas.width, height);
+          y += height;
+        } else {
+          const bytes = await canvasBytes(canvas, format);
+
+          task.signal.throwIfAborted();
+          await emit(`-${String(number).padStart(digits, "0")}.${format}`, bytes);
+        }
+      } finally {
+        if (canvas) {
+          canvas.width = 0;
+        }
+
+        page.cleanup();
       }
-    } finally {
-      canvas.width = 0;
-      page.cleanup();
+      /* eslint-enable no-await-in-loop */
     }
-    /* eslint-enable no-await-in-loop */
-  }
 
-  if (strip) {
-    const bytes = await canvasBytes(strip.canvas, format);
+    if (strip) {
+      const bytes = await canvasBytes(strip.canvas, format);
 
-    strip.canvas.width = 0;
-    task.signal.throwIfAborted();
-    await emit(`-长图.${format}`, bytes);
+      task.signal.throwIfAborted();
+      await emit(`-长图.${format}`, bytes);
+    }
+  } finally {
+    if (strip) {
+      strip.canvas.width = 0;
+    }
   }
 }

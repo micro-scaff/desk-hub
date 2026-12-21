@@ -94,7 +94,7 @@ export default function About(): React.JSX.Element {
           <button
             type="button"
             className="btn"
-            aria-disabled={checking}
+            disabled={checking}
             onClick={() => {
               void check();
             }}>

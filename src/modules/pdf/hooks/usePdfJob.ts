@@ -137,7 +137,7 @@ export default function usePdfJob(mode: TPdfMode): IJob {
         throw new Error("请一次选择一份 PDF。");
       }
 
-      const added = await queueItems(files, images);
+      const added = await queueItems(files, images, signal);
 
       signal.throwIfAborted();
       update(multiple ? [

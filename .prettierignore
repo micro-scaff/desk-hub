@@ -17,3 +17,7 @@ release/
 release-archive/
 .cache/
 resources/
+
+# Tool-managed references and session notes are not DeskHub documentation.
+.agents/skills/
+.workbuddy/memory/

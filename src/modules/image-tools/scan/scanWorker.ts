@@ -2,6 +2,7 @@ import type IScanOptions from "./IScanOptions";
 import findPaper from "./findPaper";
 import rectify from "./rectify";
 import enhance from "./enhance";
+import binarize from "./binarize";
 import skewAngle from "../utils/skewAngle";
 
 interface IRequest {
@@ -50,7 +51,7 @@ async function read(file: Blob, edge: number): Promise<ImageData> {
   }
 }
 
-async function rotate(image: ImageData, degrees: number, edge: number): Promise<ImageBitmap> {
+async function rotate(image: ImageData, degrees: number, edge: number, mono: boolean): Promise<ImageBitmap> {
   const {
     width, height
   } = image;
@@ -68,16 +69,22 @@ async function rotate(image: ImageData, degrees: number, edge: number): Promise<
   // 完整保留纠偏后的外接框，大图只在超出画布安全上限时等比缩小。
   const scale = Math.min(1, edge / Math.max(w, h), Math.sqrt(40_000_000 / (w * h)));
 
-  const bitmap = await createImageBitmap(image);
-
   if (degrees === 0 && scale === 1) {
-    return bitmap;
+    if (mono) {
+      binarize(image);
+    }
+
+    return createImageBitmap(image);
   }
+
+  const bitmap = await createImageBitmap(image);
 
   try {
     const canvas = new OffscreenCanvas(Math.max(1, Math.floor(w * scale)), Math.max(1, Math.floor(h * scale)));
 
-    const context = canvas.getContext("2d");
+    const context = canvas.getContext("2d", {
+      willReadFrequently: mono
+    });
 
     if (!context) {
       throw new Error("无法旋转图片，请缩小图片后重试。");
@@ -89,6 +96,19 @@ async function rotate(image: ImageData, degrees: number, edge: number): Promise<
     context.scale(scale, scale);
     context.rotate(radians);
     context.drawImage(bitmap, -width / 2, -height / 2);
+
+    if (mono) {
+
+      // 对旋转插值和纸张边缘的抗锯齿一并二值化。分块读取，避免再分配整张大图。
+      const rows = Math.max(1, Math.floor(1_048_576 / canvas.width));
+
+      for (let y = 0; y < canvas.height; y += rows) {
+        const strip = context.getImageData(0, y, canvas.width, Math.min(rows, canvas.height - y));
+
+        binarize(strip);
+        context.putImageData(strip, 0, y);
+      }
+    }
 
     return canvas.transferToImageBitmap();
   } finally {
@@ -116,7 +136,7 @@ async function run({
 
   const degrees = options.turns * 90 + options.angle + correction;
 
-  const result = await rotate(image, degrees, edge);
+  const result = await rotate(image, degrees, edge, options.mode === "mono");
 
   postMessage({
     result
