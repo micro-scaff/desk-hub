@@ -11,7 +11,7 @@
 
 ## 交互和UI规范
 
-- UI 设计遵循 `.agents/skills/ui-ux-pro-max` 规范，组件样式采用 CSS Modules，保持工具间视觉一致性。
+- UI 设计 和 交互遵循 `.agents/skills/ui-ux-pro-max` 规范，组件样式采用 CSS Modules，保持工具间视觉一致性。
 
 ## 代码规范
 
