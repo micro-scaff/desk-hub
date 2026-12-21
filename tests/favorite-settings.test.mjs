@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import {
   mkdirSync,
   mkdtempSync,
-  rmSync
+  rmSync,
+  writeFileSync
 } from "node:fs";
 import {
   registerHooks
@@ -24,6 +25,11 @@ test("收藏成功后持久化并通知主窗口，普通设置的旧数据不�
       force: true
     });
   });
+
+  // 此测试只模拟 Electron 全局快捷键，使用已有的普通组合键设置。
+  writeFileSync(join(root, "settings.json"), JSON.stringify({
+    shortcut: "Alt+Shift+S"
+  }));
 
   const fake = `data:text/javascript,${encodeURIComponent(`
     export const app = { on() {} };

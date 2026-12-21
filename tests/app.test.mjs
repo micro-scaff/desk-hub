@@ -116,8 +116,19 @@ test("Electron 22 位置参数只在主文档重载时重置导航状态", () =>
 });
 
 test("快捷键按平台校验，顺序不同的修饰键映射到同一个组合", () => {
-  assert.equal(defaultSettings(true).shortcut, "Command+Shift+2");
-  assert.equal(defaultSettings(false).shortcut, "Alt+Shift+S");
+  assert.equal(defaultSettings(true).shortcut, "Fn+1");
+  assert.equal(parseSettings({}, true).shortcut, "Fn+1");
+  assert.equal(parseSettings({
+    shortcut: "Command+Shift+2"
+  }, true).shortcut, "Command+Shift+2");
+  assert.equal(normalizeShortcut("Fn+1", true), "Fn+1");
+  assert.equal(normalizeShortcut("Fn+1", false), undefined);
+  assert.equal(defaultSettings(false).shortcut, "Alt+1");
+  assert.equal(parseSettings({}, false).shortcut, "Alt+1");
+  assert.equal(parseSettings({
+    shortcut: "Alt+Shift+S"
+  }, false).shortcut, "Alt+Shift+S");
+  assert.equal(normalizeShortcut("Alt+1", false), "Alt+1");
   assert.equal(normalizeShortcut("Shift+Alt+S", false), "Alt+Shift+S");
   assert.equal(normalizeShortcut("Command+Shift+2", false), undefined);
   assert.equal(normalizeShortcut("Alt+Alt+S", true), undefined);
@@ -142,7 +153,7 @@ test("旧设置缺少工具时补齐默认值，非法字段不会污染后续�
   assert.equal(next.enabled.calendar, true);
   assert.equal(next.appearance.mode, "dark");
   assert.equal(next.appearance.primaryColor, "#8050C7");
-  assert.equal(next.shortcut, "Alt+Shift+S");
+  assert.equal(next.shortcut, "Alt+1");
   assert.equal(defaultSettings(false).enabled.ocr, true);
 });
 

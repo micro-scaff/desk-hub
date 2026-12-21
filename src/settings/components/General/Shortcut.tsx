@@ -60,7 +60,7 @@ export default function Shortcut({
 
   const tip = refresh
     ? "仅在普通截图浮层中生效"
-    : (mac ? "支持 Fn + 2 等组合，可直接录制或手动设置" : "点击快捷键录制，也可手动设置");
+    : (mac ? "支持 Fn + 1 等组合，可直接录制或手动设置" : "点击快捷键录制，也可手动设置");
 
   function validate(value: string): string {
     if (value === other) {

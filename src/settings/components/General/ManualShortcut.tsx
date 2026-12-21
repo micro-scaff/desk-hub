@@ -145,12 +145,12 @@ export default function ManualShortcut({
         {mac && !refresh && (
           <button
             className={styles.preset}
-            title="填入 Fn + 数字行 2"
+            title="填入 Fn + 数字行 1"
             disabled={busy}
             onClick={() => {
-              return change("Fn+2");
+              return change("Fn+1");
             }}>
-            Fn + 2
+            Fn + 1
           </button>
         )}
       </div>

@@ -17,7 +17,7 @@ function defaultSettings(mac: boolean): ISettings {
       ...defaultAppearance
     },
     closeToTray: true,
-    shortcut: mac ? "Command+Shift+2" : "Alt+Shift+S",
+    shortcut: mac ? "Fn+1" : "Alt+1",
     refreshShortcut: defaultSettings.refreshShortcut(),
     favorites: [
       "screenshot",

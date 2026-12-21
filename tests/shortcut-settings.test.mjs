@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import {
   mkdirSync,
   mkdtempSync,
-  rmSync
+  rmSync,
+  writeFileSync
 } from "node:fs";
 import {
   registerHooks
@@ -34,6 +35,11 @@ test("只为截图注册全局键，刷新键保存后同步给浮层，冲突�
       force: true
     });
   });
+
+  // 此测试只模拟 Electron 全局快捷键，使用已有的普通组合键设置。
+  writeFileSync(join(root, "settings.json"), JSON.stringify({
+    shortcut: "Alt+Shift+S"
+  }));
 
   // 仅模拟 Electron 的键盘和窗口接口，使用真实设置服务及临时目录内的存档。
   const fake = `data:text/javascript,${encodeURIComponent(`
@@ -89,7 +95,7 @@ test("只为截图注册全局键，刷新键保存后同步给浮层，冲突�
 
   const service = registerSettings(capture, changed, t.mock.fn());
 
-  const initial = defaultSettings(process.platform === "darwin").shortcut;
+  const initial = "Alt+Shift+S";
 
   function save(shortcut, refreshShortcut = service.getSettings().refreshShortcut) {
     return handlers["settings:save"]({}, {
