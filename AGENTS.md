@@ -9,6 +9,10 @@
 - 工具之间禁止直接导入，公共层禁止反向依赖具体工具，工具禁止依赖应用层。跨工具操作统一由 `app` 协调。
 - 大模块在自身目录内继续划分职责。桌面宠物位于 `src/modules/pets/`，按 `garden/`、`desktop/`、`domain/`、`animation/`、`main/` 组织，宠物内部共用代码仍归宠物模块。
 
+## 交互和UI规范
+
+- UI 设计遵循 `.agents/skills/ui-ux-pro-max` 规范，组件样式采用 CSS Modules，保持工具间视觉一致性。
+
 ## 代码规范
 
 - `index.tsx` 负责页面组合，专属样式采用 CSS Modules，组件及其样式就近放置。
