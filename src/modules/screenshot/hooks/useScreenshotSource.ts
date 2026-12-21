@@ -135,9 +135,9 @@ export default function useScreenshotSource(active: boolean): IScreenshotSource 
 
     setErrorMessage("");
 
-    // macOS 原地取屏时只锁定交互，避免主窗按钮突然变淡或换行。延时截图保留取消按钮。
+    // 即时截图只锁定交互，保留主窗按钮原貌。延时截图保留取消按钮。
     if (input === "capture") {
-      setCaptureState(window.deskHub.mac && !options?.delay ? "locked" : "busy");
+      setCaptureState(options?.delay ? "busy" : "locked");
     }
 
     let url: string | undefined;

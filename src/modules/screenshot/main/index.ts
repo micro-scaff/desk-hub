@@ -7,6 +7,7 @@ import {
 import type ICaptureHost from "./ICaptureHost";
 import type ICaptureService from "./ICaptureService";
 import type IScrollRegion from "./IScrollRegion";
+import config from "./output/config";
 import overlayPool from "./overlayPool";
 import registerActions from "./registerActions";
 import capturePlan from "./screens/capturePlan";
@@ -38,7 +39,10 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
 
   let quitting = false;
 
-  let scrolling = false;
+  const session = {
+    scroll: false,
+    hideMainWindow: false
+  };
 
   let pinned = false;
 
@@ -60,7 +64,8 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
       return;
     }
 
-    scrolling = scroll;
+    session.scroll = scroll;
+    session.hideMainWindow = config.get().hideMainWindow;
     pinned = false;
     delete scrollSelection.current;
     plan.begin(options, options.size === undefined ? undefined : screen.getDisplayNearestPoint(screen.getCursorScreenPoint()));
@@ -85,8 +90,8 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
       signal.throwIfAborted();
       const pending = takeScreens({
         main,
+        hideMainWindow: session.hideMainWindow,
         overlayHidden: host.hideForCapture?.(signal),
-        hide: main.isVisible() && !main.isMinimized(),
         onHide: () => {
           wasFocused = main.isFocused();
         },
@@ -122,7 +127,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
       active.abort();
       active = undefined;
 
-      // 还原截图前的可见性和焦点，后台发起的截图不抢占其他应用。
+      // 只恢复本轮实际收起的主窗，避免将后台窗口带到前台。
       if (!quitting && wasFocused !== undefined && !main.isDestroyed() && !main.isVisible()) {
         if (wasFocused && !pinned) {
           main.show();
@@ -155,7 +160,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
     frame: overlays.frame,
     finish: () => {
 
-      // 贴图已接管键盘输入，恢复主窗口时避免抢走焦点。
+      // 贴图同样算作已确认的选区。
       pinned = true;
       overlays.finish();
     }
@@ -169,9 +174,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
     },
     waitForActivation: pool.waitForActivation,
     capture,
-    isScroll: () => {
-      return scrolling;
-    },
+    session,
     select: (box, displayId) => {
       scrollSelection.current = {
         box,

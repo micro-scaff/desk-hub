@@ -24,9 +24,11 @@ const fake =
     opacity: 0.9,
     getOpacity() { return this.opacity; },
     setOpacity(value) { events.push(["不透明度", value]); this.opacity = value; },
-    isFocused: () => true,
+    visible: true,
+    isFocused() { events.push("读取焦点"); return this.focused; },
+    isMinimized() { return Boolean(this.minimized); },
     isDestroyed() { return false; },
-    hide: () => { events.push("隐藏"); },
+    hide() { events.push("隐藏"); this.visible = false; },
     isVisible() { return Boolean(this.visible); }
   };
   export const systemPreferences = {getMediaAccessStatus:()=> "granted"};
@@ -81,7 +83,12 @@ function fixture(displayFrequency = 120) {
     }
   };
 
-  desktopCapturer.getSources = async () => {
+  desktopCapturer.getSources = async ({
+    types
+  }) => {
+    assert.deepEqual(types, [
+      "screen"
+    ]);
     events.push("取屏");
 
     return [
@@ -95,7 +102,6 @@ function fixture(displayFrequency = 120) {
     main: {
       ...main
     },
-    hide: false,
     scroll: false,
     tray: false,
     signal: new AbortController().signal
@@ -111,6 +117,8 @@ test("主窗隐藏时快捷键同步发起取屏，普通截图跳过 PNG 编码
   const {
     options, thumbnail
   } = fixture();
+
+  options.main.visible = false;
 
   thumbnail.toPNG = () => {
     return assert.fail("不应编码 PNG");
@@ -171,7 +179,86 @@ test("Electron 22 合并取消与超时信号时保留首个原因，包括已�
   assert.equal(stopped.reason, reason);
 });
 
-test("Windows 前台截图先隐藏主窗口，再等一帧，刷新率未知时使用 60 Hz", async t => {
+for (const platform of [
+  "win32",
+  "darwin"
+]) {
+  for (const focused of [
+    true,
+    false
+  ]) {
+    test(`${platform} 主窗在${focused ? "前台" : "后台"}时普通截图直接取屏，不检查焦点或更改窗口`, async t => {
+      t.mock.property(process, "platform", platform);
+      const {
+        options
+      } = fixture();
+
+      options.main.focused = focused;
+
+      options.onHide = () => {
+        assert.fail("普通截图不应登记主窗恢复操作");
+      };
+
+      await takeScreens(options);
+      assert.deepEqual(events, [
+        "取屏"
+      ]);
+      assert.equal(options.main.isVisible(), true);
+      assert.equal(options.main.opacity, 0.9);
+      assert.equal(getEventListeners(options.signal, "abort").length, 0);
+    });
+  }
+}
+
+test("最小化的主窗在普通和滚动截图时均保持原状", async () => {
+  const {
+    options
+  } = fixture();
+
+  options.main.minimized = true;
+  await takeScreens(options);
+  await takeScreens({
+    ...options,
+    hideMainWindow: true
+  });
+  await takeScreens({
+    ...options,
+    scroll: true
+  });
+  assert.deepEqual(events, [
+    "取屏",
+    "取屏",
+    "取屏"
+  ]);
+});
+
+test("Windows 开启隐藏后，托盘截图先登记恢复再收起主窗，菜单和主窗只等待一次", async t => {
+  t.mock.property(process, "platform", "win32");
+  const {
+    options
+  } = fixture();
+
+  const [
+    image
+  ] = await takeScreens({
+    ...options,
+    hideMainWindow: true,
+    tray: true,
+    onHide: () => {
+      events.push("登记恢复");
+    }
+  });
+
+  assert.deepEqual(events, [
+    "登记恢复",
+    "隐藏",
+    140,
+    "取屏"
+  ]);
+  assert.equal(image.mime, "image/bmp");
+});
+
+test("Windows 滚动截图先隐藏主窗口，再等一帧，刷新率未知时使用 60 Hz", async t => {
   t.mock.property(process, "platform", "win32");
   const {
     options
@@ -179,9 +266,13 @@ test("Windows 前台截图先隐藏主窗口，再等一帧，刷新率未知时
 
   await takeScreens({
     ...options,
-    hide: true
+    scroll: true,
+    onHide: () => {
+      events.push("登记恢复");
+    }
   });
   assert.deepEqual(events, [
+    "登记恢复",
     "隐藏",
     9,
     "取屏"
@@ -190,7 +281,7 @@ test("Windows 前台截图先隐藏主窗口，再等一帧，刷新率未知时
 
   await takeScreens({
     ...fallback.options,
-    hide: true
+    scroll: true
   });
   assert.deepEqual(events, [
     "隐藏",
@@ -199,7 +290,7 @@ test("Windows 前台截图先隐藏主窗口，再等一帧，刷新率未知时
   ]);
 });
 
-test("macOS 前台主窗在隐藏前清除淡出残影，合成后还原原有不透明度", async t => {
+test("macOS 滚动截图在隐藏主窗前清除淡出残影，合成后还原原有不透明度", async t => {
   t.mock.property(process, "platform", "darwin");
   const {
     options
@@ -207,7 +298,7 @@ test("macOS 前台主窗在隐藏前清除淡出残影，合成后还原原有�
 
   await takeScreens({
     ...options,
-    hide: true
+    scroll: true
   });
   assert.deepEqual(events, [
     [
@@ -224,17 +315,33 @@ test("macOS 前台主窗在隐藏前清除淡出残影，合成后还原原有�
   ]);
 });
 
-test("macOS 无原生模块时，后台主窗取屏失败也原位恢复", async t => {
+test("macOS 无原生模块时，普通截图失败也不改动后台主窗", async t => {
   t.mock.property(process, "platform", "darwin");
   const {
     options
   } = fixture();
 
-  options.main.visible = true;
+  options.main.focused = false;
 
-  options.main.isFocused = () => {
-    return false;
+  desktopCapturer.getSources = async () => {
+    assert.equal(options.main.opacity, 0.9);
+
+    throw new Error("取屏失败");
   };
+
+  await assert.rejects(takeScreens(options), /取屏失败/u);
+  assert.equal(options.main.opacity, 0.9);
+  assert.deepEqual(events, []);
+  assert.equal(getEventListeners(options.signal, "abort").length, 0);
+});
+
+test("macOS 无原生模块且开启隐藏时，取屏失败立即恢复后台主窗的不透明度", async t => {
+  t.mock.property(process, "platform", "darwin");
+  const {
+    options
+  } = fixture();
+
+  options.main.focused = false;
 
   desktopCapturer.getSources = async () => {
     assert.equal(options.main.opacity, 0);
@@ -244,14 +351,14 @@ test("macOS 无原生模块时，后台主窗取屏失败也原位恢复", async
 
   await assert.rejects(takeScreens({
     ...options,
-    hide: true
+    hideMainWindow: true
   }), /取屏失败/u);
   assert.equal(options.main.opacity, 0.9);
-  assert.ok(!events.includes("隐藏"));
+  assert.ok(options.main.isVisible());
   assert.equal(getEventListeners(options.signal, "abort").length, 0);
 });
 
-test("macOS 隐藏主窗口时取消截图仍恢复不透明度，且不取屏", async t => {
+test("macOS 隐藏主窗口时取消滚动截图仍恢复不透明度，且不取屏", async t => {
   t.mock.property(process, "platform", "darwin");
   const {
     options
@@ -266,7 +373,7 @@ test("macOS 隐藏主窗口时取消截图仍恢复不透明度，且不取屏",
 
   await assert.rejects(takeScreens({
     ...options,
-    hide: true,
+    scroll: true,
     signal: controller.signal
   }), {
     name: "AbortError"
@@ -280,6 +387,7 @@ test("后台截图收起桌面浮层后等待一帧，主窗口保持隐藏", as
     options
   } = fixture();
 
+  options.main.visible = false;
   await takeScreens({
     ...options,
     overlayHidden: true
@@ -290,21 +398,27 @@ test("后台截图收起桌面浮层后等待一帧，主窗口保持隐藏", as
   ]);
 });
 
-test("主窗隐藏失败时停止取屏，托盘菜单保留收起时间", async t => {
+test("滚动截图隐藏主窗失败时停止取屏", async t => {
   t.mock.property(process, "platform", "win32");
   const {
     options
   } = fixture();
 
-  options.main.visible = true;
+  options.main.hide = () => {
+    events.push("隐藏");
+  };
+
   await assert.rejects(takeScreens({
     ...options,
-    hide: true
+    scroll: true
   }), /主窗口未能隐藏/u);
   assert.deepEqual(events, [
     "隐藏",
     9
   ]);
+});
+
+test("从托盘发起普通截图只等待菜单收起，主窗保持可见", async () => {
   await takeScreens({
     ...fixture().options,
     tray: true

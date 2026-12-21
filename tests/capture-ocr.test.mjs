@@ -129,8 +129,9 @@ test("截图只传递已确认的选区成图，提取文字在浮层加载和�
       finish: t.mock.fn()
     },
     waitForActivation: t.mock.fn(),
-    isScroll: () => {
-      return false;
+    session: {
+      scroll: false,
+      hideMainWindow: false
     },
     plan: {
       initial: t.mock.fn()

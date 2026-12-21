@@ -222,6 +222,34 @@ test("使用默认目录可以启用自动保存，设置更新仍不允许通�
   ]);
 });
 
+test("截图默认保留主窗口，开关独立持久化且只接受布尔值", async t => {
+  const dir = await temp(t);
+
+  config.open(dir);
+  assert.equal(config.get().hideMainWindow, false);
+  config.update({
+    hideMainWindow: true
+  });
+  config.selectDirectory(dir);
+  config.update({
+    days: 30
+  });
+  assert.throws(() => {
+    config.update({
+      hideMainWindow: "false"
+    });
+  });
+  config.open(dir);
+  assert.equal(config.get().hideMainWindow, true);
+  config.update({
+    hideMainWindow: false
+  });
+  config.open(dir);
+  assert.equal(config.get().hideMainWindow, false);
+  assert.equal(config.get().directory, dir);
+  assert.equal(config.get().days, 30);
+});
+
 const legacyFields = {
   有效: {
     application: "example.exe",
@@ -263,12 +291,16 @@ for (const [
       ...legacy
     }));
     config.open(dir);
-    assert.deepEqual(config.get(), settings);
+    assert.deepEqual(config.get(), {
+      ...settings,
+      hideMainWindow: false
+    });
     config.update({
       days: 30
     });
     assert.deepEqual(JSON.parse(await readFile(file, "utf8")), {
       ...settings,
+      hideMainWindow: false,
       days: 30
     });
   });

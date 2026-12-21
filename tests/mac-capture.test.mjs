@@ -95,7 +95,6 @@ function fixture(t) {
 
   const options = {
     main: makeWindow(1),
-    hide: true,
     onHide: t.mock.fn(),
     tray: false,
     scroll: false,
@@ -114,7 +113,7 @@ const retina = {
   height: 2
 };
 
-test("可见主窗按系统窗口编号排除，不隐藏、不改透明度、不等动画，Retina 按物理像素取屏", async t => {
+test("普通截图保留前台主窗，不等隐藏动画，Retina 按物理像素取屏", async t => {
   const {
     options
   } = fixture(t);
@@ -126,9 +125,7 @@ test("可见主窗按系统窗口编号排除，不隐藏、不改透明度、�
 
   assert.equal(binding.capture.mock.callCount(), 1);
   assert.deepEqual(binding.capture.mock.calls[0].arguments, [
-    [
-      1001
-    ],
+    [],
     [
       retina,
       {
@@ -165,7 +162,7 @@ for (const [
       ]
     ]
   ]) {
-  test(`原生取屏${reason}时隐藏主窗，整批回退到 Electron`, async t => {
+  test(`原生取屏${reason}时保持主窗不变，整批回退到 Electron`, async t => {
     const {
       options
     } = fixture(t);
@@ -179,12 +176,8 @@ for (const [
     ] = await takeScreens(options);
 
     assert.equal(binding.capture.mock.callCount(), 1);
-    assert.equal(options.onHide.mock.callCount(), 1);
+    assert.equal(options.onHide.mock.callCount(), 0);
     assert.deepEqual(events, [
-      "opacity 1=0",
-      "hide 1",
-      34,
-      "opacity 1=0.9",
       "Electron",
       "Electron"
     ]);
@@ -193,7 +186,7 @@ for (const [
   });
 }
 
-test("后台主窗回退到 Electron 时保持层级，整轮截图结束后原位恢复透明度", async t => {
+test("后台主窗回退到 Electron 时保留可见部分，结束后不再操作主窗", async t => {
   const {
     options, controller
   } = fixture(t);
@@ -208,20 +201,33 @@ test("后台主窗回退到 Electron 时保持层级，整轮截图结束后原�
   await takeScreens(options);
   assert.equal(options.onHide.mock.callCount(), 0);
   assert.ok(options.main.isVisible());
-  assert.equal(options.main.getOpacity(), 0);
+  assert.equal(options.main.getOpacity(), 0.9);
+  controller.abort();
   assert.deepEqual(events, [
-    "opacity 1=0",
-    34,
     "Electron",
     "Electron"
   ]);
-  controller.abort();
-  assert.equal(options.main.getOpacity(), 0.9);
-  assert.equal(events.at(-1), "opacity 1=0.9");
-  assert.equal(events.length, 5);
 });
 
-test("不能解析主窗编号时禁止以空排除列表取屏", async t => {
+test("原生截图无需读取后台主窗的窗口编号或判断遮挡关系", async t => {
+  const {
+    options
+  } = fixture(t);
+
+  options.main.getMediaSourceId = t.mock.fn();
+  options.main.isFocused = t.mock.fn(() => {
+    return false;
+  });
+
+  await takeScreens(options);
+  assert.equal(options.main.getMediaSourceId.mock.callCount(), 0);
+  assert.equal(options.main.isFocused.mock.callCount(), 0);
+  assert.equal(binding.capture.mock.callCount(), 1);
+  assert.deepEqual(binding.capture.mock.calls[0].arguments[0], []);
+  assert.deepEqual(events, []);
+});
+
+test("开启隐藏后，主窗编号无效时先隐藏前台主窗再回退，不使用空过滤列表", async t => {
   const {
     options
   } = fixture(t);
@@ -230,32 +236,50 @@ test("不能解析主窗编号时禁止以空排除列表取屏", async t => {
     return "screen:1:0";
   };
 
-  await takeScreens(options);
-  assert.equal(binding.capture.mock.callCount(), 0);
-  assert.ok(events.includes("hide 1"));
-  assert.ok(events.includes("Electron"));
-});
-
-test("原生取屏期间取消，迟到的失败不会隐藏窗口或重试", async t => {
-  const {
-    options, controller
-  } = fixture(t);
-
-  const pending = Promise.withResolvers();
-
-  binding.capture.mock.mockImplementation(() => {
-    return pending.promise;
+  await takeScreens({
+    ...options,
+    hideMainWindow: true
   });
-  const result = takeScreens(options);
-
-  assert.equal(binding.capture.mock.callCount(), 1);
-  controller.abort();
-  pending.reject(new Error("采集失败"));
-  await assert.rejects(result, controller.signal.reason);
-  assert.equal(binding.capture.mock.callCount(), 1);
-  assert.deepEqual(events, []);
-  assert.equal(options.onHide.mock.callCount(), 0);
+  assert.equal(binding.capture.mock.callCount(), 0);
+  assert.equal(options.onHide.mock.callCount(), 1);
+  assert.deepEqual(events, [
+    "opacity 1=0",
+    "hide 1",
+    34,
+    "opacity 1=0.9",
+    "Electron",
+    "Electron"
+  ]);
 });
+
+for (const hideMainWindow of [
+  false,
+  true
+]) {
+  test(`${hideMainWindow ? "开启" : "关闭"}隐藏后取消原生取屏，迟到的失败不会隐藏窗口或重试`, async t => {
+    const {
+      options, controller
+    } = fixture(t);
+
+    const pending = Promise.withResolvers();
+
+    binding.capture.mock.mockImplementation(() => {
+      return pending.promise;
+    });
+    const result = takeScreens({
+      ...options,
+      hideMainWindow
+    });
+
+    assert.equal(binding.capture.mock.callCount(), 1);
+    controller.abort();
+    pending.reject(new Error("采集失败"));
+    await assert.rejects(result, controller.signal.reason);
+    assert.equal(binding.capture.mock.callCount(), 1);
+    assert.deepEqual(events, []);
+    assert.equal(options.onHide.mock.callCount(), 0);
+  });
+}
 
 test("滚动截图让出桌面，始终用 Electron 采集 PNG", async t => {
   const {
@@ -278,11 +302,12 @@ test("滚动截图让出桌面，始终用 Electron 采集 PNG", async t => {
   }
 });
 
-function refreshFixture(t) {
+function refreshFixture(t, hideMainWindow = false) {
   const {
-    options, controller
+    controller, options
   } = fixture(t);
 
+  options.hideMainWindow = hideMainWindow;
   const windows = [
     makeWindow(2),
     makeWindow(3),
@@ -303,9 +328,9 @@ function refreshFixture(t) {
     windows: () => {
       return windows;
     }
-  }, () => {
+  }, hideMainWindow ? () => {
     return options.main;
-  });
+  } : undefined);
 
   return {
     refresh,
@@ -315,7 +340,7 @@ function refreshFixture(t) {
   };
 }
 
-test("F5 只重采目标屏，排除所有可见浮层与主窗，全程不隐藏窗口", async t => {
+test("F5 只重采目标屏，仅排除可见的截图浮层，全程不隐藏窗口", async t => {
   const {
     refresh, frame, controller
   } = refreshFixture(t);
@@ -326,8 +351,7 @@ test("F5 只重采目标屏，排除所有可见浮层与主窗，全程不隐�
   assert.deepEqual(binding.capture.mock.calls[0].arguments, [
     [
       1002,
-      1003,
-      1001
+      1003
     ],
     [
       retina
@@ -337,6 +361,51 @@ test("F5 只重采目标屏，排除所有可见浮层与主窗，全程不隐�
   assert.equal(image.mime, "image/bmp");
   assert.equal(image.bytes, frame.image.bytes);
   assert.deepEqual(image.bytes.subarray(54), Buffer.alloc(32, 21));
+});
+
+test("开启隐藏后，首帧按系统编号排除主窗，F5 同时排除主窗和可见浮层", async t => {
+  const {
+    refresh, options
+  } = refreshFixture(t, true);
+
+  await takeScreens(options);
+  await refresh(2, options.signal);
+  assert.deepEqual(binding.capture.mock.calls.map(call => {
+    return call.arguments[0];
+  }), [
+    [
+      1001
+    ],
+    [
+      1002,
+      1003,
+      1001
+    ]
+  ]);
+  assert.deepEqual(events, []);
+  assert.equal(options.onHide.mock.callCount(), 0);
+});
+
+test("开启隐藏后，首帧跳过已隐藏的主窗，F5 跳过已最小化的主窗", async t => {
+  const {
+    refresh, options
+  } = refreshFixture(t, true);
+
+  options.main.visible = false;
+  await takeScreens(options);
+  options.main.visible = true;
+
+  options.main.isMinimized = () => {
+    return true;
+  };
+
+  await refresh(2, options.signal);
+  assert.deepEqual(binding.capture.mock.calls[0].arguments[0], []);
+  assert.deepEqual(binding.capture.mock.calls[1].arguments[0], [
+    1002,
+    1003
+  ]);
+  assert.deepEqual(events, []);
 });
 
 test("取消 F5 后丢弃迟到的原生结果，不隐藏窗口或重试", async t => {
@@ -355,7 +424,7 @@ test("取消 F5 后丢弃迟到的原生结果，不隐藏窗口或重试", asyn
   assert.equal(frame.image, previous);
 });
 
-test("F5 原生取屏不可用时临时清除主窗，恢复浮层后还原主窗不透明度", async t => {
+test("F5 原生取屏不可用时只收起和恢复可见的截图浮层", async t => {
   const {
     refresh, controller
   } = refreshFixture(t);
@@ -366,17 +435,38 @@ test("F5 原生取屏不可用时临时清除主窗，恢复浮层后还原主�
   const image = await refresh(2, controller.signal);
 
   assert.deepEqual(image.bytes.subarray(54), Buffer.alloc(32, 99));
+  assert.deepEqual(events.filter(event => {
+    return typeof event === "string" && !event.startsWith("opacity");
+  }), [
+    "hide 2",
+    "hide 3",
+    "Electron",
+    "show 2",
+    "show 3",
+    "focus 2"
+  ]);
+});
+
+test("开启隐藏后，原生首帧成功但 F5 回退时临时清除主窗并还原不透明度", async t => {
+  const {
+    refresh, options
+  } = refreshFixture(t, true);
+
+  await takeScreens(options);
+  binding.capture.mock.mockImplementation(async () => {
+    return undefined;
+  });
+  await refresh(2, options.signal);
   assert.equal(events[0], "opacity 1=0");
+  assert.ok(events.includes("Electron"));
   assert.equal(events.at(-1), "opacity 1=0.9");
-  assert.ok(events.includes("hide 2") && events.includes("hide 3"));
-  assert.ok(events.includes("show 2") && events.includes("show 3"));
   assert.ok(!events.includes("hide 1"));
 });
 
-test("后台截图期间按 F5 又退出，刷新清理不会把已恢复的主窗再次设为透明", async t => {
+test("开启隐藏后，后台主窗回退时保持原位透明，F5 中途退出只恢复一次", async t => {
   const {
-    options, refresh, controller, frame
-  } = refreshFixture(t);
+    refresh, options, controller, frame
+  } = refreshFixture(t, true);
 
   options.main.isFocused = () => {
     return false;
@@ -386,6 +476,54 @@ test("后台截图期间按 F5 又退出，刷新清理不会把已恢复的主�
     return undefined;
   });
   await takeScreens(options);
+  assert.equal(options.main.getOpacity(), 0);
+  assert.ok(options.main.isVisible());
+  assert.equal(options.onHide.mock.callCount(), 0);
+  const hide = frame.window.hide.bind(frame.window);
+
+  frame.window.hide = () => {
+    hide();
+    controller.abort();
+  };
+
+  await assert.rejects(refresh(2, options.signal), {
+    name: "AbortError"
+  });
+  assert.equal(options.main.getOpacity(), 0.9);
+  assert.deepEqual(events.filter(event => {
+    return String(event).startsWith("opacity 1=");
+  }), [
+    "opacity 1=0",
+    "opacity 1=0.9"
+  ]);
+});
+
+test("F5 无法解析浮层编号时收起浮层再回退，避免截到截图界面", async t => {
+  const {
+    refresh, controller, frame
+  } = refreshFixture(t);
+
+  frame.window.getMediaSourceId = () => {
+    return "screen:1:0";
+  };
+
+  await refresh(2, controller.signal);
+
+  assert.equal(binding.capture.mock.callCount(), 0);
+  assert.ok(events.includes("hide 2"));
+  assert.ok(events.indexOf("hide 2") < events.indexOf("Electron"));
+});
+
+test("F5 收起浮层时取消，不再取屏、显示或聚焦浮层", async t => {
+  const {
+    refresh, controller, frame
+  } = refreshFixture(t);
+
+  binding.capture.mock.mockImplementation(async () => {
+    return undefined;
+  });
+  const previous = frame.image;
+
   const overlay = frame.window;
 
   // 在刷新确实开始收起浮层后取消，复现退出先于刷新清理的顺序。
@@ -399,5 +537,9 @@ test("后台截图期间按 F5 又退出，刷新清理不会把已恢复的主�
   await assert.rejects(refresh(2, controller.signal), {
     name: "AbortError"
   });
-  assert.equal(options.main.getOpacity(), 0.9);
+  assert.equal(frame.image, previous);
+  assert.ok(events.includes("hide 2"));
+  assert.ok(events.every(event => {
+    return !(/^(?:Electron|show |focus )/u).test(event);
+  }));
 });

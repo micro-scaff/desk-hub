@@ -15,6 +15,7 @@ import type IOutputSettings from "@/shared/contracts/capture/IOutputSettings";
 type TStored = Omit<IOutputSettings, "usingDefault">;
 
 const initial: TStored = {
+  hideMainWindow: false,
   directory: "",
   automatic: [],
   disk: false,
@@ -24,10 +25,11 @@ const initial: TStored = {
 
 function parse(input: Partial<TStored>): TStored {
   const {
-    automatic, disk, days, listary
+    hideMainWindow, automatic, disk, days, listary
   } = input;
 
   if (
+    typeof hideMainWindow !== "boolean" ||
     !Array.isArray(automatic) ||
     automatic.length > 3 ||
     automatic.some(item => {
@@ -44,11 +46,12 @@ function parse(input: Partial<TStored>): TStored {
     days < 1 ||
     days > 365
   ) {
-    throw new Error("请检查自动保存和历史设置。");
+    throw new Error("请检查截屏与贴图设置。");
   }
 
   return {
     ...initial,
+    hideMainWindow,
     automatic,
     disk,
     days,
@@ -66,10 +69,15 @@ function open(root: string): void {
   state.path = join(root, "output.json");
 
   try {
-    const saved = JSON.parse(readFileSync(state.path, "utf8")) as TStored;
+    const saved = JSON.parse(readFileSync(state.path, "utf8")) as Partial<TStored>;
 
     if (typeof saved.directory !== "string") {
       throw new TypeError("设置损坏");
+    }
+
+    // 旧配置缺少该选项时，保留已有的目录、自动保存和历史设置。
+    if (typeof saved.hideMainWindow !== "boolean") {
+      saved.hideMainWindow = initial.hideMainWindow;
     }
 
     state.value = {

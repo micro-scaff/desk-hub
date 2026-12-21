@@ -25,15 +25,22 @@ interface IActions {
   capture: (scroll?: boolean, tray?: boolean, options?: ICaptureOptions) => Promise<Uint8Array | undefined>;
   plan: ReturnType<typeof capturePlan>;
   signal: () => AbortSignal | undefined;
-  isScroll: () => boolean;
+  session: {
+    scroll: boolean;
+    hideMainWindow: boolean;
+  };
   select: (box: Rectangle, displayId: number) => void;
 }
 
 /** 普通截图与滚动选区都只响应对应窗口的请求。 */
 export default function registerActions({
-  host, overlays, waitForActivation, capture, isScroll, select, plan, signal
+  host, overlays, waitForActivation, capture, session, select, plan, signal
 }: IActions): void {
-  const refresh = refreshOverlay(overlays, host.getMainWindow);
+
+  // F5 沿用本轮截图启动时的设置。
+  const refresh = refreshOverlay(overlays, () => {
+    return session.hideMainWindow ? host.getMainWindow() : undefined;
+  });
 
   registerOutput(host.getMainWindow, id => {
     return overlays.frame(id)?.ready === true;
@@ -54,12 +61,12 @@ export default function registerActions({
   ipcMain.on("capture:remember", (event, box: Rectangle) => {
     const frame = overlays.frame(event.sender.id);
 
-    if (frame?.ready && frame.image && !isScroll()) {
+    if (frame?.ready && frame.image && !session.scroll) {
       plan.remember(frame.image, box);
     }
   });
   ipcMain.handle("capture:refresh", event => {
-    if (isScroll()) {
+    if (session.scroll) {
       throw new Error("滚动截图期间无法刷新。");
     }
 
@@ -75,7 +82,7 @@ export default function registerActions({
   ipcMain.on("capture:region", (event, box: Rectangle) => {
     const frame = overlays.frame(event.sender.id);
 
-    if (!frame?.ready || !isScroll() || !box) {
+    if (!frame?.ready || !session.scroll || !box) {
       return;
     }
 
@@ -119,7 +126,7 @@ export default function registerActions({
       bytes: frame.image.bytes,
       mime: frame.image.mime,
       initial: plan.initial(frame.displayId),
-      scrolling: isScroll(),
+      scrolling: session.scroll,
       canExtract: host.canExtract()
     };
   });

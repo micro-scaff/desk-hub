@@ -68,6 +68,25 @@ export default function Capture(): React.JSX.Element {
       <div className={settings.group}>
         {prefs && (
           <>
+            <label className={settings.row}>
+              <span>
+                <span>截图时隐藏主窗口</span>
+                <small>关闭时按屏幕原样截图。滚动截图始终隐藏主窗口。</small>
+              </span>
+
+              <input
+                type="checkbox"
+                role="switch"
+                aria-label="截图时隐藏主窗口"
+                checked={prefs.hideMainWindow}
+                disabled={busy}
+                onChange={event => {
+                  return void run(output.update({
+                    hideMainWindow: event.target.checked
+                  }));
+                }} />
+            </label>
+
             <SaveOptions
               prefs={prefs}
               busy={busy}

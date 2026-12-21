@@ -17,17 +17,13 @@ import loadMacCapture from "./loadMacCapture";
 import macScreens from "./macScreens";
 import type IScreenImage from "./IScreenImage";
 
-/** 仅在无法按窗口过滤时才收起浮层。原生取屏时主窗可能仍可见，回退时也必须避开它。 */
-async function fallback(visible: BrowserWindow[], focused: BrowserWindow, main: BrowserWindow, id: number, signal: AbortSignal): Promise<IScreenImage | undefined> {
-
-  // 首次取屏已经清除的主窗由截图会话恢复，F5 结束时不能再把它设回透明。
-  const opacity = process.platform === "darwin" && !main.isDestroyed() && main.isVisible() && !main.isMinimized()
-    ? main.getOpacity()
-    : 0;
+/** 原生取屏可能只过滤了主窗。回退时临时透明，避免改变原有层级。 */
+async function fallback(visible: BrowserWindow[], focused: BrowserWindow, main: BrowserWindow | undefined, id: number, signal: AbortSignal): Promise<IScreenImage | undefined> {
+  const opacity = main?.getOpacity() ?? 0;
 
   try {
     if (opacity > 0) {
-      main.setOpacity(0);
+      main?.setOpacity(0);
     }
 
     for (const win of visible) {
@@ -57,7 +53,9 @@ async function fallback(visible: BrowserWindow[], focused: BrowserWindow, main: 
         }), focused);
       }
     } finally {
-      if (opacity > 0 && !main.isDestroyed()) {
+
+      // 首帧已透明的主窗由截图会话负责恢复。
+      if (opacity > 0 && main && !main.isDestroyed()) {
         main.setOpacity(opacity);
       }
     }
@@ -65,7 +63,7 @@ async function fallback(visible: BrowserWindow[], focused: BrowserWindow, main: 
 }
 
 /** 只更新发起刷新的屏幕，其他屏幕上的标注、选区始终保持原样。 */
-export default function refreshOverlay(overlays: ReturnType<typeof createOverlays>, getMain: () => BrowserWindow) {
+export default function refreshOverlay(overlays: ReturnType<typeof createOverlays>, getExcludedMain?: () => BrowserWindow | undefined) {
   let busy = false;
 
   return async (id: number, signal?: AbortSignal) => {
@@ -82,19 +80,19 @@ export default function refreshOverlay(overlays: ReturnType<typeof createOverlay
     busy = true;
 
     try {
-      const main = getMain();
+      const candidate = getExcludedMain?.();
+
+      const main = candidate && !candidate.isDestroyed() && candidate.isVisible() && !candidate.isMinimized() ? candidate : undefined;
 
       const binding = loadMacCapture();
 
       let next: IScreenImage | undefined;
 
       if (binding) {
-        const excluded = !main.isDestroyed() && main.isVisible() && !main.isMinimized() ? [
+        const images = await macScreens(binding, signal, main ? [
           ...visible,
           main
-        ] : visible;
-
-        const images = await macScreens(binding, signal, excluded, frame.displayId);
+        ] : visible, frame.displayId);
 
         next = images?.[0];
       }
