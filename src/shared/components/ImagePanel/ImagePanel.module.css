@@ -5,13 +5,15 @@
   border: 1px solid var(--border);
   border-radius: var(--panel-radius);
   overflow: auto;
-  gap: 15px;
+  gap: 16px;
+  scroll-padding-block: 12px;
+  overscroll-behavior: contain;
 }
 
 .panel > h2 {
   display: flex;
   align-items: center;
-  padding-bottom: 14px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--border);
   font-size: 15px;
   font-weight: 600;

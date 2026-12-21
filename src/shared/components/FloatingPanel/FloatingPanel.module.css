@@ -1,0 +1,30 @@
+.panel[data-floating-panel] {
+  position: fixed;
+  z-index: 10000;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  outline: 0;
+  background: var(--surface);
+  max-width: calc(100vw - 24px);
+  line-height: 1.5;
+  overflow: auto;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+  color: var(--text);
+  inset: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--drop-border) transparent;
+  overscroll-behavior: contain;
+  -webkit-app-region: no-drag;
+  animation: show var(--fast);
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}

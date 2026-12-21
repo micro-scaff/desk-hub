@@ -2,6 +2,8 @@ import type {
   ReactElement
 } from "react";
 
+import Slider from "@/shared/components/Slider/Slider";
+
 import type {
   IControls
 } from "../../types";
@@ -61,8 +63,7 @@ export default function PortraitAdjust({
               {label}
             </span>
 
-            <input
-              type="range"
+            <Slider
               aria-label={label}
               min={min}
               max={max}

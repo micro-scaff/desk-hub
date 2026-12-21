@@ -3,18 +3,15 @@
   align-items: center;
   justify-content: center;
   padding: 7px 14px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--control-radius);
+  box-shadow: var(--panel-shadow);
   background: var(--surface);
   min-height: 36px;
   line-height: 20px;
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
-  transition:
-    background-color 150ms,
-    border-color 150ms,
-    box-shadow 150ms;
   gap: 8px;
 }
 
@@ -24,12 +21,15 @@
 
 .btn.primary {
   border-color: transparent;
+  box-shadow:
+    inset 0 0 0 1px #16162c12,
+    0 2px 4px #16162c0d;
   background: var(--accent);
+  font-weight: 600;
   color: var(--on-accent);
 }
 
 .btn.primary:hover:not(:disabled) {
-  box-shadow: var(--shadow);
   background: var(--accent-hover);
 }
 
@@ -42,10 +42,86 @@
   box-shadow: inset 0 0 0 2px var(--selection);
 }
 
+.btn.primary:active:not(:disabled) {
+  box-shadow: inset 0 1px 3px #0002;
+  background: var(--accent-pressed);
+}
+
+.btn.danger {
+  border-color: transparent;
+  background: var(--danger);
+  font-weight: 600;
+  color: var(--on-danger);
+}
+
+.btn.danger:hover:enabled {
+  box-shadow: inset 0 0 0 36px #0001;
+  background: var(--danger);
+}
+
+.btn.danger:active:enabled {
+  box-shadow: inset 0 1px 4px #0003;
+}
+
+dialog::backdrop {
+  background: var(--scrim, #10102065);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open]:modal {
+    animation: reveal var(--standard);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
 ::placeholder {
   color: var(--muted);
 }
 
 ::selection {
   background: var(--selection);
+}
+
+/* 开关和待办有独立的状态图标，普通复选框统一外观。 */
+@media (forced-colors: none) {
+  :where(input[type="checkbox"]:not([role="switch"], [aria-disabled])) {
+    display: inline-grid;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--drop-border);
+    border-radius: 5px;
+    background: var(--surface);
+    width: 16px;
+    height: 16px;
+    vertical-align: middle;
+    place-items: center;
+    appearance: none;
+  }
+
+  :where(input[type="checkbox"]:not([role="switch"], [aria-disabled])):checked {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  :where(input[type="checkbox"]:not([role="switch"], [aria-disabled])):checked::after {
+    content: "";
+    border-bottom: 2px solid currentcolor;
+    border-left: 2px solid currentcolor;
+    width: 8px;
+    height: 4px;
+    transform: translateY(-1px) rotate(-45deg);
+  }
+
+  :where(input[type="checkbox"]:not([role="switch"], [aria-disabled])):hover:enabled {
+    border-color: var(--accent-text);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
 }

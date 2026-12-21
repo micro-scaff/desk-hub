@@ -4,10 +4,12 @@ import {
 
 import {
   LayoutGrid,
-  Plus,
-  Settings2
+  Plus
 } from "lucide-react";
 
+import type {
+  ISettings
+} from "@/settings/schema";
 import {
   toolNames
 } from "@/shared/contracts/tools";
@@ -20,28 +22,33 @@ import icons from "../../../registry/icons";
 import useSearchShortcut from "../../hooks/useSearchShortcut";
 import Brand from "../Brand/Brand";
 import ToolSearch from "../ToolSearch/ToolSearch";
+import SidebarFooter from "./SidebarFooter";
+import moveFavoriteFocus from "./moveFavoriteFocus";
 import SidebarError from "./SidebarError";
 import sidebarState from "./sidebarState";
 import useFavorites from "./useFavorites";
 import useSidebarFocus from "./useSidebarFocus";
 import styles from "./Sidebar.module.css";
+import tooltip from "./Tooltip.module.css";
 
 interface ISidebarProps {
   visible: TToolId[];
-  saved: TToolId[];
+  prefs: ISettings;
   alternateSearch: boolean;
+  update: boolean;
   page: TPage;
-  navigate: (page: TPage) => void;
+  navigate: (page: TPage, section?: "tools") => void;
   expanded: boolean;
   setExpanded: (expanded: boolean) => void;
 }
 
 export default function Sidebar({
   visible,
-  saved,
+  prefs,
   page,
   navigate,
   alternateSearch,
+  update,
   expanded,
   setExpanded
 }: ISidebarProps): React.JSX.Element {
@@ -49,7 +56,7 @@ export default function Sidebar({
 
   const {
     favorites, error, change, dismissError
-  } = useFavorites(saved);
+  } = useFavorites(prefs.favorites);
 
   const {
     home, shortcuts, allCurrent
@@ -71,21 +78,16 @@ export default function Sidebar({
     label, keys
   } = useSearchShortcut(toggle, alternateSearch);
 
-  function select(next: TPage): void {
-    setExpanded(false);
-    navigate(next);
-  }
-
   return (
     <aside
       ref={ref}
       id="sidebar"
-      className={styles.sidebar}
+      className={`${styles.sidebar} ${tooltip.tips}`}
       aria-label="工具导航"
       data-expanded={expanded}
       data-mac={window.deskHub.mac}>
       <Brand onHome={home ? () => {
-        return select(home);
+        return navigate(home);
       } : undefined} />
 
       <button
@@ -108,9 +110,13 @@ export default function Sidebar({
         <span className={styles.name}>全部工具</span>
       </button>
 
-      <span className={styles.divider} />
+      <span className={styles.divider}>
+        <span className={styles.name}>我的收藏</span>
+      </span>
 
-      <nav aria-label="收藏的工具">
+      <nav
+        aria-label="收藏的工具"
+        onKeyDown={moveFavoriteFocus}>
         {shortcuts.map(id => {
           const Icon = icons[id];
 
@@ -123,7 +129,7 @@ export default function Sidebar({
               data-tool={id}
               aria-current={id === page ? "page" : undefined}
               onClick={() => {
-                return select(id);
+                return navigate(id);
               }}>
               <Icon
                 size={21}
@@ -157,23 +163,13 @@ export default function Sidebar({
         )}
       </nav>
 
-      <footer>
-        <button
-          type="button"
-          aria-current={page === "settings" ? "page" : undefined}
-          aria-label="设置"
-          data-tip="设置"
-          onClick={() => {
-            return select("settings");
-          }}>
-          <Settings2
-            size={21}
-            strokeWidth={1.8}
-            aria-hidden />
-
-          <span className={styles.name}>设置</span>
-        </button>
-      </footer>
+      <SidebarFooter
+        update={update}
+        prefs={prefs}
+        current={page === "settings"}
+        open={() => {
+          return navigate("settings");
+        }} />
 
       {expanded && (
         <ToolSearch
@@ -182,7 +178,10 @@ export default function Sidebar({
           page={page}
           shortcut={label}
           change={change}
-          select={select}
+          select={navigate}
+          settings={() => {
+            navigate("settings", "tools");
+          }}
           close={toggle}
           error={error} />
       )}

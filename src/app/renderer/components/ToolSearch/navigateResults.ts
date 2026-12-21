@@ -4,6 +4,10 @@ import type {
 
 /** 根据实际换行位置导航，兼容分类末尾的单个工具和单列收藏列表。 */
 function nextItem(items: HTMLElement[], current: HTMLElement | null, key: string): HTMLElement | undefined {
+  if (key === "Home" || key === "End") {
+    return key === "Home" ? items.at(0) : items.at(-1);
+  }
+
   const forward = key === "ArrowRight" || key === "ArrowDown";
 
   if (!current) {
@@ -63,9 +67,14 @@ export default function navigateResults(event: KeyEvent<HTMLDialogElement>): voi
 
   const vertical = key === "ArrowUp" || key === "ArrowDown";
 
-  const horizontal = key === "ArrowLeft" || key === "ArrowRight";
+  const browsing = [
+    "ArrowLeft",
+    "ArrowRight",
+    "Home",
+    "End"
+  ].includes(key);
 
-  if (!(target instanceof HTMLElement) || (!vertical && (!horizontal || input))) {
+  if (!(target instanceof HTMLElement) || (!vertical && (!browsing || input))) {
     return;
   }
 

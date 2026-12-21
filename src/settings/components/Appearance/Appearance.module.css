@@ -7,14 +7,20 @@
 
 .palette {
   flex-wrap: wrap;
-  gap: 16px;
+  justify-content: flex-end;
+  gap: 6px 16px;
+}
+
+.palette small {
+  flex-basis: 100%;
+  text-align: right;
 }
 
 .palette button {
   justify-content: center;
   border-radius: 50%;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   color: var(--on-accent);
 }
 
@@ -34,40 +40,39 @@
 }
 
 .palette .custom {
+  --input-width: 112px;
+
   position: relative;
   cursor: text;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+  gap: 8px;
 }
 
-.custom span {
+.custom span[aria-hidden] {
   position: absolute;
-  left: 10px;
+  right: calc(var(--input-width) - 26px);
   border-radius: 4px;
   box-shadow: inset 0 0 0 1px var(--drop-border);
   width: 16px;
   height: 16px;
+  pointer-events: none;
 }
 
 .custom input {
   padding: 0 10px 0 34px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--control-radius);
   background: var(--surface);
-  width: 110px;
-  height: 34px;
+  width: var(--input-width);
+  height: 36px;
   font:
     13px ui-monospace,
     monospace;
+  color: var(--text);
 }
 
 .custom input[aria-invalid="true"] {
   border-color: var(--danger);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .palette button {
-    transition:
-      background 0.15s,
-      box-shadow 0.15s,
-      border-color 0.15s;
-  }
 }

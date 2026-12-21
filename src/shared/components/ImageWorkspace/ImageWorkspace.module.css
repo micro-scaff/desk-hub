@@ -4,7 +4,7 @@
   padding: var(--page-padding);
   height: 100%;
   min-height: 490px;
-  gap: 22px;
+  gap: 20px;
 }
 
 .header {
@@ -15,23 +15,31 @@
   gap: 10px;
 }
 
-.header span {
+.header h1 {
+  flex: none;
+}
+
+.header > span {
   margin-left: auto;
+  min-width: 0;
   font-size: 13px;
   font-weight: 400;
+  text-align: right;
   color: var(--muted);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
 
 .columns {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   flex: 1;
   min-height: 0;
-  gap: 18px;
+  gap: 16px;
 }
 
 .columns[data-sidebar="true"] {
-  grid-template-columns: 1fr clamp(246px, 24vw, 302px);
+  grid-template-columns: minmax(0, 1fr) clamp(246px, 24vw, 302px);
 }
 
 .columns > * {
@@ -39,13 +47,23 @@
   min-height: 0;
 }
 
+.columns > :last-child {
+  box-shadow: var(--panel-shadow);
+  background: var(--surface);
+}
+
 .error {
   display: flex;
+  flex: none;
   gap: 8px;
-  align-items: center;
+  align-items: safe center;
   padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--danger);
   border-radius: var(--control-radius);
-  background: var(--bg);
+  background: var(--surface);
+  max-height: 5.5em;
+  overflow: auto;
   font-size: 13px;
   color: var(--danger);
   overflow-wrap: anywhere;

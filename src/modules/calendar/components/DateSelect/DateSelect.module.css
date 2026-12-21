@@ -1,33 +1,17 @@
-.dateSelect {
-  display: flex;
-  align-items: center;
-  position: relative;
-  padding: 4px 6px;
-  border-radius: var(--control-radius);
+.dateSelect[data-select] {
+  padding: 4px 8px;
+  border-color: transparent;
+  box-shadow: none;
+  background: transparent;
+  width: auto;
   min-height: 34px;
-  font-variant-numeric: tabular-nums;
   font-size: 18px;
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
-  gap: 4px;
+  gap: 6px;
 }
 
-.dateSelect svg {
-  color: var(--muted);
-}
-
-.dateSelect select {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.dateSelect:hover {
+.dateSelect[data-select]:is(:hover, [aria-expanded="true"]) {
   background: var(--hover);
   color: var(--text);
-}
-
-.dateSelect:has(select:focus-visible) {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 1px;
 }

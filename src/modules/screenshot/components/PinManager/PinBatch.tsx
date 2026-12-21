@@ -5,8 +5,13 @@ import type {
   JSX
 } from "react";
 
+import {
+  Select
+} from "@/shared/components";
+
 import type IPinPanel from "../../types/IPinPanel";
 import type TPinManage from "../../types/TPinManage";
+import PinConfirm from "./PinConfirm";
 import PinMove from "./PinMove";
 import styles from "./PinManager.module.css";
 
@@ -23,9 +28,13 @@ export default function PinBatch({
     setName
   ] = useState("");
 
-  const count = data.pins.filter(item => {
+  const ids = data.pins.filter(item => {
     return item.selected;
-  }).length;
+  }).map(item => {
+    return item.id;
+  });
+
+  const count = ids.length;
 
   const full = count === data.pins.length;
 
@@ -88,38 +97,30 @@ export default function PinBatch({
         <div className={styles.row}>
           <PinMove manage={manage} />
 
-          <select
-            aria-label="批量调整不透明度"
+          <Select
+            label="批量调整不透明度"
             value=""
-            onChange={event => {
+            options={[
+              {
+                value: "",
+                label: "不透明度",
+                disabled: true
+              },
+              ...Array.from({
+                length: 5
+              }, (_unused, i) => {
+                return {
+                  value: (i + 1) / 5,
+                  label: `${(i + 1) * 20}%`
+                };
+              })
+            ]}
+            onChange={value => {
               manage({
                 kind: "opacity",
-                value: Number(event.target.value)
+                value: Number(value)
               });
-            }}>
-            <option
-              value=""
-              disabled>
-              不透明度
-            </option>
-
-            {[
-              20,
-              40,
-              60,
-              80,
-              100
-            ].map(value => {
-              return (
-                <option
-                  key={value}
-                  value={value / 100}>
-                  {value}
-%
-                </option>
-              );
-            })}
-          </select>
+            }} />
 
           <button
             onClick={() => {
@@ -141,15 +142,18 @@ export default function PinBatch({
             隐藏
           </button>
 
-          <button
-            className={styles.danger}
-            onClick={() => {
+          <PinConfirm
+            key={ids.join(",")}
+            label="关闭选中"
+            message={`关闭选中的 ${count} 张贴图？未保存的内容将丢失。`}
+            confirm="确认关闭"
+            apply={() => {
               manage({
-                kind: "close"
+                kind: "close",
+                confirmed: true,
+                ids
               });
-            }}>
-            关闭选中
-          </button>
+            }} />
         </div>
       )}
     </>

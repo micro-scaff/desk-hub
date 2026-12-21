@@ -3,7 +3,9 @@ import type {
 } from "react";
 
 import {
-  ImagePanel
+  ImagePanel,
+  Segments,
+  Select
 } from "@/shared/components";
 
 import type {
@@ -17,6 +19,54 @@ interface IOptionsProps {
   detail: string;
   job: IOfficeJob;
 }
+
+const sizes = [
+  {
+    value: 1600,
+    label: "标准 · 长边 1600 px"
+  },
+  {
+    value: 2400,
+    label: "高清 · 长边 2400 px"
+  },
+  {
+    value: 3840,
+    label: "超清 · 长边 3840 px"
+  }
+];
+
+const formats = [
+  {
+    value: "png",
+    label: "PNG"
+  },
+  {
+    value: "jpg",
+    label: "JPG"
+  }
+] as const;
+
+const layouts = [
+  {
+    value: "single",
+    label: "每页一张"
+  },
+  {
+    value: "long",
+    label: "合并成长图"
+  }
+];
+
+const destinations = [
+  {
+    value: "zip",
+    label: "ZIP 压缩包"
+  },
+  {
+    value: "folder",
+    label: "指定文件夹"
+  }
+];
 
 export default function OfficeOptions({
   mode, detail, job
@@ -55,73 +105,57 @@ export default function OfficeOptions({
 
         {images && (
           <>
-            <label>
-              <span>图片格式</span>
-
-              <select
-                value={options.format}
-                onChange={event => {
-                  edit({
-                    format: event.target.value === "jpg" ? "jpg" : "png"
-                  });
-                }}>
-                <option value="png">PNG</option>
-                <option value="jpg">JPG</option>
-              </select>
-            </label>
+            <Segments
+              label="图片格式"
+              options={formats}
+              value={options.format}
+              onChange={format => {
+                edit({
+                  format
+                });
+              }} />
 
             <label>
               <span>清晰度</span>
 
-              <select
+              <Select
+                label="清晰度"
                 value={options.edge}
-                onChange={event => {
+                options={sizes}
+                disabled={busy}
+                onChange={value => {
                   edit({
-                    edge: Number(event.target.value)
+                    edge: Number(value)
                   });
-                }}>
-                <option value="1600">标准 · 长边 1600 px</option>
-                <option value="2400">高清 · 长边 2400 px</option>
-                <option value="3840">超清 · 长边 3840 px</option>
-              </select>
+                }} />
             </label>
 
-            <label>
-              <span>图片布局</span>
-
-              <select
-                value={options.long ? "long" : "single"}
-                onChange={event => {
-                  edit({
-                    long: event.target.value === "long"
-                  });
-                }}>
-                <option value="single">每页一张图片</option>
-                <option value="long">每份文档合并为一张长图</option>
-              </select>
-            </label>
+            <Segments
+              label="图片布局"
+              value={options.long ? "long" : "single"}
+              options={layouts}
+              onChange={value => {
+                edit({
+                  long: value === "long"
+                });
+              }} />
 
             {options.long && (
-              <p>按所选顺序等宽拼接，长图过大时自动缩小。</p>
+              <p>每份文档按页码顺序等宽拼接，长图过大时自动缩小。</p>
             )}
           </>
         )}
 
         {(images || items.length > 1) && (
-          <label>
-            <span>多个结果保存到</span>
-
-            <select
-              value={options.folder ? "folder" : "zip"}
-              onChange={event => {
-                edit({
-                  folder: event.target.value === "folder"
-                });
-              }}>
-              <option value="zip">ZIP 压缩包</option>
-              <option value="folder">指定文件夹</option>
-            </select>
-          </label>
+          <Segments
+            label="多个结果保存到"
+            value={options.folder ? "folder" : "zip"}
+            options={destinations}
+            onChange={value => {
+              edit({
+                folder: value === "folder"
+              });
+            }} />
         )}
 
         <p>

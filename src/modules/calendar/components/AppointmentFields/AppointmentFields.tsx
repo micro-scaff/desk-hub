@@ -3,7 +3,12 @@ import type {
 } from "react";
 
 import {
-  dateRange,
+  CalendarDays
+} from "lucide-react";
+
+import TimeField from "@/shared/components/TimeField/TimeField";
+
+import {
   titleLimit
 } from "../../utils";
 import type {
@@ -26,7 +31,7 @@ export default function AppointmentFields({
     <fieldset
       className={styles.fields}
       disabled={saving}>
-      <label>
+      <label className={styles.title}>
         <span>标题</span>
 
         <input
@@ -36,33 +41,33 @@ export default function AppointmentFields({
           placeholder="输入日程标题"
           value={draft.title}
           onChange={event => {
-            return setDraft({
+            setDraft({
               ...draft,
               title: event.target.value
             });
           }} />
       </label>
 
-      <label>
-        <span>日期</span>
+      <div className={styles.date}>
+        <time
+          dateTime={draft.date}
+          aria-live="polite">
+          <CalendarDays
+            size={16}
+            aria-hidden />
 
-        <input
-          type="date"
-          required
-          min={dateRange.min}
-          max={dateRange.max}
-          value={draft.date}
-          onChange={event => {
-            return setDraft({
-              ...draft,
-              date: event.target.value
-            });
-          }} />
-      </label>
+          {draft.date}
+        </time>
+
+        <span>在左侧月历中选择日期</span>
+      </div>
 
       <label className={styles.allDay}>
+        <span>全天</span>
+
         <input
           type="checkbox"
+          role="switch"
           checked={allDay}
           onChange={event => {
             setAllDay(event.target.checked);
@@ -74,25 +79,19 @@ export default function AppointmentFields({
               });
             }
           }} />
-
-        <span>全天</span>
       </label>
 
       {!allDay && (
-        <label>
-          <span>时间</span>
-
-          <input
-            type="time"
-            required
-            value={draft.time}
-            onChange={event => {
-              return setDraft({
-                ...draft,
-                time: event.target.value
-              });
-            }} />
-        </label>
+        <TimeField
+          label="日程时间"
+          value={draft.time}
+          disabled={saving}
+          onChange={time => {
+            setDraft({
+              ...draft,
+              time
+            });
+          }} />
       )}
     </fieldset>
   );

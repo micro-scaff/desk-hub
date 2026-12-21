@@ -1,5 +1,5 @@
 export { default as Agenda } from "./Agenda/Agenda";
-export { default as AppointmentDialog } from "./AppointmentDialog/AppointmentDialog";
+export { default as AppointmentEditor } from "./AppointmentEditor/AppointmentEditor";
 export { default as AppointmentFields } from "./AppointmentFields/AppointmentFields";
 export { default as AppointmentList } from "./AppointmentList/AppointmentList";
 export { default as DateSelect } from "./DateSelect/DateSelect";

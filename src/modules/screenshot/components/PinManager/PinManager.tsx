@@ -1,60 +1,51 @@
 import {
-  useState
-} from "react";
-import type {
-  JSX
+  useEffect,
+  useRef
 } from "react";
 import {
   createPortal
 } from "react-dom";
 
-import {
-  PanelsTopLeft,
-  Pin
-} from "lucide-react";
-
 import PinPanel from "./PinPanel";
+import styles from "./PinManager.module.css";
 
 interface IProps {
-  compact?: boolean;
-  disabled: boolean;
+  inline: boolean;
+  close: () => void;
 }
 
 export default function PinManager({
-  compact, disabled
-}: IProps): JSX.Element {
-  const [
-    open,
-    setOpen
-  ] = useState(false);
+  inline, close
+}: IProps): React.JSX.Element {
+  const ref = useRef<HTMLDialogElement>(null);
 
-  return (
-    <>
-      <button
-        type="button"
-        className={compact ? undefined : "btn"}
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+
+  if (inline) {
+    return (
+      <section
+        className={styles.panel}
         aria-label="贴图管理"
-        aria-haspopup="dialog"
-        disabled={disabled}
-        onClick={() => {
-          setOpen(true);
-        }}
-        title="贴图管理">
-        {compact ? <PanelsTopLeft /> : <Pin />}
+        onKeyDown={event => {
+          if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing) {
+            return;
+          }
 
-        <span>
-          {compact ? "贴图管理" : "贴图"}
-        </span>
-      </button>
+          event.preventDefault();
+          close();
+        }}>
+        <PinPanel close={close} />
+      </section>
+    );
+  }
 
-      {open &&
-        createPortal(
-            <PinPanel
-              close={() => {
-                setOpen(false);
-              }} />,
-            document.body
-        )}
-    </>
-  );
+  return createPortal(<dialog
+    ref={ref}
+    className={styles.panel}
+    aria-label="贴图管理"
+    onClose={close}>
+    <PinPanel close={close} />
+  </dialog>, document.body);
 }

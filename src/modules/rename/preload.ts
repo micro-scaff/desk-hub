@@ -4,7 +4,7 @@ import {
 
 import type {
   IRenameBatch,
-  IRenameRow,
+  IRenamePreview,
   IRenameRule
 } from "./types";
 
@@ -13,13 +13,13 @@ export const rename = {
   pick: (): Promise<IRenameBatch | undefined> => {
     return ipcRenderer.invoke("rename:pick");
   },
-  preview: (id: string, rule: IRenameRule): Promise<IRenameRow[]> => {
-    return ipcRenderer.invoke("rename:preview", id, rule);
+  preview: (id: string, rule: IRenameRule | "undo", reviewing: boolean): Promise<IRenamePreview> => {
+    return ipcRenderer.invoke("rename:preview", id, rule, reviewing);
   },
-  apply: (id: string, rule: IRenameRule): Promise<IRenameBatch | undefined> => {
-    return ipcRenderer.invoke("rename:apply", id, rule);
+  discard: (id: string): void => {
+    ipcRenderer.send("rename:discard", id);
   },
-  undo: (id: string): Promise<IRenameBatch | undefined> => {
-    return ipcRenderer.invoke("rename:undo", id);
+  commit: (id: string, ticket: string): Promise<IRenameBatch | undefined> => {
+    return ipcRenderer.invoke("rename:commit", id, ticket);
   }
 };

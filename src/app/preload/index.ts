@@ -28,7 +28,8 @@ import {
 } from "@/modules/rename/preload";
 import type {
   ISettings,
-  TLoginItem
+  TLoginItem,
+  TSettingsPatch
 } from "@/settings/schema";
 import type {
   TToolId,
@@ -93,7 +94,13 @@ const deskHub = {
   checkForUpdates: (): Promise<IUpdateInfo> => {
     return ipcRenderer.invoke("update:check");
   },
-  saveSettings: (prefs: ISettings): Promise<ISettings> => {
+  onUpdate: (callback: (info: IUpdateInfo) => void) => {
+    return listen("update:result", callback);
+  },
+  openRelease: (): Promise<void> => {
+    return ipcRenderer.invoke("update:open");
+  },
+  saveSettings: (prefs: TSettingsPatch): Promise<ISettings> => {
     return ipcRenderer.invoke("settings:save", prefs);
   },
   saveFavorites: (favorites: TToolId[]): Promise<ISettings> => {

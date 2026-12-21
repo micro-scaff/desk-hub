@@ -1,4 +1,5 @@
 import {
+  useLayoutEffect,
   useRef,
   useState
 } from "react";
@@ -8,17 +9,12 @@ import type {
 
 import {
   Plus,
-  Search,
-  SearchX,
-  StickyNote
+  Search
 } from "lucide-react";
 
 import {
-  describeError
-} from "@/shared/utils/image";
-
-import {
-  NoteCard
+  NoteCard,
+  NoteEmpty
 } from "./components";
 import {
   useNotes
@@ -27,7 +23,7 @@ import styles from "./notes.module.css";
 
 export default function Notes(): JSX.Element {
   const {
-    items, message, setMessage
+    items, message, ready, busy, run, retry
   } = useNotes();
 
   const [
@@ -35,12 +31,13 @@ export default function Notes(): JSX.Element {
     setQuery
   ] = useState("");
 
-  const [
-    busy,
-    setBusy
-  ] = useState(false);
-
   const searchRef = useRef<HTMLInputElement>(null);
+
+  const createRef = useRef<HTMLButtonElement>(null);
+
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  const deletedRef = useRef<number | null>(null);
 
   const keyword = query.trim().toLowerCase();
 
@@ -52,31 +49,38 @@ export default function Notes(): JSX.Element {
         return b.modified - a.modified;
       });
 
-  async function run(job: () => Promise<void>): Promise<void> {
-    if (busy) {
+  // IPC 可能先推送列表、再完成删除。按钮恢复可用后，把焦点留在相邻便签。
+  useLayoutEffect(() => {
+    const index = deletedRef.current;
+
+    if (busy || index === null) {
       return;
     }
 
-    setMessage("");
-    setBusy(true);
+    deletedRef.current = null;
 
-    try {
-      await job();
-    } catch (error) {
-      setMessage(describeError(error));
-    } finally {
-      setBusy(false);
+    if (document.activeElement === document.body) {
+      const cards = gridRef.current?.children;
+
+      const neighbor = cards?.[index] ?? cards?.[index - 1];
+
+      (neighbor?.querySelector("button") ?? searchRef.current ?? createRef.current)?.focus();
     }
-  }
+  }, [
+    busy,
+    items
+  ]);
 
   const create = (
     <button
+      ref={createRef}
       className="btn primary"
       disabled={busy}
       onClick={() => {
         void run(async () => {
           await window.deskHub.notes.open();
           setQuery("");
+          gridRef.current?.scrollTo(0, 0);
         });
       }}>
       <Plus aria-hidden />
@@ -89,7 +93,7 @@ export default function Notes(): JSX.Element {
       <header>
         <h1>桌面便签</h1>
 
-        {(items.length > 0 || query) && (
+        {ready && (items.length > 0 || query) && (
           <>
             <span role="status">
               {`${keyword ? "找到" : "共"} ${filtered.length} 张`}
@@ -108,6 +112,7 @@ export default function Notes(): JSX.Element {
                 value={query}
                 onChange={event => {
                   setQuery(event.target.value);
+                  gridRef.current?.scrollTo(0, 0);
                 }} />
             </label>
 
@@ -119,52 +124,48 @@ export default function Notes(): JSX.Element {
       {message && (
         <p role="alert">
           {message}
+
+          {!ready && (
+            <button
+              className="btn"
+              onClick={retry}>
+              重新加载
+            </button>
+          )}
         </p>
       )}
 
-      {filtered.length === 0 ? (
-        <div className={styles.empty}>
-          {query ? (
-            <>
-              <SearchX
-                size={40}
-                strokeWidth={1.5}
-                aria-hidden />
+      {!ready && !message && (
+        <p
+          className={styles.pending}
+          role="status">
+          正在加载便签…
+        </p>
+      )}
 
-              <h2>没有匹配的便签</h2>
+      {ready && filtered.length === 0 && (
+        <NoteEmpty
+          searching={Boolean(query)}
+          clear={() => {
+            setQuery("");
+            searchRef.current?.focus();
+          }}>
+          {create}
+        </NoteEmpty>
+      )}
 
-              <button
-                className="btn"
-                onClick={() => {
-                  setQuery("");
-                  searchRef.current?.focus();
-                }}>
-                清除搜索
-              </button>
-            </>
-          ) : (
-            <>
-              <div className={styles.graphic}>
-                <StickyNote
-                  size={52}
-                  strokeWidth={1.4}
-                  aria-hidden />
-              </div>
-
-              <h2>还没有便签</h2>
-              <p>把灵感或备忘写在桌面上，随时查看和编辑。</p>
-              {create}
-            </>
-          )}
-        </div>
-      ) : (
-        <div className={styles.grid}>
-          {filtered.map(item => {
+      {filtered.length > 0 && (
+        <div
+          ref={gridRef}
+          className={styles.grid}
+          aria-busy={busy}>
+          {filtered.map((item, index) => {
             return (
               <NoteCard
                 key={item.id}
                 item={item}
                 busy={busy}
+                keyword={keyword}
                 open={() => {
                   void run(() => {
                     return window.deskHub.notes.open(item.id);
@@ -172,6 +173,8 @@ export default function Notes(): JSX.Element {
                 }}
                 remove={() => {
                   void run(() => {
+                    deletedRef.current = index;
+
                     return window.deskHub.notes.remove(item.id);
                   });
                 }} />

@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 
 import {
-  filterTools,
   toolNames
 } from "@/shared/contracts/tools";
 import type {
@@ -23,6 +22,8 @@ import type {
 import useToolDialog from "./useToolDialog";
 import editFavorites from "./editFavorites";
 import navigateResults from "./navigateResults";
+import Categories from "./Categories";
+import useLibrary from "./useLibrary";
 import Matches from "./Matches";
 import SearchHeader from "./SearchHeader";
 import styles from "./ToolSearch.module.css";
@@ -33,6 +34,7 @@ interface ISearchProps {
   page: TPage;
   select: (id: TToolId) => void;
   close: () => void;
+  settings: () => void;
   change: (next: TToolId[]) => void;
   shortcut: string;
   error?: string;
@@ -49,53 +51,31 @@ export default function ToolSearch({
   page,
   select,
   close,
+  settings,
   change,
   shortcut,
   error
 }: ISearchProps): React.JSX.Element {
-  const [
-    query,
-    setQuery
-  ] = useState("");
-
-  const [
-    manage,
-    setManage
-  ] = useState(false);
+  const {
+    query, category, manage, enabled, categories, results, choose, search
+  } = useLibrary(visible, favorites);
 
   const [
     feedback,
     setFeedback
   ] = useState<IFeedback>();
 
-  const groups = filterTools(query, visible);
-
-  const enabled = favorites.filter(id => {
-    return visible.includes(id);
-  });
-
-  const hits = groups.flatMap(group => {
-    return group.ids;
-  });
-
-  const saved = enabled.filter(id => {
-    return hits.includes(id);
-  });
-
   const searching = Boolean(query.trim());
 
-  const ordered = saved.length > 0 ? [
-    {
-      label: searching ? "搜索结果" : "侧边栏顺序",
-      ids: saved
-    }
-  ] : [];
+  const count = results.reduce((sum, group) => {
+    return sum + group.ids.length;
+  }, 0);
 
   if (error && feedback) {
     setFeedback(undefined);
   }
 
-  const ref = useToolDialog(close, manage, query);
+  const ref = useToolDialog(close, category, query);
 
   function edit(id: TToolId, step: -1 | 0 | 1): void {
     const next = editFavorites(favorites, visible, id, step);
@@ -111,9 +91,8 @@ export default function ToolSearch({
     change(next);
   }
 
-  function view(next: boolean): void {
-    setManage(next);
-    setQuery("");
+  function view(next: string): void {
+    choose(next);
     setFeedback(undefined);
   }
 
@@ -131,9 +110,9 @@ export default function ToolSearch({
     });
   }
 
-  const info = manage ? "用上下箭头调整侧边栏顺序" : "点星标收藏，工具会出现在左侧";
+  const info = manage ? "点击上下箭头调整收藏顺序" : "点击星标，将工具固定到侧边栏";
 
-  const hint = searching ? `找到 ${(manage ? saved : hits).length} 个工具` : info;
+  const hint = searching ? `找到 ${count} 个工具` : info;
 
   const Status = error ? CircleAlert : (feedback ? CircleCheck : Star);
 
@@ -151,32 +130,38 @@ export default function ToolSearch({
           aria-labelledby="library-title"
           onKeyDown={navigateResults}>
           <SearchHeader
-            total={visible.length}
-            count={enabled.length}
             shortcut={shortcut}
             query={query}
             manage={manage}
             setQuery={value => {
-              setQuery(value);
+              search(value);
               setFeedback(undefined);
-            }}
-            toggle={() => {
-              return view(!manage);
             }}
             close={close} />
 
-          <Matches
-            groups={manage ? ordered : groups}
-            page={page}
-            favorites={favorites}
-            manage={manage}
-            searching={searching}
-            empty={visible.length === 0}
-            select={select}
-            edit={edit}
-            browse={() => {
-              return view(false);
-            }} />
+          <div className={styles.browser}>
+            <Categories
+              groups={categories}
+              visible={visible.length}
+              saved={enabled.length}
+              category={category}
+              choose={view}
+              settings={settings} />
+
+            <Matches
+              groups={results}
+              page={page}
+              favorites={favorites}
+              manage={manage}
+              searching={searching}
+              empty={visible.length === 0}
+              settings={settings}
+              select={select}
+              edit={edit}
+              browse={() => {
+                return view("全部工具");
+              }} />
+          </div>
 
           <footer className={styles.status}>
             <span
@@ -190,6 +175,17 @@ export default function ToolSearch({
             </span>
 
             {!error && feedback?.previous && <button onClick={undo}>撤销</button>}
+
+            {!feedback && !error && (
+              <span aria-hidden>
+                <kbd>↑ ↓</kbd>
+                <span>选择</span>
+                <kbd>Enter</kbd>
+                <span>打开</span>
+                <kbd>Esc</kbd>
+                <span>关闭</span>
+              </span>
+            )}
           </footer>
         </dialog>
       </>,

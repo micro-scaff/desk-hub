@@ -2,30 +2,53 @@
   display: flex;
   flex: none;
   flex-direction: column;
-  gap: 2px;
-  width: 172px;
+  width: clamp(148px, 15vw, 172px);
+  gap: 4px;
 }
 
 .nav button {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  cursor: pointer;
-  font: inherit;
-  font-size: 14px;
+  position: relative;
+  padding: 0 14px;
+  border-radius: var(--control-radius);
+  min-height: 40px;
   text-align: left;
   color: var(--text);
+  gap: 10px;
+}
+
+.nav button svg {
+  color: var(--muted);
 }
 
 .nav button:hover {
   background: var(--hover);
 }
 
-.nav button[aria-current="page"] {
+.nav button[aria-selected="true"] {
   background: var(--accent-soft);
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.nav button[aria-selected="true"] svg {
+  color: inherit;
+}
+
+.nav button[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  border-radius: 2px;
+  background: currentcolor;
+  width: 3px;
+  height: 18px;
+}
+
+.update {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 550;
   color: var(--accent-text);
 }

@@ -38,11 +38,11 @@
 
 .field {
   display: grid;
-  gap: 8px;
+  gap: 6px;
+  font-size: 13px;
 }
 
-.field > input,
-.field select {
+.field > input {
   padding: 7px 10px;
   border: 1px solid var(--border);
   border-radius: var(--control-radius);

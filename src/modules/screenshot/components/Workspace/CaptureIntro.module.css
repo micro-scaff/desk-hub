@@ -1,0 +1,77 @@
+.intro {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  position: relative;
+  padding: 20px clamp(26px, 3vw, 52px);
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
+  background: var(--accent-faint);
+  min-height: clamp(180px, min(28vh, 22cqw), 252px);
+  isolation: isolate;
+}
+
+.intro::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: url("./landscape.svg") center right / auto 100% no-repeat;
+  pointer-events: none;
+}
+
+.intro h2 {
+  font-size: 21px;
+  font-weight: 650;
+}
+
+.intro p {
+  margin-top: 5px;
+  color: var(--muted);
+}
+
+.actions,
+.hotkey {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.actions {
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.actions > div > :global(.btn) {
+  min-height: 42px;
+  font-size: 15px;
+}
+
+.hotkey {
+  padding-inline: 8px;
+  border-radius: var(--control-radius);
+  height: 38px;
+  color: var(--muted);
+  gap: 8px;
+}
+
+.hotkey kbd {
+  padding: 4px 9px;
+  border: 1px solid var(--control-border);
+  border-radius: 6px;
+  box-shadow: 0 1px var(--control-border);
+  background: var(--surface);
+  font:
+    550 13px/1.45 system-ui,
+    sans-serif;
+  color: var(--text);
+}
+
+.hotkey:hover:enabled {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}

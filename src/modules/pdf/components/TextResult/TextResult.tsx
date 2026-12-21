@@ -11,6 +11,9 @@ import {
 } from "lucide-react";
 
 import {
+  ResultHint
+} from "@/shared/components";
+import {
   describeError
 } from "@/shared/utils/image";
 
@@ -63,17 +66,21 @@ export default function TextResult({
 
   return (
     <div className={styles.output}>
-      <textarea
-        aria-label="提取结果"
-        placeholder="提取后的文字可在这里编辑"
-        value={text}
-        disabled={locked}
-        onChange={event => {
-          setStatus("");
-          setText(event.target.value);
-        }} />
+      {items.length === 0 ? (
+        <ResultHint message="导入 PDF 并提取文字后，可在这里编辑结果" />
+      ) : (
+        <textarea
+          aria-label="提取结果"
+          placeholder="提取后的文字可在这里编辑"
+          value={text}
+          disabled={locked}
+          onChange={event => {
+            setStatus("");
+            setText(event.target.value);
+          }} />
+      )}
 
-      <div>
+      <footer>
         <button
           className="btn"
           onClick={() => {
@@ -97,7 +104,7 @@ export default function TextResult({
         <span role="status">
           {status}
         </span>
-      </div>
+      </footer>
     </div>
   );
 }

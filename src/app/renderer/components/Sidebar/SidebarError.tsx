@@ -19,7 +19,7 @@ export default function SidebarError({
       {error}
 
       <button
-        aria-label="关闭收藏提示"
+        aria-label="关闭错误提示"
         onClick={dismiss}>
         <X size={16} />
       </button>

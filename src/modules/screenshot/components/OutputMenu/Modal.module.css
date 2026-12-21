@@ -9,10 +9,6 @@
   color: var(--text);
 }
 
-.dialog::backdrop {
-  background: #11112155;
-}
-
 .dialog header,
 .dialog footer {
   display: flex;
@@ -58,18 +54,13 @@
   color: var(--danger);
 }
 
-.dialog input:not([type="checkbox"], [type="range"]),
-.dialog select {
+.dialog input:not([type="checkbox"], [type="range"], [data-floating-panel] *) {
   padding: 6px 8px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--bg);
   min-width: 0;
   height: 36px;
-}
-
-.dialog input[type="color"] {
-  cursor: pointer;
 }
 
 .dialog input[type="checkbox"] {
@@ -80,4 +71,24 @@
 
 .dialog output {
   font-variant-numeric: tabular-nums;
+}
+
+.dialog.inline {
+  align-self: stretch;
+  padding: 22px clamp(24px, 5vw, 64px);
+  box-shadow: var(--panel-shadow);
+  width: 100%;
+  max-height: none;
+  overflow-y: auto;
+}
+
+.inline > * {
+  margin-inline: auto;
+  max-width: 660px;
+}
+
+.inline > [role="status"] {
+  font-size: 14px;
+  text-align: center;
+  margin-block: 30px 42px;
 }

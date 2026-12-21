@@ -8,13 +8,12 @@ import type {
 } from "react";
 
 import {
-  Clipboard,
-  FilePlus2,
-  ImagePlus,
-  Trash2
+  ArrowDownToLine,
+  Ban
 } from "lucide-react";
 
 import FileDrop from "../FileDrop/FileDrop";
+import FileActions from "./FileActions";
 import styles from "./FileArea.module.css";
 
 const formats = {
@@ -45,20 +44,28 @@ export default function FileArea({
     setDragging
   ] = useState(false);
 
-  const kind = documentType ? ` ${documentType} ` : "图片";
+  const kind = documentType ? ` ${documentType}` : "图片";
 
-  const documents = documentType === "PDF" ? "拖入多份 PDF" : `拖入一份或多份 ${documentType}`;
+  const blocked = disabled || Boolean(full);
 
-  const title = multiple ? (documentType ? documents : "拖入一张或多张图片") : `将${kind}拖到这里`;
+  const single = documentType ? `拖入一份${kind}` : "拖入一张图片";
+
+  const documents = documentType === "PDF" ? "拖入多份 PDF" : `拖入一份或多份${kind}`;
+
+  const title = multiple ? (documentType ? documents : "拖入一张或多张图片") : single;
 
   const action = multiple ? "继续添加" : (documentType ? "更换文件" : "更换图片");
+
+  const reason = full ? "已达上限，请先移除图片" : "暂时无法添加文件";
+
+  const dragHint = children ? `松开以${action}` : `松开以导入${kind}`;
 
   function browse(): void {
     inputRef.current?.click();
   }
 
   function accept(files: FileList | null): void {
-    if (!disabled && files?.length) {
+    if (!blocked && files?.length) {
       onFiles([
         ...files
       ]);
@@ -75,7 +82,8 @@ export default function FileArea({
         }
 
         event.preventDefault();
-        setDragging(!disabled && !full);
+        event.dataTransfer.dropEffect = blocked ? "none" : "copy";
+        setDragging(true);
       }}
       onDragLeave={event => {
         if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {
@@ -92,7 +100,7 @@ export default function FileArea({
         type="file"
         ref={inputRef}
         multiple={multiple}
-        disabled={disabled || full}
+        disabled={blocked}
         accept={documentType ? formats[documentType] : "image/png,image/jpeg,image/webp"}
         onChange={event => {
           accept(event.target.files);
@@ -103,51 +111,33 @@ export default function FileArea({
         <>
           {children}
 
-          <div className={styles.actions}>
-            {!full && (
-              <button
-                className="btn"
-                disabled={disabled}
-                onClick={browse}>
-                {documentType ? <FilePlus2 /> : <ImagePlus />}
-                {action}
-              </button>
-            )}
-
-            {paste && !full && (
-              <button
-                className="btn"
-                disabled={disabled}
-                onClick={paste}>
-                <Clipboard />
-                粘贴图片
-              </button>
-            )}
-
-            {clear && (
-              <button
-                className="btn"
-                disabled={disabled}
-                onClick={clear}>
-                <Trash2 />
-                清空
-              </button>
-            )}
-          </div>
+          <FileActions
+            action={action}
+            isDocument={Boolean(documentType)}
+            disabled={disabled}
+            full={full}
+            browse={browse}
+            paste={paste}
+            clear={clear} />
         </>
       ) : (
         <FileDrop
+          primary
           documentType={documentType}
           title={title}
           hint={hint}
-          disabled={disabled}
+          disabled={blocked}
           browse={browse}
           paste={paste} />
       )}
 
       {dragging && (
-        <div className={styles.overlay}>
-          {children ? `松开以${action}` : `松开以导入${kind}`}
+        <div
+          className={styles.overlay}
+          role="status"
+          data-blocked={blocked}>
+          {blocked ? <Ban aria-hidden /> : <ArrowDownToLine aria-hidden />}
+          {blocked ? reason : dragHint}
         </div>
       )}
     </div>

@@ -57,7 +57,7 @@
   color: var(--muted);
 }
 
-.row button {
+.row button:not([data-color-field]) {
   flex: 1;
   font-size: 13px;
 }
@@ -68,19 +68,13 @@
   border: 1px solid var(--border);
   border-radius: 6px;
   background: repeating-conic-gradient(#aaa 0 25%, white 0 50%) 0 0/12px 12px;
-  width: 64px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   overflow: hidden;
 }
 
-.patch span,
-.patch input {
+.patch span {
   position: absolute;
   inset: 0;
   height: 100%;
-}
-
-.patch input {
-  opacity: 0;
-  cursor: pointer;
 }

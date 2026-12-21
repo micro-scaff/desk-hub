@@ -19,7 +19,7 @@ export default function useObjectKeys(
         event.isComposing ||
         event.defaultPrevented ||
         !canvas.current?.offsetWidth ||
-        document.querySelector("dialog[open]") ||
+        document.querySelector("dialog[open], [data-floating-panel], [data-confirm-clear]") ||
         event.target instanceof HTMLInputElement ||
         event.target instanceof HTMLTextAreaElement ||
         event.target instanceof HTMLSelectElement

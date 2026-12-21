@@ -82,7 +82,7 @@ export default function Refresh({
     }
 
     function keyDown(event: KeyboardEvent): void {
-      if (!matchesRefreshShortcut(event, refreshShortcut, mac) || document.querySelector("dialog[open]")) {
+      if (!matchesRefreshShortcut(event, refreshShortcut, mac) || document.querySelector("dialog[open], [data-floating-panel]")) {
         return;
       }
 

@@ -5,6 +5,10 @@ import type {
   JSX
 } from "react";
 
+import {
+  ColorField
+} from "@/shared/components";
+
 import addPaletteColor from "../../utils/palette/addPaletteColor";
 import parsePinColor from "../../utils/pin/parsePinColor";
 import styles from "./PinCard.module.css";
@@ -46,20 +50,22 @@ export default function PinColor({
       className={styles.color}
       data-control="true">
       <div className={styles.row}>
-        <label className={styles.patch}>
+        <ColorField
+          label="颜色"
+          value={value.slice(0, 7)}
+          onChange={color => {
+            change(color + value.slice(-2));
+          }} />
+
+        <span
+          className={styles.patch}
+          title="含透明度的颜色预览"
+          aria-hidden>
           <span
             style={{
               backgroundColor: value
             }} />
-
-          <input
-            type="color"
-            aria-label="颜色"
-            value={value.slice(0, 7)}
-            onChange={event => {
-              change(event.target.value + value.slice(-2));
-            }} />
-        </label>
+        </span>
 
         <input
           value={hex}

@@ -19,12 +19,13 @@ import {
   ToolSettings
 } from "./components";
 import type {
-  ISettings
+  ISettings,
+  TSettingsPatch
 } from "./schema";
 import About from "./components/About/About";
 import Capture from "./components/Capture/Capture";
 import SettingsNav from "./SettingsNav";
-import styles from "./Settings.module.css";
+import styles from "./SettingsLayout.module.css";
 
 const captions = {
   idle: "更改自动保存",
@@ -37,15 +38,17 @@ type TSection = ComponentProps<typeof SettingsNav>["section"];
 interface IPreferencesProps {
   prefs: ISettings;
   onBack?: () => void;
+  release?: ComponentProps<typeof About>["release"];
+  initialSection?: "general" | "tools";
 }
 
 export default function Preferences({
-  prefs, onBack
+  prefs, onBack, initialSection, release
 }: IPreferencesProps): React.JSX.Element {
   const [
     section,
     setSection
-  ] = useState<TSection>("appearance");
+  ] = useState<TSection>(onBack ? initialSection ?? "appearance" : "tools");
 
   const [
     error,
@@ -58,6 +61,8 @@ export default function Preferences({
   ] = useState<keyof typeof captions>("idle");
 
   const busy = status === "saving";
+
+  const showStatus = status !== "idle" || (section !== "data" && section !== "about");
 
   useEffect(() => {
     if (status !== "saved") {
@@ -75,7 +80,7 @@ export default function Preferences({
     status
   ]);
 
-  async function save(changes: Partial<ISettings>): Promise<boolean> {
+  async function save(changes: TSettingsPatch): Promise<boolean> {
     if (busy) {
       return false;
     }
@@ -84,10 +89,7 @@ export default function Preferences({
     setError("");
 
     try {
-      await window.deskHub.saveSettings({
-        ...prefs,
-        ...changes
-      });
+      await window.deskHub.saveSettings(changes);
       setStatus("saved");
 
       return true;
@@ -101,10 +103,7 @@ export default function Preferences({
 
   function updateAppearance(value: Partial<ISettings["appearance"]>): Promise<boolean> {
     return save({
-      appearance: {
-        ...prefs.appearance,
-        ...value
-      }
+      appearance: value
     });
   }
 
@@ -135,7 +134,7 @@ export default function Preferences({
 
             {error}
           </p>
-        ) : (
+        ) : showStatus && (
           <p
             role="status"
             data-saved={status === "saved"}>
@@ -152,10 +151,16 @@ export default function Preferences({
 
       <div className={styles.body}>
         <SettingsNav
+          update={Boolean(release?.latest)}
           section={section}
           setSection={setSection} />
 
-        <div className={styles.content}>
+        <div
+          className={styles.content}
+          id="settings-panel"
+          role="tabpanel"
+          aria-labelledby={`settings-tab-${section}`}
+          tabIndex={0}>
           {section === "appearance" && (
             <Appearance
               appearance={prefs.appearance}
@@ -175,7 +180,7 @@ export default function Preferences({
 
           {section === "capture" && <Capture />}
           {section === "data" && <DataTransfer busy={busy} />}
-          {section === "about" && <About />}
+          {section === "about" && <About release={release} />}
 
           {section === "tools" && (
             <ToolSettings

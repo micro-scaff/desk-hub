@@ -1,0 +1,57 @@
+.field,
+.part {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  gap: 4px;
+}
+
+.field {
+  justify-content: space-evenly;
+  padding: 0 6px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  min-width: 166px;
+}
+
+.field:focus-within {
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.part input {
+  padding: 3px 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  width: 26px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+  text-align: center;
+  color: var(--text);
+}
+
+.part input:focus {
+  outline: none;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.steps {
+  display: grid;
+}
+
+.steps button {
+  display: grid;
+  border-radius: 4px;
+  width: 26px;
+  height: 24px;
+  place-items: center;
+}
+
+.steps button:hover:enabled {
+  background: var(--hover);
+  color: var(--text);
+}

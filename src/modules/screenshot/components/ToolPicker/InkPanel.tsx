@@ -11,6 +11,10 @@ import {
   Trash2
 } from "lucide-react";
 
+import {
+  ColorField
+} from "@/shared/components";
+
 import type {
   IToolPickerProps
 } from "../../types";
@@ -97,13 +101,12 @@ export default function InkPanel(props: IToolPickerProps & { floating: boolean }
 
       {paint && (
         <>
-          <input
-            type="color"
-            aria-label="标注颜色"
+          <ColorField
+            label="标注颜色"
             value={ink.color}
-            onChange={e => {
+            onChange={color => {
               return change({
-                color: e.target.value
+                color
               });
             }} />
 

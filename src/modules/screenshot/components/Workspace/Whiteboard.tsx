@@ -3,11 +3,13 @@ import {
 } from "react";
 
 import {
-  canvasBytes,
-  createSurface,
+  ColorField
+} from "@/shared/components";
+import {
   describeError
 } from "@/shared/utils/image";
 
+import createWhiteboard from "./createWhiteboard";
 import Modal from "../OutputMenu/Modal";
 import styles from "./Workspace.module.css";
 
@@ -20,12 +22,13 @@ const presets = [
 });
 
 interface IProps {
+  inline: boolean;
   close: () => void;
   create: (file: Blob) => void;
 }
 
 export default function Whiteboard({
-  close, create
+  inline, close, create
 }: IProps): React.JSX.Element {
   const [
     width,
@@ -61,16 +64,7 @@ export default function Whiteboard({
     setBusy(true);
 
     try {
-      const canvas = createSurface(width, height, transparent ? undefined : color);
-
-      const data = await canvasBytes(canvas);
-
-      canvas.width = 0;
-      create(new Blob([
-        new Uint8Array(data)
-      ], {
-        type: "image/png"
-      }));
+      create(await createWhiteboard(width, height, transparent ? undefined : color));
     } catch (error) {
       setMessage(describeError(error));
       setBusy(false);
@@ -79,6 +73,7 @@ export default function Whiteboard({
 
   return (
     <Modal
+      inline={inline}
       title="新建白板"
       close={() => {
         if (!busy) {
@@ -147,13 +142,11 @@ export default function Whiteboard({
           <label>
             <span>背景色</span>
 
-            <input
-              type="color"
-              disabled={transparent}
+            <ColorField
+              label="背景色"
+              disabled={transparent || busy}
               value={color}
-              onChange={event => {
-                return setColor(event.target.value);
-              }} />
+              onChange={setColor} />
           </label>
 
           <label>
@@ -172,7 +165,11 @@ export default function Whiteboard({
           <p role="alert">
             {message}
           </p>
-        ) : <p>新白板将替换当前画布。透明区域以棋盘格预览，保存时保持透明。</p>}
+        ) : (
+          <p>
+            {inline ? "可选择常用尺寸或输入宽高，透明背景保存为 PNG 时会保留。" : "新白板将替换当前画布，透明区域以棋盘格预览。"}
+          </p>
+        )}
 
         <footer>
           <button

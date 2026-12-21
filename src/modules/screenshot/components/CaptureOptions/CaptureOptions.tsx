@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useRef,
   useState
 } from "react";
@@ -11,6 +12,10 @@ import {
   Timer,
   X
 } from "lucide-react";
+
+import {
+  FloatingPanel
+} from "@/shared/components";
 
 import type ICaptureOptions from "../../types/ICaptureOptions";
 import CaptureForm from "./CaptureForm";
@@ -27,7 +32,14 @@ export default function CaptureOptions({
 }: IProps): React.JSX.Element {
   const buttonStyle = editing ? "btn" : "btn primary";
 
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const id = useId();
+
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  const [
+    open,
+    setOpen
+  ] = useState(false);
 
   const [
     seconds,
@@ -44,7 +56,7 @@ export default function CaptureOptions({
     }
 
     function cancel(event: KeyboardEvent): void {
-      if (event.isComposing || event.key !== "Escape" || document.querySelector("dialog[open]")) {
+      if (event.isComposing || event.key !== "Escape" || document.querySelector("dialog[open], [data-floating-panel]")) {
         return;
       }
 
@@ -61,18 +73,8 @@ export default function CaptureOptions({
     seconds
   ]);
 
-  function show(button: HTMLButtonElement): void {
-    const dialog = dialogRef.current;
-
-    if (!dialog) {
-      return;
-    }
-
-    const rect = button.getBoundingClientRect();
-
-    dialog.style.right = `${Math.max(12, Math.min(window.innerWidth - 358, window.innerWidth - rect.right))}px`;
-    dialog.style.top = `${Math.min(rect.bottom + 8, window.innerHeight - 380)}px`;
-    dialog.showModal();
+  function close(): void {
+    setOpen(false);
   }
 
   return (
@@ -110,34 +112,38 @@ export default function CaptureOptions({
             className={`${buttonStyle} ${styles.more}`}
             aria-label="截图选项"
             title="延时、固定尺寸、重复上次区域"
+            ref={buttonRef}
             aria-haspopup="dialog"
+            aria-expanded={open}
+            aria-controls={open ? id : undefined}
             disabled={capturing}
-            onClick={event => {
-              return show(event.currentTarget);
+            onClick={() => {
+              setOpen(!open);
             }}>
             <ChevronDown />
           </button>
         </>
       )}
 
-      <dialog
-        className={styles.panel}
-        ref={dialogRef}
-        aria-label="截图选项"
-        onClick={event => {
-          if (event.target === event.currentTarget) {
-            dialogRef.current?.close();
-          }
-        }}>
-        <CaptureForm
-          cancel={() => {
-            return dialogRef.current?.close();
-          }}
-          start={options => {
-            dialogRef.current?.close();
-            void load("capture", options);
-          }} />
-      </dialog>
+      {open && !seconds && (
+        <FloatingPanel
+          anchor={buttonRef}
+          id={id}
+          alignParent
+          className={styles.panel}
+          label="截图选项"
+          close={close}>
+          <CaptureForm
+            cancel={() => {
+              close();
+              buttonRef.current?.focus();
+            }}
+            start={options => {
+              close();
+              void load("capture", options);
+            }} />
+        </FloatingPanel>
+      )}
     </div>
   );
 }

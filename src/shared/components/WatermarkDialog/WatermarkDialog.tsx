@@ -1,4 +1,5 @@
 import {
+  useId,
   useLayoutEffect,
   useRef,
   useState
@@ -32,6 +33,8 @@ export default function WatermarkDialog({
   active, canvas, bounds, initial, onClose
 }: IDialogProps): JSX.Element {
   const dialogRef = useRef<HTMLDialogElement>(null);
+
+  const titleId = useId();
 
   const source = useWatermarkSource(initial);
 
@@ -67,6 +70,10 @@ export default function WatermarkDialog({
     opacity: values.opacity / 100
   };
 
+  const prompt = source.imageMode ? "支持选择、拖放或粘贴图片" : "输入水印文字以预览效果";
+
+  const hint = tiled ? "水印仅在当前选区内平铺" : "在预览图上点击或拖动定位，方向键微调";
+
   // 托盘可以直接切换页面，隐藏截图页时暂时关闭弹窗并保留草稿。
   useLayoutEffect(() => {
     const element = dialogRef.current;
@@ -88,7 +95,7 @@ export default function WatermarkDialog({
     <dialog
       ref={dialogRef}
       className={styles.dialog}
-      aria-labelledby="watermark-title"
+      aria-labelledby={titleId}
       onCancel={() => {
         return onClose();
       }}
@@ -114,7 +121,7 @@ export default function WatermarkDialog({
           void source.load(file);
         }
       }}>
-      <h2 id="watermark-title">添加水印</h2>
+      <h2 id={titleId}>添加水印</h2>
 
       <form onSubmit={event => {
         event.preventDefault();
@@ -152,7 +159,7 @@ export default function WatermarkDialog({
 
         <footer>
           <p>
-            {source.imageMode && !source.image ? "支持选择、拖放或粘贴图片" : (tiled ? "水印仅在当前选区内平铺" : "在预览图上点击或拖动可调整位置")}
+            {draft.content ? hint : prompt}
           </p>
 
           <button

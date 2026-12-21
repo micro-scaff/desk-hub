@@ -5,10 +5,11 @@
   position: relative;
   padding: 16px 0 12px;
   border-right: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--surface);
   min-width: 0;
   height: 100vh;
   min-height: 0;
+  color: var(--muted);
   -webkit-app-region: drag;
 }
 
@@ -24,7 +25,7 @@
   width: 100%;
   min-height: 0;
   overflow: hidden auto;
-  gap: 8px;
+  gap: 6px;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--drop-border) transparent;
@@ -74,6 +75,7 @@
   flex-direction: column;
   align-items: center;
   margin-top: auto;
+  gap: 4px;
   width: 100%;
 }
 
@@ -89,9 +91,10 @@
 
 .sidebar button[data-tip]:where(:enabled):hover {
   background: var(--hover);
+  color: var(--text);
 }
 
-.sidebar button[data-tip]:is([aria-current], [aria-expanded="true"]) {
+.sidebar button[data-tip]:is([aria-current], [aria-haspopup][aria-expanded="true"]) {
   background: var(--accent-soft);
   color: var(--accent-text);
 }
@@ -100,11 +103,11 @@
   content: "";
   position: absolute;
   top: calc(50% - 9px);
-  left: -10px;
+  left: -9px;
   border-radius: 4px;
-  background: var(--accent);
+  background: var(--accent-text);
   width: 3px;
-  height: 18px;
+  height: 20px;
 }
 
 .name {
@@ -122,7 +125,7 @@
   justify-content: flex-start;
   padding: 0 6px 0 11px;
   width: calc(100% - 20px);
-  height: 46px;
+  height: 42px;
   font-size: 14px;
   font-weight: 500;
   gap: 10px;
@@ -133,7 +136,7 @@
 }
 
 :root[data-sidebar-mode="labels"] .sidebar button[aria-current]::before {
-  left: -7px;
+  left: -6px;
 }
 
 :root[data-sidebar-mode="labels"] .sidebar button svg {
@@ -143,6 +146,14 @@
 :root[data-sidebar-mode="labels"] .sidebar footer::before,
 :root[data-sidebar-mode="labels"] .divider {
   width: calc(100% - 40px);
+}
+
+:root[data-sidebar-mode="labels"] .divider {
+  margin: 19px auto 8px;
+  background: none;
+  height: auto;
+  font-size: 12px;
+  font-weight: 550;
 }
 
 :root[data-sidebar-mode="labels"] .shortName {
@@ -160,37 +171,12 @@
   --hint: none;
 }
 
-.sidebar[data-expanded="false"] button[data-tip]:hover::after,
-.sidebar[data-expanded="false"]:not(:has(button[data-tip]:hover)) button[data-tip]:focus-visible::after {
-  content: var(--hint, attr(data-tip));
-  position: fixed;
-  left: calc(var(--sidebar-width) - 8px);
-  z-index: 30;
-  padding: 7px 11px;
-  border: 1px solid #fff2;
-  border-radius: 7px;
-  box-shadow: var(--shadow);
-  background: #23232d;
-  width: max-content;
-  line-height: 1.5;
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  color: white;
-  pointer-events: none;
-  animation: hint 120ms ease-out 300ms backwards;
-}
-
-@keyframes hint {
-  from {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .sidebar button {
-    transition:
-      background-color 150ms,
-      color 150ms;
-  }
+.update {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  border-radius: 50%;
+  background: var(--accent-text);
+  width: 7px;
+  height: 7px;
 }

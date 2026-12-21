@@ -1,4 +1,5 @@
 import {
+  useRef,
   useState
 } from "react";
 import type {
@@ -30,7 +31,8 @@ import styles from "./tasks.module.css";
 
 const dateLabel = new Intl.DateTimeFormat("zh-CN", {
   month: "long",
-  day: "numeric"
+  day: "numeric",
+  weekday: "long"
 });
 
 export default function Tasks(): JSX.Element {
@@ -45,6 +47,8 @@ export default function Tasks(): JSX.Element {
   ] = useState("");
 
   const now = useTaskTime();
+
+  const searchRef = useRef<HTMLInputElement>(null);
 
   const {
     items, busy, message, retry, save, remove
@@ -107,12 +111,6 @@ export default function Tasks(): JSX.Element {
             aria-hidden />
 
           {dateLabel.format(now)}
-
-          <span>
-            {new Date(now).toLocaleDateString("zh-CN", {
-              weekday: "long"
-            })}
-          </span>
         </span>
       </header>
 
@@ -151,36 +149,46 @@ export default function Tasks(): JSX.Element {
         </p>
       )}
 
-      <TaskFilters
-        filter={filter}
-        query={query}
-        total={matches.length}
-        done={done}
-        setFilter={setFilter}
-        setQuery={setQuery} />
-
-      {visible.length > 0 ? (
-        <TaskList
-          items={visible}
-          now={now}
-          busy={busy}
-          editing={current?.id}
-          edit={edit}
-          toggle={item => {
-            return save({
-              ...item,
-              done: !item.done
-            });
-          }}
-          remove={remove} />
-      ) : !busy && (
-        <TaskEmpty
+      <div className={styles.panel}>
+        <TaskFilters
           filter={filter}
-          searching={Boolean(keyword)}
-          clear={() => {
-            setQuery("");
-          }} />
-      )}
+          query={query}
+          searchRef={searchRef}
+          total={matches.length}
+          done={done}
+          setFilter={setFilter}
+          setQuery={setQuery} />
+
+        {visible.length > 0 ? (
+          <TaskList
+            items={visible}
+            now={now}
+            busy={busy}
+            editing={current?.id}
+            edit={edit}
+            toggle={item => {
+              return save({
+                ...item,
+                done: !item.done
+              });
+            }}
+            remove={remove} />
+        ) : !busy && (
+          <TaskEmpty
+            filter={filter}
+            searching={Boolean(keyword)}
+            otherMatches={matches.length}
+            clear={() => {
+              if (matches.length > 0) {
+                setFilter("全部");
+              } else {
+                setQuery("");
+              }
+
+              searchRef.current?.focus();
+            }} />
+        )}
+      </div>
     </section>
   );
 }

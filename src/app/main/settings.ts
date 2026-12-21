@@ -17,10 +17,12 @@ import {
 import {
   defaultSettings,
   parseSettings,
+  patchSettings,
   validFavorites
 } from "@/settings/schema";
 import type {
-  ISettings
+  ISettings,
+  TSettingsPatch
 } from "@/settings/schema";
 import {
   toolIds
@@ -148,19 +150,8 @@ export function registerSettings(
     writeData("settings", next);
     prefs = next;
   });
-  ipcMain.handle("settings:save", (_event, value) => {
-    if (!parseSettings.validShortcuts(value, mac)) {
-      throw new Error("截图或刷新快捷键不受支持，或两个快捷键相同。");
-    }
-
-    const next = parseSettings(value, mac);
-
-    // 普通设置表单可能仍持有旧快照，保留专用通道刚保存的收藏及调色板。
-    next.favorites = prefs.favorites;
-
-    if(prefs.annotation) {
-      next.annotation = prefs.annotation;
-    }
+  ipcMain.handle("settings:save", (_event, patch: TSettingsPatch) => {
+    const next = patchSettings(prefs, patch, mac);
 
     return saveSettings(next, () => {
       writeData("settings", next);

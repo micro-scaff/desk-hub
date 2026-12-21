@@ -11,11 +11,12 @@ import styles from "./TaskEmpty.module.css";
 interface IEmptyProps {
   filter: string;
   searching: boolean;
+  otherMatches: number;
   clear: () => void;
 }
 
 export default function TaskEmpty({
-  filter, searching, clear
+  filter, searching, otherMatches, clear
 }: IEmptyProps): JSX.Element {
   if (searching) {
     return (
@@ -25,8 +26,15 @@ export default function TaskEmpty({
           strokeWidth={1.5}
           aria-hidden />
 
-        <h2>没有匹配的待办</h2>
-        <button onClick={clear}>清除搜索</button>
+        <h2>
+          {otherMatches ? `「${filter}」中没有匹配的待办` : "没有匹配的待办"}
+        </h2>
+
+        <button
+          className="btn"
+          onClick={clear}>
+          {otherMatches ? `查看全部 ${otherMatches} 条匹配结果` : "清除搜索"}
+        </button>
       </div>
     );
   }
@@ -132,7 +140,7 @@ export default function TaskEmpty({
           cx="106"
           cy="88"
           r="19"
-          fill="currentColor"
+          fill="var(--accent)"
           stroke="var(--surface)"
           strokeWidth="3" />
 

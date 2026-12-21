@@ -1,3 +1,7 @@
+import type {
+  KeyboardEvent
+} from "react";
+
 import {
   Database,
   Info,
@@ -9,7 +13,6 @@ import {
 
 import styles from "./SettingsNav.module.css";
 
-// 左侧导航分组，顺序与原有单页区块一致。
 const sections = [
   {
     id: "appearance",
@@ -27,6 +30,11 @@ const sections = [
     icon: ScanLine
   },
   {
+    id: "tools",
+    label: "工具管理",
+    icon: LayoutGrid
+  },
+  {
     id: "data",
     label: "数据迁移",
     icon: Database
@@ -35,11 +43,6 @@ const sections = [
     id: "about",
     label: "关于",
     icon: Info
-  },
-  {
-    id: "tools",
-    label: "工具管理",
-    icon: LayoutGrid
   }
 ] as const;
 
@@ -47,15 +50,46 @@ type TSection = (typeof sections)[number]["id"];
 
 interface IProps {
   section: TSection;
+  update: boolean;
   setSection: (section: TSection) => void;
 }
 
 export default function SettingsNav({
-  section, setSection
+  section, setSection, update
 }: IProps): React.JSX.Element {
+  function move(event: KeyboardEvent<HTMLDivElement>): void {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.nativeEvent.isComposing) {
+      return;
+    }
+
+    const current = sections.findIndex(item => {
+      return item.id === section;
+    });
+
+    const count = sections.length;
+
+    const destinations: Record<string, number> = {
+      ArrowUp: (current + count - 1) % count,
+      ArrowDown: (current + 1) % count,
+      Home: 0,
+      End: count - 1
+    };
+
+    const next = sections[destinations[event.key]];
+
+    if (next) {
+      event.preventDefault();
+      event.currentTarget.querySelector<HTMLButtonElement>(`#settings-tab-${next.id}`)?.focus();
+      setSection(next.id);
+    }
+  }
+
   return (
-    <nav
+    <div
       className={styles.nav}
+      role="tablist"
+      aria-orientation="vertical"
+      onKeyDown={move}
       aria-label="设置分类">
       {sections.map(({
         id, label, icon
@@ -66,7 +100,11 @@ export default function SettingsNav({
           <button
             key={id}
             type="button"
-            aria-current={section === id ? "page" : undefined}
+            role="tab"
+            id={`settings-tab-${id}`}
+            aria-controls="settings-panel"
+            aria-selected={section === id}
+            tabIndex={section === id ? 0 : -1}
             onClick={() => {
               setSection(id);
             }}>
@@ -75,9 +113,10 @@ export default function SettingsNav({
               aria-hidden />
 
             {label}
+            {id === "about" && update && <span className={styles.update}>新版本</span>}
           </button>
         );
       })}
-    </nav>
+    </div>
   );
 }

@@ -2,6 +2,10 @@ import type {
   JSX
 } from "react";
 
+import {
+  Select
+} from "@/shared/components";
+
 import type TPinBackground from "../../types/TPinBackground";
 import type TPinManage from "../../types/TPinManage";
 import styles from "./PinManager.module.css";
@@ -17,23 +21,35 @@ export default function PinBackground({
   return (
     <div className={styles.row}>
       <label>
-        透明区域背景
-        {" "}
+        <span>透明区域背景</span>
 
-        <select
-          aria-label="全局贴图背景"
+        <Select
+          label="全局贴图背景"
           value={background}
-          onChange={event => {
+          options={[
+            {
+              value: "light",
+              label: "浅色棋盘格"
+            },
+            {
+              value: "dark",
+              label: "深色棋盘格"
+            },
+            {
+              value: "glass",
+              label: "透明可拖动"
+            },
+            {
+              value: "pass",
+              label: "透明穿透"
+            }
+          ]}
+          onChange={value => {
             manage({
               kind: "background",
-              value: event.target.value as TPinBackground
+              value: value as TPinBackground
             });
-          }}>
-          <option value="light">浅色棋盘格</option>
-          <option value="dark">深色棋盘格</option>
-          <option value="glass">透明可拖动</option>
-          <option value="pass">透明穿透</option>
-        </select>
+          }} />
       </label>
 
       <button

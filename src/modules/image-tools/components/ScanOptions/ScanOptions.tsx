@@ -7,10 +7,16 @@ import {
   RotateCw
 } from "lucide-react";
 
+import {
+  Select,
+  Slider
+} from "@/shared/components";
+
 import type {
   IScanOptions
 } from "../../scan";
 import type useScanQueue from "../../hooks/useScanQueue";
+import modes from "./modes";
 import styles from "./ScanOptions.module.css";
 
 interface IScanProps {
@@ -51,18 +57,15 @@ export default function ScanOptions({
       <label>
         <span>输出模式</span>
 
-        <select
+        <Select
+          label="输出模式"
           value={options.mode}
-          onChange={event => {
+          options={modes}
+          onChange={value => {
             change({
-              mode: event.target.value as IScanOptions["mode"]
+              mode: value as IScanOptions["mode"]
             });
-          }}>
-          <option value="color">彩色增强</option>
-          <option value="original">原色扫描</option>
-          <option value="gray">增强灰度</option>
-          <option value="mono">纯黑白</option>
-        </select>
+          }} />
       </label>
 
       {options.mode !== "original" && (Object.keys(sliders) as (keyof typeof sliders)[]).map(key => {
@@ -70,8 +73,7 @@ export default function ScanOptions({
           <label key={key}>
             {`${sliders[key]} · ${options[key]}%`}
 
-            <input
-              type="range"
+            <Slider
               min={0}
               max={100}
               value={options[key]}
@@ -138,8 +140,7 @@ export default function ScanOptions({
       <label>
         {`手动微调 · ${options.angle}°`}
 
-        <input
-          type="range"
+        <Slider
           min={-15}
           max={15}
           step={0.25}

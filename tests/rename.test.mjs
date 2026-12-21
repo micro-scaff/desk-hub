@@ -11,6 +11,7 @@ import {
 } from "node:path";
 import test from "node:test";
 
+import createRenamePlan from "@/modules/rename/main/createRenamePlan";
 import {
   buildNames,
   checkName,
@@ -177,4 +178,105 @@ test("第二个文件被占用时，第一项可恢复原名并移除临时入�
   const remaining = await fs.readdir(join(files[1].path, ".."));
 
   assert.deepEqual(new Set(remaining), new Set(originals));
+});
+
+test("普通预览、无变更和冲突均不能提交，核对后的凭据仅生效一次", async context => {
+  const files = await prepare(context);
+
+  const plan = createRenamePlan(files);
+
+  const editing = await plan.preview(rules, false);
+
+  const unchanged = await plan.preview({
+    ...rules,
+    prefix: "",
+    find: "",
+    suffix: "",
+    numbered: false
+  }, true);
+
+  const duplicate = await plan.preview({
+    ...rules,
+    base: "同名",
+    numbered: false
+  }, true);
+
+  assert.equal(editing.ticket, undefined);
+  assert.equal(unchanged.ticket, undefined);
+  assert.equal(duplicate.ticket, undefined);
+  await assert.rejects(plan.preview("undo", true), /没有可撤销/u);
+
+  const review = await plan.preview(rules, true);
+
+  assert.ok(review.ticket);
+  assert.throws(() => {
+    plan.take("错误凭据");
+  }, /预览已失效/u);
+  assert.deepEqual(plan.take(review.ticket).names, buildNames(files, rules));
+  assert.throws(() => {
+    plan.take(review.ticket);
+  }, /预览已失效/u);
+});
+
+test("更换规则、取消或迟到的预览结果都不能继续提交", async context => {
+  const files = await prepare(context);
+
+  const plan = createRenamePlan(files);
+
+  const old = await plan.preview(rules, true);
+
+  const pending = plan.preview(rules, true);
+
+  const next = await plan.preview({
+    ...rules,
+    prefix: "另一批_"
+  }, true);
+
+  const stale = await pending;
+
+  assert.equal(stale.ticket, undefined);
+  assert.throws(() => {
+    plan.take(old.ticket);
+  }, /预览已失效/u);
+  assert.ok(next.ticket);
+  plan.discard();
+  assert.throws(() => {
+    plan.take(next.ticket);
+  }, /预览已失效/u);
+
+  const cancelled = plan.preview(rules, true);
+
+  plan.discard();
+  const discarded = await cancelled;
+
+  assert.equal(discarded.ticket, undefined);
+});
+
+test("撤销核对展示原名，核对之后被占用的名称也不会覆盖", async context => {
+  const files = await prepare(context);
+
+  const plan = createRenamePlan(files);
+
+  const review = await plan.preview(rules, true);
+
+  const {
+    names, previous
+  } = plan.take(review.ticket);
+
+  const next = await commitNames(files, names);
+
+  const undo = createRenamePlan(next, previous);
+
+  const restore = await undo.preview("undo", true);
+
+  assert.deepEqual(restore.rows.map(row => {
+    return row.next;
+  }), originals);
+  assert.ok(restore.ticket);
+  await fs.writeFile(files[0].path, "另一个文件");
+  await assert.rejects(commitNames(next, undo.take(restore.ticket).names), /目标文件已存在/u);
+  assert.equal(await fs.readFile(files[0].path, "utf8"), "另一个文件");
+  const conflict = await undo.preview("undo", true);
+
+  assert.equal(conflict.ticket, undefined);
 });

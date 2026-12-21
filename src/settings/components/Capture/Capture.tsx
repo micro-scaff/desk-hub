@@ -37,13 +37,24 @@ export default function Capture(): React.JSX.Element {
   } = window.deskHub;
 
   useEffect(() => {
-    void window.deskHub.output.
-        settings().
-        then(setPrefs).
-        catch(error => {
-          return setMessage(describeError(error));
-        });
-  }, []);
+    let current = true;
+
+    void output.settings().then(result => {
+      if (current) {
+        setPrefs(result);
+      }
+    }).catch(error => {
+      if (current) {
+        setMessage(describeError(error));
+      }
+    });
+
+    return () => {
+      current = false;
+    };
+  }, [
+    output
+  ]);
 
   async function run(result: Promise<IOutputSettings>): Promise<void> {
     setBusy(true);
@@ -61,11 +72,40 @@ export default function Capture(): React.JSX.Element {
   return (
     <section>
       <h2>
-        <ScanLine size={18} />
+        <ScanLine
+          size={18}
+          aria-hidden />
         截屏与贴图
       </h2>
 
       <div className={settings.group}>
+        {!prefs && !message && (
+          <p
+            role="status"
+            className={styles.notice}>
+            正在读取截屏与贴图设置…
+          </p>
+        )}
+
+        {message && (
+          <div className={styles.notice}>
+            <p role="alert">
+              {message}
+            </p>
+
+            {!prefs && (
+              <button
+                className="btn"
+                disabled={busy}
+                onClick={() => {
+                  void run(output.settings());
+                }}>
+                重新读取
+              </button>
+            )}
+          </div>
+        )}
+
         {prefs && (
           <>
             <label className={settings.row}>
@@ -112,14 +152,6 @@ export default function Capture(): React.JSX.Element {
               </label>
             )}
           </>
-        )}
-
-        {message && (
-          <p
-            role="alert"
-            className={styles.error}>
-            {message}
-          </p>
         )}
       </div>
     </section>

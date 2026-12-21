@@ -1,0 +1,26 @@
+[data-expanded="false"].tips button[data-tip]:hover::after,
+[data-expanded="false"].tips:not(:has(button[data-tip]:hover)) button[data-tip]:focus-visible::after {
+  content: var(--hint, attr(data-tip));
+  position: fixed;
+  left: calc(var(--sidebar-width) - 8px);
+  z-index: 30;
+  padding: 7px 11px;
+  border: 1px solid #fff2;
+  border-radius: 7px;
+  box-shadow: var(--shadow);
+  background: #23232d;
+  width: max-content;
+  line-height: 1.5;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: white;
+  pointer-events: none;
+  animation: hint var(--fast) 240ms backwards;
+}
+
+@keyframes hint {
+  from {
+    opacity: 0;
+  }
+}

@@ -9,7 +9,9 @@ import {
 } from "lucide-react";
 
 import {
-  ImagePanel
+  ColorField,
+  ImagePanel,
+  Segments
 } from "@/shared/components";
 
 import type {
@@ -42,9 +44,30 @@ const colors = [
   ]
 ] as const;
 
+const formats = [
+  {
+    value: "jpg",
+    label: "JPG"
+  },
+  {
+    value: "png",
+    label: "PNG"
+  },
+  {
+    value: "pdf",
+    label: "6 寸排版"
+  }
+] as const;
+
 export default function PortraitControls({
   settings, update, photo, zoom, disabled, onToggleZoom
 }: IProps): ReactElement {
+  const selected = settings.color.toUpperCase();
+
+  const custom = colors.every(color => {
+    return color[1] !== selected;
+  });
+
   return (
     <ImagePanel title="照片设置">
       <fieldset
@@ -76,7 +99,7 @@ export default function PortraitControls({
               return (
                 <button
                   key={name}
-                  aria-pressed={settings.color === hex}
+                  aria-pressed={selected === hex}
                   onClick={() => {
                     update({
                       color: hex
@@ -87,7 +110,7 @@ export default function PortraitControls({
                       background: hex,
                       color: hex === "#FFFFFF" ? "#222" : "#fff"
                     }}>
-                    {settings.color === hex && <Check size={18} />}
+                    {selected === hex && <Check size={18} />}
                   </span>
 
                   {name}
@@ -95,14 +118,14 @@ export default function PortraitControls({
               );
             })}
 
-            <label>
-              <input
-                type="color"
-                aria-label="自定义底色"
+            <label data-custom={custom}>
+              <ColorField
+                label="自定义底色"
+                disabled={disabled}
                 value={settings.color}
-                onChange={event => {
+                onChange={color => {
                   update({
-                    color: event.target.value
+                    color
                   });
                 }} />
 
@@ -115,28 +138,16 @@ export default function PortraitControls({
           settings={settings}
           update={update} />
 
-        <strong>导出格式</strong>
-
-        <div className={styles.format}>
-          {([
-            "jpg",
-            "png",
-            "pdf"
-          ] as const).map(ext => {
-            return (
-              <button
-                key={ext}
-                aria-pressed={ext === settings.format}
-                onClick={() => {
-                  update({
-                    format: ext
-                  });
-                }}>
-                {ext === "pdf" ? "6 寸排版" : ext.toUpperCase()}
-              </button>
-            );
-          })}
-        </div>
+        <Segments
+          label="导出格式"
+          value={settings.format}
+          options={formats}
+          disabled={disabled}
+          onChange={format => {
+            update({
+              format
+            });
+          }} />
 
         {settings.format === "pdf" && <p className={styles.note}>导出 6 × 4 英寸相纸 PDF，请按实际大小打印。</p>}
 

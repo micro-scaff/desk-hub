@@ -68,9 +68,8 @@ export default function useSidebarFocus(
 
       const fallback = side.querySelector<HTMLButtonElement>("button[aria-keyshortcuts]");
 
-      (target?.isConnected ? target : fallback)?.focus({
-        preventScroll: true
-      });
+      // 新收藏可能已把侧栏滚到底部。恢复键盘焦点时让入口一同滚回可视区。
+      (target?.isConnected ? target : fallback)?.focus();
     } else if (previous.expanded || previous.page !== page) {
       current?.scrollIntoView({
         block: "nearest"

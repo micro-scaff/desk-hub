@@ -105,7 +105,7 @@ export default function usePinEditor({
   useEffect(() => {
     function key(event: KeyboardEvent): void {
       if (
-        event.defaultPrevented || event.isComposing || document.querySelector("dialog[open]") ||
+        event.defaultPrevented || event.isComposing || document.querySelector("dialog[open], [data-floating-panel]") ||
         (event.target instanceof Element && event.target.closest("input,textarea,select"))
       ) {
         return;

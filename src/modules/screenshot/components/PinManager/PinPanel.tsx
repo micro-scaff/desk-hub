@@ -1,5 +1,4 @@
 import {
-  useRef,
   useEffect,
   useState
 } from "react";
@@ -29,8 +28,6 @@ import styles from "./PinManager.module.css";
 export default function PinPanel({
   close
 }: { close: () => void }): JSX.Element {
-  const ref = useRef<HTMLDialogElement>(null);
-
   const [
     data,
     setData
@@ -46,7 +43,6 @@ export default function PinPanel({
   } = window.deskHub;
 
   useEffect(() => {
-    ref.current?.showModal();
     let version = 0;
 
     const refresh = (): void => {
@@ -91,12 +87,10 @@ export default function PinPanel({
   }
 
   return (
-    <dialog
-      ref={ref}
-      className={styles.panel}
-      aria-label="贴图管理"
-      onClose={close}
+    <div
+      data-pins
       onPaste={event => {
+        event.stopPropagation();
         void addPinInput(event, setMessage);
       }}
       onDragOver={event => {
@@ -128,6 +122,7 @@ export default function PinPanel({
         </button>
 
         <button
+          autoFocus
           aria-label="关闭贴图管理"
           onClick={close}>
           <X size={18} />
@@ -138,7 +133,7 @@ export default function PinPanel({
         可直接粘贴或拖入图片、文字和文件。按住
         {window.deskHub.mac ? "⌘" : "Ctrl"}
         {" "}
-点击桌面贴图可多选。
+        点击桌面贴图可多选。
       </p>
 
       {message && (
@@ -190,6 +185,6 @@ export default function PinPanel({
             manage={manage} />
         </>
       )}
-    </dialog>
+    </div>
   );
 }

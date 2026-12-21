@@ -1,76 +1,44 @@
-/**
- * 「关于」区块：展示当前版本并提供手动检查更新入口。
- *
- * 点击「检查更新」后调用主进程的 update:check 通道，
- * 根据返回结果展示三种状态：检查中 / 有更新 / 已是最新（或检查失败）。
- */
 import {
-  useCallback,
   useState
 } from "react";
 
 import {
+  ExternalLink,
   Info,
   RefreshCw
 } from "lucide-react";
 
 import settings from "../../Settings.module.css";
 
-/** 区块内部状态机：空闲、检查中、已最新、有更新、失败。 */
-type TState = "idle" | "checking" | "latest" | "available" | "error";
-
-/**
- * 根据当前状态生成提示文案。
- *
- * @param state 当前检查状态。
- * @param version 已知的当前版本号，可能为空。
- */
-function describe(state: TState, version: string): string {
-  if (state === "available") {
-    return version ? `发现新版本（当前 ${version}）` : "发现新版本";
-  }
-
-  if (state === "latest") {
-    return `已是最新版本（${version}）`;
-  }
-
-  if (state === "error") {
-    return "检查失败，请检查网络后重试";
-  }
-
-  return "检查 GitHub Releases 中的新版本";
-}
-
-export default function About(): React.JSX.Element {
+export default function About({
+  release
+}: {release?: Awaited<ReturnType<typeof window.deskHub.checkForUpdates>>}): React.JSX.Element {
   const [
-    state,
-    setState
-  ] = useState<TState>("idle");
+    busy,
+    setBusy
+  ] = useState(false);
 
   const [
-    version,
-    setVersion
+    error,
+    setError
   ] = useState("");
 
-  // 点击按钮触发的检查。主进程弹窗提示更新的同时，这里也同步状态用于文案展示。
-  const check = useCallback(async () => {
-    setState("checking");
+  async function run(open: boolean): Promise<void> {
+    setBusy(true);
+    setError("");
 
     try {
-      const info = await window.deskHub.checkForUpdates();
-
-      setVersion(info.current);
-      setState(info.latest ? "available" : "latest");
+      if (open) {
+        await window.deskHub.openRelease();
+      } else {
+        await window.deskHub.checkForUpdates();
+      }
     } catch {
-
-      // 主进程抛出的错误（网络失败、正在检查中等）统一归为「检查失败」。
-      setState("error");
+      setError(open ? "未能打开发布页，请重试" : "检查失败，请检查网络后重试");
+    } finally {
+      setBusy(false);
     }
-  }, []);
-
-  const checking = state === "checking";
-
-  const label = describe(state, version);
+  }
 
   return (
     <section>
@@ -86,25 +54,50 @@ export default function About(): React.JSX.Element {
           <span>
             <span>版本更新</span>
 
-            <small>
-              {label}
+            <small role={error ? "alert" : "status"}>
+              {error || (release ? `当前版本 ${release.current}${release.latest ? "" : " · 已是最新版本"}` : "检查 GitHub Releases 中的新版本")}
             </small>
           </span>
 
           <button
             type="button"
             className="btn"
-            disabled={checking}
+            disabled={busy}
             onClick={() => {
-              void check();
+              void run(false);
             }}>
             <RefreshCw
               size={16}
               aria-hidden />
 
-            {checking ? "正在检查…" : "检查更新"}
+            {busy ? "请稍候…" : "检查更新"}
           </button>
         </div>
+
+        {release?.latest && (
+          <div className={settings.row}>
+            <span>
+              <span>
+                {`DeskHub ${release.latest} 已发布`}
+              </span>
+
+              <small>在浏览器中查看更新内容并下载安装包。</small>
+            </span>
+
+            <button
+              type="button"
+              className="btn primary"
+              disabled={busy}
+              onClick={() => {
+                void run(true);
+              }}>
+              <ExternalLink
+                size={16}
+                aria-hidden />
+              前往下载
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

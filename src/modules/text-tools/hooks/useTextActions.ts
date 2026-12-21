@@ -15,6 +15,7 @@ interface ITextActions {
   update: (value: string) => void;
   clear: () => void;
   undo?: () => void;
+  importFiles: (files: FileList | null) => void;
   act: (action: "save" | "copy" | File) => Promise<void>;
 }
 
@@ -102,7 +103,27 @@ export default function useTextActions(title: string, output: string, input: str
     }
   }
 
+  function importFiles(files: FileList | null): void {
+    const file = files?.item(0);
+
+    if (!file || busy) {
+      return;
+    }
+
+    const supported = (/\.(?:txt|csv|tsv)$/i).test(file.name) || (/^text\/(?:plain|csv|tab-separated-values)$/i).test(file.type);
+
+    if (files?.length !== 1 || !supported) {
+      setMessage("");
+      setProblem("请一次导入一个 TXT、CSV 或 TSV 文本文件。");
+
+      return;
+    }
+
+    void act(file);
+  }
+
   return {
+    importFiles,
     busy,
     message,
     error: problem,

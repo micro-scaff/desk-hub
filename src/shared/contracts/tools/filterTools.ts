@@ -2,6 +2,54 @@ import toolGroups from "./toolGroups";
 import toolNames from "./toolNames";
 import type TToolId from "./TToolId";
 
+// 名称之外，兼容常用说法和按用途搜索的关键词。
+const aliases: Partial<Record<TToolId, string[]>> = {
+  screenshot: [
+    "截屏",
+    "屏幕捕捉",
+    "截图标注",
+    "白板",
+    "贴图",
+    "截图历史"
+  ],
+  scroll: [
+    "长截图",
+    "长图",
+    "滚动截屏"
+  ],
+  ocr: [
+    "文字识别",
+    "识别文字",
+    "图片识别",
+    "提取图片文字"
+  ],
+  stitch: [
+    "拼图",
+    "拼接图片"
+  ],
+  "id-photo": [
+    "证件照换底",
+    "换背景"
+  ],
+  "text-clean": [
+    "去重",
+    "去空行",
+    "清理文本"
+  ],
+  calendar: [
+    "日程",
+    "农历"
+  ],
+  tasks: [
+    "任务",
+    "todo"
+  ],
+  notes: [
+    "便笺",
+    "备忘录"
+  ]
+};
+
 function normalize(value: string): string {
   return value.replaceAll(/\s/g, "").toLowerCase();
 }
@@ -16,7 +64,20 @@ export default function filterTools(query: string, visible?: TToolId[]): typeof 
     return {
       label,
       ids: ids.filter(id => {
-        return (!visible || visible.includes(id)) && (normalize(label + toolNames[id]).includes(filter) || id.includes(filter));
+        if (visible && !visible.includes(id)) {
+          return false;
+        }
+
+        const terms = [
+          normalize(label + toolNames[id]),
+          id,
+          id.replaceAll("-", ""),
+          ...(aliases[id] ?? [])
+        ];
+
+        return terms.some(term => {
+          return term.includes(filter);
+        });
       })
     };
   }).filter(group => {

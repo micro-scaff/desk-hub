@@ -6,7 +6,7 @@
   gap: 4px;
 }
 
-.toolbar label:last-of-type {
+.toolbar [data-select]:nth-child(2) {
   margin-right: auto;
 }
 

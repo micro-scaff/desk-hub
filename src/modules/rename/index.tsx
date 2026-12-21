@@ -1,3 +1,6 @@
+import {
+  useRef
+} from "react";
 import type {
   JSX
 } from "react";
@@ -12,6 +15,7 @@ import {
 } from "lucide-react";
 
 import {
+  RenameConfirm,
   RenameRules,
   RenamePreview
 } from "./components";
@@ -24,8 +28,12 @@ export default function Rename({
   active
 }: { active: boolean }): JSX.Element {
   const {
-    batch, rows, rule, busy, error, message, update, reset, run
+    batch, preview, reviewing, rule, busy, error, message, update, reset, run, review
   } = useRename(active);
+
+  const refreshRef = useRef<HTMLButtonElement>(null);
+
+  const rows = preview?.rows;
 
   const conflicts = rows?.filter(row => {
     return row.issue;
@@ -35,16 +43,33 @@ export default function Rename({
     return row.next !== batch?.items[index].name;
   }).length ?? 0;
 
-  const disabled = busy || Boolean(error) || !changed || Boolean(conflicts);
+  const locked = busy || Boolean(reviewing);
+
+  function cancel(): void {
+    review();
+    requestAnimationFrame(() => {
+      refreshRef.current?.focus();
+    });
+  }
 
   return (
-    <section className={styles.page}>
+    <section
+      tabIndex={reviewing ? -1 : undefined}
+      className={styles.page}
+      onKeyDown={event => {
+        if (!reviewing || event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing) {
+          return;
+        }
+
+        event.preventDefault();
+        cancel();
+      }}>
       <header className={styles.header}>
         <h1>批量重命名</h1>
 
         <button
           className={batch ? "btn" : "btn primary"}
-          disabled={busy}
+          disabled={locked}
           onClick={() => {
             void run("pick");
           }}>
@@ -56,9 +81,9 @@ export default function Rename({
           <>
             <button
               className="btn"
-              disabled={busy || !batch.canUndo}
+              disabled={locked || !batch.canUndo}
               onClick={() => {
-                void run("undo");
+                review("undo");
               }}>
               <Undo2 aria-hidden />
               撤销上次
@@ -66,9 +91,9 @@ export default function Rename({
 
             <button
               className="btn primary"
-              disabled={disabled}
+              disabled={locked || Boolean(error) || !changed || Boolean(conflicts)}
               onClick={() => {
-                void run("apply");
+                review("apply");
               }}>
               <PencilLine aria-hidden />
               执行重命名
@@ -89,7 +114,18 @@ export default function Rename({
         reset={reset}
         update={update} />
 
-      {batch && (
+      {reviewing ? (
+        <RenameConfirm
+          undo={reviewing === "undo"}
+          changed={changed}
+          conflicts={conflicts}
+          ready={Boolean(preview?.ticket)}
+          failed={Boolean(error || (preview && !preview.ticket))}
+          cancel={cancel}
+          confirm={() => {
+            void run("commit");
+          }} />
+      ) : (batch && (
         <div className={styles.line}>
           <h2>文件预览</h2>
 
@@ -111,6 +147,7 @@ export default function Rename({
           </span>
 
           <button
+            ref={refreshRef}
             disabled={busy}
             onClick={() => {
               update(rule);
@@ -121,9 +158,11 @@ export default function Rename({
             刷新预览
           </button>
         </div>
-      )}
+      ))}
 
       <RenamePreview
+        key={reviewing ?? "preview"}
+        reviewing={reviewing}
         batch={batch}
         rows={rows} />
 

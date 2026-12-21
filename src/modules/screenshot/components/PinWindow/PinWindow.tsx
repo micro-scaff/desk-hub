@@ -94,7 +94,7 @@ export default function PinWindow(): JSX.Element {
         event.preventDefault();
       }}
       onDoubleClick={event => {
-        if (!mode && !(event.target as HTMLElement).closest("button,input,textarea,[data-control]")) {
+        if (!mode && !(event.target as HTMLElement).closest("button,input,textarea,[data-control],[data-floating-panel]")) {
           pin.close();
         }
       }}>

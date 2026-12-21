@@ -16,10 +16,20 @@ type TPinManage =
     step: number;
   }
   | {
-    kind: "restore" | "forget";
+    kind: "restore";
     id: string;
   }
-  | { kind: "showAll" | "solo" | "close" | "all" | "none" }
+  | {
+    kind: "forget";
+    id: string;
+    confirmed: true;
+  }
+  | {
+    kind: "close";
+    ids: number[];
+    confirmed: true;
+  }
+  | { kind: "showAll" | "solo" | "all" | "none" }
   | {
     kind: "toggle" | "focus";
     id: number;

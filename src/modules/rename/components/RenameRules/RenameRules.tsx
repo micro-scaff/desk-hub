@@ -7,6 +7,10 @@ import {
   SlidersHorizontal
 } from "lucide-react";
 
+import {
+  Select
+} from "@/shared/components";
+
 import type {
   IRenameRule
 } from "../../types";
@@ -18,6 +22,15 @@ interface IProps {
   reset?: () => void;
   update: (rule: IRenameRule) => void;
 }
+
+const digits = Array.from({
+  length: 9
+}, (_value, index) => {
+  return {
+    value: String(index + 1),
+    label: `${index + 1} 位`
+  };
+});
 
 const fields = [
   [
@@ -132,31 +145,17 @@ export default function RenameRules({
               });
             }} />
 
-          <select
-            aria-label="序号位数"
-            title="序号位数"
-            disabled={!rule.numbered}
+          <Select
+            label="序号位数"
+            disabled={busy || !rule.numbered}
             value={rule.digits}
-            onChange={event => {
-              return update({
+            options={digits}
+            onChange={value => {
+              update({
                 ...rule,
-                digits: event.target.value
+                digits: value
               });
-            }}>
-            {Array.from({
-              length: 9
-            }, (_value, index) => {
-              const digits = index + 1;
-
-              return (
-                <option
-                  key={digits}
-                  value={digits}>
-                  {`${digits} 位`}
-                </option>
-              );
-            })}
-          </select>
+            }} />
         </div>
       </div>
     </fieldset>

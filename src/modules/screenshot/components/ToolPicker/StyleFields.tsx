@@ -1,6 +1,13 @@
+import {
+  useId
+} from "react";
 import type {
   JSX
 } from "react";
+
+import {
+  Select
+} from "@/shared/components";
 
 import type {
   IToolPickerProps
@@ -8,10 +15,30 @@ import type {
 import type IInk from "../../utils/drawing/IInk";
 import isLine from "../../utils/drawing/isLine";
 import NumberField from "./NumberField";
+import styles from "./InkPanel.module.css";
+
+const patterns = [
+  {
+    value: "solid",
+    label: "实线"
+  },
+  {
+    value: "dash",
+    label: "虚线",
+    stroke: "4 3"
+  },
+  {
+    value: "dot",
+    label: "点线",
+    stroke: "0.1 4"
+  }
+] as const;
 
 export default function StyleFields({
   kind, ink, change, objects
 }: IToolPickerProps): JSX.Element {
+  const groupId = useId();
+
   const name = typeof kind === "string" ? kind : "cover";
 
   const path = [
@@ -39,18 +66,41 @@ export default function StyleFields({
       )}
 
       {path && (
-        <select
-          aria-label="线型"
-          value={ink.dash ?? "solid"}
-          onChange={e => {
-            return change({
-              dash: e.target.value as IInk["dash"]
-            });
-          }}>
-          <option value="solid">实线</option>
-          <option value="dash">虚线</option>
-          <option value="dot">点线</option>
-        </select>
+        <div
+          className={styles.patterns}
+          role="radiogroup"
+          aria-label="线型">
+          {patterns.map(pattern => {
+            return (
+              <label
+                key={pattern.value}
+                title={pattern.label}>
+                <input
+                  type="radio"
+                  name={groupId}
+                  value={pattern.value}
+                  aria-label={pattern.label}
+                  checked={(ink.dash ?? "solid") === pattern.value}
+                  onChange={() => {
+                    change({
+                      dash: pattern.value
+                    });
+                  }} />
+
+                <svg
+                  viewBox="0 0 22 10"
+                  aria-hidden>
+                  <path
+                    d="M2 5H20"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeDasharray={pattern.value === "solid" ? undefined : pattern.stroke} />
+                </svg>
+              </label>
+            );
+          })}
+        </div>
       )}
 
       {kind === "round" && (
@@ -80,19 +130,32 @@ export default function StyleFields({
       )}
 
       {(free || kind === "mosaic" || kind === "blur") && (
-        <select
-          aria-label="作用区域"
+        <Select
+          label="作用区域"
           value={ink.region ?? (free ? "free" : "rectangle")}
-          onChange={e => {
+          options={[
+            {
+              value: "free",
+              label: "自由笔触"
+            },
+            {
+              value: "rectangle",
+              label: "矩形"
+            },
+            {
+              value: "ellipse",
+              label: "椭圆"
+            },
+            {
+              value: "circle",
+              label: "正圆"
+            }
+          ].slice(free ? 0 : 1)}
+          onChange={value => {
             return change({
-              region: e.target.value as IInk["region"]
+              region: value as IInk["region"]
             });
-          }}>
-          {free && <option value="free">自由笔触</option>}
-          <option value="rectangle">矩形</option>
-          <option value="ellipse">椭圆</option>
-          <option value="circle">正圆</option>
-        </select>
+          }} />
       )}
 
       {(kind === "mosaic" || kind === "blur") && (

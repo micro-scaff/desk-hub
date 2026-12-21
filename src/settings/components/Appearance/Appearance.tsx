@@ -90,16 +90,7 @@ export default function Appearance({
           onChange={onChange} />
 
         <div className={settings.row}>
-          <span>
-            主题色
-            {invalid && (
-              <small
-                role="alert"
-                id={errorId}>
-                请输入六位色值，如 #8050C7
-              </small>
-            )}
-          </span>
+          <span>主题色</span>
 
           <div
             className={styles.palette}
@@ -132,7 +123,10 @@ export default function Appearance({
             })}
 
             <label className={styles.custom}>
+              <span>自定义</span>
+
               <span
+                aria-hidden
                 style={{
                   background: isHex(hex) ? hex : appearance.primaryColor
                 }} />
@@ -142,9 +136,14 @@ export default function Appearance({
                 aria-label="自定义主题色"
                 aria-invalid={invalid}
                 aria-describedby={invalid ? errorId : undefined}
+                autoComplete="off"
+                spellCheck={false}
                 readOnly={busy}
                 value={color ?? appearance.primaryColor}
-                maxLength={7}
+                maxLength={9}
+                onFocus={event => {
+                  event.currentTarget.select();
+                }}
                 onChange={event => {
                   setInvalid(false);
                   setColor(event.target.value);
@@ -155,13 +154,26 @@ export default function Appearance({
                   }
                 }}
                 onKeyDown={event => {
+                  if (event.nativeEvent.isComposing) {
+                    return;
+                  }
+
                   if (event.key === "Enter") {
                     commitColor(hex);
                   } else if (event.key === "Escape") {
+                    event.preventDefault();
                     reset();
                   }
                 }} />
             </label>
+
+            {invalid && (
+              <small
+                role="alert"
+                id={errorId}>
+                请输入六位色值，如 #8050C7，按 Esc 恢复
+              </small>
+            )}
           </div>
         </div>
       </div>

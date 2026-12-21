@@ -9,7 +9,7 @@ import type {
 /** 非模态对话框允许直接点击左侧栏。遮罩阻挡对画布的操作。 */
 export default function useToolDialog(
     close: () => void,
-    manage: boolean,
+    category: string,
     query: string
 ): RefObject<HTMLDialogElement | null> {
   const ref = useRef<HTMLDialogElement>(null);
@@ -32,7 +32,7 @@ export default function useToolDialog(
     });
     dialog?.querySelector("#tool-matches")?.scrollTo(0, 0);
   }, [
-    manage,
+    category,
     query
   ]);
 

@@ -8,20 +8,20 @@
 
 .bar {
   justify-content: space-between;
-  margin-top: 18px;
+  padding-inline: 18px;
   border-bottom: 1px solid var(--border);
   gap: 8px;
 }
 
 .bar nav {
-  gap: 26px;
+  gap: 24px;
 }
 
 .bar button {
   position: relative;
   padding: 0 2px;
-  height: 52px;
-  font-weight: 500;
+  height: 58px;
+  font-weight: 550;
   white-space: nowrap;
   color: var(--muted);
   gap: 8px;
@@ -46,7 +46,7 @@
   content: "";
   position: absolute;
   border-radius: 3px;
-  background: var(--accent);
+  background: var(--accent-text);
   height: 3px;
   inset: auto 0 -1px;
 }
@@ -62,13 +62,16 @@
 
 .search {
   padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: 8px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
   background: var(--bg);
-  width: 184px;
+  width: 200px;
   min-width: 0;
   cursor: text;
   color: var(--muted);
+  transition:
+    border-color var(--fast),
+    box-shadow var(--fast);
   gap: 7px;
 }
 
@@ -79,7 +82,7 @@
   background: none;
   width: 100%;
   min-width: 0;
-  height: 32px;
+  height: 34px;
   font-size: 13px;
   color: var(--text);
 }
@@ -89,7 +92,7 @@
 }
 
 .search:focus-within {
-  border-color: var(--accent);
+  border-color: var(--focus-ring);
   box-shadow: 0 0 0 2px var(--accent-soft);
   background: var(--surface);
 }
@@ -105,6 +108,7 @@
 @container (max-width: 470px) {
   .bar {
     flex-wrap: wrap-reverse;
+    padding-top: 12px;
   }
 
   .bar nav {

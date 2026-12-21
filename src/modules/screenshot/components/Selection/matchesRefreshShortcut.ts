@@ -10,7 +10,7 @@ export default function matchesRefreshShortcut(event: KeyboardEvent, shortcut: s
     target
   } = event;
 
-  if (target instanceof HTMLElement && (target.isContentEditable || target.matches("input, textarea, select"))) {
+  if (target instanceof HTMLElement && (target.isContentEditable || target.matches("input, textarea, select, [data-select], [data-color-field]"))) {
     return false;
   }
 

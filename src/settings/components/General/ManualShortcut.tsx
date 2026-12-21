@@ -87,7 +87,7 @@ export default function ManualShortcut({
       ref={ref}
       tabIndex={-1}
       onKeyDown={event => {
-        if (event.key !== "Escape" || event.nativeEvent.isComposing || busy) {
+        if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing || busy) {
           return;
         }
 
@@ -129,20 +129,17 @@ export default function ManualShortcut({
         <label>
           <span>主键</span>
 
-          <select
-            aria-label={`${label}主键`}
+          <ShortcutOptions
+            label={`${label}主键`}
+            current={key}
+            hasFn={hasFn}
             disabled={busy}
-            value={key}
-            onChange={event => {
-              return change([
+            onChange={next => {
+              change([
                 ...parts.slice(0, -1),
-                event.target.value
+                next
               ].join("+"));
-            }}>
-            <ShortcutOptions
-              current={key}
-              hasFn={hasFn} />
-          </select>
+            }} />
         </label>
 
         {mac && !refresh && (

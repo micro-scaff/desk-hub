@@ -13,6 +13,11 @@ import {
   X
 } from "lucide-react";
 
+import {
+  ColorField,
+  Select
+} from "@/shared/components";
+
 import type {
   IToolPickerProps
 } from "../../types";
@@ -71,13 +76,12 @@ export default function PaletteDialog(props: IProps): JSX.Element {
         <p>拖动或用左右键排序，滚轮调整不透明度。最多 24 色。</p>
 
         <div>
-          <input
-            aria-label="自定义颜色"
-            type="color"
+          <ColorField
+            label="自定义颜色"
             value={ink.color}
-            onChange={e => {
+            onChange={color => {
               return change({
-                color: e.target.value
+                color
               });
             }} />
 
@@ -123,34 +127,26 @@ export default function PaletteDialog(props: IProps): JSX.Element {
           <label>
             <span>笔尖数量</span>
 
-            <select
+            <Select
+              label="笔尖数量"
               value={nibs.length}
-              onChange={e => {
-                savePrefs({
-                  nibs: Array.from(
-                      {
-                        length: Number(e.target.value)
-                      },
-                      (_unused, i) => {
-                        return nibs[i] ?? 2 ** i;
-                      }
-                  )
-                });
-              }}>
-              {[
-                1,
-                2,
-                3,
-                4,
-                5
-              ].map(n => {
-                return (
-                  <option key={n}>
-                    {n}
-                  </option>
-                );
+              options={Array.from({
+                length: 5
+              }, (_unused, i) => {
+                return {
+                  value: i + 1,
+                  label: String(i + 1)
+                };
               })}
-            </select>
+              onChange={value => {
+                savePrefs({
+                  nibs: Array.from({
+                    length: Number(value)
+                  }, (_unused, i) => {
+                    return nibs[i] ?? 2 ** i;
+                  })
+                });
+              }} />
           </label>
 
           {nibs.map((value, i) => {

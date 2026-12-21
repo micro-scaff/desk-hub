@@ -4,7 +4,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 32px 0 10vh;
+  padding: 24px 0 6vh;
+  min-height: 0;
+  overflow: auto;
   font-size: 13px;
   text-align: center;
   color: var(--muted);
@@ -13,7 +15,17 @@
 
 .empty svg {
   margin-bottom: 8px;
-  color: var(--accent);
+  color: var(--accent-text);
+}
+
+@container (max-height: 340px) {
+  .empty {
+    padding: 10px;
+  }
+
+  .empty svg {
+    display: none;
+  }
 }
 
 .empty h2 {
@@ -35,11 +47,5 @@
 }
 
 .empty button {
-  padding: 5px 10px;
-  border-radius: 6px;
-  color: var(--accent-text);
-}
-
-.empty button:hover {
-  background: var(--accent-soft);
+  margin-top: 12px;
 }

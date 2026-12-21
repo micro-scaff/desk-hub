@@ -3,9 +3,16 @@
   flex: 1;
   align-items: safe center;
   justify-content: safe center;
+  border-radius: var(--control-radius);
+  background: var(--bg);
   min-width: 0;
   min-height: 0;
   overflow: auto;
+}
+
+.preview:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .preview canvas {

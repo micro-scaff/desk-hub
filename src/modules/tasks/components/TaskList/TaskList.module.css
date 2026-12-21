@@ -1,6 +1,6 @@
 .list {
   margin: 0;
-  padding: 0 0 24px;
+  padding: 4px 8px 8px;
   min-height: 0;
   overflow: auto;
   list-style: none;
@@ -16,13 +16,14 @@
 }
 
 .list li {
-  padding: 10px 8px;
-  border-bottom: 1px solid var(--border);
-  min-height: 62px;
-  gap: 16px;
+  padding: 8px;
+  border-radius: var(--control-radius);
+  min-height: 56px;
+  gap: 12px;
 }
 
-.list li:hover {
+.list li:hover,
+.list li:focus-within {
   background: var(--bg);
 }
 
@@ -62,12 +63,12 @@
 }
 
 .list input:checked {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   background: var(--accent);
 }
 
 .list label:hover input {
-  border-color: var(--accent);
+  border-color: var(--focus-ring);
   box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
@@ -97,17 +98,14 @@
 }
 
 .list time[data-late="true"] {
-  background: color-mix(in srgb, var(--danger) 7%, var(--surface));
+  background: var(--bg);
   color: var(--danger);
 }
 
-/* Chromium 108 不支持 color-mix，沿用 7% 警示色与对应主题底色的混合结果。 */
-:root[data-palette="light"] .list time[data-late="true"] {
-  background: #faf1f2;
-}
-
-:root[data-palette="dark"] .list time[data-late="true"] {
-  background: #31282f;
+@supports (color: color-mix(in srgb, red, white)) {
+  .list time[data-late="true"] {
+    background: color-mix(in srgb, var(--danger) 7%, var(--surface));
+  }
 }
 
 .list li[data-editing="true"] :is(time[data-late="false"], input:checked ~ span) {
@@ -115,7 +113,9 @@
 }
 
 .actions {
-  gap: 4px;
+  justify-content: flex-end;
+  min-width: 118px;
+  gap: 8px;
 }
 
 .actions button,
@@ -130,6 +130,12 @@
   color: var(--muted);
 }
 
+.actions[data-confirming="true"] button {
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+  white-space: nowrap;
+}
+
 .actions button:hover:enabled {
   background: var(--hover);
   color: var(--text);
@@ -137,11 +143,17 @@
 
 .actions .confirm,
 .actions :is(.delete, .confirm):hover:enabled {
+  font-weight: 600;
   color: var(--danger);
 }
 
 .actions button:active:enabled {
   background: var(--border);
+}
+
+.list [aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: wait;
 }
 
 .editing {
@@ -161,15 +173,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .list label svg {
     transition:
-      opacity 0.15s,
-      transform 0.15s;
-  }
-
-  .list input,
-  .actions button {
-    transition:
-      background 0.13s,
-      border-color 0.13s;
+      opacity var(--fast),
+      transform var(--fast);
   }
 }
 

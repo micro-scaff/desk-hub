@@ -1,5 +1,5 @@
 import {
-  useEffect,
+  useLayoutEffect,
   useState
 } from "react";
 
@@ -9,7 +9,7 @@ import {
 
 import type {
   IRenameRule,
-  IRenameRow,
+  IRenamePreview,
   IRenameBatch
 } from "../types";
 
@@ -24,27 +24,23 @@ const initial: IRenameRule = {
   digits: "3"
 };
 
-type TAction = "apply" | "undo" | "pick";
+type TReview = "apply" | "undo";
 
 interface IRename {
   batch?: IRenameBatch;
-  rows?: IRenameRow[];
+  preview?: IRenamePreview;
+  reviewing?: TReview;
   busy: boolean;
   error: string;
   message: string;
   rule: IRenameRule;
   update: (next: IRenameRule) => void;
   reset?: () => void;
-  run: (action: TAction) => Promise<void>;
+  review: (action?: TReview) => void;
+  run: (action: "pick" | "commit") => Promise<void>;
 }
 
-interface IPreview {
-  rule: IRenameRule;
-  batch: IRenameBatch;
-  rows: IRenameRow[];
-}
-
-/** 输入时延迟预览，文件列表或规则变化后立即禁用旧结果。 */
+/** 编辑时延迟预览；进入核对后立即检查，只有本次核对返回的凭据可提交。 */
 export default function useRename(active: boolean): IRename {
   const [
     batch,
@@ -59,7 +55,12 @@ export default function useRename(active: boolean): IRename {
   const [
     preview,
     setPreview
-  ] = useState<IPreview>();
+  ] = useState<IRenamePreview>();
+
+  const [
+    reviewing,
+    setReviewing
+  ] = useState<TReview>();
 
   const [
     busy,
@@ -76,71 +77,89 @@ export default function useRename(active: boolean): IRename {
     setMessage
   ] = useState("");
 
-  useEffect(() => {
+  if (!active && (reviewing || preview)) {
+    setReviewing(undefined);
+    setPreview(undefined);
+  }
+
+  useLayoutEffect(() => {
     if (!batch || busy || !active) {
       return;
     }
 
+    const api = window.deskHub.rename;
+
     let ignore = false;
 
     const timer = setTimeout(() => {
-      window.deskHub.rename.preview(batch.id, rule).then(rows => {
+      api.preview(batch.id, reviewing === "undo" ? "undo" : rule, Boolean(reviewing)).then(result => {
         if (!ignore) {
-          setPreview({
-            batch,
-            rule,
-            rows
-          });
+          setPreview(result);
         }
       }).catch(error => {
         if (!ignore) {
           setProblem(describeError(error));
         }
       });
-    }, 180);
+    }, reviewing ? 0 : 180);
 
     return () => {
       ignore = true;
       clearTimeout(timer);
+
+      if (reviewing) {
+        api.discard(batch.id);
+      }
     };
   }, [
     batch,
     rule,
+    reviewing,
     active,
     busy
   ]);
 
-  function update(next: IRenameRule): void {
-    setRule({
-      ...next
-    });
+  function review(action?: TReview): void {
+    setReviewing(action);
+    setPreview(undefined);
     setProblem("");
     setMessage("");
   }
 
-  async function run(action: TAction): Promise<void> {
-    if (!active || busy || (!batch && action !== "pick")) {
+  function update(next: IRenameRule): void {
+    review();
+    setRule({
+      ...next
+    });
+  }
+
+  async function run(action: "pick" | "commit"): Promise<void> {
+    if (!active || busy) {
       return;
     }
 
-    setBusy(true);
-    setMessage("");
-    setProblem("");
-    setPreview(undefined);
+    const api = window.deskHub.rename;
 
     try {
-      const api = window.deskHub.rename;
+      const request = action === "pick"
+        ? api.pick()
+        : (batch && reviewing && preview?.ticket ? api.commit(batch.id, preview.ticket) : undefined);
 
-      const next = !batch || action === "pick"
-        ? await api.pick()
-        : (action === "undo" ? await api.undo(batch.id) : await api.apply(batch.id, rule));
+      if (!request) {
+        return;
+      }
+
+      setBusy(true);
+      review();
+
+      const next = await request;
 
       if (next) {
         setBatch(next);
 
-        if (action !== "pick") {
+        if (action === "commit") {
           setRule(initial);
-          setMessage(action === "undo" ? "已恢复原文件名" : "重命名完成，可撤销本次操作");
+          setMessage(reviewing === "undo" ? "已恢复原文件名" : "重命名完成，可撤销本次操作");
         }
       }
     } catch (error) {
@@ -157,7 +176,8 @@ export default function useRename(active: boolean): IRename {
   return {
     batch,
     rule,
-    rows: preview && preview.batch === batch && preview.rule === rule ? preview.rows : undefined,
+    preview,
+    reviewing,
     busy,
     error: problem,
     message,
@@ -165,6 +185,7 @@ export default function useRename(active: boolean): IRename {
     reset: changed ? () => {
       update(initial);
     } : undefined,
+    review,
     run
   };
 }

@@ -1,42 +1,31 @@
-.dialog {
-  padding: 24px;
+.preview {
+  padding: 16px 20px;
   border: 1px solid var(--border);
   border-radius: var(--panel-radius);
-  box-shadow: var(--shadow);
+  box-shadow: var(--panel-shadow);
   background: var(--surface);
-  width: min(570px, 94vw);
-  max-height: calc(100vh - 56px);
+  min-height: 0;
   overflow: auto;
-  color: var(--text);
   overscroll-behavior: contain;
 }
 
-.dialog::backdrop {
-  background: #10102070;
-}
-
-.dialog h2 {
-  font-size: 19px;
-  font-weight: 600;
-}
-
 .file,
-.dialog label,
+.preview label,
 .backup,
-.dialog footer {
+.preview footer {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
 .file {
-  margin: 6px 0 18px;
+  margin: 0 0 12px;
   font-size: 13px;
   color: var(--muted);
   overflow-wrap: anywhere;
 }
 
-.dialog table {
+.preview table {
   border: 1px solid var(--border);
   border-radius: var(--control-radius);
   border-spacing: 0;
@@ -46,56 +35,56 @@
   font-variant-numeric: tabular-nums;
 }
 
-.dialog th,
-.dialog td {
+.preview th,
+.preview td {
   padding: 0 14px;
-  height: 41px;
+  height: 36px;
   font-weight: 400;
 }
 
-.dialog thead th {
+.preview thead th {
   background: var(--bg);
   height: 36px;
   font-size: 13px;
   color: var(--muted);
 }
 
-.dialog tbody tr {
+.preview tbody tr {
   position: relative;
 }
 
-.dialog tbody th,
-.dialog td {
+.preview tbody th,
+.preview td {
   border-top: 1px solid var(--border);
 }
 
-.dialog th:first-child {
+.preview th:first-child {
   text-align: left;
 }
 
-.dialog input {
+.preview input {
   position: relative;
   margin: 0;
   width: 16px;
   height: 16px;
 }
 
-.dialog label::before {
+.preview label::before {
   content: "";
   position: absolute;
   inset: 0;
 }
 
-.dialog tr[data-enabled="false"] {
+.preview tr[data-enabled="false"] {
   color: var(--muted);
 }
 
-.dialog tr[data-enabled="true"] label,
-.dialog input:enabled {
+.preview tr[data-enabled="true"] label,
+.preview input:enabled {
   cursor: pointer;
 }
 
-.dialog tr[data-enabled="true"]:is(:hover, :focus-within) {
+.preview tr[data-enabled="true"]:is(:hover, :focus-within) {
   background: var(--accent-faint);
 }
 
@@ -112,12 +101,12 @@
   color: var(--accent-text);
 }
 
-.dialog footer {
+.preview footer {
   justify-content: flex-end;
-  margin-top: 22px;
+  margin-top: 16px;
 }
 
-.dialog footer span {
+.preview footer span {
   margin-right: auto;
   font-size: 13px;
   color: var(--muted);

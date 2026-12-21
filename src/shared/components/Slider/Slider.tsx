@@ -1,0 +1,35 @@
+import type {
+  ChangeEventHandler,
+  CSSProperties
+} from "react";
+
+import styles from "./Slider.module.css";
+
+interface IProps {
+  min: number;
+  max: number;
+  value: number;
+  step?: number;
+  "aria-label"?: string;
+  onChange: ChangeEventHandler<HTMLInputElement>;
+}
+
+/** 用真实取值范围计算轨道填充，保留方向键与表单语义。 */
+export default function Slider({
+  min, max, value, ...props
+}: IProps): React.JSX.Element {
+  const fraction = max > min ? Math.max(0, Math.min(1, (value - min) / (max - min))) : 0;
+
+  return (
+    <input
+      {...props}
+      className={styles.slider}
+      type="range"
+      min={min}
+      max={max}
+      value={value}
+      style={{
+        "--fill": `${fraction * 100}%`
+      } as CSSProperties} />
+  );
+}

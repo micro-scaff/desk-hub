@@ -11,6 +11,7 @@ export default function Brand({
     <button
       type="button"
       className={styles.brand}
+      title="返回首页"
       aria-label="DeskHub，返回首页"
       disabled={!onHome}
       onClick={onHome}>

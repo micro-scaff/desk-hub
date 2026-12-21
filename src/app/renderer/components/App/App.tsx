@@ -11,10 +11,16 @@ import {
 } from "lucide-react";
 
 import type {
+  IUpdateInfo
+} from "@/app/main/updater";
+import type {
   ISettings
 } from "@/settings/schema";
 import type {
   TPage
+} from "@/shared/contracts/tools";
+import {
+  toolNames
 } from "@/shared/contracts/tools";
 
 import {
@@ -42,20 +48,17 @@ export default function App({
   prefs
 }: { prefs: ISettings }): React.JSX.Element {
   const {
-    page, backTarget, opened, visible, image, navigate, extract
+    page, settings, backTarget, opened, visible, image, navigate, extract, expanded, setExpanded
   } = useToolNavigation(prefs.enabled);
 
   const [
-    library,
-    setLibrary
-  ] = useState<TPage>();
+    release,
+    setRelease
+  ] = useState<IUpdateInfo>();
 
-  const expanded = library === page;
-
-  // 来自托盘、快捷键或识别流程的跳转也要收起工具面板。
-  if (library && !expanded) {
-    setLibrary(undefined);
-  }
+  useEffect(() => {
+    return window.deskHub.onUpdate(setRelease);
+  }, []);
 
   const [
     versions,
@@ -107,11 +110,10 @@ export default function App({
       className={styles.frame}
       data-mac={window.deskHub.mac}>
       <Sidebar
-        saved={prefs.favorites}
+        update={Boolean(release?.latest)}
+        prefs={prefs}
         expanded={expanded}
-        setExpanded={open => {
-          setLibrary(open ? page : undefined);
-        }}
+        setExpanded={setExpanded}
         alternateSearch={
           prefs.enabled.screenshot && prefs.shortcut === (window.deskHub.mac ? "Command+K" : "Control+K")
         }
@@ -121,6 +123,7 @@ export default function App({
 
       <main
         className={styles.workspace}
+        aria-label={page === "settings" ? "设置" : toolNames[page]}
         inert={expanded}>
         {visible.
             filter(id => {
@@ -138,7 +141,7 @@ export default function App({
                       active: page === id,
                       shortcut: prefs.shortcut,
                       openSettings: () => {
-                        return navigate("settings");
+                        return navigate("settings", "general");
                       },
                       extractText: prefs.enabled.ocr ? extract : undefined,
                       image
@@ -151,6 +154,9 @@ export default function App({
         {page === "settings" && (
           <Suspense fallback={loading}>
             <Preferences
+              key={settings?.revision}
+              initialSection={settings?.section}
+              release={release}
               prefs={prefs}
               onBack={
                 backTarget
@@ -166,13 +172,14 @@ export default function App({
       {warning && page !== "settings" && (
         <div
           className={styles.warning}
+          inert={expanded}
           role="alert">
           <CircleAlert size={17} />
           {warning}
 
           <button
             onClick={() => {
-              navigate("settings");
+              navigate("settings", "general");
             }}>
             打开设置
           </button>

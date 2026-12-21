@@ -30,6 +30,27 @@ interface IListProps {
   remove: (item: ITask) => Promise<boolean>;
 }
 
+// 删除或按状态筛选时，正在操作的行可能退出列表。只在焦点仍在这一行时接管它。
+function trackFocus(row: HTMLLIElement | null): (() => void) | undefined {
+  if (!row) {
+    return;
+  }
+
+  return () => {
+    if (!row.contains(document.activeElement)) {
+      return;
+    }
+
+    const neighbor = row.nextElementSibling ?? row.previousElementSibling;
+
+    const next = neighbor?.querySelector("input")
+      ?? document.querySelector<HTMLInputElement>("#task-edit-title")
+      ?? document.querySelector<HTMLInputElement>("#task-new-title");
+
+    next?.focus();
+  };
+}
+
 export default function TaskList({
   items, now, busy, editing, edit, toggle, remove
 }: IListProps): JSX.Element {
@@ -52,6 +73,7 @@ export default function TaskList({
         return (
           <li
             key={item.id}
+            ref={trackFocus}
             id={`task-${item.id}`}
             data-editing={selected}>
             <label>
@@ -93,23 +115,28 @@ export default function TaskList({
             {selected ? <span className={styles.editing}>正在编辑</span> : (
               <div
                 className={styles.actions}
+                data-confirming={removing === item.id}
                 onBlur={event => {
                   if (!event.currentTarget.contains(event.relatedTarget)) {
                     setRemoving(undefined);
                   }
                 }}
                 onKeyDown={event => {
-                  if (event.key === "Escape") {
-                    setRemoving(undefined);
+                  if (busy || event.key !== "Escape" || removing !== item.id) {
+                    return;
                   }
+
+                  event.currentTarget.querySelector<HTMLButtonElement>("button:last-child")?.focus();
+                  setRemoving(undefined);
                 }}>
                 {removing === item.id ? (
                   <>
                     <button
                       className={styles.confirm}
-                      disabled={busy}
+                      aria-label={`确认删除待办：${item.title}`}
+                      aria-disabled={busy}
                       onClick={async () => {
-                        if (await remove(item)) {
+                        if (!busy && await remove(item)) {
                           setRemoving(undefined);
                         }
                       }}>
@@ -118,6 +145,7 @@ export default function TaskList({
 
                     <button
                       disabled={busy}
+                      title="取消删除 (Esc)"
                       onClick={() => {
                         setRemoving(undefined);
                       }}>

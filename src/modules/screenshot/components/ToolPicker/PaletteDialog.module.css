@@ -9,10 +9,6 @@
   color: var(--text);
 }
 
-.dialog::backdrop {
-  background: #12121b66;
-}
-
 .dialog h2 {
   font-size: 18px;
 }
@@ -29,7 +25,7 @@
 
 .dialog header,
 .dialog > div,
-.dialog label {
+.dialog > div label {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -44,29 +40,26 @@
   margin-top: 16px;
 }
 
-.dialog input,
-.dialog select {
+.dialog > div input {
   padding: 5px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
 }
 
-.dialog input[type="color"] {
-  padding: 2px;
+.dialog [data-select] {
   height: 32px;
-  cursor: pointer;
 }
 
-.dialog input[type="number"] {
+.dialog > div input[type="number"] {
   width: 65px;
 }
 
-.dialog input[type="text"] {
+.dialog > div input[type="text"] {
   flex: 1;
 }
 
-.dialog button {
+.dialog :global(.btn) {
   padding: 4px 10px;
 }
 

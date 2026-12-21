@@ -37,7 +37,14 @@
 }
 
 .table {
+  box-shadow: var(--panel-shadow);
+  background: var(--surface);
   scrollbar-width: thin;
+}
+
+.table:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .table table {

@@ -3,6 +3,8 @@
   flex-direction: column;
   border: 1px solid var(--border);
   border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
+  background: var(--surface);
   min-width: 0;
   min-height: 210px;
   overflow: hidden;
@@ -19,7 +21,7 @@
   flex-wrap: wrap;
   padding: 8px 16px;
   border-bottom: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--surface);
   min-height: 48px;
   color: var(--accent-text);
 }
@@ -89,26 +91,22 @@
   outline: none;
 }
 
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+.editor > div {
   position: absolute;
-  padding: 16px;
-  font-size: 13px;
-  text-align: center;
-  color: var(--muted);
   inset: 0;
   pointer-events: none;
-  gap: 12px;
 }
 
-.empty svg {
+.drop {
+  display: grid;
   padding: 12px;
-  border-radius: 16px;
-  background: var(--accent-faint);
-  width: 52px;
-  height: 52px;
+  background: var(--drop-surface);
+  font-weight: 550;
   color: var(--accent-text);
+  place-items: center;
+}
+
+.panel[data-dragging="true"] {
+  border-color: var(--accent-text);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }

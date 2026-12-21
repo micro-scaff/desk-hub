@@ -1,0 +1,81 @@
+.field {
+  display: grid;
+  flex: none;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 13px;
+  gap: 6px;
+}
+
+.bar {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--bg);
+  gap: 3px;
+}
+
+.bar label {
+  display: flex;
+  position: relative;
+  min-width: 0;
+}
+
+.bar input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.bar span {
+  display: grid;
+  flex: 1;
+  padding: 4px;
+  border-radius: 6px;
+  min-height: 28px;
+  line-height: 1.4;
+  font-weight: 500;
+  text-align: center;
+  color: var(--muted);
+  place-items: center;
+  transition:
+    color var(--fast),
+    background-color var(--fast),
+    box-shadow var(--fast);
+}
+
+.bar input:where(:hover:enabled:not(:checked)) + span {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.bar input:checked + span {
+  box-shadow: var(--panel-shadow);
+  background: var(--surface);
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.bar input:active:where(:enabled) + span {
+  background: var(--accent-soft);
+}
+
+.bar input:focus-visible + span {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.bar input:disabled {
+  cursor: default;
+}
+
+.bar input:disabled + span {
+  opacity: 0.55;
+}

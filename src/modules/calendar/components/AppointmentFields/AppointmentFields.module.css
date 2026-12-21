@@ -3,30 +3,76 @@
   margin: 0;
   padding: 0;
   border: 0;
+  min-width: 0;
   gap: 14px;
 }
 
-.fields label {
+.title,
+.date {
   display: grid;
   gap: 6px;
 }
 
-.fields .allDay {
+.title input {
+  padding: 8px 10px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  width: 100%;
+  min-width: 0;
+}
+
+.date time,
+.allDay {
   display: flex;
   align-items: center;
+  gap: 8px;
+}
+
+.date time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.date span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.allDay {
+  justify-content: space-between;
+  min-height: 32px;
   cursor: pointer;
 }
 
 .allDay input {
+  display: grid;
+  align-items: center;
   margin: 0;
-  accent-color: var(--accent);
+  padding: 3px;
+  border-radius: 20px;
+  background: var(--switch-track);
+  width: 38px;
+  height: 22px;
   cursor: pointer;
+  appearance: none;
 }
 
-.fields input:not([type="checkbox"]) {
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface);
-  width: 100%;
+.allDay input::after {
+  content: "";
+  border-radius: 50%;
+  background: white;
+  width: 16px;
+  height: 16px;
+  transition: transform var(--fast);
+}
+
+.allDay input:checked {
+  background: var(--accent);
+}
+
+.allDay input:checked::after {
+  background: var(--on-accent);
+  transform: translateX(16px);
 }

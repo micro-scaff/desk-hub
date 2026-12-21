@@ -1,11 +1,6 @@
 import {
-  useLayoutEffect,
-  useRef,
   useState
 } from "react";
-import {
-  createPortal
-} from "react-dom";
 
 import {
   FileSpreadsheet,
@@ -37,8 +32,6 @@ interface IPreviewProps {
 export default function ImportPreview({
   file, applying, apply, cancel
 }: IPreviewProps): React.JSX.Element {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
   const changes = file.items.filter(item => {
     return item.total > 0 && item.added + item.updated > 0;
   }).map(item => {
@@ -50,16 +43,6 @@ export default function ImportPreview({
     setSelected
   ] = useState(changes);
 
-  useLayoutEffect(() => {
-    const dialog = dialogRef.current;
-
-    dialog?.showModal();
-
-    return () => {
-      dialog?.close();
-    };
-  }, []);
-
   function toggle(key: TTransferKey): void {
     setSelected(selected.includes(key) ? selected.filter(id => {
       return key !== id;
@@ -69,25 +52,26 @@ export default function ImportPreview({
     ]);
   }
 
-  return createPortal(
-      <dialog
-        className={styles.dialog}
-        ref={dialogRef}
-        aria-labelledby="import-title"
-        onCancel={event => {
-          event.preventDefault();
+  return (
+    <section
+      aria-labelledby="import-title"
+      onKeyDown={event => {
+        if (event.key !== "Escape" || event.nativeEvent.isComposing || applying) {
+          return;
+        }
 
-          if (!applying) {
-            cancel();
-          }
-        }}>
-        <h2 id="import-title">导入预览</h2>
+        event.preventDefault();
+        cancel();
+      }}>
+      <h2 id="import-title">
+        <FileSpreadsheet
+          size={18}
+          aria-hidden />
+        导入预览
+      </h2>
 
+      <div className={styles.preview}>
         <p className={styles.file}>
-          <FileSpreadsheet
-            size={16}
-            aria-hidden />
-
           {file.name}
         </p>
 
@@ -176,6 +160,7 @@ export default function ImportPreview({
 
           <button
             className="btn"
+            autoFocus
             disabled={applying}
             onClick={cancel}>
             {changes.length === 0 ? "关闭" : "取消"}
@@ -192,7 +177,7 @@ export default function ImportPreview({
             </button>
           )}
         </footer>
-      </dialog>,
-      document.body
+      </div>
+    </section>
   );
 }

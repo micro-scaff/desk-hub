@@ -6,7 +6,8 @@
   justify-content: center;
   border: 1px solid var(--border);
   border-radius: var(--panel-radius);
-  background: var(--accent-faint);
+  box-shadow: var(--panel-shadow);
+  background: var(--surface);
   gap: 22px;
 }
 

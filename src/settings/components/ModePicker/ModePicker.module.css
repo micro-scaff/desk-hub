@@ -1,5 +1,5 @@
 .modes {
-  --card-width: 146px;
+  --card-width: 156px;
 
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -19,8 +19,8 @@
 }
 
 .modes button {
-  padding: 5px 5px 0;
-  border: 1px solid var(--border);
+  padding: 7px 7px 0;
+  border: 1px solid var(--control-border);
   border-radius: var(--control-radius);
   font-size: 13px;
 }
@@ -42,7 +42,7 @@
   position: relative;
   border: 1px solid var(--border);
   border-radius: 6px;
-  height: 58px;
+  height: 68px;
   overflow: hidden;
 }
 
@@ -51,7 +51,7 @@
   background: #fff;
   width: 100%;
   height: 100%;
-  color: #20212a;
+  color: #202133;
 }
 
 .preview > svg + svg {
@@ -66,8 +66,8 @@
 }
 
 .preview > svg[data-dark="true"] {
-  background: #212127;
-  color: #f3f3f7;
+  background: #22232b;
+  color: #f3f4fc;
 }
 
 .name {
@@ -75,15 +75,6 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 6px;
-  min-height: 30px;
+  min-height: 34px;
   text-align: start;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .modes button {
-    transition:
-      background 0.15s,
-      box-shadow 0.15s,
-      border-color 0.15s;
-  }
 }

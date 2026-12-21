@@ -5,8 +5,6 @@ import {
 } from "react";
 
 import {
-  CircleAlert,
-  CircleCheck,
   Database,
   FileInput,
   FileOutput
@@ -21,6 +19,7 @@ import {
 } from "@/shared/utils/image";
 
 import settings from "../../Settings.module.css";
+import TransferNotice from "./TransferNotice";
 import ImportPreview from "../ImportPreview/ImportPreview";
 import styles from "./DataTransfer.module.css";
 
@@ -50,8 +49,6 @@ export default function DataTransfer({
   }>();
 
   const disabled = busy || Boolean(pending);
-
-  const Icon = notice?.error ? CircleAlert : CircleCheck;
 
   // 从托盘跳转离开设置页时，释放尚未提交的预览。提交后令牌由主进程消费。
   function release(): void {
@@ -125,9 +122,27 @@ export default function DataTransfer({
     } catch (error) {
       fail(error);
     } finally {
-      setPreview(null);
+      finish();
       setPending(undefined);
     }
+  }
+
+  function finish(): void {
+    release();
+    setPreview(null);
+    requestAnimationFrame(() => {
+      importRef.current?.focus();
+    });
+  }
+
+  if (preview) {
+    return (
+      <ImportPreview
+        file={preview}
+        applying={pending === "apply"}
+        apply={apply}
+        cancel={finish} />
+    );
   }
 
   return (
@@ -161,7 +176,6 @@ export default function DataTransfer({
               ref={importRef}
               className="btn"
               aria-disabled={disabled}
-              aria-haspopup="dialog"
               onClick={() => {
                 return choose("preview");
               }}>
@@ -171,29 +185,8 @@ export default function DataTransfer({
           </div>
         </div>
 
-        {notice && (
-          <p
-            role={notice.error ? "alert" : "status"}
-            className={styles.notice}>
-            <Icon
-              size={16}
-              aria-hidden />
-
-            {notice.text}
-          </p>
-        )}
+        {notice && <TransferNotice {...notice} />}
       </div>
-
-      {preview && (
-        <ImportPreview
-          file={preview}
-          applying={pending === "apply"}
-          apply={apply}
-          cancel={() => {
-            release();
-            setPreview(null);
-          }} />
-      )}
     </section>
   );
 }

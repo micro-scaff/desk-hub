@@ -27,6 +27,7 @@ interface IProps {
   select: (id: TToolId) => void;
   edit: (id: TToolId, step: -1 | 0 | 1) => void;
   browse: () => void;
+  settings: () => void;
 }
 
 export default function Matches({
@@ -38,6 +39,7 @@ export default function Matches({
   empty,
   select,
   edit,
+  settings,
   browse
 }: IProps): React.JSX.Element {
   const listRef = useRef<HTMLDivElement>(null);
@@ -134,7 +136,9 @@ export default function Matches({
             {empty ? "请在设置中启用工具。" : hint}
           </p>
 
-          {!empty && <button onClick={browse}>浏览全部工具</button>}
+          <button onClick={empty ? settings : browse}>
+            {empty ? "前往工具管理" : "浏览全部工具"}
+          </button>
         </div>
       )}
     </div>

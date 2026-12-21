@@ -9,7 +9,8 @@ import {
 
 import {
   ImagePanel,
-  ImagePanelRow
+  ImagePanelRow,
+  ResultHint
 } from "@/shared/components";
 
 import styles from "./RecognitionResult.module.css";
@@ -41,20 +42,31 @@ export default function RecognitionResult({
         )}
       </ImagePanelRow>
 
-      <textarea
+      <div
         className={styles.result}
-        aria-label="识别结果"
-        placeholder={busy ? "正在识别…" : "识别的文字会显示在这里"}
-        value={text}
-        disabled={busy || !retry}
-        spellCheck={false}
-        onChange={event => {
-          onChange(event.target.value);
-        }} />
+        aria-busy={busy}>
+        {retry && !busy ? (
+          <textarea
+            aria-label="识别结果"
+            placeholder="可在这里编辑识别结果"
+            value={text}
+            spellCheck={false}
+            onChange={event => {
+              onChange(event.target.value);
+            }} />
+        ) : (
+          <ResultHint
+            busy={busy}
+            message={busy ? "正在识别图片中的文字…" : "导入图片后自动识别，结果可直接编辑"} />
+        )}
+      </div>
 
       <ImagePanelRow>
-        <small>
-          <ScanText size={16} />
+        <small role="status">
+          <ScanText
+            size={16}
+            aria-hidden />
+
           {busy ? "正在本地识别…" : "本地识别"}
         </small>
 

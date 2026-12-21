@@ -1,16 +1,12 @@
 .dialog {
   padding: 22px;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--panel-radius);
   box-shadow: var(--shadow);
   background: var(--surface);
   width: min(800px, 95vw);
   color: var(--text);
   accent-color: var(--accent);
-}
-
-.dialog::backdrop {
-  background: #10102065;
 }
 
 .dialog h2 {

@@ -2,9 +2,30 @@ import type {
   ReactElement
 } from "react";
 
+import {
+  ColorField,
+  Segments,
+  Slider
+} from "@/shared/components";
+
 import type {
   IMontage
 } from "../../types";
+
+const directions = [
+  {
+    value: "vertical",
+    label: "纵向"
+  },
+  {
+    value: "horizontal",
+    label: "横向"
+  },
+  {
+    value: "grid",
+    label: "网格"
+  }
+] as const;
 
 interface IProps {
   options: IMontage;
@@ -16,29 +37,22 @@ export default function StitchOptions({
 }: IProps): ReactElement {
   return (
     <>
-      <label>
-        <span>拼接方式</span>
-
-        <select
-          value={options.direction}
-          onChange={event => {
-            update({
-              ...options,
-              direction: event.target.value as IMontage["direction"]
-            });
-          }}>
-          <option value="vertical">纵向长图</option>
-          <option value="horizontal">横向拼接</option>
-          <option value="grid">网格拼接</option>
-        </select>
-      </label>
+      <Segments
+        label="拼接方式"
+        value={options.direction}
+        options={directions}
+        onChange={direction => {
+          update({
+            ...options,
+            direction
+          });
+        }} />
 
       {options.direction === "grid" && (
         <label>
           {`每行 ${options.columns} 张`}
 
-          <input
-            type="range"
+          <Slider
             min={2}
             max={6}
             value={options.columns}
@@ -54,8 +68,7 @@ export default function StitchOptions({
       <label>
         {`图片缩放 · ${options.scale}%`}
 
-        <input
-          type="range"
+        <Slider
           min={5}
           max={100}
           step={5}
@@ -71,8 +84,7 @@ export default function StitchOptions({
       <label>
         {`图片间距 · ${options.gap} px`}
 
-        <input
-          type="range"
+        <Slider
           min={0}
           max={120}
           step={2}
@@ -88,13 +100,13 @@ export default function StitchOptions({
       <label>
         <span>背景颜色</span>
 
-        <input
-          type="color"
+        <ColorField
+          label="背景颜色"
           value={options.background}
-          onChange={event => {
+          onChange={background => {
             update({
               ...options,
-              background: event.target.value
+              background
             });
           }} />
       </label>

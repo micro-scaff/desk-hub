@@ -1,8 +1,11 @@
 .page {
   display: flex;
   flex-direction: column;
+  margin: 0 auto;
   padding: var(--page-padding);
-  min-height: 100%;
+  max-width: 1360px;
+  height: 100%;
+  min-height: 440px;
   gap: 22px;
 }
 
@@ -27,12 +30,15 @@
 
 .search {
   padding: 0 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--control-radius);
-  background: var(--bg);
+  background: var(--surface);
   width: 200px;
   cursor: text;
   color: var(--muted);
+  transition:
+    border-color var(--fast),
+    box-shadow var(--fast);
   gap: 7px;
 }
 
@@ -55,79 +61,41 @@
 .search:focus-within {
   border-color: var(--focus-ring);
   box-shadow: 0 0 0 2px var(--accent-soft);
-  background: var(--surface);
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(224px, 100%), 1fr));
+  align-content: start;
+  margin: -12px calc(-1 * var(--page-padding)) calc(-1 * var(--page-padding));
+  padding: 12px var(--page-padding) var(--page-padding);
+  min-height: 0;
+  overflow: auto;
   gap: 16px;
+  scrollbar-width: thin;
+  scroll-padding-block: 12px;
 }
 
 .page [role="alert"] {
-  color: var(--danger);
-}
-
-.empty {
   display: flex;
-  flex: 1;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 24px 0 10vh;
-  font-size: 13px;
-  text-align: center;
-  color: var(--muted);
-  gap: 8px;
-}
-
-.empty > svg {
-  margin-bottom: 8px;
-  color: var(--accent);
-}
-
-.empty h2 {
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.empty button {
-  margin-top: 12px;
-}
-
-.graphic {
-  display: grid;
-  position: relative;
-  isolation: isolate;
-  margin-bottom: 14px;
-  border-radius: 50%;
-  background: var(--accent-faint);
-  width: 108px;
-  height: 108px;
-  color: var(--accent);
-  place-items: center;
-}
-
-.graphic::before,
-.graphic::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  border-radius: 12px;
-  background: var(--accent-soft);
-  width: 72px;
-  height: 72px;
-  transform: rotate(-13deg);
-}
-
-.graphic::after {
-  border: 1px solid var(--accent);
-  box-shadow: var(--shadow);
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
   background: var(--surface);
-  transform: rotate(7deg);
+  color: var(--danger);
+  gap: 12px;
+  overflow-wrap: anywhere;
 }
 
-.graphic svg {
-  transform: rotate(7deg);
+.pending {
+  margin: auto;
+  color: var(--muted);
+  animation: wait 0s 220ms backwards;
+}
+
+@keyframes wait {
+  from {
+    opacity: 0;
+  }
 }

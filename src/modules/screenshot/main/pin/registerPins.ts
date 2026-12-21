@@ -1,6 +1,5 @@
 import {
-  ipcMain,
-  dialog
+  ipcMain
 } from "electron";
 import type {
   BrowserWindow,
@@ -149,23 +148,29 @@ export default function registerPins(host: IPinHost): void {
   }, action: TPinManage) => {
     authorize(sender);
 
-    if (action.kind === "close" || action.kind === "forget") {
-      const {
-        response
-      } = await dialog.showMessageBox(set.main(), {
-        type: "warning",
-        title: "贴图管理",
-        message: action.kind === "close" ? "关闭选中贴图？未保存的内容将丢失。" : "删除所选存档？当前贴图不受影响。",
-        buttons: [
-          "取消",
-          action.kind === "close" ? "关闭贴图" : "删除存档"
-        ],
-        defaultId: 0,
-        cancelId: 0
-      });
+    if ((action.kind === "close" || action.kind === "forget") && action.confirmed !== true) {
+      throw new Error("请先确认操作。");
+    }
 
-      if (response !== 1) {
-        return;
+    if (action.kind === "close") {
+
+      // 其他贴图窗口也能切换选中状态，只允许关闭用户确认时看到的那批贴图。
+      const selected: number[] = [];
+
+      for (const [
+        id,
+        pin
+      ] of pins) {
+        if (pin.selected && !pin.loading) {
+          selected.push(id);
+        }
+      }
+
+      if ("group" in action || selected.length === 0 || !Array.isArray(action.ids) || action.ids.length !== selected.length ||
+        selected.some((id, index) => {
+          return action.ids[index] !== id;
+        })) {
+        throw new Error("选中的贴图已变化，请重新确认。");
       }
     }
 

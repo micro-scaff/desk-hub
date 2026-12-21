@@ -6,6 +6,11 @@ import type {
   RefObject
 } from "react";
 
+import {
+  ColorField,
+  Slider
+} from "@/shared/components";
+
 import type {
   IRect
 } from "../../utils/geometry";
@@ -98,10 +103,9 @@ export default function FramePanel({
             <label>
               {name}
 
-              <input
-                type="range"
+              <Slider
                 value={Math.min(style[key], limit)}
-                min="0"
+                min={0}
                 max={limit}
                 onChange={event => {
                   return change({
@@ -116,14 +120,13 @@ export default function FramePanel({
             </output>
 
             {color && (
-              <input
-                type="color"
-                aria-label={`${name}颜色`}
+              <ColorField
+                label={`${name}颜色`}
                 value={style[color]}
-                onChange={event => {
+                onChange={value => {
                   return change({
                     ...style,
-                    [color]: event.target.value
+                    [color]: value
                   });
                 }} />
             )}

@@ -2,6 +2,7 @@ import type {
   JSX
 } from "react";
 
+import Slider from "../Slider/Slider";
 import styles from "./WatermarkSliders.module.css";
 
 interface ISliderValues {
@@ -53,8 +54,7 @@ export default function WatermarkSliders({
             className={styles.slider}>
             {label}
 
-            <input
-              type="range"
+            <Slider
               aria-label={label}
               min={min}
               max={max}

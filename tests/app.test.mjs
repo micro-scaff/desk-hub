@@ -170,3 +170,27 @@ test("导航与设置统一按分组、工具名和英文标识搜索，忽略�
   ]), []);
   assert.deepEqual(filterTools("", []), []);
 });
+
+test("按常用说法、操作或英文组合搜索，只返回已启用的工具", () => {
+  const cases = {
+    长截图: "scroll",
+    识别文字: "ocr",
+    白板: "screenshot",
+    备忘录: "notes",
+    日程: "calendar",
+    "PDF Word": "pdf-word",
+    ToDo: "tasks"
+  };
+
+  for (const [
+    query,
+    id
+  ] of Object.entries(cases)) {
+    assert.deepEqual(filterTools(query).flatMap(group => {
+      return group.ids;
+    }), [
+      id
+    ]);
+    assert.deepEqual(filterTools(query, []), []);
+  }
+});

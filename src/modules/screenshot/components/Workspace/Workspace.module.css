@@ -12,7 +12,7 @@
   flex-wrap: wrap;
 }
 
-.history select {
+.history [data-select] {
   flex: 1;
 }
 
@@ -63,10 +63,16 @@
   margin-left: auto;
 }
 
-.form input[type="color"] {
-  width: 78px;
+.form [data-color-field] {
+  width: 58px;
 }
 
 .actions[data-compact="true"] {
   display: contents;
+}
+
+.actions > button[aria-expanded="true"] {
+  border-color: var(--accent-text);
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }

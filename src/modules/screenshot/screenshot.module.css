@@ -4,7 +4,11 @@
   position: relative;
   padding: var(--page-padding);
   height: 100%;
-  gap: 16px;
+  gap: 20px;
+}
+
+.page[data-editing="false"] {
+  container-type: inline-size;
 }
 
 .page[data-editing="true"] {
@@ -23,38 +27,18 @@
   margin-right: auto;
 }
 
-/* 窄窗口给 Windows 的组合快捷键留出空间，避免截屏按钮单独换行。 */
-@media (width <= 1100px) {
-  .header button:not(.hotkey) {
-    padding-inline: 9px;
-    gap: 6px;
-  }
-}
-
-.hotkey {
-  height: 34px;
-  color: var(--muted);
-}
-
-.hotkey kbd {
-  padding: 5px 9px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg);
-  font:
-    500 13px/1.5 system-ui,
-    sans-serif;
-}
-
-.hotkey:hover kbd {
-  background: var(--accent-soft);
-  color: var(--accent-text);
-}
-
 .error {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 6px 10px 6px 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--danger);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  user-select: text;
   gap: 8px;
   color: var(--danger);
 }

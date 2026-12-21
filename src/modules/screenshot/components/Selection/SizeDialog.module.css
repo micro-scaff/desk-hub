@@ -9,10 +9,6 @@
   color: var(--text);
 }
 
-.dialog::backdrop {
-  background: #10111840;
-}
-
 .dialog form {
   display: grid;
   gap: 14px;
@@ -36,8 +32,7 @@
   font-size: 14px;
 }
 
-.dialog input,
-.dialog select {
+.dialog input {
   padding: 6px 8px;
   border: 1px solid var(--border);
   border-radius: var(--control-radius);
@@ -46,7 +41,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.dialog select {
+.dialog [data-select] {
   width: 184px;
 }
 

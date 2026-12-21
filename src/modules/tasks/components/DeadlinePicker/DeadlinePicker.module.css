@@ -1,4 +1,10 @@
-.picker,
+.picker {
+  display: contents;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.compact,
 .trigger,
 .clear,
 .panel p,
@@ -7,15 +13,13 @@
   align-items: center;
 }
 
-.picker {
-  border-radius: 8px;
-  font-size: 13px;
+.compact {
+  border-radius: var(--control-radius);
   white-space: nowrap;
-  color: var(--muted);
 }
 
-.picker[data-selected="true"],
-.picker:has([aria-expanded="true"]) {
+.compact[data-selected="true"],
+.compact:has([aria-expanded="true"]) {
   background: var(--accent-soft);
   color: var(--accent-text);
 }
@@ -32,7 +36,7 @@
   gap: 7px;
 }
 
-.picker[data-selected="true"] .trigger {
+.compact[data-selected="true"] .trigger {
   padding-right: 4px;
 }
 
@@ -46,24 +50,31 @@
   color: var(--text);
 }
 
+.trigger[aria-expanded="true"] svg:last-child:not(:first-child) {
+  transform: rotate(180deg);
+}
+
 .panel {
   display: grid;
-  position: absolute;
-  top: calc(100% + 9px);
-  right: 0;
-  z-index: 2;
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: var(--shadow);
-  background: var(--surface);
-  width: min(310px, 100%);
+  grid-template-columns: minmax(220px, 1fr) minmax(276px, 1fr);
+  align-items: center;
+  order: 1;
+  padding: 12px 4px 0;
+  border-top: 1px solid var(--border);
+  width: 100%;
+  gap: 20px;
+}
+
+.options {
+  display: grid;
+  padding-left: 20px;
+  border-left: 1px solid var(--border);
   color: var(--text);
   gap: 12px;
 }
 
-.panel strong {
-  font-size: 15px;
+.options strong {
+  font-size: 14px;
 }
 
 .shortcuts {
@@ -73,22 +84,10 @@
 
 .shortcuts button {
   flex: auto;
-  padding: 6px;
+  padding: 6px 4px;
   border-radius: 6px;
   background: var(--bg);
-}
-
-.panel label {
-  display: grid;
-  gap: 6px;
-}
-
-.panel input {
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface);
-  width: 100%;
+  white-space: nowrap;
 }
 
 .panel p {

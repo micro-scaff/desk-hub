@@ -3,6 +3,8 @@
   padding: 10px 16px 14px;
   border: 1px solid var(--border);
   border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
+  background: var(--surface);
   container-type: inline-size;
 }
 

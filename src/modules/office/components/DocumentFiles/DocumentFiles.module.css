@@ -8,21 +8,23 @@
   color: var(--accent-text);
 }
 
-.row > select {
+.row > span,
+.row [data-select] {
   flex: 1;
-  padding: 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--control-radius);
-  background: var(--surface);
   min-width: 0;
-  text-overflow: ellipsis;
-  color: var(--text);
 }
 
-.row > button {
+.row > span {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row > button:last-child {
   padding-inline: 9px;
 }
 
-.row > button:hover:enabled {
+.row > button:last-child:hover:enabled {
   color: var(--danger);
 }

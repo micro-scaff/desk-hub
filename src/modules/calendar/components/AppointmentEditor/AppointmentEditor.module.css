@@ -1,0 +1,45 @@
+.editor {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 16px;
+  border-left: 1px solid var(--border);
+  background: var(--bg);
+  min-height: 0;
+  overflow: auto;
+  gap: 16px;
+}
+
+.editor h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.editor footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  gap: 8px;
+}
+
+.confirm {
+  display: grid;
+  gap: 8px;
+}
+
+.confirm time,
+.confirm span,
+.error {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.confirm p {
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: var(--danger);
+}

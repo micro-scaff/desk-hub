@@ -102,7 +102,22 @@ test("收藏成功后持久化并通知主窗口，普通设置的旧数据不�
     ...stale,
     closeToTray: false
   });
+
+  // 输入自定义主题色后直接点击侧栏展开，两次更新可能都发生在首次广播返回之前。
+  handlers["settings:save"]({}, {
+    appearance: {
+      primaryColor: "#087E78"
+    }
+  });
+  handlers["settings:save"]({}, {
+    appearance: {
+      sidebarMode: "labels"
+    }
+  });
   const saved = service.getSettings();
+
+  assert.equal(saved.appearance.primaryColor, "#087E78");
+  assert.equal(saved.appearance.sidebarMode, "labels");
 
   assert.equal(saved.closeToTray, false);
   assert.deepEqual(saved.favorites, favorites);

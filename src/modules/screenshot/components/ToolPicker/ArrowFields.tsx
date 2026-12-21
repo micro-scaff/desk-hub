@@ -2,6 +2,10 @@ import type {
   JSX
 } from "react";
 
+import {
+  Select
+} from "@/shared/components";
+
 import type {
   IToolPickerProps
 } from "../../types";
@@ -15,34 +19,57 @@ export default function ArrowFields({
 
   return (
     <>
-      <select
-        aria-label="箭头方向"
+      <Select
+        label="箭头方向"
         value={direction}
-        onChange={e => {
+        options={[
+          {
+            value: "none",
+            label: "无箭头"
+          },
+          {
+            value: "end",
+            label: "单向"
+          },
+          {
+            value: "start",
+            label: "反向"
+          },
+          {
+            value: "both",
+            label: "双向"
+          }
+        ]}
+        onChange={value => {
           return change({
-            direction: e.target.value as IInk["direction"]
+            direction: value as IInk["direction"]
           });
-        }}>
-        <option value="none">无箭头</option>
-        <option value="end">单向</option>
-        <option value="start">反向</option>
-        <option value="both">双向</option>
-      </select>
+        }} />
 
       {direction !== "none" && (
         <>
-          <select
-            aria-label="箭头样式"
+          <Select
+            label="箭头样式"
             value={ink.head ?? "open"}
-            onChange={e => {
+            options={[
+              {
+                value: "open",
+                label: "开放式"
+              },
+              {
+                value: "filled",
+                label: "实心三角"
+              },
+              {
+                value: "outline",
+                label: "空心三角"
+              }
+            ]}
+            onChange={value => {
               return change({
-                head: e.target.value as IInk["head"]
+                head: value as IInk["head"]
               });
-            }}>
-            <option value="open">开放式</option>
-            <option value="filled">实心三角</option>
-            <option value="outline">空心三角</option>
-          </select>
+            }} />
 
           <NumberField
             label="箭头大小"

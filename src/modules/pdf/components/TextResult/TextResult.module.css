@@ -15,7 +15,7 @@
   resize: none;
 }
 
-.output > div {
+.output footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

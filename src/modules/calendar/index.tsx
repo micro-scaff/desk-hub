@@ -13,7 +13,7 @@ import {
 
 import {
   Agenda,
-  AppointmentDialog,
+  AppointmentEditor,
   MonthGrid,
   MonthToolbar
 } from "./components";
@@ -23,8 +23,7 @@ import {
   saveAppointment
 } from "./services";
 import type {
-  IAppointment,
-  IEditor
+  IAppointment
 } from "./types";
 import {
   monthGrid,
@@ -33,6 +32,7 @@ import {
 import {
   useToday
 } from "./hooks/useToday";
+import useCalendarSelection from "./hooks/useCalendarSelection";
 import styles from "./calendar.module.css";
 
 export default function Calendar({
@@ -40,17 +40,9 @@ export default function Calendar({
 }: { active?: boolean }): ReactElement {
   const today = useToday(active);
 
-  const [
-    pickedDate,
-    setPickedDate
-  ] = useState<string>();
-
-  // 默认跟随北京时间跨日。手动查看其他日期时保持选中，回到今天后恢复跟随。
-  const selected = pickedDate ?? today;
-
-  function selectDate(key: string): void {
-    setPickedDate(key === today ? undefined : key);
-  }
+  const {
+    selected, selectDate, editor, open, close, createRef
+  } = useCalendarSelection(today);
 
   const [
     appointments,
@@ -63,9 +55,9 @@ export default function Calendar({
   ] = useState(false);
 
   const [
-    editor,
-    setEditor
-  ] = useState<IEditor>();
+    saving,
+    setSaving
+  ] = useState(false);
 
   const date = solarDate(selected);
 
@@ -102,14 +94,19 @@ export default function Calendar({
       return;
     }
 
-    const next = await saveAppointment(appointments, {
-      action: editor.action,
-      item
-    });
+    setSaving(true);
 
-    setAppointments(next);
-    selectDate(item.date);
-    setEditor(undefined);
+    try {
+      const next = await saveAppointment(appointments, {
+        action: editor.action,
+        item
+      });
+
+      setAppointments(next);
+      close(item.date);
+    } finally {
+      setSaving(false);
+    }
   }
 
   if (!current) {
@@ -117,15 +114,22 @@ export default function Calendar({
   }
 
   return (
-    <section className={styles.calendar}>
+    <section
+      className={styles.calendar}
+      onKeyDown={event => {
+        if (editor && !saving && event.key === "Escape" && !event.defaultPrevented && !event.nativeEvent.isComposing) {
+          close();
+        }
+      }}>
       <header>
         <h1>日历</h1>
 
         <button
+          ref={createRef}
           className="btn primary"
-          disabled={!appointments}
+          disabled={!appointments || Boolean(editor)}
           onClick={() => {
-            return setEditor(newAppointment(selected));
+            return open(newAppointment(selected));
           }}>
           <Plus />
           新建日程
@@ -133,7 +137,9 @@ export default function Calendar({
       </header>
 
       <div className={styles.sheet}>
-        <div className={styles.month}>
+        <div
+          className={styles.month}
+          inert={saving || editor?.action === "delete"}>
           <MonthToolbar
             date={date}
             onSelect={selectDate} />
@@ -146,26 +152,26 @@ export default function Calendar({
             onSelect={selectDate} />
         </div>
 
-        <Agenda
-          month={month}
-          day={current}
-          appointments={appointments}
-          open={setEditor}
-          retry={loadError ? () => {
-            setLoadError(false);
-            load();
-          } : undefined} />
+        {editor ? (
+          <AppointmentEditor
+            editor={editor}
+            saving={saving}
+            save={save}
+            cancel={() => {
+              close();
+            }} />
+        ) : (
+          <Agenda
+            month={month}
+            day={current}
+            appointments={appointments}
+            open={open}
+            retry={loadError ? () => {
+              setLoadError(false);
+              load();
+            } : undefined} />
+        )}
       </div>
-
-      {editor && (
-        <AppointmentDialog
-          editor={editor}
-          active={active}
-          save={save}
-          cancel={() => {
-            return setEditor(undefined);
-          }} />
-      )}
     </section>
   );
 }

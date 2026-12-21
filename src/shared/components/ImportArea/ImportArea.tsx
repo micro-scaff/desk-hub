@@ -25,10 +25,16 @@ export default function ImportArea({
     paste, cancel
   } = useImagePaste(active, onInput, onError);
 
-  function accept([
-    file ]: File[
-]): void {
+  function accept(files: File[]): void {
     cancel();
+
+    if (files.length !== 1) {
+      return onError("一次只能处理一张图片，请重新选择。");
+    }
+
+    const [
+      file
+    ] = files;
 
     if (!file.type.startsWith("image/")) {
       return onError("请选择图片文件。");

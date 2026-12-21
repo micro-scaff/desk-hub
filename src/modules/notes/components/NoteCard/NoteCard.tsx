@@ -21,13 +21,14 @@ import styles from "./NoteCard.module.css";
 
 interface ICardProps {
   item: INote;
+  keyword: string;
   busy: boolean;
   open: () => void;
   remove: () => void;
 }
 
 export default function NoteCard({
-  item, busy, open, remove
+  item, keyword, busy, open, remove
 }: ICardProps): JSX.Element {
   const [
     confirming,
@@ -38,6 +39,15 @@ export default function NoteCard({
 
   const text = item.text.trim() ? item.text : "空白便签";
 
+  // 长便签只显示几行，搜索时把首个匹配片段带到预览开头。
+  const index = keyword ? text.toLowerCase().indexOf(keyword) : 0;
+
+  const start = Math.max(0, index - 14);
+
+  const prefix = (start ? "…" : "") + text.slice(start, index).replaceAll(/\s+/g, " ");
+
+  const summary = prefix + text.slice(index, index + 60);
+
   return (
     <article
       className={styles.card}
@@ -46,12 +56,20 @@ export default function NoteCard({
       }}>
       <button
         className={styles.paper}
-        title="在桌面打开"
-        aria-label={`在桌面打开便签：${text.slice(0, 60)}`}
+        title="在桌面打开并编辑"
+        aria-label={`在桌面打开便签：${summary}`}
         disabled={busy}
         onClick={open}>
-        <span>
-          {text}
+        <span data-empty={!item.text.trim()}>
+          {prefix}
+
+          {keyword && (
+            <mark>
+              {text.slice(index, index + keyword.length)}
+            </mark>
+          )}
+
+          {text.slice(index + keyword.length)}
         </span>
       </button>
 
@@ -90,8 +108,8 @@ export default function NoteCard({
         <button
           ref={triggerRef}
           disabled={busy}
-          title={confirming ? "取消删除" : "删除便签"}
-          aria-label={confirming ? "取消删除" : `删除便签：${text.slice(0, 60)}`}
+          title={confirming ? "取消删除 (Esc)" : "删除便签"}
+          aria-label={confirming ? "取消删除" : `删除便签：${summary}`}
           onClick={() => {
             setConfirming(!confirming);
           }}>
@@ -106,6 +124,7 @@ export default function NoteCard({
           <>
             <button
               className={styles.confirm}
+              aria-label={`确认删除便签：${summary}`}
               disabled={busy}
               onClick={remove}>
               确认删除

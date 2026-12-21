@@ -22,32 +22,34 @@
   justify-content: center;
 }
 
-.panel select,
-.panel input {
+.panel input[type="number"] {
   padding: 2px 4px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
-  height: 27px;
-  cursor: pointer;
-  color: var(--text);
-}
-
-.panel input[type="number"] {
   width: 46px;
+  height: 27px;
   cursor: text;
+  color: var(--text);
 }
 
 .panel input::-webkit-inner-spin-button {
   appearance: none;
 }
 
-.panel input[type="color"] {
-  padding: 1px;
-  width: 26px;
+.panel [data-color-field] {
+  width: 28px;
+  height: 28px;
 }
 
-.panel button {
+.panel [data-select] {
+  padding: 0 6px;
+  border-radius: 6px;
+  height: 28px;
+  gap: 4px;
+}
+
+.panel button:where(:not([data-select], [data-color-field])) {
   display: inline-grid;
   border-radius: 6px;
   min-width: 27px;
@@ -60,9 +62,54 @@
   height: 16px;
 }
 
-.panel button:where(:hover) {
+.panel button:where(:not([data-select], [data-color-field]):hover) {
   background: var(--hover);
   color: var(--text);
+}
+
+.patterns {
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--bg);
+  gap: 2px;
+}
+
+.patterns label {
+  justify-content: center;
+  position: relative;
+  border-radius: 6px;
+  width: 30px;
+  height: 24px;
+}
+
+.patterns input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.patterns label svg {
+  width: 22px;
+}
+
+.patterns label:hover {
+  background: var(--hover);
+}
+
+.patterns label:has(input:checked) {
+  box-shadow: var(--panel-shadow);
+  background: var(--surface);
+  color: var(--accent-text);
+}
+
+.patterns label:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
 }
 
 .colors button,

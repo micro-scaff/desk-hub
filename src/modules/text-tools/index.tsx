@@ -80,7 +80,7 @@ export default function TextTools({
   ]);
 
   const {
-    busy, message, error, update, clear, undo, resetStatus, act
+    busy, message, error, update, clear, undo, resetStatus, act, importFiles
   } = useTextActions(title, output, input, setInput);
 
   const empty = mode === "id-check" && selected.has("onlyErrors") && input.trim()
@@ -100,13 +100,8 @@ export default function TextTools({
           ref={pickerRef}
           accept=".txt,.csv,.tsv,text/plain"
           onChange={event => {
-            const file = event.currentTarget.files?.[0];
-
+            importFiles(event.currentTarget.files);
             event.currentTarget.value = "";
-
-            if (file) {
-              void act(file);
-            }
           }} />
 
         <button
@@ -161,8 +156,9 @@ export default function TextTools({
         <TextPanel
           title="原文"
           value={input}
-          placeholder={mode === "id-check" ? "粘贴身份证号码，每行一个" : "输入、粘贴文字或导入文本文件"}
+          placeholder={mode === "id-check" ? "粘贴身份证号码，每行一个" : "输入、粘贴文字或拖入文本文件"}
           disabled={busy}
+          onFiles={importFiles}
           onChange={update}
           clear={clear}
           undo={undo} />

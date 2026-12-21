@@ -4,66 +4,49 @@
   --panel-radius: 14px;
   --control-radius: 9px;
   --focus-ring: var(--accent-text);
-  --accent-hover: color-mix(in srgb, var(--accent) 90%, var(--accent-edge));
-  --shadow: 0 6px 26px #1711270f, 0 1px 3px #17112709;
-  --bg: light-dark(#f6f6fa, #19191f);
-  --surface: light-dark(#fff, #212127);
-  --text: light-dark(#20212a, #f3f3f7);
-  --muted: light-dark(#686b7a, #acaebb);
-  --border: light-dark(#e6e6ed, #36363e);
-  --hover: light-dark(#eeeef4, #303039);
-  --accent-faint: light-dark(color-mix(in srgb, var(--accent) 4%, white), color-mix(in srgb, var(--accent) 9%, #212127));
-  --accent-soft: light-dark(color-mix(in srgb, var(--accent) 12%, white), color-mix(in srgb, var(--accent) 25%, #212127));
-  --accent-text: light-dark(color-mix(in srgb, var(--accent) var(--accent-weight), #15151d), color-mix(in srgb, var(--accent) 42%, #fff));
-  --danger: light-dark(#be3745, #ff8b93);
-  --drop-border: color-mix(in srgb, var(--muted) 40%, transparent);
-  --drop-surface: color-mix(in srgb, var(--surface) 92%, transparent);
-  --switch-track: color-mix(in srgb, var(--muted) 36%, var(--surface));
-  --selection: color-mix(in srgb, var(--accent) 22%, transparent);
+  --fast: 120ms ease-out;
+  --standard: 170ms ease-out;
+  --panel-shadow: 0 2px 4px #20204406, 0 1px 2px #20204403;
+  --shadow: 0 12px 36px #17152c16, 0 2px 6px #17152c0a;
+  --bg: #f6f7fb;
+  --surface: #fff;
+  --text: #202133;
+  --muted: #616478;
+  --border: #e1e3ec;
+  --control-border: #d8dbe7;
+  --hover: #edeef6;
+  --danger: #b72e45;
+  --on-danger: #fff;
+  --drop-border: #a5a9be;
+  --drop-surface: #fffffff2;
+  --switch-track: #b8bbca;
+  --scrim: #19173352;
 
   color-scheme: light;
   accent-color: var(--accent);
 }
 
 :root[data-sidebar-mode="labels"] {
-  --sidebar-width: 176px;
-}
-
-/* 仅缺少 light-dark() 的旧版 Chromium 会设置 data-palette。 */
-:root[data-palette="light"] {
-  --bg: #f6f6fa;
-  --surface: #fff;
-  --text: #20212a;
-  --muted: #686b7a;
-  --border: #e6e6ed;
-  --hover: #eeeef4;
-  --danger: #be3745;
-  --drop-border: #686b7a66;
-  --drop-surface: #ffffffeb;
-  --switch-track: #c9cacf;
+  --sidebar-width: 184px;
 }
 
 :root[data-palette="dark"] {
-  --bg: #19191f;
-  --surface: #212127;
-  --text: #f3f3f7;
-  --muted: #acaebb;
-  --border: #36363e;
-  --hover: #303039;
-  --danger: #ff8b93;
-  --drop-border: #acaebb66;
-  --drop-surface: #212127eb;
-  --switch-track: #53545c;
-}
+  --bg: #191a21;
+  --text: #f3f4fc;
+  --muted: #b0b3c6;
+  --border: #383a47;
+  --control-border: #494b59;
+  --hover: #323443;
+  --danger: #ff95a2;
+  --on-danger: #161620;
+  --drop-border: #696d84;
+  --drop-surface: #22232bf2;
+  --switch-track: #616378;
+  --panel-shadow: 0 2px 4px #0000000d;
+  --shadow: 0 16px 40px #0004, 0 2px 6px #0002;
+  --scrim: #08091299;
 
-:root[data-mode="dark"] {
   color-scheme: dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root[data-mode="system"] {
-    color-scheme: dark;
-  }
 }
 
 @media (width <= 1050px), (height <= 700px) {
@@ -100,8 +83,7 @@ body {
 
 button,
 input,
-textarea,
-select {
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -116,21 +98,20 @@ button {
 button,
 a,
 input,
-select,
 textarea {
   -webkit-app-region: no-drag;
 }
 
 button:disabled {
-  opacity: 0.56;
+  opacity: 0.5;
   cursor: default;
 }
 
+a:focus-visible,
 summary:focus-visible,
 button:focus-visible,
 input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
+textarea:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -146,9 +127,36 @@ h1 {
   line-height: 1.45;
   font-size: 24px;
   font-weight: 650;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.3px;
 }
 
 svg {
   flex-shrink: 0;
+}
+
+:where(summary, input:is([type="checkbox"], [type="radio"], [type="range"])):enabled {
+  cursor: pointer;
+}
+
+:where(button, input, textarea) {
+  transition:
+    background-color var(--fast),
+    color var(--fast),
+    border-color var(--fast),
+    box-shadow var(--fast);
+}
+
+:where(button:active:enabled) {
+  box-shadow: inset 0 0 0 2px var(--selection);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }

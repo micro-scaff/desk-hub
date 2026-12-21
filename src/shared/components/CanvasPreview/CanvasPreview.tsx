@@ -38,6 +38,7 @@ export default function CanvasPreview({
       className={styles.preview}
       ref={containerRef}
       role="img"
+      tabIndex={zoom ? 0 : undefined}
       aria-label={label}
       data-zoom={zoom}
       data-transparent={transparent} />

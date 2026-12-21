@@ -1,0 +1,85 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  padding: var(--page-padding) max(var(--page-padding), (100% - 1020px) / 2);
+  background: var(--bg);
+  height: 100%;
+  gap: 20px;
+}
+
+.header,
+.heading,
+.header p,
+.root h2 {
+  display: flex;
+  align-items: center;
+}
+
+.header {
+  flex: none;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.heading {
+  gap: 12px;
+}
+
+.heading button {
+  padding: 0;
+  width: 36px;
+}
+
+.header p {
+  font-size: 13px;
+  color: var(--muted);
+  gap: 6px;
+}
+
+.header p[data-saved="true"],
+.root h2 svg {
+  color: var(--accent-text);
+}
+
+.header .error,
+.root [role="alert"] {
+  color: var(--danger);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: clamp(16px, 2vw, 28px);
+}
+
+/* 标题和搜索框常驻，仅当前分组滚动，避免窄窗口下末尾的开关不可达。 */
+.content {
+  flex: 1;
+  border-radius: var(--panel-radius);
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.content:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.content > section {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.root h2 {
+  flex: none;
+  min-height: 36px;
+  font-size: 17px;
+  font-weight: 600;
+  gap: 8px;
+}
+
+.content > section > h2 {
+  margin-bottom: 12px;
+}

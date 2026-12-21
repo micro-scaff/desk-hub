@@ -20,6 +20,8 @@
   flex: 1;
   border: 1px solid var(--border);
   border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
+  background: var(--surface);
   min-height: 0;
   overflow: hidden;
 }
@@ -29,6 +31,10 @@
   flex-direction: column;
   padding: 16px 12px 12px;
   min-width: 0;
+}
+
+.month[inert] {
+  opacity: 0.6;
 }
 
 .icon {

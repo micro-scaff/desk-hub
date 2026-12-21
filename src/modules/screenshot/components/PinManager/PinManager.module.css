@@ -11,13 +11,17 @@
   color: var(--text);
 }
 
-.panel::backdrop {
-  background: #13132266;
+section.panel {
+  margin: 0;
+  box-shadow: var(--panel-shadow);
+  width: 100%;
+  max-height: none;
 }
 
 .heading,
 .row,
 .row form,
+.row > label,
 .item,
 .item label,
 .row [role="group"],
@@ -68,7 +72,11 @@
   color: var(--accent-text);
 }
 
-.panel button:not(:global(.btn)) {
+.confirm > button {
+  min-width: 68px;
+}
+
+.panel button:not(:global(.btn), [data-select]) {
   justify-content: center;
   padding: 4px 7px;
   border-radius: 7px;
@@ -77,13 +85,17 @@
   white-space: nowrap;
 }
 
-.panel input:not([type="checkbox"]),
-.panel select {
+.panel input:not([type="checkbox"]) {
   padding: 5px 8px;
   border: 1px solid var(--border);
   border-radius: 7px;
   background: var(--surface);
   max-width: 125px;
+  font-size: 13px;
+}
+
+.row [data-select] {
+  height: 32px;
   font-size: 13px;
 }
 
@@ -100,9 +112,31 @@
 
 .row strong {
   margin-right: auto;
+  overflow-wrap: anywhere;
 }
 
 .panel .danger {
+  color: var(--danger);
+}
+
+.confirm {
+  display: contents;
+}
+
+.warning {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--bg);
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+
+.warning span {
   color: var(--danger);
 }
 

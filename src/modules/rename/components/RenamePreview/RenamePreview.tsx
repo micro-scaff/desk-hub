@@ -18,10 +18,11 @@ import styles from "./RenamePreview.module.css";
 interface IPreviewProps {
   batch?: IRenameBatch;
   rows?: IRenameRow[];
+  reviewing?: "apply" | "undo";
 }
 
 export default function RenamePreview({
-  batch, rows
+  batch, rows, reviewing
 }: IPreviewProps): JSX.Element {
   if (!batch) {
     return (
@@ -38,12 +39,18 @@ export default function RenamePreview({
   }
 
   return (
-    <div className={styles.table}>
+    <div
+      className={styles.table}
+      tabIndex={reviewing ? 0 : undefined}>
       <table aria-label="文件名变更预览">
         <thead>
           <tr>
-            <th scope="col">原文件名</th>
-            <th scope="col">新文件名</th>
+            <th scope="col">当前文件名</th>
+
+            <th scope="col">
+              {reviewing === "undo" ? "恢复后的原名" : "新文件名"}
+            </th>
+
             <th scope="col">状态</th>
           </tr>
         </thead>
@@ -55,6 +62,10 @@ export default function RenamePreview({
             const row = rows?.[index];
 
             const changed = row && row.next !== name;
+
+            if (reviewing && row && !changed) {
+              return null;
+            }
 
             return (
               <tr key={`${folder}/${name}`}>
@@ -94,7 +105,8 @@ export default function RenamePreview({
                       <PencilLine
                         size={14}
                         aria-hidden />
-                      待修改
+
+                      {reviewing === "undo" ? "待恢复" : "待修改"}
                     </span>
                   ) : (
                     <span>

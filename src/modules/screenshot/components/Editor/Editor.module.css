@@ -36,6 +36,10 @@
   gap: 2px;
 }
 
+.sources:has([data-confirm-clear]) > :not([data-confirm-clear]) {
+  display: none;
+}
+
 .sources > button,
 .sources > [data-compact] button {
   display: inline-flex;
@@ -61,11 +65,13 @@
   color: var(--danger);
 }
 
-.sources button:enabled:hover {
+.sources > button:enabled:hover,
+.sources > :where([data-compact]) button:enabled:hover {
   background: var(--hover);
 }
 
-.sources button:enabled:active {
+.sources > button:enabled:active,
+.sources > :where([data-compact]) button:enabled:active {
   box-shadow: inset 0 0 0 2px var(--selection);
 }
 

@@ -10,6 +10,7 @@ import {
   Type
 } from "lucide-react";
 
+import ColorField from "../ColorField/ColorField";
 import type useWatermarkSource from "../../hooks/useWatermarkSource";
 import styles from "./WatermarkSource.module.css";
 
@@ -27,7 +28,7 @@ export default function WatermarkSource({
           onClick={() => {
             return setImageMode(false);
           }}>
-          <Type />
+          <Type aria-hidden />
           文字水印
         </button>
 
@@ -37,13 +38,15 @@ export default function WatermarkSource({
           onClick={() => {
             return setImageMode(true);
           }}>
-          <ImagePlus />
+          <ImagePlus aria-hidden />
           图片水印
         </button>
       </div>
 
       {imageMode ? (
-        <div className={styles.picker}>
+        <div
+          className={styles.picker}
+          aria-busy={loading}>
           <input
             ref={pickerRef}
             type="file"
@@ -62,6 +65,7 @@ export default function WatermarkSource({
           <button
             className="btn"
             type="button"
+            disabled={loading}
             onClick={() => {
               return pickerRef.current?.click();
             }}>
@@ -87,14 +91,10 @@ export default function WatermarkSource({
               return setText(event.target.value);
             }} />
 
-          <input
-            type="color"
-            title="水印颜色"
-            aria-label="水印颜色"
+          <ColorField
+            label="水印颜色"
             value={color}
-            onChange={event => {
-              return setColor(event.target.value);
-            }} />
+            onChange={setColor} />
         </div>
       )}
     </>

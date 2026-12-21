@@ -16,13 +16,13 @@
   font-size: 13px;
 }
 
-.group > label:has(> input[type="checkbox"]) {
-  display: flex;
+.group > label:has([data-color-field]) {
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
 }
 
-.group > label:has(> input[type="color"]) {
-  grid-template-columns: minmax(0, 1fr) 38px;
+.group > label:has(> input[type="checkbox"]) {
+  display: flex;
   align-items: center;
 }
 
@@ -31,27 +31,14 @@
   cursor: pointer;
 }
 
-.group > label > input[type="text"],
-.group > label > select,
-.group > label > input[type="color"] {
-  border: 1px solid var(--border);
+.group > label > input[type="text"] {
+  padding: 0 8px;
+  border: 1px solid var(--control-border);
   border-radius: var(--control-radius);
   background: var(--surface);
   width: 100%;
   min-width: 0;
   height: 36px;
-}
-
-.group > label > input[type="color"] {
-  padding: 3px 5px;
-}
-
-.group > label > input[type="text"],
-.group > label > select {
-  padding: 0 8px;
-}
-
-.group > label > input[type="text"] {
   cursor: text;
 }
 
@@ -73,6 +60,10 @@
   min-width: 0;
 }
 
+.formats {
+  min-width: 164px;
+}
+
 .busy {
   display: grid;
   place-items: center;
@@ -87,4 +78,10 @@
 
 .review:hover {
   text-decoration: underline;
+}
+
+@media (height <= 700px) {
+  .group {
+    gap: 12px;
+  }
 }

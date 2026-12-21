@@ -13,4 +13,5 @@
   font-size: 13px;
   font-weight: 400;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }

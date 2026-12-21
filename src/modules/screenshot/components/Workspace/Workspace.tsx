@@ -6,6 +6,8 @@ import {
 
 import {
   History,
+  PanelsTopLeft,
+  Pin,
   Presentation
 } from "lucide-react";
 
@@ -15,24 +17,31 @@ import type {
 import Whiteboard from "./Whiteboard";
 import HistoryPanel from "./HistoryPanel";
 import PinManager from "../PinManager/PinManager";
+import page from "../../screenshot.module.css";
 import styles from "./Workspace.module.css";
 
 interface IProps {
   load: (input: Blob, options: undefined, initialMarks?: TAnnotation[]) => Promise<void>;
   disabled: boolean;
   compact?: boolean;
+  children?: React.ReactNode;
 }
 
 export default function Workspace({
-  load, disabled, compact
+  load, disabled, compact, children
 }: IProps): React.JSX.Element {
   const [
     panel,
     setPanel
   ] = useState("");
 
+  const openerRef = useRef<HTMLButtonElement>(null);
+
   function close(): void {
     setPanel("");
+    openerRef.current?.focus({
+      preventScroll: true
+    });
   }
 
   const nextRef = useRef<
@@ -67,51 +76,93 @@ export default function Workspace({
     close();
   }
 
-  return (
+  const buttons = [
+    {
+      key: "whiteboard",
+      label: "新建白板",
+      short: "白板",
+      icon: Presentation
+    },
+    {
+      key: "history",
+      label: "截图历史",
+      short: "历史",
+      icon: History
+    },
+    {
+      key: "pins",
+      label: "贴图管理",
+      short: "贴图管理",
+      icon: compact ? PanelsTopLeft : Pin
+    }
+  ];
+
+  const actions = (
     <div
       className={styles.actions}
       data-compact={compact}>
-      <button
-        className={compact ? undefined : "btn"}
-        title="白板"
-        aria-label="白板"
-        aria-haspopup="dialog"
-        disabled={disabled}
-        onClick={() => {
-          return setPanel("whiteboard");
-        }}>
-        <Presentation />
-        <span>白板</span>
-      </button>
+      {buttons.map(({
+        key, label, short, icon
+      }) => {
+        const Icon = icon;
 
-      <button
-        className={compact ? undefined : "btn"}
-        title="历史"
-        aria-label="历史"
-        aria-haspopup="dialog"
-        disabled={disabled}
-        onClick={() => {
-          return setPanel("history");
-        }}>
-        <History />
-        <span>历史</span>
-      </button>
+        const name = compact ? short : label;
 
-      <PinManager
-        compact={compact}
-        disabled={disabled} />
+        return (
+          <button
+            key={key}
+            type="button"
+            className={compact ? undefined : "btn"}
+            title={label}
+            aria-label={name}
+            aria-haspopup={compact ? "dialog" : undefined}
+            aria-expanded={panel === key}
+            disabled={disabled}
+            onClick={event => {
+              openerRef.current = event.currentTarget;
+              setPanel(panel === key ? "" : key);
+            }}>
+            <Icon aria-hidden />
+
+            <span>
+              {name}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  return (
+    <>
+      {compact ? actions : (
+        <header className={page.header}>
+          <h1>屏幕截图</h1>
+          {actions}
+        </header>
+      )}
+
+      {!panel && children}
+
+      {panel === "pins" && (
+        <PinManager
+          inline={!compact}
+          close={close} />
+      )}
 
       {panel === "whiteboard" && (
         <Whiteboard
+          inline={!compact}
           close={close}
           create={create} />
       )}
 
       {panel === "history" && (
         <HistoryPanel
+          inline={!compact}
           close={close}
           create={create} />
       )}
-    </div>
+    </>
   );
 }

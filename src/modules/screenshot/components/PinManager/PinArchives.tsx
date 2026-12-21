@@ -4,6 +4,7 @@ import type {
 
 import type IPinPanel from "../../types/IPinPanel";
 import type TPinManage from "../../types/TPinManage";
+import PinConfirm from "./PinConfirm";
 import styles from "./PinManager.module.css";
 
 interface IProps {
@@ -50,16 +51,17 @@ export default function PinArchives({
               恢复为新组
             </button>
 
-            <button
-              className={styles.danger}
-              onClick={() => {
+            <PinConfirm
+              label="删除存档"
+              message={`删除存档「${name}」？当前贴图不受影响。`}
+              confirm="确认删除"
+              apply={() => {
                 manage({
                   kind: "forget",
+                  confirmed: true,
                   id
                 });
-              }}>
-              删除存档
-            </button>
+              }} />
           </div>
         );
       })}

@@ -2,6 +2,10 @@ import type {
   JSX
 } from "react";
 
+import {
+  ColorField
+} from "@/shared/components";
+
 import type {
   IToolPickerProps
 } from "../../types";
@@ -39,12 +43,12 @@ export default function TextFields({
           <label>
             <span>底色</span>
 
-            <input
-              type="color"
+            <ColorField
+              label="底色"
               value={ink.background ?? "#ffffff"}
-              onChange={e => {
+              onChange={background => {
                 return change({
-                  background: e.target.value,
+                  background,
                   backgroundOpacity: ink.backgroundOpacity || 1
                 });
               }} />
@@ -73,12 +77,12 @@ export default function TextFields({
           <label>
             <span>描边</span>
 
-            <input
-              type="color"
+            <ColorField
+              label="描边"
               value={ink.outline ?? "#ffffff"}
-              onChange={e => {
+              onChange={outline => {
                 return change({
-                  outline: e.target.value,
+                  outline,
                   outlineWidth: ink.outlineWidth || 2
                 });
               }} />

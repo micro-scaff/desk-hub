@@ -46,6 +46,12 @@ export default function WatermarkPreview({
 
   const ratio = Math.min(960 / width, 720 / height);
 
+  const movable = Boolean(draft.content) && !draft.tiled;
+
+  const {
+    position
+  } = draft;
+
   useLayoutEffect(() => {
     const preview = ref.current;
 
@@ -86,12 +92,36 @@ export default function WatermarkPreview({
     <div className={styles.preview}>
       <canvas
         ref={ref}
-        aria-label="水印预览"
+        aria-label={movable ? `水印预览，水平 ${Math.round(position.x * 100)}%，垂直 ${Math.round(position.y * 100)}%，使用方向键调整位置` : "水印预览"}
+        tabIndex={movable ? 0 : undefined}
         width={Math.max(1, Math.round(width * ratio))}
         height={Math.max(1, Math.round(height * ratio))}
-        data-movable={Boolean(draft.content) && !draft.tiled}
+        data-movable={movable}
+        onKeyDown={event => {
+          if (!movable || event.metaKey || event.ctrlKey || event.altKey) {
+            return;
+          }
+
+          const dx = Number(event.key === "ArrowRight") - Number(event.key === "ArrowLeft");
+
+          const dy = Number(event.key === "ArrowDown") - Number(event.key === "ArrowUp");
+
+          if (!dx && !dy) {
+            return;
+          }
+
+          event.preventDefault();
+          event.stopPropagation();
+
+          const step = event.shiftKey ? 10 : 1;
+
+          move({
+            x: clamp(position.x + dx * step / width, 0, 1),
+            y: clamp(position.y + dy * step / height, 0, 1)
+          });
+        }}
         onPointerDown={event => {
-          if (event.button !== 0 || draft.tiled || !draft.content) {
+          if (event.button !== 0 || !movable) {
             return;
           }
 

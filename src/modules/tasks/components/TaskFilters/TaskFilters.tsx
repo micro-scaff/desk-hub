@@ -1,5 +1,6 @@
 import type {
-  JSX
+  JSX,
+  RefObject
 } from "react";
 
 import {
@@ -11,6 +12,7 @@ import styles from "./TaskFilters.module.css";
 interface IFiltersProps {
   filter: string;
   query: string;
+  searchRef: RefObject<HTMLInputElement | null>;
   total: number;
   done: number;
   setFilter: (filter: string) => void;
@@ -18,7 +20,7 @@ interface IFiltersProps {
 }
 
 export default function TaskFilters({
-  filter, query, total, done, setFilter, setQuery
+  filter, query, searchRef, total, done, setFilter, setQuery
 }: IFiltersProps): JSX.Element {
   const counts: Record<string, number> = {
     全部: total,
@@ -56,6 +58,7 @@ export default function TaskFilters({
           aria-hidden />
 
         <input
+          ref={searchRef}
           type="search"
           aria-label="搜索待办"
           placeholder="搜索待办"

@@ -26,7 +26,7 @@ export default function usePinKeys(run: (action: TPinCommand) => Promise<void>, 
     }
 
     function keyDown(event: KeyboardEvent): void {
-      if (event.defaultPrevented || event.isComposing) {
+      if (event.defaultPrevented || event.isComposing || document.querySelector("[data-floating-panel]")) {
         return;
       }
 

@@ -1,6 +1,7 @@
 import {
   useId,
-  useRef
+  useRef,
+  useState
 } from "react";
 import type {
   JSX
@@ -9,10 +10,13 @@ import type {
 import {
   FileCheck2,
   FileText,
-  TextSearch,
   Trash2,
   Undo2
 } from "lucide-react";
+
+import {
+  ResultHint
+} from "@/shared/components";
 
 import styles from "./TextPanel.module.css";
 
@@ -22,24 +26,59 @@ interface IPanel {
   placeholder: string;
   disabled?: boolean;
   onChange?: (next: string) => void;
+  onFiles?: (files: FileList) => void;
   clear?: () => void;
   undo?: () => void;
 }
 
 /** 原文和结果使用相同布局，结果只读，但可以选中部分内容复制。 */
 export default function TextPanel({
-  title, value, placeholder, disabled, onChange, clear, undo
+  title, value, placeholder, disabled, onChange, onFiles, clear, undo
 }: IPanel): JSX.Element {
   const id = useId();
 
   const textRef = useRef<HTMLTextAreaElement>(null);
+
+  const [
+    dragging,
+    setDragging
+  ] = useState(false);
 
   const Icon = onChange ? FileText : FileCheck2;
 
   const emptyResult = !onChange && !value;
 
   return (
-    <section className={styles.panel}>
+    <section
+      className={styles.panel}
+      data-dragging={dragging}
+      onDragOver={event => {
+        if (!event.dataTransfer.types.includes("Files")) {
+          return;
+        }
+
+        event.preventDefault();
+        const accept = onFiles && !disabled;
+
+        event.dataTransfer.dropEffect = accept ? "copy" : "none";
+        setDragging(Boolean(accept));
+      }}
+      onDragLeave={event => {
+        if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {
+          setDragging(false);
+        }
+      }}
+      onDrop={event => {
+        setDragging(false);
+
+        if (event.dataTransfer.files.length > 0) {
+          event.preventDefault();
+
+          if (!disabled) {
+            onFiles?.(event.dataTransfer.files);
+          }
+        }
+      }}>
       <div className={styles.top}>
         <Icon
           size={16}
@@ -102,17 +141,16 @@ export default function TextPanel({
           }} />
 
         {emptyResult && (
-          <div
-            className={styles.empty}
-            id={`${id}-empty`}>
-            <TextSearch
-              size={28}
-              strokeWidth={1.6}
-              aria-hidden />
+          <ResultHint
+            id={`${id}-empty`}
+            message={placeholder} />
+        )}
 
-            <p>
-              {placeholder}
-            </p>
+        {dragging && (
+          <div
+            role="status"
+            className={styles.drop}>
+            {value ? "松开以替换原文，导入后可恢复" : "松开以导入文本"}
           </div>
         )}
       </div>

@@ -2,6 +2,10 @@ import type {
   ReactElement
 } from "react";
 
+import {
+  Select
+} from "@/shared/components";
+
 import type {
   IControls
 } from "../../types";
@@ -9,29 +13,29 @@ import styles from "./PortraitSize.module.css";
 
 const sizes = [
   {
-    id: "one",
+    value: "one",
     label: "一寸 · 295 × 413",
     width: 295,
     height: 413
   },
   {
-    id: "two",
+    value: "two",
     label: "二寸 · 413 × 579",
     width: 413,
     height: 579
   },
   {
-    id: "small-two",
+    value: "small-two",
     label: "小二寸 · 390 × 567",
     width: 390,
     height: 567
   },
   {
-    id: "original",
+    value: "original",
     label: "原始尺寸"
   },
   {
-    id: "custom",
+    value: "custom",
     label: "自定义像素"
   }
 ];
@@ -44,33 +48,23 @@ export default function PortraitSize({
       <label>
         <span>照片尺寸</span>
 
-        <select
+        <Select
+          label="照片尺寸"
           value={settings.size}
-          onChange={event => {
+          options={sizes}
+          onChange={value => {
             const next = sizes.find(item => {
-              return item.id === event.target.value;
+              return item.value === value;
             });
 
             if (next) {
               update({
-                size: next.id,
+                size: next.value,
                 width: next.width ?? settings.width,
                 height: next.height ?? settings.height
               });
             }
-          }}>
-          {sizes.map(({
-            id, label
-          }) => {
-            return (
-              <option
-                key={id}
-                value={id}>
-                {label}
-              </option>
-            );
-          })}
-        </select>
+          }} />
       </label>
 
       {settings.size === "custom" && (

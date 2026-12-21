@@ -8,7 +8,8 @@ import {
 } from "lucide-react";
 
 import {
-  FileArea
+  FileArea,
+  Select
 } from "@/shared/components";
 
 import type {
@@ -46,26 +47,35 @@ export default function DocumentFiles({
       {current && (
         <>
           <div className={styles.row}>
-            <Files size={18} />
+            <Files
+              size={18}
+              aria-hidden />
 
-            <select
-              title={current.name}
-              aria-label="预览文档"
-              disabled={busy}
-              value={current.id}
-              onChange={event => {
-                select(event.target.selectedIndex);
-              }}>
-              {items.map((item, index) => {
-                return (
-                  <option
-                    key={item.id}
-                    value={item.id}>
-                    {`${index + 1} / ${items.length} · ${item.name}（${item.pages} 页）`}
-                  </option>
-                );
-              })}
-            </select>
+            {items.length === 1 ? (
+              <span title={current.name}>
+                {`${current.name}（${current.pages} 页）`}
+              </span>
+            ) : (
+              <Select
+                label="预览文档"
+                disabled={busy}
+                value={current.id}
+                onChange={value => {
+                  const index = items.findIndex(item => {
+                    return item.id === value;
+                  });
+
+                  if (index !== -1) {
+                    select(index);
+                  }
+                }}
+                options={items.map((item, index) => {
+                  return {
+                    value: item.id,
+                    label: `${index + 1} / ${items.length} · ${item.name}（${item.pages} 页）`
+                  };
+                })} />
+            )}
 
             <button
               className="btn"

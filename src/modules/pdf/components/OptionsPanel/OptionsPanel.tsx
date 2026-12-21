@@ -6,6 +6,10 @@ import {
   SlidersHorizontal
 } from "lucide-react";
 
+import {
+  Segments
+} from "@/shared/components";
+
 import type {
   usePdfJob
 } from "../../hooks";
@@ -24,6 +28,28 @@ const hints: Record<TPdfMode, string> = {
   "pdf-word": "按阅读顺序生成可编辑的 DOCX 段落。复杂版面、图表和批注不会原样保留。",
   "pdf-excel": "每页生成一张工作表。按文字间距推断列，扫描页按识别出的空白分列，请核对复杂表格。"
 };
+
+const pageSizes = [
+  {
+    value: "a4",
+    label: "A4 居中留白"
+  },
+  {
+    value: "image",
+    label: "跟随原图比例"
+  }
+];
+
+const saveModes = [
+  {
+    value: "zip",
+    label: "逐页打包 ZIP"
+  },
+  {
+    value: "pdf",
+    label: "合并为 PDF"
+  }
+];
 
 interface IOptionsProps {
   mode: TPdfMode;
@@ -86,39 +112,29 @@ export default function OptionsPanel({
       )}
 
       {mode === "images-pdf" && (
-        <label className={styles.field}>
-          <span>页面尺寸</span>
-
-          <select
-            disabled={busy}
-            value={options.a4 ? "a4" : "image"}
-            onChange={event => {
-              return edit({
-                a4: event.target.value === "a4"
-              });
-            }}>
-            <option value="a4">A4 居中留白</option>
-            <option value="image">跟随原图比例</option>
-          </select>
-        </label>
+        <Segments
+          label="页面尺寸"
+          disabled={busy}
+          value={options.a4 ? "a4" : "image"}
+          options={pageSizes}
+          onChange={value => {
+            edit({
+              a4: value === "a4"
+            });
+          }} />
       )}
 
       {mode === "pdf-split" && (
-        <label className={styles.field}>
-          <span>保存方式</span>
-
-          <select
-            disabled={busy}
-            value={options.individual ? "zip" : "pdf"}
-            onChange={event => {
-              return edit({
-                individual: event.target.value === "zip"
-              });
-            }}>
-            <option value="zip">逐页拆分为 ZIP</option>
-            <option value="pdf">选中页合并为 PDF</option>
-          </select>
-        </label>
+        <Segments
+          label="保存方式"
+          disabled={busy}
+          value={options.individual ? "zip" : "pdf"}
+          options={saveModes}
+          onChange={value => {
+            edit({
+              individual: value === "zip"
+            });
+          }} />
       )}
 
       {convert && (

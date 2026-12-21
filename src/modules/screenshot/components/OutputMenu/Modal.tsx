@@ -16,13 +16,14 @@ import {
 import styles from "./Modal.module.css";
 
 interface IProps {
+  inline?: boolean;
   title: string;
   close: () => void;
   children: ReactNode;
 }
 
 export default function Modal({
-  title, close, children
+  inline, title, close, children
 }: IProps): React.JSX.Element {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -36,6 +37,42 @@ export default function Modal({
     };
   }, []);
 
+  const header = (
+    <header>
+      <h2>
+        {title}
+      </h2>
+
+      <button
+        autoFocus={inline}
+        type="button"
+        title="关闭"
+        aria-label="关闭"
+        onClick={close}>
+        <X size={18} />
+      </button>
+    </header>
+  );
+
+  if (inline) {
+    return (
+      <section
+        className={`${styles.dialog} ${styles.inline}`}
+        aria-label={title}
+        onKeyDown={event => {
+          if (event.key !== "Escape" || event.nativeEvent.isComposing || event.defaultPrevented) {
+            return;
+          }
+
+          event.preventDefault();
+          close();
+        }}>
+        {header}
+        {children}
+      </section>
+    );
+  }
+
   return createPortal(
       <dialog
         ref={ref}
@@ -48,20 +85,7 @@ export default function Modal({
           event.preventDefault();
           close();
         }}>
-        <header>
-          <h2>
-            {title}
-          </h2>
-
-          <button
-            type="button"
-            title="关闭"
-            aria-label="关闭"
-            onClick={close}>
-            <X size={18} />
-          </button>
-        </header>
-
+        {header}
         {children}
       </dialog>,
       document.body

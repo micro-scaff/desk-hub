@@ -1,5 +1,11 @@
 .result {
-  display: block;
+  display: flex;
+  flex: 1;
+  min-height: 110px;
+  border-block: 1px solid var(--border);
+}
+
+.result textarea {
   flex: 1;
   padding: 14px 2px;
   border: 0;

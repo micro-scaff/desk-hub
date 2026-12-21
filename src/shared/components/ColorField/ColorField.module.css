@@ -1,0 +1,133 @@
+.trigger {
+  display: inline-grid;
+  flex-shrink: 0;
+  padding: 4px;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background: var(--surface);
+  width: 32px;
+  height: 32px;
+  vertical-align: middle;
+  place-items: stretch;
+}
+
+.trigger[data-color-field] > span {
+  display: block;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px #16162c24;
+  width: 100%;
+  height: 100%;
+}
+
+.trigger[data-color-field]:is(:hover:enabled, [aria-expanded="true"]) {
+  border-color: var(--accent-text);
+}
+
+.panel[data-floating-panel] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 14px;
+  width: 276px;
+  gap: 14px;
+}
+
+.panel .gradient {
+  position: relative;
+  padding: 0;
+  border-radius: 7px;
+  background-image: linear-gradient(transparent, #000), linear-gradient(to right, #fff, transparent);
+  width: 100%;
+  height: 122px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.gradient i {
+  position: absolute;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #0005,
+    0 1px 4px #0005;
+  width: 13px;
+  height: 13px;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.panel input.hue[type="range"] {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  width: 100%;
+  height: 12px;
+  appearance: none;
+}
+
+.hue::-webkit-slider-thumb {
+  border: 3px solid white;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #0004,
+    0 1px 4px #0004;
+  background: transparent;
+  width: 16px;
+  height: 16px;
+  appearance: none;
+}
+
+.swatches,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.panel .row button {
+  padding: 4px 12px;
+  min-height: 32px;
+}
+
+.panel .swatches button {
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #16162c24;
+  width: 20px;
+  height: 20px;
+}
+
+.panel .swatches button:is([aria-pressed="true"], :hover) {
+  outline: 1px solid var(--muted);
+  outline-offset: 2px;
+}
+
+.row i {
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  width: 32px;
+  height: 32px;
+}
+
+.row {
+  gap: 8px;
+}
+
+.panel .row input[type="text"] {
+  flex: 1;
+  padding: 4px 8px;
+  border: 1px solid var(--control-border);
+  border-radius: 7px;
+  background: var(--surface);
+  min-width: 0;
+  height: 32px;
+  font: 14px monospace;
+  text-transform: uppercase;
+}
+
+.panel small {
+  color: var(--danger);
+}

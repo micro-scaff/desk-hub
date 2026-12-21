@@ -23,7 +23,7 @@ import {
   useScreenshotSource
 } from "./hooks";
 import Workspace from "./components/Workspace/Workspace";
-import CaptureOptions from "./components/CaptureOptions/CaptureOptions";
+import CaptureIntro from "./components/Workspace/CaptureIntro";
 import styles from "./screenshot.module.css";
 
 interface IScreenshotProps {
@@ -137,28 +137,14 @@ export default function Screenshot({
           )}
           onExtractText={onExtractText} />
       ) : (
-        <>
-          <header className={styles.header}>
-            <h1>屏幕截图</h1>
-
-            <Workspace
-              load={load}
-              disabled={capturing} />
-
-            <button
-              className={styles.hotkey}
-              title="修改截图快捷键"
-              aria-label={`修改截图快捷键，当前为 ${hotkey}`}
-              onClick={onSettings}>
-              <kbd>
-                {hotkey}
-              </kbd>
-            </button>
-
-            <CaptureOptions
-              load={load}
-              capturing={capturing} />
-          </header>
+        <Workspace
+          load={load}
+          disabled={capturing}>
+          <CaptureIntro
+            load={load}
+            hotkey={hotkey}
+            onSettings={onSettings}
+            capturing={capturing} />
 
           <FileDrop
             title="拖入图片，开始标注"
@@ -166,7 +152,7 @@ export default function Screenshot({
             disabled={capturing}
             browse={openImage}
             paste={paste} />
-        </>
+        </Workspace>
       )}
 
       {dragging && <div className={styles.dropHint}>松开以编辑图片</div>}

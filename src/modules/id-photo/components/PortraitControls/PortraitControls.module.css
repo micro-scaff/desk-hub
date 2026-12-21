@@ -5,20 +5,21 @@
   border-bottom: 1px solid var(--border);
 }
 
-.colors button,
-.colors label {
+.colors > button,
+.colors > label {
   flex: 1;
   font-size: 13px;
   color: var(--muted);
 }
 
-.colors button[aria-pressed="true"] {
+.colors > label[data-custom="true"],
+.colors > button[aria-pressed="true"] {
   font-weight: 550;
   color: var(--text);
 }
 
-.colors button span,
-.colors input {
+.colors > button span,
+.colors [data-color-field] {
   display: grid;
   margin-bottom: 5px;
   border: 1px solid var(--border);
@@ -28,30 +29,10 @@
   place-items: center;
 }
 
-.colors button[aria-pressed="true"] span {
-  outline: 2px solid var(--accent);
+.colors > label[data-custom="true"] [data-color-field],
+.colors > button[aria-pressed="true"] span {
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
-}
-
-.format {
-  display: flex;
-  padding: 3px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  gap: 3px;
-}
-
-.format button {
-  flex: 1;
-  border-radius: 6px;
-  height: 32px;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.format button[aria-pressed="true"] {
-  background: var(--accent-soft);
-  color: var(--accent-text);
 }
 
 .note {
@@ -76,17 +57,7 @@
   align-items: center;
 }
 
-.colors input {
-  padding: 2px;
-  background: var(--surface);
-  cursor: pointer;
-}
-
-.colors label {
+.colors > label {
   min-width: 0;
   text-align: center;
-}
-
-.format button:last-child {
-  flex: 1.5;
 }

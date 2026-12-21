@@ -107,18 +107,16 @@ export default function useEditorActions({
   useEffect(() => {
     function keyDown(event: KeyboardEvent): void {
 
-      // 编辑文字和使用输入法时让出快捷键。选色后焦点仍留在颜色控件，需保留 Esc 等操作。
-      const input = event.target instanceof HTMLInputElement;
-
+      // 输入和浮层操作优先。关闭选色板后，Esc 仍可交回截图工具。
       if (
         event.defaultPrevented ||
+        event.target instanceof HTMLInputElement ||
         event.target instanceof HTMLTextAreaElement ||
         event.target instanceof HTMLSelectElement ||
         !canvasRef.current?.offsetWidth ||
         busy ||
         event.isComposing ||
-        (input && event.target.type !== "color") ||
-        document.querySelector("dialog[open]")
+        document.querySelector("dialog[open], [data-floating-panel]")
       ) {
         return;
       }
@@ -150,7 +148,7 @@ export default function useEditorActions({
         if (!event.repeat) {
           void output(event.shiftKey ? "quick" : "save");
         }
-      } else if (event.key === "Enter" && !input && !(event.target instanceof HTMLButtonElement)) {
+      } else if (event.key === "Enter" && !(event.target instanceof HTMLButtonElement)) {
         void output("copy");
       } else {
         return;

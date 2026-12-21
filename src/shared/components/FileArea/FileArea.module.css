@@ -10,19 +10,38 @@
   padding: 15px;
   border: 1px solid var(--border);
   border-radius: var(--panel-radius);
-  background: var(--bg);
+  box-shadow: var(--panel-shadow);
+  background: var(--surface);
 }
 
 .actions {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 8px;
 }
 
+.actions span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.actions .clear {
+  color: var(--danger);
+}
+
+.actions .clear:hover:enabled {
+  border-color: var(--danger);
+  background: var(--surface);
+}
+
 .overlay {
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   position: absolute;
   inset: 0;
   z-index: 5;
@@ -32,6 +51,16 @@
   font-size: 18px;
   font-weight: 600;
   color: var(--accent-text);
-  place-items: center;
+  gap: 10px;
   pointer-events: none;
+}
+
+.overlay svg {
+  width: 32px;
+  height: 32px;
+}
+
+.overlay[data-blocked="true"] {
+  border-color: var(--drop-border);
+  color: var(--muted);
 }

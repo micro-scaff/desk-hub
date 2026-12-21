@@ -3,11 +3,15 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  margin-bottom: 10px;
+  margin-bottom: 14px;
   border-radius: 12px;
   width: 46px;
   height: 46px;
-  cursor: default;
+  color: var(--text);
+}
+
+.brand:where(:enabled):hover {
+  background: var(--accent-faint);
 }
 
 .brand:disabled {
@@ -18,7 +22,7 @@
   flex: none;
   width: 29px;
   height: 32px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .brand span {

@@ -16,20 +16,7 @@
 }
 
 .panel {
-  position: fixed;
-  inset: auto;
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--panel-radius);
-  box-shadow: var(--shadow);
-  background: var(--surface);
   width: 346px;
-  color: var(--text);
-}
-
-.panel::backdrop {
-  background: transparent;
 }
 
 .panel form {
@@ -117,4 +104,8 @@
 .launcher[data-editing="true"] > button svg {
   width: 15px;
   height: 15px;
+}
+
+.launcher .more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
 }

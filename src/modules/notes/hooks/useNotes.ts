@@ -16,8 +16,11 @@ import {
 
 interface INotes {
   items: INote[];
+  ready: boolean;
+  busy: boolean;
   message: string;
-  setMessage: (message: string) => void;
+  retry: () => void;
+  run: (job: () => Promise<void>) => Promise<void>;
 }
 
 /** 编辑窗推送的数据优先，避免慢返回的初始快照覆盖最新输入。 */
@@ -25,12 +28,22 @@ export default function useNotes(): INotes {
   const [
     items,
     setItems
-  ] = useState<INote[]>([]);
+  ] = useState<INote[]>();
 
   const [
     message,
     setMessage
   ] = useState("");
+
+  const [
+    attempt,
+    setAttempt
+  ] = useState(0);
+
+  const [
+    busy,
+    setBusy
+  ] = useState(false);
 
   const api = window.deskHub;
 
@@ -40,6 +53,7 @@ export default function useNotes(): INotes {
     const off = api.onNotes(next => {
       current = false;
       setItems(next);
+      setMessage("");
     });
 
     api.
@@ -66,12 +80,36 @@ export default function useNotes(): INotes {
       off();
     };
   }, [
-    api
+    api,
+    attempt
   ]);
 
+  async function run(job: () => Promise<void>): Promise<void> {
+    if (busy || !items) {
+      return;
+    }
+
+    setMessage("");
+    setBusy(true);
+
+    try {
+      await job();
+    } catch (error) {
+      setMessage(describeError(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return {
-    items,
+    items: items ?? [],
+    ready: Boolean(items),
+    busy,
     message,
-    setMessage
+    run,
+    retry: () => {
+      setMessage("");
+      setAttempt(attempt + 1);
+    }
   };
 }

@@ -4,6 +4,10 @@ import {
   Trash2
 } from "lucide-react";
 
+import {
+  Select
+} from "@/shared/components";
+
 import useHistory from "./useHistory";
 import type {
   TAnnotation
@@ -12,12 +16,13 @@ import Modal from "../OutputMenu/Modal";
 import styles from "./Workspace.module.css";
 
 interface IProps {
+  inline: boolean;
   close: () => void;
   create: (file: Blob, marks?: TAnnotation[]) => void;
 }
 
 export default function HistoryPanel({
-  close, create
+  inline, close, create
 }: IProps): React.JSX.Element {
   const {
     busy, item, items, index, message, view, clearing, setClearing, setIndex, open, remove
@@ -25,6 +30,7 @@ export default function HistoryPanel({
 
   return (
     <Modal
+      inline={inline}
       title="截图历史"
       close={() => {
         if (!busy) {
@@ -50,23 +56,19 @@ export default function HistoryPanel({
               <ChevronLeft />
             </button>
 
-            <select
+            <Select
+              label="历史记录"
               value={index}
-              aria-label="历史记录"
               disabled={busy || Boolean(clearing)}
-              onChange={e => {
-                return setIndex(Number(e.target.value));
-              }}>
-              {items.map((entry, i) => {
-                return (
-                  <option
-                    key={entry.id}
-                    value={i}>
-                    {`${i + 1} · ${new Date(entry.created).toLocaleString()} ${entry.editable ? "副本" : ""}`}
-                  </option>
-                );
+              options={items.map((entry, i) => {
+                return {
+                  value: i,
+                  label: `${i + 1} · ${new Date(entry.created).toLocaleString()}${entry.editable ? " · 副本" : ""}`
+                };
               })}
-            </select>
+              onChange={value => {
+                return setIndex(Number(value));
+              }} />
 
             <button
               className="btn"
@@ -94,10 +96,9 @@ export default function HistoryPanel({
 
           {clearing ? (
             <>
-              <p>
-                确定
-                {clearing === "all" ? "清空全部截图历史" : "移除此条历史"}
-                ？另存的图片不受影响。
+              <p role="alert">
+                {clearing === "all" ? "确定清空全部截图历史？" : "确定移除此条历史？"}
+                另存的图片不受影响。
               </p>
 
               <footer>
@@ -111,12 +112,12 @@ export default function HistoryPanel({
                 </button>
 
                 <button
-                  className="btn primary"
+                  className="btn danger"
                   disabled={busy}
                   onClick={() => {
                     return void remove();
                   }}>
-                  确认移除
+                  {clearing === "all" ? "确认清空" : "确认移除"}
                 </button>
               </footer>
             </>

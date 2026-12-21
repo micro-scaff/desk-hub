@@ -1,17 +1,18 @@
 .form {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   position: relative;
   padding: 12px 12px 12px 18px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: var(--shadow);
+  border: 1px solid var(--control-border);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
   background: var(--surface);
   gap: 12px;
 }
 
 .form:focus-within {
-  border-color: var(--accent);
+  border-color: var(--focus-ring);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
@@ -26,7 +27,7 @@
 }
 
 .field:focus-within {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .field input {
@@ -45,11 +46,6 @@
   color: var(--muted);
 }
 
-.form > button {
-  border-radius: 9px;
-  min-height: 38px;
-}
-
 .form > button[type="submit"] {
   min-width: 88px;
 }
@@ -57,8 +53,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .form {
     transition:
-      border-color 0.15s,
-      box-shadow 0.15s;
+      border-color var(--fast),
+      box-shadow var(--fast);
   }
 }
 

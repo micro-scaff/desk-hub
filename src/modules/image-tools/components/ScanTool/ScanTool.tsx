@@ -12,14 +12,14 @@ import {
 import {
   FileArea,
   ImagePanel,
-  ImageWorkspace
+  ImageWorkspace,
+  Segments
 } from "@/shared/components";
 
 import useScanQueue from "../../hooks/useScanQueue";
 import useScanExport from "../../hooks/useScanExport";
 import type {
   ITool,
-  TScanFormat,
   TScanView
 } from "../../types";
 import ImageList from "../ImageList/ImageList";
@@ -92,26 +92,27 @@ export default function ScanTool({
         </button>
       ) : (
         <>
-          <select
-            className="btn"
-            aria-label="导出格式"
+          <Segments
+            label="导出格式"
+            className={styles.formats}
+            hideLabel
             value={output.format}
             disabled={disabled}
-            onChange={event => {
-              output.setFormat(event.target.value as TScanFormat);
-            }}>
-            <option value="png">
-              {multi ? "PNG · ZIP" : "PNG"}
-            </option>
-
-            <option value="jpg">
-              {multi ? "JPG · ZIP" : "JPG"}
-            </option>
-
-            <option value="pdf">
-              {multi ? "合并 PDF" : "PDF"}
-            </option>
-          </select>
+            onChange={output.setFormat}
+            options={[
+              {
+                value: "png",
+                label: multi ? "PNG · ZIP" : "PNG"
+              },
+              {
+                value: "jpg",
+                label: multi ? "JPG · ZIP" : "JPG"
+              },
+              {
+                value: "pdf",
+                label: multi ? "合并 PDF" : "PDF"
+              }
+            ]} />
 
           <button
             className="btn primary"

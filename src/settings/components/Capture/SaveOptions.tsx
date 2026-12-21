@@ -1,3 +1,11 @@
+import {
+  Check
+} from "lucide-react";
+
+import {
+  Segments
+} from "@/shared/components";
+
 import settings from "../../Settings.module.css";
 import type IOptions from "./IOptions";
 import SaveDirectory from "./SaveDirectory";
@@ -8,6 +16,18 @@ const titles = {
   pin: "贴图",
   extract: "提取文字"
 };
+
+const retention = [
+  1,
+  7,
+  30,
+  90
+].map(days => {
+  return {
+    value: days,
+    label: `${days} 天`
+  };
+});
 
 const choices = [
   "copy",
@@ -55,7 +75,10 @@ export default function SaveOptions({
           </small>
         </span>
 
-        <div className={styles.choices}>
+        <div
+          className={styles.choices}
+          role="group"
+          aria-label="自动保存截图的操作">
           {choices.map(action => {
             return (
               <button
@@ -66,6 +89,10 @@ export default function SaveOptions({
                 onClick={() => {
                   return toggle(action);
                 }}>
+                <Check
+                  strokeWidth={2.5}
+                  aria-hidden />
+
                 {titles[action]}
               </button>
             );
@@ -81,30 +108,18 @@ export default function SaveOptions({
 
         <div className={styles.choices}>
           {prefs.disk && (
-            <select
-              aria-label="历史保留天数"
+            <Segments
+              label="历史保留天数"
+              hideLabel
+              className={styles.days}
               value={prefs.days}
+              options={retention}
               disabled={busy}
-              onChange={e => {
-                return void run(output.update({
-                  days: Number(e.target.value)
+              onChange={days => {
+                void run(output.update({
+                  days
                 }));
-              }}>
-              {[
-                1,
-                7,
-                30,
-                90
-              ].map(day => {
-                return (
-                  <option
-                    key={day}
-                    value={day}>
-                    {`${day} 天`}
-                  </option>
-                );
-              })}
-            </select>
+              }} />
           )}
 
           <input

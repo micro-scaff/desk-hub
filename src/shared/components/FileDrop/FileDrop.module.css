@@ -1,47 +1,60 @@
 .zone {
-  display: flex;
+  display: grid;
   flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   position: relative;
   padding: 20px 12px;
   border: 1px dashed var(--drop-border);
   border-radius: var(--panel-radius);
-  background: var(--accent-faint);
+  box-shadow: var(--panel-shadow);
+  background: var(--surface);
+  min-height: 240px;
   text-align: center;
-  gap: 7px;
-  container-type: inline-size;
+  container-type: size;
   isolation: isolate;
+  place-items: center;
+  transition:
+    border-color var(--standard),
+    background-color var(--standard);
 }
 
 .zone::before {
   content: "";
   position: absolute;
-  opacity: 0.15;
+  inset: 0;
+  opacity: 0.13;
   z-index: -1;
   background-image: radial-gradient(var(--accent-text) 0.8px, transparent 1px);
   background-position: center;
-  background-size: 17px 17px;
-  inset: 0;
+  background-size: 18px 18px;
+  mask-image: radial-gradient(ellipse 60% 52% at 50% 35%, #000, transparent);
   pointer-events: none;
-  mask-image: radial-gradient(ellipse 75% 60% at 50% 35%, #000, transparent 78%);
 }
 
-.zone > svg {
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.content > svg {
   margin-bottom: 6px;
+  width: clamp(148px, 34cqw, 198px);
+  height: auto;
   color: var(--accent-text);
 }
 
-.zone strong {
-  font-size: 18px;
+.content h2 {
+  font-size: clamp(18px, 3cqw, 21px);
   font-weight: 600;
 }
 
-.zone p {
+.content p {
+  max-width: 28em;
   line-height: 1.6;
-  font-size: 13px;
   color: var(--muted);
+  text-wrap: balance;
 }
 
 .actions {
@@ -49,54 +62,90 @@
   flex-wrap: wrap;
   justify-content: center;
   margin-top: 16px;
-  gap: 10px;
+  gap: 12px;
 }
 
 .actions button {
-  box-shadow: 0 1px 3px #00000008;
+  min-height: 40px;
+  padding-inline: 16px;
 }
 
-.actions .browse {
+.actions .secondary {
   border-color: transparent;
   background: var(--accent-soft);
   font-weight: 600;
   color: var(--accent-text);
 }
 
-.actions .browse:hover:not(:disabled) {
+.actions .secondary:hover:enabled {
   border-color: var(--accent-text);
   background: var(--accent-soft);
 }
 
-/* 文档支持整区点击，图片选择限于「打开图片」按钮。 */
-.zone[data-kind="pdf"] .browse::after {
+.zone[data-primary="false"] .content > svg {
+  width: clamp(104px, 36cqh, 154px);
+}
+
+.zone[data-primary="false"] h2 {
+  font-size: 18px;
+}
+
+/* 用同一个原生按钮覆盖空态导入区，支持整区点击且只有一个键盘焦点。 */
+.actions .browse:enabled::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: var(--panel-radius);
 }
 
-.zone[data-kind="pdf"]:has(.browse:hover:enabled) {
+.zone:has(.browse:focus-visible),
+.zone:has(.browse:hover:enabled) {
   border-color: var(--accent-text);
+  background: var(--accent-faint);
 }
 
+/* 粘贴始终是独立的按钮，不能被文件选择的点击区遮住。 */
 .paste {
   position: relative;
+  z-index: 1;
 }
 
 .paste kbd {
+  padding: 2px 5px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg);
   font:
     500 12px/1.3 system-ui,
     sans-serif;
   color: var(--muted);
 }
 
-@container (max-width: 335px) {
+@container (max-width: 315px) {
+  .content p {
+    font-size: 13px;
+  }
+
   .actions button {
     padding-inline: 11px;
   }
 
   .paste kbd {
     display: none;
+  }
+}
+
+@container (max-height: 300px) {
+  .content {
+    gap: 5px;
+  }
+
+  .zone .content > svg {
+    margin-bottom: 2px;
+    width: clamp(84px, 35cqh, 120px);
+  }
+
+  .actions {
+    margin-top: 10px;
   }
 }

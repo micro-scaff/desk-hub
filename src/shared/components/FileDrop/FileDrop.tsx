@@ -1,3 +1,6 @@
+import {
+  useId
+} from "react";
 import type {
   JSX
 } from "react";
@@ -15,56 +18,67 @@ interface IDropProps {
   title: string;
   hint: string;
   disabled: boolean;
+  primary?: boolean;
   browse: () => void;
   paste?: () => void;
 }
 
 export default function FileDrop({
-  title, hint, disabled, documentType, browse, paste
+  title, hint, disabled, primary, documentType, browse, paste
 }: IDropProps): JSX.Element {
-  const shortcut = window.deskHub.mac ? "⌘ V" : "Ctrl V";
+  const hintId = useId();
+
+  const {
+    mac
+  } = window.deskHub;
+
+  const shortcut = mac ? "⌘ V" : "Ctrl V";
 
   const kind = documentType ? "pdf" : "image";
 
   return (
     <div
       className={styles.zone}
-      data-kind={kind}>
-      <FileArtwork kind={kind} />
+      data-primary={Boolean(primary)}>
+      <div className={styles.content}>
+        <FileArtwork kind={kind} />
 
-      <strong>
-        {title}
-      </strong>
+        <h2>
+          {title}
+        </h2>
 
-      <p>
-        {hint}
-      </p>
+        <p id={hintId}>
+          {hint}
+        </p>
 
-      <div className={styles.actions}>
-        <button
-          type="button"
-          className={`btn ${styles.browse}`}
-          disabled={disabled}
-          onClick={browse}>
-          <FolderOpen />
-          {documentType ? `选择 ${documentType}` : "打开图片"}
-        </button>
-
-        {paste && (
+        <div className={styles.actions}>
           <button
             type="button"
-            className={`btn ${styles.paste}`}
-            title={`粘贴图片 (${shortcut})`}
+            className={`btn ${styles.browse} ${primary ? "primary" : styles.secondary}`}
+            aria-describedby={hintId}
             disabled={disabled}
-            onClick={paste}>
-            <Clipboard />
-            粘贴图片
-
-            <kbd aria-hidden>
-              {shortcut}
-            </kbd>
+            onClick={browse}>
+            <FolderOpen aria-hidden />
+            {documentType ? `选择 ${documentType}` : "打开图片"}
           </button>
-        )}
+
+          {paste && (
+            <button
+              type="button"
+              className={`btn ${styles.paste}`}
+              aria-keyshortcuts={mac ? "Meta+V" : "Control+V"}
+              title={`粘贴图片 (${shortcut})`}
+              disabled={disabled}
+              onClick={paste}>
+              <Clipboard aria-hidden />
+              粘贴图片
+
+              <kbd aria-hidden>
+                {shortcut}
+              </kbd>
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

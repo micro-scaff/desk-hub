@@ -2,21 +2,39 @@ import type {
   ReactElement
 } from "react";
 
+import {
+  Segments,
+  Slider
+} from "@/shared/components";
+
 import type {
   IFilterProps
 } from "../../types";
+
+const inks = [
+  {
+    value: "",
+    label: "保留原色"
+  },
+  {
+    value: "#101010",
+    label: "黑色"
+  },
+  {
+    value: "#113c91",
+    label: "蓝色"
+  }
+];
 
 export default function SignatureOptions({
   options, update
 }: IFilterProps): ReactElement {
   return (
     <>
-
       <label>
         {`提取阈值 · ${options.threshold}`}
 
-        <input
-          type="range"
+        <Slider
           min={30}
           max={255}
           value={options.threshold}
@@ -30,22 +48,16 @@ export default function SignatureOptions({
 
       <p>笔画太淡时调高阈值，背景有杂点时调低阈值。</p>
 
-      <label>
-        <span>笔迹颜色</span>
-
-        <select
-          value={options.ink}
-          onChange={event => {
-            update({
-              ...options,
-              ink: event.target.value
-            });
-          }}>
-          <option value="">保留原色</option>
-          <option value="#101010">黑色</option>
-          <option value="#113c91">蓝色</option>
-        </select>
-      </label>
+      <Segments
+        label="笔迹颜色"
+        value={options.ink}
+        options={inks}
+        onChange={ink => {
+          update({
+            ...options,
+            ink
+          });
+        }} />
 
       <label>
         <input

@@ -18,13 +18,21 @@ import type {
   IImageInput
 } from "@/shared/utils/image";
 
+interface ISettingsEntry {
+  section?: "general" | "tools";
+  revision: number;
+}
+
 interface IToolNavigation {
+  settings?: ISettingsEntry;
+  expanded: boolean;
+  setExpanded: (open: boolean) => void;
   page: TPage;
   backTarget: TToolId | undefined;
   opened: Set<TPage>;
   visible: TToolId[];
   image?: IImageInput & { id: string };
-  navigate: (page: TPage) => void;
+  navigate: (page: TPage, section?: ISettingsEntry["section"]) => void;
   extract: (blob: Blob) => void;
 }
 
@@ -45,11 +53,13 @@ export function useToolNavigation(enabled: ISettings["enabled"]): IToolNavigatio
   ] = useState(home);
 
   const [
-    settingsOpen,
-    setSettingsOpen
-  ] = useState(first === "settings");
+    settings,
+    setSettings
+  ] = useState<ISettingsEntry | undefined>(first === "settings" ? {
+    revision: 0
+  } : undefined);
 
-  const page = settingsOpen || !tool ? "settings" : tool;
+  const page = settings || !tool ? "settings" : tool;
 
   // 记录已打开的页面，切换工具时保留页面上的编辑状态。
   const [
@@ -66,10 +76,27 @@ export function useToolNavigation(enabled: ISettings["enabled"]): IToolNavigatio
     setImage
   ] = useState<IToolNavigation["image"]>();
 
-  const navigate = useCallback((next: TPage) => {
-    setSettingsOpen(next === "settings");
+  const [
+    expanded,
+    setExpanded
+  ] = useState(false);
 
-    if (next !== "settings") {
+  const navigate = useCallback((next: TPage, section?: ISettingsEntry["section"]) => {
+
+    // 托盘和识别也可以再次打开同一页，不应让工具箱挡住新的结果。
+    setExpanded(false);
+
+    if (next === "settings") {
+      setSettings(previous => {
+
+        // 普通入口保留当前设置页。指定入口始终定位到对应分区。
+        return !section && previous ? previous : {
+          section,
+          revision: (previous?.revision ?? 0) + 1
+        };
+      });
+    } else {
+      setSettings(undefined);
       setTool(next);
     }
 
@@ -126,6 +153,9 @@ export function useToolNavigation(enabled: ISettings["enabled"]): IToolNavigatio
 
   return {
     page,
+    settings,
+    expanded,
+    setExpanded,
     backTarget: tool && visible.includes(tool) ? tool : home,
     opened,
     visible,

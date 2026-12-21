@@ -4,6 +4,10 @@ import {
   useRef
 } from "react";
 
+import {
+  Select
+} from "@/shared/components";
+
 import type {
   IRect,
   IPoint
@@ -52,10 +56,6 @@ export default function SizeDialog(props: IProps): React.JSX.Element {
   const ref = useRef<HTMLDialogElement>(null);
 
   const {
-    dip, select, close
-  } = props;
-
-  const {
     edits, edit, target, lock
   } = useDimensions({
     ...props,
@@ -71,13 +71,13 @@ export default function SizeDialog(props: IProps): React.JSX.Element {
       ref={ref}
       className={styles.dialog}
       aria-label="调整选区"
-      onClose={close}>
+      onClose={props.close}>
       <form onSubmit={event => {
         event.preventDefault();
 
         if (target) {
           setRatio?.(lock);
-          select(target);
+          props.select(target);
           ref.current?.close();
         }
       }}>
@@ -90,7 +90,7 @@ export default function SizeDialog(props: IProps): React.JSX.Element {
             <NumberField
               label="选区宽度"
               value={edits.w}
-              dip={dip}
+              dip={props.dip}
               field="w"
               set={edit} />
           </label>
@@ -101,56 +101,53 @@ export default function SizeDialog(props: IProps): React.JSX.Element {
             <NumberField
               label="选区高度"
               value={edits.h}
-              dip={dip}
+              dip={props.dip}
               field="h"
               set={edit} />
           </label>
 
-          {dip ? "DIP" : "px"}
+          {props.dip ? "DIP" : "px"}
         </div>
 
         <label>
           <span>固定锚点</span>
 
-          <select
+          <Select
+            label="固定锚点"
             value={edits.anchor}
-            onChange={event => {
-              return edit({
-                anchor: Number(event.target.value)
-              });
-            }}>
-            {anchors.map((item, index) => {
-              return (
-                <option
-                  key={item}
-                  value={index}>
-                  {item}
-                </option>
-              );
+            options={anchors.map((label, value) => {
+              return {
+                label,
+                value
+              };
             })}
-          </select>
+            onChange={value => {
+              return edit({
+                anchor: Number(value)
+              });
+            }} />
         </label>
 
         <label>
           <span>长宽比</span>
 
-          <select
+          <Select
+            label="长宽比"
             value={edits.mode}
-            onChange={event => {
-              return edit({
-                mode: event.target.value
-              });
-            }}>
-            {ratio && <option value="保留比例">保留已锁定比例</option>}
-
-            {modes.map(item => {
-              return (
-                <option key={item}>
-                  {item}
-                </option>
-              );
+            options={(ratio ? [
+              "保留比例",
+              ...modes
+            ] : modes).map(value => {
+              return {
+                value,
+                label: value === "保留比例" ? "保留已锁定比例" : value
+              };
             })}
-          </select>
+            onChange={mode => {
+              return edit({
+                mode
+              });
+            }} />
         </label>
 
         {edits.mode === "自定义" && (
