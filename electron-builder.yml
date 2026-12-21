@@ -22,7 +22,7 @@ asarUnpack:
   - node_modules/sharp/build/Release/**/*
   - node_modules/@img/**/*
 npmRebuild: false
-afterPack: scripts/check-win.mjs
+afterPack: scripts/office/afterPack.mjs
 mac:
   files:
     - out/**/*

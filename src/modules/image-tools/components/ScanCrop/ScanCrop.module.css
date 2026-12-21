@@ -1,0 +1,45 @@
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1;
+  margin: 12px;
+  min-height: 0;
+  place-items: center;
+}
+
+.frame {
+  position: relative;
+  box-shadow: var(--shadow);
+  width: 0;
+  height: 0;
+  color: var(--accent);
+}
+
+.frame img,
+.frame svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.frame button {
+  position: absolute;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 5px #0009;
+  background: var(--accent);
+  width: 21px;
+  height: 21px;
+  cursor: grab;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+}
+
+.frame button:hover,
+.frame button:active {
+  cursor: grabbing;
+  transform: translate(-50%, -50%) scale(1.2);
+}

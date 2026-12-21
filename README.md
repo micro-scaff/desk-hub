@@ -47,6 +47,12 @@ npm start
 
 首次构建需要联网下载依赖和 Electron 运行时。Windows 打包脚本在临时目录里按架构依次安装锁定的依赖，分别检查程序、原生模块和 DLL 的实际架构，并核对本地推理所需的文件。两套程序都通过检查后，NSIS 才会把它们打进同一个安装包。
 
+发行包内置独立的 LibreOffice，用户无需另行安装。打包时由 [scripts/office](scripts/office) 下载对应发行文件到 `.cache/libreoffice/`，每次校验 SHA-256 后展开到应用资源目录 `office/`。macOS 使用系统磁盘工具，Windows 使用 MSI 管理映像。若在 Mac 上交叉构建 Windows 包，需先安装提供 `msiextract` 的 `msitools`。在目标系统上打包时，脚本还会用内置程序实际转换 Word 和 PPT 样例，检查页数和文字。
+
+开发和预览也只用内置 LibreOffice。`npm run dev` 和 `npm start` 首次启动时准备同版本的引擎，后续复用 `.cache/office-runtime/`。如准备失败，可执行 `node scripts/office/development.mjs` 单独重试。
+
+Apple Silicon 和常规 Windows x64 使用 LibreOffice 26.8.3，常规 Windows 32 位使用 25.8.7，Win7 SP1 使用 25.2.7。旧版只建议处理可信文件。更新引擎时同步更新 [发行信息与校验值](scripts/office/release.mjs)。原始许可文件随程序保留，`office/NOTICE.txt` 中提供对应版本源码地址。参见 [LibreOffice 许可](https://www.libreoffice.org/licenses/)。
+
 文字识别和证件照抠图均可离线使用。普通 Windows x64 版优先使用原生 ONNX Runtime。如果原生模块因缺少系统运行库等原因无法加载，应用会自动切换到随包提供的单线程 WebAssembly，处理速度可能较慢。模型文件损坏等错误仍会正常报告。普通 32 位版和 Win7 兼容版直接使用 WebAssembly。
 
 ### GitHub 自动发布
@@ -69,19 +75,21 @@ Win7 版的图片处理仍需系统提供通用 C 运行库。若提示缺少 `a
 
 点击左上角的 DeskHub 标志返回首页，即「全部」列表中第一个已启用的工具（默认是「屏幕截图」）。调整收藏顺序不会改变首页。点击「设置」标题左侧的返回箭头可回到刚才使用的工具。若该工具已停用，则返回首页。
 
-左侧固定显示图标栏，默认收藏「屏幕截图」「滚动截图」和「图片转文字」。悬停或用键盘聚焦图标可查看工具名。点击「全部」按分类浏览工具，点名称打开工具，点星标收藏或取消收藏。面板会保持打开，方便连续操作。
+在「设置 → 外观 → 侧边栏显示方式」中可以选择「仅图标」或「图标 + 名称」，切换后立即生效并自动保存。默认使用「仅图标」，悬停或用键盘聚焦图标可查看工具名。选择「图标 + 名称」后，侧边栏会展开，在图标右侧显示工具名。
+
+侧边栏默认收藏「屏幕截图」「滚动截图」和「图片转文字」。点击「全部」（展开时为「全部工具」）按分类浏览工具，点名称打开工具，点星标收藏或取消收藏。面板会保持打开，方便连续操作。
 
 在「全部 → 已收藏」中点上下箭头调整顺序，可点底部的「撤销」恢复上一步。取消所有收藏后，点侧栏的加号可重新添加。工具的启用状态仍在「设置 → 工具管理」中调整。停用后，工具从「全部」、侧栏和托盘中隐藏，重新启用后恢复原收藏位置。
 
 按 `⌘ K`（Windows 上按 `Ctrl K`）打开搜索框，输入工具名、分类或英文标识（如 OCR）查找已启用的工具。用 ↑ 和 ↓ 进入结果列表，用方向键选择工具，按 Enter 打开，按 Esc 关闭面板。若已将这组快捷键用于截图，搜索时再加按 Shift。
 
-| 分类       | 工具                                                                                |
-| ---------- | ----------------------------------------------------------------------------------- |
-| 截图与识别 | 屏幕截图、滚动截图、图片转文字                                                      |
-| 图片处理   | 证件照制作、身份证排版、批量加水印、图片拼接、扫描件优化、签名提取                  |
-| PDF 文档   | 图片转 PDF、PDF 合并、PDF 拆分、PDF 加水印、PDF 提取文字、PDF 转 Word、PDF 转 Excel |
-| 文字与文件 | 批量重命名、文字格式清理、信息提取、敏感信息脱敏、身份证信息校验                    |
-| 日常办公   | 日历、桌面便签、待办事项、桌面宠物                                                  |
+| 分类       | 工具                                                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 截图与识别 | 屏幕截图、滚动截图、图片转文字                                                                                            |
+| 图片处理   | 证件照制作、身份证排版、批量加水印、图片拼接、扫描件优化、签名提取                                                        |
+| 文档处理   | Word 转 PDF、Word 转图片、PPT 转图片、图片转 PDF、PDF 合并、PDF 拆分、PDF 加水印、PDF 提取文字、PDF 转 Word、PDF 转 Excel |
+| 文字与文件 | 批量重命名、文字格式清理、信息提取、敏感信息脱敏、身份证信息校验                                                          |
+| 日常办公   | 日历、桌面便签、待办事项、桌面宠物                                                                                        |
 
 - 默认截图快捷键为 macOS 的 `⌘ Shift 2` 和 Windows 的 `Alt Shift S`。首次在 macOS 截图时，按系统提示授予屏幕录制权限。框选后可直接编辑，按 Esc 取消。
 - 在「设置 → 通用 → 截图快捷键」点击当前按键即可录制，按 Esc 取消。也可以点「手动设置」选择修饰键和主键。普通单键可能影响其他应用输入，需确认后才会启用。注册失败时保留原快捷键。
@@ -172,10 +180,20 @@ Win7 版的图片处理仍需系统提供通用 C 运行库。若提示缺少 `a
 - **证件照制作**支持换底、缩放和移动。可选一寸、二寸、小二寸、原始尺寸或自定义像素，保存为 PNG、JPG 或六寸排版 PDF。
 - **身份证排版**先裁去证件四周多余的背景，再按正反面顺序导入，生成 A4 版面。打印时选择实际大小。
 - **批量加水印**可复用文字或图片水印，多图结果导出为 ZIP。**图片拼接**支持横排、竖排和网格布局。
-- **扫描件优化**支持旋转、纠偏与黑白、灰度处理。**签名提取**可调整笔迹和背景分离效果，导出透明 PNG。
+- **签名提取**可调整笔迹和背景分离效果，导出透明 PNG。
 
-### PDF 文档
+### 扫描件优化
 
+1. 拖入、粘贴或选择文档照片。每张照片尽量拍全一张平整纸的四角，纸张与桌面有色差时更容易识别。
+2. 工具自动裁去纸外背景并拉正透视。切换「原图」「裁剪」「扫描效果」检查结果。在「裁剪」中可拖动四角或用方向键微调。无法可靠判断边缘时保留整图。对已裁好的文件可关闭自动裁纸。
+3. 默认使用「彩色增强」，可调去阴影、背景提白和清晰度，保留红章、彩色批注等内容。也可切换原色、灰度、黑白模式。角度、裁剪范围分别按页保存，可把增强设置应用到所有页面。
+4. 调整页面顺序后导出 PNG、JPG 或 PDF。多张图片会打包为 ZIP，PDF 使用横向或纵向 A4 按比例合并。单批最多 100 页，编码后的图片合计不超过 120 MB。
+
+### 文档处理
+
+- **Word 转 PDF、Word 转图片**接受 DOC、DOCX，**PPT 转图片**接受 PPT、PPTX。可以批量拖入，单份最大 100 MB。先预览排版，选择当前文档并输入页码，如 `1-3,5`，留空则导出全部。转换只使用临时副本，结束或取消时清理。受密码保护的文档请先解密。
+- 图片可选 PNG 或 JPG，标准、高清、超清的长边分别为 1600、2400、3840 像素。逐页导出时文件名带原页码，长图按每份文档等宽拼接，超过画布上限时自动缩小。单个结果直接另存，多个结果可打包 ZIP 或选文件夹。同名文件自动加序号。ZIP 内容达到 240 MB 时请使用文件夹。
+- 幻灯片按静态页面输出，不包含动画和音视频。缺少原字体、复杂图表或特殊排版可能造成差异，请核对预览。转换只使用 DeskHub 内置的 LibreOffice，文件缺失时请修复安装。
 - 图片转 PDF 和 PDF 合并按队列顺序处理。拆分时可以输入 `1-3,5,7`，输出选页 PDF 或逐页打包的 ZIP。PDF 加水印支持为指定页面添加文字水印。请先解密受密码保护的文件。
 - 提取文字、转 Word 和转 Excel 时优先读取文字层，缺少文字时使用本地 OCR，也可以强制识别。Word 输出带分页的可编辑文字，图片和复杂版式不会保留。Excel 每页生成一张工作表，按文字位置推断列，扫描页按识别出的空白分列。复杂表格需要复核。
 
@@ -408,13 +426,16 @@ desk-hub/
 │   │   │   │   ├── CollectionTool/
 │   │   │   │   │   └── CollectionTool.tsx           # 多图导入、预览和导出
 │   │   │   │   ├── DocumentTool/
-│   │   │   │   │   └── DocumentTool.tsx             # 扫描件优化和签名提取工作区
+│   │   │   │   │   └── DocumentTool.tsx             # 签名提取工作区
 │   │   │   │   ├── Gallery/
 │   │   │   │   │   ├── Gallery.tsx                  # 多图预览与选择
 │   │   │   │   │   └── Gallery.module.css
 │   │   │   │   ├── ImageList/
 │   │   │   │   │   ├── ImageList.tsx                # 管理已导入的图片及顺序
 │   │   │   │   │   └── ImageList.module.css
+│   │   │   │   ├── ScanTool/                        # 多页扫描工作区
+│   │   │   │   ├── ScanCrop/                        # 拖动纸张四角
+│   │   │   │   ├── ScanPreview/                     # 原图、裁剪和扫描结果
 │   │   │   │   ├── ScanOptions/
 │   │   │   │   │   └── ScanOptions.tsx              # 调整扫描件颜色与角度
 │   │   │   │   ├── SignatureOptions/
@@ -424,19 +445,23 @@ desk-hub/
 │   │   │   ├── hooks/                               # 交互逻辑
 │   │   │   │   ├── index.ts                         # 统一导出交互逻辑
 │   │   │   │   ├── useCollection.ts                 # 管理图片集合和文件导入
+│   │   │   │   ├── useScanQueue.ts                  # 按页管理纸张检测与调整
+│   │   │   │   ├── useScanExport.ts                 # 保存图片、图片包和多页 PDF
 │   │   │   │   └── useComposition.ts                # 根据参数生成排版预览
+│   │   │   ├── scan/                                # 纸张识别、透视采样和彩色增强 Worker
 │   │   │   ├── types/                               # 类型定义
 │   │   │   │   ├── index.ts                         # 统一导出类型定义
 │   │   │   │   ├── IAsset.ts                        # 已导入的图片及尺寸信息
 │   │   │   │   ├── IFilterProps.ts                  # 图像过滤选项的组件属性
-│   │   │   │   ├── IFilters.ts                      # 扫描和签名处理参数
+│   │   │   │   ├── IFilters.ts                      # 签名处理参数
 │   │   │   │   ├── IMontage.ts                      # 多图排版参数
 │   │   │   │   └── ITool.ts                         # 图片工具页面属性
 │   │   │   └── utils/                               # 工具函数
 │   │   │       ├── index.ts                         # 统一导出工具函数
 │   │   │       ├── archiveImages.ts                 # 将多张水印图片打包为 ZIP
 │   │   │       ├── cards.ts                         # 按证件大小排版正反面
-│   │   │       ├── filterDocument.ts                # 将扫描或签名处理应用到画布
+│   │   │       ├── filterDocument.ts                # 将签名处理应用到画布
+│   │   │       ├── exportScans.ts                   # 顺序编码和合并扫描页
 │   │   │       ├── layout.ts                        # 计算多图排版的位置和尺寸
 │   │   │       ├── markImage.ts                     # 向单张图片绘制选定水印
 │   │   │       ├── readAsset.ts                     # 读取并校验图片素材
@@ -444,6 +469,12 @@ desk-hub/
 │   │   │       ├── signaturePixels.ts               # 分离签名笔迹与纸张背景
 │   │   │       ├── skewAngle.ts                     # 估计扫描件倾斜角度
 │   │   │       └── stitch.ts                        # 在画布上拼接多张图片
+│   │   ├── office/                                  # Word 转 PDF、Word 和 PPT 转图片
+│   │   │   ├── components/                          # 文件队列、页面预览和输出设置
+│   │   │   ├── hooks/                               # 管理转换进度、取消和引擎状态
+│   │   │   ├── main/                                # 内置排版引擎与文件夹保存
+│   │   │   ├── services/                            # 选页、逐页渲染、长图与 ZIP
+│   │   │   └── preload.ts                           # 文档转换桥接
 │   │   ├── pdf/                                     # PDF 合并、拆分、水印与格式转换
 │   │   │   ├── index.tsx                            # 组合文件队列、选项与页面预览
 │   │   │   ├── components/                          # 页面组件
@@ -482,13 +513,10 @@ desk-hub/
 │   │   │   │   ├── convertFiles.ts                  # 按工具类型调度文档转换
 │   │   │   │   ├── loadPdf.ts                       # 读取待修改的 PDF 文件
 │   │   │   │   ├── mergeFiles.ts                    # 按顺序合并 PDF 或图片
-│   │   │   │   ├── previewPage.ts                   # 生成指定页面的预览图
 │   │   │   │   ├── queueItems.ts                    # 检查输入文件并构建队列
 │   │   │   │   ├── readPages.ts                     # 提取原生文字或调用本地 OCR
-│   │   │   │   ├── renderPage.ts                    # 将 PDF 页面绘制到画布
 │   │   │   │   ├── splitFile.ts                     # 提取页码范围或逐页打包
 │   │   │   │   ├── watermarkPdf.ts                  # 将文字水印写入指定页
-│   │   │   │   ├── withPdf.ts                       # 管理 PDF.js 文档和本地资源
 │   │   │   │   ├── writeExcel.ts                    # 将识别的表格行写入 XLSX
 │   │   │   │   └── writeWord.ts                     # 将分段文本与分页写入 DOCX
 │   │   │   └── utils/                               # 工具函数
@@ -496,7 +524,6 @@ desk-hub/
 │   │   │       ├── actions.ts                       # 各工具的操作和导出提示
 │   │   │       ├── normalizeText.ts                 # 清理导出文本中的特殊字符
 │   │   │       ├── options.ts                       # PDF 工具默认选项
-│   │   │       ├── pageNumbers.ts                   # 解析和校验页码范围
 │   │   │       └── textRows.ts                      # 按文字位置推断行列
 │   │   ├── rename/                                  # 批量重命名
 │   │   │   ├── index.tsx                            # 选择文件、预览和应用改名
@@ -716,7 +743,9 @@ desk-hub/
 │   │       │   │   ├── App.tsx                      # 组合侧边栏、工具页面与快捷键提示
 │   │       │   │   └── App.module.css
 │   │       │   ├── Sidebar/
-│   │       │   │   ├── Sidebar.tsx                  # 固定图标栏、收藏与设置入口
+│   │       │   │   ├── Sidebar.tsx                  # 侧边栏、收藏与设置入口
+│   │       │   │   ├── SidebarError.tsx             # 收藏保存失败提示
+│   │       │   │   ├── SidebarError.module.css
 │   │       │   │   └── Sidebar.module.css
 │   │       │   ├── ToolSearch/
 │   │       │   │   ├── ToolSearch.tsx               # 全部工具、搜索与收藏管理
@@ -789,6 +818,7 @@ desk-hub/
 │   │   │   ├── useImageResult.ts                    # 管理图像预览结果和释放资源
 │   │   │   └── useWatermarkSource.ts                # 保留文字及图片草稿，处理异步换图
 │   │   ├── utils/                                   # 共用工具函数
+│   │   │   ├── pdf/                                 # 共享页码解析、PDF.js 生命周期、预览和渲染
 │   │   │   ├── image/                               # 公共图像处理
 │   │   │   │   ├── index.ts                         # 统一导出公共图像处理
 │   │   │   │   ├── canvasBytes.ts                   # 将画布编码为 PNG 或 JPG
@@ -840,7 +870,8 @@ desk-hub/
 │   │   │   │   ├── LoginItem.tsx                    # 开机启动开关与系统授权提示
 │   │   │   │   └── General.module.css
 │   │   │   ├── ModePicker/
-│   │   │   │   ├── ModePicker.tsx                   # 主题模式预览与选择
+│   │   │   │   ├── ModePicker.tsx                   # 主题和侧边栏显示方式选择
+│   │   │   │   ├── SidebarPreview.tsx               # 两种侧边栏布局预览
 │   │   │   │   └── ModePicker.module.css
 │   │   │   └── ToolSettings/
 │   │   │       ├── ToolSettings.tsx                 # 工具开关列表
@@ -855,6 +886,7 @@ desk-hub/
 │   │   │   ├── normalizeShortcut.ts                 # 校验快捷键并统一修饰键顺序
 │   │   │   └── parseSettings.ts                     # 读取有效字段并补齐默认值
 │   │   ├── SettingsNav.tsx                          # 设置分类导航
+│   │   ├── SettingsNav.module.css
 │   │   └── Settings.module.css
 │   └── theme/                                       # 主题系统
 │       ├── defaults/                                # 主题预设与颜色校验
@@ -866,6 +898,7 @@ desk-hub/
 │       ├── controls.css                            # 按钮、输入提示与选择状态
 │       └── tokens.css                               # 明暗模式变量与全局基础样式
 ├── scripts/
+│   ├── office/                                      # 获取、校验、内置和自检 LibreOffice
 │   ├── win7/                                        # Win7 运行时依赖、锁文件和 PDF Worker 入口
 │   ├── run-electron.mjs                             # 启动开发或预览环境，设置 macOS 应用名称和图标
 │   ├── mac-native.ts                                # 构建 macOS 全局快捷键和截图模块
@@ -890,6 +923,10 @@ desk-hub/
 │   ├── image-print.test.mjs                         # 证件照与打印版式测试
 │   ├── image-tools.test.mjs                         # 多图处理、扫描和签名提取测试
 │   ├── office.test.mjs                              # 工具分组、便签与待办测试
+│   ├── office-engine.test.mjs                       # 引擎选择、打包校验、取消和文件输出
+│   ├── office-export.test.mjs                       # 文档选页与图片导出
+│   ├── document-scan.test.mjs                       # 识别纸张、矫正和增强
+│   ├── scan-output.test.mjs                         # 扫描页交互和导出
 │   ├── pdf-office.test.mjs                          # Word 与 Excel 输出测试
 │   ├── pdf.test.mjs                                 # 文档合并、拆分与文字处理测试
 │   ├── pets-desktop.test.mjs                        # 桌面窗口启停、跨屏与截图避让测试
@@ -898,6 +935,7 @@ desk-hub/
 │   ├── rename.test.mjs                              # 批量改名、冲突与撤销测试
 │   ├── scroll.test.mjs                              # 滚动截图重叠区域匹配测试
 │   ├── scroll-session.test.mjs                      # 连续取帧节奏、末屏检查和取消测试
+│   ├── sidebar-appearance.test.mjs                  # 侧边栏显示方式、旧设置和数据迁移测试
 │   ├── text.test.mjs                                # 文字清理、提取、脱敏与证件校验测试
 │   ├── annotation-history.test.mjs                  # 清空标注、整组恢复与历史分支测试
 │   ├── board-render.test.mjs                        # 标注增量绘制和历史回放测试

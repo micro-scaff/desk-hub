@@ -11,7 +11,7 @@ import FileArtwork from "./FileArtwork";
 import styles from "./FileDrop.module.css";
 
 interface IDropProps {
-  pdf?: boolean;
+  documentType?: string;
   title: string;
   hint: string;
   disabled: boolean;
@@ -20,11 +20,11 @@ interface IDropProps {
 }
 
 export default function FileDrop({
-  title, hint, disabled, pdf, browse, paste
+  title, hint, disabled, documentType, browse, paste
 }: IDropProps): JSX.Element {
   const shortcut = window.deskHub.mac ? "⌘ V" : "Ctrl V";
 
-  const kind = pdf ? "pdf" : "image";
+  const kind = documentType ? "pdf" : "image";
 
   return (
     <div
@@ -47,7 +47,7 @@ export default function FileDrop({
           disabled={disabled}
           onClick={browse}>
           <FolderOpen />
-          {pdf ? "选择 PDF" : "打开图片"}
+          {documentType ? `选择 ${documentType}` : "打开图片"}
         </button>
 
         {paste && (

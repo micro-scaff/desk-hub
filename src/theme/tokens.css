@@ -1,4 +1,5 @@
 :root {
+  --sidebar-width: 80px;
   --page-padding: 30px;
   --panel-radius: 14px;
   --control-radius: 9px;
@@ -22,6 +23,10 @@
 
   color-scheme: light;
   accent-color: var(--accent);
+}
+
+:root[data-sidebar-mode="labels"] {
+  --sidebar-width: 176px;
 }
 
 /* 仅缺少 light-dark() 的旧版 Chromium 会设置 data-palette。 */

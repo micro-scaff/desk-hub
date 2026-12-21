@@ -14,7 +14,7 @@ import {
 } from "node:path";
 
 // 文件名无法证明二进制文件的实际平台。逐个检查 Electron、原生模块及关联 DLL 的 PE 头。
-function checkExecutable(file, arch, win7) {
+export function checkExecutable(file, arch, win7) {
   const fd = openSync(file, "r");
 
   try {

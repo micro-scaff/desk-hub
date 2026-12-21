@@ -1,6 +1,6 @@
 .cover {
   position: fixed;
-  inset: 0 0 0 80px;
+  inset: 0 0 0 var(--sidebar-width);
   z-index: 20;
   background: #1d1b2f0c;
   -webkit-app-region: no-drag;
@@ -17,11 +17,11 @@
     0 12px 46px #23152f25,
     0 2px 7px #21182f11;
   background: var(--surface);
-  width: min(480px, calc(100vw - 97px));
+  width: min(480px, calc(100vw - var(--sidebar-width) - 17px));
   height: min(652px, calc(100vh - 92px));
   overflow: hidden;
   color: var(--text);
-  inset: 63px auto auto 87px;
+  inset: 63px auto auto calc(var(--sidebar-width) + 7px);
   -webkit-app-region: no-drag;
 }
 

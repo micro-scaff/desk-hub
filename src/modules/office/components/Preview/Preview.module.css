@@ -1,0 +1,29 @@
+.pending {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  color: var(--muted);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.controls input {
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  width: 68px;
+  text-align: center;
+  color: var(--text);
+}
+
+.controls button {
+  min-height: 31px;
+  padding-inline: 8px;
+}

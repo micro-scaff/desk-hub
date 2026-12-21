@@ -34,26 +34,18 @@ import {
   filterDocument
 } from "../../utils";
 import SignatureOptions from "../SignatureOptions/SignatureOptions";
-import ScanOptions from "../ScanOptions/ScanOptions";
 import styles from "../../image-tools.module.css";
 
 const defaults: IFilters = {
-  binary: false,
-  auto: true,
-  angle: 0,
-  strength: 85,
   threshold: 185,
   ink: "",
-  trim: true,
-  turns: 0
+  trim: true
 };
 
 export default function DocumentTool({
-  mode, active
+  active
 }: ITool): ReactElement {
-  const signature = mode === "signature";
-
-  const title = signature ? "签名提取" : "扫描件优化";
+  const title = "签名提取";
 
   const [
     options,
@@ -81,11 +73,10 @@ export default function DocumentTool({
           throw new Error("请先添加图片。");
         }
 
-        return filterDocument(source.blob, signature, options, signal);
+        return filterDocument(source.blob, options, signal);
       },
       [
         source,
-        signature,
         options
       ]
   );
@@ -114,8 +105,6 @@ export default function DocumentTool({
     setOriginal(false);
   }
 
-  const hint = signature ? "选择白纸上单独签名的近照" : "选择文档照片或扫描件";
-
   return (
     <ImageWorkspace
       title={title}
@@ -134,7 +123,7 @@ export default function DocumentTool({
       <ImportArea
         active={active && !output.saving}
         onError={setError}
-        hint={hint}
+        hint="选择白纸上单独签名的近照"
         onInput={input => {
           setSource(input);
           setOriginal(false);
@@ -150,7 +139,7 @@ export default function DocumentTool({
             <CanvasPreview
               canvas={canvas}
               label="处理结果"
-              transparent={signature} />
+              transparent />
           ) : (
             <div className={styles.busy}>
               {busy ? "正在本地处理…" : "无法生成预览"}
@@ -158,19 +147,13 @@ export default function DocumentTool({
           )))}
       </ImportArea>
 
-      <ImagePanel title={signature ? "提取笔迹" : "文稿增强"}>
+      <ImagePanel title="提取笔迹">
         <fieldset
           className={styles.group}
           disabled={output.saving}>
-          {signature ? (
-            <SignatureOptions
-              options={options}
-              update={change} />
-          ) : (
-            <ScanOptions
-              options={options}
-              update={change} />
-          )}
+          <SignatureOptions
+            options={options}
+            update={change} />
 
           {source && (
             <button

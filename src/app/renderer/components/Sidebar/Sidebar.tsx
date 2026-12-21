@@ -5,8 +5,7 @@ import {
 import {
   LayoutGrid,
   Plus,
-  Settings2,
-  X
+  Settings2
 } from "lucide-react";
 
 import {
@@ -21,6 +20,7 @@ import icons from "../../../registry/icons";
 import useSearchShortcut from "../../hooks/useSearchShortcut";
 import Brand from "../Brand/Brand";
 import ToolSearch from "../ToolSearch/ToolSearch";
+import SidebarError from "./SidebarError";
 import sidebarState from "./sidebarState";
 import useFavorites from "./useFavorites";
 import useSidebarFocus from "./useSidebarFocus";
@@ -103,7 +103,9 @@ export default function Sidebar({
           size={21}
           strokeWidth={1.8}
           aria-hidden />
-        全部
+
+        <span className={styles.shortName}>全部</span>
+        <span className={styles.name}>全部工具</span>
       </button>
 
       <span className={styles.divider} />
@@ -127,6 +129,12 @@ export default function Sidebar({
                 size={21}
                 strokeWidth={1.8}
                 aria-hidden />
+
+              <span
+                className={styles.name}
+                title={toolNames[id]}>
+                {toolNames[id]}
+              </span>
             </button>
           );
         })}
@@ -143,6 +151,8 @@ export default function Sidebar({
             <Plus
               size={19}
               aria-hidden />
+
+            <span className={styles.name}>添加收藏</span>
           </button>
         )}
       </nav>
@@ -160,6 +170,8 @@ export default function Sidebar({
             size={21}
             strokeWidth={1.8}
             aria-hidden />
+
+          <span className={styles.name}>设置</span>
         </button>
       </footer>
 
@@ -176,17 +188,9 @@ export default function Sidebar({
       )}
 
       {error && !expanded && (
-        <div
-          role="alert"
-          className={styles.failure}>
-          {error}
-
-          <button
-            aria-label="关闭收藏提示"
-            onClick={dismissError}>
-            <X size={16} />
-          </button>
-        </div>
+        <SidebarError
+          error={error}
+          dismiss={dismissError} />
       )}
     </aside>
   );

@@ -25,8 +25,11 @@ const toolGroups: {
     ]
   },
   {
-    "label": "PDF 文档",
+    "label": "文档处理",
     "ids": [
+      "word-pdf",
+      "word-images",
+      "ppt-images",
       "images-pdf",
       "pdf-merge",
       "pdf-split",

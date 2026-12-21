@@ -55,7 +55,7 @@ export default function FileQueue({
 
   return (
     <FileArea
-      pdf={!images}
+      documentType={images ? undefined : "PDF"}
       disabled={busy || !active}
       onFiles={add}
       paste={images ? paste : undefined}

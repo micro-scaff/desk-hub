@@ -34,6 +34,10 @@ function parseSettings(input: unknown, mac: boolean): ISettings {
     prefs.appearance.mode = saved.appearance.mode;
   }
 
+  if (saved.appearance?.sidebarMode === "icons" || saved.appearance?.sidebarMode === "labels") {
+    prefs.appearance.sidebarMode = saved.appearance.sidebarMode;
+  }
+
   if(saved.annotation !== undefined) {
     try{
       prefs.annotation = parsePreferences(saved.annotation);

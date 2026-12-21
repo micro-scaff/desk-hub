@@ -68,6 +68,7 @@ export function applyTheme(appearance: typeof defaultAppearance): void {
   const root = document.documentElement;
 
   root.dataset.mode = appearance.mode;
+  root.dataset.sidebarMode = appearance.sidebarMode;
   root.style.setProperty("--accent", appearance.primaryColor);
 
   // 在黑白文字对比度相等的亮度附近切换前景色，兼顾深浅两类自定义主题色。

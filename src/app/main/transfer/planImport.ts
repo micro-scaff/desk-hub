@@ -85,6 +85,10 @@ export default function planImport(base: ISnapshot, file: ICsvSnapshot, name: st
   const settings = {
     ...base.settings,
     ...file.settings,
+    appearance: {
+      ...base.settings.appearance,
+      ...file.settings.appearance
+    },
     shortcut: capture,
     refreshShortcut: refresh && refresh !== capture ? refresh : local
   };

@@ -6,6 +6,7 @@
   padding: 16px 0 12px;
   border-right: 1px solid var(--border);
   background: var(--bg);
+  min-width: 0;
   height: 100vh;
   min-height: 0;
   -webkit-app-region: drag;
@@ -38,13 +39,6 @@
 .sidebar nav::-webkit-scrollbar-thumb {
   border-radius: 4px;
   background: var(--drop-border);
-}
-
-.failure button {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
 }
 
 .sidebar button[data-tip] {
@@ -80,6 +74,7 @@
   flex-direction: column;
   align-items: center;
   margin-top: auto;
+  width: 100%;
 }
 
 .sidebar footer::before,
@@ -112,11 +107,64 @@
   height: 18px;
 }
 
+.name {
+  display: none;
+}
+
+:root[data-sidebar-mode="labels"] .sidebar nav {
+  align-items: flex-start;
+  padding-inline: 10px 0;
+  scrollbar-gutter: auto;
+}
+
+:root[data-sidebar-mode="labels"] .sidebar button[data-tip] {
+  flex-direction: row;
+  justify-content: flex-start;
+  padding: 0 6px 0 11px;
+  width: calc(100% - 20px);
+  height: 46px;
+  font-size: 14px;
+  font-weight: 500;
+  gap: 10px;
+}
+
+:root[data-sidebar-mode="labels"] .sidebar nav button[data-tip] {
+  width: min(calc(var(--sidebar-width) - 21px), 100%);
+}
+
+:root[data-sidebar-mode="labels"] .sidebar button[aria-current]::before {
+  left: -7px;
+}
+
+:root[data-sidebar-mode="labels"] .sidebar button svg {
+  flex: none;
+}
+
+:root[data-sidebar-mode="labels"] .sidebar footer::before,
+:root[data-sidebar-mode="labels"] .divider {
+  width: calc(100% - 40px);
+}
+
+:root[data-sidebar-mode="labels"] .shortName {
+  display: none;
+}
+
+:root[data-sidebar-mode="labels"] .name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:root[data-sidebar-mode="labels"] .sidebar button[data-tip]:not(.all) {
+  --hint: none;
+}
+
 .sidebar[data-expanded="false"] button[data-tip]:hover::after,
 .sidebar[data-expanded="false"]:not(:has(button[data-tip]:hover)) button[data-tip]:focus-visible::after {
-  content: attr(data-tip);
+  content: var(--hint, attr(data-tip));
   position: fixed;
-  left: 72px;
+  left: calc(var(--sidebar-width) - 8px);
   z-index: 30;
   padding: 7px 11px;
   border: 1px solid #fff2;
@@ -131,23 +179,6 @@
   color: white;
   pointer-events: none;
   animation: hint 120ms ease-out 300ms backwards;
-}
-
-.failure {
-  display: flex;
-  align-items: center;
-  position: fixed;
-  bottom: 16px;
-  left: 94px;
-  z-index: 10;
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  box-shadow: var(--shadow);
-  background: var(--surface);
-  color: var(--danger);
-  gap: 8px;
-  -webkit-app-region: no-drag;
 }
 
 @keyframes hint {

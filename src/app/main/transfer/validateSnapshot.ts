@@ -50,6 +50,10 @@ function validateSettings(raw?: ISettings): ISettings {
 
   const parsed = parseSettings(raw, mac);
 
+  if (raw.appearance.sidebarMode !== undefined && raw.appearance.sidebarMode !== parsed.appearance.sidebarMode) {
+    throw new Error("CSV 侧边栏显示方式无效。");
+  }
+
   if(raw.annotation !== undefined && !parsed.annotation) {
     throw new Error("CSV 标注偏好无效。");
   }

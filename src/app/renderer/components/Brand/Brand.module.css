@@ -15,7 +15,27 @@
 }
 
 .brand svg {
+  flex: none;
   width: 29px;
   height: 32px;
   color: var(--accent);
+}
+
+.brand span {
+  display: none;
+}
+
+:root[data-sidebar-mode="labels"] .brand {
+  justify-content: flex-start;
+  padding-left: 7px;
+  width: calc(100% - 20px);
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+  gap: 10px;
+}
+
+:root[data-sidebar-mode="labels"] .brand span {
+  display: block;
 }

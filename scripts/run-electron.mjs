@@ -23,6 +23,7 @@ import {
 } from "node:path";
 
 import pkg from "../package.json" with { type: "json" };
+import prepareDevelopment from "./office/development.mjs";
 
 async function createIcon(folder, output) {
   const {
@@ -137,6 +138,12 @@ async function macRuntime() {
   }
 
   return executable;
+}
+
+try {
+  await prepareDevelopment();
+} catch (error) {
+  console.warn("内置 LibreOffice 准备失败，文档转换暂不可用。", error);
 }
 
 if (process.platform === "darwin" && !process.env.ELECTRON_EXEC_PATH) {

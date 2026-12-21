@@ -1,0 +1,49 @@
+// 固定官网完整发布版本和 SHA-256。stable 切换版本后仍可从官方归档获取完全相同的文件。
+const sha256 = {
+  "26.8.3.1-mac-arm64": "66524a2350123ab7dfd48c76be86f3e8e371fb2e2acb606cd0e734e9aa455454",
+  "26.8.3.1-win-x64": "0e6918c273eabbdbbd800ee0dacbbf130a14c13c2e4cec861b06dd59e015bf94",
+  "25.8.7.3-win-ia32": "e919916a155b062f5c63f0320e4166678ad42db183f85695be74259a59596eea",
+  "25.2.7.2-win-x64": "9fdd22f8ea7a92a67de5beaa08588ef6da58c1930ac86fd57c46b0c6d7ca9d34",
+  "25.2.7.2-win-ia32": "80339487132640e665a43924dfad16591b3bb150c585cb00d774f6d757b3d04c"
+};
+
+export default function officeRelease(platform, arch, win7) {
+  const mac = platform === "darwin";
+
+  const system = mac ? "mac" : "win";
+
+  const full = win7 ? "25.2.7.2" : (arch === "ia32" ? "25.8.7.3" : "26.8.3.1");
+
+  const hash = sha256[`${full}-${system}-${arch}`];
+
+  if (!hash || (!mac && platform !== "win32")) {
+    throw new Error(`没有匹配的 LibreOffice 版本：${platform} ${arch}`);
+  }
+
+  const version = full.slice(0, full.lastIndexOf("."));
+
+  const cpu = mac ? "aarch64" : (arch === "ia32" ? "x86" : "x86_64");
+
+  const suffix = mac ? "MacOS_aarch64.dmg" : `Win_${cpu.replace("_", "-")}.msi`;
+
+  const name = `LibreOffice_${version}_${suffix}`;
+
+  const archive = `https://downloadarchive.documentfoundation.org/libreoffice/old/${full}`;
+
+  const urls = [
+    `${archive}/${system}/${cpu}/LibreOffice_${full}_${suffix}`
+  ];
+
+  if (!win7) {
+    urls.unshift(`https://download.documentfoundation.org/libreoffice/stable/${version}/${system}/${cpu}/${name}`);
+  }
+
+  return {
+    mac,
+    full,
+    name,
+    hash,
+    urls,
+    source: `${archive}/src/`
+  };
+}

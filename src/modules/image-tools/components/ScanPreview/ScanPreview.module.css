@@ -1,0 +1,74 @@
+.toolbar,
+.views,
+.pages {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.toolbar {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.views {
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+}
+
+.toolbar button {
+  display: grid;
+  padding: 0 11px;
+  border-radius: 6px;
+  height: 28px;
+  font-size: 13px;
+  place-items: center;
+}
+
+.pages {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  gap: 6px;
+}
+
+.pages button {
+  padding: 0;
+  width: 28px;
+}
+
+.message {
+  display: grid;
+  flex: 1;
+  padding: 8px;
+  text-align: center;
+  color: var(--muted);
+  place-items: center;
+}
+
+.message[role="alert"] {
+  color: var(--danger);
+}
+
+.hint {
+  font-size: 13px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.hint button {
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+.toolbar button:enabled:hover {
+  background: var(--hover);
+}
+
+.views button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  font-weight: 600;
+  color: var(--accent-text);
+}

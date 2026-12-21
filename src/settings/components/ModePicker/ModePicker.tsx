@@ -5,27 +5,64 @@ import {
 import type {
   ISettings
 } from "../../schema";
+import settings from "../../Settings.module.css";
+import SidebarPreview from "./SidebarPreview";
 import styles from "./ModePicker.module.css";
 
 const modes = [
   {
     id: "system",
-    name: "跟随系统"
+    name: "跟随系统",
+    preview: (
+      <>
+        <Preview dark={false} />
+        <Preview dark />
+      </>
+    )
   },
   {
     id: "light",
-    name: "浅色"
+    name: "浅色",
+    preview: <Preview dark={false} />
   },
   {
     id: "dark",
-    name: "深色"
+    name: "深色",
+    preview: <Preview dark />
+  }
+] as const;
+
+const sidebars = [
+  {
+    id: "icons",
+    name: "仅图标",
+    preview: <SidebarPreview labels={false} />
+  },
+  {
+    id: "labels",
+    name: "图标 + 名称",
+    preview: <SidebarPreview labels />
   }
 ] as const;
 
 interface IModePickerProps {
-  mode: ISettings["appearance"]["mode"];
+  appearance: ISettings["appearance"];
   busy: boolean;
-  change: (mode: ISettings["appearance"]["mode"]) => void;
+  onChange: (value: Partial<ISettings["appearance"]>) => Promise<boolean>;
+}
+
+interface IOption<T> {
+  id: T;
+  name: string;
+  preview: React.JSX.Element;
+}
+
+interface ICardsProps<T> {
+  mode: T;
+  busy: boolean;
+  change: (mode: T) => void;
+  label: string;
+  options: readonly IOption<T>[];
 }
 
 /** 预览使用独立的明暗底色，窗口控件始终采用当前主题色。 */
@@ -66,47 +103,84 @@ function Preview({
   );
 }
 
+function Cards<T extends string>({
+  mode, busy, change, label, options
+}: ICardsProps<T>): React.JSX.Element {
+  return (
+    <div className={settings.row}>
+      <span>
+        {label}
+      </span>
+
+      <div
+        className={styles.modes}
+        data-count={options.length}
+        role="group"
+        aria-label={label}>
+        {options.map(({
+          id, name, preview
+        }) => {
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={mode === id}
+              aria-disabled={busy}
+              onClick={() => {
+                if (!busy && mode !== id) {
+                  change(id);
+                }
+              }}>
+              <span
+                aria-hidden
+                className={styles.preview}>
+                {preview}
+              </span>
+
+              <span className={styles.name}>
+                {name}
+
+                {mode === id && (
+                  <Check
+                    size={15}
+                    strokeWidth={2.5}
+                    aria-hidden />
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function ModePicker({
-  mode, busy, change
+  appearance, busy, onChange
 }: IModePickerProps): React.JSX.Element {
   return (
-    <div
-      className={styles.modes}
-      role="group"
-      aria-label="显示模式">
-      {modes.map(({
-        id, name
-      }) => {
-        return (
-          <button
-            key={id}
-            aria-pressed={mode === id}
-            aria-disabled={busy}
-            onClick={() => {
-              if (mode !== id) {
-                change(id);
-              }
-            }}>
-            <span
-              aria-hidden
-              className={styles.preview}>
-              <Preview dark={id === "dark"} />
-              {id === "system" && <Preview dark />}
-            </span>
+    <>
+      <Cards
+        label="显示模式"
+        options={modes}
+        mode={appearance.mode}
+        busy={busy}
+        change={mode => {
+          void onChange({
+            mode
+          });
+        }} />
 
-            <span className={styles.name}>
-              {name}
-
-              {mode === id && (
-                <Check
-                  size={15}
-                  strokeWidth={2.5}
-                  aria-hidden />
-              )}
-            </span>
-          </button>
-        );
-      })}
-    </div>
+      <Cards
+        label="侧边栏显示方式"
+        options={sidebars}
+        mode={appearance.sidebarMode}
+        busy={busy}
+        change={sidebarMode => {
+          void onChange({
+            sidebarMode
+          });
+        }} />
+    </>
   );
 }

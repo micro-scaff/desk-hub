@@ -4,11 +4,13 @@ import type {
 
 import type ISnapshot from "./ISnapshot";
 
-type TOptional = "favorites" | "refreshShortcut";
+type TOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 
-/** 旧版 CSV 没有收藏或截图刷新快捷键字段，合并时才从本机设置补齐。 */
+/** 旧版 CSV 未提供的设置在合并时从本机补齐。 */
 interface ICsvSnapshot extends Omit<ISnapshot, "settings"> {
-  settings: Omit<ISettings, TOptional> & Partial<Pick<ISettings, TOptional>>;
+  settings: TOptional<Omit<ISettings, "appearance">, "favorites" | "refreshShortcut"> & {
+    appearance: TOptional<ISettings["appearance"], "sidebarMode">;
+  };
 }
 
 export type { ICsvSnapshot as default };

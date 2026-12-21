@@ -3,59 +3,132 @@ import type {
 } from "react";
 
 import {
+  Scan,
   RotateCw
 } from "lucide-react";
 
 import type {
-  IFilterProps
-} from "../../types";
+  IScanOptions
+} from "../../scan";
+import type useScanQueue from "../../hooks/useScanQueue";
+import styles from "./ScanOptions.module.css";
+
+interface IScanProps {
+  scans: ReturnType<typeof useScanQueue>;
+  preview: () => void;
+}
+
+const sliders = {
+  shadow: "去阴影",
+  white: "背景提白",
+  clarity: "清晰度"
+};
 
 export default function ScanOptions({
-  options, update
-}: IFilterProps): ReactElement {
+  scans, preview
+}: IScanProps): ReactElement {
+  const {
+    page, update, copy, queue, reset, same
+  } = scans;
+
+  const {
+    options, crop
+  } = page;
+
+  function change(patch: Partial<IScanOptions>): void {
+    update({
+      ...page,
+      options: {
+        ...options,
+        ...patch
+      }
+    });
+    preview();
+  }
+
   return (
     <>
-
       <label>
         <span>输出模式</span>
 
         <select
-          value={options.binary ? "mono" : "gray"}
+          value={options.mode}
           onChange={event => {
-            update({
-              ...options,
-              binary: event.target.value === "mono"
+            change({
+              mode: event.target.value as IScanOptions["mode"]
             });
           }}>
+          <option value="color">彩色增强</option>
+          <option value="original">原色扫描</option>
           <option value="gray">增强灰度</option>
           <option value="mono">纯黑白</option>
         </select>
       </label>
 
-      <label>
-        {`去阴影和对比度 · ${options.strength}%`}
+      {options.mode !== "original" && (Object.keys(sliders) as (keyof typeof sliders)[]).map(key => {
+        return (
+          <label key={key}>
+            {`${sliders[key]} · ${options[key]}%`}
 
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={options[key]}
+              onChange={event => {
+                change({
+                  [key]: event.target.valueAsNumber
+                });
+              }} />
+          </label>
+        );
+      })}
+
+      {queue.items.length > 1 && (
+        <button
+          className="btn"
+          disabled={same}
+          onClick={copy}>
+          {same ? "全部页已使用此效果" : "将此效果应用到全部页"}
+        </button>
+      )}
+
+      <label>
         <input
-          type="range"
-          min={0}
-          max={100}
-          value={options.strength}
-          onChange={event => {
+          type="checkbox"
+          checked={crop}
+          onChange={() => {
             update({
-              ...options,
-              strength: event.target.valueAsNumber
+              ...page,
+              crop: !crop
+            });
+            preview();
+          }} />
+
+        <span>自动识别并裁剪纸张</span>
+      </label>
+
+      <label>
+        <input
+          type="checkbox"
+          disabled={!crop}
+          checked={options.perspective}
+          onChange={() => {
+            change({
+              perspective: !options.perspective
             });
           }} />
+
+        <span>透视矫正</span>
       </label>
 
       <label>
         <input
           type="checkbox"
           checked={options.auto}
-          onChange={event => {
-            update({
-              ...options,
-              auto: event.target.checked
+          onChange={() => {
+            change({
+              auto: !options.auto
             });
           }} />
 
@@ -72,27 +145,51 @@ export default function ScanOptions({
           step={0.25}
           value={options.angle}
           onChange={event => {
-            update({
-              ...options,
+            change({
               angle: event.target.valueAsNumber
             });
           }} />
       </label>
 
+      <div className={styles.actions}>
+        <button
+          className="btn"
+          disabled={queue.items.length === 0 || (page.crop && !page.checked)}
+          onClick={() => {
+            update({
+              crop: true,
+              checked: false,
+              options: {
+                ...options,
+                corners: null
+              }
+            });
+          }}>
+          <Scan />
+          重新识别
+        </button>
+
+        <button
+          className="btn"
+          title="顺时针旋转 90°"
+          onClick={() => {
+            change({
+              turns: (options.turns + 1) % 4
+            });
+          }}>
+          <RotateCw />
+          旋转 90°
+        </button>
+      </div>
+
       <button
         className="btn"
-        type="button"
         onClick={() => {
-          update({
-            ...options,
-            turns: (options.turns + 1) % 4
-          });
+          reset();
+          preview();
         }}>
-        <RotateCw />
-        顺时针旋转 90°
+        恢复默认
       </button>
-
-      <p>适合白纸上的深色文字。自动纠偏会检测 ±10° 以内的文字行倾斜。</p>
     </>
   );
 }

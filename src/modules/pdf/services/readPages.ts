@@ -8,9 +8,11 @@ import type {
 import {
   canvasBytes
 } from "@/shared/utils/image";
+import {
+  renderPage
+} from "@/shared/utils/pdf";
+import withPdf from "@/shared/utils/pdf/withPdf";
 
-import renderPage from "./renderPage";
-import withPdf from "./withPdf";
 import type {
   IRunContext,
   ITextPage,

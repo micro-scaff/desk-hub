@@ -1,0 +1,23 @@
+.failure {
+  display: flex;
+  align-items: center;
+  position: fixed;
+  bottom: 16px;
+  left: calc(var(--sidebar-width) + 14px);
+  z-index: 10;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  color: var(--danger);
+  gap: 8px;
+  -webkit-app-region: no-drag;
+}
+
+.failure button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}

@@ -1,0 +1,11 @@
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.actions :global(.btn) {
+  padding-inline: 4px;
+  font-size: 13px;
+  gap: 5px;
+}

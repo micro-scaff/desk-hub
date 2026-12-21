@@ -13,6 +13,7 @@ import type {
 import {
   notes
 } from "@/modules/notes/preload";
+import office from "@/modules/office/preload";
 import {
   pets
 } from "@/modules/pets/preload";
@@ -57,6 +58,7 @@ function listen<T>(channel: string, callback: (value: T) => void): () => void {
 }
 
 const deskHub = {
+  office,
   output,
   savePalette: (value:unknown):Promise<void> => {
     return ipcRenderer.invoke("settings:palette", value);

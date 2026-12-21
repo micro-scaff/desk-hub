@@ -1,8 +1,21 @@
 .modes {
+  --card-width: 146px;
+
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  flex: 0 1 462px;
+  flex: 0 1 calc(3 * var(--card-width) + 24px);
   gap: 12px;
+}
+
+.modes[data-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex-basis: calc(2 * var(--card-width) + 12px);
+}
+
+@container (max-width: 580px) {
+  .modes {
+    --card-width: 130px;
+  }
 }
 
 .modes button {
@@ -33,7 +46,7 @@
   overflow: hidden;
 }
 
-.preview svg {
+.preview > svg {
   display: block;
   background: #fff;
   width: 100%;
@@ -41,15 +54,20 @@
   color: #20212a;
 }
 
-.preview svg[data-dark="true"] {
-  background: #212127;
-  color: #f3f3f7;
-}
-
-.preview svg + svg {
+.preview > svg + svg {
   position: absolute;
   inset: 0;
   clip-path: polygon(56% 0, 100% 0, 100% 100%, 44% 100%);
+}
+
+.preview > svg:not([data-dark]) {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.preview > svg[data-dark="true"] {
+  background: #212127;
+  color: #f3f3f7;
 }
 
 .name {

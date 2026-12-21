@@ -1,0 +1,28 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.row > svg {
+  color: var(--accent-text);
+}
+
+.row > select {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  min-width: 0;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+
+.row > button {
+  padding-inline: 9px;
+}
+
+.row > button:hover:enabled {
+  color: var(--danger);
+}

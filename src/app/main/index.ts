@@ -7,6 +7,7 @@ import {
 import {
   registerNotes
 } from "@/modules/notes/main";
+import registerOffice from "@/modules/office/main";
 import {
   registerPets
 } from "@/modules/pets/main";
@@ -120,6 +121,7 @@ function initializeApp(): void {
 
     // 注册更新检查：启动后延时自动查一次，并提供手动检查通道。
     registerUpdater(main);
+    registerOffice(main);
     navigate = createNavigation(main.webContents);
     registerLoginItem(main, showMain);
     pets = registerPets(main, createPet);

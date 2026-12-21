@@ -79,3 +79,12 @@
   flex: 1;
   color: var(--muted);
 }
+
+.review {
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+.review:hover {
+  text-decoration: underline;
+}

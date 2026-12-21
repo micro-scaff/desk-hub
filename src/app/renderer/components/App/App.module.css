@@ -1,6 +1,6 @@
 .frame {
   display: grid;
-  grid-template-columns: 80px minmax(0, 1fr);
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   height: 100%;
 }
 
@@ -68,6 +68,12 @@
 @keyframes wait {
   from {
     opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .frame {
+    transition: grid-template-columns 180ms ease-out;
   }
 }
 

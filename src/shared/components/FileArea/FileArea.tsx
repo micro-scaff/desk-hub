@@ -17,8 +17,14 @@ import {
 import FileDrop from "../FileDrop/FileDrop";
 import styles from "./FileArea.module.css";
 
+const formats = {
+  PDF: "application/pdf,.pdf",
+  Word: ".doc,.docx",
+  PPT: ".ppt,.pptx"
+};
+
 interface IAreaProps {
-  pdf?: boolean;
+  documentType?: keyof typeof formats;
   multiple?: boolean;
   disabled: boolean;
   full?: boolean;
@@ -30,7 +36,7 @@ interface IAreaProps {
 }
 
 export default function FileArea({
-  pdf, multiple, disabled, full, hint, onFiles, paste, clear, children
+  documentType, multiple, disabled, full, hint, onFiles, paste, clear, children
 }: IAreaProps): JSX.Element {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -39,11 +45,13 @@ export default function FileArea({
     setDragging
   ] = useState(false);
 
-  const kind = pdf ? " PDF " : "图片";
+  const kind = documentType ? ` ${documentType} ` : "图片";
 
-  const title = multiple ? (pdf ? "拖入多份 PDF" : "拖入一张或多张图片") : `将${kind}拖到这里`;
+  const documents = documentType === "PDF" ? "拖入多份 PDF" : `拖入一份或多份 ${documentType}`;
 
-  const action = multiple ? "继续添加" : (pdf ? "更换文件" : "更换图片");
+  const title = multiple ? (documentType ? documents : "拖入一张或多张图片") : `将${kind}拖到这里`;
+
+  const action = multiple ? "继续添加" : (documentType ? "更换文件" : "更换图片");
 
   function browse(): void {
     inputRef.current?.click();
@@ -85,7 +93,7 @@ export default function FileArea({
         ref={inputRef}
         multiple={multiple}
         disabled={disabled || full}
-        accept={pdf ? "application/pdf,.pdf" : "image/png,image/jpeg,image/webp"}
+        accept={documentType ? formats[documentType] : "image/png,image/jpeg,image/webp"}
         onChange={event => {
           accept(event.target.files);
           event.target.value = "";
@@ -101,7 +109,7 @@ export default function FileArea({
                 className="btn"
                 disabled={disabled}
                 onClick={browse}>
-                {pdf ? <FilePlus2 /> : <ImagePlus />}
+                {documentType ? <FilePlus2 /> : <ImagePlus />}
                 {action}
               </button>
             )}
@@ -129,7 +137,7 @@ export default function FileArea({
         </>
       ) : (
         <FileDrop
-          pdf={pdf}
+          documentType={documentType}
           title={title}
           hint={hint}
           disabled={disabled}
@@ -139,7 +147,7 @@ export default function FileArea({
 
       {dragging && (
         <div className={styles.overlay}>
-          {children ? `松开以${action}` : `松开以导入${pdf ? " PDF" : "图片"}`}
+          {children ? `松开以${action}` : `松开以导入${kind}`}
         </div>
       )}
     </div>

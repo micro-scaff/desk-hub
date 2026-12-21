@@ -37,6 +37,10 @@ const PDF = lazy(() => {
   return import("@/modules/pdf");
 });
 
+const Office = lazy(() => {
+  return import("@/modules/office");
+});
+
 const ImageTools = lazy(() => {
   return import("@/modules/image-tools");
 });
@@ -126,6 +130,15 @@ export function renderTool({
     }
     case "rename": {
       return <Rename active={active} />;
+    }
+    case "word-pdf":
+    case "word-images":
+    case "ppt-images": {
+      return (
+        <Office
+          active={active}
+          mode={id} />
+      );
     }
     case "batch-watermark":
     case "stitch":

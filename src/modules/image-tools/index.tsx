@@ -4,7 +4,8 @@ import type {
 
 import {
   CollectionTool,
-  DocumentTool
+  DocumentTool,
+  ScanTool
 } from "./components";
 import type {
   ITool
@@ -12,7 +13,11 @@ import type {
 
 /** 各工具以独立实例挂载，普通页面切换保留自己的输入和参数。 */
 export default function ImageTools(props: ITool): ReactElement {
-  if (props.mode === "scan" || props.mode === "signature") {
+  if (props.mode === "scan") {
+    return <ScanTool {...props} />;
+  }
+
+  if (props.mode === "signature") {
     return (
       <DocumentTool
         key={props.mode}

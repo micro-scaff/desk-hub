@@ -84,18 +84,10 @@ export default function Appearance({
       </h2>
 
       <div className={settings.group}>
-        <div className={settings.row}>
-          <span>显示模式</span>
-
-          <ModePicker
-            mode={appearance.mode}
-            busy={busy}
-            change={mode => {
-              void onChange({
-                mode
-              });
-            }} />
-        </div>
+        <ModePicker
+          appearance={appearance}
+          busy={busy}
+          onChange={onChange} />
 
         <div className={settings.row}>
           <span>

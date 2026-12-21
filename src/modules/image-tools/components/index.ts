@@ -7,3 +7,4 @@ export { default as StitchOptions } from "./StitchOptions/StitchOptions";
 export { default as DocumentTool } from "./DocumentTool/DocumentTool";
 export { default as SignatureOptions } from "./SignatureOptions/SignatureOptions";
 export { default as ScanOptions } from "./ScanOptions/ScanOptions";
+export { default as ScanTool } from "./ScanTool/ScanTool";

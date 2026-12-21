@@ -7,7 +7,7 @@ import {
   SlidersHorizontal
 } from "lucide-react";
 
-import styles from "./Settings.module.css";
+import styles from "./SettingsNav.module.css";
 
 // 左侧导航分组，顺序与原有单页区块一致。
 const sections = [

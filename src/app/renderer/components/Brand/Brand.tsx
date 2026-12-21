@@ -51,6 +51,8 @@ export default function Brand({
           opacity=".16"
           d="M2 36V18Q2 15 5 15H13Q16 15 16 18V28Z" />
       </svg>
+
+      <span>DeskHub</span>
     </button>
   );
 }

@@ -68,7 +68,7 @@
   background: var(--accent-soft);
 }
 
-/* 仅 PDF 保留整区点击，图片选择限于「打开图片」按钮。 */
+/* 文档支持整区点击，图片选择限于「打开图片」按钮。 */
 .zone[data-kind="pdf"] .browse::after {
   content: "";
   position: absolute;

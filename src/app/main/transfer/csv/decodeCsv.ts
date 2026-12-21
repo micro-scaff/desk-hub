@@ -58,7 +58,7 @@ export default function decodeCsv(text: string): ICsvSnapshot {
     throw new Error("CSV 表头有误，请使用 DeskHub 导出的文件。");
   }
 
-  let settings: object | undefined;
+  let settings: { appearance?: object } | undefined;
 
   let pets: object | null = null;
 
@@ -169,7 +169,11 @@ export default function decodeCsv(text: string): ICsvSnapshot {
     pets
   });
 
-  // 本地设置读取会填入初始收藏，导入旧文件时应保留本机记录，显式空列表除外。
+  // 区分旧文件缺失的字段和用户显式导出的默认值。
+  if (settings.appearance && !Object.hasOwn(settings.appearance, "sidebarMode")) {
+    delete snapshot.settings.appearance.sidebarMode;
+  }
+
   if (!Object.hasOwn(settings, "favorites")) {
     delete snapshot.settings.favorites;
   }
