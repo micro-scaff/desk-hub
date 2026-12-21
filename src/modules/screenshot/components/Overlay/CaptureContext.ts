@@ -11,6 +11,7 @@ interface IContext {
   decoded?: HTMLImageElement | HTMLCanvasElement;
   ratio?: number;
   setRatio?: (value?: number) => void;
+  refreshShortcut?: string;
   refresh?: (box?: IRect) => Promise<void>;
 }
 

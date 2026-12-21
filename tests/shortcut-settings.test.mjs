@@ -21,10 +21,11 @@ import {
 } from "@/app/main/transfer/csv";
 import planImport from "@/app/main/transfer/planImport";
 import {
-  defaultSettings
+  defaultSettings,
+  parseSettings
 } from "@/settings/schema";
 
-test("主进程保存 F2 后切换截图回调，冲突和写盘失败不注销原按键，重启仍注册 F2", async t => {
+test("只为截图注册全局键，刷新键保存后同步给浮层，冲突和写盘失败不影响原按键", async t => {
   const root = mkdtempSync(join(tmpdir(), "deskhub-shortcut-"));
 
   t.after(() => {
@@ -51,7 +52,8 @@ test("主进程保存 F2 后切换截图回调，冲突和写盘失败不注销�
       unregister(key) { active.delete(key); },
       unregisterAll() { active.clear(); }
     };
-    export const BrowserWindow = { getAllWindows() { return []; } };
+    export const windows = [];
+    export const BrowserWindow = { getAllWindows() { return windows; } };
   `)}`;
 
   const loader = registerHooks({
@@ -68,7 +70,7 @@ test("主进程保存 F2 后切换截图回调，冲突和写盘失败不注销�
   });
 
   const {
-    app, handlers, active, blocked, globalShortcut
+    app, handlers, active, blocked, globalShortcut, windows
   } = await import(fake);
 
   app.getPath = () => {
@@ -89,10 +91,11 @@ test("主进程保存 F2 后切换截图回调，冲突和写盘失败不注销�
 
   const initial = defaultSettings(process.platform === "darwin").shortcut;
 
-  function save(shortcut) {
+  function save(shortcut, refreshShortcut = service.getSettings().refreshShortcut) {
     return handlers["settings:save"]({}, {
       ...service.getSettings(),
-      shortcut
+      shortcut,
+      refreshShortcut
     });
   }
 
@@ -116,14 +119,47 @@ test("主进程保存 F2 后切换截图回调，冲突和写盘失败不注销�
   active.get("F2")();
   assert.equal(capture.mock.callCount(), 1);
 
+  const send = t.mock.fn();
+
+  windows.push({
+    webContents: {
+      send
+    }
+  });
+  const attempts = register.mock.callCount();
+
+  const saved = save("F2", "Shift+Alt+R");
+
+  assert.equal(saved.refreshShortcut, "Alt+Shift+R");
+  assert.deepEqual(send.mock.calls[0].arguments, [
+    "settings:changed",
+    saved
+  ]);
+  assert.throws(() => {
+    save("F2", "F2");
+  }, /快捷键/);
+  assert.throws(() => {
+    save("Shift+Alt+R");
+  }, /快捷键/);
+  assert.throws(() => {
+    save("F2", "Control+C");
+  }, /快捷键/);
+  check("F2");
+  assert.equal(register.mock.callCount(), attempts);
+  assert.equal(send.mock.callCount(), 1);
+
   // 占用临时文件路径，使新快捷键已注册，但写入新设置失败。
   mkdirSync(join(root, "settings.json.tmp"));
+  assert.throws(() => {
+    save("F2", "F5");
+  });
+  assert.equal(service.getSettings().refreshShortcut, "Alt+Shift+R");
   assert.throws(() => {
     save("Control+Shift+P");
   });
   assert.equal(register.mock.calls.at(-1).arguments[0], "Control+Shift+P");
   check("F2");
-  assert.equal(changed.mock.callCount(), 2);
+  assert.equal(changed.mock.callCount(), 3);
 
   app.emit("will-quit");
   assert.equal(active.size, 0);
@@ -132,9 +168,40 @@ test("主进程保存 F2 后切换截图回调，冲突和写盘失败不注销�
   const loaded = registerSettings(restarted, t.mock.fn(), t.mock.fn());
 
   assert.equal(loaded.getSettings().shortcut, "F2");
+  assert.equal(loaded.getSettings().refreshShortcut, "Alt+Shift+R");
+  assert.equal(active.size, 1);
   active.get("F2")();
   assert.equal(restarted.mock.callCount(), 1);
   assert.equal(capture.mock.callCount(), 1);
+});
+
+test("刷新默认 F5，旧存档已将 F5 用于全局截图时避让，异常设置不覆盖截图键", () => {
+  for (const mac of [
+    true,
+    false
+  ]) {
+    assert.equal(defaultSettings(mac).refreshShortcut, "F5");
+    assert.equal(parseSettings({
+      shortcut: "F2"
+    }, mac).refreshShortcut, "F5");
+
+    for (const refreshShortcut of [
+      undefined,
+      null,
+      "F5",
+      "Escape",
+      "F25",
+      "Control+C"
+    ]) {
+      const parsed = parseSettings({
+        shortcut: "F5",
+        refreshShortcut
+      }, mac);
+
+      assert.equal(parsed.shortcut, "F5");
+      assert.equal(parsed.refreshShortcut, "F6");
+    }
+  }
 });
 
 function snapshot(mac, shortcut = defaultSettings(mac).shortcut) {
@@ -193,5 +260,63 @@ test("CSV 保留来源系统的专用组合键，目标系统不支持时保留�
     assert.equal(file.settings.shortcut, shortcut);
     assert.equal(plan.preview.shortcutKept, true);
     assert.equal(plan.next.settings.shortcut, "F2");
+  }
+});
+
+test("旧 CSV 无刷新键时保留本地记录，遇到与全局截图键冲突时自动避让", () => {
+  const local = snapshot(false, "F2");
+
+  local.settings.refreshShortcut = "F8";
+  const old = snapshot(false, "F4");
+
+  delete old.settings.refreshShortcut;
+  const file = decodeCsv(encodeCsv(old));
+
+  assert.equal(file.settings.refreshShortcut, undefined);
+  assert.equal(planImport(local, file, "旧版.csv", false).next.settings.refreshShortcut, "F8");
+  old.settings.shortcut = "F8";
+  const conflict = planImport(local, decodeCsv(encodeCsv(old)), "旧版.csv", false);
+
+  assert.equal(conflict.next.settings.shortcut, "F8");
+  assert.equal(conflict.next.settings.refreshShortcut, "F5");
+});
+
+test("CSV 单独识别刷新键的来源平台，导入时只回退目标平台不支持的按键", () => {
+  for (const mac of [
+    true,
+    false
+  ]) {
+    const incoming = snapshot(mac, "F2");
+
+    const shortcut = mac ? "Command+Shift+R" : "Super+Shift+R";
+
+    incoming.settings.refreshShortcut = shortcut;
+    const file = decodeCsv(encodeCsv(incoming));
+
+    assert.equal(file.settings.refreshShortcut, shortcut);
+    assert.equal(planImport(snapshot(mac), file, "同平台.csv", mac).next.settings.refreshShortcut, shortcut);
+    const local = snapshot(!mac);
+
+    local.settings.refreshShortcut = "F8";
+    const plan = planImport(local, file, "跨平台.csv", !mac);
+
+    assert.equal(plan.next.settings.shortcut, "F2");
+    assert.equal(plan.next.settings.refreshShortcut, "F8");
+    assert.equal(plan.preview.shortcutKept, true);
+  }
+});
+
+test("拒绝刷新键无效或与截图键重复的 CSV，包括修饰键排列不同的组合", () => {
+  for (const refreshShortcut of [
+    "Alt+Shift+R",
+    "Escape",
+    null
+  ]) {
+    const incoming = snapshot(false, "Shift+Alt+R");
+
+    incoming.settings.refreshShortcut = refreshShortcut;
+    assert.throws(() => {
+      decodeCsv(encodeCsv(incoming));
+    }, /设置数据/u);
   }
 });

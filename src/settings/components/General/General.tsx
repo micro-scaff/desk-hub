@@ -11,14 +11,16 @@ import Shortcut from "./Shortcut";
 
 interface IGeneralProps {
   shortcut: string;
+  refreshShortcut: string;
   closeToTray: boolean;
   screenshot: boolean;
   busy: boolean;
-  onChange: (value: Partial<Pick<ISettings, "shortcut" | "closeToTray">>) => Promise<boolean>;
+  onChange: (value: Partial<Pick<ISettings, "shortcut" | "refreshShortcut" | "closeToTray">>) => Promise<boolean>;
 }
 
 export default function General({
   shortcut,
+  refreshShortcut,
   closeToTray,
   screenshot,
   busy,
@@ -38,11 +40,24 @@ export default function General({
       <div className={settings.group}>
         <Shortcut
           shortcut={shortcut}
+          other={refreshShortcut}
           screenshot={screenshot}
           busy={busy}
           save={next => {
             return onChange({
               shortcut: next
+            });
+          }} />
+
+        <Shortcut
+          refresh
+          shortcut={refreshShortcut}
+          other={shortcut}
+          screenshot={screenshot}
+          busy={busy}
+          save={next => {
+            return onChange({
+              refreshShortcut: next
             });
           }} />
 

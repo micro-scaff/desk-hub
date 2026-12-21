@@ -155,7 +155,7 @@ export default function ImportPreview({
             </>
           )}
 
-          {file.shortcutKept && selected.includes("settings") && <p>文件中的截图快捷键与当前平台不兼容，将保留本机快捷键。</p>}
+          {file.shortcutKept && selected.includes("settings") && <p>当前平台不支持的快捷键将沿用本机设置。</p>}
 
           {changes.length > 0 && (
             <p className={styles.backup}>

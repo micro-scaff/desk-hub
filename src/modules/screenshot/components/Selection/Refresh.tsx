@@ -9,14 +9,17 @@ import {
   RefreshCw
 } from "lucide-react";
 
+import defaultSettings from "@/settings/schema/defaultSettings";
 import {
   describeError
 } from "@/shared/utils/image";
+import shortcutLabel from "@/shared/utils/shortcutLabel";
 
 import type {
   IRect
 } from "../../utils/geometry";
 import CaptureContext from "../Overlay/CaptureContext";
+import matchesRefreshShortcut from "./matchesRefreshShortcut";
 import styles from "./SizeDialog.module.css";
 
 interface IProps {
@@ -27,10 +30,14 @@ interface IProps {
 
 export default function Refresh({
   selection, hasMarks, dragging
-}: IProps): React.JSX.Element {
+}: IProps): React.JSX.Element | null {
   const {
-    refresh
+    refresh, refreshShortcut = defaultSettings.refreshShortcut()
   } = use(CaptureContext);
+
+  const {
+    mac
+  } = window.deskHub;
 
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -70,8 +77,12 @@ export default function Refresh({
   }
 
   useEffect(() => {
+    if (!refresh || busy || dragging) {
+      return;
+    }
+
     function keyDown(event: KeyboardEvent): void {
-      if (event.key !== "F5" || event.repeat || event.isComposing || document.querySelector("dialog[open]")) {
+      if (!matchesRefreshShortcut(event, refreshShortcut, mac) || document.querySelector("dialog[open]")) {
         return;
       }
 
@@ -86,11 +97,19 @@ export default function Refresh({
     };
   });
 
+  if (!refresh) {
+    return null;
+  }
+
+  const label = refreshShortcut.split("+").map(key => {
+    return shortcutLabel(key, mac);
+  }).join(" + ");
+
   return (
     <>
       <button
         disabled={busy || dragging}
-        title="刷新当前屏幕 (F5)"
+        title={`刷新当前屏幕 (${label})`}
         aria-label="刷新截图"
         onClick={request}>
         <RefreshCw size={15} />

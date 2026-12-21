@@ -11,13 +11,14 @@ import type {
 import type ISettings from "./ISettings";
 
 /** 每次生成独立副本，解析本地设置时不会改写公共默认值。 */
-export default function defaultSettings(mac: boolean): ISettings {
+function defaultSettings(mac: boolean): ISettings {
   return {
     appearance: {
       ...defaultAppearance
     },
     closeToTray: true,
     shortcut: mac ? "Command+Shift+2" : "Alt+Shift+S",
+    refreshShortcut: defaultSettings.refreshShortcut(),
     favorites: [
       "screenshot",
       "scroll",
@@ -31,3 +32,10 @@ export default function defaultSettings(mac: boolean): ISettings {
     })) as Record<TToolId, boolean>
   };
 }
+
+/** 旧版可能已用 F5 唤起全局截图，保留该快捷键，避免刷新被全局注册抢占。 */
+defaultSettings.refreshShortcut = (shortcut?: string): string => {
+  return shortcut === "F5" ? "F6" : "F5";
+};
+
+export default defaultSettings;

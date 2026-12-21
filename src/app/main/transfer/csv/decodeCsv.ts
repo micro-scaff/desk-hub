@@ -174,5 +174,9 @@ export default function decodeCsv(text: string): ICsvSnapshot {
     delete snapshot.settings.favorites;
   }
 
+  if (!Object.hasOwn(settings, "refreshShortcut")) {
+    delete snapshot.settings.refreshShortcut;
+  }
+
   return snapshot;
 }

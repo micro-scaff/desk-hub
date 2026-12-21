@@ -11,7 +11,6 @@ import {
   parseTasks
 } from "@/modules/tasks/utils";
 import {
-  normalizeShortcut,
   parseSettings,
   validFavorites
 } from "@/settings/schema";
@@ -30,9 +29,9 @@ import type ISnapshot from "./ISnapshot";
 function validateSettings(raw?: ISettings): ISettings {
 
   // 按来源平台保留 Command 或 Super，合并时再判断目标系统能否使用。
-  const mac = Boolean(normalizeShortcut(raw?.shortcut, true));
+  const mac = parseSettings.validShortcuts(raw, true);
 
-  if (!raw || typeof raw.closeToTray !== "boolean" || (!mac && !normalizeShortcut(raw.shortcut, false))
+  if (!raw || typeof raw.closeToTray !== "boolean" || (!mac && !parseSettings.validShortcuts(raw, false))
     || typeof raw.appearance?.primaryColor !== "string" || !isHex(raw.appearance.primaryColor)
     || ![
       "dark",

@@ -7,6 +7,10 @@ import type {
   JSX
 } from "react";
 
+import type {
+  ISettings
+} from "@/settings/schema";
+
 import ScrollSelection from "../ScrollSelection/ScrollSelection";
 import Editor from "../Editor/Editor";
 import type {
@@ -32,7 +36,9 @@ function release(frame?: IFrame): void {
   }
 }
 
-export default function Overlay(): JSX.Element {
+export default function Overlay({
+  prefs
+}: { prefs: ISettings }): JSX.Element {
   const [
     frame,
     setFrame
@@ -140,6 +146,7 @@ export default function Overlay(): JSX.Element {
             decoded: frame.decoded,
             ratio,
             setRatio,
+            refreshShortcut: prefs.refreshShortcut,
             refresh
           }}>
             <Editor

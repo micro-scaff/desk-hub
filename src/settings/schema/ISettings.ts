@@ -12,6 +12,7 @@ interface ISettings {
   appearance: typeof defaultAppearance;
   closeToTray: boolean;
   shortcut: string;
+  refreshShortcut: string;
   enabled: Record<TToolId, boolean>;
   favorites: TToolId[];
 }

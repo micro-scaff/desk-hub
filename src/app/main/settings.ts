@@ -16,7 +16,6 @@ import {
 } from "@/platform/storage";
 import {
   defaultSettings,
-  normalizeShortcut,
   parseSettings,
   validFavorites
 } from "@/settings/schema";
@@ -150,8 +149,8 @@ export function registerSettings(
     prefs = next;
   });
   ipcMain.handle("settings:save", (_event, value) => {
-    if (!normalizeShortcut(value?.shortcut, mac)) {
-      throw new Error("当前系统不支持此截图快捷键。");
+    if (!parseSettings.validShortcuts(value, mac)) {
+      throw new Error("截图或刷新快捷键不受支持，或两个快捷键相同。");
     }
 
     const next = parseSettings(value, mac);

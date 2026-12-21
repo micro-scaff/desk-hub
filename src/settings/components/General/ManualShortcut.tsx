@@ -9,15 +9,15 @@ import {
 
 import shortcutLabel from "@/shared/utils/shortcutLabel";
 
-import {
-  normalizeShortcut
-} from "../../schema";
 import ShortcutOptions from "./ShortcutOptions";
 import shortcutModifiers from "../../schema/shortcutModifiers";
 import needsConfirmation from "./needsConfirmation";
 import styles from "./ManualShortcut.module.css";
 
 interface IProps {
+  label: string;
+  refresh: boolean;
+  validate: (value: string) => string;
   value: string;
   change: (next: string) => void;
   saved: string;
@@ -27,7 +27,7 @@ interface IProps {
 }
 
 export default function ManualShortcut({
-  value, change, saved, busy, save, close
+  label, refresh, validate, value, change, saved, busy, save, close
 }: IProps): React.JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -35,7 +35,9 @@ export default function ManualShortcut({
     mac
   } = window.deskHub;
 
-  const modifiers = shortcutModifiers(mac);
+  const modifiers = shortcutModifiers(mac).filter(item => {
+    return !refresh || item !== "Fn";
+  });
 
   const parts = value.split("+");
 
@@ -47,9 +49,9 @@ export default function ManualShortcut({
     return shortcutLabel(item, mac);
   }).join(" + ");
 
-  const next = normalizeShortcut(value, mac);
+  const error = validate(value);
 
-  const warning = needsConfirmation(value);
+  const warning = !refresh && needsConfirmation(value);
 
   useLayoutEffect(() => {
     ref.current?.focus({
@@ -72,7 +74,7 @@ export default function ManualShortcut({
   }
 
   async function apply(): Promise<void> {
-    if (next && !busy && (await save(next))) {
+    if (!error && !busy && (await save(value))) {
       close();
     }
   }
@@ -81,7 +83,7 @@ export default function ManualShortcut({
     <div
       className={styles.panel}
       role="group"
-      aria-label="手动设置截图快捷键"
+      aria-label={`手动设置${label}`}
       ref={ref}
       tabIndex={-1}
       onKeyDown={event => {
@@ -96,7 +98,7 @@ export default function ManualShortcut({
         <div
           className={styles.modifiers}
           role="group"
-          aria-label="修饰键">
+          aria-label={`${label}修饰键`}>
           修饰键
           {modifiers.map(name => {
             return (
@@ -115,7 +117,7 @@ export default function ManualShortcut({
 
           <button
             className={styles.clear}
-            aria-label="清空修饰键"
+            aria-label={`清空${label}修饰键`}
             disabled={busy || parts.length === 1}
             onClick={() => {
               return change(key);
@@ -128,7 +130,7 @@ export default function ManualShortcut({
           <span>主键</span>
 
           <select
-            aria-label="主键"
+            aria-label={`${label}主键`}
             disabled={busy}
             value={key}
             onChange={event => {
@@ -143,7 +145,7 @@ export default function ManualShortcut({
           </select>
         </label>
 
-        {mac && (
+        {mac && !refresh && (
           <button
             className={styles.preset}
             title="填入 Fn + 数字行 2"
@@ -162,13 +164,13 @@ export default function ManualShortcut({
             {preview}
           </strong>
 
-          {(!next || warning) && (
+          {(error || warning) && (
             <span role="alert">
               <TriangleAlert
                 size={15}
                 aria-hidden />
 
-              {next ? "此快捷键会在所有应用中触发截图，可能影响正常输入。" : "Fn 仅支持字母、数字行和常用标点键。"}
+              {error || "此快捷键会在所有应用中触发截图，可能影响正常输入。"}
             </span>
           )}
         </div>
@@ -182,7 +184,7 @@ export default function ManualShortcut({
 
         <button
           className="btn primary"
-          disabled={busy || !next || next === saved}
+          disabled={busy || Boolean(error) || value === saved}
           onClick={apply}>
           应用
         </button>

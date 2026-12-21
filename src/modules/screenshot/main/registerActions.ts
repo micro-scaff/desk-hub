@@ -37,7 +37,7 @@ export default function registerActions({
   host, overlays, waitForActivation, capture, session, select, plan, signal
 }: IActions): void {
 
-  // F5 沿用本轮截图启动时的设置。
+  // 刷新沿用本轮截图启动时的主窗口隐藏设置。
   const refresh = refreshOverlay(overlays, () => {
     return session.hideMainWindow ? host.getMainWindow() : undefined;
   });

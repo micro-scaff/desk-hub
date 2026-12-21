@@ -1,6 +1,4 @@
-import {
-  normalizeShortcut
-} from "../../schema";
+import normalizeShortcut from "./normalizeShortcut";
 
 const names: Record<string, string> = {
   Backquote: "`",
@@ -39,7 +37,9 @@ type TKey = Pick<KeyboardEvent, "code" | "key" | "metaKey" | "ctrlKey" | "shiftK
 
 /** 优先使用物理键，避免输入法、Shift 和 Option 改变主键。 */
 export default function keyCombination(event: TKey, mac: boolean, fn: boolean): string | undefined {
-  const code = event.code && event.code !== "Unidentified" ? event.code : event.key;
+  const code = event.code && event.code !== "Unidentified" ? event.code : event.key.replace(/^[a-z]$/u, letter => {
+    return letter.toUpperCase();
+  });
 
   const key = names[code] ?? code.replace(/^(?:Key|Digit)([A-Z0-9])$/, "$1").replace(/^Numpad(\d)$/, "num$1");
 

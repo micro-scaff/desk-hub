@@ -85,6 +85,7 @@ Win7 版的图片处理仍需系统提供通用 C 运行库。若提示缺少 `a
 
 - 默认截图快捷键为 macOS 的 `⌘ Shift 2` 和 Windows 的 `Alt Shift S`。首次在 macOS 截图时，按系统提示授予屏幕录制权限。框选后可直接编辑，按 Esc 取消。
 - 在「设置 → 通用 → 截图快捷键」点击当前按键即可录制，按 Esc 取消。也可以点「手动设置」选择修饰键和主键。普通单键可能影响其他应用输入，需确认后才会启用。注册失败时保留原快捷键。
+- 在「设置 → 通用 → 刷新截图快捷键」可以录制、手动设置或恢复默认的 `F5`。此键仅在普通截图浮层内生效，不能与唤起截图或已有编辑操作冲突。旧配置若已用 `F5` 唤起截图，刷新键会自动使用 `F6`。
 - 在 Mac 上可直接点「手动设置 → Fn + 2 → 应用」。按住 Fn 再按数字行的 2 即可截图。该组合与 F2、单独的数字 2 和数字小键盘的 2 分开处理。Fn 可搭配字母、数字行和常用标点。将含 Fn 的设置导入 Windows 时保留本机快捷键。
 - 图片转文字和证件照制作支持拖放、粘贴或打开本地图片。模型随程序分发，来源和许可见 [NOTICE](resources/models/NOTICE.txt)。
 - 日历内置 2026、2027 年中国大陆放假调休安排，日程保存在应用用户数据目录。
@@ -113,7 +114,7 @@ Win7 版的图片处理仍需系统提供通用 C 运行库。若提示缺少 `a
 
 - **截图时隐藏主窗口**在「设置 → 截屏与贴图」中开启后，普通截图会显示 DeskHub 主窗口背后的内容。此选项默认关闭，仅保存在本机。滚动截图始终收起主窗口。
 - **截图选项**点击「开始截图」旁的箭头，可以设定 0 至 60 秒倒计时、固定尺寸或重复上次确认的选区。重复选区会重新获取屏幕画面。显示器布局变化后需要重新框选。
-- **精确框选**方向键移动十字光标，每次 1 像素。按住 Shift 加速到 10 像素，用 Enter 或空格先后确定两个端点。点击选区尺寸可更改宽高、锚点和比例。切换 px 和 DIP 只改变读数。按 F5 刷新当前屏幕，已有标注时先确认。
+- **精确框选**方向键移动十字光标，每次 1 像素。按住 Shift 加速到 10 像素，用 Enter 或空格先后确定两个端点。点击选区尺寸可更改宽高、锚点和比例。切换 px 和 DIP 只改变读数。点击刷新按钮或按刷新快捷键（默认 F5）可更新当前屏幕，已有标注时先确认。
 - **白板**可自定尺寸、背景色或选择透明背景。透明区域的棋盘格只用于预览。
 - **绘制**直接点击形状、线条、画笔、文字或遮挡工具，在下方调整当前工具的属性。Shift 可约束正方形和正圆。折线单击添加节点，双击或 Enter 完成。文字双击编辑，Shift + Enter 换行。序号、放大镜、箭头方向、虚线、文字背景与描边均可调整。
 - **裁剪**默认导出整张图片。点击「裁剪」后拖出选区，拖动内部移动选区，拖动边缘手柄调整尺寸。点击底栏「取消裁剪」恢复整图。
@@ -834,6 +835,8 @@ desk-hub/
 │   │   │   │   └── ImportPreview.module.css
 │   │   │   ├── General/
 │   │   │   │   ├── General.tsx                      # 快捷键录制与常驻行为
+│   │   │   │   ├── Shortcut.tsx                     # 截图与刷新快捷键设置
+│   │   │   │   ├── useShortcutRecorder.ts           # 录制和校验按键组合
 │   │   │   │   ├── LoginItem.tsx                    # 开机启动开关与系统授权提示
 │   │   │   │   └── General.module.css
 │   │   │   ├── ModePicker/
@@ -847,8 +850,11 @@ desk-hub/
 │   │   │   ├── defaultSettings.ts                   # 按系统初始化快捷键和工具开关
 │   │   │   ├── ISettings.ts                         # 主进程和页面间的设置结构
 │   │   │   ├── TLoginItem.ts                        # 本机登录项状态
+│   │   │   ├── keyCombination.ts                    # 按物理键和修饰键识别快捷键
+│   │   │   ├── normalizeRefreshShortcut.ts          # 校验浮层刷新键和已有编辑操作的冲突
 │   │   │   ├── normalizeShortcut.ts                 # 校验快捷键并统一修饰键顺序
 │   │   │   └── parseSettings.ts                     # 读取有效字段并补齐默认值
+│   │   ├── SettingsNav.tsx                          # 设置分类导航
 │   │   └── Settings.module.css
 │   └── theme/                                       # 主题系统
 │       ├── defaults/                                # 主题预设与颜色校验
@@ -902,6 +908,7 @@ desk-hub/
 │   ├── mac-capture.test.mjs                         # 原生取屏的窗口过滤、多屏回退和刷新测试
 │   ├── overlay-bitmap.test.mjs                      # 位图方向、像素通道与分数缩放校验
 │   ├── overlay-pool.test.mjs                        # 浮层预加载、故障回退和退出清理
+│   ├── refresh-shortcut.test.mjs                    # 刷新快捷键匹配、输入保护与按键冲突
 │   ├── screen-acquisition.test.mjs                  # 截图时序、隐藏失败与图像格式回退
 │   ├── pin-geometry.test.mjs                        # 多屏贴图布局与滚轮缩放测试
 │   └── pin-window.test.mjs                          # 贴图隔离、解码确认与窗口清理测试
@@ -934,7 +941,7 @@ desk-hub/
 
 - **截图转文字**由 [useToolNavigation.ts](src/app/renderer/hooks/useToolNavigation.ts) 接收截图、切换到 OCR 页面，再通过[工具注册表](src/app/registry/tools.tsx)把图片传给 OCR。
 - **截图启动**时才读取屏幕。每块屏幕预加载一个空白浮层，所有画布就绪后一起显示，截图结束后销毁。macOS 在取屏完成后同步准备透明浮层和绘制首帧。连续截图时可在 10 秒内复用显示器信息，每次都重新取图。详见[截图唤起计时](scripts/screenshot/README.md#普通截图唤起)。
-- **截图时隐藏主窗口**默认关闭，普通截图保留各窗口当前的遮挡关系。开启后，macOS 14 及以上优先通过 ScreenCaptureKit 排除主窗口，其他情况下临时收起主窗口或将其设为透明。按 F5 刷新时沿用本次截图的设置，排除截图浮层，只更新当前屏幕并保留选区。
+- **截图时隐藏主窗口**默认关闭，普通截图保留各窗口当前的遮挡关系。开启后，macOS 14 及以上优先通过 ScreenCaptureKit 排除主窗口，其他情况下临时收起主窗口或将其设为透明。刷新时沿用本次截图的隐藏设置，排除截图浮层，只更新当前屏幕并保留选区。
 - **截图与贴图**共用编辑器的裁剪结果。拖动时按刷新频率更新预览，松手后在原分辨率画布上追加标注。每个贴图窗口只接收自己的 PNG，解码完成后才关闭原截图浮层。
 - **图片转文字和证件照制作**共用 [图片导入](src/shared/components/ImportArea/ImportArea.tsx)、[预览](src/shared/components/ImagePreview/ImagePreview.tsx) 和 [ONNX 推理方法](src/shared/inference/index.ts)。[图像处理子进程](src/app/main/inference.ts)按任务调用各自的 `services/engine.ts`，文字识别和人像分割算法分别维护。
 - **截图与批量加水印**共用[水印面板](src/shared/components/WatermarkDialog/WatermarkDialog.tsx)和[画布绘制方法](src/shared/utils/watermark/index.ts)。PDF 模块通过应用层调用文字识别，构建时复制 PDF.js 所需的本地字体、字符映射和解码资源。

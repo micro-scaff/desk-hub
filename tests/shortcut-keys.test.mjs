@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import keyCombination from "@/settings/components/General/keyCombination";
+import keyCombination from "@/settings/schema/keyCombination";
 import {
   normalizeShortcut,
   parseSettings

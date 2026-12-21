@@ -2,17 +2,14 @@ import {
   useEffect,
   useState
 } from "react";
+import type {
+  ComponentProps
+} from "react";
 
 import {
   ArrowLeft,
   CircleAlert,
-  CircleCheck,
-  Database,
-  Info,
-  LayoutGrid,
-  Palette,
-  ScanLine,
-  SlidersHorizontal
+  CircleCheck
 } from "lucide-react";
 
 import {
@@ -26,6 +23,7 @@ import type {
 } from "./schema";
 import About from "./components/About/About";
 import Capture from "./components/Capture/Capture";
+import SettingsNav from "./SettingsNav";
 import styles from "./Settings.module.css";
 
 const captions = {
@@ -34,41 +32,7 @@ const captions = {
   saved: "已保存"
 };
 
-// 左侧导航分组，顺序与原有单页区块一致。
-const sections = [
-  {
-    id: "appearance",
-    label: "外观",
-    icon: Palette
-  },
-  {
-    id: "general",
-    label: "通用",
-    icon: SlidersHorizontal
-  },
-  {
-    id: "capture",
-    label: "截屏与贴图",
-    icon: ScanLine
-  },
-  {
-    id: "data",
-    label: "数据迁移",
-    icon: Database
-  },
-  {
-    id: "about",
-    label: "关于",
-    icon: Info
-  },
-  {
-    id: "tools",
-    label: "工具管理",
-    icon: LayoutGrid
-  }
-] as const;
-
-type TSection = (typeof sections)[number]["id"];
+type TSection = ComponentProps<typeof SettingsNav>["section"];
 
 interface IPreferencesProps {
   prefs: ISettings;
@@ -187,31 +151,9 @@ export default function Preferences({
       </header>
 
       <div className={styles.body}>
-        <nav
-          className={styles.nav}
-          aria-label="设置分类">
-          {sections.map(({
-            id, label, icon
-          }) => {
-            const Icon = icon;
-
-            return (
-              <button
-                key={id}
-                type="button"
-                aria-current={section === id ? "page" : undefined}
-                onClick={() => {
-                  setSection(id);
-                }}>
-                <Icon
-                  size={18}
-                  aria-hidden />
-
-                {label}
-              </button>
-            );
-          })}
-        </nav>
+        <SettingsNav
+          section={section}
+          setSection={setSection} />
 
         <div className={styles.content}>
           {section === "appearance" && (
@@ -224,6 +166,7 @@ export default function Preferences({
           {section === "general" && (
             <General
               shortcut={prefs.shortcut}
+              refreshShortcut={prefs.refreshShortcut}
               closeToTray={prefs.closeToTray}
               screenshot={prefs.enabled.screenshot}
               busy={busy}

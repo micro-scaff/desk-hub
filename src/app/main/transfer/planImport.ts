@@ -6,8 +6,10 @@ import {
 } from "node:util";
 
 import {
+  defaultSettings,
   normalizeShortcut
 } from "@/settings/schema";
+import normalizeRefreshShortcut from "@/settings/schema/normalizeRefreshShortcut";
 import type {
   IImportPreview
 } from "@/shared/contracts/transfer";
@@ -73,10 +75,18 @@ export default function planImport(base: ISnapshot, file: ICsvSnapshot, name: st
 
   const shortcut = normalizeShortcut(file.settings.shortcut, mac);
 
+  const capture = shortcut ?? base.settings.shortcut;
+
+  const refresh = normalizeRefreshShortcut(file.settings.refreshShortcut, mac);
+
+  // 两个按键分别回退时可能产生新的冲突。优先保留全局截图键。
+  const local = base.settings.refreshShortcut === capture ? defaultSettings.refreshShortcut(capture) : base.settings.refreshShortcut;
+
   const settings = {
     ...base.settings,
     ...file.settings,
-    shortcut: shortcut ?? base.settings.shortcut
+    shortcut: capture,
+    refreshShortcut: refresh && refresh !== capture ? refresh : local
   };
 
   const items: IImportPreview["items"] = [];
@@ -123,7 +133,7 @@ export default function planImport(base: ISnapshot, file: ICsvSnapshot, name: st
       token: randomUUID(),
       name,
       items,
-      shortcutKept: !shortcut
+      shortcutKept: !shortcut || (file.settings.refreshShortcut !== undefined && !refresh)
     },
     base,
     changedNotes: notes.changed,
