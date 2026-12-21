@@ -28,6 +28,7 @@ import {
 } from "../../utils/geometry";
 import Handles from "./Handles";
 import LabelInput from "./LabelInput";
+import notifyOverlayReady from "./notifyOverlayReady";
 import styles from "./Board.module.css";
 
 interface IBoardProps extends IBoardControls {
@@ -73,7 +74,7 @@ export default function Board(props: IBoardProps): JSX.Element {
   ]);
   useLayoutEffect(() => {
     if (overlay) {
-      window.deskHub.capture.ready();
+      return notifyOverlayReady();
     }
   }, [
     overlay

@@ -23,7 +23,7 @@ import performOutput from "../utils/output/performOutput";
 import frameStyle from "../utils/output/frameStyle";
 
 interface IActionOptions {
-  image?: HTMLImageElement;
+  image?: CanvasImageSource;
   pending?: boolean;
   marks: TAnnotation[];
   overlay: boolean;

@@ -7,6 +7,25 @@ import type {
 // 与编辑画布的上限保持一致，避免在主进程为超大图片再分配整张位图。
 const maxPixels = 40_000_000;
 
+// 14 字节文件头和 40 字节信息头，原生取屏在像素前预留同样的空间。
+const headerSize = 54;
+
+/** 负高度的 32 位 BMP 按屏幕从上到下存储 BGRA，无需倒序和换色。 */
+function writeHeader(bmp: Buffer, width: number, height: number): Buffer {
+  bmp.fill(0, 0, headerSize);
+  bmp.write("BM");
+  bmp.writeUInt32LE(bmp.length, 2);
+  bmp.writeUInt32LE(headerSize, 10);
+  bmp.writeUInt32LE(40, 14);
+  bmp.writeInt32LE(width, 18);
+  bmp.writeInt32LE(-height, 22);
+  bmp.writeUInt16LE(1, 26);
+  bmp.writeUInt16LE(32, 28);
+  bmp.writeUInt32LE(bmp.length - headerSize, 34);
+
+  return bmp;
+}
+
 /** 分数缩放时逻辑尺寸取整可能有一像素偏差。只使用字节数能唯一确定的行宽。 */
 function bitmapSize(width: number, height: number, bytes: number): Size | undefined {
   const pixels = bytes / 4;
@@ -57,6 +76,19 @@ export default function overlayBitmap(thumbnail: NativeImage | Buffer, display: 
   }
 
   try {
+    if (Buffer.isBuffer(thumbnail)) {
+      const bytes = width * height * 4;
+
+      if (thumbnail.length === bytes + headerSize) {
+        return writeHeader(thumbnail, width, height);
+      }
+
+      // 旧原生模块只返回 BGRA，尺寸必须完全一致。
+      if (thumbnail.length !== bytes) {
+        return;
+      }
+    }
+
     const bitmap = Buffer.isBuffer(thumbnail) ? thumbnail : thumbnail.toBitmap({
       scaleFactor
     });
@@ -67,23 +99,11 @@ export default function overlayBitmap(thumbnail: NativeImage | Buffer, display: 
       return;
     }
 
-    // 14 字节文件头和 40 字节信息头。高度取负，按屏幕从上到下读取，省去倒序和换色。
-    const offset = 54;
+    const bmp = Buffer.alloc(headerSize + bitmap.byteLength);
 
-    const bmp = Buffer.alloc(offset + bitmap.byteLength);
+    bmp.set(bitmap, headerSize);
 
-    bmp.write("BM");
-    bmp.writeUInt32LE(bmp.length, 2);
-    bmp.writeUInt32LE(offset, 10);
-    bmp.writeUInt32LE(40, 14);
-    bmp.writeInt32LE(actual.width, 18);
-    bmp.writeInt32LE(-actual.height, 22);
-    bmp.writeUInt16LE(1, 26);
-    bmp.writeUInt16LE(32, 28);
-    bmp.writeUInt32LE(bitmap.byteLength, 34);
-    bmp.set(bitmap, offset);
-
-    return bmp;
+    return writeHeader(bmp, actual.width, actual.height);
   } catch {
 
     // 无法取得位图时由调用方沿用 PNG 路径。

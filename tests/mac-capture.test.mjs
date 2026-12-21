@@ -8,14 +8,16 @@ import test from "node:test";
 const fake =
   `data:text/javascript,${
     encodeURIComponent(`
+  import {EventEmitter} from "node:events";
   export const events = [];
-  export const screen = {
+  export const powerMonitor = new EventEmitter();
+  export const screen = Object.assign(new EventEmitter(), {
     getAllDisplays: () => [
       {id: 21, size: {width: 2, height: 1}, scaleFactor: 2},
       {id: 22, size: {width: 3, height: 2}, scaleFactor: 1}
     ],
     getDisplayMatching: () => ({displayFrequency: 120})
-  };
+  });
   export const systemPreferences = {getMediaAccessStatus: () => "granted"};
   export const desktopCapturer = {
     async getSources() {
@@ -32,6 +34,7 @@ const fake =
   };
   export const binding = {};
   export default function loadMacCapture() { return binding; }
+  loadMacCapture.invalidateDisplays = () => binding.invalidateDisplays?.();
   export async function setTimeout(ms, _, {signal} = {}) {
     events.push(ms);
     signal?.throwIfAborted();
@@ -42,6 +45,7 @@ const fake =
       getMediaSourceId: () => "window:" + (1000 + id) + ":7",
       getBounds: () => ({}),
       getOpacity() { return this.opacity; },
+      setIgnoreMouseEvents() {},
       setOpacity(value) { events.push("opacity " + id + "=" + value); this.opacity = value; },
       isDestroyed: () => false,
       isMinimized: () => false,
@@ -75,19 +79,28 @@ const {
   default: refreshOverlay
 } = await import("@/modules/screenshot/main/screens/refreshOverlay");
 
+const {
+  default: macScreens
+} = await import("@/modules/screenshot/main/screens/macScreens");
+
+const {
+  default: watchDisplays
+} = await import("@/modules/screenshot/main/screens/watchDisplays");
+
 loader.deregister();
 const {
-  events, binding, makeWindow
+  events, binding, makeWindow, systemPreferences, screen, powerMonitor
 } = await import(fake);
 
 function fixture(t) {
   t.mock.property(process, "platform", "darwin");
   events.length = 0;
+  binding.invalidateDisplays = t.mock.fn();
   binding.capture = t.mock.fn(async (_excluded, targets) => {
     return targets.map(({
       id, width, height
     }) => {
-      return Buffer.alloc(width * height * 4, id);
+      return Buffer.alloc(54 + width * height * 4, id);
     });
   });
 
@@ -138,10 +151,87 @@ test("普通截图保留前台主窗，不等隐藏动画，Retina 按物理像�
   assert.deepEqual(events, []);
   assert.equal(options.onHide.mock.callCount(), 0);
   assert.equal(first.mime, "image/bmp");
+  const buffers = await binding.capture.mock.calls[0].result;
+
+  assert.equal(first.bytes, buffers[0]);
+  assert.equal(second.bytes, buffers[1]);
+  assert.equal(first.bytes.toString("ascii", 0, 2), "BM");
+  assert.equal(first.bytes.readUInt32LE(2), 86);
+  assert.equal(first.bytes.readUInt32LE(10), 54);
+  assert.equal(first.bytes.readUInt32LE(30), 0);
+  assert.equal(first.bytes.readUInt32LE(34), 32);
   assert.equal(first.bytes.readInt32LE(18), 4);
   assert.equal(first.bytes.readInt32LE(22), -2);
   assert.deepEqual(first.bytes.subarray(54), Buffer.alloc(32, 21));
   assert.deepEqual(second.bytes.subarray(54), Buffer.alloc(24, 22));
+  assert.equal(binding.invalidateDisplays.mock.callCount(), 0);
+});
+
+test("唤醒清除显示器缓存，插拔、缩放或旋转还会取消当前截图，工作区变化除外", t => {
+  fixture(t);
+  const cancel = t.mock.fn();
+
+  const stop = watchDisplays(cancel);
+
+  screen.emit("display-metrics-changed", {}, {}, [
+    "workArea"
+  ]);
+  assert.equal(binding.invalidateDisplays.mock.callCount(), 0);
+  powerMonitor.emit("resume");
+  assert.equal(binding.invalidateDisplays.mock.callCount(), 1);
+  assert.equal(cancel.mock.callCount(), 0);
+  screen.emit("display-added");
+  screen.emit("display-removed");
+
+  for (const metric of [
+    "bounds",
+    "scaleFactor",
+    "rotation"
+  ]) {
+    screen.emit("display-metrics-changed", {}, {}, [
+      metric
+    ]);
+  }
+
+  assert.equal(binding.invalidateDisplays.mock.callCount(), 6);
+  assert.equal(cancel.mock.callCount(), 5);
+  stop();
+  assert.deepEqual(powerMonitor.eventNames(), []);
+  assert.deepEqual(screen.eventNames(), []);
+});
+
+test("旧原生模块的纯 BGRA 与预留头的原生位图逐字节一致", async t => {
+  const {
+    options
+  } = fixture(t);
+
+  const prepared = await takeScreens(options);
+
+  binding.capture.mock.mockImplementation(async () => {
+    return [
+      Buffer.alloc(32, 21),
+      Buffer.alloc(24, 22)
+    ];
+  });
+  assert.deepEqual(await takeScreens(options), prepared);
+  assert.deepEqual(events, []);
+});
+
+test("取屏期间撤销录屏权限会丢弃画面和显示器缓存，再次触发时不调用原生模块", async t => {
+  const {
+    options
+  } = fixture(t);
+
+  const request = macScreens(binding, options.signal, []);
+
+  t.mock.method(systemPreferences, "getMediaAccessStatus", () => {
+    return "denied";
+  });
+  assert.equal(await request, undefined);
+  assert.equal(binding.invalidateDisplays.mock.callCount(), 1);
+  assert.equal(await macScreens(binding, options.signal, []), undefined);
+  assert.equal(binding.capture.mock.callCount(), 1);
+  assert.equal(binding.invalidateDisplays.mock.callCount(), 2);
 });
 
 for (const [
@@ -176,6 +266,7 @@ for (const [
     ] = await takeScreens(options);
 
     assert.equal(binding.capture.mock.callCount(), 1);
+    assert.equal(binding.invalidateDisplays.mock.callCount(), 1);
     assert.equal(options.onHide.mock.callCount(), 0);
     assert.deepEqual(events, [
       "Electron",
@@ -276,6 +367,7 @@ for (const hideMainWindow of [
     pending.reject(new Error("采集失败"));
     await assert.rejects(result, controller.signal.reason);
     assert.equal(binding.capture.mock.callCount(), 1);
+    assert.equal(binding.invalidateDisplays.mock.callCount(), 0);
     assert.deepEqual(events, []);
     assert.equal(options.onHide.mock.callCount(), 0);
   });
@@ -424,6 +516,44 @@ test("取消 F5 后丢弃迟到的原生结果，不隐藏窗口或重试", asyn
   assert.equal(frame.image, previous);
 });
 
+test("取消后立即重开，旧 F5 不阻塞新截图，也不能解开新一轮的刷新锁", async t => {
+  const {
+    refresh, controller, frame
+  } = refreshFixture(t);
+
+  const first = Promise.withResolvers();
+
+  const next = Promise.withResolvers();
+
+  binding.capture.mock.mockImplementationOnce(() => {
+    return first.promise;
+  });
+  const old = refresh(2, controller.signal);
+
+  controller.abort();
+  binding.capture.mock.mockImplementationOnce(() => {
+    return next.promise;
+  });
+  const {
+    signal
+  } = new AbortController();
+
+  const current = refresh(2, signal);
+
+  first.resolve(undefined);
+  await assert.rejects(old, controller.signal.reason);
+  await assert.rejects(refresh(2, signal), /截图窗口不可用/u);
+  assert.equal(binding.capture.mock.callCount(), 2);
+  next.resolve([
+    Buffer.alloc(86, 21)
+  ]);
+  const image = await current;
+
+  assert.equal(frame.image.bytes, image.bytes);
+  assert.deepEqual(image.bytes.subarray(54), Buffer.alloc(32, 21));
+  assert.deepEqual(events, []);
+});
+
 test("F5 原生取屏不可用时只收起和恢复可见的截图浮层", async t => {
   const {
     refresh, controller
@@ -461,6 +591,33 @@ test("开启隐藏后，原生首帧成功但 F5 回退时临时清除主窗并�
   assert.ok(events.includes("Electron"));
   assert.equal(events.at(-1), "opacity 1=0.9");
   assert.ok(!events.includes("hide 1"));
+});
+
+test("取消 F5 回退时立即还原主窗，迟到的清理不能覆盖新一轮透明度", async t => {
+  const {
+    refresh, options, controller, frame
+  } = refreshFixture(t, true);
+
+  frame.window.getMediaSourceId = () => {
+    return "screen:1:0";
+  };
+
+  const pending = refresh(2, options.signal);
+
+  await Promise.resolve();
+  const hidden = options.main.getOpacity();
+
+  controller.abort();
+  const restored = options.main.getOpacity();
+
+  options.main.setOpacity(0.6);
+  await assert.rejects(pending, {
+    name: "AbortError"
+  });
+  assert.equal(hidden, 0);
+  assert.equal(restored, 0.9);
+  assert.equal(options.main.getOpacity(), 0.6);
+  assert.ok(!events.includes("Electron"));
 });
 
 test("开启隐藏后，后台主窗回退时保持原位透明，F5 中途退出只恢复一次", async t => {

@@ -19,7 +19,7 @@ interface IImageOptions {
 }
 
 interface IEditorImage {
-  image?: HTMLImageElement;
+  image?: HTMLImageElement | HTMLCanvasElement;
   selection?: IRect;
   setSelection: (box?: IRect) => void;
 }
@@ -44,7 +44,7 @@ export default function useEditorImage({
 
   useEffect(() => {
 
-    // 刷新时已经解码并校验过尺寸，重建编辑器后首帧直接绘制这张图。
+    // 首帧位图和刷新时已解码的图片可直接绘制。
     if (decoded) {
       return;
     }

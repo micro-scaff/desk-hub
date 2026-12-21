@@ -6,29 +6,33 @@ import {
   setTimeout as wait
 } from "node:timers/promises";
 
-/** 先让所有屏幕的截图对齐桌面，再将键盘焦点给目标屏幕。 */
-export default async function showOverlays(windows: BrowserWindow[], focused?: BrowserWindow): Promise<void> {
-  const mac = process.platform === "darwin";
-
+/** 取屏完成后，利用传图和绘制的时间让 macOS 完成透明入场。 */
+function prepareMac(windows: BrowserWindow[]): Promise<void> {
   for (const win of windows) {
-
-    // macOS 的窗口入场动画会缩放整张桌面截图，透明显示可以跳过这段动画。
-    if (mac) {
-      win.setOpacity(0);
-    }
-
+    win.setIgnoreMouseEvents(true);
+    win.setOpacity(0);
     win.showInactive();
   }
 
-  if (mac) {
+  return wait(34);
+}
 
-    // 给合成器留出约两个 60 Hz 刷新周期来替换空白底色。取消时这些窗口会被销毁。
-    await wait(34);
+/** 首帧与入场都完成才接受输入。刷新时没有提前准备，仍需完整等待。 */
+async function showOverlays(windows: BrowserWindow[], focused?: BrowserWindow, prepared?: Promise<void>): Promise<void> {
+  if (process.platform === "darwin") {
+    await (prepared ?? prepareMac(windows));
 
     for (const win of windows) {
-      if (!win.isDestroyed()) {
-        win.setOpacity(1);
+      if (win.isDestroyed()) {
+        continue;
       }
+
+      win.setOpacity(1);
+      win.setIgnoreMouseEvents(false);
+    }
+  } else {
+    for (const win of windows) {
+      win.showInactive();
     }
   }
 
@@ -36,3 +40,23 @@ export default async function showOverlays(windows: BrowserWindow[], focused?: B
     focused.focus();
   }
 }
+
+/** 各屏取屏全部成功后再设置窗口层级，避免将截图浮层本身截入画面。 */
+showOverlays.prepare = (windows: BrowserWindow[]): Promise<void> | undefined => {
+  const mac = process.platform === "darwin";
+
+  for (const win of windows) {
+    win.setAlwaysOnTop(true, "screen-saver");
+
+    if (mac) {
+      win.setVisibleOnAllWorkspaces(true, {
+        visibleOnFullScreen: true,
+        skipTransformProcessType: true
+      });
+    }
+  }
+
+  return mac ? prepareMac(windows) : undefined;
+};
+
+export default showOverlays;

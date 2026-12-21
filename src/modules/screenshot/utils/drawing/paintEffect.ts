@@ -15,7 +15,7 @@ export default function paintEffect(
     mark: IShape,
     box: IRect,
     source: HTMLCanvasElement,
-    base?: HTMLImageElement
+    base?: CanvasImageSource
 ): void {
   if (!box.width || !box.height) {
     return;

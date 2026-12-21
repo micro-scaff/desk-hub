@@ -24,6 +24,8 @@ export default async function macScreens(binding: TMacCapture, signal: AbortSign
   signal.throwIfAborted();
 
   if (process.platform !== "darwin" || needsPermission()) {
+    binding.invalidateDisplays?.();
+
     return;
   }
 
@@ -43,6 +45,8 @@ export default async function macScreens(binding: TMacCapture, signal: AbortSign
     });
 
     if (displays.length === 0) {
+      binding.invalidateDisplays?.();
+
       return;
     }
 
@@ -61,19 +65,15 @@ export default async function macScreens(binding: TMacCapture, signal: AbortSign
     signal.throwIfAborted();
 
     if (!frames || frames.length !== targets.length || needsPermission()) {
+      binding.invalidateDisplays?.();
+
       return;
     }
 
     return displays.map((display, index): IScreenImage => {
       const pixels = frames[index];
 
-      const {
-        width, height
-      } = targets[index];
-
-      const bytes = Buffer.isBuffer(pixels) && pixels.length === width * height * 4
-        ? overlayBitmap(pixels, display)
-        : undefined;
+      const bytes = Buffer.isBuffer(pixels) ? overlayBitmap(pixels, display) : undefined;
 
       if (!bytes) {
         throw new Error("屏幕像素尺寸不匹配。");
@@ -87,7 +87,8 @@ export default async function macScreens(binding: TMacCapture, signal: AbortSign
     });
   } catch {
 
-    // 老系统、模块不可用或窗口变化时交回 Electron。取消后不能再隐藏窗口或发起第二次取屏。
+    // 取消后迟到的结果不能使下一轮取屏失效，也不能再次取屏。
     signal.throwIfAborted();
+    binding.invalidateDisplays?.();
   }
 }

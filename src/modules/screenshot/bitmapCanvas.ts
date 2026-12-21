@@ -1,0 +1,63 @@
+const headerSize = 54;
+
+/** 只快速读取 overlayBitmap 产生的自顶向下 32 位 BMP，其他格式交回浏览器解码。 */
+export default function bitmapCanvas(bytes: Uint8Array): HTMLCanvasElement | undefined {
+  if (bytes.byteLength < headerSize) {
+    return;
+  }
+
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
+  const width = view.getInt32(18, true);
+
+  const height = -view.getInt32(22, true);
+
+  const size = bytes.byteLength - headerSize;
+
+  if (
+    view.getUint16(0) !== 0x42_4D ||
+    view.getUint32(2, true) !== bytes.byteLength ||
+    view.getUint32(10, true) !== headerSize ||
+    view.getUint32(14, true) !== 40 ||
+    view.getUint16(26, true) !== 1 ||
+    view.getUint16(28, true) !== 32 ||
+    view.getUint32(30, true) !== 0 ||
+    view.getUint32(34, true) !== size ||
+    width <= 0 || height <= 0 || width > 16_384 || height > 16_384 ||
+    width * height > 40_000_000 || width * height * 4 !== size
+  ) {
+    return;
+  }
+
+  try {
+    const canvas = document.createElement("canvas");
+
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d", {
+      alpha: false
+    });
+
+    if (!context) {
+      return;
+    }
+
+    const rgba = new Uint8ClampedArray(size);
+
+    const output = new DataView(rgba.buffer);
+
+    // 按大端读取 BGRA，舍弃保留字节后以小端写入 RGBA。原始字节保持不变，便于失败回退。
+    for (let i = 0; i < size; i += 4) {
+      output.setUint32(i, (view.getUint32(headerSize + i) >>> 8) | 0xFF_00_00_00, true);
+    }
+
+    context.putImageData(new ImageData(rgba, width, height), 0, 0);
+
+    if (!context.isContextLost?.()) {
+      return canvas;
+    }
+  } catch {
+
+    // 画布不可用时仍可通过原图地址打开截图。
+  }
+}

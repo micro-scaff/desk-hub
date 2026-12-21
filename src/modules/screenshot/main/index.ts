@@ -1,4 +1,3 @@
-/** 统一调度普通截图、滚动采集与贴图的窗口生命周期。 */
 import {
   app,
   screen
@@ -11,6 +10,7 @@ import config from "./output/config";
 import overlayPool from "./overlayPool";
 import registerActions from "./registerActions";
 import capturePlan from "./screens/capturePlan";
+import captureTiming from "./screens/captureTiming";
 import type ICaptureOptions from "../types/ICaptureOptions";
 import {
   registerPins
@@ -88,19 +88,21 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
       }
 
       signal.throwIfAborted();
+      const mark = captureTiming();
+
       const pending = takeScreens({
+        ...session,
         main,
-        hideMainWindow: session.hideMainWindow,
+        mark,
         overlayHidden: host.hideForCapture?.(signal),
         onHide: () => {
           wasFocused = main.isFocused();
         },
         tray,
-        scroll,
         signal
       }).then(plan.prepare);
 
-      const result = await overlays.show(pending, plan.displayId);
+      const result = await overlays.show(pending, plan.displayId, mark);
 
       if (result || pinned) {
         plan.confirm();
@@ -159,8 +161,6 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
     getMainWindow: host.getMainWindow,
     frame: overlays.frame,
     finish: () => {
-
-      // 贴图同样算作已确认的选区。
       pinned = true;
       overlays.finish();
     }

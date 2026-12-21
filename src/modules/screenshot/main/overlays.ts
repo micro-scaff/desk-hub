@@ -9,6 +9,7 @@ import type {
 
 import hideOverlay from "./screens/hideOverlay";
 import showOverlays from "./screens/showOverlays";
+import type captureTiming from "./screens/captureTiming";
 import type IScreenImage from "./screens/IScreenImage";
 
 interface IFrame {
@@ -20,7 +21,7 @@ interface IFrame {
 }
 
 interface IOverlays {
-  show: (screens: Promise<IScreenImage[]>, focusId?: number) => Promise<Uint8Array | undefined>;
+  show: (screens: Promise<IScreenImage[]>, focusId?: number, mark?: ReturnType<typeof captureTiming>) => Promise<Uint8Array | undefined>;
   windows: () => BrowserWindow[];
   frame: (senderId: number) => IFrame | undefined;
   finish: (png?: Uint8Array, error?: Error) => void;
@@ -42,9 +43,11 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
     });
   }
 
-  function show(screens: Promise<IScreenImage[]>, focusId?: number): Promise<Uint8Array | undefined> {
+  function show(screens: Promise<IScreenImage[]>, focusId?: number, mark?: ReturnType<typeof captureTiming>): Promise<Uint8Array | undefined> {
     return new Promise<Uint8Array | undefined>((resolve, reject) => {
       let release: () => void;
+
+      let prepared: Promise<void> | undefined;
 
       // 允许浮层先请求原图。取消时同样唤醒等待中的 IPC，防止旧窗口读到下一次的图片。
       // eslint-disable-next-line unicorn/prefer-promise-with-resolvers -- 项目的 ES2023 类型库不包含 Promise.withResolvers。
@@ -60,7 +63,7 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
         complete(undefined, new Error("截图窗口加载失败，请重试。"));
       }
 
-      function onReady(event: Electron.IpcMainEvent): void {
+      async function onReady(event: Electron.IpcMainEvent): Promise<void> {
         const frame = frames.get(event.sender.id);
 
         if (!frame?.image || frame.ready) {
@@ -69,16 +72,16 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
 
         frame.ready = true;
 
-        // 所有画布都完成首帧绘制后再一起显示，避免出现部分屏幕闪黑。
+        // 只在最后一屏就绪时查询光标位置，所有屏幕一起显示。
         for (const item of frames.values()) {
           if (!item.ready) {
             return;
           }
         }
 
-        clearTimeout(timeout);
-
         try {
+          mark?.("painted");
+          clearTimeout(timeout);
           const focusedId = focusId ?? screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).id;
 
           const focused = [
@@ -87,7 +90,11 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
             return item.displayId === focusedId;
           });
 
-          void showOverlays(windows(), focused?.window).catch(failed);
+          await showOverlays(windows(), focused?.window, prepared);
+
+          if (finish === complete) {
+            mark?.("shown");
+          }
         } catch {
           failed();
         }
@@ -134,6 +141,8 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
           return;
         }
 
+        mark?.("captured");
+
         for (const frame of frames.values()) {
           frame.image = images.find(item => {
             return item.display.id === frame.displayId;
@@ -142,18 +151,10 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
           if (!frame.image) {
             throw new Error("显示器已变化，请重新截图。");
           }
-
-          // 只调整浮层的跨桌面可见性，避免切换进程类型时窗口和程序坞闪动。
-          frame.window.setAlwaysOnTop(true, "screen-saver");
-
-          if (process.platform === "darwin") {
-            frame.window.setVisibleOnAllWorkspaces(true, {
-              visibleOnFullScreen: true,
-              skipTransformProcessType: true
-            });
-          }
         }
 
+        prepared = showOverlays.prepare(windows());
+        mark?.("dispatch");
         release();
       }).catch(error => {
         complete(undefined, error instanceof Error ? error : new Error("读取屏幕失败，请重试。"));
@@ -189,9 +190,7 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
   return {
     show,
     windows,
-    frame: senderId => {
-      return frames.get(senderId);
-    },
+    frame: frames.get.bind(frames),
     finish: (png, error) => {
       return finish?.(png, error);
     }

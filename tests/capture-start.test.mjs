@@ -88,6 +88,9 @@ function fixtures(t) {
     window.setBounds = t.mock.fn();
     window.setAlwaysOnTop = t.mock.fn();
     window.setVisibleOnAllWorkspaces = t.mock.fn();
+    window.setIgnoreMouseEvents = t.mock.fn(value => {
+      window.ignoringMouse = value;
+    });
     window.opacity = 1;
 
     window.setOpacity = t.mock.fn(value => {
@@ -175,12 +178,18 @@ test("macOS 各屏浮层在全透明时显示，首帧合成后一起恢复并�
   assert.equal(windows[1].opacityOnShow, 0);
   assert.equal(windows[0].opacity, 0);
   assert.equal(windows[1].opacity, 0);
+  assert.ok(windows.every(win => {
+    return win.ignoringMouse;
+  }));
   assert.ok(!windows[1].focused);
   assert.equal(paint.ms, 34);
   paint.resolve();
   await paint.promise;
   assert.equal(windows[0].opacity, 1);
   assert.equal(windows[1].opacityOnFocus, 1);
+  assert.ok(windows.every(win => {
+    return !win.ignoringMouse;
+  }));
   assert.ok(!windows[0].focused);
 
   for (const window of windows) {
@@ -199,6 +208,57 @@ test("macOS 各屏浮层在全透明时显示，首帧合成后一起恢复并�
   assert.equal(windows[1].opacityOnHide, 0);
 });
 
+test("macOS 取屏后立即准备透明浮层，入场完成仍要等所有画布就绪才能操作", async t => {
+  t.mock.property(process, "platform", "darwin");
+  const {
+    overlays, windows
+  } = fixtures(t);
+
+  const pending = Promise.withResolvers();
+
+  const marks = [];
+
+  const done = overlays.show(pending.promise, 12, stage => {
+    marks.push(stage);
+  });
+
+  assert.ok(windows.every(win => {
+    return !win.shown;
+  }));
+  pending.resolve(images);
+  await overlays.frame(1).loaded;
+  assert.ok(windows.every(win => {
+    return win.shown && !win.opacity && win.ignoringMouse;
+  }));
+  const entrance = paint.promise;
+
+  paint.resolve();
+  await entrance;
+
+  for (const win of windows) {
+    assert.ok(!win.focused && !win.opacity && win.ignoringMouse);
+    ipcMain.emit("capture:ready", {
+      sender: win.webContents
+    });
+  }
+
+  await entrance;
+  assert.equal(paint.promise, entrance);
+  assert.ok(windows[0].focused && !windows[1].focused);
+  assert.ok(windows.every(win => {
+    return win.opacity === 1 && !win.ignoringMouse;
+  }));
+  await Promise.resolve();
+  assert.deepEqual(marks, [
+    "captured",
+    "dispatch",
+    "painted",
+    "shown"
+  ]);
+  overlays.finish();
+  await done;
+});
+
 test("macOS 在合成首帧时取消不会再次显示或聚焦已销毁的浮层", async t => {
   const {
     overlays, windows, done
@@ -213,6 +273,44 @@ test("macOS 在合成首帧时取消不会再次显示或聚焦已销毁的浮�
     assert.ok(window.closed && !window.focused);
     assert.equal(window.opacity, 0);
   }
+});
+
+test("macOS 透明浮层取消时隐藏失败，仍会销毁各屏窗口并允许下一次截图", async t => {
+  t.mock.property(process, "platform", "darwin");
+  const {
+    overlays, windows
+  } = fixtures(t);
+
+  const done = overlays.show(Promise.resolve(images));
+
+  await overlays.frame(1).loaded;
+
+  windows[0].hide = () => {
+    throw new Error("系统拒绝隐藏窗口");
+  };
+
+  windows[1].close = t.mock.fn(windows[1].destroy);
+
+  windows[1].destroy = () => {
+    throw new Error("系统拒绝直接销毁窗口");
+  };
+
+  overlays.finish();
+  assert.equal(await done, undefined);
+  assert.equal(windows[1].close.mock.callCount(), 1);
+  assert.ok(windows.every(window => {
+    return window.closed;
+  }));
+  assert.deepEqual(overlays.windows(), []);
+  assert.equal(ipcMain.listenerCount("capture:ready"), 0);
+  paint.resolve();
+
+  const next = overlays.show(Promise.resolve(images));
+
+  await overlays.frame(3).loaded;
+  overlays.finish();
+  paint.resolve();
+  assert.equal(await next, undefined);
 });
 
 test("采集期间并行启动隐藏浮层，乱序画面按显示器配对并等全部绘制后一起显示", async t => {

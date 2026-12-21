@@ -17,7 +17,7 @@ import draft from "./draft";
 
 interface IExport {
   canvas: HTMLCanvasElement;
-  image?: HTMLImageElement;
+  image?: CanvasImageSource;
   selection: IRect;
   style: typeof frameStyle;
   overlay: boolean;

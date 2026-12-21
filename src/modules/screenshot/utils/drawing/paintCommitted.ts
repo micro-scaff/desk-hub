@@ -2,13 +2,13 @@ import type TAnnotation from "./TAnnotation";
 import paint from "./paint";
 
 interface IScene {
-  image: HTMLImageElement;
+  image: CanvasImageSource;
   marks: TAnnotation[];
   canvas: HTMLCanvasElement;
 }
 
 /** 只向已合成的原图追加新标注，撤销、替换历史或换图时才从底图重建。 */
-export default function paintCommitted(context: CanvasRenderingContext2D, image: HTMLImageElement, marks: TAnnotation[], previous?: IScene): IScene {
+export default function paintCommitted(context: CanvasRenderingContext2D, image: CanvasImageSource, marks: TAnnotation[], previous?: IScene): IScene {
   const {
     canvas
   } = context;

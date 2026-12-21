@@ -12,7 +12,7 @@ import paintRegion from "./paintRegion";
 import rotateCanvas from "./rotateCanvas";
 
 /** 预览、撤销后的回放与最终导出均按原图坐标绘制。 */
-export default function paint(context: CanvasRenderingContext2D, shape: TAnnotation, source = context.canvas, base?: HTMLImageElement): void {
+export default function paint(context: CanvasRenderingContext2D, shape: TAnnotation, source = context.canvas, base?: CanvasImageSource): void {
   const box = markBounds(shape);
 
   context.save?.();

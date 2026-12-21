@@ -7,13 +7,30 @@ import type {
 } from "@/shared/utils/geometry";
 
 import type ICaptureOptions from "./types/ICaptureOptions";
+import bitmapCanvas from "./bitmapCanvas";
 
-interface ICaptureFrame {
+interface IFrameImage {
   bytes: Uint8Array<ArrayBuffer>;
   mime: "image/bmp" | "image/png";
+}
+
+interface ICaptureFrame {
+  source: string;
+  decoded?: HTMLCanvasElement;
   canExtract: boolean;
   scrolling: boolean;
   initial?: IRect;
+}
+
+/** 在预加载脚本里创建临时地址，避免整屏像素再跨一次 contextBridge。地址由浮层释放。 */
+function imageSource({
+  bytes, mime
+}: IFrameImage): string {
+  return URL.createObjectURL(new Blob([
+    bytes
+  ], {
+    type: mime
+  }));
 }
 
 /** 截图浮层通过专用通道获取图像并回传结果，取消时不携带图像数据。 */
@@ -38,8 +55,8 @@ export const capture = {
   remember: (box: IRect) => {
     ipcRenderer.send("capture:remember", box);
   },
-  refresh: (): Promise<Pick<ICaptureFrame, "bytes" | "mime">> => {
-    return ipcRenderer.invoke("capture:refresh");
+  refresh: async (): Promise<string> => {
+    return imageSource(await ipcRenderer.invoke("capture:refresh"));
   },
   scroll: (): Promise<Uint8Array | undefined> => {
     return ipcRenderer.invoke("capture:scroll");
@@ -62,8 +79,24 @@ export const capture = {
       ipcRenderer.off("scroll:progress", receive);
     };
   },
-  frame: (): Promise<ICaptureFrame | undefined> => {
-    return ipcRenderer.invoke("capture:frame");
+  frame: async (): Promise<ICaptureFrame | undefined> => {
+    const frame: (IFrameImage & Omit<ICaptureFrame, "source" | "decoded">) | undefined = await ipcRenderer.invoke("capture:frame");
+
+    if (frame) {
+      const decoded = !frame.scrolling && frame.mime === "image/bmp" ? bitmapCanvas(frame.bytes) : undefined;
+
+      return {
+        ...decoded ? {
+          source: "",
+          decoded
+        } : {
+          source: imageSource(frame)
+        },
+        canExtract: frame.canExtract,
+        scrolling: frame.scrolling,
+        initial: frame.initial
+      };
+    }
   },
   ready: () => {
     return ipcRenderer.send("capture:ready");

@@ -11,7 +11,7 @@ interface IDraft {
 }
 
 /** 为复杂特效和半透明笔迹完整重画缩小的预览。原图仅在提交时更新。 */
-export default function createDraft(source: HTMLCanvasElement, layer: HTMLCanvasElement, rect: DOMRect, base?: HTMLImageElement): IDraft {
+export default function createDraft(source: HTMLCanvasElement, layer: HTMLCanvasElement, rect: DOMRect, base?: CanvasImageSource): IDraft {
   const {
     width, height
   } = source;

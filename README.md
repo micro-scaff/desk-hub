@@ -215,6 +215,7 @@ desk-hub/
 │   │   │   │   ├── index.ts                         # 统一导出截图组件
 │   │   │   │   ├── Board/
 │   │   │   │   │   ├── Board.tsx                    # 原图、已提交标注和独立拖动预览层
+│   │   │   │   │   ├── notifyOverlayReady.ts        # 首帧绘制后通知主进程，处理隐藏窗口停帧
 │   │   │   │   │   └── Board.module.css
 │   │   │   │   ├── ClearBoard/
 │   │   │   │   │   ├── ClearBoard.tsx               # 清空画板或长图前确认
@@ -297,6 +298,7 @@ desk-hub/
 │   │   │   │   ├── combineSignals.ts                # 兼容旧版 Electron 的截图中止信号
 │   │   │   │   ├── overlayPool.ts                   # 按显示器预加载、分配和释放空白浮层
 │   │   │   │   ├── screens/                         # 屏幕采集与权限
+│   │   │   │   │   ├── captureTiming.ts             # 可选的截图唤起分段计时
 │   │   │   │   │   ├── hideOverlay.ts               # 刷新或结束截图时收起浮层
 │   │   │   │   │   ├── index.ts                     # 统一导出屏幕采集与权限
 │   │   │   │   │   ├── IScreenImage.ts              # 显示器与原始截图的对应关系
@@ -338,6 +340,7 @@ desk-hub/
 │   │   │   │       ├── localChange.ts               # 排除光标闪动等局部差异
 │   │   │   │       ├── unaligned.ts                 # 未对齐时的回滚提示
 │   │   │   │       └── waitForControls.ts           # 等待控制条加载或超时退出
+│   │   │   ├── bitmapCanvas.ts                      # 直接将首帧 BGRA 位图画到原分辨率画布
 │   │   │   ├── pinPreload.ts                        # 贴图专用的进程间通信接口
 │   │   │   ├── preload.ts                           # 截图专用的进程间通信接口
 │   │   │   ├── screenshot.module.css
@@ -893,6 +896,8 @@ desk-hub/
 │   ├── annotation-history.test.mjs                  # 清空标注、整组恢复与历史分支测试
 │   ├── board-render.test.mjs                        # 标注增量绘制和历史回放测试
 │   ├── board.test.mjs                               # 拖动采样、帧合并和取消测试
+│   ├── capture-preload.test.mjs                     # 首帧画布、颜色通道和图像地址回退
+│   ├── capture-ready.test.mjs                       # 首帧通知、停帧与取消清理
 │   ├── capture-start.test.mjs                       # 截图浮层并行加载、多屏匹配与取消清理
 │   ├── mac-capture.test.mjs                         # 原生取屏的窗口过滤、多屏回退和刷新测试
 │   ├── overlay-bitmap.test.mjs                      # 位图方向、像素通道与分数缩放校验
@@ -928,7 +933,8 @@ desk-hub/
 工具之间不直接导入，公共层也不依赖具体工具。运行 `npm run lint` 可检查这些依赖规则。
 
 - **截图转文字**由 [useToolNavigation.ts](src/app/renderer/hooks/useToolNavigation.ts) 接收截图、切换到 OCR 页面，再通过[工具注册表](src/app/registry/tools.tsx)把图片传给 OCR。
-- **截图启动**时才读取屏幕。每块屏幕预加载一个空白浮层，所有画布就绪后一起显示，截图结束后销毁。普通截图优先使用无压缩位图预览，默认保留各窗口当前的遮挡关系。开启「截图时隐藏主窗口」后，macOS 14 及以上优先通过 ScreenCaptureKit 排除主窗口，其他情况下临时收起主窗口或将其设为透明。按 F5 刷新时沿用本次截图的设置，排除截图浮层，只更新当前屏幕并保留选区。
+- **截图启动**时才读取屏幕。每块屏幕预加载一个空白浮层，所有画布就绪后一起显示，截图结束后销毁。macOS 在取屏完成后同步准备透明浮层和绘制首帧。连续截图时可在 10 秒内复用显示器信息，每次都重新取图。详见[截图唤起计时](scripts/screenshot/README.md#普通截图唤起)。
+- **截图时隐藏主窗口**默认关闭，普通截图保留各窗口当前的遮挡关系。开启后，macOS 14 及以上优先通过 ScreenCaptureKit 排除主窗口，其他情况下临时收起主窗口或将其设为透明。按 F5 刷新时沿用本次截图的设置，排除截图浮层，只更新当前屏幕并保留选区。
 - **截图与贴图**共用编辑器的裁剪结果。拖动时按刷新频率更新预览，松手后在原分辨率画布上追加标注。每个贴图窗口只接收自己的 PNG，解码完成后才关闭原截图浮层。
 - **图片转文字和证件照制作**共用 [图片导入](src/shared/components/ImportArea/ImportArea.tsx)、[预览](src/shared/components/ImagePreview/ImagePreview.tsx) 和 [ONNX 推理方法](src/shared/inference/index.ts)。[图像处理子进程](src/app/main/inference.ts)按任务调用各自的 `services/engine.ts`，文字识别和人像分割算法分别维护。
 - **截图与批量加水印**共用[水印面板](src/shared/components/WatermarkDialog/WatermarkDialog.tsx)和[画布绘制方法](src/shared/utils/watermark/index.ts)。PDF 模块通过应用层调用文字识别，构建时复制 PDF.js 所需的本地字体、字符映射和解码资源。

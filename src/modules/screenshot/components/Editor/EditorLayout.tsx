@@ -7,6 +7,9 @@ import type {
   IBoardControls,
   TOutput
 } from "../../types";
+import {
+  imageBounds
+} from "../../utils/geometry";
 import Board from "../Board/Board";
 import Toolbar from "../Toolbar/Toolbar";
 import CanvasStage from "./CanvasStage";
@@ -39,6 +42,8 @@ export default function EditorLayout({
   }
 
   if (overlay) {
+    const bounds = board?.selection && imageBounds(board.image);
+
     return (
       <>
         <div className={styles.stage}>
@@ -50,11 +55,11 @@ export default function EditorLayout({
           )}
         </div>
 
-        {board?.selection && (
+        {board?.selection && bounds && (
           <Toolbar
             {...toolbar}
             actions={actions}
-            position={toolbarPosition(board.selection, board.image.naturalWidth, board.image.naturalHeight).position} />
+            position={toolbarPosition(board.selection, bounds.width, bounds.height).position} />
         )}
       </>
     );

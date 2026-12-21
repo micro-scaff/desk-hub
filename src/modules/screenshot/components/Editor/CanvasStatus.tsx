@@ -52,7 +52,9 @@ export default function CanvasStatus({
     smaller, larger, scale
   }, mode, zoom
 }: IProps): JSX.Element {
-  const cropped = selection && (selection.width !== image.naturalWidth || selection.height !== image.naturalHeight);
+  const bounds = imageBounds(image);
+
+  const cropped = selection && (selection.width !== bounds.width || selection.height !== bounds.height);
 
   const shortcut = window.deskHub.mac ? "⌘ A" : "Ctrl + A";
 
@@ -62,7 +64,7 @@ export default function CanvasStatus({
         <ImageIcon />
 
         <span title="原图尺寸">
-          {`${image.naturalWidth} × ${image.naturalHeight} px`}
+          {`${bounds.width} × ${bounds.height} px`}
         </span>
 
         {cropped && (
@@ -78,7 +80,7 @@ export default function CanvasStatus({
             className={styles.restore}
             title={tool === "select" ? `恢复原图选区 (${shortcut})` : "恢复原图选区"}
             onClick={() => {
-              select(imageBounds(image));
+              select(bounds);
             }}>
             取消裁剪
           </button>

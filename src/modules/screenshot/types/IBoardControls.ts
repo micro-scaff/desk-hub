@@ -8,7 +8,7 @@ import type {
 import type IToolPickerProps from "./IToolPickerProps";
 
 interface IBoardControls extends IToolPickerProps {
-  image: HTMLImageElement;
+  image: HTMLImageElement | HTMLCanvasElement;
   canvas: RefObject<HTMLCanvasElement | null>;
   selection?: IRect;
   select: (box?: IRect) => void;

@@ -21,8 +21,21 @@ import type IScreenImage from "./IScreenImage";
 async function fallback(visible: BrowserWindow[], focused: BrowserWindow, main: BrowserWindow | undefined, id: number, signal: AbortSignal): Promise<IScreenImage | undefined> {
   const opacity = main?.getOpacity() ?? 0;
 
+  function restoreMain(): void {
+
+    // 首帧已透明的主窗由截图会话负责恢复。
+    if (opacity > 0 && main && !main.isDestroyed()) {
+      main.setOpacity(opacity);
+    }
+  }
+
   try {
     if (opacity > 0) {
+
+      // 取消时同步交还主窗，避免上一轮的异步清理覆盖新截图的透明度。
+      signal.addEventListener("abort", restoreMain, {
+        once: true
+      });
       main?.setOpacity(0);
     }
 
@@ -54,9 +67,10 @@ async function fallback(visible: BrowserWindow[], focused: BrowserWindow, main: 
       }
     } finally {
 
-      // 首帧已透明的主窗由截图会话负责恢复。
-      if (opacity > 0 && main && !main.isDestroyed()) {
-        main.setOpacity(opacity);
+      signal.removeEventListener("abort", restoreMain);
+
+      if (!signal.aborted) {
+        restoreMain();
       }
     }
   }
@@ -64,20 +78,23 @@ async function fallback(visible: BrowserWindow[], focused: BrowserWindow, main: 
 
 /** 只更新发起刷新的屏幕，其他屏幕上的标注、选区始终保持原样。 */
 export default function refreshOverlay(overlays: ReturnType<typeof createOverlays>, getExcludedMain?: () => BrowserWindow | undefined) {
-  let busy = false;
+
+  // 每轮截图共用一个信号。上一轮取消后未返回的系统取屏不能阻塞下一轮。
+  const refreshing = new WeakSet<AbortSignal>();
 
   return async (id: number, signal?: AbortSignal) => {
     const frame = overlays.frame(id);
 
-    if (!signal || !frame?.ready || !frame.image || busy) {
+    if (!signal || !frame?.ready || !frame.image || refreshing.has(signal)) {
       throw new Error("截图窗口不可用，请稍后重试。");
     }
 
+    signal.throwIfAborted();
     const visible = overlays.windows().filter(win => {
       return win.isVisible();
     });
 
-    busy = true;
+    refreshing.add(signal);
 
     try {
       const candidate = getExcludedMain?.();
@@ -112,7 +129,7 @@ export default function refreshOverlay(overlays: ReturnType<typeof createOverlay
         mime: next.mime
       };
     } finally {
-      busy = false;
+      refreshing.delete(signal);
     }
   };
 }

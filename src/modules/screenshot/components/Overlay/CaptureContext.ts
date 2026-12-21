@@ -8,7 +8,7 @@ import type {
 
 interface IContext {
   initial?: IRect;
-  decoded?: HTMLImageElement;
+  decoded?: HTMLImageElement | HTMLCanvasElement;
   ratio?: number;
   setRatio?: (value?: number) => void;
   refresh?: (box?: IRect) => Promise<void>;

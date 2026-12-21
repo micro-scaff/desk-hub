@@ -15,6 +15,7 @@ import loadMacCapture from "./loadMacCapture";
 import macScreens from "./macScreens";
 import readScreens from "./readScreens";
 import type IScreenImage from "./IScreenImage";
+import type captureTiming from "./captureTiming";
 
 interface IOptions {
   main: BrowserWindow;
@@ -24,6 +25,7 @@ interface IOptions {
   tray: boolean;
   scroll: boolean;
   signal: AbortSignal;
+  mark?: ReturnType<typeof captureTiming>;
 }
 
 /** 按主窗口所在屏幕的刷新率计算，系统未提供刷新率时按 60 Hz 计算。 */
@@ -38,7 +40,10 @@ function refreshDelay(main: BrowserWindow, twoFrames: boolean): number {
   return twoFrames ? Math.max(34, frame * 2) : frame;
 }
 
-async function readDesktop(signal: AbortSignal, scroll: boolean): Promise<IScreenImage[]> {
+async function readDesktop({
+  signal, scroll, mark
+}: IOptions): Promise<IScreenImage[]> {
+  mark?.("electron");
   const screens = await readScreens(signal, undefined, !scroll);
 
   signal.throwIfAborted();
@@ -51,7 +56,11 @@ async function readDesktop(signal: AbortSignal, scroll: boolean): Promise<IScree
 }
 
 /** macOS 后台主窗重新显示会前移，临时透明可以保持原层级。 */
-async function readBehindMain(main: BrowserWindow, wait: number, signal: AbortSignal): Promise<IScreenImage[]> {
+async function readBehindMain(options: IOptions, wait: number): Promise<IScreenImage[]> {
+  const {
+    main, signal
+  } = options;
+
   const opacity = main.getOpacity();
 
   function restore(): void {
@@ -65,7 +74,7 @@ async function readBehindMain(main: BrowserWindow, wait: number, signal: AbortSi
     await delay(wait, undefined, {
       signal
     });
-    const images = await readDesktop(signal, false);
+    const images = await readDesktop(options);
 
     // 等整轮截图结束后再恢复，避免主窗在浮层显示前闪现。
     signal.throwIfAborted();
@@ -115,7 +124,7 @@ async function hideMain({
 /** 滚动截图需要让出下方页面，普通截图遵循本轮设置。 */
 export default async function takeScreens(options: IOptions): Promise<IScreenImage[]> {
   const {
-    main, hideMainWindow, overlayHidden, tray, scroll, signal
+    main, hideMainWindow, overlayHidden, tray, scroll, signal, mark
   } = options;
 
   signal.throwIfAborted();
@@ -132,6 +141,7 @@ export default async function takeScreens(options: IOptions): Promise<IScreenIma
   }
 
   if (binding) {
+    mark?.("native");
     const images = await macScreens(binding, signal, hide ? [
       main
     ] : []);
@@ -141,6 +151,8 @@ export default async function takeScreens(options: IOptions): Promise<IScreenIma
     if (images) {
       return images;
     }
+
+    mark?.("fallback");
   }
 
   if (hide) {
@@ -149,11 +161,11 @@ export default async function takeScreens(options: IOptions): Promise<IScreenIma
     const wait = tray && !binding ? 140 : refreshDelay(main, mac);
 
     if (mac && !scroll && !main.isFocused()) {
-      return readBehindMain(main, wait, signal);
+      return readBehindMain(options, wait);
     }
 
     await hideMain(options, wait);
   }
 
-  return readDesktop(signal, scroll);
+  return readDesktop(options);
 }
