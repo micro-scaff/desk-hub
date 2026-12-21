@@ -6,3 +6,5 @@ export type { default as IImageInput } from "./IImageInput";
 export { default as validateSource } from "./validateSource";
 export { default as canvasPage } from "./canvasPage";
 export { default as createSurface } from "./createSurface";
+export type { default as IAsset } from "./IAsset";
+export { default as readAsset } from "./readAsset";

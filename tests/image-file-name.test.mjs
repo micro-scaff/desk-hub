@@ -56,7 +56,7 @@ const {
 
 const {
   default: archiveImages
-} = await import("@/modules/image-tools/utils/archiveImages");
+} = await import("@/modules/batch-watermark/utils/archiveImages");
 
 const {
   handlers, dialog

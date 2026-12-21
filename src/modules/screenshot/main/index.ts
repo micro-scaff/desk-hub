@@ -3,9 +3,10 @@ import {
   screen
 } from "electron";
 
+import type TScrollHandler from "@/shared/contracts/capture/TScrollHandler";
+
 import type ICaptureHost from "./ICaptureHost";
 import type ICaptureService from "./ICaptureService";
-import type IScrollRegion from "./IScrollRegion";
 import config from "./output/config";
 import overlayPool from "./overlayPool";
 import registerActions from "./registerActions";
@@ -15,7 +16,8 @@ import type ICaptureOptions from "../types/ICaptureOptions";
 import {
   registerPins
 } from "./pin";
-import finishSelection from "./screens/finishSelection";
+import restoreMain from "./screens/restoreMain";
+import createSelection from "./screens/createSelection";
 import {
   createOverlays
 } from "./overlays";
@@ -46,7 +48,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
 
   let pinned = false;
 
-  const scrollSelection: { current?: IScrollRegion } = {};
+  const selection = createSelection(overlays, session);
 
   function cancel(): void {
     active?.abort();
@@ -59,15 +61,15 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
     }
   }
 
-  async function capture(scroll = false, tray = false, options: ICaptureOptions = {}): Promise<Uint8Array | undefined> {
+  async function capture(run?: TScrollHandler, tray = false, options: ICaptureOptions = {}): Promise<Uint8Array | undefined> {
     if (active || quitting) {
       return;
     }
 
-    session.scroll = scroll;
+    session.scroll = Boolean(run);
     session.hideMainWindow = config.get().hideMainWindow;
     pinned = false;
-    delete scrollSelection.current;
+    selection.reset();
     plan.begin(options, options.size === undefined ? undefined : screen.getDisplayNearestPoint(screen.getCursorScreenPoint()));
     const main = host.getMainWindow();
 
@@ -108,8 +110,8 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
         plan.confirm();
       }
 
-      if (scroll && !signal.aborted) {
-        return await finishSelection(pending, scrollSelection.current, host, signal);
+      if (run && !signal.aborted) {
+        return await selection.finish(pending, run, signal);
       }
 
       return result;
@@ -129,13 +131,8 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
       active.abort();
       active = undefined;
 
-      // 只恢复本轮实际收起的主窗，避免将后台窗口带到前台。
-      if (!quitting && wasFocused !== undefined && !main.isDestroyed() && !main.isVisible()) {
-        if (wasFocused && !pinned) {
-          main.show();
-        } else {
-          main.showInactive();
-        }
+      if (!quitting) {
+        restoreMain(main, wasFocused, pinned);
       }
 
       prepare();
@@ -173,20 +170,18 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
       return active?.signal;
     },
     waitForActivation: pool.waitForActivation,
-    capture,
-    session,
-    select: (box, displayId) => {
-      scrollSelection.current = {
-        box,
-        displayId
-      };
-    }
+    capture: options => {
+      return capture(undefined, false, options);
+    },
+    session
   });
 
   return {
     start: async tray => {
-      await capture(false, tray);
+      await capture(undefined, tray);
     },
+    startScroll: capture,
+    selectRegion: selection.select,
     setEnabled: next => {
       enabled = next;
 

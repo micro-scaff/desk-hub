@@ -1,0 +1,10 @@
+export type { default as TPdfInput } from "./TPdfInput";
+export type { default as TPdfAction } from "./TPdfAction";
+export type { default as IFileResult } from "./IFileResult";
+export type { default as IQueueItem } from "./IQueueItem";
+export type { default as ITextPage } from "./ITextPage";
+export type { default as IRunContext } from "./IRunContext";
+export type { default as ITextRun } from "./ITextRun";
+export type { default as ICell } from "./ICell";
+export type { default as ITextLayout } from "./ITextLayout";
+export type { default as IPdfOptions } from "./IPdfOptions";

@@ -7,10 +7,11 @@ import type {
   Display
 } from "electron";
 
+import type IScreenImage from "@/platform/screens/IScreenImage";
+
 import hideOverlay from "./screens/hideOverlay";
 import showOverlays from "./screens/showOverlays";
 import type captureTiming from "./screens/captureTiming";
-import type IScreenImage from "./screens/IScreenImage";
 
 interface IFrame {
   window: BrowserWindow;

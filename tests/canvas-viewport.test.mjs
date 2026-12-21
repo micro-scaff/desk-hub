@@ -4,11 +4,11 @@ import test from "node:test";
 import {
   beginDrag,
   trackDrag
-} from "@/modules/screenshot/utils/drag";
-import canvasViewport from "@/modules/screenshot/utils/geometry/canvasViewport";
+} from "@/shared/capture/utils/drag";
+import canvasViewport from "@/shared/capture/utils/geometry/canvasViewport";
 import {
   toPoint
-} from "@/modules/screenshot/utils/geometry";
+} from "@/shared/capture/utils/geometry";
 
 const image = {
   x: 0,

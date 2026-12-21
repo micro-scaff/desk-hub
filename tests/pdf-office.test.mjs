@@ -7,12 +7,13 @@ import {
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import writeExcel from "@/modules/pdf/services/writeExcel";
-import writeWord from "@/modules/pdf/services/writeWord";
+import writeExcel from "@/modules/pdf-excel/services/writeExcel";
+import tableLayout from "@/modules/pdf-excel/utils/tableLayout";
+import writeWord from "@/modules/pdf-word/services/writeWord";
 import {
   normalizeText,
   textRows
-} from "@/modules/pdf/utils";
+} from "@/shared/pdf/utils";
 
 const pages = [
   {
@@ -57,15 +58,20 @@ function run(text, x, y) {
 }
 
 test("相邻字合并为单元格，缺失中间列时保留空白", () => {
-  const rows = textRows([
+  const rows = tableLayout.columns(textRows([
     run("编号", 200, 10),
     run("部", 10, 10),
     run("门", 20, 10),
     run("地区", 120, 11),
     run("行政", 10, 33),
     run("0009", 200, 32)
-  ], true);
+  ]));
 
+  assert.deepEqual(tableLayout.split("行政    0012\t100"), [
+    "行政",
+    "0012",
+    "100"
+  ]);
   assert.deepEqual(rows, [
     [
       "部门",

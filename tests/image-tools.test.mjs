@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {
-  layout,
-  scanPixels,
-  signaturePixels,
-  skewAngle
-} from "@/modules/image-tools/utils";
+import cards from "@/modules/id-layout/utils/cards";
+import scanPixels from "@/modules/scan/utils/scanPixels";
+import skewAngle from "@/modules/scan/utils/skewAngle";
+import signaturePixels from "@/modules/signature/utils/signaturePixels";
+import layout from "@/modules/stitch/utils/layout";
 
 const source = [
   {
@@ -143,4 +142,81 @@ test("签名去除白纸、保留已有半透明度，裁边不越界", () => {
   assert.throws(() => {
     signaturePixels(paper(10, 10), 200, "");
   }, /没有找到笔迹/);
+});
+
+test("证件排版调整顺序后旋转角度跟随原图，独立保留竖图的自动转向", async t => {
+  const angles = [];
+
+  const context = {
+    fillRect: t.mock.fn(),
+    translate: t.mock.fn(),
+    drawImage: t.mock.fn(),
+    save: t.mock.fn(),
+    restore: t.mock.fn(),
+    rotate(angle) {
+      angles.push(angle);
+    }
+  };
+
+  t.after(() => {
+    delete globalThis.document;
+    delete globalThis.createImageBitmap;
+  });
+  Object.defineProperties(globalThis, {
+    document: {
+      configurable: true,
+      value: {
+        createElement() {
+          return {
+            getContext() {
+              return context;
+            }
+          };
+        }
+      }
+    },
+    createImageBitmap: {
+      configurable: true,
+      value(blob) {
+        return {
+          ...blob,
+          close: t.mock.fn()
+        };
+      }
+    }
+  });
+
+  const items = [
+    {
+      id: "vertical",
+      blob: {
+        width: 90,
+        height: 140
+      }
+    },
+    {
+      id: "horizontal",
+      blob: {
+        width: 140,
+        height: 90
+      }
+    }
+  ];
+
+  const rotations = {
+    horizontal: 2
+  };
+
+  const {
+    signal
+  } = new AbortController();
+
+  await cards(items, "", rotations, signal);
+  await cards(items.toReversed(), "", rotations, signal);
+  assert.deepEqual(angles, [
+    Math.PI / 2,
+    Math.PI,
+    Math.PI,
+    Math.PI / 2
+  ]);
 });

@@ -9,7 +9,7 @@ import planImport from "@/app/main/transfer/planImport";
 import {
   defaultSettings
 } from "@/settings/schema";
-import draft from "@/modules/screenshot/utils/output/draft";
+import draft from "@/shared/capture/utils/output/draft";
 import webLink from "@/shared/contracts/capture/webLink";
 
 test("副本剔除框外的文本，按选区平移，并保留旋转后进入选区的标注", async () => {

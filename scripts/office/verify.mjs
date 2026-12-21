@@ -16,8 +16,8 @@ import {
   join
 } from "node:path";
 
-import convertOffice from "@/modules/office/main/convertOffice";
-import writeWord from "@/modules/pdf/services/writeWord";
+import convertOffice from "@/shared/office/main/convertOffice";
+import writeWord from "@/modules/pdf-word/services/writeWord";
 
 const engine = process.argv.at(2);
 

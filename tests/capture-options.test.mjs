@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import capturePlan from "@/modules/screenshot/main/screens/capturePlan";
-import selectionAt from "@/modules/screenshot/utils/drag/selectionAt";
-import anchoredBox from "@/modules/screenshot/utils/geometry/anchoredBox";
-import pixelUnit from "@/modules/screenshot/components/Selection/pixelUnit";
+import selectionAt from "@/shared/capture/utils/drag/selectionAt";
+import anchoredBox from "@/shared/capture/utils/geometry/anchoredBox";
+import pixelUnit from "@/shared/capture/components/Selection/pixelUnit";
 
 const screen = {
   x: 0,

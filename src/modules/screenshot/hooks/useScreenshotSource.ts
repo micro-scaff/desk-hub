@@ -10,14 +10,14 @@ import {
 import {
   describeError
 } from "@/shared/utils/image";
-
 import {
   validateSource
-} from "../utils/drawing";
+} from "@/shared/capture/utils/drawing";
 import type {
   TAnnotation
-} from "../utils/drawing";
-import checkImage from "./checkImage";
+} from "@/shared/capture/utils/drawing";
+import checkImage from "@/shared/capture/hooks/checkImage";
+
 import type ICaptureOptions from "../types/ICaptureOptions";
 
 interface IScreenshotSource {

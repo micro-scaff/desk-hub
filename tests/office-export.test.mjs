@@ -8,14 +8,15 @@ import {
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import selectPdf from "@/modules/word-pdf/services/selectPdf";
 import {
   exportOffice,
   openDocument
-} from "@/modules/office/services";
-import renderImages from "@/modules/office/services/renderImages";
+} from "@/shared/office/services";
+import renderImages from "@/shared/office/services/renderImages";
 import {
   exportPlan
-} from "@/modules/office/utils";
+} from "@/shared/office/utils";
 
 const task = {
   signal: new AbortController().signal,
@@ -98,19 +99,19 @@ test("Office 上传支持新旧 Word 与 PPT，校验大小和格式，每个请
 
     const ppt = name.startsWith("演示");
 
-    const opened = await openDocument(file, ppt ? "ppt-images" : "word-images", task.signal);
+    const opened = await openDocument(file, ppt ? "PPT" : "Word", task.signal);
 
     assert.equal(opened.name, name);
     assert.equal(opened.pages, 3);
     assert.equal(opened.file.type, "application/pdf");
     assert.deepEqual(new Uint8Array(await opened.file.arrayBuffer()), pdf);
-    await assert.rejects(openDocument(file, ppt ? "word-pdf" : "ppt-images", task.signal), /请选择/);
+    await assert.rejects(openDocument(file, ppt ? "Word" : "PPT", task.signal), /请选择/);
   }));
 
   await assert.rejects(openDocument({
     name: "太大.docx",
     size: 100 * 1024 * 1024 + 1
-  }, "word-pdf", task.signal), /100 MB/);
+  }, "Word", task.signal), /100 MB/);
   assert.equal(ids.size, 4);
 });
 
@@ -134,7 +135,7 @@ test("取消排版只中止对应任务，迟到的转换结果不会导入", as
   });
   await assert.rejects(openDocument(new File([
     "word"
-  ], "演示.docx"), "word-pdf", controller.signal), {
+  ], "演示.docx"), "Word", controller.signal), {
     name: "AbortError"
   });
   assert.equal(cancel.mock.callCount(), 1);
@@ -154,7 +155,7 @@ test("单个 Word 整份另存沿用排版结果，选页按输入页码顺序�
 
   assert.equal(await exportOffice([
     item
-  ], "word-pdf", options, task), true);
+  ], selectPdf, options, task), true);
   const [
     name,
     bytes
@@ -167,7 +168,7 @@ test("单个 Word 整份另存沿用排版结果，选页按输入页码顺序�
       ...item,
       range: "3,1,3"
     }
-  ], "word-pdf", options, task);
+  ], selectPdf, options, task);
   const pdf = await PDFDocument.load(save.mock.calls[1].arguments[1]);
 
   assert.deepEqual(pdf.getPages().map(page => {
@@ -188,7 +189,7 @@ test("批量 Word 可导出 ZIP，同名文件依次编号，每份独立选页"
   await exportOffice([
     await documentItem("报告.doc", "2"),
     await documentItem("报告.docx", "1-2")
-  ], "word-pdf", options, task);
+  ], selectPdf, options, task);
   const [
     name,
     bytes
@@ -231,7 +232,7 @@ test("文件夹导出先校验全部页码，用户取消或写入失败后关�
   ];
 
   const run = () => {
-    return exportOffice(items, "word-pdf", {
+    return exportOffice(items, selectPdf, {
       ...options,
       folder: true
     }, task);

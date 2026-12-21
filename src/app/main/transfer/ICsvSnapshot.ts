@@ -1,7 +1,4 @@
 import type {
-  TOfficeMode
-} from "@/modules/office/types";
-import type {
   ISettings
 } from "@/settings/schema";
 
@@ -13,7 +10,7 @@ type TOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 interface ICsvSnapshot extends Omit<ISnapshot, "settings"> {
   settings: TOptional<Omit<ISettings, "appearance" | "enabled">, "favorites" | "refreshShortcut"> & {
     appearance: TOptional<ISettings["appearance"], "sidebarMode">;
-    enabled: TOptional<ISettings["enabled"], TOfficeMode>;
+    enabled: TOptional<ISettings["enabled"], "word-pdf" | "word-images" | "ppt-images">;
   };
 }
 

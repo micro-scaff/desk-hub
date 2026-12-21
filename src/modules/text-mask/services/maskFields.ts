@@ -1,0 +1,97 @@
+import type ITextResult from "@/shared/utils/text/ITextResult";
+import fieldPatterns from "@/shared/utils/text/fieldPatterns";
+
+const card = /(?<!\d)(?:\d{13,19}|\d{4}(?:[ -]\d{4}){2,3}[ -]\d{1,4})(?!\d)/gu;
+
+// 匹配带标签的姓名，以及独立行、顿号名单和表格中单独出现的姓名。
+const names = /((?:姓名|联系人|收件人|申请人|签名)[：:\t ]*|(?:^|(?<=[，、,;；\t])) *)([\p{Script=Han}·]{2,8})(?=$|[\s,，。；;、])/gmu;
+
+const labels = new Set([
+  "序号",
+  "编号",
+  "工号",
+  "姓名",
+  "联系人",
+  "收件人",
+  "申请人",
+  "签名",
+  "身份证号",
+  "手机号",
+  "电话号码",
+  "卡号",
+  "银行卡号",
+  "银行卡",
+  "邮箱",
+  "电话",
+  "手机",
+  "身份证",
+  "身份证号码",
+  "性别",
+  "出生日期",
+  "银行卡号码",
+  "电子邮箱",
+  "联系方式",
+  "地址",
+  "部门"
+]);
+
+/** 先处理长号码和邮箱，避免同一字段中的数字再次被局部匹配。 */
+export default function maskFields(input: string, options: ReadonlySet<string>): ITextResult {
+  let output = input;
+
+  let count = 0;
+
+  function hide(value: string, left: number, right = 0): string {
+    count++;
+
+    if (options.has("all")) {
+      return "*".repeat(value.length);
+    }
+
+    return value.slice(0, left) + "*".repeat(value.length - left - right) + value.slice(value.length - right);
+  }
+
+  if (options.has("mail")) {
+    output = output.replaceAll(fieldPatterns.mail, value => {
+      const at = value.indexOf("@");
+
+      return options.has("all") ? hide(value, 0) : hide(value, at > 1 ? 1 : 0, value.length - at);
+    });
+  }
+
+  if (options.has("id")) {
+    output = output.replaceAll(fieldPatterns.id, value => {
+      return hide(value, 3, 4);
+    });
+  }
+
+  if (options.has("card")) {
+    output = output.replaceAll(card, value => {
+      return hide(value, 4, 4);
+    });
+  }
+
+  if (options.has("phone")) {
+    output = output.replaceAll(fieldPatterns.phone, value => {
+      return hide(value, 3, 4);
+    });
+  }
+
+  if (options.has("name")) {
+    output = output.replaceAll(names, (match: string, prefix: string, value: string) => {
+      if (labels.has(value)) {
+        return match;
+      }
+
+      // 仅保留姓氏，支持少数民族姓名中的间隔点。
+      return prefix + hide(value, [
+        ...value
+      ][0].length);
+    });
+  }
+
+  return {
+    output,
+    summary: `已脱敏 ${count} 处`
+  };
+}

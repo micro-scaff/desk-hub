@@ -49,6 +49,7 @@ export default function MonthStats({
       role="group"
       aria-label="所选月份统计">
       {`${month} 月`}
+
       {count !== undefined && (
         <span className={styles.appointment}>
           <span>日程</span>

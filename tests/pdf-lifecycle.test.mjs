@@ -10,7 +10,14 @@ import {
   setImmediate
 } from "node:timers/promises";
 
-import previewPage from "@/shared/utils/pdf/previewPage";
+import tableLayout from "@/modules/pdf-excel/utils/tableLayout";
+import {
+  imageOutput
+} from "@/shared/office/services";
+import {
+  readSelection
+} from "@/shared/pdf/services";
+import previewPage from "@/shared/pdf/utils/previewPage";
 
 const fake = `data:text/javascript,${encodeURIComponent(`
   export default "worker-url";
@@ -30,11 +37,11 @@ const loader = registerHooks({
 
 const {
   default: withPdf
-} = await import("@/shared/utils/pdf/withPdf");
+} = await import("@/shared/pdf/utils/withPdf");
 
 const {
   default: readPages
-} = await import("@/modules/pdf/services/readPages");
+} = await import("@/shared/pdf/services/readPages");
 
 loader.deregister();
 
@@ -236,7 +243,7 @@ test("扫描页编码时取消，释放页面与画布且不再提交文字识�
 
   await assert.rejects(readPages(file, [
     1
-  ], true, false, {
+  ], true, {
     signal: controller.signal,
     progress: t.mock.fn()
   }), {
@@ -246,4 +253,112 @@ test("扫描页编码时取消，释放页面与画布且不再提交文字识�
   assert.equal(recognize.mock.callCount(), 0);
   assert.equal(cleanup.mock.callCount(), 1);
   assert.equal(canvas.width, 0);
+});
+
+function renderedPages(t) {
+  fixture(t, () => {
+    return {
+      promise: Promise.resolve({
+        numPages: 2,
+        getPage() {
+          return {
+            getViewport() {
+              return {
+                width: 640,
+                height: 480
+              };
+            },
+            render() {
+              return {
+                promise: Promise.resolve()
+              };
+            },
+            cleanup: t.mock.fn()
+          };
+        }
+      }),
+      destroy: t.mock.fn()
+    };
+  });
+
+  document.createElement = () => {
+    return {
+      toBlob(resolve, type) {
+        resolve(new Blob([
+          type
+        ]));
+      }
+    };
+  };
+
+  return {
+    file,
+    pages: 2
+  };
+}
+
+test("同一份扫描件在文本中保留空白，Excel 才按空白分列，页码顺序不变", async t => {
+  const item = renderedPages(t);
+
+  const options = {
+    scan: true,
+    range: "2,1"
+  };
+
+  const task = {
+    signal: new AbortController().signal,
+    progress: t.mock.fn()
+  };
+
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: {
+      deskHub: {
+        recognize: () => {
+          return "部门   编号";
+        }
+      }
+    }
+  });
+  t.after(() => {
+    delete globalThis.window;
+  });
+  const text = await readSelection(item, options, task);
+
+  const table = await readSelection(item, options, task, tableLayout);
+
+  assert.equal(text[0].number, 2);
+  assert.equal(table[1].number, 1);
+  assert.deepEqual(text[0].rows[0], [
+    "部门   编号"
+  ]);
+  assert.deepEqual(table[0].rows[0], [
+    "部门",
+    "编号"
+  ]);
+});
+
+test("Word 和 PPT 转图片共用的导出流程按选页生成对应后缀和格式", async t => {
+  const item = renderedPages(t);
+
+  const outputs = [];
+
+  await imageOutput.render(item, [
+    2,
+    1
+  ], {
+    format: "jpg",
+    edge: 1600,
+    long: false
+  }, {
+    signal: new AbortController().signal,
+    progress: t.mock.fn()
+  }, (suffix, bytes) => {
+    assert.equal(new TextDecoder().decode(bytes), "image/jpeg");
+    outputs.push(suffix);
+  });
+  assert.deepEqual(outputs, [
+    "-002.jpg",
+    "-001.jpg"
+  ]);
 });

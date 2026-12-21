@@ -1,0 +1,6 @@
+.busy {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  color: var(--muted);
+}

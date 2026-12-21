@@ -4,7 +4,7 @@ import test from "node:test";
 import {
   beginDrag,
   trackDrag
-} from "@/modules/screenshot/utils/drag";
+} from "@/shared/capture/utils/drag";
 
 const bounds = {
   x: 0,

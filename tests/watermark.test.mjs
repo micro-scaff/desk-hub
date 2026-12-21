@@ -4,7 +4,7 @@ import test from "node:test";
 import {
   paint,
   paintWatermark
-} from "@/modules/screenshot/utils/drawing";
+} from "@/shared/capture/utils/drawing";
 
 const bounds = {
   x: 23,

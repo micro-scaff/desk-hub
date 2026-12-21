@@ -13,11 +13,12 @@ import {
 
 import type {
   TAnnotation
-} from "../../utils/drawing";
+} from "@/shared/capture/utils/drawing";
+import page from "@/shared/capture/page.module.css";
+
 import Whiteboard from "./Whiteboard";
 import HistoryPanel from "./HistoryPanel";
 import PinManager from "../PinManager/PinManager";
-import page from "../../screenshot.module.css";
 import styles from "./Workspace.module.css";
 
 interface IProps {

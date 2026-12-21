@@ -1,18 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {
-  detectPaper,
-  fullCorners,
-  renderScan,
-  scanDefaults,
-  validCorners
-} from "@/modules/image-tools/scan";
-import enhance from "@/modules/image-tools/scan/enhance";
-import binarize from "@/modules/image-tools/scan/binarize";
-import findPaper from "@/modules/image-tools/scan/findPaper";
-import rectify from "@/modules/image-tools/scan/rectify";
-import skewAngle from "@/modules/image-tools/utils/skewAngle";
+import detectPaper from "@/modules/scan/services/detectPaper";
+import fullCorners from "@/modules/scan/utils/fullCorners";
+import renderScan from "@/modules/scan/services/renderScan";
+import scanDefaults from "@/modules/scan/utils/scanDefaults";
+import validCorners from "@/modules/scan/utils/validCorners";
+import enhance from "@/modules/scan/utils/enhance";
+import binarize from "@/modules/scan/utils/binarize";
+import findPaper from "@/modules/scan/utils/findPaper";
+import rectify from "@/modules/scan/utils/rectify";
+import skewAngle from "@/modules/scan/utils/skewAngle";
 
 function frame(width, height, pixel) {
   const data = new Uint8ClampedArray(width * height * 4);

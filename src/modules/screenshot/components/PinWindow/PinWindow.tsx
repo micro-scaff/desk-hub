@@ -7,11 +7,12 @@ import type {
   JSX
 } from "react";
 
-import PinToolbar from "../PinToolbar/PinToolbar";
-import PinEditor from "../PinEditor/PinEditor";
 import type {
   TDrawingTool
-} from "../../utils/drawing";
+} from "@/shared/capture/utils/drawing";
+
+import PinToolbar from "../PinToolbar/PinToolbar";
+import PinEditor from "../PinEditor/PinEditor";
 import PinCard from "../PinCard/PinCard";
 import PinSelect from "../PinSelect/PinSelect";
 import PinSize from "../PinSelect/PinSize";

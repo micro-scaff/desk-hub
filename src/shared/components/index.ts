@@ -18,3 +18,7 @@ export { default as FloatingPanel } from "./FloatingPanel/FloatingPanel";
 export { default as Segments } from "./Segments/Segments";
 export { default as TimeField } from "./TimeField/TimeField";
 export { default as Slider } from "./Slider/Slider";
+export { default as TextWorkspace } from "./TextWorkspace/TextWorkspace";
+export { default as ImageList } from "./ImageList/ImageList";
+export { default as ImageCollection } from "./ImageCollection/ImageCollection";
+export { default as ImageOptions } from "./ImageOptions/ImageOptions";

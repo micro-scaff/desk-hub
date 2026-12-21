@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import matchesRefreshShortcut from "@/modules/screenshot/components/Selection/matchesRefreshShortcut";
+import matchesRefreshShortcut from "@/shared/capture/components/Selection/matchesRefreshShortcut";
 import defaultSettings from "@/settings/schema/defaultSettings";
 import normalizeRefreshShortcut from "@/settings/schema/normalizeRefreshShortcut";
 

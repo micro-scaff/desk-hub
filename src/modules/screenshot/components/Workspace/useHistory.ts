@@ -7,11 +7,10 @@ import type IHistoryItem from "@/shared/contracts/capture/IHistoryItem";
 import {
   describeError
 } from "@/shared/utils/image";
-
 import type {
   TAnnotation
-} from "../../utils/drawing";
-import draft from "../../utils/output/draft";
+} from "@/shared/capture/utils/drawing";
+import draft from "@/shared/capture/utils/output/draft";
 
 interface IProps {
   create: (file: Blob, marks?: TAnnotation[]) => void;

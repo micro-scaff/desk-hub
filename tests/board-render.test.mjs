@@ -3,7 +3,7 @@ import test from "node:test";
 
 import {
   paintCommitted
-} from "@/modules/screenshot/utils/drawing";
+} from "@/shared/capture/utils/drawing";
 
 const bounds = {
   x: 0,

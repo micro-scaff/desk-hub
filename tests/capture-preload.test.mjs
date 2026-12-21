@@ -7,7 +7,7 @@ import {
 } from "node:module";
 import test from "node:test";
 
-import overlayBitmap from "@/modules/screenshot/main/screens/overlayBitmap";
+import overlayBitmap from "@/platform/screens/overlayBitmap";
 
 // 模拟主进程返回的图像，验证预加载脚本不会将整屏像素数组传给页面。
 const fake = "data:text/javascript,export const ipcRenderer = {};";

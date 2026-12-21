@@ -3,10 +3,10 @@ import test from "node:test";
 
 import {
   annotationHistory
-} from "@/modules/screenshot/utils/drawing";
-import brushInk from "@/modules/screenshot/utils/drawing/brushInk";
-import parsePalette from "@/modules/screenshot/utils/palette/parsePalette";
-import parsePreferences from "@/modules/screenshot/utils/palette/parsePreferences";
+} from "@/shared/capture/utils/drawing";
+import brushInk from "@/shared/capture/utils/drawing/brushInk";
+import parsePalette from "@/shared/capture/utils/palette/parsePalette";
+import parsePreferences from "@/shared/capture/utils/palette/parsePreferences";
 
 const preferences = {
   name: "工作",

@@ -7,12 +7,12 @@ import {
 import {
   Select
 } from "@/shared/components";
-
-import useHistory from "./useHistory";
 import type {
   TAnnotation
-} from "../../utils/drawing";
-import Modal from "../OutputMenu/Modal";
+} from "@/shared/capture/utils/drawing";
+import Modal from "@/shared/capture/components/OutputMenu/Modal";
+
+import useHistory from "./useHistory";
 import styles from "./Workspace.module.css";
 
 interface IProps {

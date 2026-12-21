@@ -2,6 +2,9 @@
 import {
   EventEmitter
 } from "node:events";
+import {
+  mock
+} from "node:test";
 
 /**
  * 生成与 Electron 相同的订阅与移除接口。
@@ -62,24 +65,25 @@ function writeData(key, home) {
 
 /**
  * 模拟独立消息通道和窗口关闭，并记录是否显示与当前工作区。
- * @param t 本次测试上下文。
- * @param bounds 窗口所在工作区。
+ * @param options 主窗口边界或宠物窗口的完整构造参数。
  * @returns 独立的模拟窗口。
  */
-function makeWindow(t, bounds) {
+function BrowserWindow(options) {
   const win = events();
 
   const contents = events();
 
   contents.ipc = events();
-  contents.send = t.mock.fn();
+  contents.send = mock.fn();
   win.webContents = contents;
+  win.options = options;
 
   win.getBounds = () => {
-    return bounds;
+    return options;
   };
 
-  win.setBounds = t.mock.fn();
+  win.setBounds = mock.fn();
+  win.setIgnoreMouseEvents = mock.fn();
 
   win.isDestroyed = () => {
     return Boolean(win.closed);
@@ -112,5 +116,5 @@ export {
   data,
   readData,
   writeData,
-  makeWindow
+  BrowserWindow
 };

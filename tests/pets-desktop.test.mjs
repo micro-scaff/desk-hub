@@ -10,7 +10,7 @@ import {
   screen,
   ipcMain,
   data,
-  makeWindow
+  BrowserWindow
 } from "./helpers/petDesktop.mjs";
 
 const fake = new URL("helpers/petDesktop.mjs", import.meta.url).href;
@@ -40,19 +40,29 @@ function fixture(t) {
   data.readOnly = false;
   const windows = [];
 
-  const main = makeWindow(t, {
+  const main = new BrowserWindow({
     x: -900,
     y: 22,
     width: 900,
     height: 630
   });
 
-  const service = registerPets(main, bounds => {
-    const win = makeWindow(t, bounds);
+  const webPreferences = {
+    sandbox: true,
+    contextIsolation: true,
+    nodeIntegration: false
+  };
 
-    windows.push(win);
-
-    return win;
+  const service = registerPets(main, {
+    webPreferences,
+    loadWindow: (win, view) => {
+      assert.equal(view, "pets");
+      assert.equal(win.options.webPreferences, webPreferences);
+      assert.deepEqual(win.setIgnoreMouseEvents.mock.calls[0].arguments, [
+        true
+      ]);
+      windows.push(win);
+    }
   });
 
   const event = {
@@ -93,6 +103,12 @@ test("猫狗共用一个桌面窗口，截图期间保持隐藏，切换显示�
     win
   ] = windows;
 
+  assert.equal(win.options.x, main.getBounds().x);
+  assert.equal(win.options.width, main.getBounds().width);
+  assert.equal(win.options.show, false);
+  assert.equal(win.options.transparent, true);
+  assert.equal(win.options.focusable, false);
+  assert.equal(win.options.alwaysOnTop, true);
   const loading = new AbortController();
 
   assert.equal(service.hideForCapture(loading.signal), false);

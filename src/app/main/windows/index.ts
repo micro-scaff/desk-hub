@@ -5,5 +5,5 @@ export { default as createOverlay } from "./createOverlay";
 export { default as createPin } from "./createPin";
 export { default as loadWindow } from "./loadWindow";
 export { default as createNote } from "./createNote";
-export { default as createPet } from "./createPet";
+export { default as webPreferences } from "./webPreferences";
 export { default as createScrollBar } from "./createScrollBar";

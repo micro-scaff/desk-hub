@@ -8,9 +8,9 @@ import {
 import {
   describeError
 } from "@/shared/utils/image";
+import Modal from "@/shared/capture/components/OutputMenu/Modal";
 
 import createWhiteboard from "./createWhiteboard";
-import Modal from "../OutputMenu/Modal";
 import styles from "./Workspace.module.css";
 
 const presets = [

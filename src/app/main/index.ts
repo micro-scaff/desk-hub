@@ -7,13 +7,10 @@ import {
 import {
   registerNotes
 } from "@/modules/notes/main";
-import registerOffice from "@/modules/office/main";
+import registerOffice from "@/shared/office/main";
 import {
   registerPets
 } from "@/modules/pets/main";
-import {
-  registerCapture
-} from "@/modules/screenshot/main";
 import hideForSave from "@/modules/screenshot/main/output/hideForSave";
 import outputDirectory from "@/modules/screenshot/main/output/outputDirectory";
 import {
@@ -33,6 +30,7 @@ import type {
 } from "@/shared/contracts/tools";
 import registerMarkdown from "@/shared/markdown/main";
 
+import registerCaptureTools from "./registerCaptureTools";
 import registerLoginItem from "./loginItem";
 import {
   registerSettings
@@ -50,11 +48,8 @@ import {
 import {
   createMainWindow,
   createNavigation,
-  createPin,
-  createScrollBar,
   createNote,
-  createPet,
-  createOverlay,
+  webPreferences,
   loadWindow
 } from "./windows";
 
@@ -124,7 +119,10 @@ function initializeApp(): void {
     registerOffice(main);
     navigate = createNavigation(main.webContents);
     registerLoginItem(main, showMain);
-    pets = registerPets(main, createPet);
+    pets = registerPets(main, {
+      webPreferences,
+      loadWindow
+    });
     pets.setEnabled(settings.getSettings().enabled.pets);
     registerImageIo(hideForSave, outputDirectory.ensure);
     registerFileExport(outputDirectory.ensure);
@@ -148,14 +146,8 @@ function initializeApp(): void {
 
       return enabled[id] || (id === "ocr" && (enabled["pdf-text"] || enabled["pdf-word"] || enabled["pdf-excel"]));
     });
-    const captureService = registerCapture({
+    const captureService = registerCaptureTools(main, {
       hideForCapture: pets.hideForCapture,
-      createPin,
-      createOverlay,
-      createScrollBar,
-      getMainWindow: () => {
-        return main;
-      },
       canExtract: () => {
         return settings.getSettings().enabled.ocr;
       },

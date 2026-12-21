@@ -8,14 +8,14 @@ import {
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import mergeFiles from "@/modules/pdf-merge/services/mergeFiles";
+import splitFile from "@/modules/pdf-split/services/splitFile";
 import {
-  convertFiles,
   queueItems
-} from "@/modules/pdf/services";
+} from "@/shared/pdf/services";
 import {
-  options,
   pageNumbers
-} from "@/modules/pdf/utils";
+} from "@/shared/pdf/utils";
 
 const task = {
   signal: new AbortController().signal,
@@ -89,7 +89,9 @@ test("PDF 合并保留每份文件的原始页顺序、比例和重复插入的�
     second
   ], false);
 
-  const result = await convertFiles("pdf-merge", items, options, task);
+  const result = await mergeFiles(items, task);
+
+  assert.equal(result.name, "原件-合并.pdf");
 
   assert.notEqual(items[0].id, items[2].id);
   assert.deepEqual(await inspect(result.bytes), [
@@ -109,12 +111,9 @@ test("PDF 拆分既可逐页导出 ZIP，也可指定页码合成新 PDF", async
     ])
   ], false);
 
-  const selected = {
-    ...options,
-    range: "3,1"
-  };
+  const archive = await splitFile(items[0], "3,1", true, task);
 
-  const archive = await convertFiles("pdf-split", items, selected, task);
+  assert.equal(archive.name, "原件-拆分.zip");
 
   const entries = unzipSync(archive.bytes);
 
@@ -126,10 +125,9 @@ test("PDF 拆分既可逐页导出 ZIP，也可指定页码合成新 PDF", async
     500
   ]);
 
-  const result = await convertFiles("pdf-split", items, {
-    ...selected,
-    individual: false
-  }, task);
+  const result = await splitFile(items[0], "3,1", false, task);
+
+  assert.equal(result.name, "原件-拆分.pdf");
 
   assert.deepEqual(await inspect(result.bytes), [
     500,
@@ -158,7 +156,7 @@ test("损坏文件、非 PDF 文件以及用户主动取消均中止转换", asy
     ])
   ], false);
 
-  await assert.rejects(convertFiles("pdf-split", items, options, {
+  await assert.rejects(splitFile(items[0], "", true, {
     ...task,
     signal: AbortSignal.abort()
   }), {

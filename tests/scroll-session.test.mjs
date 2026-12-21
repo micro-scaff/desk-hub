@@ -7,7 +7,7 @@ import {
 } from "node:module";
 import test from "node:test";
 
-import unaligned from "@/modules/screenshot/main/scroll/unaligned";
+import unaligned from "@/modules/scroll/main/unaligned";
 
 // 以脚本帧和单调时钟代替真实取屏、图像编码和等待，保留控制条的 IPC 生命周期。
 const fake = `data:text/javascript,${encodeURIComponent(`
@@ -25,7 +25,7 @@ const loader = registerHooks({
 
     const replace = id === "electron" || (capture && [
       "node:timers/promises",
-      "../screens",
+      "@/platform/screens",
       "./createStrip"
     ].includes(id));
 
@@ -38,7 +38,7 @@ const loader = registerHooks({
 
 const {
   default: captureScroll
-} = await import("@/modules/screenshot/main/scroll/captureScroll");
+} = await import("@/modules/scroll/main/captureScroll");
 
 loader.deregister();
 const {

@@ -7,9 +7,10 @@ import {
   setTimeout as wait
 } from "node:timers/promises";
 
+import type IScreenImage from "@/platform/screens/IScreenImage";
+
 import type ICaptureOptions from "../../types/ICaptureOptions";
 import type IScrollRegion from "../IScrollRegion";
-import type IScreenImage from "./IScreenImage";
 
 /** 取屏缩略图可能比申报尺寸差 1 px，选区校验以送至画布的位图为准。 */
 function imageSize(image: IScreenImage): Electron.Size {

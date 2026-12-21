@@ -3,13 +3,13 @@ import test from "node:test";
 
 import {
   annotationHistory
-} from "@/modules/screenshot/utils/drawing";
-import constrainPoint from "@/modules/screenshot/utils/drag/constrainPoint";
-import enclosed from "@/modules/screenshot/utils/drawing/enclosed";
-import hitMark from "@/modules/screenshot/utils/drawing/hitMark";
-import markBounds from "@/modules/screenshot/utils/drawing/markBounds";
-import transformMark from "@/modules/screenshot/utils/drawing/transformMark";
-import translateMark from "@/modules/screenshot/utils/drawing/translateMark";
+} from "@/shared/capture/utils/drawing";
+import constrainPoint from "@/shared/capture/utils/drag/constrainPoint";
+import enclosed from "@/shared/capture/utils/drawing/enclosed";
+import hitMark from "@/shared/capture/utils/drawing/hitMark";
+import markBounds from "@/shared/capture/utils/drawing/markBounds";
+import transformMark from "@/shared/capture/utils/drawing/transformMark";
+import translateMark from "@/shared/capture/utils/drawing/translateMark";
 
 function point(x, y) {
   return {

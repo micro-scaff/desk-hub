@@ -1,0 +1,12 @@
+.formats {
+  min-width: 164px;
+}
+
+.review {
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+.review:hover {
+  text-decoration: underline;
+}

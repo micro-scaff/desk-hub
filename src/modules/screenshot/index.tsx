@@ -14,17 +14,18 @@ import {
   FileDrop
 } from "@/shared/components";
 import shortcutLabel from "@/shared/utils/shortcutLabel";
-
-import SourceActions from "./components/Workspace/SourceActions";
 import {
   Editor
-} from "./components";
+} from "@/shared/capture/components";
+import styles from "@/shared/capture/page.module.css";
+
+import SourceActions from "./components/Workspace/SourceActions";
 import {
   useScreenshotSource
 } from "./hooks";
 import Workspace from "./components/Workspace/Workspace";
 import CaptureIntro from "./components/Workspace/CaptureIntro";
-import styles from "./screenshot.module.css";
+import local from "./screenshot.module.css";
 
 interface IScreenshotProps {
   active: boolean;
@@ -155,7 +156,7 @@ export default function Screenshot({
         </Workspace>
       )}
 
-      {dragging && <div className={styles.dropHint}>松开以编辑图片</div>}
+      {dragging && <div className={local.dropHint}>松开以编辑图片</div>}
     </section>
   );
 }

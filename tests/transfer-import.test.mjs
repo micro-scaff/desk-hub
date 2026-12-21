@@ -16,7 +16,7 @@ import replaceFiles from "@/app/main/transfer/replaceFiles";
 import verifySelection from "@/app/main/transfer/verifySelection";
 import {
   parseHome
-} from "@/modules/pets/utils";
+} from "@/modules/pets/domain";
 import {
   defaultSettings
 } from "@/settings/schema";

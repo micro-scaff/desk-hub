@@ -4,9 +4,10 @@ import {
   ImagePlus
 } from "lucide-react";
 
+import ClearBoard from "@/shared/capture/components/ClearBoard/ClearBoard";
+
 import type useScreenshotSource from "../../hooks/useScreenshotSource";
 import CaptureOptions from "../CaptureOptions/CaptureOptions";
-import ClearBoard from "../ClearBoard/ClearBoard";
 import Workspace from "./Workspace";
 
 interface IProps {

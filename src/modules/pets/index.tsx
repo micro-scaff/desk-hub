@@ -12,10 +12,10 @@ import {
   PetGarden,
   PetProfile,
   PetSwitcher
-} from "./components";
+} from "./garden";
 import {
   usePetHome
-} from "./hooks";
+} from "./garden/hooks";
 import type {
   IPetReaction,
   TCareAction,
@@ -23,7 +23,7 @@ import type {
 } from "./types";
 import {
   getGrowth
-} from "./utils";
+} from "./domain";
 import styles from "./pets.module.css";
 
 const responses = {

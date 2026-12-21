@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import planRun from "@/modules/pets/components/PetDesktop/planRun";
-import startRoaming from "@/modules/pets/components/PetDesktop/startRoaming";
+import planRun from "@/modules/pets/desktop/planRun";
+import startRoaming from "@/modules/pets/desktop/startRoaming";
 
 test("桌面猫狗往返时终点上下错开，跑动保持在工作区内并轮换四角", t => {
   let now = 0;

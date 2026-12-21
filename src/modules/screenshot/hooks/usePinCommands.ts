@@ -7,11 +7,11 @@ import {
 import {
   describeError
 } from "@/shared/utils/image";
+import useEditorNotice from "@/shared/capture/hooks/useEditorNotice";
 
 import usePinKeys from "./usePinKeys";
 import type TPinCommand from "../types/TPinCommand";
 import type IPinState from "../types/IPinState";
-import useEditorNotice from "./useEditorNotice";
 
 type TMode = "crop" | "region" | "pick" | "size" | "annotate";
 interface IPinActions {

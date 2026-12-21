@@ -13,7 +13,6 @@ interface ICaptureHost {
    * @returns 是否有可见浮层被隐藏。
    */
   hideForCapture?(signal: AbortSignal): boolean;
-  createScrollBar(bounds: Rectangle): BrowserWindow;
   createOverlay(bounds: Rectangle): BrowserWindow;
   createPin(bounds: Rectangle): BrowserWindow;
   getMainWindow(): BrowserWindow;

@@ -5,10 +5,11 @@ import type {
   BrowserWindow
 } from "electron";
 
+import overlayBitmap from "@/platform/screens/overlayBitmap";
+import type IScreenImage from "@/platform/screens/IScreenImage";
+
 import type loadMacCapture from "./loadMacCapture";
 import needsPermission from "./needsPermission";
-import overlayBitmap from "./overlayBitmap";
-import type IScreenImage from "./IScreenImage";
 
 type TMacCapture = NonNullable<ReturnType<typeof loadMacCapture>>;
 

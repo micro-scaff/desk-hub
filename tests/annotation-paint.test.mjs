@@ -3,7 +3,7 @@ import test from "node:test";
 
 import {
   paint
-} from "@/modules/screenshot/utils/drawing";
+} from "@/shared/capture/utils/drawing";
 
 function point(x, y) {
   return {

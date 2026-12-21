@@ -10,13 +10,11 @@ import sharp from "sharp";
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {
-  fullCorners,
-  scanDefaults
-} from "@/modules/image-tools/scan";
-import exportScans from "@/modules/image-tools/utils/exportScans";
-import moveScanCorner from "@/modules/image-tools/utils/moveScanCorner";
-import scanSettings from "@/modules/image-tools/utils/scanSettings";
+import fullCorners from "@/modules/scan/utils/fullCorners";
+import scanDefaults from "@/modules/scan/utils/scanDefaults";
+import exportScans from "@/modules/scan/utils/exportScans";
+import moveScanCorner from "@/modules/scan/utils/moveScanCorner";
+import scanSettings from "@/modules/scan/utils/scanSettings";
 
 test("手调四角会限制边界并阻止交叉，裁纸开关不丢失已调整的范围", () => {
   const corners = moveScanCorner(fullCorners, 0, -0.2, 0.1);

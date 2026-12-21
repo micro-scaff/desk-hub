@@ -13,7 +13,8 @@ import type {
 import {
   notes
 } from "@/modules/notes/preload";
-import office from "@/modules/office/preload";
+import office from "@/shared/office/preload";
+import scroll from "@/modules/scroll/preload";
 import {
   pets
 } from "@/modules/pets/preload";
@@ -70,7 +71,10 @@ const deskHub = {
   onImported: (callback: (keys: TTransferKey[]) => void) => {
     return listen("transfer:imported", callback);
   },
-  capture,
+  capture: {
+    ...capture,
+    ...scroll
+  },
   pin,
   rename,
   notes,

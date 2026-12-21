@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import notifyOverlayReady from "@/modules/screenshot/components/Board/notifyOverlayReady";
+import notifyOverlayReady from "@/shared/capture/components/Board/notifyOverlayReady";
 
 function fixture(t, mac = true) {
   t.mock.timers.enable({

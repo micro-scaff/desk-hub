@@ -10,21 +10,22 @@ import {
   Undo2
 } from "lucide-react";
 
-import PinEditHeader from "./PinEditHeader";
-import useAnnotationHistory from "../../hooks/useAnnotationHistory";
-import useAnnotationTools from "../../hooks/useAnnotationTools";
-import usePinEditor from "../../hooks/usePinEditor";
+import useAnnotationHistory from "@/shared/capture/hooks/useAnnotationHistory";
+import useAnnotationTools from "@/shared/capture/hooks/useAnnotationTools";
 import type {
   TDrawingTool
-} from "../../utils/drawing";
+} from "@/shared/capture/utils/drawing";
 import {
   imageBounds
-} from "../../utils/geometry";
-import CanvasStage from "../Editor/CanvasStage";
-import navigateAnnotationBar from "../Toolbar/navigateAnnotationBar";
-import toolbarStyles from "../Toolbar/Toolbar.module.css";
-import InkPanel from "../ToolPicker/InkPanel";
-import ToolPicker from "../ToolPicker/ToolPicker";
+} from "@/shared/capture/utils/geometry";
+import CanvasStage from "@/shared/capture/components/Editor/CanvasStage";
+import navigateAnnotationBar from "@/shared/capture/components/Toolbar/navigateAnnotationBar";
+import toolbarStyles from "@/shared/capture/components/Toolbar/Toolbar.module.css";
+import InkPanel from "@/shared/capture/components/ToolPicker/InkPanel";
+import ToolPicker from "@/shared/capture/components/ToolPicker/ToolPicker";
+
+import usePinEditor from "../../hooks/usePinEditor";
+import PinEditHeader from "./PinEditHeader";
 import styles from "./PinEditor.module.css";
 
 interface IProps {

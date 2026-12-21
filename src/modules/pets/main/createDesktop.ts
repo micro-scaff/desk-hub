@@ -9,6 +9,9 @@ import type {
 
 import onDocumentNavigation from "@/platform/windows/onDocumentNavigation";
 
+import createPet from "./createPet";
+import type IPetWindowHost from "./IPetWindowHost";
+
 interface IDesktop {
   readonly window: BrowserWindow | undefined;
   open: () => void;
@@ -19,11 +22,11 @@ interface IDesktop {
 /**
  * 管理桌面窗口从创建、就绪到关闭的完整生命周期。
  * @param main 用于确定目标显示器的主窗口。
- * @param create 接受工作区边界的窗口工厂。
+ * @param host 应用提供的窗口隔离配置和页面加载方法。
  * @param failed 浮层异常关闭时通知养成页更新开关。
  * @returns 桌面窗口的启停、读取与临时隐藏接口。
  */
-export default function createDesktop(main: BrowserWindow, create: (bounds: Rectangle) => BrowserWindow, failed: () => void): IDesktop {
+export default function createDesktop(main: BrowserWindow, host: IPetWindowHost, failed: () => void): IDesktop {
   let current: BrowserWindow | undefined;
 
   let ready = false;
@@ -79,7 +82,7 @@ export default function createDesktop(main: BrowserWindow, create: (bounds: Rect
       return;
     }
 
-    const win = create(workArea());
+    const win = createPet(workArea(), host);
 
     current = win;
     const contents = win.webContents;

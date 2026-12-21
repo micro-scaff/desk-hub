@@ -22,19 +22,18 @@ interface IActions {
   host: Pick<ICaptureHost, "getMainWindow" | "canExtract" | "onExtractText">;
   overlays: ReturnType<typeof createOverlays>;
   waitForActivation: (id: number) => Promise<void> | undefined;
-  capture: (scroll?: boolean, tray?: boolean, options?: ICaptureOptions) => Promise<Uint8Array | undefined>;
+  capture: (options?: ICaptureOptions) => Promise<Uint8Array | undefined>;
   plan: ReturnType<typeof capturePlan>;
   signal: () => AbortSignal | undefined;
   session: {
     scroll: boolean;
     hideMainWindow: boolean;
   };
-  select: (box: Rectangle, displayId: number) => void;
 }
 
 /** 普通截图与滚动选区都只响应对应窗口的请求。 */
 export default function registerActions({
-  host, overlays, waitForActivation, capture, session, select, plan, signal
+  host, overlays, waitForActivation, capture, session, plan, signal
 }: IActions): void {
 
   // 刷新沿用本轮截图启动时的主窗口隐藏设置。
@@ -51,7 +50,7 @@ export default function registerActions({
       throw new Error("截图窗口无效");
     }
 
-    return capture(false, false, options);
+    return capture(options);
   });
   ipcMain.on("capture:abort-delay", event => {
     if (event.sender === host.getMainWindow().webContents) {
@@ -71,40 +70,6 @@ export default function registerActions({
     }
 
     return refresh(event.sender.id, signal());
-  });
-  ipcMain.handle("capture:scroll", event => {
-    if (event.sender !== host.getMainWindow().webContents) {
-      throw new Error("截图窗口无效");
-    }
-
-    return capture(true);
-  });
-  ipcMain.on("capture:region", (event, box: Rectangle) => {
-    const frame = overlays.frame(event.sender.id);
-
-    if (!frame?.ready || !session.scroll || !box) {
-      return;
-    }
-
-    if (
-      [
-        box.x,
-        box.y,
-        box.width,
-        box.height
-      ].some(value => {
-        return !Number.isSafeInteger(value);
-      }) ||
-      box.x < 0 ||
-      box.y < 0 ||
-      box.width < 80 ||
-      box.height < 120
-    ) {
-      return;
-    }
-
-    select(box, frame.displayId);
-    overlays.finish();
   });
   ipcMain.handle("capture:frame", async event => {
     const {

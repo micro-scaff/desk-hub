@@ -1,0 +1,89 @@
+import {
+  useState
+} from "react";
+import type {
+  JSX
+} from "react";
+
+import {
+  Stamp
+} from "lucide-react";
+
+import {
+  WatermarkDialog
+} from "@/shared/components";
+import type {
+  usePdfPreview
+} from "@/shared/pdf/hooks";
+import type {
+  IWatermark
+} from "@/shared/utils/watermark";
+
+interface IFieldsProps {
+  active: boolean;
+  busy: boolean;
+  preview: ReturnType<typeof usePdfPreview>;
+  mark?: IWatermark;
+  onChange: (mark: IWatermark) => void;
+}
+
+/** 文档多用浅色纸张，初始采用灰色斜排水印以免遮住正文。 */
+const initial: IWatermark = {
+  content: "",
+  position: {
+    x: 0.5,
+    y: 0.5
+  },
+  color: "#606075",
+  size: 0.26,
+  opacity: 0.3,
+  angle: -30,
+  tiled: true
+};
+
+export default function WatermarkFields({
+  active, busy, preview, mark, onChange
+}: IFieldsProps): JSX.Element {
+  const [
+    editing,
+    setEditing
+  ] = useState(false);
+
+  const {
+    canvas, sourceRef
+  } = preview;
+
+  return (
+    <>
+      <button
+        disabled={!canvas || busy}
+        className="btn"
+        onClick={() => {
+          return setEditing(true);
+        }}>
+        <Stamp />
+        {mark ? "修改水印" : "设置水印"}
+      </button>
+
+      {editing && canvas && (
+        <WatermarkDialog
+          active={active}
+          initial={mark ?? initial}
+          canvas={sourceRef}
+          bounds={{
+            x: 0,
+            y: 0,
+            width: canvas.width,
+            height: canvas.height
+          }}
+          onClose={value => {
+            if (value) {
+              onChange(value);
+            }
+
+            setEditing(false);
+          }} />
+      )}
+    </>
+  );
+}

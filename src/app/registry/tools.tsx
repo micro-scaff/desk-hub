@@ -3,6 +3,7 @@ import {
   lazy
 } from "react";
 import type {
+  ComponentType,
   ReactNode
 } from "react";
 
@@ -13,162 +14,115 @@ import type {
   IImageInput
 } from "@/shared/utils/image";
 
-const Screenshot = lazy(() => {
-  return import("@/modules/screenshot");
-});
-
-const ScrollCapture = lazy(() => {
-  return import("@/modules/screenshot/scroll");
-});
-
-const OCR = lazy(() => {
-  return import("@/modules/ocr");
-});
-
-const Calendar = lazy(() => {
-  return import("./CalendarPage");
-});
-
-const Portrait = lazy(() => {
-  return import("@/modules/id-photo");
-});
-
-const PDF = lazy(() => {
-  return import("@/modules/pdf");
-});
-
-const Office = lazy(() => {
-  return import("@/modules/office");
-});
-
-const ImageTools = lazy(() => {
-  return import("@/modules/image-tools");
-});
-
-const TextTools = lazy(() => {
-  return import("@/modules/text-tools");
-});
-
-const Rename = lazy(() => {
-  return import("@/modules/rename");
-});
-
-const Notes = lazy(() => {
-  return import("@/modules/notes");
-});
-
-const Tasks = lazy(() => {
-  return import("@/modules/tasks");
-});
-
-const Pets = lazy(() => {
-  return import("@/modules/pets");
-});
-
-interface IToolContext {
-  id: TToolId;
+interface IPageProps {
   active: boolean;
   tasksEnabled: boolean;
   shortcut: string;
-  openSettings: () => void;
-  extractText?: (blob: Blob) => void;
-  image?: IImageInput & { id: string };
+  onSettings: () => void;
+  onExtractText?: (blob: Blob) => void;
+  incoming?: IImageInput & { id: string };
 }
 
-/**
- * 按工具标识渲染页面，同组的不同页面各自保存草稿。
- * @param context 工具标识、页面激活状态与跨工具操作。
- * @param context.id 当前工具标识。
- * @param context.active 是否为当前可见页面。
- * @param context.tasksEnabled 是否在日历中联动待办。
- * @param context.shortcut 屏幕截图快捷键。
- * @param context.openSettings 打开设置页。
- * @param context.extractText 将图片送往文字识别页。
- * @param context.image 其他工具传入的图片。
- * @returns 对应工具的页面节点。
- */
+// 懒加载组件在首次渲染前固定，切换工具时原页面仍保留自己的草稿。
+const pages: Record<TToolId, ComponentType<IPageProps>> = {
+  "screenshot": lazy(() => {
+    return import("@/modules/screenshot");
+  }),
+  "scroll": lazy(() => {
+    return import("@/modules/scroll");
+  }),
+  "ocr": lazy(() => {
+    return import("@/modules/ocr");
+  }),
+  "id-photo": lazy(() => {
+    return import("@/modules/id-photo");
+  }),
+  "id-layout": lazy(() => {
+    return import("@/modules/id-layout");
+  }),
+  "batch-watermark": lazy(() => {
+    return import("@/modules/batch-watermark");
+  }),
+  "stitch": lazy(() => {
+    return import("@/modules/stitch");
+  }),
+  "scan": lazy(() => {
+    return import("@/modules/scan");
+  }),
+  "signature": lazy(() => {
+    return import("@/modules/signature");
+  }),
+  "word-pdf": lazy(() => {
+    return import("@/modules/word-pdf");
+  }),
+  "word-images": lazy(() => {
+    return import("@/modules/word-images");
+  }),
+  "ppt-images": lazy(() => {
+    return import("@/modules/ppt-images");
+  }),
+  "images-pdf": lazy(() => {
+    return import("@/modules/images-pdf");
+  }),
+  "pdf-merge": lazy(() => {
+    return import("@/modules/pdf-merge");
+  }),
+  "pdf-split": lazy(() => {
+    return import("@/modules/pdf-split");
+  }),
+  "pdf-watermark": lazy(() => {
+    return import("@/modules/pdf-watermark");
+  }),
+  "pdf-text": lazy(() => {
+    return import("@/modules/pdf-text");
+  }),
+  "pdf-word": lazy(() => {
+    return import("@/modules/pdf-word");
+  }),
+  "pdf-excel": lazy(() => {
+    return import("@/modules/pdf-excel");
+  }),
+  "rename": lazy(() => {
+    return import("@/modules/rename");
+  }),
+  "text-clean": lazy(() => {
+    return import("@/modules/text-clean");
+  }),
+  "text-extract": lazy(() => {
+    return import("@/modules/text-extract");
+  }),
+  "text-mask": lazy(() => {
+    return import("@/modules/text-mask");
+  }),
+  "id-check": lazy(() => {
+    return import("@/modules/id-check");
+  }),
+  "calendar": lazy(() => {
+    return import("./CalendarPage");
+  }),
+  "notes": lazy(() => {
+    return import("@/modules/notes");
+  }),
+  "tasks": lazy(() => {
+    return import("@/modules/tasks");
+  }),
+  "pets": lazy(() => {
+    return import("@/modules/pets");
+  })
+};
+
 export function renderTool({
-  id, active, tasksEnabled, shortcut, openSettings, extractText, image
-}: IToolContext): ReactNode {
-  switch(id) {
-    case "screenshot": {
-      return (
-        <Screenshot
-          active={active}
-          shortcut={shortcut}
-          onSettings={openSettings}
-          onExtractText={extractText} />
-      );
-    }
-    case "scroll": {
-      return (
-        <ScrollCapture
-          active={active}
-          onExtractText={extractText} />
-      );
-    }
-    case "ocr": {
-      return (
-        <OCR
-          key={image?.id}
-          incoming={image}
-          active={active} />
-      );
-    }
-    case "calendar": {
-      return (
-        <Calendar
-          active={active}
-          tasksEnabled={tasksEnabled} />
-      );
-    }
-    case "id-photo": {
-      return <Portrait active={active} />;
-    }
-    case "notes": {
-      return <Notes />;
-    }
-    case "tasks": {
-      return <Tasks />;
-    }
-    case "pets": {
-      return <Pets active={active} />;
-    }
-    case "rename": {
-      return <Rename active={active} />;
-    }
-    case "word-pdf":
-    case "word-images":
-    case "ppt-images": {
-      return (
-        <Office
-          active={active}
-          mode={id} />
-      );
-    }
-    case "batch-watermark":
-    case "stitch":
-    case "scan":
-    case "signature":
-    case "id-layout": {
-      return (
-        <ImageTools
-          active={active}
-          mode={id} />
-      );
-    }
-    case "text-clean":
-    case "text-extract":
-    case "text-mask":
-    case "id-check": {
-      return <TextTools mode={id} />;
-    }
-    default: {
-      return (
-        <PDF
-          active={active}
-          mode={id} />
-      );
-    }
-  }
+  id, incoming, ...props
+}: IPageProps & { id: TToolId }): ReactNode {
+  const Page = pages[id];
+
+  // 收到新截图时只重置 OCR，其他工具保留未完成的编辑。
+  const image = id === "ocr" ? incoming : undefined;
+
+  return (
+    <Page
+      key={image?.id}
+      {...props}
+      incoming={image} />
+  );
 }

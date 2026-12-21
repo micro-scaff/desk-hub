@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import overlayBitmap from "@/modules/screenshot/main/screens/overlayBitmap";
+import overlayBitmap from "@/platform/screens/overlayBitmap";
 
 function encode(width, height, scaleFactor, pixels) {
   let requested;

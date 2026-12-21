@@ -3,10 +3,10 @@ import sharp from "sharp";
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import controlBounds from "@/modules/screenshot/main/scroll/controlBounds";
-import createStrip from "@/modules/screenshot/main/scroll/createStrip";
-import findOffset from "@/modules/screenshot/main/scroll/findOffset";
-import overlayBitmap from "@/modules/screenshot/main/screens/overlayBitmap";
+import controlBounds from "@/modules/scroll/main/controlBounds";
+import createStrip from "@/modules/scroll/main/createStrip";
+import findOffset from "@/modules/scroll/main/findOffset";
+import overlayBitmap from "@/platform/screens/overlayBitmap";
 
 const box = {
   x: 13,

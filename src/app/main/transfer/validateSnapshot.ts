@@ -6,7 +6,7 @@ import {
 } from "@/modules/notes/utils";
 import {
   parseHome
-} from "@/modules/pets/utils";
+} from "@/modules/pets/domain";
 import {
   parseTasks
 } from "@/modules/tasks/utils";

@@ -6,16 +6,17 @@ import {
   setTimeout as wait
 } from "node:timers/promises";
 
+import readScreens from "@/platform/screens/readScreens";
+import type IScreenImage from "@/platform/screens/IScreenImage";
+
 import type {
   createOverlays
 } from "../overlays";
-import readScreens from "./readScreens";
 import needsPermission from "./needsPermission";
 import hideOverlay from "./hideOverlay";
 import showOverlays from "./showOverlays";
 import loadMacCapture from "./loadMacCapture";
 import macScreens from "./macScreens";
-import type IScreenImage from "./IScreenImage";
 
 /** 原生取屏可能只过滤了主窗。回退时临时透明，避免改变原有层级。 */
 async function fallback(visible: BrowserWindow[], focused: BrowserWindow, main: BrowserWindow | undefined, id: number, signal: AbortSignal): Promise<IScreenImage | undefined> {

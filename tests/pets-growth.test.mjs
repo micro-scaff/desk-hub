@@ -9,7 +9,7 @@ import {
   parseHome,
   settlePet,
   validName
-} from "@/modules/pets/utils";
+} from "@/modules/pets/domain";
 
 const now = Date.UTC(2026, 11, 15);
 

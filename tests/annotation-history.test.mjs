@@ -3,7 +3,7 @@ import test from "node:test";
 
 import {
   annotationHistory
-} from "@/modules/screenshot/utils/drawing";
+} from "@/shared/capture/utils/drawing";
 
 const box = {
   tool: "rectangle",

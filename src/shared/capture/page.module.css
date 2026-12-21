@@ -1,0 +1,70 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  padding: var(--page-padding);
+  height: 100%;
+  gap: 20px;
+}
+
+.page[data-editing="false"] {
+  container-type: inline-size;
+}
+
+.page[data-editing="true"] {
+  padding: 0;
+  gap: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.header h1 {
+  margin-right: auto;
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 6px 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--danger);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  user-select: text;
+  gap: 8px;
+  color: var(--danger);
+}
+
+.error button {
+  display: grid;
+  flex: none;
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+}
+
+.error button:hover {
+  background: var(--hover);
+}
+
+.page[data-editing="true"] .error {
+  position: absolute;
+  top: 132px;
+  left: 50%;
+  z-index: 4;
+  padding: 6px 8px 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  transform: translateX(-50%);
+}

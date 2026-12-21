@@ -4,8 +4,7 @@ import {
   ipcMain
 } from "electron";
 import type {
-  BrowserWindow,
-  Rectangle
+  BrowserWindow
 } from "electron";
 
 import {
@@ -21,8 +20,9 @@ import type {
 import {
   carePet,
   parseHome
-} from "../utils";
+} from "../domain";
 import createDesktop from "./createDesktop";
+import type IPetWindowHost from "./IPetWindowHost";
 
 interface IPetService {
   refresh: () => void;
@@ -33,13 +33,13 @@ interface IPetService {
 /**
  * 注册宠物专用消息通道，桌面层只读，养成操作仅由主窗口发起。
  * @param main 主窗口。
- * @param create 根据工作区创建透明宠物层的工厂。
+ * @param host 应用提供的窗口隔离配置和页面加载方法。
  * @returns 工具开关和屏幕采集期间的窗口控制接口。
  */
-export function registerPets(main: BrowserWindow, create: (bounds: Rectangle) => BrowserWindow): IPetService {
+export function registerPets(main: BrowserWindow, host: IPetWindowHost): IPetService {
   let enabled = false;
 
-  const desktop = createDesktop(main, create, onFailure);
+  const desktop = createDesktop(main, host, onFailure);
 
   /**
    * 持久化成功后再通知页面，避免写入失败时显示未生效的状态。

@@ -20,12 +20,13 @@ import {
   X
 } from "lucide-react";
 
-import type IPinState from "../../types/IPinState";
-import type TPinCommand from "../../types/TPinCommand";
 import type {
   TDrawingTool
-} from "../../utils/drawing";
-import navigateAnnotationBar from "../Toolbar/navigateAnnotationBar";
+} from "@/shared/capture/utils/drawing";
+import navigateAnnotationBar from "@/shared/capture/components/Toolbar/navigateAnnotationBar";
+
+import type IPinState from "../../types/IPinState";
+import type TPinCommand from "../../types/TPinCommand";
 import styles from "./PinToolbar.module.css";
 
 interface IProps {

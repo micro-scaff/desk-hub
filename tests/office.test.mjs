@@ -20,7 +20,7 @@ import {
 import {
   parseSettings
 } from "@/settings/schema";
-import controlBounds from "@/modules/screenshot/main/scroll/controlBounds";
+import controlBounds from "@/modules/scroll/main/controlBounds";
 
 test("工具只属于一个分组，设置升级时保留旧开关并启用新增入口", () => {
   assert.equal(toolGroups.length, 6);

@@ -12,7 +12,7 @@ import {
   createRoot
 } from "react-dom/client";
 
-import preferencesKey from "@/modules/screenshot/utils/palette/preferencesKey";
+import preferencesKey from "@/shared/capture/utils/palette/preferencesKey";
 import {
   applyTheme
 } from "@/theme/apply";
@@ -39,21 +39,33 @@ async function loadView(): Promise<TView> {
   if (params.has("pets")) {
     const {
       default: PetDesktop
-    } = await import("@/modules/pets/components/PetDesktop/PetDesktop");
+    } = await import("@/modules/pets/desktop");
 
     return PetDesktop;
   }
 
-  if (params.has("scrollBar") || params.has("pin") || params.has("overlay")) {
+  if (params.has("scrollBar")) {
     const {
-      ScrollBar, PinWindow, Overlay
+      ScrollBar
+    } = await import("@/modules/scroll/components");
+
+    return ScrollBar;
+  }
+
+  if (params.has("pin")) {
+    const {
+      PinWindow
     } = await import("@/modules/screenshot/components");
 
-    if (params.has("scrollBar")) {
-      return ScrollBar;
-    }
+    return PinWindow;
+  }
 
-    return params.has("pin") ? PinWindow : Overlay;
+  if (params.has("overlay")) {
+    const {
+      default: CaptureOverlay
+    } = await import("./components/CaptureOverlay");
+
+    return CaptureOverlay;
   }
 
   if (params.has("note")) {

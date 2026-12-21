@@ -8,8 +8,8 @@ import type {
 import {
   ColorField
 } from "@/shared/components";
+import addPaletteColor from "@/shared/capture/utils/palette/addPaletteColor";
 
-import addPaletteColor from "../../utils/palette/addPaletteColor";
 import parsePinColor from "../../utils/pin/parsePinColor";
 import styles from "./PinCard.module.css";
 

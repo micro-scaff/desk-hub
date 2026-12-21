@@ -10,11 +10,12 @@ import {
   setTimeout as delay
 } from "node:timers/promises";
 
+import readScreens from "@/platform/screens/readScreens";
+import type IScreenImage from "@/platform/screens/IScreenImage";
+
 import needsPermission from "./needsPermission";
 import loadMacCapture from "./loadMacCapture";
 import macScreens from "./macScreens";
-import readScreens from "./readScreens";
-import type IScreenImage from "./IScreenImage";
 import type captureTiming from "./captureTiming";
 
 interface IOptions {

@@ -1,19 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import toolbarPosition from "@/modules/screenshot/components/Editor/toolbarPosition";
+import toolbarPosition from "@/shared/capture/components/Editor/toolbarPosition";
 import {
   beginDrag,
   extendMark,
   selectionAt
-} from "@/modules/screenshot/utils/drag";
+} from "@/shared/capture/utils/drag";
 import {
   paint,
   validateSource
-} from "@/modules/screenshot/utils/drawing";
+} from "@/shared/capture/utils/drawing";
 import {
   toPoint
-} from "@/modules/screenshot/utils/geometry";
+} from "@/shared/capture/utils/geometry";
 
 const bounds = {
   x: 0,

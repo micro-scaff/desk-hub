@@ -18,10 +18,10 @@ import {
 } from "node:path";
 import test from "node:test";
 
-import convertOffice from "@/modules/office/main/convertOffice";
-import findOffice from "@/modules/office/main/findOffice";
-import runOffice from "@/modules/office/main/runOffice";
-import saveOutput from "@/modules/office/main/saveOutput";
+import convertOffice from "@/shared/office/main/convertOffice";
+import findOffice from "@/shared/office/main/findOffice";
+import runOffice from "@/shared/office/main/runOffice";
+import saveOutput from "@/shared/office/main/saveOutput";
 import {
   filterTools
 } from "@/shared/contracts/tools";

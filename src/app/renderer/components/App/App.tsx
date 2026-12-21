@@ -141,11 +141,11 @@ export default function App({
                       active: page === id,
                       tasksEnabled: prefs.enabled.tasks,
                       shortcut: prefs.shortcut,
-                      openSettings: () => {
+                      onSettings: () => {
                         return navigate("settings", "general");
                       },
-                      extractText: prefs.enabled.ocr ? extract : undefined,
-                      image
+                      onExtractText: prefs.enabled.ocr ? extract : undefined,
+                      incoming: image
                     })}
                   </Suspense>
                 </div>

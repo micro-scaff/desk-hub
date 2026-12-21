@@ -76,7 +76,7 @@ node_modules/.bin/electron scripts/screenshot/benchmark.cjs out
 npm test
 npm run lint:lines
 npm run lint:eslint -- --ignore-pattern '.agents/**'
-node_modules/.bin/eslint --no-ignore src/modules/screenshot/{main,utils}/output/*.ts
+node_modules/.bin/eslint --no-ignore src/modules/screenshot/main/output/*.ts src/shared/capture/utils/output/*.ts
 npm run lint:css
 node_modules/.bin/prettier --check '**/*.{html,md,yaml,yml}' '!.agents/**'
 npm run build

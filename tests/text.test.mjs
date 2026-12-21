@@ -1,15 +1,30 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {
-  checkId,
-  checkIds,
-  cleanText,
-  extractFields,
-  loadText,
-  maskFields,
-  textTools
-} from "@/modules/text-tools/services";
+import idOptions from "@/modules/id-check/constants/options";
+import checkId from "@/modules/id-check/services/checkId";
+import checkIds from "@/modules/id-check/services/checkIds";
+import cleanOptions from "@/modules/text-clean/constants/options";
+import cleanText from "@/modules/text-clean/services/cleanText";
+import extractOptions from "@/modules/text-extract/constants/options";
+import extractFields from "@/modules/text-extract/services/extractFields";
+import maskOptions from "@/modules/text-mask/constants/options";
+import maskFields from "@/modules/text-mask/services/maskFields";
+import loadText from "@/shared/utils/text/loadText";
+
+test("文字工具的默认设置只应用本工具的规则", () => {
+  const input = "  第一行   第二行  \r\n\r\n  第三行";
+
+  assert.equal(cleanText(input, new Set(cleanOptions.defaults)).output, "第一行   第二行\n第三行");
+  const options = new Set(idOptions.defaults);
+
+  const id = "11010519491231002X";
+
+  assert.ok(!checkIds(id, options).output.includes(id));
+  options.add("onlyErrors");
+  assert.equal(checkIds(id, options).emptyHint, "没有需要列出的异常号码");
+  assert.equal(checkIds("  ", options).emptyHint, undefined);
+});
 
 test("文字清理同时处理 Windows 换行、空白、不可见字符和全角英数", () => {
   const selected = new Set([
@@ -29,7 +44,7 @@ test("文字清理同时处理 Windows 换行、空白、不可见字符和全�
 });
 
 test("按出现顺序提取手机号、邮箱、网址，不截取长串数字中的局部手机号", () => {
-  const options = new Set(textTools["text-extract"].defaults);
+  const options = new Set(extractOptions.defaults);
 
   const input = "a@example.org，13812345678、https://example.org/orders/13812345678。重复 13812345678 和 111381234567811";
 
@@ -37,7 +52,7 @@ test("按出现顺序提取手机号、邮箱、网址，不截取长串数字�
 });
 
 test("脱敏支持名单、带标签姓名、号码和邮箱，并保留原来的换行", () => {
-  const options = new Set(textTools["text-mask"].defaults);
+  const options = new Set(maskOptions.defaults);
 
   const input = "姓名：张三 联系人 李小明\n王五\t13812345678\n11010519491231002X\na@example.org\n6217123412341234";
 

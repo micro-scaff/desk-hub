@@ -8,7 +8,7 @@ import {
 } from "node:module";
 import test from "node:test";
 
-import combineSignals from "@/modules/screenshot/main/combineSignals";
+import combineSignals from "@/platform/screens/combineSignals";
 
 // 记录等待参数与取屏顺序，避免依赖测试机的刷新率、屏幕权限和计时精度。
 const fake =
