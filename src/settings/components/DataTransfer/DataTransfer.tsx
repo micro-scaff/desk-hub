@@ -20,6 +20,7 @@ import {
 
 import settings from "../../Settings.module.css";
 import TransferNotice from "./TransferNotice";
+import ImageResources from "./ImageResources";
 import ImportPreview from "../ImportPreview/ImportPreview";
 import styles from "./DataTransfer.module.css";
 
@@ -186,6 +187,7 @@ export default function DataTransfer({
         </div>
 
         {notice && <TransferNotice {...notice} />}
+        <ImageResources disabled={disabled} />
       </div>
     </section>
   );

@@ -26,7 +26,7 @@ const OCR = lazy(() => {
 });
 
 const Calendar = lazy(() => {
-  return import("@/modules/calendar");
+  return import("./CalendarPage");
 });
 
 const Portrait = lazy(() => {
@@ -68,6 +68,7 @@ const Pets = lazy(() => {
 interface IToolContext {
   id: TToolId;
   active: boolean;
+  tasksEnabled: boolean;
   shortcut: string;
   openSettings: () => void;
   extractText?: (blob: Blob) => void;
@@ -79,6 +80,7 @@ interface IToolContext {
  * @param context 工具标识、页面激活状态与跨工具操作。
  * @param context.id 当前工具标识。
  * @param context.active 是否为当前可见页面。
+ * @param context.tasksEnabled 是否在日历中联动待办。
  * @param context.shortcut 屏幕截图快捷键。
  * @param context.openSettings 打开设置页。
  * @param context.extractText 将图片送往文字识别页。
@@ -86,7 +88,7 @@ interface IToolContext {
  * @returns 对应工具的页面节点。
  */
 export function renderTool({
-  id, active, shortcut, openSettings, extractText, image
+  id, active, tasksEnabled, shortcut, openSettings, extractText, image
 }: IToolContext): ReactNode {
   switch(id) {
     case "screenshot": {
@@ -114,7 +116,11 @@ export function renderTool({
       );
     }
     case "calendar": {
-      return <Calendar active={active} />;
+      return (
+        <Calendar
+          active={active}
+          tasksEnabled={tasksEnabled} />
+      );
     }
     case "id-photo": {
       return <Portrait active={active} />;

@@ -60,7 +60,10 @@ export default function encodeCsv(snapshot: ISnapshot): string {
       id: item.id,
       content: item.title,
       date: item.date,
-      time: item.time
+      time: item.time,
+      data: item.subtitle === undefined ? undefined : {
+        subtitle: item.subtitle
+      }
     }));
   }
 
@@ -79,7 +82,10 @@ export default function encodeCsv(snapshot: ISnapshot): string {
       id: task.id,
       content: task.title,
       due: task.due,
-      done: task.done
+      done: task.done,
+      data: task.description === undefined ? undefined : {
+        description: task.description
+      }
     }));
   }
 

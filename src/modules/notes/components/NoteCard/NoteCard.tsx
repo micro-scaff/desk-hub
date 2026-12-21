@@ -21,6 +21,7 @@ import styles from "./NoteCard.module.css";
 
 interface ICardProps {
   item: INote;
+  text: string;
   keyword: string;
   busy: boolean;
   open: () => void;
@@ -28,7 +29,7 @@ interface ICardProps {
 }
 
 export default function NoteCard({
-  item, keyword, busy, open, remove
+  item, text, keyword, busy, open, remove
 }: ICardProps): JSX.Element {
   const [
     confirming,
@@ -36,8 +37,6 @@ export default function NoteCard({
   ] = useState(false);
 
   const triggerRef = useRef<HTMLButtonElement>(null);
-
-  const text = item.text.trim() ? item.text : "空白便签";
 
   // 长便签只显示几行，搜索时把首个匹配片段带到预览开头。
   const index = keyword ? text.toLowerCase().indexOf(keyword) : 0;
@@ -56,7 +55,7 @@ export default function NoteCard({
       }}>
       <button
         className={styles.paper}
-        title="在桌面打开并编辑"
+        title="在桌面打开便签"
         aria-label={`在桌面打开便签：${summary}`}
         disabled={busy}
         onClick={open}>

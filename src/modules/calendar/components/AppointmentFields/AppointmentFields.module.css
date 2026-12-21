@@ -1,27 +1,26 @@
 .fields {
   display: grid;
+  flex: none;
   margin: 0;
   padding: 0;
   border: 0;
   min-width: 0;
-  gap: 14px;
-}
-
-.title,
-.date {
-  display: grid;
-  gap: 6px;
+  gap: 8px;
 }
 
 .title input {
-  padding: 8px 10px;
-  border: 1px solid var(--control-border);
-  border-radius: var(--control-radius);
-  background: var(--surface);
+  padding: 6px 0 10px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  outline: none;
+  background: transparent;
   width: 100%;
   min-width: 0;
+  font-size: 20px;
+  font-weight: 600;
 }
 
+.date,
 .date time,
 .allDay {
   display: flex;
@@ -29,19 +28,29 @@
   gap: 8px;
 }
 
+.date {
+  flex-wrap: wrap;
+  min-height: 38px;
+  font-size: 13px;
+  gap: 12px;
+}
+
 .date time {
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-weight: 550;
   color: var(--accent-text);
 }
 
-.date span {
-  font-size: 13px;
-  color: var(--muted);
+.date > [role="group"] {
+  min-width: 144px;
+}
+
+.date [role="group"] button {
+  height: 18px;
 }
 
 .allDay {
-  justify-content: space-between;
+  margin-left: auto;
   min-height: 32px;
   cursor: pointer;
 }
@@ -61,6 +70,7 @@
 
 .allDay input::after {
   content: "";
+  display: block;
   border-radius: 50%;
   background: white;
   width: 16px;
@@ -75,4 +85,12 @@
 .allDay input:checked::after {
   background: var(--on-accent);
   transform: translateX(16px);
+}
+
+.title input:focus {
+  border-color: var(--focus-ring);
+}
+
+.title input::placeholder {
+  font-weight: 450;
 }

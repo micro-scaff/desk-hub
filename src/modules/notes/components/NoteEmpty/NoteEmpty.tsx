@@ -48,7 +48,7 @@ export default function NoteEmpty({
       </div>
 
       <h2>还没有便签</h2>
-      <p>在桌面记下灵感，随时编辑、更换颜色或置顶。</p>
+      <p>在桌面随手记录，支持 Markdown、粘贴图片和置顶。</p>
       {children}
     </div>
   );

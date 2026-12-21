@@ -35,10 +35,29 @@ function payload(value: string): object {
   }
 
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    throw new Error("CSV 设置和宠物数据必须是 JSON 对象。");
+    throw new Error("CSV 的其他数据列必须是 JSON 对象。");
   }
 
   return parsed;
+}
+
+/** 每种记录只允许对应的 Markdown 字段，不能改写日期、编号等既有字段。 */
+function markdownField(data: string, key: "subtitle" | "description"): Record<string, string> {
+  if (!data) {
+    return {};
+  }
+
+  const extra = payload(data) as Record<string, unknown>;
+
+  const value = extra[key];
+
+  if (!Object.hasOwn(extra, key) || typeof value !== "string" || Object.keys(extra).length !== 1) {
+    throw new Error(`CSV ${key === "subtitle" ? "日程" : "待办"}的其他数据只能包含字符串格式的 ${key} 字段。`);
+  }
+
+  return {
+    [key]: value
+  };
 }
 
 function requireEmpty(...values: string[]): void {
@@ -114,12 +133,13 @@ export default function decodeCsv(text: string): ICsvSnapshot {
         break;
       }
       case "日程": {
-        requireEmpty(due, done, tone, pinned, modified, data);
+        requireEmpty(due, done, tone, pinned, modified);
         calendar.push({
           id,
           title: content,
           date: unescapeText(date),
-          time: unescapeText(time)
+          time: unescapeText(time),
+          ...markdownField(data, "subtitle")
         });
 
         break;
@@ -137,12 +157,13 @@ export default function decodeCsv(text: string): ICsvSnapshot {
         break;
       }
       case "待办": {
-        requireEmpty(date, time, tone, pinned, modified, data);
+        requireEmpty(date, time, tone, pinned, modified);
         tasks.push({
           id,
           title: content,
           due: unescapeText(due),
-          done: flag(done)
+          done: flag(done),
+          ...markdownField(data, "description")
         });
 
         break;

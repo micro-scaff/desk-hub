@@ -16,3 +16,20 @@
   font-size: 13px;
   font-weight: 550;
 }
+
+@container (width < 380px) {
+  .toolbar {
+    margin-inline: 0;
+    gap: 0;
+  }
+
+  .toolbar [data-select] {
+    padding-inline: 4px;
+    font-size: 15px;
+    gap: 3px;
+  }
+
+  .toolbar :global(.btn) {
+    padding-inline: 8px;
+  }
+}

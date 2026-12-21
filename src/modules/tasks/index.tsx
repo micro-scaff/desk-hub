@@ -55,14 +55,14 @@ export default function Tasks(): JSX.Element {
   } = useTasks();
 
   const {
-    current, edit, finish
+    current, newFormKey, preview, edit, finish
   } = useTaskEditor(items);
 
   const keyword = query.trim().toLowerCase();
 
-  const matches = items.filter(item => {
-    return item.title.toLowerCase().includes(keyword);
-  });
+  const matches = keyword ? items.filter(item => {
+    return item.title.toLowerCase().includes(keyword) || item.description?.toLowerCase().includes(keyword);
+  }) : items;
 
   const done = matches.filter(item => {
     return item.done;
@@ -72,11 +72,11 @@ export default function Tasks(): JSX.Element {
     return filter === "全部" || filter === (item.done ? "已完成" : "待完成");
   }));
 
-  async function submit(next: ITask): Promise<boolean> {
+  async function submit(next: ITask): Promise<void> {
     const ok = await save(next);
 
     if (!ok) {
-      return false;
+      return;
     }
 
     finish(next.id);
@@ -88,8 +88,6 @@ export default function Tasks(): JSX.Element {
         setFilter("全部");
       }
     }
-
-    return true;
   }
 
   return (
@@ -115,8 +113,11 @@ export default function Tasks(): JSX.Element {
       </header>
 
       {/* 编辑已有事项时保留新增表单和未提交的内容。 */}
-      <div hidden={Boolean(current)}>
+      <div
+        className={styles.draft}
+        hidden={Boolean(current)}>
         <TaskForm
+          key={newFormKey}
           now={now}
           busy={busy}
           save={submit} />
@@ -125,6 +126,7 @@ export default function Tasks(): JSX.Element {
       {current && (
         <TaskForm
           item={current}
+          preview={preview}
           now={now}
           busy={busy}
           save={submit}

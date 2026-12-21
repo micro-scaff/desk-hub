@@ -1,73 +1,136 @@
+/* 便签始终是浅色纸张，预览里的代码、引用和按钮也跟随纸张配色。 */
 .sheet {
+  --bg: #0000000a;
+  --surface: #ffffffa6;
+  --text: #323039;
+  --muted: #615c65;
+  --danger: #972638;
+  --border: #0002;
+  --control-border: #0002;
+  --hover: #0001;
+  --accent-text: #394058;
+  --accent-soft: #0001;
+  --accent-faint: #fff6;
+  --focus-ring: #394058;
+  --drop-surface: #fffffff2;
+
   display: flex;
   flex-direction: column;
   height: 100vh;
-  color: #393333;
+  color: var(--text);
+  color-scheme: light;
+  container-type: inline-size;
 }
 
-.sheet header,
-.sheet footer {
+.header,
+.footer {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
-  padding: 10px 14px;
-  gap: 8px;
 }
 
-.sheet header {
-  background: #00000008;
+.header {
+  padding: 4px 6px 4px 12px;
+  background: var(--bg);
+  font-size: 13px;
+  gap: 4px;
   -webkit-app-region: drag;
 }
 
-.sheet strong {
+.header strong {
   margin-right: auto;
+  font-weight: 550;
 }
 
-.sheet textarea {
-  flex: 1;
-  padding: 14px;
-  border: none;
-  outline: none;
-  background: none;
-  min-height: 0;
-  line-height: 1.65;
-  font-size: 16px;
-  resize: none;
+.header button,
+.footer button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 6px;
+  min-width: 28px;
+  height: 28px;
 }
 
-.sheet button {
+.header button[aria-pressed="true"] {
+  background: #fff7;
+}
+
+.footer {
+  padding: 3px 10px 5px 6px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.footer > span[role="status"] {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.footer .tone {
+  border-radius: 50%;
+}
+
+.tone span {
   display: grid;
   place-items: center;
-}
-
-.sheet header button {
-  border-radius: 6px;
-  width: 24px;
-  height: 24px;
-}
-
-.sheet footer button {
-  border: 1px solid #0002;
+  border: 1px solid #0003;
   border-radius: 50%;
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
 }
 
-.sheet footer button[aria-pressed="true"] {
-  outline: 1px solid currentcolor;
-  outline-offset: 2px;
+.tone[aria-pressed="true"] span {
+  border-color: currentcolor;
 }
 
-.sheet footer span {
-  margin-left: auto;
-  font-size: 12px;
-  color: #504944;
+.footer > span[role="alert"] {
+  margin-right: auto;
+  padding-left: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--danger);
 }
 
-.sheet p {
-  padding: 4px 12px;
-  color: #932a2a;
+.footer button:not(.tone) {
+  padding: 0 5px;
+  font-weight: 550;
+  white-space: nowrap;
 }
 
-.sheet header button:hover {
-  background: #0001;
+.footer button:last-child {
+  color: var(--danger);
+}
+
+.header button:hover:enabled,
+.footer button:hover:enabled {
+  background: var(--hover);
+}
+
+.header button:last-child:hover:enabled {
+  background: #97263812;
+  color: var(--danger);
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  height: 100vh;
+  color: var(--muted);
+  gap: 12px;
+  -webkit-app-region: drag;
+}
+
+.loading p {
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.loading > div {
+  display: flex;
+  gap: 8px;
 }

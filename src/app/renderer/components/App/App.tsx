@@ -139,6 +139,7 @@ export default function App({
                     {renderTool({
                       id,
                       active: page === id,
+                      tasksEnabled: prefs.enabled.tasks,
                       shortcut: prefs.shortcut,
                       openSettings: () => {
                         return navigate("settings", "general");

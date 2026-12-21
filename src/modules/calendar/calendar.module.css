@@ -1,10 +1,18 @@
 .calendar {
+  --pending-task: #9c530a;
+  --done-task: #12715d;
+
   display: flex;
   flex-direction: column;
   padding: var(--page-padding);
   height: 100%;
   min-height: 570px;
   gap: 22px;
+}
+
+:root[data-palette="dark"] .calendar {
+  --pending-task: #f1bf75;
+  --done-task: #6dd9b3;
 }
 
 .calendar header {
@@ -16,7 +24,7 @@
 
 .sheet {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) max(224px, 28%);
+  grid-template-columns: minmax(0, 1fr) clamp(244px, 30%, 352px);
   flex: 1;
   border: 1px solid var(--border);
   border-radius: var(--panel-radius);
@@ -30,6 +38,7 @@
   display: flex;
   flex-direction: column;
   padding: 16px 12px 12px;
+  container-type: inline-size;
   min-width: 0;
 }
 
@@ -101,4 +110,20 @@
 
 .icon:active:not(:disabled) {
   background: var(--border);
+}
+
+.sheet[data-writing="true"] {
+  grid-template-columns: clamp(300px, 33%, 396px) minmax(0, 1fr);
+}
+
+.sheet[data-wide="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sheet[data-wide="true"] .month {
+  display: none;
+}
+
+.sheet[data-wide="true"] > form {
+  border-left: none;
 }

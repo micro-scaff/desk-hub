@@ -27,10 +27,15 @@ interface IHost {
   create: (pinned: boolean) => BrowserWindow;
 }
 
+interface INoteWindows {
+  isNoteOpen: (id: string) => boolean;
+  isNoteWindow: (sender: WebContents) => boolean;
+}
+
 /** 同一便签仅开一个编辑窗口。按发送窗口查找记录，不接受任意编号的跨窗口写入。 */
 export function registerNotes({
   main, create
-}: IHost): (id: string) => boolean {
+}: IHost): INoteWindows {
   const windows = new Map<string, BrowserWindow>();
 
   function list(): INote[] {
@@ -158,7 +163,18 @@ export function registerNotes({
     windows.get(id)?.close();
   });
 
-  return id => {
-    return windows.has(id);
+  return {
+    isNoteOpen(id) {
+      return windows.has(id);
+    },
+    isNoteWindow(sender) {
+      for (const win of windows.values()) {
+        if (!win.isDestroyed() && win.webContents === sender) {
+          return true;
+        }
+      }
+
+      return false;
+    }
   };
 }

@@ -1,0 +1,40 @@
+.message {
+  display: flex;
+  flex: none;
+  align-items: center;
+  font-size: 12px;
+  color: var(--danger);
+  gap: 4px;
+}
+
+.message span {
+  flex: 1;
+  max-height: 54px;
+  line-height: 18px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+
+.message button {
+  display: grid;
+  flex: none;
+  border-radius: 5px;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+}
+
+.message button:hover {
+  background: var(--hover);
+}
+
+.message[data-compact="true"] {
+  padding-inline: 10px 4px;
+}
+
+@media (height < 245px) {
+  .message[data-compact="true"] span {
+    max-height: 18px;
+  }
+}

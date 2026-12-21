@@ -1,17 +1,10 @@
 import {
   useEffect,
-  useState,
-  useRef
+  useState
 } from "react";
 import type {
   JSX
 } from "react";
-
-import {
-  Pin,
-  PinOff,
-  X
-} from "lucide-react";
 
 import {
   describeError
@@ -20,9 +13,7 @@ import {
 import type {
   INote
 } from "../../types";
-import {
-  tones
-} from "../../utils";
+import StickyEditor from "./StickyEditor";
 import styles from "./StickyWindow.module.css";
 
 export default function StickyWindow(): JSX.Element {
@@ -37,130 +28,61 @@ export default function StickyWindow(): JSX.Element {
   ] = useState("");
 
   const [
-    pending,
-    setPending
-  ] = useState(false);
-
-  const counterRef = useRef(0);
-
-  const api = window.deskHub.notes;
+    attempt,
+    setAttempt
+  ] = useState(0);
 
   useEffect(() => {
-    api.
+    let active = true;
+
+    void window.deskHub.notes.
         read().
-        then(setNote).
-        catch(error => {
-          return setMessage(describeError(error));
-        });
-  }, [
-    api
-  ]);
-
-  function save(next: INote): void {
-    const request = ++counterRef.current;
-
-    setNote(next);
-    setPending(true);
-    setMessage("");
-    void api.
-        update(next).
-        catch(error => {
-          if (request === counterRef.current) {
-            setMessage(describeError(error));
+        then(item => {
+          if (active) {
+            setNote(item);
           }
         }).
-        finally(() => {
-          if (request === counterRef.current) {
-            setPending(false);
+        catch(error => {
+          if (active) {
+            setMessage(describeError(error));
           }
         });
-  }
 
-  if (!note) {
-    return (
-      <p role="status">
-        {message || "读取中…"}
-      </p>
-    );
+    return () => {
+      active = false;
+    };
+  }, [
+    attempt
+  ]);
+
+  if (note) {
+    return <StickyEditor initial={note} />;
   }
 
   return (
-    <div
-      className={styles.sheet}
-      style={{
-        background: tones[note.tone]
-      }}>
-      <header>
-        <strong>便签</strong>
-
-        <button
-          aria-label={note.pinned ? "取消置顶" : "置顶"}
-          title={note.pinned ? "取消置顶" : "置顶"}
-          onClick={() => {
-            return save({
-              ...note,
-              pinned: !note.pinned
-            });
-          }}>
-          {note.pinned ? <Pin size={16} /> : <PinOff size={16} />}
-        </button>
-
-        <button
-          aria-label="关闭便签"
-          disabled={pending}
-          onClick={api.close}>
-          <X size={18} />
-        </button>
-      </header>
-
-      <textarea
-        autoFocus
-        placeholder="记下想法或重要事项…"
-        aria-label="便签内容"
-        value={note.text}
-        onChange={event => {
-          return save({
-            ...note,
-            text: event.target.value
-          });
-        }} />
+    <div className={styles.loading}>
+      <p role="status">
+        {message || "读取中…"}
+      </p>
 
       {message && (
-        <p role="alert">
-          {message}
+        <div>
+          <button
+            className="btn"
+            onClick={window.deskHub.notes.close}>
+            关闭
+          </button>
 
           <button
+            className="btn primary"
             onClick={() => {
-              return save(note);
+              setMessage("");
+              setAttempt(attempt + 1);
             }}>
-            重试
+            重新加载
           </button>
-        </p>
+        </div>
       )}
-
-      <footer>
-        {tones.map((color, index) => {
-          return (
-            <button
-              key={color}
-              aria-label={`纸张颜色 ${index + 1}`}
-              aria-pressed={note.tone === index}
-              style={{
-                background: color
-              }}
-              onClick={() => {
-                return save({
-                  ...note,
-                  tone: index
-                });
-              }} />
-          );
-        })}
-
-        <span>
-          {message ? "保存失败" : (pending ? "保存中…" : "已保存")}
-        </span>
-      </footer>
     </div>
   );
 }

@@ -31,6 +31,7 @@ import {
 import type {
   TPage
 } from "@/shared/contracts/tools";
+import registerMarkdown from "@/shared/markdown/main";
 
 import registerLoginItem from "./loginItem";
 import {
@@ -119,7 +120,6 @@ function initializeApp(): void {
     });
     main.webContents.ipc.handle("settings:favorites", settings.saveFavorites);
 
-    // 注册更新检查：启动后延时自动查一次，并提供手动检查通道。
     registerUpdater(main);
     registerOffice(main);
     navigate = createNavigation(main.webContents);
@@ -129,12 +129,15 @@ function initializeApp(): void {
     registerImageIo(hideForSave, outputDirectory.ensure);
     registerFileExport(outputDirectory.ensure);
     registerRename();
+    const notes = registerNotes({
+      main,
+      create: createNote
+    });
+
+    registerMarkdown(main, notes.isNoteWindow);
     registerTransfer(main, {
       ...settings,
-      isNoteOpen: registerNotes({
-        main,
-        create: createNote
-      }),
+      isNoteOpen: notes.isNoteOpen,
       updateTasks,
       refreshPets: pets.refresh
     });
@@ -156,8 +159,6 @@ function initializeApp(): void {
       canExtract: () => {
         return settings.getSettings().enabled.ocr;
       },
-
-      // 由主窗口接收截图并切换到文字识别页，截图模块无需直接依赖识别模块。
       onExtractText: showMain
     });
 

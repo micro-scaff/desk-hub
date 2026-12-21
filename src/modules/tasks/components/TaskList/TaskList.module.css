@@ -8,7 +8,6 @@
 }
 
 .list li,
-.list label,
 .list time,
 .actions {
   display: flex;
@@ -29,57 +28,6 @@
 
 .list li[data-editing="true"] {
   background: var(--accent-soft);
-}
-
-.list label {
-  flex: 1;
-  position: relative;
-  padding: 8px 4px;
-  min-width: 0;
-  cursor: pointer;
-  font-size: 15px;
-  gap: 12px;
-  overflow-wrap: anywhere;
-}
-
-.list input {
-  flex: none;
-  margin: 0;
-  border: 1.5px solid var(--muted);
-  border-radius: 50%;
-  width: 19px;
-  height: 19px;
-  cursor: pointer;
-  appearance: none;
-}
-
-.list label svg {
-  position: absolute;
-  left: 6.5px;
-  opacity: 0;
-  pointer-events: none;
-  color: var(--on-accent);
-  transform: scale(0.6);
-}
-
-.list input:checked {
-  border-color: var(--accent-text);
-  background: var(--accent);
-}
-
-.list label:hover input {
-  border-color: var(--focus-ring);
-  box-shadow: 0 0 0 4px var(--accent-soft);
-}
-
-.list input:checked + svg {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.list input:checked ~ span {
-  text-decoration: line-through;
-  color: var(--muted);
 }
 
 .list time {
@@ -160,32 +108,10 @@
   color: var(--accent-text);
 }
 
-@media (forced-colors: active) {
-  .list label input {
-    appearance: auto;
-  }
-
-  .list label svg {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .list label svg {
-    transition:
-      opacity var(--fast),
-      transform var(--fast);
-  }
-}
-
 @container (max-width: 570px) {
   .list li {
     flex-wrap: wrap;
     gap: 4px;
-  }
-
-  .list label {
-    flex-basis: 100%;
   }
 
   .actions {

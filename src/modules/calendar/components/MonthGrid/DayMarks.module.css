@@ -1,0 +1,67 @@
+.marks,
+.marks em {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.marks {
+  position: absolute;
+  bottom: max(1px, 50% - 34px);
+  height: 14px;
+  line-height: 1;
+  gap: 5px;
+}
+
+.marks i {
+  border-radius: 50%;
+  background: var(--accent-text);
+  width: 5px;
+  height: 5px;
+}
+
+.marks em {
+  font-size: 11px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  gap: 2px;
+}
+
+.marks b {
+  font-weight: 600;
+}
+
+.pending {
+  color: var(--pending-task);
+}
+
+.done {
+  color: var(--done-task);
+}
+
+@container (width < 660px) {
+  .marks {
+    gap: 2px;
+  }
+
+  .marks[data-large="true"] b {
+    display: none;
+  }
+
+  .marks em {
+    font-size: 10px;
+    gap: 1px;
+  }
+}
+
+@container (width < 525px) {
+  .marks svg {
+    width: 9px;
+  }
+}
+
+@container (width < 450px) {
+  .marks b {
+    display: none;
+  }
+}

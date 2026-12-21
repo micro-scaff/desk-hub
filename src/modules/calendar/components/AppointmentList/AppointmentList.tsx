@@ -9,6 +9,8 @@ import {
   Trash2
 } from "lucide-react";
 
+import markdownSummary from "@/shared/markdown/utils/markdownSummary";
+
 import {
   newAppointment
 } from "../../services";
@@ -56,15 +58,31 @@ export default function AppointmentList({
       {items.map(item => {
         return (
           <li key={item.id}>
-            <div>
+            <button
+              type="button"
+              className={styles.open}
+              aria-label={`查看日程 ${item.title}`}
+              onClick={() => {
+                open({
+                  action: "edit",
+                  item,
+                  preview: Boolean(item.subtitle?.trim())
+                });
+              }}>
               <time dateTime={item.time || item.date}>
                 {item.time || "全天"}
               </time>
 
-              <p>
+              <strong>
                 {item.title}
-              </p>
-            </div>
+              </strong>
+
+              {item.subtitle?.trim() && (
+                <span>
+                  {markdownSummary(item.subtitle)}
+                </span>
+              )}
+            </button>
 
             <button
               className={calendar.icon}

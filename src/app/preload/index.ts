@@ -38,6 +38,7 @@ import type {
 import type {
   TTransferKey
 } from "@/shared/contracts/transfer";
+import markdown from "@/shared/markdown/preload";
 
 import type {
   IUpdateInfo
@@ -59,6 +60,7 @@ function listen<T>(channel: string, callback: (value: T) => void): () => void {
 }
 
 const deskHub = {
+  markdown,
   office,
   output,
   savePalette: (value:unknown):Promise<void> => {

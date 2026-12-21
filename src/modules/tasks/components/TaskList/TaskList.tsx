@@ -6,7 +6,6 @@ import type {
 } from "react";
 
 import {
-  Check,
   Clock3,
   Pencil,
   Trash2
@@ -18,6 +17,7 @@ import type {
 import {
   formatDeadline
 } from "../../utils";
+import TaskContent from "./TaskContent";
 import styles from "./TaskList.module.css";
 
 interface IListProps {
@@ -25,7 +25,7 @@ interface IListProps {
   now: number;
   busy: boolean;
   editing?: string;
-  edit: (id: string) => void;
+  edit: (id: string, preview?: boolean) => void;
   toggle: (item: ITask) => void;
   remove: (item: ITask) => Promise<boolean>;
 }
@@ -76,26 +76,14 @@ export default function TaskList({
             ref={trackFocus}
             id={`task-${item.id}`}
             data-editing={selected}>
-            <label>
-              <input
-                type="checkbox"
-                aria-disabled={busy}
-                checked={item.done}
-                onChange={() => {
-                  if (!busy) {
-                    toggle(item);
-                  }
-                }} />
-
-              <Check
-                size={14}
-                strokeWidth={3}
-                aria-hidden />
-
-              <span>
-                {item.title}
-              </span>
-            </label>
+            <TaskContent
+              item={item}
+              busy={busy}
+              editing={Boolean(editing)}
+              toggle={toggle}
+              preview={() => {
+                edit(item.id, true);
+              }} />
 
             {item.due && (
               <time
@@ -159,6 +147,7 @@ export default function TaskList({
                       onClick={() => {
                         edit(item.id);
                       }}
+                      data-edit
                       title="编辑待办"
                       aria-label={`编辑待办：${item.title}`}>
                       <Pencil

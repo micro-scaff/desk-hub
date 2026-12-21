@@ -21,21 +21,21 @@ interface IFieldsProps {
   setDraft: (draft: IAppointment) => void;
   allDay: boolean;
   setAllDay: (value: boolean) => void;
+  date: string;
   saving: boolean;
 }
 
 export default function AppointmentFields({
-  draft, setDraft, allDay, setAllDay, saving
+  draft, setDraft, allDay, setAllDay, date, saving
 }: IFieldsProps): ReactElement {
   return (
     <fieldset
       className={styles.fields}
       disabled={saving}>
       <label className={styles.title}>
-        <span>标题</span>
-
         <input
           autoFocus
+          aria-label="标题"
           required
           maxLength={titleLimit}
           placeholder="输入日程标题"
@@ -50,49 +50,47 @@ export default function AppointmentFields({
 
       <div className={styles.date}>
         <time
-          dateTime={draft.date}
+          dateTime={date}
           aria-live="polite">
           <CalendarDays
             size={16}
             aria-hidden />
 
-          {draft.date}
+          {date}
         </time>
 
-        <span>在左侧月历中选择日期</span>
-      </div>
+        <label className={styles.allDay}>
+          <span>全天</span>
 
-      <label className={styles.allDay}>
-        <span>全天</span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={allDay}
+            onChange={event => {
+              setAllDay(event.target.checked);
 
-        <input
-          type="checkbox"
-          role="switch"
-          checked={allDay}
-          onChange={event => {
-            setAllDay(event.target.checked);
+              if (!draft.time) {
+                setDraft({
+                  ...draft,
+                  time: "09:00"
+                });
+              }
+            }} />
+        </label>
 
-            if (!draft.time) {
+        {!allDay && (
+          <TimeField
+            label="日程时间"
+            value={draft.time}
+            disabled={saving}
+            onChange={time => {
               setDraft({
                 ...draft,
-                time: "09:00"
+                time
               });
-            }
-          }} />
-      </label>
-
-      {!allDay && (
-        <TimeField
-          label="日程时间"
-          value={draft.time}
-          disabled={saving}
-          onChange={time => {
-            setDraft({
-              ...draft,
-              time
-            });
-          }} />
-      )}
+            }} />
+        )}
+      </div>
     </fieldset>
   );
 }

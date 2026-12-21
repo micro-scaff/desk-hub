@@ -1,0 +1,133 @@
+.section {
+  width: 100%;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+  gap: 2px 10px;
+}
+
+.counts span {
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.counts .pending {
+  color: var(--pending-task);
+}
+
+.counts .done {
+  color: var(--done-task);
+}
+
+.section > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.section > ul > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  margin-left: -5px;
+  padding-block: 5px;
+  min-height: 42px;
+  gap: 4px;
+}
+
+.toggle {
+  display: grid;
+  flex: none;
+  align-self: flex-start;
+  margin-top: 1px;
+  border-radius: 7px;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+}
+
+.toggle span {
+  display: grid;
+  border: 1.5px solid var(--pending-task);
+  border-radius: 50%;
+  background: var(--surface);
+  width: 17px;
+  height: 17px;
+  place-items: center;
+}
+
+.toggle[aria-checked="true"] span {
+  border-color: var(--done-task);
+  background: var(--done-task);
+  color: var(--surface);
+}
+
+.toggle[aria-disabled="true"] {
+  cursor: wait;
+}
+
+.toggle:hover {
+  background: var(--hover);
+}
+
+.title {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  padding-block: 5px;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+  gap: 3px;
+}
+
+.title svg {
+  align-self: flex-start;
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.title[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.row time {
+  margin-left: 3px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.section li[data-done="true"] .title span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.section button.title:hover span {
+  color: var(--accent-text);
+}
+
+.section article {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  max-height: 280px;
+  font-size: 13px;
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--danger);
+}

@@ -16,7 +16,7 @@
   justify-content: flex-start;
 }
 
-.details h2 {
+.details > header h2 {
   font-size: 23px;
   font-weight: 650;
 }
@@ -40,7 +40,8 @@
   color: var(--accent-text);
 }
 
-.details h3 {
+.details > h3,
+.details > section > h3 {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -49,10 +50,40 @@
   border-top: 1px solid var(--border);
   width: 100%;
   font-size: 15px;
+  gap: 4px;
 }
 
-.details h3 span {
+.details > h3 > span {
   font-size: 13px;
   font-weight: 400;
   color: var(--muted);
+}
+
+.details > h3 button,
+.error {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  gap: 5px;
+}
+
+.details > h3 button[aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+
+.details > h3 button:hover,
+.details .add {
+  color: var(--accent-text);
+}
+
+.details .add {
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.error {
+  justify-content: space-between;
+  width: 100%;
+  font-size: 13px;
+  color: var(--danger);
 }

@@ -5,3 +5,4 @@ export { default as AppointmentList } from "./AppointmentList/AppointmentList";
 export { default as DateSelect } from "./DateSelect/DateSelect";
 export { default as MonthGrid } from "./MonthGrid/MonthGrid";
 export { default as MonthToolbar } from "./MonthToolbar/MonthToolbar";
+export { default as MonthStats } from "./MonthStats/MonthStats";

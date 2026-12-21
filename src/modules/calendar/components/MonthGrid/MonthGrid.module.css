@@ -19,6 +19,7 @@
   grid-auto-rows: 1fr;
   flex: 1;
   min-height: 0;
+  container-type: size;
 }
 
 .grid button {
@@ -27,13 +28,19 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  padding-bottom: 4px;
+  padding-bottom: 8px;
   border: 1px solid transparent;
   border-radius: var(--control-radius);
   min-width: 0;
+  min-height: 0;
   font-size: 12px;
   color: var(--muted);
   gap: 2px;
+}
+
+.grid[data-tasks="true"] button {
+  padding-bottom: 15px;
+  gap: 0;
 }
 
 .grid span {
@@ -77,15 +84,6 @@
   font-weight: 600;
 }
 
-.grid i {
-  position: absolute;
-  bottom: 5%;
-  border-radius: 50%;
-  background: var(--accent-text);
-  width: 5px;
-  height: 5px;
-}
-
 .weekdays span:nth-last-child(-n + 2),
 .festival {
   font-weight: 550;
@@ -113,5 +111,46 @@
 @media (prefers-reduced-motion: no-preference) {
   .grid button {
     transition: background-color 0.13s;
+  }
+}
+
+@container (width < 380px) {
+  .weekdays,
+  .grid {
+    column-gap: 1px;
+  }
+
+  .weekdays {
+    font-size: 12px;
+  }
+
+  .grid strong {
+    width: 24px;
+    height: 24px;
+    font-size: 15px;
+  }
+
+  .grid small {
+    top: 1px;
+    right: 0;
+    width: 13px;
+    line-height: 13px;
+    font-size: 10px;
+  }
+
+  .grid span {
+    font-size: 11px;
+  }
+}
+
+@container (height < 385px) {
+  .grid strong {
+    width: 22px;
+    height: 22px;
+    font-size: 15px;
+  }
+
+  .grid span {
+    font-size: 11px;
   }
 }

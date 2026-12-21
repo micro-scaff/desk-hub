@@ -14,6 +14,8 @@ import type {
 interface ISelection {
   selected: string;
   editor?: IEditor;
+  wide: boolean;
+  setWide: (value: boolean) => void;
   createRef: RefObject<HTMLButtonElement | null>;
   open: (editor: IEditor) => void;
   close: (savedDate?: string) => void;
@@ -30,6 +32,11 @@ export default function useCalendarSelection(today: string): ISelection {
     editor,
     setEditor
   ] = useState<IEditor>();
+
+  const [
+    wide,
+    setWide
+  ] = useState(false);
 
   const createRef = useRef<HTMLButtonElement>(null);
 
@@ -67,6 +74,7 @@ export default function useCalendarSelection(today: string): ISelection {
       setPickedDate(savedDate === today ? undefined : savedDate);
     }
 
+    setWide(false);
     setEditor(undefined);
   }
 
@@ -74,6 +82,8 @@ export default function useCalendarSelection(today: string): ISelection {
     selected,
     selectDate,
     editor,
+    wide,
+    setWide,
     open: setEditor,
     close,
     createRef

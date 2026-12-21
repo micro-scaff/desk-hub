@@ -33,10 +33,19 @@ export default async function saveAppointment(appointments: IAppointment[], edit
       throw new Error(`日程标题不能为空，且不能超过 ${titleLimit} 个字符。`);
     }
 
-    next.push({
-      ...item,
+    const saved: IAppointment = {
+      id: item.id,
+      date: item.date,
+      time: item.time,
       title
-    });
+    };
+
+    // 保留缩进、换行和行尾空格，这些字符在 Markdown 中可能影响排版。
+    if (item.subtitle !== undefined) {
+      saved.subtitle = item.subtitle;
+    }
+
+    next.push(saved);
   }
 
   await window.deskHub.writeData("calendar", next);

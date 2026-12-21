@@ -23,10 +23,11 @@ export default function isAppointment(value: unknown): value is IAppointment {
   }
 
   const {
-    id, date, title, time
+    id, date, title, subtitle, time
   } = value as Partial<IAppointment>;
 
   return typeof id === "string" && id.trim().length > 0 &&
-    typeof title === "string" && isCalendarDate(date) &&
+    typeof title === "string" && (subtitle === undefined || typeof subtitle === "string") &&
+    isCalendarDate(date) &&
     typeof time === "string" && (!time || (/^(?:[01]\d|2[0-3]):[0-5]\d$/).test(time));
 }

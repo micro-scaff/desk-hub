@@ -61,7 +61,7 @@ export default function TaskFilters({
           ref={searchRef}
           type="search"
           aria-label="搜索待办"
-          placeholder="搜索待办"
+          placeholder="搜索标题或描述"
           value={query}
           onChange={event => {
             setQuery(event.target.value);

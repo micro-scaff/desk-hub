@@ -24,6 +24,7 @@ interface IPickerProps {
   value: string;
   now: number;
   disabled: boolean;
+  onOpen: () => void;
   change: (due: string, focus: boolean) => void;
 }
 
@@ -39,7 +40,7 @@ function initialDeadline(value: string): string {
 }
 
 export default function DeadlinePicker({
-  value, now, disabled, change
+  value, now, disabled, change, onOpen
 }: IPickerProps): JSX.Element {
   const id = useId();
 
@@ -113,6 +114,7 @@ export default function DeadlinePicker({
             if (custom) {
               collapse();
             } else {
+              onOpen();
               setCustom(initialDeadline(value));
             }
           }}>

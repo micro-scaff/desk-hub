@@ -25,7 +25,7 @@ interface IMerge<T> {
 }
 
 /** 按编号合并，原有条目保留位置，新增条目按文件顺序放在前面。 */
-function merge<T extends { id: string }>(local: T[], incoming: T[]): IMerge<T> {
+function merge<T extends { id: string }>(local: T[], incoming: T[], optionalText?: keyof T): IMerge<T> {
   const existing = new Map(local.map(item => {
     return [
       item.id,
@@ -42,8 +42,18 @@ function merge<T extends { id: string }>(local: T[], incoming: T[]): IMerge<T> {
 
     if (!previous) {
       additions.push(item);
-    } else if (!isDeepStrictEqual(previous, item)) {
-      existing.set(item.id, item);
+
+      continue;
+    }
+
+    // 旧 CSV 没有 Markdown 字段。只有文件明确提供正文（包括空字符串）才覆盖本机内容。
+    const next = optionalText && item[optionalText] === undefined && previous[optionalText] !== undefined ? {
+      ...item,
+      [optionalText]: previous[optionalText]
+    } : item;
+
+    if (!isDeepStrictEqual(previous, next)) {
+      existing.set(item.id, next);
       changed.push(item.id);
     }
   }
@@ -67,9 +77,9 @@ interface IPlan {
 }
 
 export default function planImport(base: ISnapshot, file: ICsvSnapshot, name: string, mac: boolean): IPlan {
-  const tasks = merge(base.tasks, file.tasks);
+  const tasks = merge(base.tasks, file.tasks, "description");
 
-  const calendar = merge(base.calendar, file.calendar);
+  const calendar = merge(base.calendar, file.calendar, "subtitle");
 
   const notes = merge(base.notes, file.notes);
 

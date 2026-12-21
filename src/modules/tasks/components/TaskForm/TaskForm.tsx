@@ -8,28 +8,35 @@ import type {
 } from "react";
 
 import {
-  Check,
   CircleDashed,
-  PencilLine,
-  Plus
+  PencilLine
 } from "lucide-react";
+
+import useMarkdown from "@/shared/markdown/hooks/useMarkdown";
 
 import type {
   ITask
 } from "../../types";
+import {
+  buildTask
+} from "../../utils";
 import DeadlinePicker from "../DeadlinePicker/DeadlinePicker";
+import DescriptionToggle from "./DescriptionToggle";
+import TaskActions from "./TaskActions";
+import TaskDescription from "./TaskDescription";
 import styles from "./TaskForm.module.css";
 
 interface IFormProps {
   item?: ITask;
+  preview?: boolean;
   now: number;
   busy: boolean;
   cancel?: () => void;
-  save: (item: ITask) => Promise<boolean>;
+  save: (item: ITask) => Promise<void>;
 }
 
 export default function TaskForm({
-  item, now, busy, cancel, save
+  item, preview = false, now, busy, cancel, save
 }: IFormProps): JSX.Element {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -43,7 +50,40 @@ export default function TaskForm({
     setDue
   ] = useState(item?.due ?? "");
 
-  const disabled = busy || !title.trim();
+  const [
+    expanded,
+    setExpanded
+  ] = useState(Boolean(item?.description));
+
+  const [
+    discard,
+    setDiscard
+  ] = useState(false);
+
+  const markdown = useMarkdown(item?.description ?? "", preview, busy || discard);
+
+  const disabled = markdown.disabled || !title.trim();
+
+  const descriptionId = item ? "task-edit-description" : "task-new-description";
+
+  function leave(): void {
+    if (!item) {
+      setExpanded(false);
+      inputRef.current?.focus();
+    } else if (title === item.title && due === item.due && markdown.text === (item.description ?? "")) {
+      cancel?.();
+    } else {
+      setDiscard(!discard);
+
+      if (discard) {
+        requestAnimationFrame(() => {
+          const target = expanded && !markdown.preview ? markdown.textareaRef : inputRef;
+
+          target.current?.focus();
+        });
+      }
+    }
+  }
 
   async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();
@@ -54,17 +94,7 @@ export default function TaskForm({
 
     inputRef.current?.focus();
 
-    const ok = await save({
-      title: title.trim(),
-      due,
-      done: item?.done ?? false,
-      id: item?.id ?? crypto.randomUUID()
-    });
-
-    if (ok && !item) {
-      setTitle("");
-      setDue("");
-    }
+    await save(buildTask(item, title, due, markdown.text));
   }
 
   return (
@@ -73,66 +103,85 @@ export default function TaskForm({
       aria-label={item ? "编辑待办" : "新建待办"}
       onSubmit={submit}
       onKeyDown={event => {
-        if (event.key === "Escape" && !event.nativeEvent.isComposing && !busy) {
-          cancel?.();
+        if (event.defaultPrevented || event.nativeEvent.isComposing || busy || markdown.images.busy) {
+          return;
         }
-      }}>
-      <label className={styles.field}>
-        {item ? (
-          <PencilLine
-            size={19}
-            aria-hidden />
-        ) : (
-          <CircleDashed
-            size={20}
-            aria-hidden />
-        )}
 
-        <input
-          type="text"
-          id={item ? "task-edit-title" : "task-new-title"}
-          ref={inputRef}
-          autoFocus={Boolean(item)}
-          required
-          aria-label="待办内容"
-          readOnly={busy}
-          placeholder="添加一项待办…"
-          maxLength={240}
-          value={title}
-          onChange={event => {
-            setTitle(event.target.value);
-          }} />
-      </label>
+        if (event.key === "Escape") {
+          event.preventDefault();
+          leave();
+        } else if (expanded && (event.metaKey || event.ctrlKey) && event.code === "KeyS") {
+          event.preventDefault();
 
-      <DeadlinePicker
-        value={due}
-        now={now}
-        disabled={busy}
-        change={(value, focus) => {
-          setDue(value);
-
-          if (focus) {
+          if (title.trim()) {
+            event.currentTarget.requestSubmit();
+          } else {
             inputRef.current?.focus();
           }
-        }} />
+        }
+      }}>
+      <div className={styles.controls}>
+        <label className={styles.field}>
+          {item ? (
+            <PencilLine
+              size={19}
+              aria-hidden />
+          ) : (
+            <CircleDashed
+              size={20}
+              aria-hidden />
+          )}
 
-      {item && (
-        <button
-          className="btn"
-          type="button"
-          disabled={busy}
-          onClick={cancel}>
-          取消
-        </button>
+          <input
+            type="text"
+            id={item ? "task-edit-title" : "task-new-title"}
+            ref={inputRef}
+            autoFocus={Boolean(item) && !preview}
+            required
+            aria-label="待办内容"
+            readOnly={markdown.disabled}
+            placeholder="添加一项待办…"
+            maxLength={240}
+            value={title}
+            onChange={event => {
+              setTitle(event.target.value);
+            }} />
+        </label>
+
+        <DescriptionToggle
+          id={descriptionId}
+          markdown={markdown}
+          expanded={expanded}
+          setExpanded={setExpanded} />
+
+        <DeadlinePicker
+          value={due}
+          now={now}
+          disabled={markdown.disabled}
+          onOpen={() => {
+            setExpanded(false);
+          }}
+          change={(value, focus) => {
+            setDue(value);
+
+            if (focus) {
+              inputRef.current?.focus();
+            }
+          }} />
+
+        <TaskActions
+          disabled={disabled}
+          locked={markdown.disabled}
+          discard={discard}
+          leave={leave}
+          cancel={cancel} />
+      </div>
+
+      {expanded && (
+        <TaskDescription
+          id={descriptionId}
+          markdown={markdown} />
       )}
-
-      <button
-        className="btn primary"
-        type="submit"
-        disabled={disabled}>
-        {item ? <Check aria-hidden /> : <Plus aria-hidden />}
-        {item ? "保存" : "添加"}
-      </button>
     </form>
   );
 }

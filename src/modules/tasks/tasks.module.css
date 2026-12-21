@@ -10,6 +10,10 @@
   container-type: inline-size;
 }
 
+.draft:not([hidden]) {
+  display: contents;
+}
+
 .panel {
   display: flex;
   flex: 1;
@@ -21,6 +25,10 @@
   background: var(--surface);
   min-height: 156px;
   container-type: size;
+}
+
+.root:has([data-full="true"]) .panel {
+  display: none;
 }
 
 .header,

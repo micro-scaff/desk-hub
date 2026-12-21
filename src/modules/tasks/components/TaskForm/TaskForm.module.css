@@ -1,7 +1,6 @@
 .form {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
   position: relative;
   padding: 12px 12px 12px 18px;
   border: 1px solid var(--control-border);
@@ -9,6 +8,19 @@
   box-shadow: var(--panel-shadow);
   background: var(--surface);
   gap: 12px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.form:has([data-full="true"]),
+.form .description[data-full="true"] {
+  flex: 1;
+  min-height: 0;
 }
 
 .form:focus-within {
@@ -46,7 +58,7 @@
   color: var(--muted);
 }
 
-.form > button[type="submit"] {
+.controls > button[type="submit"] {
   min-width: 88px;
 }
 
@@ -59,8 +71,11 @@
 }
 
 @container (max-width: 570px) {
+  .controls {
+    gap: 8px;
+  }
+
   .form {
-    flex-wrap: wrap;
     gap: 8px;
     padding: 10px;
   }
@@ -70,7 +85,76 @@
     padding-left: 8px;
   }
 
-  .form > button:first-of-type {
+  .controls > button:first-of-type {
+    margin-left: auto;
+  }
+}
+
+.toggle,
+.confirm {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  gap: 6px;
+}
+
+.toggle {
+  padding: 0 10px;
+  border-radius: var(--control-radius);
+  height: 36px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.toggle:hover:enabled {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.toggle[aria-expanded="true"],
+.toggle[data-populated="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.toggle svg:last-child {
+  transition: transform var(--fast);
+}
+
+.toggle[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+
+.description {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 4px 0 0;
+  border-top: 1px solid var(--border);
+  width: 100%;
+  min-width: 0;
+  height: clamp(220px, 42vh, 480px);
+}
+
+.confirm {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.confirm span {
+  color: var(--danger);
+}
+
+@container (max-width: 770px) {
+  .form:has(.confirm) .description {
+    height: clamp(216px, 34vh, 400px);
+  }
+
+  .form:has(.confirm) .field {
+    flex-basis: 100%;
+  }
+
+  .confirm {
     margin-left: auto;
   }
 }

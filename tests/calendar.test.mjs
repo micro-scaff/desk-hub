@@ -173,3 +173,28 @@ test("重复编号和写入失败不会静默覆盖日程", async t => {
     item
   ]);
 });
+
+test("旧日程可以补写长篇 Markdown、保留原始换行与插图路径并主动清空", async t => {
+  const draft = newAppointment("2026-12-21");
+
+  draft.item.title = "  会议纪要  ";
+  storage(t, null);
+  const old = await saveAppointment([], draft);
+
+  assert.equal(Object.hasOwn(old[0], "subtitle"), false);
+  draft.action = "edit";
+  draft.item.subtitle = `\r\n    原文  \n${"分段记录\n".repeat(10_000)}![图](images/20261221153006.png)  \r\n`;
+  const edited = await saveAppointment(old, draft);
+
+  const restored = await readAppointments();
+
+  assert.equal(restored[0].title, "会议纪要");
+  assert.equal(restored[0].subtitle, draft.item.subtitle);
+  draft.item.subtitle = "";
+  const cleared = await saveAppointment(edited, draft);
+
+  assert.equal(cleared[0].subtitle, "");
+  draft.item.subtitle = null;
+  await assert.rejects(saveAppointment(cleared, draft));
+  assert.deepEqual(await readAppointments(), cleared);
+});

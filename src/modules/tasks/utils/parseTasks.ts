@@ -19,7 +19,10 @@ export default function parseTasks(value: unknown): ITask[] {
 
       ids.add(item.id);
 
-      return typeof item.title === "string" && item.title.trim() && typeof item.done === "boolean" && typeof item.due === "string" && (!item.due || Number.isFinite(Date.parse(item.due)));
+      return typeof item.title === "string" && item.title.trim() &&
+        (item.description === undefined || typeof item.description === "string") &&
+        typeof item.done === "boolean" && typeof item.due === "string" &&
+        (!item.due || Number.isFinite(Date.parse(item.due)));
     })
   ) {
     throw new Error("待办数据格式有误，请检查本地存档。");

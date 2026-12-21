@@ -12,8 +12,10 @@ import {
   solarDate
 } from "../../utils";
 import type {
-  ICalendarDay
+  ICalendarDay,
+  ITaskDay
 } from "../../types";
+import DayMarks from "./DayMarks";
 import styles from "./MonthGrid.module.css";
 
 interface IMonthGridProps {
@@ -21,6 +23,7 @@ interface IMonthGridProps {
   today: string;
   selected: string;
   marked: Set<string>;
+  grouped: ReadonlyMap<string, ITaskDay>;
   onSelect: (key: string) => void;
 }
 
@@ -42,7 +45,7 @@ const offsets: Record<string, number> = {
 };
 
 export default function MonthGrid({
-  days, today, selected, marked, onSelect
+  days, today, selected, marked, grouped, onSelect
 }: IMonthGridProps): ReactElement {
   const selectedButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -90,10 +93,17 @@ export default function MonthGrid({
 
       <div
         className={styles.grid}
+        data-tasks={days.some(day => {
+          return grouped.has(day.key);
+        })}
         role="group"
         aria-label="月历，使用方向键切换日期">
         {days.map(day => {
           const chosen = day.key === selected;
+
+          const due = grouped.get(day.key);
+
+          const summary = due && `待完成 ${due.pending} 项，已完成 ${due.done} 项`;
 
           return (
             <button
@@ -107,8 +117,10 @@ export default function MonthGrid({
                 day.lunarDate,
                 day.festivals,
                 day.status,
-                marked.has(day.key) && "有日程"
+                marked.has(day.key) && "有日程",
+                summary
               ].filter(Boolean).join(" ")}
+              title={summary}
               aria-pressed={chosen}
               aria-current={day.key === today ? "date" : undefined}
               data-outside={day.outside}
@@ -130,7 +142,9 @@ export default function MonthGrid({
                 </small>
               )}
 
-              {marked.has(day.key) && <i aria-hidden />}
+              <DayMarks
+                appointment={marked.has(day.key)}
+                due={due} />
             </button>
           );
         })}

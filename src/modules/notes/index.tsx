@@ -19,6 +19,7 @@ import {
 import {
   useNotes
 } from "./hooks";
+import noteExcerpt from "./utils/noteExcerpt";
 import styles from "./notes.module.css";
 
 export default function Notes(): JSX.Element {
@@ -42,11 +43,17 @@ export default function Notes(): JSX.Element {
   const keyword = query.trim().toLowerCase();
 
   const filtered = items.
-      filter(note => {
-        return note.text.toLowerCase().includes(keyword);
+      map(item => {
+        return {
+          item,
+          text: noteExcerpt(item.text, keyword)
+        };
+      }).
+      filter(card => {
+        return card.text;
       }).
       toSorted((a, b) => {
-        return b.modified - a.modified;
+        return b.item.modified - a.item.modified;
       });
 
   // IPC 可能先推送列表、再完成删除。按钮恢复可用后，把焦点留在相邻便签。
@@ -159,11 +166,14 @@ export default function Notes(): JSX.Element {
           ref={gridRef}
           className={styles.grid}
           aria-busy={busy}>
-          {filtered.map((item, index) => {
+          {filtered.map(({
+            item, text
+          }, index) => {
             return (
               <NoteCard
                 key={item.id}
                 item={item}
+                text={text}
                 busy={busy}
                 keyword={keyword}
                 open={() => {

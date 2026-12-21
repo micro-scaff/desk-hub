@@ -4,6 +4,7 @@ import type IAppointment from "./IAppointment";
 interface IEditor {
   action: "create" | "edit" | "delete";
   item: IAppointment;
+  preview?: boolean;
 }
 
 export type { IEditor as default };
