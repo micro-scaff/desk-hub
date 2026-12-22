@@ -1,6 +1,11 @@
+import type {
+  HTMLAttributes
+} from "react";
+
 import {
   ArrowDown,
   ArrowUp,
+  GripVertical,
   Star
 } from "lucide-react";
 
@@ -21,6 +26,7 @@ interface IProps {
   position: number;
   count: number;
   sortable: boolean;
+  drag?: HTMLAttributes<HTMLElement>;
   select: (id: TToolId) => void;
   edit: (step: -1 | 0 | 1) => void;
 }
@@ -32,6 +38,7 @@ export default function ToolRow({
   position,
   count,
   sortable,
+  drag,
   select,
   edit
 }: IProps): React.JSX.Element {
@@ -43,9 +50,16 @@ export default function ToolRow({
 
   return (
     <div
+      {...drag}
       className={styles.row}
       data-row
       data-current={active}>
+      {sortable && (
+        <GripVertical
+          className={styles.grip}
+          aria-hidden />
+      )}
+
       <button
         data-open
         className={styles.open}

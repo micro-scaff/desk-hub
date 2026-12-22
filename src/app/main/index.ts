@@ -43,6 +43,7 @@ import {
   createTray
 } from "./tray";
 import registerUpdater from "./updater";
+import localizeMacMenu from "./windows/localizeMacMenu";
 import {
   registerVision
 } from "./vision";
@@ -77,6 +78,8 @@ function initializeApp(): void {
   }
 
   function start(): void {
+    const updateMenu = localizeMacMenu(showMain, capture);
+
     const updateTray = createTray(showMain, () => {
       return capture(true);
     });
@@ -103,6 +106,7 @@ function initializeApp(): void {
           pets?.setEnabled(prefs.enabled.pets);
           updateCapture?.(prefs.enabled.screenshot || prefs.enabled.scroll);
           updateTray(prefs);
+          updateMenu(prefs);
         },
         (key, value) => {
           if (key === "tasks") {

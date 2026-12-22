@@ -20,6 +20,8 @@ import type {
 
 import icons from "../../../registry/icons";
 import useSearchShortcut from "../../hooks/useSearchShortcut";
+import useFavoriteDrag from "../../hooks/useFavoriteDrag";
+import reorderFavorites from "../../hooks/reorderFavorites";
 import Brand from "../Brand/Brand";
 import ToolSearch from "../ToolSearch/ToolSearch";
 import SidebarFooter from "./SidebarFooter";
@@ -64,13 +66,14 @@ export default function Sidebar({
 
   const focus = useSidebarFocus(ref, expanded, page, favorites);
 
-  function toggle(): void {
-    if (expanded) {
-      focus.restore();
-    } else {
-      focus.remember();
-    }
+  const drag = useFavoriteDrag(shortcuts, (source, target) => {
+    return change(reorderFavorites(favorites, visible, source, target));
+  });
 
+  function toggle(): void {
+    const updateFocus = expanded ? focus.restore : focus.remember;
+
+    updateFocus();
     setExpanded(!expanded);
   }
 
@@ -124,6 +127,7 @@ export default function Sidebar({
             <button
               type="button"
               key={id}
+              {...drag(id)}
               aria-label={toolNames[id]}
               data-tip={toolNames[id]}
               data-tool={id}

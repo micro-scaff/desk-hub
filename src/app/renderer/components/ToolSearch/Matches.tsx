@@ -15,6 +15,7 @@ import type {
 } from "@/shared/contracts/tools";
 
 import ToolRow from "./ToolRow";
+import useFavoriteDrag from "../../hooks/useFavoriteDrag";
 import styles from "./Matches.module.css";
 
 interface IProps {
@@ -26,6 +27,7 @@ interface IProps {
   empty: boolean;
   select: (id: TToolId) => void;
   edit: (id: TToolId, step: -1 | 0 | 1) => void;
+  reorder: (source: TToolId, target: TToolId) => void;
   browse: () => void;
   settings: () => void;
 }
@@ -39,12 +41,17 @@ export default function Matches({
   empty,
   select,
   edit,
+  reorder,
   settings,
   browse
 }: IProps): React.JSX.Element {
   const listRef = useRef<HTMLDivElement>(null);
 
   const focusRef = useRef<number | undefined>(undefined);
+
+  const drag = useFavoriteDrag(manage && !searching ? groups.flatMap(group => {
+    return group.ids;
+  }) : [], reorder);
 
   useLayoutEffect(() => {
     const position = focusRef.current;
@@ -106,6 +113,7 @@ export default function Matches({
                   position={index}
                   count={ids.length}
                   sortable={manage && !searching}
+                  drag={manage && !searching ? drag(id) : undefined}
                   select={select}
                   edit={step => {
                     if (manage) {

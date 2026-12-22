@@ -64,6 +64,27 @@
   gap: 8px;
 }
 
+.grip {
+  flex: none;
+  margin-left: 7px;
+  width: 16px;
+  height: 16px;
+  cursor: grab;
+  color: var(--muted);
+}
+
+.row[data-reorder="source"] {
+  opacity: 0.45;
+}
+
+.row[data-reorder="before"] {
+  box-shadow: inset 0 2px var(--accent);
+}
+
+.row[data-reorder="after"] {
+  box-shadow: inset 0 -2px var(--accent);
+}
+
 .open svg {
   padding: 6px;
   border-radius: 8px;

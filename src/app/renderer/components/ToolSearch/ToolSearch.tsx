@@ -20,6 +20,7 @@ import type {
 } from "@/shared/contracts/tools";
 
 import useToolDialog from "./useToolDialog";
+import reorderFavorites from "../../hooks/reorderFavorites";
 import editFavorites from "./editFavorites";
 import navigateResults from "./navigateResults";
 import Categories from "./Categories";
@@ -77,8 +78,8 @@ export default function ToolSearch({
 
   const ref = useToolDialog(close, category, query);
 
-  function edit(id: TToolId, step: -1 | 0 | 1): void {
-    const next = editFavorites(favorites, visible, id, step);
+  function edit(id: TToolId, step: -1 | 0 | 1, target?: TToolId): void {
+    const next = target ? reorderFavorites(favorites, visible, id, target) : editFavorites(favorites, visible, id, step);
 
     const name = toolNames[id];
 
@@ -86,7 +87,9 @@ export default function ToolSearch({
 
     setFeedback({
       previous: favorites,
-      message: step ? `${name}已移至第 ${enabled.indexOf(id) + step + 1} 位` : message
+      message: step || target ? `${name}已移至第 ${next.filter(item => {
+        return visible.includes(item);
+      }).indexOf(id) + 1} 位` : message
     });
     change(next);
   }
@@ -110,7 +113,7 @@ export default function ToolSearch({
     });
   }
 
-  const info = manage ? "点击上下箭头调整收藏顺序" : "点击星标，将工具固定到侧边栏";
+  const info = manage ? "拖动工具或点击上下箭头调整收藏顺序" : "点击星标，将工具固定到侧边栏";
 
   const hint = searching ? `找到 ${count} 个工具` : info;
 
@@ -158,6 +161,9 @@ export default function ToolSearch({
               settings={settings}
               select={select}
               edit={edit}
+              reorder={(source, target) => {
+                return edit(source, 0, target);
+              }}
               browse={() => {
                 return view("全部工具");
               }} />
