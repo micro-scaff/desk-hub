@@ -19,6 +19,7 @@ import DayMarks from "./DayMarks";
 import styles from "./MonthGrid.module.css";
 
 interface IMonthGridProps {
+  compact: boolean;
   days: ICalendarDay[];
   today: string;
   selected: string;
@@ -44,8 +45,20 @@ const offsets: Record<string, number> = {
   ArrowDown: 7
 };
 
+/**
+ * 渲染支持键盘导航的月历，编辑日程时采用紧凑布局。
+ * @param props 月历日期、选中状态、事项标记及选择回调。
+ * @param props.compact 是否使用紧凑布局。
+ * @param props.days 月历日期。
+ * @param props.today 今日日期。
+ * @param props.selected 选中日期。
+ * @param props.marked 含日程的日期。
+ * @param props.grouped 按日期分组的待办。
+ * @param props.onSelect 日期选择回调。
+ * @returns 月历网格。
+ */
 export default function MonthGrid({
-  days, today, selected, marked, grouped, onSelect
+  compact, days, today, selected, marked, grouped, onSelect
 }: IMonthGridProps): ReactElement {
   const selectedButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -81,7 +94,9 @@ export default function MonthGrid({
 
   return (
     <>
-      <div className={styles.weekdays}>
+      <div
+        className={styles.weekdays}
+        data-compact={compact}>
         {weekdays.map(name => {
           return (
             <span key={name}>
@@ -93,6 +108,7 @@ export default function MonthGrid({
 
       <div
         className={styles.grid}
+        data-compact={compact}
         data-tasks={days.some(day => {
           return grouped.has(day.key);
         })}
@@ -120,7 +136,12 @@ export default function MonthGrid({
                 marked.has(day.key) && "有日程",
                 summary
               ].filter(Boolean).join(" ")}
-              title={summary}
+              title={[
+                day.key,
+                day.lunarDate,
+                day.festivals,
+                summary
+              ].filter(Boolean).join(" · ")}
               aria-pressed={chosen}
               aria-current={day.key === today ? "date" : undefined}
               data-outside={day.outside}

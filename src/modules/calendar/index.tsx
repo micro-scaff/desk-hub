@@ -41,6 +41,13 @@ interface ICalendarProps {
   tasks?: ICalendarTasks;
 }
 
+/**
+ * 日历页面，负责日期切换和日程、待办的展示。
+ * @param props 页面状态和待办数据。
+ * @param props.active 页面是否激活。
+ * @param props.tasks 待办数据与更新操作。
+ * @returns 日历页面。
+ */
 export default function Calendar({
   active = true, tasks
 }: ICalendarProps): ReactElement {
@@ -95,12 +102,12 @@ export default function Calendar({
       <header>
         <h1>日历</h1>
 
-        {tasks && !writing && !tasks.retry && (
+        {!writing && (
           <MonthStats
             month={month}
             days={days}
             appointments={appointments}
-            grouped={grouped} />
+            grouped={tasks && !tasks.retry ? grouped : undefined} />
         )}
 
         {writing ? (
@@ -136,15 +143,26 @@ export default function Calendar({
           inert={saving || editor?.action === "delete"}>
           <MonthToolbar
             date={date}
+            today={today}
             onSelect={selectDate} />
 
           <MonthGrid
+            compact={writing}
             days={days}
             today={today}
             selected={selected}
             marked={marked}
             grouped={grouped}
             onSelect={selectDate} />
+
+          {writing && (
+            <MonthStats
+              compact
+              month={month}
+              days={days}
+              appointments={appointments}
+              grouped={tasks && !tasks.retry ? grouped : undefined} />
+          )}
         </div>
 
         {editor ? (

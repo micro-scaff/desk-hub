@@ -1,12 +1,8 @@
-import {
-  useState
-} from "react";
 import type {
   ReactElement
 } from "react";
 
 import {
-  ChevronDown,
   Plus
 } from "lucide-react";
 
@@ -35,14 +31,21 @@ interface IAgendaProps {
   retry?: () => void;
 }
 
+/**
+ * 在所选日期的详情栏展示日程和到期待办。
+ * @param props 日期、事项数据及日程操作。
+ * @param props.day 选中日期。
+ * @param props.month 所选月份。
+ * @param props.appointments 日程记录。
+ * @param props.tasks 待办数据及操作。
+ * @param props.due 当天到期的待办。
+ * @param props.open 打开日程编辑器的回调。
+ * @param props.retry 日程读取失败后的重试回调。
+ * @returns 日期详情栏。
+ */
 export default function Agenda({
   day, month, appointments, tasks, due, open, retry
 }: IAgendaProps): ReactElement {
-  const [
-    folded,
-    setFolded
-  ] = useState(false);
-
   const showTasks = Boolean(due || tasks?.message);
 
   // 全天日程的时间为空字符串，按 HH:mm 排序时会排在所有定时日程前面。
@@ -84,19 +87,7 @@ export default function Agenda({
       {day.status === undefined && <p>该年暂无调休数据</p>}
 
       <h3>
-        {showTasks && agenda?.length ? (
-          <button
-            type="button"
-            aria-expanded={!folded}
-            onClick={() => {
-              setFolded(!folded);
-            }}>
-            当日日程
-            <ChevronDown
-              size={15}
-              aria-hidden />
-          </button>
-        ) : "当日日程"}
+        当日日程
 
         {showTasks && agenda?.length === 0 && (
           <button
@@ -130,7 +121,7 @@ export default function Agenda({
             重试
           </button>
         </div>
-      ) : agenda && (!showTasks || (!folded && agenda.length > 0)) && (
+      ) : agenda && (!showTasks || agenda.length > 0) && (
         <AppointmentList
           date={day.key}
           items={agenda}

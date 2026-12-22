@@ -65,3 +65,10 @@
     display: none;
   }
 }
+
+@container (width < 380px) {
+  .marks {
+    bottom: 1px;
+    height: 12px;
+  }
+}

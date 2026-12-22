@@ -127,3 +127,11 @@
 .sheet[data-wide="true"] > form {
   border-left: none;
 }
+
+.sheet[data-writing="true"] .month {
+  padding: 16px 12px;
+  background: var(--bg);
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}

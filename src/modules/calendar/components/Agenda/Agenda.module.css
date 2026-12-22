@@ -67,18 +67,10 @@
   gap: 5px;
 }
 
-.details > h3 button[aria-expanded="false"] svg {
-  transform: rotate(-90deg);
-}
-
-.details > h3 button:hover,
-.details .add {
-  color: var(--accent-text);
-}
-
 .details .add {
   font-size: 13px;
   font-weight: 550;
+  color: var(--accent-text);
 }
 
 .error {

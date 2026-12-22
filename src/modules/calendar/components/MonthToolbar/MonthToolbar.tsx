@@ -11,7 +11,6 @@ import type {
 } from "lunar-javascript";
 
 import {
-  chinaToday,
   dateRange
 } from "../../utils";
 import DateSelect from "../DateSelect/DateSelect";
@@ -20,6 +19,7 @@ import styles from "./MonthToolbar.module.css";
 
 interface IToolbarProps {
   date: ISolarDay;
+  today: string;
   onSelect: (key: string) => void;
 }
 
@@ -39,8 +39,16 @@ const months = Array.from({
   return i + 1;
 });
 
+/**
+ * 月历年月导航，选中非当天日期时提供回到今天的入口。
+ * @param props 月历导航参数。
+ * @param props.date 当前选中日期。
+ * @param props.today 北京时间当天的日期。
+ * @param props.onSelect 日期切换回调。
+ * @returns 月历工具栏。
+ */
 export default function MonthToolbar({
-  date, onSelect
+  date, today, onSelect
 }: IToolbarProps): ReactElement {
   const year = date.getYear();
 
@@ -68,6 +76,18 @@ export default function MonthToolbar({
           return shiftMonth(next - month);
         }} />
 
+      {date.toYmd() !== today && (
+        <button
+          className="btn"
+          type="button"
+          title="回到今天"
+          onClick={() => {
+            onSelect(today);
+          }}>
+          今天
+        </button>
+      )}
+
       <button
         className={calendar.icon}
         aria-label="上个月"
@@ -76,14 +96,6 @@ export default function MonthToolbar({
           return shiftMonth(-1);
         }}>
         <ChevronLeft size={18} />
-      </button>
-
-      <button
-        className="btn"
-        onClick={() => {
-          return onSelect(chinaToday());
-        }}>
-        今天
       </button>
 
       <button
