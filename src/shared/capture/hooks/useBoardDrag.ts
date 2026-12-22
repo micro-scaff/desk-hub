@@ -48,7 +48,7 @@ interface IGesture {
   dispose: () => void;
 }
 
-/** 选区草稿只更新画板，松手后才刷新外层编辑器和工具栏。系统取消手势时丢弃本次草稿。 */
+/** 选区草稿只更新画板，结束手势时提交选区，浮层鼠标事件异常时恢复有效选区。 */
 export default function useBoardDrag(
     {
       image, canvas, tool, ink, selection, select, commit, overlay
@@ -133,6 +133,7 @@ export default function useBoardDrag(
     const tracker = trackDrag({
       action,
       ratio,
+      recoverSelection: overlay && event.pointerType === "mouse",
       rect: overlay ? rect : () => {
         return canvas.current?.getBoundingClientRect() ?? rect;
       },
@@ -170,7 +171,9 @@ export default function useBoardDrag(
       return;
     }
 
-    if (!cancelled) {
+    if (cancelled) {
+      drag.tracker.interrupt();
+    } else {
       drag.tracker.update(event.nativeEvent, true);
     }
 

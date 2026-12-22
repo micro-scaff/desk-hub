@@ -28,7 +28,7 @@ function point(x, y) {
 }
 
 // 主动推进一帧，复现鼠标事件比屏幕刷新快、松手和取消先于绘制的情况。
-function simulate(tool) {
+function simulate(tool, recoverSelection = false) {
   const frames = new Map();
 
   let id = 0;
@@ -61,6 +61,7 @@ function simulate(tool) {
     }),
     rect,
     bounds,
+    recoverSelection,
     previewMark: value => {
       previews.push(value);
     },
@@ -139,6 +140,94 @@ test("拖回起点并在首帧前松手不应被当作单击全选", () => {
   assert.deepEqual(results, [
     undefined
   ]);
+});
+
+test("截图浮层在有效预览后丢失指针捕获时提交最新选区并取消待绘制帧", () => {
+  const {
+    tracker, previews, results, flush, frames
+  } = simulate("select", true);
+
+  tracker.update(point(110, 100));
+  flush();
+  tracker.update(point(120, 110));
+  tracker.interrupt();
+  flush();
+  assert.equal(frames.size, 0);
+  assert.equal(previews.length, 1);
+  assert.deepEqual(results, [
+    {
+      x: 20,
+      y: 20,
+      width: 220,
+      height: 200
+    }
+  ]);
+});
+
+test("截图浮层松手坐标异常回到起点或落在同一轴时保留有效选区", () => {
+  for (const end of [
+    point(10, 10),
+    point(10, 100),
+    point(110, 10)
+  ]) {
+    const {
+      tracker, results, flush
+    } = simulate("select", true);
+
+    tracker.update(point(110, 100));
+    flush();
+    tracker.update(end, true);
+    assert.deepEqual(results, [
+      {
+        x: 20,
+        y: 20,
+        width: 200,
+        height: 180
+      }
+    ]);
+  }
+});
+
+test("截图浮层正常松手仍提交最终坐标，主动拖回起点仍可清空选区", () => {
+  const normal = simulate("select", true);
+
+  normal.tracker.update(point(110, 100));
+  normal.flush();
+  normal.tracker.update(point(130, 120), true);
+  assert.deepEqual(normal.results, [
+    {
+      x: 20,
+      y: 20,
+      width: 240,
+      height: 220
+    }
+  ]);
+
+  const collapsed = simulate("select", true);
+
+  collapsed.tracker.update(point(110, 100));
+  collapsed.flush();
+  collapsed.tracker.update(point(10, 10));
+  collapsed.tracker.update(point(10, 10), true);
+  assert.deepEqual(collapsed.results, [
+    undefined
+  ]);
+});
+
+test("无有效预览或普通编辑器的取消操作不会提交选区", () => {
+  const pending = simulate("select", true);
+
+  pending.tracker.update(point(110, 100));
+  pending.tracker.interrupt();
+  pending.flush();
+  assert.deepEqual(pending.results, []);
+
+  const editor = simulate("select");
+
+  editor.tracker.update(point(110, 100));
+  editor.flush();
+  editor.tracker.interrupt();
+  assert.deepEqual(editor.results, []);
 });
 
 test("画笔保留系统合并事件和松手点，跳过重复坐标及越界的像素", () => {

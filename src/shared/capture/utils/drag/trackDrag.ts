@@ -17,6 +17,7 @@ import selectionAt from "./selectionAt";
 interface IDragOptions {
   action: TDrag;
   ratio?: number;
+  recoverSelection?: boolean;
   rect: DOMRect | (() => DOMRect);
   bounds: IRect;
   previewSelection: (box?: IRect) => void;
@@ -27,16 +28,19 @@ interface IDragOptions {
 
 interface ITracking {
   update: (event: PointerEvent, final?: boolean) => void;
+  interrupt: () => void;
   cancel: () => void;
 }
 
 /** 采样与显示分开。移动期间每个屏幕刷新周期最多绘制一次，松手时同步处理最后一个坐标。 */
 export default function trackDrag({
-  action, ratio, rect, bounds, previewSelection, previewMark, select, commit
+  action, ratio, rect, bounds, previewSelection, previewMark, select, commit, recoverSelection
 }: IDragOptions, clock: Pick<Window, "requestAnimationFrame" | "cancelAnimationFrame"> = window): ITracking {
   let frame: number | undefined;
 
   let point: IPoint;
+
+  let preview: IRect | undefined;
 
   function cancel(): void {
     if (frame === undefined) {
@@ -47,13 +51,30 @@ export default function trackDrag({
     frame = undefined;
   }
 
-  function draw(final = false): void {
+  // 扩展屏浮层切换焦点时可能丢失松手事件。只恢复已经显示、且未被后续移动收窄为零的选区。
+  function recovery(): IRect | undefined {
+    if (recoverSelection && action.type === "select" && preview) {
+      return selectionAt(action, point, bounds, false, ratio);
+    }
+  }
+
+  function interrupt(): void {
+    cancel();
+    const box = recovery();
+
+    if (box) {
+      select(box);
+    }
+  }
+
+  function draw(final = false, fallback?: IRect): void {
     if (action.type !== "paint") {
-      const next = selectionAt(action, point, bounds, final, ratio);
+      const next = selectionAt(action, point, bounds, false, ratio);
 
       if (final) {
-        select(next);
+        select(next ?? fallback ?? selectionAt(action, point, bounds, true, ratio));
       } else {
+        preview = next;
         previewSelection(next);
       }
 
@@ -116,11 +137,14 @@ export default function trackDrag({
       }
     }
 
+    // 松手事件的坐标可能跳回起点。记录最后一次有效移动，正常末点仍然优先。
+    const fallback = final ? recovery() : undefined;
+
     sample(event, viewport);
 
     if (final) {
       cancel();
-      draw(true);
+      draw(true, fallback);
     } else if (frame === undefined) {
       frame = clock.requestAnimationFrame(() => {
         frame = undefined;
@@ -131,6 +155,7 @@ export default function trackDrag({
 
   return {
     update,
+    interrupt,
     cancel
   };
 }
