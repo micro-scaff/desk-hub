@@ -51,9 +51,9 @@ export default function trackDrag({
     frame = undefined;
   }
 
-  // 扩展屏浮层切换焦点时可能丢失松手事件。只恢复已经显示、且未被后续移动收窄为零的选区。
+  // 扩展屏浮层可能丢失松手事件。已有选区使用最后一次有效采样，新选区须先显示有效预览。
   function recovery(): IRect | undefined {
-    if (recoverSelection && action.type === "select" && preview) {
+    if (recoverSelection && action.type !== "paint" && point && (action.type !== "select" || preview)) {
       return selectionAt(action, point, bounds, false, ratio);
     }
   }
@@ -72,7 +72,12 @@ export default function trackDrag({
       const next = selectionAt(action, point, bounds, false, ratio);
 
       if (final) {
-        select(next ?? fallback ?? selectionAt(action, point, bounds, true, ratio));
+
+        // 已有选区的松手坐标若突然回到原位，采用松手前的有效位置。
+        const returned = action.type !== "select" && next &&
+          next.x === action.box.x && next.y === action.box.y && next.width === action.box.width && next.height === action.box.height;
+
+        select((returned && fallback ? fallback : next) ?? fallback ?? selectionAt(action, point, bounds, true, ratio));
       } else {
         preview = next;
         previewSelection(next);
@@ -129,7 +134,7 @@ export default function trackDrag({
   function update(event: PointerEvent, final = false): void {
     const viewport = typeof rect === "function" ? rect() : rect;
 
-    if ((action.type === "paint" && isFreehand(action.mark)) || action.type === "select") {
+    if (action.type !== "paint" || isFreehand(action.mark)) {
       const samples = event.getCoalescedEvents?.() ?? [];
 
       for (const entry of samples) {

@@ -28,7 +28,7 @@ function point(x, y) {
 }
 
 // 主动推进一帧，复现鼠标事件比屏幕刷新快、松手和取消先于绘制的情况。
-function simulate(tool, recoverSelection = false) {
+function simulate(tool, recoverSelection = false, options = {}) {
   const frames = new Map();
 
   let id = 0;
@@ -56,6 +56,7 @@ function simulate(tool, recoverSelection = false) {
         y: 20
       },
       selection: tool === "select" ? undefined : bounds,
+      ...options,
       scale: 2,
       color: "#333"
     }),
@@ -228,6 +229,135 @@ test("无有效预览或普通编辑器的取消操作不会提交选区", () =>
   editor.flush();
   editor.tracker.interrupt();
   assert.deepEqual(editor.results, []);
+});
+
+test("已有选区快速移动后松手坐标异常或手势中断时保留有效位置", () => {
+  const selection = {
+    x: 10,
+    y: 10,
+    width: 200,
+    height: 160
+  };
+
+  for (const end of [
+    "stale",
+    "interrupted",
+    "before-frame"
+  ]) {
+    const {
+      tracker, results, flush
+    } = simulate("select", true, {
+      selection
+    });
+
+    tracker.update(point(60, 50));
+
+    if (end !== "before-frame") {
+      flush();
+    }
+
+    if (end === "stale") {
+      tracker.update(point(10, 10), true);
+    } else {
+      tracker.interrupt();
+    }
+
+    flush();
+    assert.deepEqual(results, [
+      {
+        ...selection,
+        x: 110,
+        y: 90
+      }
+    ]);
+  }
+});
+
+test("已有选区正常移动使用松手坐标，主动移回原位仍然有效", () => {
+  const selection = {
+    x: 10,
+    y: 10,
+    width: 200,
+    height: 160
+  };
+
+  const normal = simulate("select", true, {
+    selection
+  });
+
+  normal.tracker.update(point(60, 50));
+  normal.flush();
+  normal.tracker.update(point(70, 60), true);
+  assert.deepEqual(normal.results, [
+    {
+      ...selection,
+      x: 130,
+      y: 110
+    }
+  ]);
+
+  const returned = simulate("select", true, {
+    selection
+  });
+
+  returned.tracker.update(point(60, 50));
+  returned.flush();
+  returned.tracker.update(point(10, 10));
+  returned.tracker.update(point(10, 10), true);
+  assert.deepEqual(returned.results, [
+    selection
+  ]);
+});
+
+test("调整选区大小时异常松手或中断保留最新尺寸，主动恢复原大小有效", () => {
+  const selection = {
+    x: 20,
+    y: 20,
+    width: 200,
+    height: 160
+  };
+
+  const options = {
+    selection,
+    direction: "se",
+    point: {
+      x: 220,
+      y: 180
+    }
+  };
+
+  for (const end of [
+    "stale",
+    "interrupted",
+    "returned",
+    "normal"
+  ]) {
+    const {
+      tracker, results, flush
+    } = simulate("select", true, options);
+
+    tracker.update(point(160, 130));
+    flush();
+
+    if (end === "interrupted") {
+      tracker.interrupt();
+    } else if (end === "returned") {
+      tracker.update(point(110, 90));
+      tracker.update(point(110, 90), true);
+    } else {
+      tracker.update(end === "normal" ? point(170, 140) : point(110, 90), true);
+    }
+
+    const expected = end === "returned" ? selection : {
+      ...selection,
+      width: end === "normal" ? 320 : 300,
+      height: end === "normal" ? 260 : 240
+    };
+
+    assert.deepEqual(results, [
+      expected
+    ]);
+  }
 });
 
 test("画笔保留系统合并事件和松手点，跳过重复坐标及越界的像素", () => {
