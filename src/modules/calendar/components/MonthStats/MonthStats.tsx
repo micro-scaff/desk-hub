@@ -64,7 +64,7 @@ export default function MonthStats({
       aria-label="所选月份统计">
       {!compact && `${month} 月`}
 
-      <span title={workdays.estimated ? "该年暂无调休数据，按周一至周五估算" : "包含节假日和调休安排"}>
+      <span title={workdays.estimated ? "该年暂无完整调休安排，按普通工作日及参考标记估算" : "包含节假日和调休安排"}>
         {workdays.estimated ? "工作日约" : "工作日"}
 
         <b>

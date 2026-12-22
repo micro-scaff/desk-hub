@@ -32,6 +32,7 @@ import {
   useToday
 } from "./hooks/useToday";
 import groupTasks from "./utils/groupTasks";
+import useHolidayMonth from "./hooks/useHolidayMonth";
 import useAppointments from "./hooks/useAppointments";
 import useCalendarSelection from "./hooks/useCalendarSelection";
 import styles from "./calendar.module.css";
@@ -73,12 +74,15 @@ export default function Calendar({
 
   const year = date.getYear();
 
+  const network = useHolidayMonth(year, month, active);
+
   // 同月内选择不同日期时复用已计算的农历和节气数据。
   const days = useMemo(() => {
-    return monthGrid(year, month);
+    return monthGrid(year, month, network);
   }, [
     year,
-    month
+    month,
+    network
   ]);
 
   const current = days.find(day => {

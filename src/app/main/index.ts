@@ -4,6 +4,7 @@ import {
   dialog
 } from "electron";
 
+import registerCalendar from "@/modules/calendar/main";
 import {
   registerNotes
 } from "@/modules/notes/main";
@@ -116,6 +117,7 @@ function initializeApp(): void {
     main.webContents.ipc.handle("settings:favorites", settings.saveFavorites);
 
     registerUpdater(main);
+    registerCalendar(main);
     registerOffice(main);
     navigate = createNavigation(main.webContents);
     registerLoginItem(main, showMain);

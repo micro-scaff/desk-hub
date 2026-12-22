@@ -7,6 +7,7 @@ import type {
   IpcRendererEvent
 } from "electron";
 
+import calendarHolidays from "@/modules/calendar/preload";
 import type {
   INote
 } from "@/modules/notes/types";
@@ -61,6 +62,7 @@ function listen<T>(channel: string, callback: (value: T) => void): () => void {
 }
 
 const deskHub = {
+  calendarHolidays,
   markdown,
   office,
   output,

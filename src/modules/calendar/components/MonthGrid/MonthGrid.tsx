@@ -133,6 +133,7 @@ export default function MonthGrid({
                 day.lunarDate,
                 day.festivals,
                 day.status,
+                day.holidayEstimated && day.status && "参考调休安排",
                 marked.has(day.key) && "有日程",
                 summary
               ].filter(Boolean).join(" ")}
@@ -140,6 +141,7 @@ export default function MonthGrid({
                 day.key,
                 day.lunarDate,
                 day.festivals,
+                day.holidayEstimated && day.status && "参考调休安排，尚未确认",
                 summary
               ].filter(Boolean).join(" · ")}
               aria-pressed={chosen}

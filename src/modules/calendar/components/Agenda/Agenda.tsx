@@ -80,11 +80,12 @@ export default function Agenda({
 
       {day.status && (
         <span data-status={day.status}>
+          {day.holidayEstimated ? "参考 · " : ""}
           {day.status === "休" ? "放假" : "调休上班"}
         </span>
       )}
 
-      {day.status === undefined && <p>该年暂无调休数据</p>}
+      {day.status === undefined && <p>该年暂无完整调休安排</p>}
 
       <h3>
         当日日程

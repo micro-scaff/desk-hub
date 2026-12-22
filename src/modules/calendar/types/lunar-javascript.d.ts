@@ -20,5 +20,10 @@ declare module "lunar-javascript" {
   }
 
   export const Solar: { fromYmd(year: number, month: number, day: number): ISolarDay };
+  export const HolidayUtil: {
+    getHoliday(year: number, month: number, day: number): { isWork(): boolean } | null;
+    getHolidays(year: number): { isWork(): boolean;
+getName(): string; }[];
+  };
   export const SolarUtil: { getDaysOfMonth(year: number, month: number): number };
 }

@@ -11,6 +11,7 @@ interface ICalendarDay {
   /** 跨月补齐一周的日期，在网格中使用较浅的颜色。 */
   outside: boolean;
   status: ReturnType<typeof holiday>;
+  holidayEstimated?: boolean;
   lunarYear: string;
   lunarDate: string;
   festivals: string;

@@ -3,15 +3,14 @@ import {
   SolarUtil
 } from "lunar-javascript";
 
-import {
-  holiday
-} from "../data/holidays";
+import resolveHoliday from "../data/resolveHoliday";
+import type IHolidayMonth from "../types/IHolidayMonth";
 import type {
   ICalendarDay
 } from "../types";
 
 /** 用相邻月份的日期补齐首尾两周，每行从周一开始，到周日结束。 */
-export default function monthGrid(year: number, month: number): ICalendarDay[] {
+export default function monthGrid(year: number, month: number, network?: IHolidayMonth): ICalendarDay[] {
   const first = Solar.fromYmd(year, month, 1);
 
   // 日期库用 0 表示周日，换算成以周一为首列的偏移量。
@@ -44,7 +43,7 @@ export default function monthGrid(year: number, month: number): ICalendarDay[] {
       day: date.getDay(),
       weekday: `星期${date.getWeekInChinese()}`,
       outside: date.getMonth() !== month,
-      status: holiday(date.getYear(), date.getMonth(), date.getDay()),
+      ...resolveHoliday(key, network),
       lunarYear: `${lunar.getYearInGanZhi()}${lunar.getYearShengXiao()}年`,
       lunarDate: lunarMonth + lunarDay,
       festivals: holidays.join(" · "),

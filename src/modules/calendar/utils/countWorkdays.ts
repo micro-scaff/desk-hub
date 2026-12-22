@@ -18,7 +18,7 @@ estimated: boolean; } {
       continue;
     }
 
-    estimated ||= day.status === undefined;
+    estimated ||= day.status === undefined || day.holidayEstimated === true;
 
     const weekend = day.weekday === "星期六" || day.weekday === "星期日";
 
