@@ -30,6 +30,7 @@ import type {
   IRect
 } from "../utils/geometry";
 import CaptureContext from "../components/Overlay/CaptureContext";
+import watchPointerEnd from "../utils/drag/watchPointerEnd";
 
 interface IDragState {
   preview: RefObject<HTMLCanvasElement | null>;
@@ -39,7 +40,6 @@ interface IDragState {
   setLabel: (mark?: IShape) => void;
   start: (event: PointerEvent<HTMLDivElement>) => void;
   update: (event: PointerEvent<HTMLDivElement>) => void;
-  stop: (event: PointerEvent<HTMLDivElement>, cancelled?: boolean) => void;
 }
 
 interface IGesture {
@@ -48,7 +48,7 @@ interface IGesture {
   dispose: () => void;
 }
 
-/** 选区草稿只更新画板，结束手势时提交选区，浮层鼠标事件异常时恢复有效选区。 */
+/** 更新画板选区预览，结束手势时提交选区，浮层鼠标事件异常时恢复有效选区。 */
 export default function useBoardDrag(
     {
       image, canvas, tool, ink, selection, select, commit, overlay
@@ -144,10 +144,13 @@ export default function useBoardDrag(
       previewMark: draft.show
     });
 
+    const unwatch = watchPointerEnd(event.currentTarget, event.pointerId, finish, event.pointerType);
+
     dragRef.current = {
       pointerId: event.pointerId,
       tracker,
       dispose: () => {
+        unwatch();
         tracker.cancel();
         draft.dispose();
       }
@@ -164,22 +167,25 @@ export default function useBoardDrag(
     }
   }
 
-  function stop(event: PointerEvent<HTMLDivElement>, cancelled = false): void {
+  function finish(event?: globalThis.PointerEvent): void {
     const drag = dragRef.current;
 
-    if (!drag || drag.pointerId !== event.pointerId) {
+    if (!drag) {
       return;
     }
 
-    if (cancelled) {
-      drag.tracker.interrupt();
-    } else {
-      drag.tracker.update(event.nativeEvent, true);
-    }
-
-    drag.dispose();
     dragRef.current = undefined;
-    setDragging(false);
+
+    try {
+      if (event) {
+        drag.tracker.update(event, true);
+      } else {
+        drag.tracker.interrupt();
+      }
+    } finally {
+      drag.dispose();
+      setDragging(false);
+    }
   }
 
   return {
@@ -189,7 +195,6 @@ export default function useBoardDrag(
     dragging,
     setLabel,
     start,
-    update,
-    stop
+    update
   };
 }

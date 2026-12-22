@@ -1,6 +1,7 @@
 import {
   useRef,
-  useState
+  useState,
+  useLayoutEffect
 } from "react";
 import type {
   PointerEvent
@@ -23,10 +24,12 @@ import enclosed from "../utils/drawing/enclosed";
 import hitMark from "../utils/drawing/hitMark";
 import selectionPath from "../utils/drawing/selectionPath";
 import transformMark from "../utils/drawing/transformMark";
+import watchPointerEnd from "../utils/drag/watchPointerEnd";
 
-type TEvent = PointerEvent<HTMLDivElement>;
 interface IAction {
   id: number;
+  board: HTMLDivElement;
+  unwatch: () => void;
   start: IPoint;
   targets: TAnnotation[];
   handle?: string;
@@ -37,9 +40,8 @@ interface IAction {
 export default function useObjectGesture({
   tool, marks, image, objects, choose, replace
 }: IBoardControls): {
-  start: (e: TEvent) => void;
-  drag: (e: TEvent, final?: boolean) => void;
-  cancel: () => void;
+  start: (e: PointerEvent<HTMLDivElement>) => void;
+  drag: (e: PointerEvent<HTMLDivElement>) => void;
   outline?: IPoint[];
   draft?: TAnnotation[];
 } {
@@ -57,7 +59,13 @@ export default function useObjectGesture({
 
   const bounds = imageBounds(image);
 
-  function start(event: TEvent): void {
+  useLayoutEffect(() => {
+    return () => {
+      return gestureRef.current?.unwatch();
+    };
+  }, []);
+
+  function start(event: PointerEvent<HTMLDivElement>): void {
     if (event.button !== 0 || gestureRef.current) {
       return;
     }
@@ -114,6 +122,8 @@ export default function useObjectGesture({
     event.currentTarget.setPointerCapture(event.pointerId);
     gestureRef.current = {
       id: event.pointerId,
+      board: event.currentTarget,
+      unwatch: watchPointerEnd(event.currentTarget, event.pointerId, finish, event.pointerType),
       start: point,
       handle,
       targets,
@@ -124,7 +134,7 @@ export default function useObjectGesture({
     };
   }
 
-  function drag(event: TEvent, final = false): void {
+  function track(event: globalThis.PointerEvent, final = false): void {
     const action = gestureRef.current;
 
     if (!action || event.pointerId !== action.id) {
@@ -135,19 +145,17 @@ export default function useObjectGesture({
       start: origin, targets, handle, extend
     } = action;
 
-    const p = toPoint(event, event.currentTarget.getBoundingClientRect(), bounds);
+    const p = toPoint(event, action.board.getBoundingClientRect(), bounds);
 
     if (targets.length > 0) {
       const scene = marks.map(mark => {
         return targets.includes(mark) ? transformMark(mark, origin, p, handle) : mark;
       });
 
-      if (final) {
-        if (origin.x !== p.x || origin.y !== p.y) {
-          replace(scene);
-        }
-      } else {
+      if (!final) {
         setDraft(scene);
+      } else if (origin.x !== p.x || origin.y !== p.y) {
+        replace(scene);
       }
     } else {
       const path = selectionPath(action.path, p, tool === "lasso");
@@ -166,22 +174,26 @@ export default function useObjectGesture({
         setOutline(path);
       }
     }
-
-    if (final) {
-      cancel();
-    }
   }
 
-  function cancel(): void {
-    gestureRef.current = undefined;
-    setDraft(undefined);
-    setOutline(undefined);
+  function finish(event?: globalThis.PointerEvent): void {
+    try {
+      if (event) {
+        track(event, true);
+      }
+    } finally {
+      gestureRef.current?.unwatch();
+      gestureRef.current = undefined;
+      setDraft(undefined);
+      setOutline(undefined);
+    }
   }
 
   return {
     start,
-    drag,
-    cancel,
+    drag: event => {
+      return track(event.nativeEvent);
+    },
     outline,
     draft
   };

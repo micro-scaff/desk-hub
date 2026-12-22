@@ -26,6 +26,9 @@ import {
   imageBounds,
   toPoint
 } from "../../utils/geometry";
+import type {
+  IRect
+} from "../../utils/geometry";
 import Handles from "./Handles";
 import LabelInput from "./LabelInput";
 import notifyOverlayReady from "./notifyOverlayReady";
@@ -34,15 +37,17 @@ import styles from "./Board.module.css";
 interface IBoardProps extends IBoardControls {
   overlay: boolean;
   copy: () => void;
+  toolbarHeight?: number;
+  onSelectionPreview?: (box?: IRect) => void;
 }
 
 export default function Board(props: IBoardProps): JSX.Element {
   const {
-    image, canvas, overlay, tool, marks, objects, commit, copy, replace, polyline: poly
+    image, canvas, overlay, tool, marks, objects, commit, copy, replace, polyline: poly, onSelectionPreview
   } = props;
 
   const {
-    preview, selection, label, dragging, setLabel, start, update, stop
+    preview, selection, label, dragging, setLabel, start, update
   } = useBoardDrag(props, poly.append);
 
   const edit = useObjectGesture(props);
@@ -62,6 +67,15 @@ export default function Board(props: IBoardProps): JSX.Element {
   const active = dragging || Boolean(edit.draft || edit.outline);
 
   useObjectKeys(props, Boolean(poly.line), poly.finish);
+
+  // 选区预览与工具条同帧更新，松手后工具条恢复使用正式选区。
+  useLayoutEffect(() => {
+    onSelectionPreview?.(dragging ? selection : undefined);
+  }, [
+    dragging,
+    selection,
+    onSelectionPreview
+  ]);
 
   useLayoutEffect(() => {
     if (canvas.current) {
@@ -114,25 +128,6 @@ export default function Board(props: IBoardProps): JSX.Element {
           update(event);
         }
       }}
-      onPointerUp={event => {
-        if (picking) {
-          edit.drag(event, true);
-        } else {
-          stop(event);
-        }
-      }}
-      onPointerCancel={event => {
-        edit.cancel();
-        stop(event, true);
-      }}
-      onLostPointerCapture={event => {
-        if (event.target !== event.currentTarget) {
-          return;
-        }
-
-        edit.cancel();
-        stop(event, true);
-      }}
       onDoubleClick={event => {
         if (poly.line) {
           poly.finish();
@@ -160,6 +155,7 @@ export default function Board(props: IBoardProps): JSX.Element {
         tool={tool}
         selection={selection}
         overlay={overlay}
+        toolbarHeight={props.toolbarHeight}
         dragging={active}
         select={props.select}
         hasMarks={marks.length > 0} />

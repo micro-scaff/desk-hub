@@ -80,6 +80,29 @@ test("贴边小选区的尺寸按钮不被工具栏覆盖，整屏选区的工�
   assert.equal(toolbarPosition(bounds, 1920, 1080, viewport).position.bottom, 12);
 });
 
+test("属性栏展开超过下方空间时以实测高度重新放置工具栏", () => {
+  const viewport = {
+    innerWidth: 710,
+    innerHeight: 600
+  };
+
+  const box = {
+    x: 100,
+    y: 300,
+    width: 300,
+    height: 120
+  };
+
+  const compact = toolbarPosition(box, 710, 600, viewport, 140);
+
+  const expanded = toolbarPosition(box, 710, 600, viewport, 198);
+
+  assert.equal(compact.position.top, 432);
+  assert.equal(expanded.position.bottom, 312);
+  assert.ok(600 - expanded.position.bottom - 198 >= 12);
+  assert.ok(expanded.controlsTop > box.y);
+});
+
 test("单击可全选，单向拖动和拖回原点不能误选整屏", () => {
   const select = {
     type: "select",

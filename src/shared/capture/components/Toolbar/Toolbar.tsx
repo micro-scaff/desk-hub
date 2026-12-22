@@ -1,3 +1,7 @@
+import {
+  useLayoutEffect,
+  useRef
+} from "react";
 import type {
   CSSProperties,
   ReactNode,
@@ -22,6 +26,7 @@ import styles from "./Toolbar.module.css";
 interface IToolbarProps extends IToolPickerProps {
   actions?: ReactNode;
   position?: CSSProperties;
+  onHeight?: (height: number) => void;
   showLens?: boolean;
   undo?: () => void;
   redo?: () => void;
@@ -33,6 +38,7 @@ interface IToolbarProps extends IToolPickerProps {
 export default function Toolbar({
   actions,
   position,
+  onHeight,
   showLens = true,
   undo,
   redo,
@@ -45,10 +51,39 @@ export default function Toolbar({
 
   const floating = Boolean(position);
 
+  const toolbarRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const element = toolbarRef.current;
+
+    if (!element || !onHeight) {
+      return;
+    }
+
+    function measure(): void {
+      if (element) {
+        onHeight?.(element.offsetHeight);
+      }
+    }
+
+    measure();
+    const observer = new ResizeObserver(measure);
+
+    observer.observe(element);
+
+    return () => {
+      return observer.disconnect();
+    };
+  }, [
+    onHeight
+  ]);
+
   return (
     <div
+      ref={toolbarRef}
       className={styles.toolbar}
       data-floating={floating}
+      data-capture-controls
       style={position}>
       <div
         className={styles.row}

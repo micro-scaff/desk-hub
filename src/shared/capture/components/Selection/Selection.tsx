@@ -20,6 +20,7 @@ interface ISelectionProps {
   overlay: boolean;
   dragging: boolean;
   hasMarks: boolean;
+  toolbarHeight?: number;
   select: (box: IRect) => void;
 }
 
@@ -67,7 +68,7 @@ const handles = [
 ] as const;
 
 export default function Selection({
-  selection, width, height, tool, overlay, dragging, hasMarks, select
+  selection, width, height, tool, overlay, dragging, hasMarks, select, toolbarHeight
 }: ISelectionProps): JSX.Element {
   const controls = overlay ? tool !== "object" && tool !== "lasso" : tool === "select";
 
@@ -148,6 +149,7 @@ export default function Selection({
           selection={selection}
           select={select}
           dragging={dragging}
+          toolbarHeight={toolbarHeight}
           hasMarks={hasMarks} />
       )}
 

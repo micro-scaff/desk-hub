@@ -22,6 +22,9 @@
   box-shadow: 0 6px 24px #08081238;
   width: max-content;
   max-width: calc(100% - 8px);
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   transform: translateX(clamp(4px, calc(var(--selection-right) - 100%), calc(100vw - 100% - 4px)));
 }
 

@@ -24,11 +24,12 @@ interface IProps {
   height: number;
   dragging: boolean;
   hasMarks: boolean;
+  toolbarHeight?: number;
   select: (box: IRect) => void;
 }
 
 export default function SizeControls({
-  selection, width, height, select, dragging, hasMarks
+  selection, width, height, select, dragging, hasMarks, toolbarHeight
 }: IProps): React.JSX.Element | null {
   const {
     ratio, setRatio
@@ -65,9 +66,10 @@ export default function SizeControls({
     <div
       className={styles.controls}
       data-dragging={dragging}
+      data-capture-controls
       style={{
         left: selection ? `clamp(6px, ${x}px, calc(100% - 278px))` : "50%",
-        top: selection ? toolbarPosition(selection, width, height).controlsTop : 24,
+        top: selection ? toolbarPosition(selection, width, height, window, toolbarHeight).controlsTop : 24,
         transform: selection ? undefined : "translateX(-50%)"
       }}
       onPointerDown={event => {

@@ -122,10 +122,6 @@
   container-type: size;
 }
 
-.editor:has([data-dragging="true"]) [data-floating="true"] {
-  visibility: hidden;
-}
-
 .notice {
   position: absolute;
   top: 24px;

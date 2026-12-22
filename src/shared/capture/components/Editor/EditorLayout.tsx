@@ -1,3 +1,6 @@
+import {
+  useState
+} from "react";
 import type {
   ComponentProps,
   ReactNode
@@ -9,6 +12,9 @@ import type {
 } from "../../types";
 import {
   imageBounds
+} from "../../utils/geometry";
+import type {
+  IRect
 } from "../../utils/geometry";
 import Board from "../Board/Board";
 import Toolbar from "../Toolbar/Toolbar";
@@ -37,12 +43,24 @@ export default function EditorLayout({
   actions,
   output
 }: IProps): React.JSX.Element {
+  const [
+    toolbarHeight,
+    setToolbarHeight
+  ] = useState<number>();
+
+  const [
+    selectionPreview,
+    setSelectionPreview
+  ] = useState<IRect>();
+
   function copy(): void {
     void output("copy");
   }
 
   if (overlay) {
-    const bounds = board?.selection && imageBounds(board.image);
+    const bounds = board && imageBounds(board.image);
+
+    const selection = selectionPreview ?? board?.selection;
 
     return (
       <>
@@ -51,15 +69,18 @@ export default function EditorLayout({
             <Board
               {...board}
               overlay
+              toolbarHeight={toolbarHeight}
+              onSelectionPreview={setSelectionPreview}
               copy={copy} />
           )}
         </div>
 
-        {board?.selection && bounds && (
+        {selection && bounds && (
           <Toolbar
             {...toolbar}
             actions={actions}
-            position={toolbarPosition(board.selection, bounds.width, bounds.height).position} />
+            onHeight={setToolbarHeight}
+            position={toolbarPosition(selection, bounds.width, bounds.height, window, toolbarHeight).position} />
         )}
       </>
     );
