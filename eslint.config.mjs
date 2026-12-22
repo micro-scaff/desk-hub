@@ -34,6 +34,12 @@ const boundaries = {
         return;
       }
 
+      // 多语言目录只允许汇总工具的标准翻译 JSON，业务代码仍遵循模块边界。
+      if (from[0] === "i18" && node.type === "ImportDeclaration" &&
+        (/^modules\/[^/]+\/i18\/(?:zh-CN|en-US)\/index\.json$/u).test(relative(resolve("src"), path).replaceAll("\\", "/"))) {
+        return;
+      }
+
       if (layer === "app" || (layer === "modules" && (from[0] !== "modules" || from[1] !== name))) {
         context.report({
           node,

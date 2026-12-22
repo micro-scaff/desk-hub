@@ -6,6 +6,7 @@
 - 工具专属组件、样式、方法、Hooks、类型、配置和资源就近维护。按需创建 `components/`、`hooks/`、`services/`、`utils/`、`types/`、`constants/`、`assets/`、`workers/` 等目录，专属主进程逻辑放在 `main/`，IPC 桥接放在 `preload.ts`。
 - 有实际跨模块复用的能力才提取到 `src/shared/`。工具各自维护业务规则和处理策略，公共代码通过参数或回调复用。
 - `src/platform/` 负责文件、存储、取屏、快捷键等系统能力。`src/app/` 负责应用启动、窗口装配、工具注册和跨工具联动。`src/settings/` 和 `src/theme/` 分别负责全局设置与主题。
+- `src/i18/` 是应用级多语言目录，统一维护初始化、资源汇总和注册。仅允许导入各工具 `i18/<语言>/index.json` 翻译资源，禁止导入工具业务代码。
 - 工具之间禁止直接导入，公共层禁止反向依赖具体工具，工具禁止依赖应用层。跨工具操作统一由 `app` 协调。
 - 大模块在自身目录内继续划分职责。桌面宠物位于 `src/modules/pets/`，按 `garden/`、`desktop/`、`domain/`、`animation/`、`main/` 组织，宠物内部共用代码仍归宠物模块。
 
