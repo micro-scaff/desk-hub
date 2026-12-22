@@ -83,8 +83,9 @@ export default function localizeMacMenu(showMain: (page: TPage) => void, capture
       });
     }
 
-    // 系统编辑操作保留在隐藏菜单项中，继续支持文本及截图编辑器的快捷键。
-    const editing: Electron.MenuItemConstructorOptions["role"][] = [
+    // 关闭窗口及系统编辑操作通过隐藏菜单项保留原有快捷键。
+    const actions: Electron.MenuItemConstructorOptions["role"][] = [
+      "close",
       "undo",
       "redo",
       "cut",
@@ -94,7 +95,7 @@ export default function localizeMacMenu(showMain: (page: TPage) => void, capture
       "selectAll"
     ];
 
-    const hiddenEditing = editing.map(role => {
+    const hiddenActions = actions.map(role => {
       return {
         role,
         visible: false,
@@ -109,11 +110,8 @@ export default function localizeMacMenu(showMain: (page: TPage) => void, capture
           {
             role: "quit"
           },
-          ...hiddenEditing
+          ...hiddenActions
         ]
-      },
-      {
-        role: "fileMenu"
       },
       {
 

@@ -34,15 +34,17 @@ export function createTray(showMain: (page?: TPage) => void, capture: () => Prom
 
   tray.setToolTip("DeskHub");
 
-  if (!mac) {
-    tray.on("click", () => {
+  let hasShortcuts = false;
+
+  tray.on("click", () => {
+    if (!mac || !hasShortcuts) {
       return showMain();
-    });
-  }
+    }
+  });
 
   return (prefs: ISettings): void => {
 
-    // 托盘菜单只保留截图、滚动截图与设置三个入口，其余工具与杂项均不展示。
+    // 托盘菜单只保留已启用的截图和滚动截图入口。
     const menu = Menu.buildFromTemplate([
       ...(prefs.enabled.screenshot ? [
         {
@@ -59,18 +61,11 @@ export function createTray(showMain: (page?: TPage) => void, capture: () => Prom
             return showMain("scroll");
           }
         }
-      ] : []),
-      {
-        type: "separator"
-      },
-      {
-        label: "设置",
-        click: () => {
-          return showMain("settings");
-        }
-      }
+      ] : [])
     ]);
 
-    tray.setContextMenu(menu);
+    // 两项工具均停用时，直接点击图标重新打开主窗口。
+    hasShortcuts = menu.items.length > 0;
+    tray.setContextMenu(hasShortcuts ? menu : null);
   };
 }

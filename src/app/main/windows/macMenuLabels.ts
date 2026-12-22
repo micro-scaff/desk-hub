@@ -1,9 +1,5 @@
 /** macOS 默认菜单角色对应的简体和繁体中文名称。 */
 const macMenuLabels: Record<string, [string, string]> = {
-  filemenu: [
-    "文件",
-    "檔案"
-  ],
   Tools: [
     "常用工具",
     "常用工具"
@@ -39,10 +35,6 @@ const macMenuLabels: Record<string, [string, string]> = {
   quit: [
     "退出 DeskHub",
     "結束 DeskHub"
-  ],
-  close: [
-    "关闭窗口",
-    "關閉視窗"
   ]
 };
 
