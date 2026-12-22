@@ -13,12 +13,86 @@ on:
 permissions:
   contents: read
 
+# 同一分支的发布按顺序执行，避免两个运行同时通过重复版本检查。
+concurrency:
+  group: deskhub-release-${{ github.ref }}
+  cancel-in-progress: false
+  queue: max
+
 jobs:
-  build:
+  validate:
     # 手动运行时可以选择其他分支或标签，这里统一限定为 main。
     if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
     outputs:
-      version: ${{ steps.collect.outputs.version }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: 读取应用版本
+        id: version
+        shell: bash
+        run: |
+          version=$(node -e 'process.stdout.write(require("./package.json").version)')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: 构建前检查版本是否合法且递增
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: &check_release_version |
+          set -euo pipefail
+          tag="build-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:8}"
+          # 应用更新检查按三段数字比较，正式发行只接受不含前导零的三段版本号。
+          if [[ ! "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::版本 $VERSION 格式无效，请使用 X.Y.Z，例如 1.2.3。" >&2
+            exit 1
+          fi
+
+          # Release 的 Git 标签包含构建编号，须遍历全部发行记录，按标题及旧版标签读取版本号。
+          # 已公开的最高版本为发布下限，其他运行的同版本草稿也会阻止重复发布。
+          if ! conflicts=$(gh api --paginate --slurp "repos/$GH_REPO/releases?per_page=100" | jq -r \
+            --arg version "$VERSION" --arg tag "$tag" '
+              def read_version:
+                strings | match("[0-9]+\\.[0-9]+\\.[0-9]+").string;
+              # 逐段按数字的长度及内容比较，避免字符串排序和大整数精度问题。
+              def version_parts:
+                split(".") | map(sub("^0+(?=[0-9])"; "") | [length, .]);
+              ($version | version_parts) as $current
+              |
+              .[][]
+              | select(.draft != true or .tag_name != $tag)
+              | [(.name, .tag_name) | read_version] as $versions
+              | if .tag_name == $tag or any($versions[]; version_parts == $current) then
+                  "版本 \($version) 已存在，发行标签：\(.tag_name)"
+                elif .draft == true then
+                  empty
+                elif ($versions | length) == 0 then
+                  "无法识别已公开发行的版本号，发行标签：\(.tag_name)"
+                else
+                  ($versions | max_by(version_parts)) as $existing
+                  | if ($existing | version_parts) > $current then
+                      "禁止版本回退，已公开版本 \($existing)，发行标签：\(.tag_name)"
+                    else empty end
+                end
+            '); then
+            echo "::error::无法检查 GitHub Releases，已停止发布。" >&2
+            exit 1
+          fi
+
+          if [[ -n "$conflicts" ]]; then
+            echo "::error::版本 $VERSION 未通过发布校验，请确保新版本高于历史已公开版本。" >&2
+            echo "$conflicts" >&2
+            exit 1
+          fi
+          echo "版本 $VERSION 检查通过。"
+
+  build:
+    needs: validate
     strategy:
       # 矩阵会启动两台独立的构建机，分别生成 1 个 Mac 包和 2 个 Windows 包。
       # 两台机器不共享文件，后面通过 Actions 的临时构建产物传给发布任务。
@@ -72,12 +146,12 @@ jobs:
       # 只移动指定的最终安装包，排除解包目录中的 DeskHub.exe、卸载程序和 .blockmap。
       # Bash 遇到移动失败会中止任务。调整打包输出路径或命名规则时，需同步更新这里。
       - name: 收集安装包
-        id: collect
         shell: bash
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
         run: |
-          # 两台构建机读取同一提交的版本号。运行编号只用于 Git 标签。
-          version=$(node -e 'process.stdout.write(require("./package.json").version)')
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # 两台构建机使用预先校验的版本号。运行编号只用于 Git 标签。
+          version="$VERSION"
           mkdir installers
           if [[ "$RUNNER_OS" == "macOS" ]]; then
             mv "release/DeskHub-${version}-arm64.dmg" "installers/DeskHub-${version}-macOS-Apple-Silicon-arm64.dmg"
@@ -101,11 +175,19 @@ jobs:
 
   publish:
     # 等待整个构建矩阵成功。只有此任务需要写权限来创建标签、上传附件和发布 Release。
-    needs: build
+    needs: [validate, build]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
+      - name: 发布前检查版本是否合法且递增
+        shell: bash
+        env: &publish_env
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.validate.outputs.version }}
+        run: *check_release_version
+
       # 下载本次运行中两个平台的安装包，按系统版本区分文件名，合并到同一目录。
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -113,14 +195,11 @@ jobs:
           path: installers
           merge-multiple: true
 
-      - name: 校验并发布到 GitHub Releases
+      - name: 校验安装包并上传发行草稿
         shell: bash
         working-directory: installers
-        env:
-          # 发布任务无需检出源码。gh 使用工作流自带的临时令牌和当前仓库名调用 GitHub。
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          VERSION: ${{ needs.build.outputs.version }}
+        # 发布任务无需检出源码。gh 使用工作流自带的临时令牌和当前仓库名调用 GitHub。
+        env: *publish_env
         run: |
           # 标签示例 build-27-a1b2c3d4。重跑同一次工作流时，运行编号和提交哈希保持不变。
           tag="build-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:8}"
@@ -142,8 +221,11 @@ jobs:
           add_installer macOS-Apple-Silicon-arm64.dmg 'macOS Apple Silicon.dmg'
 
           if draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null); then
-            # 已公开的版本保持原样。若上次上传中断并留下草稿，覆盖同名附件后继续发布。
-            if [[ "$draft" == false ]]; then exit 0; fi
+            # 已公开的版本不能再次发布。若上次上传中断并留下草稿，覆盖同名附件后继续发布。
+            if [[ "$draft" != true ]]; then
+              echo "::error::版本 $VERSION 已公开，无法重复发布。" >&2
+              exit 1
+            fi
             gh release upload "$tag" "${assets[@]}" --clobber
           else
             # 首次发布先创建草稿并上传全部附件。用完整提交哈希绑定实际构建的代码，
@@ -152,9 +234,19 @@ jobs:
               --draft --target "$GITHUB_SHA" --title "$title" --notes ""
           fi
 
-          # 连续推送时，较早的构建可能更晚完成。发布前再次读取 main 的最新提交，
+      - name: 公开发行前再次检查版本
+        shell: bash
+        env: *publish_env
+        run: *check_release_version
+
+      - name: 公开发行
+        shell: bash
+        env: *publish_env
+        run: |
+          tag="build-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:8}"
+          # 构建期间 main 可能收到新提交。发布前再次读取 main 的最新提交，
           # 只有与本次构建一致时才标记为 Latest。较旧的构建仍可在 Releases 历史记录中下载。
           head_sha=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
           latest=false
           if [[ "$head_sha" == "$GITHUB_SHA" ]]; then latest=true; fi
-          gh release edit "$tag" --title "$title" --notes "" --draft=false --latest="$latest"
+          gh release edit "$tag" --title "$VERSION" --notes "" --draft=false --latest="$latest"
