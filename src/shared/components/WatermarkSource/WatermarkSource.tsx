@@ -10,6 +10,8 @@ import {
   Type
 } from "lucide-react";
 
+import t from "@/i18";
+
 import ColorField from "../ColorField/ColorField";
 import type useWatermarkSource from "../../hooks/useWatermarkSource";
 import styles from "./WatermarkSource.module.css";
@@ -29,7 +31,7 @@ export default function WatermarkSource({
             return setImageMode(false);
           }}>
           <Type aria-hidden />
-          文字水印
+          {t("common:textWatermark")}
         </button>
 
         <button
@@ -39,7 +41,7 @@ export default function WatermarkSource({
             return setImageMode(true);
           }}>
           <ImagePlus aria-hidden />
-          图片水印
+          {t("common:imageWatermark")}
         </button>
       </div>
 
@@ -69,7 +71,7 @@ export default function WatermarkSource({
             onClick={() => {
               return pickerRef.current?.click();
             }}>
-            {loading ? "正在读取…" : (image ? "更换水印图片" : "选择水印图片")}
+            {loading ? t("common:reading") : (t((image) ? "common:replaceWatermarkImage" : "common:selectWatermarkImage"))}
           </button>
 
           {error && (
@@ -81,8 +83,8 @@ export default function WatermarkSource({
       ) : (
         <div className={styles.text}>
           <input
-            aria-label="水印文字"
-            placeholder="输入水印文字"
+            aria-label={t("common:watermarkText")}
+            placeholder={t("common:enterWatermarkText")}
             autoFocus
             type="text"
             maxLength={100}
@@ -92,7 +94,7 @@ export default function WatermarkSource({
             }} />
 
           <ColorField
-            label="水印颜色"
+            label={t("common:watermarkColor")}
             value={color}
             onChange={setColor} />
         </div>

@@ -1,0 +1,7 @@
+{
+  "a4CenteredWithMargins": "A4 居中留白",
+  "matchSourceAspectRatio": "跟随原图比例",
+  "eachImageOccupiesOnePageUseTheArrows": "每张图片独占一页。用列表箭头调整顺序，页面方向自动匹配图片。",
+  "createPDF": "生成 PDF",
+  "pageSize": "页面尺寸"
+}

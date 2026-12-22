@@ -12,6 +12,7 @@ import {
   X
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   clamp
 } from "@/shared/utils/geometry";
@@ -114,7 +115,7 @@ export default function PinSelect({
     <div
       data-control="true"
       className={styles.stage}
-      aria-label="贴图选区">
+      aria-label={t("screenshot:pinSelection")}>
       <div
         className={styles.target}
         style={{
@@ -170,20 +171,20 @@ export default function PinSelect({
       </div>
 
       <div className={styles.confirm}>
-        {picking ? "点击取色" : (mode === "crop" ? "拖动裁剪" : "框选缩略")}
+        {picking ? t("screenshot:clickToPickColor") : (t((mode === "crop") ? "screenshot:dragToCrop" : "screenshot:selectThumbnailRegion"))}
 
         {!picking && (
           <button
             disabled={!valid}
             onClick={apply}
-            title="确认 (Enter)">
+            title={t("screenshot:confirmEnter")}>
             <Check size={17} />
           </button>
         )}
 
         <button
           onClick={cancel}
-          title="取消 (Esc)">
+          title={t("screenshot:cancelEsc")}>
           <X size={17} />
         </button>
       </div>

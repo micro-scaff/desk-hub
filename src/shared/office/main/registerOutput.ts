@@ -15,6 +15,7 @@ import {
   extname
 } from "node:path";
 
+import t from "@/i18";
 import onDocumentNavigation from "@/platform/windows/onDocumentNavigation";
 
 import saveOutput from "./saveOutput";
@@ -38,7 +39,7 @@ export default function registerOutput(main: BrowserWindow): void {
     const {
       canceled, filePath
     } = await dialog.showSaveDialog(main, {
-      title: "另存为",
+      title: t("common:saveAs"),
       defaultPath,
       filters: [
         {

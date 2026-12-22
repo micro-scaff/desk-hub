@@ -2,12 +2,10 @@ import {
   useState
 } from "react";
 
+import t from "@/i18";
 import {
   Segments
 } from "@/shared/components";
-import {
-  toolNames
-} from "@/shared/contracts/tools";
 import {
   PdfWorkspace
 } from "@/shared/pdf/components";
@@ -26,11 +24,11 @@ import addImage from "./services/addImage";
 const pageSizes = [
   {
     value: "a4",
-    label: "A4 居中留白"
+    label: t("images-pdf:a4CenteredWithMargins")
   },
   {
     value: "image",
-    label: "跟随原图比例"
+    label: t("images-pdf:matchSourceAspectRatio")
   }
 ];
 
@@ -48,9 +46,9 @@ export default function ImagesPdf({
     <PdfWorkspace
       active={active}
       job={job}
-      title={toolNames["images-pdf"]}
-      hint="每张图片独占一页。用列表箭头调整顺序，页面方向自动匹配图片。"
-      action="生成 PDF"
+      title={t("tools:images-pdf")}
+      hint={t("images-pdf:eachImageOccupiesOnePageUseTheArrows")}
+      action={t("images-pdf:createPDF")}
       convert={async task => {
         const bytes = await buildPdf(job.items, task, (pdf, file) => {
           return addImage(pdf, file, a4);
@@ -62,7 +60,7 @@ export default function ImagesPdf({
         };
       }}>
       <Segments
-        label="页面尺寸"
+        label={t("images-pdf:pageSize")}
         disabled={job.busy}
         value={a4 ? "a4" : "image"}
         options={pageSizes}

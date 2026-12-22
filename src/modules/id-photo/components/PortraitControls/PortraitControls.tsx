@@ -8,6 +8,7 @@ import {
   ZoomOut
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   ColorField,
   ImagePanel,
@@ -55,7 +56,7 @@ const formats = [
   },
   {
     value: "pdf",
-    label: "6 寸排版"
+    label: t("id-photo:6InchLayout")
   }
 ] as const;
 
@@ -69,7 +70,7 @@ export default function PortraitControls({
   });
 
   return (
-    <ImagePanel title="照片设置">
+    <ImagePanel title={t("id-photo:photoSettings")}>
       <fieldset
         className={styles.controls}
         disabled={disabled}>
@@ -87,7 +88,9 @@ export default function PortraitControls({
               });
             }} />
 
-          <span>自动抠图换底</span>
+          <span>
+            {t("id-photo:automaticallyRemoveAndReplaceBackground")}
+          </span>
         </label>
 
         {settings.cutout && (
@@ -120,7 +123,7 @@ export default function PortraitControls({
 
             <label data-custom={custom}>
               <ColorField
-                label="自定义底色"
+                label={t("id-photo:customBackgroundColor")}
                 disabled={disabled}
                 value={settings.color}
                 onChange={color => {
@@ -129,7 +132,9 @@ export default function PortraitControls({
                   });
                 }} />
 
-              <span>自选</span>
+              <span>
+                {t("id-photo:custom")}
+              </span>
             </label>
           </div>
         )}
@@ -139,7 +144,7 @@ export default function PortraitControls({
           update={update} />
 
         <Segments
-          label="导出格式"
+          label={t("id-photo:exportFormat")}
           value={settings.format}
           options={formats}
           disabled={disabled}
@@ -149,14 +154,18 @@ export default function PortraitControls({
             });
           }} />
 
-        {settings.format === "pdf" && <p className={styles.note}>导出 6 × 4 英寸相纸 PDF，请按实际大小打印。</p>}
+        {settings.format === "pdf" && (
+          <p className={styles.note}>
+            {t("id-photo:exportA64InchPhotoPaperPDF")}
+          </p>
+        )}
 
         {photo && (
           <button
             className="btn"
             onClick={onToggleZoom}>
             {zoom ? <ZoomOut /> : <ZoomIn />}
-            {zoom ? "适应窗口" : "查看原始大小"}
+            {t((zoom) ? "id-photo:fitWindow" : "id-photo:viewOriginalSize")}
           </button>
         )}
       </fieldset>

@@ -3,6 +3,7 @@ import {
   useState
 } from "react";
 
+import t from "@/i18";
 import {
   canvasBytes,
   describeError
@@ -41,7 +42,9 @@ export default function CodeResults({
         }
 
         setItems(result);
-        setMessage(result.length > 0 ? `识别完成，共 ${result.length} 条。` : "未找到可识别的码，请调整选区后重试。");
+        setMessage(result.length > 0 ? t("common:recognitionCompleteResults", {
+          value1: String(result.length)
+        }) : t("common:noRecognizableCodeFoundAdjustTheSelectionAnd"));
       } catch (error) {
         if (active) {
           setMessage(describeError(error));
@@ -84,14 +87,14 @@ export default function CodeResults({
               onClick={() => {
                 void window.deskHub.copyText(text).then(
                     () => {
-                      return setMessage("已复制");
+                      return setMessage(t("common:copied"));
                     },
                     () => {
-                      return setMessage("复制失败，请重试。");
+                      return setMessage(t("common:copyFailedTryAgain"));
                     }
                 );
               }}>
-              复制内容
+              {t("common:copyContent")}
             </button>
 
             {webLink(text) && (
@@ -99,10 +102,10 @@ export default function CodeResults({
                 className="btn"
                 onClick={() => {
                   void window.deskHub.output.openLink(text).catch(() => {
-                    setMessage("链接未能打开，可以复制后使用。");
+                    setMessage(t("common:couldNotOpenLinkCopyItToUse"));
                   });
                 }}>
-                打开链接
+                {t("common:openLink")}
               </button>
             )}
           </div>

@@ -6,6 +6,7 @@ import type {
   ReactElement
 } from "react";
 
+import t from "@/i18";
 import type {
   IAsset
 } from "@/shared/utils/image";
@@ -122,7 +123,7 @@ export default function ScanCrop({
         ref={frameRef}
         className={styles.frame}>
         <img
-          alt="纸张边缘"
+          alt={t("scan:pageEdges")}
           ref={imageRef}
           draggable={false} />
 
@@ -152,7 +153,9 @@ export default function ScanCrop({
             <button
               key={label}
               aria-label={label}
-              title={`拖动${label}，或按方向键微调`}
+              title={t("scan:dragOrUseArrowKeysToFineTune", {
+                value1: String(label)
+              })}
               disabled={disabled}
               style={{
                 left: `${100 * x}%`,

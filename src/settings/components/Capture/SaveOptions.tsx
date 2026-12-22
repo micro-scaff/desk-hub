@@ -2,6 +2,7 @@ import {
   Check
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   Segments
 } from "@/shared/components";
@@ -25,7 +26,9 @@ const retention = [
 ].map(days => {
   return {
     value: days,
-    label: `${days} 天`
+    label: t("common:days", {
+      value1: String(days)
+    })
   };
 });
 
@@ -68,17 +71,19 @@ export default function SaveOptions({
 
       <div className={settings.row}>
         <span>
-          <span>自动保存</span>
+          <span>
+            {t("common:autoSave")}
+          </span>
 
           <small>
-            {prefs.directory ? "执行勾选的操作时，将截图另存到上述目录" : "请先更改截图保存目录"}
+            {t((prefs.directory) ? "common:saveScreenshotsToTheSelectedFolderWhenChecked" : "common:changeTheScreenshotSaveFolderFirst")}
           </small>
         </span>
 
         <div
           className={styles.choices}
           role="group"
-          aria-label="自动保存截图的操作">
+          aria-label={t("common:actionsThatAutoSaveScreenshots")}>
           {choices.map(action => {
             return (
               <button
@@ -102,14 +107,19 @@ export default function SaveOptions({
 
       <div className={settings.row}>
         <span>
-          <span>退出后保留截图历史</span>
-          <small>最多 24 张、128 MB。关闭后不再写入新记录，已有历史可在截图页清空。</small>
+          <span>
+            {t("common:keepScreenshotHistoryAfterExit")}
+          </span>
+
+          <small>
+            {t("common:upTo24ImagesAnd128MBDisabling")}
+          </small>
         </span>
 
         <div className={styles.choices}>
           {prefs.disk && (
             <Segments
-              label="历史保留天数"
+              label={t("common:historyRetentionInDays")}
               hideLabel
               className={styles.days}
               value={prefs.days}
@@ -125,7 +135,7 @@ export default function SaveOptions({
           <input
             type="checkbox"
             role="switch"
-            aria-label="退出后保留截图历史"
+            aria-label={t("common:keepScreenshotHistoryAfterExit")}
             disabled={busy}
             checked={prefs.disk}
             onChange={event => {

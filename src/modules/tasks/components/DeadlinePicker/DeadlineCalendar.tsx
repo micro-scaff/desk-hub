@@ -12,13 +12,11 @@ import {
   ChevronRight
 } from "lucide-react";
 
-import styles from "./DeadlineCalendar.module.css";
+import formatWeekday from "@/i18/formatWeekday";
+import t from "@/i18";
 
-interface IProps {
-  value: string;
-  now: number;
-  change: (day: string) => void;
-}
+import type IProps from "./IPropsDeadlineCalendar";
+import styles from "./DeadlineCalendar.module.css";
 
 const offsets: Record<string, number> = {
   ArrowLeft: -1,
@@ -122,7 +120,7 @@ export default function DeadlineCalendar({
       <div className={styles.toolbar}>
         <button
           type="button"
-          aria-label="上个月"
+          aria-label={t("tasks:previousMonth")}
           disabled={month === "0001-01"}
           onClick={() => {
             change(offsetMonth(value, -1));
@@ -133,12 +131,15 @@ export default function DeadlineCalendar({
         </button>
 
         <strong>
-          {`${month.slice(0, 4)} 年 ${Number(month.slice(5))} 月`}
+          {t("tasks:text", {
+            value1: String(month.slice(0, 4)),
+            value2: month.slice(5).replace(/^0/, "")
+          })}
         </strong>
 
         <button
           type="button"
-          aria-label="下个月"
+          aria-label={t("tasks:nextMonth")}
           disabled={month === "9999-12"}
           onClick={() => {
             change(offsetMonth(value, 1));
@@ -153,7 +154,7 @@ export default function DeadlineCalendar({
           onClick={() => {
             change(today);
           }}>
-          今天
+          {t("tasks:today")}
         </button>
       </div>
 
@@ -161,11 +162,11 @@ export default function DeadlineCalendar({
         className={styles.days}
         role="group"
         tabIndex={-1}
-        aria-label="截止日期，方向键切换日期，翻页键切换月份，配合 Shift 切换年份">
-        {Array.from("一二三四五六日", label => {
+        aria-label={t("tasks:dueDateUseArrowKeysForDatesPage")}>
+        {Array.from("一二三四五六日", (_label, index) => {
           return (
-            <span key={label}>
-              {label}
+            <span key={formatWeekday(index)}>
+              {formatWeekday(index)}
             </span>
           );
         })}

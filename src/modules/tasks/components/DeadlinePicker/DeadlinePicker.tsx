@@ -13,6 +13,8 @@ import {
   X
 } from "lucide-react";
 
+import t from "@/i18";
+
 import {
   formatDeadline,
   quickDeadline
@@ -109,7 +111,9 @@ export default function DeadlinePicker({
           ref={triggerRef}
           aria-expanded={Boolean(custom)}
           aria-controls={custom ? id : undefined}
-          aria-label={value ? `截止时间，${formatDeadline(value, now)}` : "设置截止时间"}
+          aria-label={value ? t("tasks:dueTime3", {
+            value1: String(formatDeadline(value, now))
+          }) : t("tasks:setDueTime")}
           onClick={() => {
             if (custom) {
               collapse();
@@ -122,7 +126,7 @@ export default function DeadlinePicker({
             size={16}
             aria-hidden />
 
-          {formatDeadline(value, now) || "截止时间"}
+          {formatDeadline(value, now) || t("tasks:dueTime2")}
 
           {!value && (
             <ChevronDown
@@ -136,8 +140,8 @@ export default function DeadlinePicker({
             type="button"
             className={styles.clear}
             disabled={disabled}
-            aria-label="清除截止时间"
-            title="清除截止时间"
+            aria-label={t("tasks:clearDueTime")}
+            title={t("tasks:clearDueTime")}
             onClick={() => {
               choose("");
             }}>

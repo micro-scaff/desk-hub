@@ -5,6 +5,8 @@ import {
   Quote
 } from "lucide-react";
 
+import t from "@/i18";
+
 import styles from "./MarkdownField.module.css";
 
 const formats = [
@@ -43,7 +45,7 @@ export default function FormatButtons({
     <div
       className={styles.formats}
       role="group"
-      aria-label="Markdown 格式">
+      aria-label={t("common:markdownFormat")}>
       {formats.map(({
         icon, name, before, after
       }) => {

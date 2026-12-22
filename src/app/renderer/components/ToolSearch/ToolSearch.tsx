@@ -11,14 +11,14 @@ import {
   Star
 } from "lucide-react";
 
-import {
-  toolNames
-} from "@/shared/contracts/tools";
+import t from "@/i18";
 import type {
-  TPage,
   TToolId
 } from "@/shared/contracts/tools";
 
+import favoriteMessage from "./favoriteMessage";
+import type ISearchProps from "./ISearchPropsToolSearch";
+import type IFeedback from "./IFeedbackToolSearch";
 import useToolDialog from "./useToolDialog";
 import reorderFavorites from "../../hooks/reorderFavorites";
 import editFavorites from "./editFavorites";
@@ -28,23 +28,6 @@ import useLibrary from "./useLibrary";
 import Matches from "./Matches";
 import SearchHeader from "./SearchHeader";
 import styles from "./ToolSearch.module.css";
-
-interface ISearchProps {
-  visible: TToolId[];
-  favorites: TToolId[];
-  page: TPage;
-  select: (id: TToolId) => void;
-  close: () => void;
-  settings: () => void;
-  change: (next: TToolId[]) => void;
-  shortcut: string;
-  error?: string;
-}
-
-interface IFeedback {
-  message: string;
-  previous?: TToolId[];
-}
 
 export default function ToolSearch({
   visible,
@@ -81,15 +64,13 @@ export default function ToolSearch({
   function edit(id: TToolId, step: -1 | 0 | 1, target?: TToolId): void {
     const next = target ? reorderFavorites(favorites, visible, id, target) : editFavorites(favorites, visible, id, step);
 
-    const name = toolNames[id];
-
-    const message = favorites.includes(id) ? `已取消收藏「${name}」` : `已收藏「${name}」`;
+    const position = step || target ? next.filter(item => {
+      return visible.includes(item);
+    }).indexOf(id) + 1 : undefined;
 
     setFeedback({
       previous: favorites,
-      message: step || target ? `${name}已移至第 ${next.filter(item => {
-        return visible.includes(item);
-      }).indexOf(id) + 1} 位` : message
+      message: favoriteMessage(id, favorites, position)
     });
     change(next);
   }
@@ -106,16 +87,18 @@ export default function ToolSearch({
 
     change(feedback.previous);
     setFeedback({
-      message: "已撤销上一步"
+      message: t("common:lastActionUndone")
     });
     ref.current?.querySelector("input")?.focus({
       preventScroll: true
     });
   }
 
-  const info = manage ? "拖动工具或点击上下箭头调整收藏顺序" : "点击星标，将工具固定到侧边栏";
+  const info = t(manage ? "common:dragToolsOrUseTheArrowsToReorder" : "common:clickTheStarToPinAToolTo");
 
-  const hint = searching ? `找到 ${count} 个工具` : info;
+  const hint = searching ? t("common:toolsFound", {
+    value1: String(count)
+  }) : info;
 
   const Status = error ? CircleAlert : (feedback ? CircleCheck : Star);
 
@@ -180,16 +163,31 @@ export default function ToolSearch({
               {error || feedback?.message || hint}
             </span>
 
-            {!error && feedback?.previous && <button onClick={undo}>撤销</button>}
+            {!error && feedback?.previous && (
+              <button onClick={undo}>
+                {t("common:undo")}
+              </button>
+            )}
 
             {!feedback && !error && (
               <span aria-hidden>
                 <kbd>↑ ↓</kbd>
-                <span>选择</span>
+
+                <span>
+                  {t("common:select")}
+                </span>
+
                 <kbd>Enter</kbd>
-                <span>打开</span>
+
+                <span>
+                  {t("common:open")}
+                </span>
+
                 <kbd>Esc</kbd>
-                <span>关闭</span>
+
+                <span>
+                  {t("common:close")}
+                </span>
               </span>
             )}
           </footer>

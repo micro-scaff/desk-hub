@@ -9,6 +9,8 @@ import {
   PencilLine
 } from "lucide-react";
 
+import t from "@/i18";
+
 import type {
   IRenameBatch,
   IRenameRow
@@ -32,8 +34,13 @@ export default function RenamePreview({
           strokeWidth={1.6}
           aria-hidden />
 
-        <h2>选择文件后预览新名称</h2>
-        <p>可一次选择多个文件。调整命名规则时，预览会自动更新。</p>
+        <h2>
+          {t("rename:selectFilesToPreviewNewNames")}
+        </h2>
+
+        <p>
+          {t("rename:selectMultipleFilesAtOnceThePreviewUpdates")}
+        </p>
       </div>
     );
   }
@@ -42,16 +49,20 @@ export default function RenamePreview({
     <div
       className={styles.table}
       tabIndex={reviewing ? 0 : undefined}>
-      <table aria-label="文件名变更预览">
+      <table aria-label={t("rename:filenameChangePreview")}>
         <thead>
           <tr>
-            <th scope="col">当前文件名</th>
-
             <th scope="col">
-              {reviewing === "undo" ? "恢复后的原名" : "新文件名"}
+              {t("rename:currentFilename")}
             </th>
 
-            <th scope="col">状态</th>
+            <th scope="col">
+              {t((reviewing === "undo") ? "rename:restoredOriginalName" : "rename:newFilename")}
+            </th>
+
+            <th scope="col">
+              {t("rename:status")}
+            </th>
           </tr>
         </thead>
 
@@ -106,11 +117,11 @@ export default function RenamePreview({
                         size={14}
                         aria-hidden />
 
-                      {reviewing === "undo" ? "待恢复" : "待修改"}
+                      {t((reviewing === "undo") ? "rename:toRestore" : "rename:toRename")}
                     </span>
                   ) : (
                     <span>
-                      {row ? "不变" : "—"}
+                      {row ? t("rename:unchanged") : "—"}
                     </span>
                   ))}
                 </td>

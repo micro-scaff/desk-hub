@@ -1,3 +1,5 @@
+import t from "@/i18";
+
 import styles from "./CaptureOptions.module.css";
 
 const presets = [
@@ -49,7 +51,9 @@ export default function FixedSize({
 
       <div>
         <label>
-          <span>宽</span>
+          <span>
+            {t("screenshot:width")}
+          </span>
 
           <input
             type="number"
@@ -62,7 +66,9 @@ export default function FixedSize({
         </label>
 
         <label>
-          <span>高</span>
+          <span>
+            {t("screenshot:height")}
+          </span>
 
           <input
             type="number"

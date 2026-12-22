@@ -1,5 +1,4 @@
 import {
-  app,
   Menu
 } from "electron";
 
@@ -10,8 +9,7 @@ import type {
   TPage,
   TToolId
 } from "@/shared/contracts/tools";
-
-import macMenuLabels from "./macMenuLabels";
+import t from "@/i18";
 
 /**
  * 创建随系统语言和工具启用状态更新的 macOS 应用菜单。
@@ -26,48 +24,21 @@ export default function localizeMacMenu(showMain: (page: TPage) => void, capture
     };
   }
 
-  const language = app.getPreferredSystemLanguages?.()[0] ?? app.getLocale();
-
-  const traditional = (/(?:Hant|TW|HK|MO)(?:-|$)/i).test(language) ? 1 : 0;
-
-  const tools: [TToolId, string][] = [
-    [
-      "screenshot",
-      "Screen Capture"
-    ],
-    [
-      "scroll",
-      "Scrolling Screenshot"
-    ],
-    [
-      "ocr",
-      "Image to Text"
-    ],
-    [
-      "tasks",
-      "Tasks"
-    ],
-    [
-      "calendar",
-      "Calendar"
-    ],
-    [
-      "notes",
-      "Sticky Notes"
-    ]
+  const tools: TToolId[] = [
+    "screenshot",
+    "scroll",
+    "ocr",
+    "tasks",
+    "calendar",
+    "notes"
   ];
 
   function refresh(prefs: ISettings): void {
-    const shortcuts: Electron.MenuItemConstructorOptions[] = tools.filter(([
-      id
-    ]) => {
+    const shortcuts: Electron.MenuItemConstructorOptions[] = tools.filter(id => {
       return prefs.enabled[id];
-    }).map(([
-      id,
-      label
-    ]) => {
+    }).map(id => {
       return {
-        label,
+        label: t(`tools:${id}`),
         click: () => {
           return showMain(id);
         }
@@ -76,7 +47,7 @@ export default function localizeMacMenu(showMain: (page: TPage) => void, capture
 
     if (prefs.enabled.screenshot) {
       shortcuts.unshift({
-        label: "Start Screenshot",
+        label: t("common:startScreenshot"),
         click: () => {
           void capture();
         }
@@ -108,36 +79,19 @@ export default function localizeMacMenu(showMain: (page: TPage) => void, capture
         role: "appMenu",
         submenu: [
           {
-            role: "quit"
+            role: "quit",
+            label: t("menu:quit")
           },
           ...hiddenActions
         ]
       },
       {
 
-        label: "Tools",
+        label: t("menu:tools"),
         visible: shortcuts.length > 0,
         submenu: shortcuts
       }
     ]);
-
-    function translate(items: Electron.MenuItem[]): void {
-      for (const item of items) {
-        const label = macMenuLabels[item.role?.toLowerCase() ?? item.label];
-
-        if (label) {
-          item.label = label[traditional];
-        }
-
-        if (item.submenu) {
-          translate(item.submenu.items);
-        }
-      }
-    }
-
-    if ((/^zh(?:-|$)/i).test(language)) {
-      translate(menu.items);
-    }
 
     Menu.setApplicationMenu(menu);
   }

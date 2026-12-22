@@ -2,6 +2,7 @@ import type {
   ReactElement
 } from "react";
 
+import t from "@/i18";
 import {
   Select
 } from "@/shared/components";
@@ -21,7 +22,7 @@ export default function DateSelect({
   return (
     <Select
       className={styles.dateSelect}
-      label={`${unit}份`}
+      label={t((unit === "年") ? "calendar:yearSelector" : "calendar:monthSelector")}
       value={value}
       onChange={next => {
         onChange(Number(next));
@@ -29,7 +30,9 @@ export default function DateSelect({
       options={values.map(option => {
         return {
           value: option,
-          label: `${option}${unit}`
+          label: t((unit === "年") ? "calendar:yearValue" : "calendar:monthValue", {
+            value1: option
+          })
         };
       })} />
   );

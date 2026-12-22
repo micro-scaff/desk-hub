@@ -1,0 +1,11 @@
+{
+  "vertical": "纵向",
+  "horizontal": "横向",
+  "grid": "网格",
+  "stitchingMode": "拼接方式",
+  "imagesPerRow": "每行 {{value1}} 张",
+  "imageScale": "图片缩放 · {{value1}}%",
+  "imageSpacingPx": "图片间距 · {{value1}} px",
+  "backgroundColor": "背景颜色",
+  "stitchingSettings": "拼接设置"
+}

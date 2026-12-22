@@ -6,6 +6,8 @@ import {
   FolderOpen
 } from "lucide-react";
 
+import t from "@/i18";
+
 import styles from "../../Settings.module.css";
 
 export default function ImageResources({
@@ -41,9 +43,19 @@ export default function ImageResources({
   return (
     <div className={styles.row}>
       <span>
-        <span>Markdown 图片</span>
-        <small>CSV 只保存图片路径。换机时，请一并复制 resources/images 文件夹。</small>
-        {error && <small role="alert">无法打开图片目录，请检查目录权限。</small>}
+        <span>
+          {t("common:markdownImages")}
+        </span>
+
+        <small>
+          {t("common:csvStoresImagePathsOnlyCopyTheResources")}
+        </small>
+
+        {error && (
+          <small role="alert">
+            {t("common:cannotOpenTheImageFolderCheckFolderPermissions")}
+          </small>
+        )}
       </span>
 
       <button
@@ -52,7 +64,7 @@ export default function ImageResources({
         aria-disabled={pending || disabled}
         onClick={open}>
         <FolderOpen aria-hidden />
-        {pending ? "正在打开…" : "打开图片目录"}
+        {t((pending) ? "common:opening" : "common:openImageFolder")}
       </button>
     </div>
   );

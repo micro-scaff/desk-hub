@@ -6,6 +6,9 @@ import {
   SearchX
 } from "lucide-react";
 
+import t from "@/i18";
+
+import taskFilterLabel from "../../utils/taskFilterLabel";
 import styles from "./TaskEmpty.module.css";
 
 interface IEmptyProps {
@@ -27,13 +30,17 @@ export default function TaskEmpty({
           aria-hidden />
 
         <h2>
-          {otherMatches ? `「${filter}」中没有匹配的待办` : "没有匹配的待办"}
+          {otherMatches ? t("tasks:noMatchingTasksIn", {
+            value1: taskFilterLabel(filter)
+          }) : t("tasks:noMatchingTasks")}
         </h2>
 
         <button
           className="btn"
           onClick={clear}>
-          {otherMatches ? `查看全部 ${otherMatches} 条匹配结果` : "清除搜索"}
+          {otherMatches ? t("tasks:viewAllMatches", {
+            value1: String(otherMatches)
+          }) : t("tasks:clearSearch")}
         </button>
       </div>
     );
@@ -154,19 +161,30 @@ export default function TaskEmpty({
 
       {filter === "已完成" ? (
         <>
-          <h2>还没有已完成的事项</h2>
-          <p>勾选待办左侧的圆圈，完成的事项就会显示在这里。</p>
+          <h2>
+            {t("tasks:noCompletedTasksYet")}
+          </h2>
+
+          <p>
+            {t("tasks:selectTheCircleBesideATaskToMark")}
+          </p>
         </>
       ) : (
         <>
           <h2>
-            {filter === "全部" ? "还没有待办事项" : "没有待完成的事项"}
+            {t((filter === "全部") ? "tasks:noTasksYet" : "tasks:noPendingTasks")}
           </h2>
 
           <p>
-            <span>在上方输入内容，按</span>
+            <span>
+              {t("tasks:enterATaskAboveAndPress")}
+            </span>
+
             <kbd>Enter</kbd>
-            <span>添加待办</span>
+
+            <span>
+              {t("tasks:addTask")}
+            </span>
           </p>
         </>
       )}

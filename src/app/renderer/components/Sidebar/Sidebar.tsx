@@ -7,17 +7,9 @@ import {
   Plus
 } from "lucide-react";
 
-import type {
-  ISettings
-} from "@/settings/schema";
-import {
-  toolNames
-} from "@/shared/contracts/tools";
-import type {
-  TPage,
-  TToolId
-} from "@/shared/contracts/tools";
+import t from "@/i18";
 
+import type ISidebarProps from "./ISidebarPropsSidebar";
 import icons from "../../../registry/icons";
 import useSearchShortcut from "../../hooks/useSearchShortcut";
 import useFavoriteDrag from "../../hooks/useFavoriteDrag";
@@ -32,17 +24,6 @@ import useFavorites from "./useFavorites";
 import useSidebarFocus from "./useSidebarFocus";
 import styles from "./Sidebar.module.css";
 import tooltip from "./Tooltip.module.css";
-
-interface ISidebarProps {
-  visible: TToolId[];
-  prefs: ISettings;
-  alternateSearch: boolean;
-  update: boolean;
-  page: TPage;
-  navigate: (page: TPage, section?: "tools") => void;
-  expanded: boolean;
-  setExpanded: (expanded: boolean) => void;
-}
 
 export default function Sidebar({
   visible,
@@ -86,7 +67,7 @@ export default function Sidebar({
       ref={ref}
       id="sidebar"
       className={`${styles.sidebar} ${tooltip.tips}`}
-      aria-label="工具导航"
+      aria-label={t("common:toolNavigation")}
       data-expanded={expanded}
       data-mac={window.deskHub.mac}>
       <Brand onHome={home ? () => {
@@ -96,8 +77,10 @@ export default function Sidebar({
       <button
         type="button"
         className={styles.all}
-        aria-label="全部工具"
-        data-tip={`全部工具  ${label}`}
+        aria-label={t("common:allTools")}
+        data-tip={t("common:allTools2", {
+          value1: String(label)
+        })}
         aria-haspopup="dialog"
         aria-expanded={expanded}
         aria-controls={expanded ? "tool-library" : undefined}
@@ -109,16 +92,23 @@ export default function Sidebar({
           strokeWidth={1.8}
           aria-hidden />
 
-        <span className={styles.shortName}>全部</span>
-        <span className={styles.name}>全部工具</span>
+        <span className={styles.shortName}>
+          {t("common:all")}
+        </span>
+
+        <span className={styles.name}>
+          {t("common:allTools")}
+        </span>
       </button>
 
       <span className={styles.divider}>
-        <span className={styles.name}>我的收藏</span>
+        <span className={styles.name}>
+          {t("common:myFavorites")}
+        </span>
       </span>
 
       <nav
-        aria-label="收藏的工具"
+        aria-label={t("common:favoriteTools")}
         onKeyDown={moveFavoriteFocus}>
         {shortcuts.map(id => {
           const Icon = icons[id];
@@ -128,8 +118,8 @@ export default function Sidebar({
               type="button"
               key={id}
               {...drag(id)}
-              aria-label={toolNames[id]}
-              data-tip={toolNames[id]}
+              aria-label={t(`tools:${id}`)}
+              data-tip={t(`tools:${id}`)}
               data-tool={id}
               aria-current={id === page ? "page" : undefined}
               onClick={() => {
@@ -142,8 +132,8 @@ export default function Sidebar({
 
               <span
                 className={styles.name}
-                title={toolNames[id]}>
-                {toolNames[id]}
+                title={t(`tools:${id}`)}>
+                {t(`tools:${id}`)}
               </span>
             </button>
           );
@@ -153,8 +143,8 @@ export default function Sidebar({
           <button
             type="button"
             className={styles.add}
-            aria-label="添加收藏"
-            data-tip="添加收藏"
+            aria-label={t("common:addFavorite")}
+            data-tip={t("common:addFavorite")}
             aria-haspopup="dialog"
             aria-expanded={expanded}
             onClick={toggle}>
@@ -162,7 +152,9 @@ export default function Sidebar({
               size={19}
               aria-hidden />
 
-            <span className={styles.name}>添加收藏</span>
+            <span className={styles.name}>
+              {t("common:addFavorite")}
+            </span>
           </button>
         )}
       </nav>

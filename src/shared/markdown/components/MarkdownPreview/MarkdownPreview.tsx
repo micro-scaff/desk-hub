@@ -4,6 +4,8 @@ import {
   useRef
 } from "react";
 
+import t from "@/i18";
+
 import renderMarkdown from "./renderMarkdown";
 import styles from "./MarkdownPreview.module.css";
 
@@ -33,9 +35,15 @@ export default function MarkdownPreview({
     <article
       ref={ref}
       className={styles.preview}
-      aria-label={`${label}预览`}
+      aria-label={t("common:preview2", {
+        value1: String(label)
+      })}
       tabIndex={0}>
-      {text.trim() ? content : <p className={styles.empty}>还没有内容，切换到「编辑」开始记录。</p>}
+      {text.trim() ? content : (
+        <p className={styles.empty}>
+          {t("common:noContentYetSwitchToEditToStart")}
+        </p>
+      )}
     </article>
   );
 }

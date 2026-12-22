@@ -2,6 +2,10 @@ import type {
   JSX
 } from "react";
 
+import i18next from "i18next";
+
+import t from "@/i18";
+
 import type IPinPanel from "../../types/IPinPanel";
 import type TPinManage from "../../types/TPinManage";
 import PinConfirm from "./PinConfirm";
@@ -18,11 +22,13 @@ export default function PinArchives({
   return (
     <details>
       <summary>
-本机存档 ·
+        {t("screenshot:localArchive")}
         {items.length}
       </summary>
 
-      <p>仅点击「保存组」时，才在本机保存成图、卡片正文与窗口布局。退出时未保存的贴图会关闭。</p>
+      <p>
+        {t("screenshot:onlySaveGroupStoresImagesCardTextAnd")}
+      </p>
 
       {items.map(({
         id, name, saved
@@ -37,7 +43,7 @@ export default function PinArchives({
 
             {saved > 0 && (
               <small>
-                {new Date(saved).toLocaleString("zh-CN")}
+                {new Date(saved).toLocaleString(i18next.language ?? "zh-CN")}
               </small>
             )}
 
@@ -48,13 +54,15 @@ export default function PinArchives({
                   id
                 });
               }}>
-              恢复为新组
+              {t("screenshot:restoreAsNewGroup")}
             </button>
 
             <PinConfirm
-              label="删除存档"
-              message={`删除存档「${name}」？当前贴图不受影响。`}
-              confirm="确认删除"
+              label={t("screenshot:deleteArchive")}
+              message={t("screenshot:deleteArchiveCurrentPinsAreUnaffected", {
+                value1: String(name)
+              })}
+              confirm={t("screenshot:confirmDeletion")}
               apply={() => {
                 manage({
                   kind: "forget",

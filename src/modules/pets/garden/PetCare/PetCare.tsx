@@ -3,6 +3,8 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
+
 import type {
   IPet,
   TCareAction
@@ -15,21 +17,21 @@ import styles from "./PetCare.module.css";
 const options = [
   {
     key: "fullness",
-    label: "饱腹度",
+    label: t("pets:fullness"),
     action: "feed",
-    title: "喂食"
+    title: t("pets:feed")
   },
   {
     key: "mood",
-    label: "心情",
+    label: t("pets:mood"),
     action: "play",
-    title: "玩耍"
+    title: t("pets:play")
   },
   {
     key: "energy",
-    label: "精力",
+    label: t("pets:energy"),
     action: "rest",
-    title: "休息"
+    title: t("pets:rest")
   }
 ] as const;
 

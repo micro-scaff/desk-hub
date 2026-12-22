@@ -13,6 +13,7 @@ import {
   X
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   ColorField,
   Select
@@ -53,12 +54,14 @@ export default function PaletteDialog(props: IProps): JSX.Element {
         className={styles.dialog}
         ref={dialogRef}
         onClose={close}
-        aria-label="标注调色板">
+        aria-label={t("common:annotationPalette")}>
         <header>
-          <h2>调色板与笔尖</h2>
+          <h2>
+            {t("common:paletteAndNibs")}
+          </h2>
 
           <button
-            aria-label="关闭调色板"
+            aria-label={t("common:closePalette")}
             className="btn"
             onClick={() => {
               return dialogRef.current?.close();
@@ -73,11 +76,13 @@ export default function PaletteDialog(props: IProps): JSX.Element {
           {...props}
           all />
 
-        <p>拖动或用左右键排序，滚轮调整不透明度。最多 24 色。</p>
+        <p>
+          {t("common:dragOrUseArrowKeysToReorderScroll")}
+        </p>
 
         <div>
           <ColorField
-            label="自定义颜色"
+            label={t("common:customColor")}
             value={ink.color}
             onChange={color => {
               return change({
@@ -86,7 +91,7 @@ export default function PaletteDialog(props: IProps): JSX.Element {
             }} />
 
           <NumberField
-            label="不透明度 %"
+            label={t("common:opacity")}
             value={Math.round((ink.opacity ?? 1) * 100)}
             max={100}
             change={value => {
@@ -106,7 +111,7 @@ export default function PaletteDialog(props: IProps): JSX.Element {
                 ]
               });
             }}>
-          添加
+            {t("common:add")}
           </button>
 
           <button
@@ -119,16 +124,18 @@ export default function PaletteDialog(props: IProps): JSX.Element {
                 })
               });
             }}>
-          移除
+            {t("common:remove")}
           </button>
         </div>
 
         <div>
           <label>
-            <span>笔尖数量</span>
+            <span>
+              {t("common:numberOfNibs")}
+            </span>
 
             <Select
-              label="笔尖数量"
+              label={t("common:numberOfNibs")}
               value={nibs.length}
               options={Array.from({
                 length: 5
@@ -150,7 +157,9 @@ export default function PaletteDialog(props: IProps): JSX.Element {
           </label>
 
           {nibs.map((value, i) => {
-            const title = `第 ${i + 1} 档`;
+            const title = t("common:level", {
+              value1: String(i + 1)
+            });
 
             return (
               <NumberField

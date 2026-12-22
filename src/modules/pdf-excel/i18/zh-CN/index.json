@@ -1,0 +1,4 @@
+{
+  "eachPageBecomesAWorksheetColumnsAreInferred": "每页生成一张工作表。按文字间距推断列，扫描页按识别出的空白分列，请核对复杂表格。",
+  "exportExcel": "导出 Excel"
+}

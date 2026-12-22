@@ -11,6 +11,8 @@ import {
   X
 } from "lucide-react";
 
+import t from "@/i18";
+
 import type {
   TOutput
 } from "../../types";
@@ -43,88 +45,113 @@ export default function OutputActions({
       data-overlay={overlay}>
       {canExtract && (
         <button
-          title="提取文字"
-          aria-label="提取文字"
+          title={t("common:extractText")}
+          aria-label={t("common:extractText")}
           disabled={disabled}
           onClick={() => {
             void output("extract");
           }}>
           <ScanText />
-          <span>提取文字</span>
+
+          <span>
+            {t("common:extractText")}
+          </span>
         </button>
       )}
 
       <button
-        title="识别二维码 / 条形码"
-        aria-label="识别二维码 / 条形码"
+        title={t("common:scanQRCodeBarcode")}
+        aria-label={t("common:scanQRCodeBarcode")}
         aria-haspopup="dialog"
         disabled={disabled}
         onClick={read}>
         <ScanBarcode />
-        <span>识码</span>
+
+        <span>
+          {t("common:scanCode")}
+        </span>
       </button>
 
       <button
-        aria-label="钉在桌面"
-        title={`钉在桌面 (${command}P 或 F3)`}
+        aria-label={t("common:pinToDesktop")}
+        title={t("common:pinToDesktopPOrF3", {
+          value1: command
+        })}
         aria-keyshortcuts="Meta+P Control+P F3"
         disabled={disabled}
         onClick={() => {
           void output("pin");
         }}>
         <Pin />
-        <span>贴图</span>
+
+        <span>
+          {t("common:pin")}
+        </span>
       </button>
 
       <span className={styles.divider} />
 
       <button
-        title="导出样式"
-        aria-label="导出样式"
+        title={t("common:exportStyle")}
+        aria-label={t("common:exportStyle")}
         aria-haspopup="dialog"
         disabled={disabled}
         onClick={editStyle}>
         <Frame />
-        <span>导出样式</span>
+
+        <span>
+          {t("common:exportStyle")}
+        </span>
       </button>
 
       <button
-        title="保留可编辑副本"
-        aria-label="保留可编辑副本"
+        title={t("common:keepEditableCopy")}
+        aria-label={t("common:keepEditableCopy")}
         aria-haspopup="dialog"
         disabled={disabled}
         onClick={confirmDraft}>
         <Layers />
-        <span>副本</span>
+
+        <span>
+          {t("common:copy")}
+        </span>
       </button>
 
       <button
-        title={window.deskHub.mac ? "快速保存 (⌘ ⇧ S)" : "快速保存 (Ctrl + Shift + S)"}
-        aria-label="快速保存"
+        title={t((window.deskHub.mac) ? "common:quickSaveS" : "common:quickSaveCtrlShiftS")}
+        aria-label={t("common:quickSave")}
         disabled={disabled}
         onClick={() => {
           void output("quick");
         }}>
         <FolderDown />
-        <span>快速保存</span>
+
+        <span>
+          {t("common:quickSave")}
+        </span>
       </button>
 
       <button
         className={styles.save}
-        aria-label="保存图片"
-        title={`保存图片 (${command}S)`}
+        aria-label={t("common:saveImage")}
+        title={t("common:saveImageS", {
+          value1: command
+        })}
         disabled={disabled}
         onClick={() => {
           void output("save");
         }}>
         <Download />
-        <span>保存</span>
+
+        <span>
+          {t("common:save")}
+        </span>
       </button>
 
       {overlay && (
         <button
-          title="取消截图 (Esc)"
-          aria-label="取消截图"
+          title={t("common:cancelCaptureEsc")}
+          aria-label={t("common:cancelCapture")}
           onClick={window.deskHub.capture.cancel}>
           <X />
         </button>
@@ -132,14 +159,19 @@ export default function OutputActions({
 
       <button
         className={styles.copy}
-        aria-label="复制图片"
-        title={`复制图片 (${command}C)`}
+        aria-label={t("common:copyImage")}
+        title={t("common:copyImageC", {
+          value1: command
+        })}
         disabled={disabled}
         onClick={() => {
           void output("copy");
         }}>
         {overlay ? <Check /> : <Copy />}
-        <span>复制图片</span>
+
+        <span>
+          {t("common:copyImage")}
+        </span>
       </button>
     </div>
   );

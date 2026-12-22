@@ -7,6 +7,7 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
 import type {
   TDrawingTool
 } from "@/shared/capture/utils/drawing";
@@ -81,7 +82,7 @@ export default function PinWindow(): JSX.Element {
     <div
       ref={rootRef}
       className={styles.frame}
-      aria-label="桌面贴图"
+      aria-label={t("screenshot:desktopPin")}
       data-selected={state?.selected}
       data-bg={state?.background}
       onDrop={event => {
@@ -105,7 +106,7 @@ export default function PinWindow(): JSX.Element {
           src={source.url}
           ref={ref}
           style={style}
-          alt="桌面贴图"
+          alt={t("screenshot:desktopPin")}
           draggable={false}
           onLoad={event => {
             setImage({

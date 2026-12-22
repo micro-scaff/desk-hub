@@ -7,6 +7,7 @@ import {
   Download
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   ImageWorkspace
 } from "@/shared/components";
@@ -50,7 +51,7 @@ export default function PdfWorkspace({
       sidebar={sidebar}
       status={(
         <span role="status">
-          {job.message || "本地处理"}
+          {job.message || t("common:localProcessing")}
         </span>
       )}
       error={job.error}
@@ -58,7 +59,7 @@ export default function PdfWorkspace({
         <button
           className="btn"
           onClick={job.stop}>
-          取消
+          {t("common:cancel")}
         </button>
       ) : (
         <button

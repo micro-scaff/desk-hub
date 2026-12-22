@@ -13,6 +13,7 @@ import {
   X
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   FloatingPanel
 } from "@/shared/components";
@@ -85,14 +86,18 @@ export default function CaptureOptions({
         <button
           type="button"
           className="btn"
-          title="取消倒计时 (Esc)"
+          title={t("screenshot:cancelCountdownEsc")}
           onClick={() => {
             return window.deskHub.capture.abortDelay();
           }}>
           <Timer />
-          {`${seconds} 秒后截图`}
+
+          {t("screenshot:captureInSeconds", {
+            value1: String(seconds)
+          })}
+
           <X />
-          取消
+          {t("screenshot:cancel")}
         </button>
       ) : (
         <>
@@ -104,14 +109,14 @@ export default function CaptureOptions({
             }}
             disabled={capturing}>
             {editing ? <RefreshCcw /> : <ScanLine />}
-            {capturing ? "截图中…" : (editing ? "重新截图" : "开始截图")}
+            {capturing ? t("screenshot:capturing") : (t((editing) ? "screenshot:captureAgain" : "screenshot:startScreenshot"))}
           </button>
 
           <button
             type="button"
             className={`${buttonStyle} ${styles.more}`}
-            aria-label="截图选项"
-            title="延时、固定尺寸、重复上次区域"
+            aria-label={t("screenshot:captureOptions")}
+            title={t("screenshot:delayFixedSizeOrRepeatLastRegion")}
             ref={buttonRef}
             aria-haspopup="dialog"
             aria-expanded={open}
@@ -131,7 +136,7 @@ export default function CaptureOptions({
           id={id}
           alignParent
           className={styles.panel}
-          label="截图选项"
+          label={t("screenshot:captureOptions")}
           close={close}>
           <CaptureForm
             cancel={() => {

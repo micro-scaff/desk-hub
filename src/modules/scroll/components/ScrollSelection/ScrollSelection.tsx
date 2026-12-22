@@ -6,6 +6,7 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
 import useAnnotationTools from "@/shared/capture/hooks/useAnnotationTools";
 import Board from "@/shared/capture/components/Board/Board";
 import {
@@ -92,20 +93,20 @@ export default function ScrollSelection({
       {selection && (
         <div className={styles.panel}>
           <span>
-            {valid ? "框选可滚动的正文区域" : "选区至少需要 80 × 120 像素"}
+            {t((valid) ? "scroll:selectTheScrollableContentArea" : "scroll:selectionMustBeAtLeast80120Pixels")}
           </span>
 
           <button
             className="btn"
             onClick={api.cancel}>
-            取消
+            {t("scroll:cancel")}
           </button>
 
           <button
             className="btn primary"
             onClick={begin}
             disabled={!valid}>
-            开始滚动
+            {t("scroll:startScrolling")}
           </button>
         </div>
       )}

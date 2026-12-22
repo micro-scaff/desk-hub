@@ -3,6 +3,8 @@ import {
   X
 } from "lucide-react";
 
+import t from "@/i18";
+
 import styles from "./ToolSearch.module.css";
 
 interface IProps {
@@ -18,7 +20,9 @@ export default function SearchHeader({
 }: IProps): React.JSX.Element {
   return (
     <header className={styles.header}>
-      <h2 id="library-title">工具箱</h2>
+      <h2 id="library-title">
+        {t("common:toolbox")}
+      </h2>
 
       <div className={styles.search}>
         <Search
@@ -28,9 +32,9 @@ export default function SearchHeader({
         <input
           type="text"
           role="searchbox"
-          aria-label="搜索工具"
+          aria-label={t("common:searchTools")}
           aria-controls="tool-matches"
-          placeholder={manage ? "搜索已收藏的工具" : "搜索全部工具或分类"}
+          placeholder={t((manage) ? "common:searchFavoriteTools" : "common:searchAllToolsOrCategories")}
           autoComplete="off"
           value={query}
           onChange={event => {
@@ -39,8 +43,8 @@ export default function SearchHeader({
 
         {query ? (
           <button
-            title="清空搜索"
-            aria-label="清空搜索"
+            title={t("common:clearSearch")}
+            aria-label={t("common:clearSearch")}
             onClick={() => {
               return setQuery("");
             }}>
@@ -56,8 +60,8 @@ export default function SearchHeader({
       </div>
 
       <button
-        title="关闭 (Esc)"
-        aria-label="关闭全部工具"
+        title={t("common:closeEsc")}
+        aria-label={t("common:closeAllTools")}
         onClick={close}>
         <X
           size={19}

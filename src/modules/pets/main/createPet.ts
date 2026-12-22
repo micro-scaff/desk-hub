@@ -6,6 +6,8 @@ import type {
   Rectangle
 } from "electron";
 
+import t from "@/i18";
+
 import type IPetWindowHost from "./IPetWindowHost";
 
 /**
@@ -18,7 +20,7 @@ export default function createPet(bounds: Rectangle, host: IPetWindowHost): Brow
   const win = new BrowserWindow({
     ...bounds,
     webPreferences: host.webPreferences,
-    title: "桌面宠物",
+    title: t("pets:desktopPets"),
     show: false,
     transparent: true,
     backgroundColor: "#00000000",

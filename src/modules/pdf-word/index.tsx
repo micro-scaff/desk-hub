@@ -1,6 +1,4 @@
-import {
-  toolNames
-} from "@/shared/contracts/tools";
+import t from "@/i18";
 import {
   PdfWorkspace
 } from "@/shared/pdf/components";
@@ -27,9 +25,9 @@ export default function PdfWord({
     <PdfWorkspace
       active={active}
       job={job}
-      title={toolNames["pdf-word"]}
-      hint="按阅读顺序生成可编辑的 DOCX 段落。复杂版面、图表和批注不会原样保留。"
-      action="导出 Word"
+      title={t("tools:pdf-word")}
+      hint={t("pdf-word:createEditableDOCXParagraphsInReadingOrderComplex")}
+      action={t("pdf-word:exportWord")}
       ocr
       convert={async task => {
         const pages = await readSelection(items[0], options, task);

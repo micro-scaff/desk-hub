@@ -2,6 +2,7 @@ import {
   useState
 } from "react";
 
+import t from "@/i18";
 import {
   filterTools
 } from "@/shared/contracts/tools";
@@ -55,7 +56,7 @@ export default function useLibrary(visible: TToolId[], favorites: TToolId[]): IL
 
     results = ids.length > 0 ? [
       {
-        label: query.trim() ? "搜索结果" : "侧边栏顺序",
+        label: t((query.trim()) ? "common:searchResults" : "common:sidebarOrder"),
         ids
       }
     ] : [];

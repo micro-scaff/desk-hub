@@ -1,0 +1,11 @@
+{
+  "placeTwoPhotosInOrderOnOneA4": "两张照片按顺序排在一张 A4 纸上。请先裁去证件外的背景，避免打印后尺寸偏小。",
+  "purposeWatermarkOptional": "用途水印（可选）",
+  "eGForEmploymentRegistrationOnly": "例如「仅用于入职登记」",
+  "theCardFrameIs85654Mm": "卡片框为 85.6 × 54 mm，等比适应。打印 PDF 时请选择实际大小。",
+  "frontAndBackLayout": "正反面排版",
+  "selectTheFrontThenTheBackReorderingIs": "先选正面，再选背面，支持调整顺序",
+  "twoIDImagesAreRequired": "需要两张证件图片",
+  "rotateClockwise": "顺时针旋转",
+  "rotate": "旋转{{value1}}"
+}

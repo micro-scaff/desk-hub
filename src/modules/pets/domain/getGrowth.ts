@@ -1,4 +1,4 @@
-/** 将累计经验换算为成长阶段及本阶段进度。 */
+import t from "@/i18";
 import {
   clamp
 } from "@/shared/utils/geometry";
@@ -17,6 +17,7 @@ interface IGrowth {
  * @param xp 宠物累计获得的经验值。
  * @returns 阶段编号、显示名称、本阶段经验与本阶段所需经验。
  */
+/** 将累计经验换算为成长阶段及本阶段进度。 */
 export default function getGrowth(xp: number): IGrowth {
   const {
     growing, adult
@@ -25,7 +26,7 @@ export default function getGrowth(xp: number): IGrowth {
   if (xp < growing) {
     return {
       stage: 0,
-      label: "幼年期",
+      label: t("pets:youngStage"),
       current: Math.max(0, xp),
       target: growing
     };
@@ -35,7 +36,7 @@ export default function getGrowth(xp: number): IGrowth {
 
   return {
     stage: mature ? 2 : 1,
-    label: mature ? "成年期" : "成长期",
+    label: t((mature) ? "pets:adultStage" : "pets:growingStage"),
     current: clamp(xp, growing, adult) - growing,
     target: adult - growing
   };

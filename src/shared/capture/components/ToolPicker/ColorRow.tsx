@@ -5,6 +5,8 @@ import {
   useRef
 } from "react";
 
+import t from "@/i18";
+
 import type {
   IToolPickerProps
 } from "../../types";
@@ -61,7 +63,9 @@ export default function ColorRow({
           <WheelButton
             key={color}
             aria-label={label}
-            title={`${label}，滚轮调整不透明度，方向键排序`}
+            title={t("common:scrollToAdjustOpacityArrowKeysToReorder", {
+              value1: label
+            })}
             aria-pressed={current === color}
             style={{
               backgroundColor: color

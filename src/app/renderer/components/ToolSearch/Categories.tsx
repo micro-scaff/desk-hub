@@ -5,6 +5,8 @@ import {
   Star
 } from "lucide-react";
 
+import groupLabel from "@/i18/groupLabel";
+import t from "@/i18";
 import {
   toolGroups
 } from "@/shared/contracts/tools";
@@ -50,7 +52,7 @@ export default function Categories({
 
   return (
     <nav
-      aria-label="工具分类"
+      aria-label={t("common:toolCategories")}
       className={styles.categories}>
       {sections.map(({
         label, count, icon
@@ -61,7 +63,7 @@ export default function Categories({
           <button
             type="button"
             key={label}
-            aria-label={label}
+            aria-label={groupLabel(label)}
             aria-pressed={category === label}
             aria-controls="tool-matches"
             onClick={() => {
@@ -71,7 +73,7 @@ export default function Categories({
               size={17}
               aria-hidden />
 
-            {label}
+            {groupLabel(label)}
 
             <span>
               {count}
@@ -86,7 +88,8 @@ export default function Categories({
         <Settings2
           size={17}
           aria-hidden />
-        工具管理
+
+        {t("common:toolManagement")}
 
         <ArrowUpRight
           size={15}

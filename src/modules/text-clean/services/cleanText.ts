@@ -1,3 +1,4 @@
+import t from "@/i18";
 import type ITextResult from "@/shared/utils/text/ITextResult";
 
 /** 先统一换行符，再处理行内空白，去重时保留首次出现的顺序。 */
@@ -43,6 +44,8 @@ export default function cleanText(input: string, options: ReadonlySet<string>): 
 
   return {
     output,
-    summary: input === output ? "文字未变化" : `已清理 · 共 ${output.length} 字`
+    summary: input === output ? t("text-clean:unchanged") : t("text-clean:summary", {
+      count: output.length
+    })
   };
 }

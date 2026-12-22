@@ -11,6 +11,8 @@ import {
   Trash2
 } from "lucide-react";
 
+import t from "@/i18";
+
 import type {
   ITask
 } from "../../types";
@@ -62,7 +64,7 @@ export default function TaskList({
   return (
     <ul
       className={styles.list}
-      aria-label="待办列表">
+      aria-label={t("tasks:taskList")}>
       {items.map(item => {
         const late = !item.done && Date.parse(item.due) <= now;
 
@@ -100,7 +102,11 @@ export default function TaskList({
               </time>
             )}
 
-            {selected ? <span className={styles.editing}>正在编辑</span> : (
+            {selected ? (
+              <span className={styles.editing}>
+                {t("tasks:editing")}
+              </span>
+            ) : (
               <div
                 className={styles.actions}
                 data-confirming={removing === item.id}
@@ -121,23 +127,25 @@ export default function TaskList({
                   <>
                     <button
                       className={styles.confirm}
-                      aria-label={`确认删除待办：${item.title}`}
+                      aria-label={t("tasks:confirmDeleteTask", {
+                        value1: String(item.title)
+                      })}
                       aria-disabled={busy}
                       onClick={async () => {
                         if (!busy && await remove(item)) {
                           setRemoving(undefined);
                         }
                       }}>
-                      确认删除
+                      {t("tasks:confirmDeletion")}
                     </button>
 
                     <button
                       disabled={busy}
-                      title="取消删除 (Esc)"
+                      title={t("tasks:cancelDeletionEsc")}
                       onClick={() => {
                         setRemoving(undefined);
                       }}>
-                      取消
+                      {t("tasks:cancel")}
                     </button>
                   </>
                 ) : (
@@ -148,8 +156,10 @@ export default function TaskList({
                         edit(item.id);
                       }}
                       data-edit
-                      title="编辑待办"
-                      aria-label={`编辑待办：${item.title}`}>
+                      title={t("tasks:editTask")}
+                      aria-label={t("tasks:editTask2", {
+                        value1: String(item.title)
+                      })}>
                       <Pencil
                         size={16}
                         aria-hidden />
@@ -161,8 +171,10 @@ export default function TaskList({
                       onClick={() => {
                         setRemoving(item.id);
                       }}
-                      title="删除待办"
-                      aria-label={`删除待办：${item.title}`}>
+                      title={t("tasks:deleteTask")}
+                      aria-label={t("tasks:deleteTask2", {
+                        value1: String(item.title)
+                      })}>
                       <Trash2
                         size={16}
                         aria-hidden />

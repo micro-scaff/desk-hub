@@ -11,6 +11,7 @@ import {
   Presentation
 } from "lucide-react";
 
+import t from "@/i18";
 import type {
   TAnnotation
 } from "@/shared/capture/utils/drawing";
@@ -80,19 +81,19 @@ export default function Workspace({
   const buttons = [
     {
       key: "whiteboard",
-      label: "新建白板",
+      label: t("screenshot:newWhiteboard"),
       short: "白板",
       icon: Presentation
     },
     {
       key: "history",
-      label: "截图历史",
+      label: t("screenshot:screenshotHistory"),
       short: "历史",
       icon: History
     },
     {
       key: "pins",
-      label: "贴图管理",
+      label: t("screenshot:pinManager"),
       short: "贴图管理",
       icon: compact ? PanelsTopLeft : Pin
     }
@@ -138,7 +139,10 @@ export default function Workspace({
     <>
       {compact ? actions : (
         <header className={page.header}>
-          <h1>屏幕截图</h1>
+          <h1>
+            {t("screenshot:screenshot")}
+          </h1>
+
           {actions}
         </header>
       )}

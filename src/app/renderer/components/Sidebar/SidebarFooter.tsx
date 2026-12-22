@@ -6,6 +6,8 @@ import {
   Settings
 } from "lucide-react";
 
+import t from "@/i18";
+
 import SidebarError from "./SidebarError";
 import styles from "./Sidebar.module.css";
 
@@ -31,16 +33,18 @@ export default function SidebarFooter({
       <button
         type="button"
         aria-current={current ? "page" : undefined}
-        aria-label="设置"
-        data-tip={update ? "设置 · 有可用更新" : "设置"}
-        aria-description={update ? "关于页面有可用更新" : undefined}
+        aria-label={t("common:settings")}
+        data-tip={t((update) ? "common:settingsUpdateAvailable" : "common:settings")}
+        aria-description={update ? t("common:anUpdateIsAvailableOnTheAboutPage") : undefined}
         onClick={open}>
         <Settings
           size={21}
           strokeWidth={1.8}
           aria-hidden />
 
-        <span className={styles.name}>设置</span>
+        <span className={styles.name}>
+          {t("common:settings")}
+        </span>
 
         {update && (
           <i
@@ -51,7 +55,7 @@ export default function SidebarFooter({
 
       {failed && (
         <SidebarError
-          error="未能保存侧边栏设置，请重试。"
+          error={t("common:couldNotSaveSidebarSettingsPleaseTryAgain")}
           dismiss={() => {
             setFailed(false);
           }} />

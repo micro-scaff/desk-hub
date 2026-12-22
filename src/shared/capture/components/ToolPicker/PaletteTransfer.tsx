@@ -6,6 +6,8 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
+
 import type {
   IToolPickerProps
 } from "../../types";
@@ -44,7 +46,7 @@ export default function PaletteTransfer({
 
       setPreview(parsePalette(data));
     } catch {
-      setError("无效文件。请选择 16 KB 以内、含名称和 1 至 24 个 HEX 色值的调色板 JSON。");
+      setError(t("common:invalidFileChooseAPaletteJSONUnder16"));
     }
   }
 
@@ -61,7 +63,7 @@ export default function PaletteTransfer({
 
       await window.deskHub.saveFile(bytes, `${name}.json`);
     } catch {
-      setError("无法导出调色板，请重试。");
+      setError(t("common:cannotExportPaletteTryAgain"));
     }
   }
 
@@ -69,7 +71,7 @@ export default function PaletteTransfer({
     <>
       <div>
         <input
-          aria-label="调色板名称"
+          aria-label={t("common:paletteName")}
           type="text"
           key={name}
           defaultValue={name}
@@ -91,7 +93,7 @@ export default function PaletteTransfer({
           onClick={() => {
             return inputRef.current?.click();
           }}>
-          导入
+          {t("common:import")}
         </button>
 
         <input
@@ -114,16 +116,16 @@ export default function PaletteTransfer({
           onClick={() => {
             return void share();
           }}>
-          导出
+          {t("common:export")}
         </button>
       </div>
 
       {preview && (
         <div className={styles.preview}>
           <strong>
-            用「
+            {t("common:replaceTheCurrentPaletteWith")}
             {preview.name}
-            」替换当前调色板？
+            {t("common:text")}
           </strong>
 
           <div>
@@ -143,7 +145,7 @@ export default function PaletteTransfer({
             onClick={() => {
               return setPreview(undefined);
             }}>
-            取消
+            {t("common:cancel")}
           </button>
 
           <button
@@ -152,7 +154,7 @@ export default function PaletteTransfer({
               savePrefs(preview);
               setPreview(undefined);
             }}>
-            确认导入
+            {t("common:confirmImport")}
           </button>
         </div>
       )}

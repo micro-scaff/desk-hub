@@ -7,6 +7,7 @@ import {
   ScanLine
 } from "lucide-react";
 
+import t from "@/i18";
 import type IOutputSettings from "@/shared/contracts/capture/IOutputSettings";
 import {
   describeError
@@ -75,7 +76,8 @@ export default function Capture(): React.JSX.Element {
         <ScanLine
           size={18}
           aria-hidden />
-        截屏与贴图
+
+        {t("common:screenshotsPins")}
       </h2>
 
       <div className={settings.group}>
@@ -83,7 +85,7 @@ export default function Capture(): React.JSX.Element {
           <p
             role="status"
             className={styles.notice}>
-            正在读取截屏与贴图设置…
+            {t("common:loadingScreenshotAndPinSettings")}
           </p>
         )}
 
@@ -100,7 +102,7 @@ export default function Capture(): React.JSX.Element {
                 onClick={() => {
                   void run(output.settings());
                 }}>
-                重新读取
+                {t("common:reloadSettings")}
               </button>
             )}
           </div>
@@ -110,14 +112,19 @@ export default function Capture(): React.JSX.Element {
           <>
             <label className={settings.row}>
               <span>
-                <span>截图时隐藏主窗口</span>
-                <small>关闭时按屏幕原样截图。滚动截图始终隐藏主窗口。</small>
+                <span>
+                  {t("common:hideMainWindowDuringCapture")}
+                </span>
+
+                <small>
+                  {t("common:whenDisabledCaptureTheScreenAsShownScrolling")}
+                </small>
               </span>
 
               <input
                 type="checkbox"
                 role="switch"
-                aria-label="截图时隐藏主窗口"
+                aria-label={t("common:hideMainWindowDuringCapture")}
                 checked={prefs.hideMainWindow}
                 disabled={busy}
                 onChange={event => {
@@ -135,8 +142,13 @@ export default function Capture(): React.JSX.Element {
             {!window.deskHub.mac && (
               <label className={settings.row}>
                 <span>
-                  <span>配合 Listary 保存</span>
-                  <small>另存为时暂时隐藏截屏浮层或当前贴图</small>
+                  <span>
+                    {t("common:saveWithListary")}
+                  </span>
+
+                  <small>
+                    {t("common:temporarilyHideTheScreenshotOverlayOrPinWhen")}
+                  </small>
                 </span>
 
                 <input

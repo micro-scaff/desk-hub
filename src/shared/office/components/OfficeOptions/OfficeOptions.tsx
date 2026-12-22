@@ -2,6 +2,7 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
 import {
   ImagePanel,
   Segments,
@@ -23,15 +24,15 @@ interface IOptionsProps {
 const sizes = [
   {
     value: 1600,
-    label: "标准 · 长边 1600 px"
+    label: t("common:standardLongEdge1600Px")
   },
   {
     value: 2400,
-    label: "高清 · 长边 2400 px"
+    label: t("common:highLongEdge2400Px")
   },
   {
     value: 3840,
-    label: "超清 · 长边 3840 px"
+    label: t("common:ultraLongEdge3840Px")
   }
 ];
 
@@ -49,22 +50,22 @@ const formats = [
 const layouts = [
   {
     value: "single",
-    label: "每页一张"
+    label: t("common:oneImagePerPage")
   },
   {
     value: "long",
-    label: "合并成长图"
+    label: t("common:mergeIntoLongImage")
   }
 ];
 
 const destinations = [
   {
     value: "zip",
-    label: "ZIP 压缩包"
+    label: t("common:zipArchive")
   },
   {
     value: "folder",
-    label: "指定文件夹"
+    label: t("common:selectedFolder")
   }
 ];
 
@@ -76,7 +77,7 @@ export default function OfficeOptions({
   } = job;
 
   return (
-    <ImagePanel title="处理选项">
+    <ImagePanel title={t("common:processingOptions")}>
       <p
         className={styles.engine}
         role="status">
@@ -88,14 +89,14 @@ export default function OfficeOptions({
         disabled={busy}>
         <label>
           <span>
-            {items.length > 1 ? "当前文档页码" : "页码范围"}
+            {t((items.length > 1) ? "common:currentDocumentPage" : "common:pageRange")}
           </span>
 
           <input
             type="text"
             disabled={!current}
             value={current?.range ?? ""}
-            placeholder="全部页，例如 1-3, 5"
+            placeholder={t("common:allPagesEG135")}
             onChange={event => {
               range(event.target.value);
             }} />
@@ -104,7 +105,7 @@ export default function OfficeOptions({
         {images && (
           <>
             <Segments
-              label="图片格式"
+              label={t("common:imageFormat")}
               options={formats}
               value={options.format}
               onChange={format => {
@@ -114,10 +115,12 @@ export default function OfficeOptions({
               }} />
 
             <label>
-              <span>清晰度</span>
+              <span>
+                {t("common:quality")}
+              </span>
 
               <Select
-                label="清晰度"
+                label={t("common:quality")}
                 value={options.edge}
                 options={sizes}
                 disabled={busy}
@@ -129,7 +132,7 @@ export default function OfficeOptions({
             </label>
 
             <Segments
-              label="图片布局"
+              label={t("common:imageLayout")}
               value={options.long ? "long" : "single"}
               options={layouts}
               onChange={value => {
@@ -139,14 +142,16 @@ export default function OfficeOptions({
               }} />
 
             {options.long && (
-              <p>每份文档按页码顺序等宽拼接，长图过大时自动缩小。</p>
+              <p>
+                {t("common:eachDocumentIsStitchedInPageOrderAt")}
+              </p>
             )}
           </>
         )}
 
         {(images || items.length > 1) && (
           <Segments
-            label="多个结果保存到"
+            label={t("common:saveMultipleResultsTo")}
             value={options.folder ? "folder" : "zip"}
             options={destinations}
             onChange={value => {

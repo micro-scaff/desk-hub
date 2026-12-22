@@ -2,13 +2,13 @@ import {
   useRef,
   useState
 } from "react";
-import type {
-  JSX
-} from "react";
 
+import i18next from "i18next";
 import {
   CalendarDays
 } from "lucide-react";
+
+import t from "@/i18";
 
 import {
   TaskEmpty,
@@ -29,13 +29,13 @@ import type {
 } from "./types";
 import styles from "./tasks.module.css";
 
-const dateLabel = new Intl.DateTimeFormat("zh-CN", {
+const dateLabel = new Intl.DateTimeFormat(i18next.language ?? "zh-CN", {
   month: "long",
   day: "numeric",
   weekday: "long"
 });
 
-export default function Tasks(): JSX.Element {
+export default function Tasks(): React.JSX.Element {
   const [
     filter,
     setFilter
@@ -93,13 +93,15 @@ export default function Tasks(): JSX.Element {
   return (
     <section className={styles.root}>
       <header className={styles.header}>
-        <h1>待办事项</h1>
+        <h1>
+          {t("tasks:tasks")}
+        </h1>
 
         {busy && !message && (
           <span
             role="status"
             className={styles.pending}>
-            正在处理待办…
+            {t("tasks:processingTasks")}
           </span>
         )}
 
@@ -145,7 +147,7 @@ export default function Tasks(): JSX.Element {
             <button
               className="btn"
               onClick={retry}>
-              重新加载
+              {t("tasks:reload")}
             </button>
           )}
         </p>

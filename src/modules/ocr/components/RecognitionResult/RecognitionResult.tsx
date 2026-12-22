@@ -7,6 +7,7 @@ import {
   ScanText
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   ImagePanel,
   ImagePanelRow,
@@ -28,7 +29,9 @@ export default function RecognitionResult({
   return (
     <ImagePanel>
       <ImagePanelRow>
-        <span>识别结果</span>
+        <span>
+          {t("ocr:recognitionResult")}
+        </span>
 
         {retry && (
           <button
@@ -37,7 +40,7 @@ export default function RecognitionResult({
             className="btn"
             onClick={retry}>
             <RefreshCw />
-            重新识别
+            {t("ocr:recognizeAgain")}
           </button>
         )}
       </ImagePanelRow>
@@ -47,8 +50,8 @@ export default function RecognitionResult({
         aria-busy={busy}>
         {retry && !busy ? (
           <textarea
-            aria-label="识别结果"
-            placeholder="可在这里编辑识别结果"
+            aria-label={t("ocr:recognitionResult")}
+            placeholder={t("ocr:editTheRecognizedTextHere")}
             value={text}
             spellCheck={false}
             onChange={event => {
@@ -57,7 +60,7 @@ export default function RecognitionResult({
         ) : (
           <ResultHint
             busy={busy}
-            message={busy ? "正在识别图片中的文字…" : "导入图片后自动识别，结果可直接编辑"} />
+            message={t((busy) ? "ocr:recognizingTextInTheImage" : "ocr:recognitionStartsAfterImportingAnImageResultsCan")} />
         )}
       </div>
 
@@ -67,11 +70,13 @@ export default function RecognitionResult({
             size={16}
             aria-hidden />
 
-          {busy ? "正在本地识别…" : "本地识别"}
+          {t((busy) ? "ocr:recognizingLocally" : "ocr:localOCR")}
         </small>
 
         <small>
-          {`${text.length} 字`}
+          {t("ocr:characters", {
+            value1: String(text.length)
+          })}
         </small>
       </ImagePanelRow>
     </ImagePanel>

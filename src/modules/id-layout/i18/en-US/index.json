@@ -1,0 +1,11 @@
+{
+  "placeTwoPhotosInOrderOnOneA4": "Place two photos in order on one A4 sheet. Crop the background outside the ID first to avoid undersized prints.",
+  "purposeWatermarkOptional": "Purpose watermark (optional)",
+  "eGForEmploymentRegistrationOnly": "e.g. For employment registration only",
+  "theCardFrameIs85654Mm": "The card frame is 85.6 × 54 mm with proportional fit. Print the PDF at actual size.",
+  "frontAndBackLayout": "Front and back layout",
+  "selectTheFrontThenTheBackReorderingIs": "Select the front, then the back. Reordering is supported.",
+  "twoIDImagesAreRequired": "Two ID images are required",
+  "rotateClockwise": "Rotate clockwise",
+  "rotate": "Rotate {{value1}}"
+}

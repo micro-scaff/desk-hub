@@ -1,0 +1,15 @@
+{
+  "placeholder": "Paste ID numbers, one per line",
+  "hint": "One 18-digit Chinese resident ID per line. Checks format, birth date and checksum locally without verifying identity online.",
+  "details": "Show birth date and gender",
+  "onlyErrors": "Show invalid entries only",
+  "reveal": "Show full numbers",
+  "invalidFormat": "Invalid number format",
+  "invalidBirth": "Invalid birth date",
+  "invalidChecksum": "Invalid checksum",
+  "male": "Male",
+  "female": "Female",
+  "passed": "Valid",
+  "noInvalidEntries": "No invalid numbers to display",
+  "summary": "{{passed}} valid · {{errors}} invalid"
+}

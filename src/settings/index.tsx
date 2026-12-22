@@ -12,6 +12,8 @@ import {
   CircleCheck
 } from "lucide-react";
 
+import t from "@/i18";
+
 import {
   Appearance,
   DataTransfer,
@@ -95,7 +97,7 @@ export default function Preferences({
       return true;
     } catch (error) {
       setStatus("idle");
-      setError(String(error).includes("快捷键") ? "快捷键已被占用或系统不支持，请换一个组合。" : "设置保存失败，请重试。");
+      setError(t((String(error).includes("快捷键")) ? "common:shortcutIsInUseOrUnsupportedChooseAnother" : "common:couldNotSaveSettingsTryAgain"));
 
       return false;
     }
@@ -114,14 +116,16 @@ export default function Preferences({
           <button
             type="button"
             className="btn"
-            aria-label="返回"
-            title={onBack ? "返回" : "请先启用工具"}
+            aria-label={t("common:back")}
+            title={t((onBack) ? "common:back" : "common:enableAToolFirst")}
             disabled={!onBack}
             onClick={onBack}>
             <ArrowLeft aria-hidden />
           </button>
 
-          <h1>设置</h1>
+          <h1>
+            {t("common:settings")}
+          </h1>
         </div>
 
         {error ? (

@@ -6,6 +6,8 @@ import {
   useState
 } from "react";
 
+import t from "@/i18";
+
 import type {
   TLoginItem
 } from "../../schema";
@@ -65,9 +67,9 @@ export default function LoginItem({
       setState(result);
       const failed = (enabled && result === "disabled") || (enabled === false && result === "enabled");
 
-      setError(failed ? "更改未生效，请检查系统登录项设置。" : "");
+      setError(failed ? t("common:changeNotAppliedCheckSystemLoginItemSettings") : "");
     } catch {
-      setError(enabled === undefined ? "无法读取登录项，请重新打开设置。" : "无法更改开机启动，请重试。");
+      setError(t((enabled === undefined) ? "common:cannotReadLoginItemsReopenSettings" : "common:cannotChangeLaunchAtLoginTryAgain"));
     } finally {
       pendingRef.current = false;
     }
@@ -91,7 +93,9 @@ export default function LoginItem({
   return (
     <label className={settings.row}>
       <span>
-        <span>开机启动</span>
+        <span>
+          {t("common:launchAtLogin")}
+        </span>
 
         <small
           id={hintId}
@@ -103,7 +107,7 @@ export default function LoginItem({
       <input
         type="checkbox"
         role="switch"
-        aria-label="开机启动"
+        aria-label={t("common:launchAtLogin")}
         aria-describedby={hintId}
         checked={state === "enabled"}
         disabled={busy || !state || state === "development" || state === "unsupported"}

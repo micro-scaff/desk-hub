@@ -6,6 +6,7 @@ import {
   Check
 } from "lucide-react";
 
+import t from "@/i18";
 import markdownSummary from "@/shared/markdown/utils/markdownSummary";
 
 import type {
@@ -51,8 +52,10 @@ export default function TaskContent({
         <button
           type="button"
           data-preview
-          title="查看描述"
-          aria-label={`查看待办描述：${item.title}`}
+          title={t("tasks:viewDescription")}
+          aria-label={t("tasks:viewTaskDescription", {
+            value1: String(item.title)
+          })}
           disabled={busy || editing}
           onClick={preview}>
           {markdownSummary(item.description)}

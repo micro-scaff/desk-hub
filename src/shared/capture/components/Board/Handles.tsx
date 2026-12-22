@@ -3,6 +3,8 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
+
 import type {
   IPoint
 } from "../../utils/geometry";
@@ -93,7 +95,7 @@ export default function Handles({
               return (
                 <span
                   key={node}
-                  title="拖动节点"
+                  title={t("common:dragPoint")}
                   style={at(p)}
                   data-node={index} />
               );
@@ -124,7 +126,7 @@ export default function Handles({
             <div key={mark.id}>
               <span
                 data-node="scale"
-                title="缩放标注"
+                title={t("common:resizeAnnotation")}
                 style={at(rotatePoint(
                     {
                       x: x + w,
@@ -136,13 +138,13 @@ export default function Handles({
 
               <span
                 data-node="rotate"
-                title="旋转标注"
+                title={t("common:rotateAnnotation")}
                 style={at(turn)} />
 
               {mark.tool === "lens" && (
                 <span
                   data-node="sample"
-                  title="移动放大镜取样点"
+                  title={t("common:moveMagnifierSamplePoint")}
                   style={at(mark.sample ?? center)} />
               )}
             </div>

@@ -62,6 +62,9 @@ function listen<T>(channel: string, callback: (value: T) => void): () => void {
 }
 
 const deskHub = {
+  language: (): Promise<"zh-CN" | "en-US"> => {
+    return ipcRenderer.invoke("app:language");
+  },
   calendarHolidays,
   markdown,
   office,

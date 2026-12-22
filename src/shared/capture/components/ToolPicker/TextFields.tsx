@@ -2,6 +2,7 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
 import {
   ColorField
 } from "@/shared/components";
@@ -17,7 +18,7 @@ export default function TextFields({
   return (
     <>
       <NumberField
-        label="字号"
+        label={t("common:fontSize")}
         min={6}
         max={500}
         value={ink.fontSize ?? 18}
@@ -29,7 +30,7 @@ export default function TextFields({
 
       {kind === "badge" ? (
         <NumberField
-          label={objects.length > 0 ? "序号" : "下个序号"}
+          label={t((objects.length > 0) ? "common:sequence" : "common:nextNumber")}
           min={1}
           max={99_999}
           value={ink.counter ?? 1}
@@ -41,10 +42,12 @@ export default function TextFields({
       ) : (
         <>
           <label>
-            <span>底色</span>
+            <span>
+              {t("common:background")}
+            </span>
 
             <ColorField
-              label="底色"
+              label={t("common:background")}
               value={ink.background ?? "#ffffff"}
               onChange={background => {
                 return change({
@@ -55,7 +58,7 @@ export default function TextFields({
           </label>
 
           <NumberField
-            label="底色 %"
+            label={t("common:background2")}
             max={100}
             value={Math.round((ink.backgroundOpacity ?? 0) * 100)}
             change={value => {
@@ -65,7 +68,7 @@ export default function TextFields({
             }} />
 
           <NumberField
-            label="内边距"
+            label={t("common:padding")}
             max={100}
             value={ink.padding ?? 4}
             change={padding => {
@@ -75,10 +78,12 @@ export default function TextFields({
             }} />
 
           <label>
-            <span>描边</span>
+            <span>
+              {t("common:outline")}
+            </span>
 
             <ColorField
-              label="描边"
+              label={t("common:outline")}
               value={ink.outline ?? "#ffffff"}
               onChange={outline => {
                 return change({
@@ -89,7 +94,7 @@ export default function TextFields({
           </label>
 
           <NumberField
-            label="描边宽度"
+            label={t("common:outlineWidth")}
             max={50}
             value={ink.outlineWidth ?? 2}
             change={outlineWidth => {

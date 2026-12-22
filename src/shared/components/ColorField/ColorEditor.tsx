@@ -5,18 +5,15 @@ import type {
   PointerEvent
 } from "react";
 
+import t from "@/i18";
 import {
   isHex
 } from "@/theme/defaults";
 
+import type IProps from "./IProps";
 import formatColor from "./formatColor";
 import parseColor from "./parseColor";
 import styles from "./ColorField.module.css";
-
-interface IProps {
-  value: string;
-  apply: (color: string) => void;
-}
 
 const colors = [
   "#ffffff",
@@ -83,7 +80,7 @@ export default function ColorEditor({
         style={{
           backgroundColor: `hsl(${hue}, 100%, 50%)`
         }}
-        aria-label="左右调整饱和度，上下调整明度"
+        aria-label={t("common:leftRightAdjustsSaturationUpDownAdjustsBrightness")}
         aria-description={color}
         onPointerDown={event => {
           event.currentTarget.setPointerCapture(event.pointerId);
@@ -116,7 +113,7 @@ export default function ColorEditor({
       <input
         type="range"
         className={styles.hue}
-        aria-label="色相"
+        aria-label={t("common:hue")}
         min={0}
         max={360}
         value={hue}
@@ -153,7 +150,7 @@ export default function ColorEditor({
           value={text}
           maxLength={8}
           spellCheck={false}
-          aria-label="十六进制颜色"
+          aria-label={t("common:hexColor")}
           aria-invalid={!valid}
           onFocus={event => {
             event.currentTarget.select();
@@ -188,11 +185,15 @@ export default function ColorEditor({
           onClick={() => {
             apply(color);
           }}>
-          应用
+          {t("common:apply")}
         </button>
       </div>
 
-      {!valid && <small role="alert">请输入六位色值，如 #8050C7</small>}
+      {!valid && (
+        <small role="alert">
+          {t("common:enterASixDigitHexColorEG2")}
+        </small>
+      )}
     </>
   );
 }

@@ -6,6 +6,7 @@ import type {
   ReactNode
 } from "react";
 
+import t from "@/i18";
 import webLink from "@/shared/contracts/capture/webLink";
 
 import styles from "./MarkdownPreview.module.css";
@@ -86,16 +87,20 @@ export default function MarkdownLink({
                 setError(true);
               });
             }}>
-            打开网页
+            {t("common:openWebPage")}
           </button>
 
           <button
             type="button"
             onClick={close}>
-            取消
+            {t("common:cancel")}
           </button>
 
-          {error && <span role="alert">无法打开网页，请检查地址。</span>}
+          {error && (
+            <span role="alert">
+              {t("common:cannotOpenThePageCheckTheAddress")}
+            </span>
+          )}
         </span>
       )}
     </span>

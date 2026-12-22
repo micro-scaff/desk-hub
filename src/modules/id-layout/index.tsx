@@ -7,12 +7,10 @@ import {
   RotateCw
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   ImageCollection
 } from "@/shared/components";
-import {
-  toolNames
-} from "@/shared/contracts/tools";
 import useComposition from "@/shared/hooks/useComposition";
 import {
   canvasPage
@@ -75,12 +73,12 @@ export default function IdLayout({
   return (
     <ImageCollection
       job={job}
-      title={toolNames["id-layout"]}
-      panel="正反面排版"
+      title={t("tools:id-layout")}
+      panel={t("id-layout:frontAndBackLayout")}
       format="PDF"
       ready={items.length === 2}
-      hint="先选正面，再选背面，支持调整顺序"
-      empty="需要两张证件图片"
+      hint={t("id-layout:selectTheFrontThenTheBackReorderingIs")}
+      empty={t("id-layout:twoIDImagesAreRequired")}
       list={{
         label: index => {
           return index === 0 ? "正面" : "背面";
@@ -89,8 +87,10 @@ export default function IdLayout({
           return (
             <button
               type="button"
-              title="顺时针旋转"
-              aria-label={`旋转${label}`}
+              title={t("id-layout:rotateClockwise")}
+              aria-label={t("id-layout:rotate", {
+                value1: String(label)
+              })}
               onClick={() => {
                 rotate(id);
               }}>

@@ -1,0 +1,11 @@
+{
+  "copied": "已复制",
+  "saved": "已保存",
+  "importAPDFAndExtractTextToEdit": "导入 PDF 并提取文字后，可在这里编辑结果",
+  "extractedText": "提取结果",
+  "editTheExtractedTextHere": "提取后的文字可在这里编辑",
+  "copy": "复制",
+  "saveTXT": "保存 TXT",
+  "pagesWithoutATextLayerUseLocalOCR": "没有文字层的页面将使用本地 OCR 识别。",
+  "extractText": "提取文字"
+}

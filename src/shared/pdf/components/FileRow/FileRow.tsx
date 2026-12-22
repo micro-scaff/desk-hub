@@ -13,6 +13,8 @@ import {
   X
 } from "lucide-react";
 
+import t from "@/i18";
+
 import type {
   IQueueItem
 } from "../../types";
@@ -83,15 +85,19 @@ export default function FileRow({
         </strong>
 
         <small>
-          {`${images ? "" : `${pages} 页 · `}${Math.ceil(file.size / 1024)} KB`}
+          {`${images ? "" : t("common:pages3", {
+            value1: String(pages)
+          })}${Math.ceil(file.size / 1024)} KB`}
         </small>
       </div>
 
       {items.length > 1 && (
         <>
           <button
-            title="上移"
-            aria-label={`上移 ${file.name}`}
+            title={t("common:moveUp")}
+            aria-label={t("common:moveUp3", {
+              value1: String(file.name)
+            })}
             disabled={busy || index === 0}
             onClick={() => {
               return move(-1);
@@ -100,8 +106,10 @@ export default function FileRow({
           </button>
 
           <button
-            title="下移"
-            aria-label={`下移 ${file.name}`}
+            title={t("common:moveDown")}
+            aria-label={t("common:moveDown3", {
+              value1: String(file.name)
+            })}
             disabled={busy || index === items.length - 1}
             onClick={() => {
               return move(1);
@@ -112,8 +120,10 @@ export default function FileRow({
       )}
 
       <button
-        title="移除"
-        aria-label={`移除 ${file.name}`}
+        title={t("common:remove")}
+        aria-label={t("common:remove3", {
+          value1: String(file.name)
+        })}
         disabled={busy}
         onClick={() => {
           return update(items.toSpliced(index, 1));

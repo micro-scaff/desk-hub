@@ -1,0 +1,13 @@
+{
+  "hint": "Clean up text copied from websites, PDFs and tables. Combine rules while keeping the original.",
+  "trim": "Trim each line",
+  "blanks": "Remove empty lines",
+  "spaces": "Merge repeated spaces",
+  "noSpaces": "Remove all spaces",
+  "hidden": "Remove invisible characters",
+  "halfWidth": "Convert full-width letters and numbers",
+  "unique": "Remove duplicate lines",
+  "join": "Join into one line",
+  "unchanged": "Text unchanged",
+  "summary": "Cleaned · {{count}} characters"
+}

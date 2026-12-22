@@ -7,6 +7,7 @@ import {
   RotateCcw
 } from "lucide-react";
 
+import t from "@/i18";
 import imageFileName from "@/shared/utils/imageFileName";
 
 import settings from "../../Settings.module.css";
@@ -34,8 +35,15 @@ export default function SaveDirectory({
     <div className={settings.row}>
       <div className={styles.details}>
         <div className={styles.heading}>
-          <span>截图保存目录</span>
-          {usingDefault && <span className={styles.badge}>默认</span>}
+          <span>
+            {t("common:screenshotSaveFolder")}
+          </span>
+
+          {usingDefault && (
+            <span className={styles.badge}>
+              {t("common:default")}
+            </span>
+          )}
         </div>
 
         {directory ? (
@@ -45,11 +53,15 @@ export default function SaveDirectory({
             {directory}
           </small>
         ) : (
-          <small role="alert">系统图片目录暂不可用，请更改保存目录</small>
+          <small role="alert">
+            {t("common:systemPicturesFolderIsUnavailableChooseAnotherSave")}
+          </small>
         )}
 
         <small>
-          {`命名格式 yyyyMMddHHmmss.png，示例 ${example}`}
+          {t("common:namingFormatYyyyMMddHHmmssPngEG", {
+            value1: String(example)
+          })}
         </small>
       </div>
 
@@ -61,7 +73,7 @@ export default function SaveDirectory({
             return void run(output.openDirectory());
           }}>
           <FolderOpen aria-hidden />
-          打开
+          {t("common:open")}
         </button>
 
         <button
@@ -70,13 +82,13 @@ export default function SaveDirectory({
           onClick={() => {
             return void run(output.chooseDirectory());
           }}>
-          更改
+          {t("common:change")}
         </button>
 
         <button
           className={styles.restore}
-          title="恢复默认目录"
-          aria-label="恢复默认目录"
+          title={t("common:restoreDefaultFolder")}
+          aria-label={t("common:restoreDefaultFolder")}
           disabled={busy || usingDefault}
           onClick={() => {
             return void run(output.resetDirectory());

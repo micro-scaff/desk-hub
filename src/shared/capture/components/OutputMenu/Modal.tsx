@@ -13,6 +13,8 @@ import {
   X
 } from "lucide-react";
 
+import t from "@/i18";
+
 import styles from "./Modal.module.css";
 
 interface IProps {
@@ -46,8 +48,8 @@ export default function Modal({
       <button
         autoFocus={inline}
         type="button"
-        title="关闭"
-        aria-label="关闭"
+        title={t("common:close")}
+        aria-label={t("common:close")}
         onClick={close}>
         <X size={18} />
       </button>

@@ -3,12 +3,10 @@ import {
   useState
 } from "react";
 
+import t from "@/i18";
 import {
   ImageCollection
 } from "@/shared/components";
-import {
-  toolNames
-} from "@/shared/contracts/tools";
 import useComposition from "@/shared/hooks/useComposition";
 import {
   canvasBytes
@@ -57,8 +55,8 @@ export default function Stitch({
   return (
     <ImageCollection
       job={job}
-      title={toolNames.stitch}
-      panel="拼接设置"
+      title={t("tools:stitch")}
+      panel={t("stitch:stitchingSettings")}
       format="PNG"
       ready={job.queue.items.length >= 2}>
       <StitchOptions

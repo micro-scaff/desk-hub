@@ -1,0 +1,15 @@
+{
+  "placeholder": "粘贴身份证号码，每行一个",
+  "hint": "每行一个 18 位居民身份证号。仅本地校验格式、出生日期和校验码，不联网核验身份。",
+  "details": "显示出生日期与性别",
+  "onlyErrors": "仅列出异常",
+  "reveal": "显示完整号码",
+  "invalidFormat": "号码格式错误",
+  "invalidBirth": "出生日期错误",
+  "invalidChecksum": "校验码错误",
+  "male": "男",
+  "female": "女",
+  "passed": "通过",
+  "noInvalidEntries": "没有需要列出的异常号码",
+  "summary": "通过 {{passed}} 条 · 异常 {{errors}} 条"
+}

@@ -3,6 +3,8 @@ import {
   Circle
 } from "lucide-react";
 
+import t from "@/i18";
+
 import type {
   IAppointment,
   ICalendarDay,
@@ -61,20 +63,26 @@ export default function MonthStats({
       className={styles.stats}
       data-compact={compact}
       role="group"
-      aria-label="所选月份统计">
-      {!compact && `${month} 月`}
+      aria-label={t("calendar:selectedMonthStatistics")}>
+      {!compact && t("calendar:monthValue", {
+        value1: month
+      })}
 
-      <span title={workdays.estimated ? "该年暂无完整调休安排，按普通工作日及参考标记估算" : "包含节假日和调休安排"}>
-        {workdays.estimated ? "工作日约" : "工作日"}
+      <span title={t((workdays.estimated) ? "calendar:completeHolidayAdjustmentsAreUnavailableEstimatedUsingWeekdays" : "calendar:includesHolidaysAndWorkdayAdjustments")}>
+        {t((workdays.estimated) ? "calendar:estimatedWorkdays" : "calendar:workdays")}
 
         <b>
-          {`${workdays.count} 天`}
+          {t("calendar:days", {
+            value1: String(workdays.count)
+          })}
         </b>
       </span>
 
       {count !== undefined && (
         <span className={styles.appointment}>
-          <span>日程</span>
+          <span>
+            {t("calendar:events")}
+          </span>
 
           <b>
             {count}
@@ -90,7 +98,8 @@ export default function MonthStats({
               strokeWidth={3.5}
               color="var(--pending-task)"
               aria-hidden />
-            待完成
+
+            {t("calendar:pending")}
 
             <b>
               {pending}
@@ -103,7 +112,8 @@ export default function MonthStats({
               strokeWidth={3}
               color="var(--done-task)"
               aria-hidden />
-            已完成
+
+            {t("calendar:completed")}
 
             <b>
               {done}

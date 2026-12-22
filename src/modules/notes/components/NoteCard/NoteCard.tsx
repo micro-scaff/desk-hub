@@ -6,10 +6,13 @@ import type {
   JSX
 } from "react";
 
+import i18next from "i18next";
 import {
   Pin,
   Trash2
 } from "lucide-react";
+
+import t from "@/i18";
 
 import type {
   INote
@@ -55,8 +58,10 @@ export default function NoteCard({
       }}>
       <button
         className={styles.paper}
-        title="在桌面打开便签"
-        aria-label={`在桌面打开便签：${summary}`}
+        title={t("notes:openNoteOnDesktop")}
+        aria-label={t("notes:openNoteOnDesktop2", {
+          value1: summary
+        })}
         disabled={busy}
         onClick={open}>
         <span data-empty={!item.text.trim()}>
@@ -91,12 +96,12 @@ export default function NoteCard({
             {item.pinned && (
               <Pin
                 size={14}
-                aria-label="已置顶"
+                aria-label={t("notes:pinned")}
                 role="img" />
             )}
 
-            <time title="上次修改时间">
-              {new Date(item.modified).toLocaleString("zh-CN", {
+            <time title={t("notes:lastModified")}>
+              {new Date(item.modified).toLocaleString(i18next.language ?? "zh-CN", {
                 dateStyle: "short",
                 timeStyle: "short"
               })}
@@ -107,12 +112,14 @@ export default function NoteCard({
         <button
           ref={triggerRef}
           disabled={busy}
-          title={confirming ? "取消删除 (Esc)" : "删除便签"}
-          aria-label={confirming ? "取消删除" : `删除便签：${summary}`}
+          title={t((confirming) ? "notes:cancelDeletionEsc" : "notes:deleteNote")}
+          aria-label={confirming ? t("notes:cancelDeletion") : t("notes:deleteNote2", {
+            value1: summary
+          })}
           onClick={() => {
             setConfirming(!confirming);
           }}>
-          {confirming ? "取消" : (
+          {confirming ? t("notes:cancel") : (
             <Trash2
               size={16}
               aria-hidden />
@@ -123,13 +130,17 @@ export default function NoteCard({
           <>
             <button
               className={styles.confirm}
-              aria-label={`确认删除便签：${summary}`}
+              aria-label={t("notes:confirmDeleteNote", {
+                value1: summary
+              })}
               disabled={busy}
               onClick={remove}>
-              确认删除
+              {t("notes:confirmDeletion")}
             </button>
 
-            <span role="status">删除后无法恢复</span>
+            <span role="status">
+              {t("notes:deletionCannotBeUndone")}
+            </span>
           </>
         )}
       </footer>

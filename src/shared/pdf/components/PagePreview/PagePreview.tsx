@@ -11,6 +11,7 @@ import {
   ChevronRight
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   CanvasPreview
 } from "@/shared/components";
@@ -48,16 +49,16 @@ export default function PagePreview({
       {canvas ? (
         <CanvasPreview
           canvas={canvas}
-          label="PDF 页面预览" />
+          label={t("common:pdfPagePreview")} />
       ) : (
         <p className={styles.pending}>
-          {failed ? "无法预览当前页" : "正在加载预览…"}
+          {t((failed) ? "common:cannotPreviewTheCurrentPage" : "common:loadingPreview")}
         </p>
       )}
 
       <div className={styles.controls}>
         <button
-          aria-label="上一页"
+          aria-label={t("common:previousPage")}
           className="btn"
           disabled={page <= 1}
           onClick={() => {
@@ -71,7 +72,7 @@ export default function PagePreview({
         </span>
 
         <button
-          aria-label="下一页"
+          aria-label={t("common:nextPage")}
           className="btn"
           disabled={page >= item.pages}
           onClick={() => {

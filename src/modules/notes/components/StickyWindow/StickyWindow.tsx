@@ -6,6 +6,7 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
 import {
   describeError
 } from "@/shared/utils/image";
@@ -70,7 +71,7 @@ export default function StickyWindow(): JSX.Element {
           <button
             className="btn"
             onClick={window.deskHub.notes.close}>
-            关闭
+            {t("notes:close")}
           </button>
 
           <button
@@ -79,7 +80,7 @@ export default function StickyWindow(): JSX.Element {
               setMessage("");
               setAttempt(attempt + 1);
             }}>
-            重新加载
+            {t("notes:reload")}
           </button>
         </div>
       )}

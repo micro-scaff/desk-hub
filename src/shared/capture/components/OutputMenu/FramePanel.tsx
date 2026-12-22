@@ -6,6 +6,7 @@ import type {
   RefObject
 } from "react";
 
+import t from "@/i18";
 import {
   ColorField,
   Slider
@@ -83,7 +84,7 @@ export default function FramePanel({
           onClick={() => {
             return change(frameStyle);
           }}>
-          重置样式
+          {t("common:resetStyle")}
         </button>
       </div>
 
@@ -121,7 +122,9 @@ export default function FramePanel({
 
             {color && (
               <ColorField
-                label={`${name}颜色`}
+                label={t("common:color", {
+                  value1: String(name)
+                })}
                 value={style[color]}
                 onChange={value => {
                   return change({

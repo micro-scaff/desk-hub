@@ -12,6 +12,8 @@ import {
   ZoomOut
 } from "lucide-react";
 
+import t from "@/i18";
+
 import type {
   IPoint
 } from "../../utils/geometry";
@@ -99,7 +101,7 @@ export default function ImagePreview({
 
         <small>
           {zoom ? <ZoomOut aria-hidden /> : <ZoomIn aria-hidden />}
-          点击图片
+          {t("common:clickImage")}
           {action}
         </small>
       </div>

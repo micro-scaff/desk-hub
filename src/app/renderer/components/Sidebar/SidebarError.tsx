@@ -2,6 +2,8 @@ import {
   X
 } from "lucide-react";
 
+import t from "@/i18";
+
 import styles from "./SidebarError.module.css";
 
 interface IProps {
@@ -19,7 +21,7 @@ export default function SidebarError({
       {error}
 
       <button
-        aria-label="关闭错误提示"
+        aria-label={t("common:dismissError")}
         onClick={dismiss}>
         <X size={16} />
       </button>

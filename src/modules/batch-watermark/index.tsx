@@ -3,12 +3,10 @@ import {
   useState
 } from "react";
 
+import t from "@/i18";
 import {
   ImageCollection
 } from "@/shared/components";
-import {
-  toolNames
-} from "@/shared/contracts/tools";
 import useComposition from "@/shared/hooks/useComposition";
 import {
   canvasBytes
@@ -69,8 +67,8 @@ export default function BatchWatermark({
   return (
     <ImageCollection
       job={job}
-      title={toolNames["batch-watermark"]}
-      panel="统一水印"
+      title={t("tools:batch-watermark")}
+      panel={t("batch-watermark:unifiedWatermark")}
       format={job.queue.items.length > 1 ? "ZIP" : "PNG"}
       ready={Boolean(mark) && !editing}
       list={{

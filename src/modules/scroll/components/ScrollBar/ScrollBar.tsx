@@ -6,6 +6,8 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
+
 import styles from "./ScrollBar.module.css";
 
 /** 控制条不占用目标应用的滚轮事件，用户可在原窗口中自由滚动。 */
@@ -34,7 +36,7 @@ export default function ScrollBar(): JSX.Element {
         onClick={() => {
           return api.stopScroll(false);
         }}>
-        取消
+        {t("scroll:cancel")}
       </button>
 
       <button
@@ -42,7 +44,7 @@ export default function ScrollBar(): JSX.Element {
         onClick={() => {
           return api.stopScroll(true);
         }}>
-        完成
+        {t("scroll:done")}
       </button>
     </div>
   );

@@ -6,6 +6,7 @@ import {
   Download
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   ImageWorkspace
 } from "@/shared/components";
@@ -36,7 +37,7 @@ export default function OfficeWorkspace({
 
   const engine = useOfficeEngine(active);
 
-  const label = output.kind === "pdf" ? "导出 PDF" : "导出图片";
+  const label = t(output.kind === "pdf" ? "common:exportPdf" : "common:exportImages");
 
   return (
     <ImageWorkspace
@@ -44,7 +45,7 @@ export default function OfficeWorkspace({
       sidebar
       status={(
         <span role="status">
-          {job.progress || "本地处理"}
+          {job.progress || t("common:localProcessing")}
         </span>
       )}
       error={job.error}
@@ -52,7 +53,7 @@ export default function OfficeWorkspace({
         <button
           className="btn"
           onClick={job.cancel}>
-          取消
+          {t("common:cancel")}
         </button>
       ) : (
         <button
@@ -70,7 +71,7 @@ export default function OfficeWorkspace({
         job={job} />
 
       <OfficeOptions
-        detail={engine?.detail ?? "正在检测 LibreOffice…"}
+        detail={engine?.detail ?? t("common:checkingLibreOffice")}
         images={output.kind === "images"}
         hint={hint}
         job={job} />

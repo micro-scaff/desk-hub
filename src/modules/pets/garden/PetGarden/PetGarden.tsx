@@ -12,6 +12,8 @@ import {
   Monitor
 } from "lucide-react";
 
+import t from "@/i18";
+
 import type {
   IPet,
   IPetReaction,
@@ -75,20 +77,26 @@ export default function PetGarden({
         type="button"
         className={styles.roam}
         role="switch"
-        aria-label={`${pet.name}的桌面漫游`}
-        title={pet.roaming ? `让${pet.name}回家` : `让${pet.name}在桌面跑动`}
+        aria-label={t("pets:desktopRoaming", {
+          value1: String(pet.name)
+        })}
+        title={t((pet.roaming) ? "pets:sendHome" : "pets:letRoamTheDesktop", {
+          value1: String(pet.name)
+        })}
         aria-checked={pet.roaming}
         disabled={busy}
         onClick={toggle}>
         <Monitor size={16} />
-        桌面漫游
+        {t("pets:desktopRoaming2")}
         <span />
       </button>
 
       <button
         className={styles.pet}
         type="button"
-        aria-label={`摸摸${pet.name}`}
+        aria-label={t("pets:pet", {
+          value1: String(pet.name)
+        })}
         data-stage={stage}
         onClick={() => {
           setTouch(value => {

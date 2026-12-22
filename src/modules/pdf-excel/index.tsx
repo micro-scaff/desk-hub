@@ -1,6 +1,4 @@
-import {
-  toolNames
-} from "@/shared/contracts/tools";
+import t from "@/i18";
 import {
   PdfWorkspace
 } from "@/shared/pdf/components";
@@ -29,9 +27,9 @@ export default function PdfExcel({
     <PdfWorkspace
       active={active}
       job={job}
-      title={toolNames["pdf-excel"]}
-      hint="每页生成一张工作表。按文字间距推断列，扫描页按识别出的空白分列，请核对复杂表格。"
-      action="导出 Excel"
+      title={t("tools:pdf-excel")}
+      hint={t("pdf-excel:eachPageBecomesAWorksheetColumnsAreInferred")}
+      action={t("pdf-excel:exportExcel")}
       ocr
       convert={async task => {
         const pages = await readSelection(items[0], options, task, tableLayout);

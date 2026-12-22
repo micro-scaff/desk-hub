@@ -7,12 +7,15 @@ import type {
   JSX
 } from "react";
 
+import i18next from "i18next";
 import {
   FileCheck2,
   FileText,
   Trash2,
   Undo2
 } from "lucide-react";
+
+import t from "@/i18";
 
 import ResultHint from "../../ResultHint/ResultHint";
 import styles from "./TextPanel.module.css";
@@ -86,14 +89,16 @@ export default function TextPanel({
         </h2>
 
         <span>
-          {`${value.length.toLocaleString("zh-CN")} 字`}
+          {t("common:characters", {
+            value1: String(value.length.toLocaleString(i18next.language ?? "zh-CN"))
+          })}
         </span>
 
         {undo && (
           <button
             type="button"
             disabled={disabled}
-            title="恢复上一次清空或导入前的原文"
+            title={t("common:restoreTheOriginalTextBeforeTheLastClear")}
             onClick={() => {
               undo();
               textRef.current?.focus();
@@ -101,7 +106,8 @@ export default function TextPanel({
             <Undo2
               size={14}
               aria-hidden />
-            恢复原文
+
+            {t("common:restoreOriginal")}
           </button>
         )}
 
@@ -117,7 +123,8 @@ export default function TextPanel({
             <Trash2
               size={14}
               aria-hidden />
-            清空
+
+            {t("common:clear")}
           </button>
         )}
       </div>
@@ -147,7 +154,7 @@ export default function TextPanel({
           <div
             role="status"
             className={styles.drop}>
-            {value ? "松开以替换原文，导入后可恢复" : "松开以导入文本"}
+            {t((value) ? "common:dropToReplaceOriginalTextTheOriginalCan" : "common:dropToImportText")}
           </div>
         )}
       </div>

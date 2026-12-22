@@ -9,9 +9,10 @@ import {
   Search
 } from "lucide-react";
 
+import groupLabel from "@/i18/groupLabel";
+import t from "@/i18";
 import {
-  filterTools,
-  toolNames
+  filterTools
 } from "@/shared/contracts/tools";
 
 import type {
@@ -60,13 +61,20 @@ export default function ToolSettings({
           <LayoutGrid
             size={18}
             aria-hidden />
-          工具管理
+
+          {t("common:toolManagement")}
         </h2>
 
         <span
           role="status"
           aria-atomic="true">
-          {query ? `匹配 ${matches.length} 项，已启用 ${count} 项` : `已启用 ${count} / ${matches.length}`}
+          {query ? t("common:matchesEnabled", {
+            value1: String(matches.length),
+            value2: String(count)
+          }) : t("common:enabled", {
+            value1: String(count),
+            value2: String(matches.length)
+          })}
         </span>
 
         <label className={styles.search}>
@@ -78,8 +86,8 @@ export default function ToolSettings({
             type="search"
             ref={inputRef}
             value={search}
-            aria-label="搜索工具或分类"
-            placeholder="搜索工具或分类"
+            aria-label={t("common:searchToolsOrCategories")}
+            placeholder={t("common:searchToolsOrCategories")}
             onChange={event => {
               setSearch(event.target.value);
             }}
@@ -100,7 +108,7 @@ export default function ToolSettings({
             size={16}
             aria-hidden />
 
-          所有工具均已停用。启用任意工具后，即可返回工作区。
+          {t("common:allToolsAreDisabledEnableAToolTo")}
         </p>
       )}
 
@@ -109,10 +117,12 @@ export default function ToolSettings({
         className={settings.group}>
         {groups.length === 0 && (
           <div className={styles.empty}>
-            <span>未找到匹配的工具</span>
+            <span>
+              {t("common:noMatchingToolsFound2")}
+            </span>
 
             <button onClick={clearSearch}>
-              清除搜索
+              {t("common:clearSearch2")}
             </button>
           </div>
         )}
@@ -129,7 +139,7 @@ export default function ToolSettings({
               key={label}
               className={styles.section}>
               <h3>
-                {label}
+                {groupLabel(label)}
 
                 <span>
                   {`${active} / ${ids.length}`}
@@ -141,7 +151,7 @@ export default function ToolSettings({
                   <label
                     key={id}
                     className={styles.option}>
-                    {toolNames[id]}
+                    {t(`tools:${id}`)}
 
                     <input
                       type="checkbox"

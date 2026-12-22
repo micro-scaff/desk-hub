@@ -9,6 +9,7 @@ import {
   Download
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   CanvasPreview,
   ImageWorkspace,
@@ -36,17 +37,17 @@ export default function Portrait({
     setZoom
   ] = useState(false);
 
-  const format = settings.format === "pdf" ? "导出 PDF" : "导出照片";
+  const format = t(settings.format === "pdf" ? "common:exportPdf" : "common:exportPhoto");
 
   const resolution = canvas ? `${canvas.width} × ${canvas.height} px` : "";
 
   return (
     <ImageWorkspace
-      title="证件照制作"
+      title={t("id-photo:idPhotoMaker")}
       sidebar
       status={(
         <span role="status">
-          {output.saved ? "已保存" : resolution}
+          {output.saved ? t("id-photo:saved") : resolution}
         </span>
       )}
       error={error}
@@ -56,7 +57,7 @@ export default function Portrait({
           disabled={!canvas || output.saving}
           onClick={output.save}>
           <Download />
-          {output.saving ? "正在保存…" : format}
+          {output.saving ? t("id-photo:saving") : format}
         </button>
       )}>
       <ImportArea
@@ -66,18 +67,18 @@ export default function Portrait({
           importPhoto(next);
         }}
         onError={setError}
-        hint="选择光线均匀、轮廓清晰的单人正面照">
+        hint={t("id-photo:selectAWellLitFrontFacingPortraitOf")}>
         {hasInput &&
           (canvas ? (
             <CanvasPreview
               canvas={canvas}
-              label="证件照效果"
+              label={t("id-photo:idPhotoPreview")}
               zoom={zoom} />
           ) : (
             <div
               className={styles.loading}
               role="status">
-              {busy ? "正在本地处理…" : "请更换图片或调整设置"}
+              {t((busy) ? "id-photo:processingLocally" : "id-photo:replaceTheImageOrAdjustSettings")}
             </div>
           ))}
       </ImportArea>

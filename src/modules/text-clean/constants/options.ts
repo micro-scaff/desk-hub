@@ -1,3 +1,5 @@
+import t from "@/i18";
+
 const options = {
 
   // 删除全部空格与合并连续空格互斥。
@@ -5,16 +7,16 @@ const options = {
     "noSpaces",
     "spaces"
   ],
-  hint: "适合从网页、PDF 和表格复制的文字。可组合规则，原文始终保留。",
+  hint: t("text-clean:hint"),
   options: {
-    trim: "去行首尾空白",
-    blanks: "删除空行",
-    spaces: "合并连续空格",
-    noSpaces: "删除全部空格",
-    hidden: "清除不可见字符",
-    halfWidth: "全角英数转半角",
-    unique: "按行去重",
-    join: "合并为一行"
+    trim: t("text-clean:trim"),
+    blanks: t("text-clean:blanks"),
+    spaces: t("text-clean:spaces"),
+    noSpaces: t("text-clean:noSpaces"),
+    hidden: t("text-clean:hidden"),
+    halfWidth: t("text-clean:halfWidth"),
+    unique: t("text-clean:unique"),
+    join: t("text-clean:join")
   },
   defaults: [
     "trim",

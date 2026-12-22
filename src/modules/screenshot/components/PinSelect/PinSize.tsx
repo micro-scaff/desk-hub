@@ -5,6 +5,8 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
+
 import type IPinState from "../../types/IPinState";
 import styles from "./PinSelect.module.css";
 
@@ -71,7 +73,9 @@ export default function PinSize({
             });
       }}>
       <label>
-        <span>宽</span>
+        <span>
+          {t("screenshot:width")}
+        </span>
 
         <input
           required
@@ -88,7 +92,9 @@ export default function PinSize({
       </label>
 
       <label>
-        <span>高</span>
+        <span>
+          {t("screenshot:height")}
+        </span>
 
         <input
           required
@@ -116,11 +122,15 @@ export default function PinSize({
             }
           }} />
 
-        <span>锁定比例</span>
+        <span>
+          {t("screenshot:lockRatio")}
+        </span>
       </label>
 
       <label>
-        <span>缩放 %</span>
+        <span>
+          {t("screenshot:scale")}
+        </span>
 
         <input
           type="number"
@@ -141,14 +151,14 @@ export default function PinSize({
       <button
         className="btn primary"
         type="submit">
-        应用
+        {t("screenshot:apply")}
       </button>
 
       <button
         className="btn"
         type="button"
         onClick={cancel}>
-        取消
+        {t("screenshot:cancel")}
       </button>
     </form>
   );

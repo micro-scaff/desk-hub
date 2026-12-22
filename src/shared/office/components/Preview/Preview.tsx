@@ -13,6 +13,7 @@ import {
   ZoomOut
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   CanvasPreview
 } from "@/shared/components";
@@ -62,18 +63,20 @@ export default function Preview({
       {canvas ? (
         <CanvasPreview
           canvas={canvas}
-          label={`第 ${page} 页预览`}
+          label={t("common:previewPage", {
+            value1: String(page)
+          })}
           zoom={zoom} />
       ) : (
         <p className={styles.pending}>
-          {error || "正在加载预览…"}
+          {error || t("common:loadingPreview")}
         </p>
       )}
 
       <div className={styles.controls}>
         <button
           className="btn"
-          aria-label="上一页"
+          aria-label={t("common:previousPage")}
           disabled={page === 1}
           onClick={() => {
             setPage(page - 1);
@@ -86,7 +89,7 @@ export default function Preview({
           type="number"
           min={1}
           max={pages}
-          aria-label="预览页码"
+          aria-label={t("common:previewPage2")}
           defaultValue={page}
           onBlur={event => {
             const field = event.target;
@@ -109,7 +112,7 @@ export default function Preview({
 
         <button
           className="btn"
-          aria-label="下一页"
+          aria-label={t("common:nextPage")}
           disabled={page === pages}
           onClick={() => {
             setPage(page + 1);
@@ -119,8 +122,8 @@ export default function Preview({
 
         <button
           className="btn"
-          aria-label={zoom ? "适应窗口" : "放大预览"}
-          title={zoom ? "适应窗口" : "放大预览"}
+          aria-label={t((zoom) ? "common:fitWindow" : "common:enlargePreview")}
+          title={t((zoom) ? "common:fitWindow" : "common:enlargePreview")}
           disabled={!canvas}
           onClick={() => {
             setZoom(!zoom);

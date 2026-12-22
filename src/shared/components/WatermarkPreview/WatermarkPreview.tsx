@@ -8,6 +8,7 @@ import type {
   RefObject
 } from "react";
 
+import t from "@/i18";
 import {
   getCanvasContext
 } from "@/shared/utils/image";
@@ -92,7 +93,10 @@ export default function WatermarkPreview({
     <div className={styles.preview}>
       <canvas
         ref={ref}
-        aria-label={movable ? `水印预览，水平 ${Math.round(position.x * 100)}%，垂直 ${Math.round(position.y * 100)}%，使用方向键调整位置` : "水印预览"}
+        aria-label={movable ? t("common:watermarkPreviewHorizontalVerticalUseArrowKeysTo", {
+          value1: String(Math.round(position.x * 100)),
+          value2: String(Math.round(position.y * 100))
+        }) : t("common:watermarkPreview")}
         tabIndex={movable ? 0 : undefined}
         width={Math.max(1, Math.round(width * ratio))}
         height={Math.max(1, Math.round(height * ratio))}

@@ -10,6 +10,7 @@ import {
   Undo2
 } from "lucide-react";
 
+import t from "@/i18";
 import useAnnotationHistory from "@/shared/capture/hooks/useAnnotationHistory";
 import useAnnotationTools from "@/shared/capture/hooks/useAnnotationTools";
 import type {
@@ -68,7 +69,7 @@ export default function PinEditor({
   return (
     <div
       className={styles.editor}
-      aria-label="贴图标注"
+      aria-label={t("screenshot:pinAnnotation")}
       aria-busy={busy}
       inert={busy}
       onContextMenu={event => {
@@ -83,7 +84,7 @@ export default function PinEditor({
           <div
             className={toolbarStyles.row}
             role="toolbar"
-            aria-label="标注工具"
+            aria-label={t("screenshot:annotationTools")}
             onKeyDown={navigateAnnotationBar}>
             <ToolPicker
               {...tools}
@@ -94,20 +95,20 @@ export default function PinEditor({
             <div
               className={toolbarStyles.history}
               role="group"
-              aria-label="标注记录">
+              aria-label={t("screenshot:annotationHistory")}>
               <button
                 onClick={undo}
                 disabled={!undo}
-                title="撤销"
-                aria-label="撤销">
+                title={t("screenshot:undo")}
+                aria-label={t("screenshot:undo")}>
                 <Undo2 />
               </button>
 
               <button
                 onClick={redo}
                 disabled={!redo}
-                title="重做"
-                aria-label="重做">
+                title={t("screenshot:redo")}
+                aria-label={t("screenshot:redo")}>
                 <Redo2 />
               </button>
             </div>

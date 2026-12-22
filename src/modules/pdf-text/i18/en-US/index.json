@@ -1,0 +1,11 @@
+{
+  "copied": "Copied",
+  "saved": "Saved",
+  "importAPDFAndExtractTextToEdit": "Import a PDF and extract text to edit the result here",
+  "extractedText": "Extracted text",
+  "editTheExtractedTextHere": "Edit the extracted text here",
+  "copy": "Copy",
+  "saveTXT": "Save TXT",
+  "pagesWithoutATextLayerUseLocalOCR": "Pages without a text layer use local OCR.",
+  "extractText": "Extract text"
+}

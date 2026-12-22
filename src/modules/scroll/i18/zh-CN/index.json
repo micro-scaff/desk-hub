@@ -1,0 +1,20 @@
+{
+  "cancel": "取消",
+  "done": "完成",
+  "selectTheScrollableContentArea": "框选可滚动的正文区域",
+  "selectionMustBeAtLeast80120Pixels": "选区至少需要 80 × 120 像素",
+  "startScrolling": "开始滚动",
+  "capturing": "截图中…",
+  "captureAgain": "重新截图",
+  "dismissError": "关闭错误提示",
+  "scrollingScreenshot": "滚动截图",
+  "startScrollingScreenshot": "开始滚动截图",
+  "scrollDownToCaptureACompleteLongImage": "向下滚动，截取完整长图",
+  "selectContent": "框选正文",
+  "avoidFixedHeadersAndToolbarsInPagesOr": "避开网页或文档中固定的页眉和工具栏。",
+  "scrollHalfAPage": "半页滚动",
+  "scrollContinuouslyByHalfTheSelectionHeightIf": "按选区高度的一半连续下滚。未对齐时回滚半页，再按提示继续。",
+  "finishCapture": "完成截图",
+  "clickDoneInTheFloatingWindowToAnnotate": "点击浮窗的「完成」，即可标注、复制或保存长图。",
+  "theEditorOpensAutomaticallyAfter3MinutesCanceling": "3 分钟后自动进入编辑器。取消会丢弃本次截图。"
+}

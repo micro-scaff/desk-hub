@@ -11,37 +11,39 @@ import {
   SlidersHorizontal
 } from "lucide-react";
 
+import t from "@/i18";
+
 import styles from "./SettingsNav.module.css";
 
 const sections = [
   {
     id: "appearance",
-    label: "外观",
+    label: t("common:appearance"),
     icon: Palette
   },
   {
     id: "general",
-    label: "通用",
+    label: t("common:general"),
     icon: SlidersHorizontal
   },
   {
     id: "capture",
-    label: "截屏与贴图",
+    label: t("common:screenshotsPins"),
     icon: ScanLine
   },
   {
     id: "tools",
-    label: "工具管理",
+    label: t("common:toolManagement"),
     icon: LayoutGrid
   },
   {
     id: "data",
-    label: "数据迁移",
+    label: t("common:dataMigration"),
     icon: Database
   },
   {
     id: "about",
-    label: "关于",
+    label: t("common:about"),
     icon: Info
   }
 ] as const;
@@ -90,7 +92,7 @@ export default function SettingsNav({
       role="tablist"
       aria-orientation="vertical"
       onKeyDown={move}
-      aria-label="设置分类">
+      aria-label={t("common:settingsCategories")}>
       {sections.map(({
         id, label, icon
       }) => {
@@ -113,7 +115,12 @@ export default function SettingsNav({
               aria-hidden />
 
             {label}
-            {id === "about" && update && <span className={styles.update}>新版本</span>}
+
+            {id === "about" && update && (
+              <span className={styles.update}>
+                {t("common:newVersion")}
+              </span>
+            )}
           </button>
         );
       })}

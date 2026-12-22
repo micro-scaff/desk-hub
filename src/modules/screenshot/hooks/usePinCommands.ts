@@ -4,6 +4,7 @@ import {
   useState
 } from "react";
 
+import t from "@/i18";
 import {
   describeError
 } from "@/shared/utils/image";
@@ -66,7 +67,7 @@ export default function usePinCommands(state: IPinState | undefined, decoded: bo
                 await window.deskHub.copyImage(await pin.image());
               }
 
-              setNotice("已复制");
+              setNotice(t("screenshot:copied"));
 
               return;
             }
@@ -138,7 +139,7 @@ export default function usePinCommands(state: IPinState | undefined, decoded: bo
               const view = await pin.adjust(action, delta);
 
               if (action === "toggle") {
-                setNotice(view.pinned ? "已置顶" : "已取消置顶");
+                setNotice(view.pinned ? t("screenshot:pinned") : "已取消置顶");
               } else {
                 setNotice(action === "opacity" ? `不透明度 ${Math.round(view.opacity * 100)}%` : `${Math.round(view.scale * 100)}%`);
               }

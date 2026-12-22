@@ -1,0 +1,15 @@
+{
+  "recognitionResult": "识别结果",
+  "recognizeAgain": "重新识别",
+  "editTheRecognizedTextHere": "可在这里编辑识别结果",
+  "recognizingTextInTheImage": "正在识别图片中的文字…",
+  "recognitionStartsAfterImportingAnImageResultsCan": "导入图片后自动识别，结果可直接编辑",
+  "recognizingLocally": "正在本地识别…",
+  "localOCR": "本地识别",
+  "characters": "{{value1}} 字",
+  "imageToText": "图片转文字",
+  "simplifiedChineseEnglish": "简体中文 · 英文",
+  "copied": "已复制",
+  "copyText": "复制文字",
+  "supportsPNGJPGAndWebP": "支持 PNG、JPG、WebP"
+}

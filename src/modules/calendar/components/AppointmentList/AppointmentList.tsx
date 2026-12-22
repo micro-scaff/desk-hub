@@ -9,6 +9,7 @@ import {
   Trash2
 } from "lucide-react";
 
+import t from "@/i18";
 import markdownSummary from "@/shared/markdown/utils/markdownSummary";
 
 import {
@@ -37,7 +38,8 @@ export default function AppointmentList({
           size={26}
           strokeWidth={1.6}
           aria-hidden />
-        当天暂无日程
+
+        {t("calendar:noEventsForThisDay")}
 
         <button
           className={styles.create}
@@ -47,7 +49,8 @@ export default function AppointmentList({
           <Plus
             size={15}
             aria-hidden />
-          添加日程
+
+          {t("calendar:addEvent")}
         </button>
       </div>
     );
@@ -61,7 +64,9 @@ export default function AppointmentList({
             <button
               type="button"
               className={styles.open}
-              aria-label={`查看日程 ${item.title}`}
+              aria-label={t("calendar:viewEvent", {
+                value1: String(item.title)
+              })}
               onClick={() => {
                 open({
                   action: "edit",
@@ -70,7 +75,7 @@ export default function AppointmentList({
                 });
               }}>
               <time dateTime={item.time || item.date}>
-                {item.time || "全天"}
+                {item.time || t("calendar:allDay")}
               </time>
 
               <strong>
@@ -86,8 +91,10 @@ export default function AppointmentList({
 
             <button
               className={calendar.icon}
-              title="编辑日程"
-              aria-label={`编辑日程 ${item.title}`}
+              title={t("calendar:editEvent")}
+              aria-label={t("calendar:editEvent2", {
+                value1: String(item.title)
+              })}
               onClick={() => {
                 return open({
                   action: "edit",
@@ -101,8 +108,10 @@ export default function AppointmentList({
 
             <button
               className={calendar.icon}
-              title="删除日程"
-              aria-label={`删除日程 ${item.title}`}
+              title={t("calendar:deleteEvent")}
+              aria-label={t("calendar:deleteEvent2", {
+                value1: String(item.title)
+              })}
               onClick={() => {
                 return open({
                   action: "delete",

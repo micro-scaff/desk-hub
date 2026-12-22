@@ -6,6 +6,7 @@ import {
   CalendarDays
 } from "lucide-react";
 
+import t from "@/i18";
 import TimeField from "@/shared/components/TimeField/TimeField";
 
 import {
@@ -35,10 +36,10 @@ export default function AppointmentFields({
       <label className={styles.title}>
         <input
           autoFocus
-          aria-label="标题"
+          aria-label={t("calendar:title")}
           required
           maxLength={titleLimit}
-          placeholder="输入日程标题"
+          placeholder={t("calendar:enterEventTitle")}
           value={draft.title}
           onChange={event => {
             setDraft({
@@ -60,7 +61,9 @@ export default function AppointmentFields({
         </time>
 
         <label className={styles.allDay}>
-          <span>全天</span>
+          <span>
+            {t("calendar:allDay")}
+          </span>
 
           <input
             type="checkbox"
@@ -80,7 +83,7 @@ export default function AppointmentFields({
 
         {!allDay && (
           <TimeField
-            label="日程时间"
+            label={t("calendar:eventTime")}
             value={draft.time}
             disabled={saving}
             onChange={time => {

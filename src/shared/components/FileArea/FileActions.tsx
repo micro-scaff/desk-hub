@@ -13,6 +13,8 @@ import {
   Trash2
 } from "lucide-react";
 
+import t from "@/i18";
+
 import styles from "./FileArea.module.css";
 
 interface IActionProps {
@@ -52,7 +54,7 @@ export default function FileActions({
         key="confirm"
         className={styles.actions}
         role="group"
-        aria-label="清空列表"
+        aria-label={t("common:clearList")}
         onBlur={event => {
           if (!event.currentTarget.contains(event.relatedTarget)) {
             setConfirming(false);
@@ -66,21 +68,23 @@ export default function FileActions({
           event.preventDefault();
           cancel();
         }}>
-        <span>清空列表？原文件会保留。</span>
+        <span>
+          {t("common:clearTheListSourceFilesWillBeRetained")}
+        </span>
 
         <button
           autoFocus
           type="button"
           className="btn"
           onClick={cancel}>
-          取消
+          {t("common:cancel")}
         </button>
 
         <button
           type="button"
           className={`btn ${styles.clear}`}
           onClick={clear}>
-          确认清空
+          {t("common:confirmClear")}
         </button>
       </div>
     );
@@ -89,7 +93,9 @@ export default function FileActions({
   return (
     <div className={styles.actions}>
       {full ? (
-        <span role="status">已达上限，可先移除图片</span>
+        <span role="status">
+          {t("common:limitReachedRemoveAnImageFirst")}
+        </span>
       ) : (
         <button
           type="button"
@@ -106,10 +112,10 @@ export default function FileActions({
           type="button"
           className="btn"
           disabled={disabled}
-          title={window.deskHub.mac ? "粘贴图片 (⌘ V)" : "粘贴图片 (Ctrl V)"}
+          title={t((window.deskHub.mac) ? "common:pasteImageV" : "common:pasteImageCtrlV")}
           onClick={paste}>
           <Clipboard aria-hidden />
-          粘贴图片
+          {t("common:pasteImage")}
         </button>
       )}
 
@@ -123,7 +129,7 @@ export default function FileActions({
             setConfirming(true);
           }}>
           <Trash2 aria-hidden />
-          清空
+          {t("common:clear")}
         </button>
       )}
     </div>

@@ -10,6 +10,8 @@ import {
   ZoomIn
 } from "lucide-react";
 
+import t from "@/i18";
+
 import type {
   IToolPickerProps
 } from "../../types";
@@ -54,8 +56,8 @@ export default function ToolPicker({
               return (
                 <button
                   key={value}
-                  title={adjust ? "调整截图选区" : name}
-                  aria-label={adjust ? "调整选区" : name}
+                  title={adjust ? t("common:adjustScreenshotSelection") : name}
+                  aria-label={adjust ? t("common:adjustSelection") : name}
                   aria-pressed={tool === value}
                   onClick={() => {
                     return setTool(value);
@@ -73,8 +75,8 @@ export default function ToolPicker({
 
       {showLens && (
         <button
-          title="拖动画出放大镜，选中后拖动圆心取样"
-          aria-label="放大镜"
+          title={t("common:dragToCreateAMagnifierThenMoveIts")}
+          aria-label={t("common:magnifier")}
           aria-pressed={tool === "lens"}
           onClick={() => {
             return setTool("lens");

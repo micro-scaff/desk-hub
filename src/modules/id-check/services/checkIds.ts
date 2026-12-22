@@ -1,3 +1,4 @@
+import t from "@/i18";
 import type ITextResult from "@/shared/utils/text/ITextResult";
 
 import checkId from "./checkId";
@@ -40,7 +41,7 @@ export default function checkIds(input: string, options: ReadonlySet<string>): I
     const fields = [
       String(index + 1),
       shown,
-      error ?? "通过"
+      error ?? t("id-check:passed")
     ];
 
     if (options.has("details") && !error) {
@@ -51,8 +52,11 @@ export default function checkIds(input: string, options: ReadonlySet<string>): I
   }
 
   return {
-    emptyHint: errors === 0 && options.has("onlyErrors") && input.trim() ? "没有需要列出的异常号码" : undefined,
+    emptyHint: errors === 0 && options.has("onlyErrors") && input.trim() ? t("id-check:noInvalidEntries") : undefined,
     output: rows.join("\n"),
-    summary: `通过 ${total - errors} 条 · 异常 ${errors} 条`
+    summary: t("id-check:summary", {
+      passed: total - errors,
+      errors
+    })
   };
 }

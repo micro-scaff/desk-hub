@@ -7,6 +7,8 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
+
 import {
   PetCare,
   PetGarden,
@@ -100,14 +102,18 @@ export default function Pets({
     setReaction({
       kind,
       pose: action,
-      message: advanced ? `长大啦！进入${next.label}` : responses[action] + reward
+      message: advanced ? t("pets:grownUpReached", {
+        value1: String(next.label)
+      }) : responses[action] + reward
     });
   }
 
   return (
     <section className={styles.page}>
       <header className={styles.header}>
-        <h1>桌面宠物</h1>
+        <h1>
+          {t("pets:desktopPets")}
+        </h1>
 
         {home && (
           <PetSwitcher
@@ -128,7 +134,7 @@ export default function Pets({
               type="button"
               className="btn"
               onClick={retry}>
-              重试
+              {t("pets:retry")}
             </button>
           )}
         </div>
@@ -160,7 +166,11 @@ export default function Pets({
             busy={busy}
             care={care} />
         </>
-      ) : (!error && <p role="status">正在读取宠物档案…</p>)}
+      ) : (!error && (
+        <p role="status">
+          {t("pets:loadingPetProfile")}
+        </p>
+      ))}
     </section>
   );
 }

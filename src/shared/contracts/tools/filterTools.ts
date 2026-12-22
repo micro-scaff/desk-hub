@@ -1,3 +1,6 @@
+import groupLabel from "@/i18/groupLabel";
+
+import englishToolNames from "../../../i18/locales/en-US/tools.json" with { type: "json" };
 import toolGroups from "./toolGroups";
 import toolNames from "./toolNames";
 import type TToolId from "./TToolId";
@@ -70,6 +73,7 @@ export default function filterTools(query: string, visible?: TToolId[]): typeof 
 
         const terms = [
           normalize(label + toolNames[id]),
+          normalize(groupLabel(label) + englishToolNames[id]),
           id,
           id.replaceAll("-", ""),
           ...(aliases[id] ?? [])

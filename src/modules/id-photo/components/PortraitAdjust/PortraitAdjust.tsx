@@ -2,6 +2,7 @@ import type {
   ReactElement
 } from "react";
 
+import t from "@/i18";
 import Slider from "@/shared/components/Slider/Slider";
 
 import type {
@@ -36,7 +37,9 @@ export default function PortraitAdjust({
   return (
     <div className={styles.group}>
       <div className={styles.heading}>
-        <strong>调整构图</strong>
+        <strong>
+          {t("id-photo:adjustComposition")}
+        </strong>
 
         <button
           type="button"
@@ -47,7 +50,7 @@ export default function PortraitAdjust({
               y: 0
             });
           }}>
-          重置
+          {t("id-photo:reset")}
         </button>
       </div>
 

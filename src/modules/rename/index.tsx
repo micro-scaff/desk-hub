@@ -1,9 +1,4 @@
-import {
-  useRef
-} from "react";
-import type {
-  JSX
-} from "react";
+import * as React from "react";
 
 import {
   CircleAlert,
@@ -13,6 +8,8 @@ import {
   RefreshCw,
   Undo2
 } from "lucide-react";
+
+import t from "@/i18";
 
 import {
   RenameConfirm,
@@ -26,17 +23,17 @@ import styles from "./page.module.css";
 
 export default function Rename({
   active
-}: { active: boolean }): JSX.Element {
+}: { active: boolean }): React.JSX.Element {
   const {
     batch, preview, reviewing, rule, busy, error, message, update, reset, run, review
   } = useRename(active);
 
-  const refreshRef = useRef<HTMLButtonElement>(null);
+  const refreshRef = React.useRef<HTMLButtonElement>(null);
 
   const rows = preview?.rows;
 
   const conflicts = rows?.filter(row => {
-    return row.issue;
+    return Boolean(row.issue);
   }).length ?? 0;
 
   const changed = rows?.filter((row, index) => {
@@ -65,7 +62,9 @@ export default function Rename({
         cancel();
       }}>
       <header className={styles.header}>
-        <h1>批量重命名</h1>
+        <h1>
+          {t("rename:batchRename")}
+        </h1>
 
         <button
           className={batch ? "btn" : "btn primary"}
@@ -74,7 +73,7 @@ export default function Rename({
             void run("pick");
           }}>
           <Files aria-hidden />
-          {batch ? "重新选择" : "选择文件"}
+          {t((batch) ? "rename:selectAgain" : "rename:selectFiles")}
         </button>
 
         {batch && (
@@ -86,7 +85,7 @@ export default function Rename({
                 review("undo");
               }}>
               <Undo2 aria-hidden />
-              撤销上次
+              {t("rename:undoLastRename")}
             </button>
 
             <button
@@ -96,16 +95,14 @@ export default function Rename({
                 review("apply");
               }}>
               <PencilLine aria-hidden />
-              执行重命名
+              {t("rename:renameFiles")}
             </button>
           </>
         )}
       </header>
 
       <p className={styles.hint}>
-        {batch?.canUndo
-          ? "可撤销最近一次重命名。重新选择文件后，将无法撤销上一批操作。"
-          : "文件按名称排序，保留原目录和扩展名。确认后才会修改文件名。"}
+        {t((batch?.canUndo) ? "rename:theLastRenameCanBeUndoneSelectingFiles" : "rename:filesAreSortedByNameAndRetainTheir")}
       </p>
 
       <RenameRules
@@ -127,10 +124,15 @@ export default function Rename({
           }} />
       ) : (batch && (
         <div className={styles.line}>
-          <h2>文件预览</h2>
+          <h2>
+            {t("rename:filePreview")}
+          </h2>
 
           <span role="status">
-            {`共 ${batch.items.length} 个文件`}
+            {t("rename:filesTotal", {
+              value1: String(batch.items.length)
+            })}
+
             {rows && ` · ${changed} 个待修改`}
 
             {rows && conflicts > 0 && (
@@ -139,11 +141,13 @@ export default function Rename({
                   size={14}
                   aria-hidden />
 
-                {`${conflicts} 个冲突，请调整规则`}
+                {t("rename:conflictsAdjustNamingRules", {
+                  value1: String(conflicts)
+                })}
               </span>
             )}
 
-            {!rows && !error && (busy ? " · 正在处理…" : " · 正在预览…")}
+            {!rows && !error && (t((busy) ? "rename:processing" : "rename:previewing"))}
           </span>
 
           <button
@@ -155,7 +159,8 @@ export default function Rename({
             <RefreshCw
               size={14}
               aria-hidden />
-            刷新预览
+
+            {t("rename:refreshPreview")}
           </button>
         </div>
       ))}

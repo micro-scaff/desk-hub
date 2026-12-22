@@ -1,6 +1,4 @@
-import {
-  toolNames
-} from "@/shared/contracts/tools";
+import t from "@/i18";
 import {
   OfficeWorkspace
 } from "@/shared/office/components";
@@ -13,9 +11,9 @@ export default function WordPdf({
   return (
     <OfficeWorkspace
       active={active}
-      title={toolNames["word-pdf"]}
+      title={t("tools:word-pdf")}
       source="Word"
       output={selectPdf}
-      hint="缺少原文档字体可能影响分页，请先核对预览。" />
+      hint={t("word-pdf:missingOriginalDocumentFontsMayAffectPaginationReview")} />
   );
 }

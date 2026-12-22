@@ -4,40 +4,17 @@ import {
   useRef
 } from "react";
 
+import t from "@/i18";
 import {
   Select
 } from "@/shared/components";
 
-import type {
-  IRect,
-  IPoint
-} from "../../utils/geometry";
+import anchors from "./anchors";
+import type IProps from "./IProps";
 import CaptureContext from "../Overlay/CaptureContext";
 import useDimensions from "./useDimensions";
 import NumberField from "./NumberField";
 import styles from "./SizeDialog.module.css";
-
-interface IProps {
-  box: IRect;
-  width: number;
-  height: number;
-  dip: boolean;
-  scales: IPoint;
-  select: (box: IRect) => void;
-  close: () => void;
-}
-
-const anchors = [
-  "左上",
-  "上方",
-  "右上",
-  "左侧",
-  "中心",
-  "右侧",
-  "左下",
-  "下方",
-  "右下"
-];
 
 const modes = [
   "自由",
@@ -70,7 +47,7 @@ export default function SizeDialog(props: IProps): React.JSX.Element {
     <dialog
       ref={ref}
       className={styles.dialog}
-      aria-label="调整选区"
+      aria-label={t("common:adjustSelection")}
       onClose={props.close}>
       <form onSubmit={event => {
         event.preventDefault();
@@ -81,14 +58,18 @@ export default function SizeDialog(props: IProps): React.JSX.Element {
           ref.current?.close();
         }
       }}>
-        <h2>调整选区</h2>
+        <h2>
+          {t("common:adjustSelection")}
+        </h2>
 
         <div>
           <label>
-            <span>宽</span>
+            <span>
+              {t("common:width")}
+            </span>
 
             <NumberField
-              label="选区宽度"
+              label={t("common:selectionWidth")}
               value={edits.w}
               dip={props.dip}
               field="w"
@@ -96,10 +77,12 @@ export default function SizeDialog(props: IProps): React.JSX.Element {
           </label>
 
           <label>
-            <span>高</span>
+            <span>
+              {t("common:height")}
+            </span>
 
             <NumberField
-              label="选区高度"
+              label={t("common:selectionHeight")}
               value={edits.h}
               dip={props.dip}
               field="h"
@@ -110,10 +93,12 @@ export default function SizeDialog(props: IProps): React.JSX.Element {
         </div>
 
         <label>
-          <span>固定锚点</span>
+          <span>
+            {t("common:fixedAnchor")}
+          </span>
 
           <Select
-            label="固定锚点"
+            label={t("common:fixedAnchor")}
             value={edits.anchor}
             options={anchors.map((label, value) => {
               return {
@@ -129,10 +114,12 @@ export default function SizeDialog(props: IProps): React.JSX.Element {
         </label>
 
         <label>
-          <span>长宽比</span>
+          <span>
+            {t("common:aspectRatio")}
+          </span>
 
           <Select
-            label="长宽比"
+            label={t("common:aspectRatio")}
             value={edits.mode}
             options={(ratio ? [
               "保留比例",
@@ -140,7 +127,7 @@ export default function SizeDialog(props: IProps): React.JSX.Element {
             ] : modes).map(value => {
               return {
                 value,
-                label: value === "保留比例" ? "保留已锁定比例" : value
+                label: value === "保留比例" ? t("common:keepLockedRatio") : value
               };
             })}
             onChange={mode => {
@@ -153,7 +140,7 @@ export default function SizeDialog(props: IProps): React.JSX.Element {
         {edits.mode === "自定义" && (
           <div>
             <NumberField
-              label="比例宽"
+              label={t("common:ratioWidth")}
               value={edits.a}
               field="a"
               set={edit} />
@@ -161,7 +148,7 @@ export default function SizeDialog(props: IProps): React.JSX.Element {
             <span>∶</span>
 
             <NumberField
-              label="比例高"
+              label={t("common:ratioHeight")}
               value={edits.b}
               field="b"
               set={edit} />
@@ -170,9 +157,16 @@ export default function SizeDialog(props: IProps): React.JSX.Element {
 
         {target ? (
           <p>
-            {`应用后为 ${target.width} × ${target.height} px`}
+            {t("common:resultPx", {
+              value1: String(target.width),
+              value2: String(target.height)
+            })}
           </p>
-        ) : <p role="alert">尺寸无效或超出屏幕，请调整尺寸或锚点。</p>}
+        ) : (
+          <p role="alert">
+            {t("common:invalidSizeOrOutOfScreenBoundsAdjust")}
+          </p>
+        )}
 
         <footer>
           <button
@@ -181,14 +175,14 @@ export default function SizeDialog(props: IProps): React.JSX.Element {
             onClick={() => {
               return ref.current?.close();
             }}>
-            取消
+            {t("common:cancel")}
           </button>
 
           <button
             type="submit"
             className="btn primary"
             disabled={!target}>
-            应用
+            {t("common:apply")}
           </button>
         </footer>
       </form>

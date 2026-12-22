@@ -11,6 +11,8 @@ import {
   Clock3
 } from "lucide-react";
 
+import t from "@/i18";
+
 import styles from "./TimeField.module.css";
 
 interface IProps {
@@ -83,7 +85,9 @@ function TimePart({
           type="button"
           tabIndex={-1}
           disabled={disabled}
-          aria-label={`增加${unit}`}
+          aria-label={t("common:increase", {
+            value1: String(unit)
+          })}
           onClick={() => {
             step(1);
           }}>
@@ -96,7 +100,9 @@ function TimePart({
           type="button"
           tabIndex={-1}
           disabled={disabled}
-          aria-label={`减少${unit}`}
+          aria-label={t("common:decrease", {
+            value1: String(unit)
+          })}
           onClick={() => {
             step(-1);
           }}>
@@ -128,7 +134,7 @@ export default function TimeField({
         aria-hidden />
 
       <TimePart
-        unit="小时"
+        unit={t("common:hours")}
         limit={24}
         value={hour}
         disabled={disabled}
@@ -139,7 +145,7 @@ export default function TimeField({
       <span aria-hidden>:</span>
 
       <TimePart
-        unit="分钟"
+        unit={t("common:minutes")}
         limit={60}
         value={minute}
         disabled={disabled}

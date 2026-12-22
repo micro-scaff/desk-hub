@@ -3,6 +3,8 @@ import {
   useState
 } from "react";
 
+import t from "@/i18";
+
 type TEngine = Awaited<ReturnType<typeof window.deskHub.office.status>>;
 
 /** 每次打开转换页时检查内置引擎，保留已排版的当前文档。 */
@@ -27,7 +29,7 @@ export default function useOfficeEngine(active: boolean): TEngine | undefined {
       if (current) {
         setStatus({
           ready: false,
-          detail: "未找到内置 LibreOffice，请修复安装。"
+          detail: t("common:missingLibreOffice")
         });
       }
     });

@@ -1,0 +1,23 @@
+{
+  "keepOriginalColor": "保留原色",
+  "black": "黑色",
+  "blue": "蓝色",
+  "extractionThreshold": "提取阈值 · {{value1}}",
+  "raiseTheThresholdForFaintStrokesOrLower": "笔画太淡时调高阈值，背景有杂点时调低阈值。",
+  "inkColor": "笔迹颜色",
+  "automaticallyCropSurroundingWhitespace": "自动裁去周围空白",
+  "checkerboardAreasAreTransparentExportAsTransparentPNG": "棋盘格表示透明区域，导出为透明 PNG。",
+  "signatureExtraction": "签名提取",
+  "saved": "已保存",
+  "exporting": "正在导出…",
+  "exportPNG": "导出 PNG",
+  "chooseACloseUpPhotoOfASignature": "选择白纸上单独签名的近照",
+  "originalImage": "原图",
+  "result": "处理结果",
+  "processingLocally": "正在本地处理…",
+  "cannotGeneratePreview": "无法生成预览",
+  "extractInk": "提取笔迹",
+  "viewResult": "查看处理结果",
+  "compareOriginal": "对比原图",
+  "restoreDefaults": "恢复默认"
+}

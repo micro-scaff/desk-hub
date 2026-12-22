@@ -9,6 +9,8 @@ import {
   X
 } from "lucide-react";
 
+import t from "@/i18";
+
 import type useCollection from "../../hooks/useCollection";
 import styles from "./ImageList.module.css";
 
@@ -53,9 +55,11 @@ export default function ImageList({
 
             <button
               type="button"
-              title="上移"
+              title={t("common:moveUp")}
               disabled={i === 0}
-              aria-label={`上移${name}`}
+              aria-label={t("common:moveUp2", {
+                value1: String(name)
+              })}
               onClick={() => {
                 reorder(i, -1);
               }}>
@@ -64,9 +68,11 @@ export default function ImageList({
 
             <button
               type="button"
-              title="下移"
+              title={t("common:moveDown")}
               disabled={i === items.length - 1}
-              aria-label={`下移${name}`}
+              aria-label={t("common:moveDown2", {
+                value1: String(name)
+              })}
               onClick={() => {
                 reorder(i, 1);
               }}>
@@ -75,8 +81,10 @@ export default function ImageList({
 
             <button
               type="button"
-              title="移除"
-              aria-label={`移除${name}`}
+              title={t("common:remove")}
+              aria-label={t("common:remove2", {
+                value1: String(name)
+              })}
               onClick={() => {
                 remove(i);
               }}>

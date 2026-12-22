@@ -9,6 +9,7 @@ import {
   join
 } from "node:path";
 
+import t from "@/i18";
 import type {
   ISettings
 } from "@/settings/schema";
@@ -48,7 +49,7 @@ export function createTray(showMain: (page?: TPage) => void, capture: () => Prom
     const menu = Menu.buildFromTemplate([
       ...(prefs.enabled.screenshot ? [
         {
-          label: "开始截图",
+          label: t("common:startScreenshot"),
           click: () => {
             void capture();
           }
@@ -56,7 +57,7 @@ export function createTray(showMain: (page?: TPage) => void, capture: () => Prom
       ] : []),
       ...(prefs.enabled.scroll ? [
         {
-          label: "滚动截图",
+          label: t("common:scrollingScreenshot"),
           click: () => {
             return showMain("scroll");
           }

@@ -12,6 +12,7 @@ import {
   PencilLine
 } from "lucide-react";
 
+import t from "@/i18";
 import useMarkdown from "@/shared/markdown/hooks/useMarkdown";
 
 import type {
@@ -100,7 +101,7 @@ export default function TaskForm({
   return (
     <form
       className={styles.form}
-      aria-label={item ? "编辑待办" : "新建待办"}
+      aria-label={t((item) ? "tasks:editTask" : "tasks:newTask")}
       onSubmit={submit}
       onKeyDown={event => {
         if (event.defaultPrevented || event.nativeEvent.isComposing || busy || markdown.images.busy) {
@@ -138,9 +139,9 @@ export default function TaskForm({
             ref={inputRef}
             autoFocus={Boolean(item) && !preview}
             required
-            aria-label="待办内容"
+            aria-label={t("tasks:taskContent")}
             readOnly={markdown.disabled}
-            placeholder="添加一项待办…"
+            placeholder={t("tasks:addATask")}
             maxLength={240}
             value={title}
             onChange={event => {

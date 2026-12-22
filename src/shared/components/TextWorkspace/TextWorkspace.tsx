@@ -16,6 +16,7 @@ import {
   CircleCheck
 } from "lucide-react";
 
+import t from "@/i18";
 import useTextActions from "@/shared/hooks/useTextActions";
 import type ITextResult from "@/shared/utils/text/ITextResult";
 
@@ -90,7 +91,7 @@ export default function TextWorkspace({
             return pickerRef.current?.click();
           }}>
           <FileInput aria-hidden />
-          导入文本
+          {t("common:importText")}
         </button>
 
         <button
@@ -101,7 +102,7 @@ export default function TextWorkspace({
             return void act("save");
           }}>
           <Download aria-hidden />
-          保存结果
+          {t("common:saveResult")}
         </button>
 
         <button
@@ -112,7 +113,7 @@ export default function TextWorkspace({
             return void act("copy");
           }}>
           <Copy aria-hidden />
-          复制结果
+          {t("common:copyResult")}
         </button>
       </header>
 
@@ -133,7 +134,7 @@ export default function TextWorkspace({
 
       <div className={styles.panes}>
         <TextPanel
-          title="原文"
+          title={t("common:originalText")}
           value={input}
           placeholder={placeholder ?? "输入、粘贴文字或拖入文本文件"}
           disabled={busy}
@@ -143,9 +144,9 @@ export default function TextWorkspace({
           undo={undo} />
 
         <TextPanel
-          title="处理结果"
+          title={t("common:result")}
           value={output}
-          placeholder={input ? (emptyHint ?? "当前规则下没有结果") : "输入原文后，这里会实时显示结果"} />
+          placeholder={input ? (emptyHint ?? "当前规则下没有结果") : t("common:resultsAppearHereAsYouEnterText")} />
       </div>
 
       <footer className={styles.foot}>
@@ -160,14 +161,15 @@ export default function TextWorkspace({
               aria-hidden />
           )}
 
-          {error || message || (input ? summary : "支持 TXT、CSV、TSV，每个文件不超过 5 MB")}
+          {error || message || (input ? summary : t("common:supportsTXTCSVAndTSVUpTo5"))}
         </span>
 
         <span>
           <LockKeyhole
             size={14}
             aria-hidden />
-          仅在本机处理
+
+          {t("common:processedLocallyOnly")}
         </span>
       </footer>
     </section>

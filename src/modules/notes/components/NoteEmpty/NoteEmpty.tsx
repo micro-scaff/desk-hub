@@ -8,6 +8,8 @@ import {
   StickyNote
 } from "lucide-react";
 
+import t from "@/i18";
+
 import styles from "./NoteEmpty.module.css";
 
 interface IEmptyProps {
@@ -27,12 +29,14 @@ export default function NoteEmpty({
           strokeWidth={1.5}
           aria-hidden />
 
-        <h2>没有匹配的便签</h2>
+        <h2>
+          {t("notes:noMatchingNotes")}
+        </h2>
 
         <button
           className="btn"
           onClick={clear}>
-          清除搜索
+          {t("notes:clearSearch")}
         </button>
       </div>
     );
@@ -47,8 +51,14 @@ export default function NoteEmpty({
           aria-hidden />
       </div>
 
-      <h2>还没有便签</h2>
-      <p>在桌面随手记录，支持 Markdown、粘贴图片和置顶。</p>
+      <h2>
+        {t("notes:noNotesYet")}
+      </h2>
+
+      <p>
+        {t("notes:captureNotesOnYourDesktopWithMarkdownImage")}
+      </p>
+
       {children}
     </div>
   );

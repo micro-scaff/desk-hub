@@ -20,6 +20,7 @@ import {
   X
 } from "lucide-react";
 
+import t from "@/i18";
 import type {
   TDrawingTool
 } from "@/shared/capture/utils/drawing";
@@ -85,7 +86,7 @@ export default function PinToolbar({
       role="toolbar"
       data-control="true"
       data-card={Boolean(state.card)}
-      aria-label="贴图工具"
+      aria-label={t("screenshot:pinTools")}
       onKeyDown={navigateAnnotationBar}
       className={styles.actions}>
       {action("toggle", state.pinned ? "取消置顶 (T)" : "始终置顶 (T)", state.pinned ? Pin : PinOff)}
@@ -103,7 +104,7 @@ export default function PinToolbar({
               <button
                 key={tool}
                 type="button"
-                title={tool === "pen" ? "标注图片 (E)" : title}
+                title={tool === "pen" ? t("screenshot:annotateImageE") : title}
                 aria-label={title}
                 data-action={tool}
                 onClick={() => {

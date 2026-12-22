@@ -1,0 +1,15 @@
+{
+  "recognitionResult": "Recognition result",
+  "recognizeAgain": "Recognize again",
+  "editTheRecognizedTextHere": "Edit the recognized text here",
+  "recognizingTextInTheImage": "Recognizing text in the image…",
+  "recognitionStartsAfterImportingAnImageResultsCan": "Recognition starts after importing an image. Results can be edited directly.",
+  "recognizingLocally": "Recognizing locally…",
+  "localOCR": "Local OCR",
+  "characters": "{{value1}} characters",
+  "imageToText": "Image to Text",
+  "simplifiedChineseEnglish": "Simplified Chinese · English",
+  "copied": "Copied",
+  "copyText": "Copy text",
+  "supportsPNGJPGAndWebP": "Supports PNG, JPG and WebP"
+}

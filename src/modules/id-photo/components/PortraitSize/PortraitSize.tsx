@@ -2,6 +2,7 @@ import type {
   ReactElement
 } from "react";
 
+import t from "@/i18";
 import {
   Select
 } from "@/shared/components";
@@ -14,29 +15,29 @@ import styles from "./PortraitSize.module.css";
 const sizes = [
   {
     value: "one",
-    label: "一寸 · 295 × 413",
+    label: t("id-photo:1Inch295413"),
     width: 295,
     height: 413
   },
   {
     value: "two",
-    label: "二寸 · 413 × 579",
+    label: t("id-photo:2Inch413579"),
     width: 413,
     height: 579
   },
   {
     value: "small-two",
-    label: "小二寸 · 390 × 567",
+    label: t("id-photo:small2Inch390567"),
     width: 390,
     height: 567
   },
   {
     value: "original",
-    label: "原始尺寸"
+    label: t("id-photo:originalSize")
   },
   {
     value: "custom",
-    label: "自定义像素"
+    label: t("id-photo:customPixels")
   }
 ];
 
@@ -46,10 +47,12 @@ export default function PortraitSize({
   return (
     <div className={styles.wrap}>
       <label>
-        <span>照片尺寸</span>
+        <span>
+          {t("id-photo:photoSize")}
+        </span>
 
         <Select
-          label="照片尺寸"
+          label={t("id-photo:photoSize")}
           value={settings.size}
           options={sizes}
           onChange={value => {
@@ -76,7 +79,7 @@ export default function PortraitSize({
             return (
               <label key={key}>
                 <span>
-                  {key === "width" ? "宽度 px" : "高度 px"}
+                  {t((key === "width") ? "id-photo:widthPx" : "id-photo:heightPx")}
                 </span>
 
                 <input

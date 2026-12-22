@@ -15,6 +15,8 @@ import {
   Undo2
 } from "lucide-react";
 
+import t from "@/i18";
+
 import InkPanel from "../ToolPicker/InkPanel";
 import ToolPicker from "../ToolPicker/ToolPicker";
 import type {
@@ -88,7 +90,7 @@ export default function Toolbar({
       <div
         className={styles.row}
         role="toolbar"
-        aria-label="标注工具"
+        aria-label={t("common:annotationTools")}
         onKeyDown={navigateAnnotationBar}>
         <ToolPicker
           {...tools}
@@ -107,26 +109,26 @@ export default function Toolbar({
         <div
           className={styles.history}
           role="group"
-          aria-label="编辑记录">
+          aria-label={t("common:editHistory")}>
           <button
-            title="撤销"
-            aria-label="撤销"
+            title={t("common:undo")}
+            aria-label={t("common:undo")}
             disabled={!undo}
             onClick={undo}>
             <Undo2 />
           </button>
 
           <button
-            title="重做"
-            aria-label="重做"
+            title={t("common:redo")}
+            aria-label={t("common:redo")}
             disabled={!redo}
             onClick={redo}>
             <Redo2 />
           </button>
 
           <button
-            title="清空全部标注，保留原图和选区（可撤销）"
-            aria-label="清空标注"
+            title={t("common:clearAllAnnotationsWhileKeepingTheOriginalAnd")}
+            aria-label={t("common:clearAnnotations")}
             disabled={disabled || !clear}
             onClick={clear}>
             <BrushCleaning />

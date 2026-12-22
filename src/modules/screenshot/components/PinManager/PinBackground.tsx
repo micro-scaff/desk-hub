@@ -2,6 +2,7 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
 import {
   Select
 } from "@/shared/components";
@@ -21,27 +22,29 @@ export default function PinBackground({
   return (
     <div className={styles.row}>
       <label>
-        <span>透明区域背景</span>
+        <span>
+          {t("screenshot:transparentAreaBackground")}
+        </span>
 
         <Select
-          label="全局贴图背景"
+          label={t("screenshot:globalPinBackground")}
           value={background}
           options={[
             {
               value: "light",
-              label: "浅色棋盘格"
+              label: t("screenshot:lightCheckerboard")
             },
             {
               value: "dark",
-              label: "深色棋盘格"
+              label: t("screenshot:darkCheckerboard")
             },
             {
               value: "glass",
-              label: "透明可拖动"
+              label: t("screenshot:transparentAndDraggable")
             },
             {
               value: "pass",
-              label: "透明穿透"
+              label: t("screenshot:transparentClickThrough")
             }
           ]}
           onChange={value => {
@@ -58,7 +61,7 @@ export default function PinBackground({
             kind: "showAll"
           });
         }}>
-        显示全部贴图
+        {t("screenshot:showAllPins")}
       </button>
     </div>
   );

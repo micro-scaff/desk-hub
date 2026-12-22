@@ -1,3 +1,5 @@
+import "@/app/i18/bootstrap";
+
 /** 根据窗口参数挂载独立视图，并同步应用主题。 */
 import {
   useEffect,
@@ -12,6 +14,7 @@ import {
   createRoot
 } from "react-dom/client";
 
+import prepareRendererLanguage from "@/i18/renderer";
 import preferencesKey from "@/shared/capture/utils/palette/preferencesKey";
 import {
   applyTheme
@@ -132,7 +135,7 @@ if (!container.dataset.mounted && !container.hasChildNodes()) {
   container.dataset.mounted = "true";
   void Promise.all([
     window.deskHub.settings(),
-    loadView()
+    prepareRendererLanguage().then(loadView)
   ]).then(([
     initial,
     view

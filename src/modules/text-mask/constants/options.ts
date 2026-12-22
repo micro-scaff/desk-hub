@@ -1,12 +1,14 @@
+import t from "@/i18";
+
 const options = {
-  hint: "匹配常见格式。姓名支持独立名单和带「姓名」「联系人」等标签的中文姓名。分享前请复核。",
+  hint: t("text-mask:hint"),
   options: {
-    phone: "手机号",
-    mail: "邮箱",
-    id: "身份证号",
-    card: "银行卡号",
-    name: "中文姓名",
-    all: "全部隐藏"
+    phone: t("text-mask:phone"),
+    mail: t("text-mask:mail"),
+    id: t("text-mask:id"),
+    card: t("text-mask:card"),
+    name: t("text-mask:name"),
+    all: t("text-mask:all")
   },
   defaults: [
     "phone",

@@ -5,6 +5,7 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
 import {
   describeError
 } from "@/shared/utils/image";
@@ -44,12 +45,12 @@ export default function PinCard({
   return (
     <div className={styles.card}>
       <strong>
-        {kind === "color" ? "颜色" : (kind === "file" ? "文件" : "文字")}
+        {kind === "color" ? t("screenshot:color") : (t((kind === "file") ? "screenshot:file" : "screenshot:text"))}
       </strong>
 
       {kind === "text" && (
         <textarea
-          aria-label="文字卡片"
+          aria-label={t("screenshot:textCard")}
           value={draft}
           maxLength={20_000}
           onChange={event => {

@@ -5,6 +5,8 @@ import type {
   Rectangle
 } from "electron";
 
+import t from "@/i18";
+
 import loadWindow from "./loadWindow";
 import webPreferences from "./webPreferences";
 
@@ -13,7 +15,7 @@ export default function createPin(bounds: Rectangle): BrowserWindow {
   const win = new BrowserWindow({
     ...bounds,
     webPreferences,
-    title: "桌面贴图",
+    title: t("common:desktopPin"),
     frame: false,
     show: false,
     resizable: false,

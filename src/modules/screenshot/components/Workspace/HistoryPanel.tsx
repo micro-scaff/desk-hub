@@ -4,6 +4,7 @@ import {
   Trash2
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   Select
 } from "@/shared/components";
@@ -31,7 +32,7 @@ export default function HistoryPanel({
   return (
     <Modal
       inline={inline}
-      title="截图历史"
+      title={t("screenshot:screenshotHistory")}
       close={() => {
         if (!busy) {
           close();
@@ -48,7 +49,7 @@ export default function HistoryPanel({
           <div className={styles.history}>
             <button
               className="btn"
-              aria-label="上一张"
+              aria-label={t("screenshot:previousImage")}
               disabled={index === 0 || busy || Boolean(clearing)}
               onClick={() => {
                 return setIndex(index - 1);
@@ -57,13 +58,13 @@ export default function HistoryPanel({
             </button>
 
             <Select
-              label="历史记录"
+              label={t("screenshot:history")}
               value={index}
               disabled={busy || Boolean(clearing)}
               options={items.map((entry, i) => {
                 return {
                   value: i,
-                  label: `${i + 1} · ${new Date(entry.created).toLocaleString()}${entry.editable ? " · 副本" : ""}`
+                  label: `${i + 1} · ${new Date(entry.created).toLocaleString()}${entry.editable ? t("screenshot:copy") : ""}`
                 };
               })}
               onChange={value => {
@@ -72,7 +73,7 @@ export default function HistoryPanel({
 
             <button
               className="btn"
-              aria-label="下一张"
+              aria-label={t("screenshot:nextImage")}
               disabled={index === items.length - 1 || busy || Boolean(clearing)}
               onClick={() => {
                 return setIndex(index + 1);
@@ -83,22 +84,26 @@ export default function HistoryPanel({
 
           <div className={styles.preview}>
             {view?.id === item.id &&
-              (item.editable ? <span>可编辑副本 · 打开后查看标注与底图</span> : (
+              (item.editable ? (
+                <span>
+                  {t("screenshot:editableCopyOpenToViewAnnotationsAndSource")}
+                </span>
+              ) : (
                 <img
                   src={view.url}
-                  alt="截图预览" />
+                  alt={t("screenshot:screenshotPreview")} />
               ))}
           </div>
 
           <p>
-            {`${item.width} × ${item.height} px · ${item.saved ? "已保存到本机" : "仅本次运行"} · ${index + 1} / ${items.length}`}
+            {`${item.width} × ${item.height} px · ${t((item.saved) ? "screenshot:savedLocally" : "screenshot:currentSessionOnly")} · ${index + 1} / ${items.length}`}
           </p>
 
           {clearing ? (
             <>
               <p role="alert">
-                {clearing === "all" ? "确定清空全部截图历史？" : "确定移除此条历史？"}
-                另存的图片不受影响。
+                {t((clearing === "all") ? "screenshot:clearAllScreenshotHistory" : "screenshot:removeThisHistoryRecord")}
+                {t("screenshot:separatelySavedImagesAreUnaffected")}
               </p>
 
               <footer>
@@ -108,7 +113,7 @@ export default function HistoryPanel({
                   onClick={() => {
                     return setClearing("");
                   }}>
-                  取消
+                  {t("screenshot:cancel")}
                 </button>
 
                 <button
@@ -117,7 +122,7 @@ export default function HistoryPanel({
                   onClick={() => {
                     return void remove();
                   }}>
-                  {clearing === "all" ? "确认清空" : "确认移除"}
+                  {t((clearing === "all") ? "screenshot:confirmClear" : "screenshot:confirmRemoval")}
                 </button>
               </footer>
             </>
@@ -129,7 +134,7 @@ export default function HistoryPanel({
                 onClick={() => {
                   return setClearing("all");
                 }}>
-                清空历史
+                {t("screenshot:clearHistory")}
               </button>
 
               <button
@@ -139,7 +144,7 @@ export default function HistoryPanel({
                   return setClearing(item.id);
                 }}>
                 <Trash2 />
-                移除
+                {t("screenshot:remove")}
               </button>
 
               <button
@@ -148,7 +153,7 @@ export default function HistoryPanel({
                 onClick={() => {
                   return void open();
                 }}>
-                打开并编辑
+                {t("screenshot:openAndEdit")}
               </button>
             </footer>
           )}

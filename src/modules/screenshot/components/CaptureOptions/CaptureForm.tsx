@@ -7,6 +7,8 @@ import {
   X
 } from "lucide-react";
 
+import t from "@/i18";
+
 import type ICaptureOptions from "../../types/ICaptureOptions";
 import FixedSize from "./FixedSize";
 import styles from "./CaptureOptions.module.css";
@@ -62,11 +64,13 @@ export default function CaptureForm({
       });
     }}>
       <div>
-        <strong>截图选项</strong>
+        <strong>
+          {t("screenshot:captureOptions")}
+        </strong>
 
         <button
           type="button"
-          aria-label="关闭截图选项"
+          aria-label={t("screenshot:closeCaptureOptions")}
           onClick={cancel}>
           <X size={16} />
         </button>
@@ -75,7 +79,7 @@ export default function CaptureForm({
       <div
         className={styles.choices}
         role="group"
-        aria-label="截图模式">
+        aria-label={t("screenshot:captureMode")}>
         {modes.map(item => {
           return (
             <button
@@ -99,16 +103,20 @@ export default function CaptureForm({
           setHeight={setHeight} />
       )}
 
-      {repeat && <p>按上次确认的屏幕位置重新取景。只记住本次运行中的选区。</p>}
+      {repeat && (
+        <p>
+          {t("screenshot:captureTheLastConfirmedScreenAreaAgainThe")}
+        </p>
+      )}
 
       <div>
         <Timer size={16} />
-        延时截图
+        {t("screenshot:delayedScreenshot")}
 
         <label>
           <input
             type="number"
-            aria-label="延时秒数"
+            aria-label={t("screenshot:delayInSeconds")}
             min={0}
             max={60}
             required
@@ -117,14 +125,16 @@ export default function CaptureForm({
               return setDelay(event.target.value);
             }} />
 
-          <span>秒</span>
+          <span>
+            {t("screenshot:seconds")}
+          </span>
         </label>
       </div>
 
       <div
         className={styles.choices}
         role="group"
-        aria-label="延时预设">
+        aria-label={t("screenshot:delayPresets")}>
         {[
           0,
           3,
@@ -139,7 +149,9 @@ export default function CaptureForm({
               onClick={() => {
                 return setDelay(String(value));
               }}>
-              {value ? `${value} 秒` : "立即"}
+              {value ? t("screenshot:seconds2", {
+                value1: String(value)
+              }) : t("screenshot:now")}
             </button>
           );
         })}
@@ -148,7 +160,7 @@ export default function CaptureForm({
       <button
         type="submit"
         className="btn primary">
-        {Number(delay) > 0 ? "开始倒计时" : (repeat ? "重复上次区域" : "开始截图")}
+        {Number(delay) > 0 ? t("screenshot:startCountdown") : (t((repeat) ? "screenshot:repeatLastRegion" : "screenshot:startScreenshot"))}
       </button>
     </form>
   );

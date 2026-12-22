@@ -7,6 +7,7 @@ import {
   ChevronDown
 } from "lucide-react";
 
+import t from "@/i18";
 import MarkdownPreview from "@/shared/markdown/components/MarkdownPreview/MarkdownPreview";
 
 import type {
@@ -31,20 +32,25 @@ export default function TaskAgenda({
   return (
     <section
       className={styles.section}
-      aria-label="当日待办">
+      aria-label={t("calendar:tasksForTheDay")}>
       <h3>
-        当日待办
+        {t("calendar:tasksForTheDay")}
+
         {due && (
           <span
             className={styles.counts}
             role="status"
             aria-atomic="true">
             <span className={styles.pending}>
-              {`待完成 ${due.pending}`}
+              {t("calendar:pending2", {
+                value1: String(due.pending)
+              })}
             </span>
 
             <span className={styles.done}>
-              {`已完成 ${due.done}`}
+              {t("calendar:completed2", {
+                value1: String(due.done)
+              })}
             </span>
           </span>
         )}
@@ -54,14 +60,14 @@ export default function TaskAgenda({
         <div
           className={styles.error}
           role="alert">
-          {tasks.retry ? "待办读取失败" : "待办保存失败，未更改状态"}
+          {t((tasks.retry) ? "calendar:couldNotLoadTasks" : "calendar:couldNotSaveTaskStatusUnchanged")}
 
           {tasks.retry && (
             <button
               type="button"
               className="btn"
               onClick={tasks.retry}>
-              重试
+              {t("calendar:retry")}
             </button>
           )}
         </div>
@@ -85,7 +91,10 @@ export default function TaskAgenda({
                     type="button"
                     role="checkbox"
                     aria-checked={task.done}
-                    aria-label={`${task.title}，${time} 截止`}
+                    aria-label={t("calendar:due", {
+                      value1: String(task.title),
+                      value2: String(time)
+                    })}
                     aria-disabled={tasks.busy}
                     title={action}
                     className={styles.toggle}
@@ -108,7 +117,10 @@ export default function TaskAgenda({
                     <button
                       className={styles.title}
                       type="button"
-                      aria-label={`${open ? "收起" : "查看"}待办描述 ${task.title}`}
+                      aria-label={t("calendar:taskDescription", {
+                        value1: (open ? "收起" : "查看"),
+                        value2: String(task.title)
+                      })}
                       aria-expanded={open}
                       onClick={() => {
                         setExpanded(open ? undefined : task.id);
@@ -131,7 +143,7 @@ export default function TaskAgenda({
 
                   <time
                     dateTime={task.due}
-                    title="截止时间">
+                    title={t("calendar:dueTime")}>
                     {time}
                   </time>
                 </div>
@@ -139,7 +151,7 @@ export default function TaskAgenda({
                 {open && task.description && (
                   <MarkdownPreview
                     text={task.description}
-                    label="待办描述" />
+                    label={t("calendar:taskDescription2")} />
                 )}
               </li>
             );

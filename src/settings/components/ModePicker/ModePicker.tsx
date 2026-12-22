@@ -2,6 +2,8 @@ import {
   Check
 } from "lucide-react";
 
+import t from "@/i18";
+
 import type {
   ISettings
 } from "../../schema";
@@ -161,7 +163,7 @@ export default function ModePicker({
   return (
     <>
       <Cards
-        label="显示模式"
+        label={t("common:displayMode")}
         options={modes}
         mode={appearance.mode}
         busy={busy}
@@ -172,7 +174,7 @@ export default function ModePicker({
         }} />
 
       <Cards
-        label="侧边栏显示方式"
+        label={t("common:sidebarDisplayMode")}
         options={sidebars}
         mode={appearance.sidebarMode}
         busy={busy}

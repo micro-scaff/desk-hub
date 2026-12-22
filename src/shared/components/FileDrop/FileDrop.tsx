@@ -10,6 +10,8 @@ import {
   FolderOpen
 } from "lucide-react";
 
+import t from "@/i18";
+
 import FileArtwork from "./FileArtwork";
 import styles from "./FileDrop.module.css";
 
@@ -59,7 +61,10 @@ export default function FileDrop({
             disabled={disabled}
             onClick={browse}>
             <FolderOpen aria-hidden />
-            {documentType ? `选择 ${documentType}` : "打开图片"}
+
+            {documentType ? t("common:select2", {
+              value1: String(documentType)
+            }) : t("common:openImage")}
           </button>
 
           {paste && (
@@ -67,11 +72,13 @@ export default function FileDrop({
               type="button"
               className={`btn ${styles.paste}`}
               aria-keyshortcuts={mac ? "Meta+V" : "Control+V"}
-              title={`粘贴图片 (${shortcut})`}
+              title={t("common:pasteImage2", {
+                value1: shortcut
+              })}
               disabled={disabled}
               onClick={paste}>
               <Clipboard aria-hidden />
-              粘贴图片
+              {t("common:pasteImage")}
 
               <kbd aria-hidden>
                 {shortcut}

@@ -10,6 +10,7 @@ import {
   Download
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   CanvasPreview,
   ImagePreview,
@@ -43,7 +44,7 @@ const defaults: IFilters = {
 export default function Signature({
   active
 }: { active: boolean }): ReactElement {
-  const title = "签名提取";
+  const title = t("signature:signatureExtraction");
 
   const [
     options,
@@ -108,20 +109,24 @@ export default function Signature({
       title={title}
       sidebar
       error={error || result.error || output.error}
-      status={output.saved && <span role="status">已保存</span>}
+      status={output.saved && (
+        <span role="status">
+          {t("signature:saved")}
+        </span>
+      )}
       action={(
         <button
           className="btn primary"
           disabled={!canvas || output.saving}
           onClick={output.save}>
           <Download />
-          {output.saving ? "正在导出…" : "导出 PNG"}
+          {t((output.saving) ? "signature:exporting" : "signature:exportPNG")}
         </button>
       )}>
       <ImportArea
         active={active && !output.saving}
         onError={setError}
-        hint="选择白纸上单独签名的近照"
+        hint={t("signature:chooseACloseUpPhotoOfASignature")}
         onInput={input => {
           setSource(input);
           setOriginal(false);
@@ -131,21 +136,21 @@ export default function Signature({
           (original ? (
             <ImagePreview
               source={source.blob}
-              alt="原图"
+              alt={t("signature:originalImage")}
               zoom={false} />
           ) : (canvas ? (
             <CanvasPreview
               canvas={canvas}
-              label="处理结果"
+              label={t("signature:result")}
               transparent />
           ) : (
             <div className={styles.busy}>
-              {busy ? "正在本地处理…" : "无法生成预览"}
+              {t((busy) ? "signature:processingLocally" : "signature:cannotGeneratePreview")}
             </div>
           )))}
       </ImportArea>
 
-      <ImagePanel title="提取笔迹">
+      <ImagePanel title={t("signature:extractInk")}>
         <ImageOptions disabled={output.saving}>
           <SignatureOptions
             options={options}
@@ -157,7 +162,7 @@ export default function Signature({
               onClick={() => {
                 setOriginal(!original);
               }}>
-              {original ? "查看处理结果" : "对比原图"}
+              {t((original) ? "signature:viewResult" : "signature:compareOriginal")}
             </button>
           )}
 
@@ -167,7 +172,7 @@ export default function Signature({
               setOptions(defaults);
               setOriginal(false);
             }}>
-            恢复默认
+            {t("signature:restoreDefaults")}
           </button>
         </ImageOptions>
       </ImagePanel>

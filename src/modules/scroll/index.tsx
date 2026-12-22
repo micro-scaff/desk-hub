@@ -12,6 +12,7 @@ import {
   X
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   FileArtwork
 } from "@/shared/components";
@@ -24,12 +25,8 @@ import {
   Editor
 } from "@/shared/capture/components";
 
+import type IProps from "./IPropsindex";
 import styles from "./scroll.module.css";
-
-interface IProps {
-  active: boolean;
-  onExtractText?: (blob: Blob) => void;
-}
 
 /** 滚动截取完成后进入同一个标注编辑器，保留裁切、遮挡、水印与识别能力。 */
 export default function ScrollCapture({
@@ -50,7 +47,7 @@ export default function ScrollCapture({
     setMessage
   ] = useState("");
 
-  const retakeLabel = busy ? "截图中…" : "重新截图";
+  const retakeLabel = t((busy) ? "scroll:capturing" : "scroll:captureAgain");
 
   useEffect(() => {
     return () => {
@@ -96,7 +93,7 @@ export default function ScrollCapture({
           {message}
 
           <button
-            aria-label="关闭错误提示"
+            aria-label={t("scroll:dismissError")}
             onClick={() => {
               setMessage("");
             }}>
@@ -139,39 +136,61 @@ export default function ScrollCapture({
       ) : (
         <>
           <header className={page.header}>
-            <h1>滚动截图</h1>
+            <h1>
+              {t("scroll:scrollingScreenshot")}
+            </h1>
 
             <button
               className="btn primary"
               disabled={busy}
               onClick={start}>
               <ScanLine />
-              {busy ? "截图中…" : "开始滚动截图"}
+              {t((busy) ? "scroll:capturing" : "scroll:startScrollingScreenshot")}
             </button>
           </header>
 
           <div className={styles.guide}>
             <FileArtwork kind="scroll" />
-            <h2>向下滚动，截取完整长图</h2>
+
+            <h2>
+              {t("scroll:scrollDownToCaptureACompleteLongImage")}
+            </h2>
 
             <ol>
               <li>
-                <strong>框选正文</strong>
-                <span>避开网页或文档中固定的页眉和工具栏。</span>
+                <strong>
+                  {t("scroll:selectContent")}
+                </strong>
+
+                <span>
+                  {t("scroll:avoidFixedHeadersAndToolbarsInPagesOr")}
+                </span>
               </li>
 
               <li>
-                <strong>半页滚动</strong>
-                <span>按选区高度的一半连续下滚。未对齐时回滚半页，再按提示继续。</span>
+                <strong>
+                  {t("scroll:scrollHalfAPage")}
+                </strong>
+
+                <span>
+                  {t("scroll:scrollContinuouslyByHalfTheSelectionHeightIf")}
+                </span>
               </li>
 
               <li>
-                <strong>完成截图</strong>
-                <span>点击浮窗的「完成」，即可标注、复制或保存长图。</span>
+                <strong>
+                  {t("scroll:finishCapture")}
+                </strong>
+
+                <span>
+                  {t("scroll:clickDoneInTheFloatingWindowToAnnotate")}
+                </span>
               </li>
             </ol>
 
-            <p>3 分钟后自动进入编辑器。取消会丢弃本次截图。</p>
+            <p>
+              {t("scroll:theEditorOpensAutomaticallyAfter3MinutesCanceling")}
+            </p>
           </div>
         </>
       )}

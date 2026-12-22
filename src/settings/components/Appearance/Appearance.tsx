@@ -8,6 +8,7 @@ import {
   Palette
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   isHex,
   presets
@@ -80,7 +81,8 @@ export default function Appearance({
         <Palette
           size={18}
           aria-hidden />
-        外观
+
+        {t("common:appearance")}
       </h2>
 
       <div className={settings.group}>
@@ -90,12 +92,14 @@ export default function Appearance({
           onChange={onChange} />
 
         <div className={settings.row}>
-          <span>主题色</span>
+          <span>
+            {t("common:accentColor")}
+          </span>
 
           <div
             className={styles.palette}
             role="group"
-            aria-label="主题色">
+            aria-label={t("common:accentColor")}>
             {presets.map(({
               color, name
             }) => {
@@ -123,7 +127,9 @@ export default function Appearance({
             })}
 
             <label className={styles.custom}>
-              <span>自定义</span>
+              <span>
+                {t("common:custom")}
+              </span>
 
               <span
                 aria-hidden
@@ -133,7 +139,7 @@ export default function Appearance({
 
               <input
                 type="text"
-                aria-label="自定义主题色"
+                aria-label={t("common:customAccentColor")}
                 aria-invalid={invalid}
                 aria-describedby={invalid ? errorId : undefined}
                 autoComplete="off"
@@ -171,7 +177,7 @@ export default function Appearance({
               <small
                 role="alert"
                 id={errorId}>
-                请输入六位色值，如 #8050C7，按 Esc 恢复
+                {t("common:enterASixDigitHexColorEG")}
               </small>
             )}
           </div>

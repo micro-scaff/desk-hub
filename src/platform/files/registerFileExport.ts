@@ -11,6 +11,7 @@ import {
   extname
 } from "node:path";
 
+import t from "@/i18";
 import imageSavePath from "@/platform/images/imageSavePath";
 
 const imageFormats = new Set([
@@ -53,7 +54,7 @@ export default function registerFileExport(imageDirectory?: () => Promise<string
     const {
       canceled, filePath
     } = await dialog.showSaveDialog(owner, {
-      title: "另存为",
+      title: t("common:saveAs"),
       defaultPath,
       filters: [
         {

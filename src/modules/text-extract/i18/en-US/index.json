@@ -1,0 +1,10 @@
+{
+  "hint": "Extract selected information in its original order, one item per line, ready to paste into a table.",
+  "phone": "Phone number",
+  "mail": "Email",
+  "url": "URL",
+  "id": "ID number",
+  "postcode": "Six-digit postal code",
+  "unique": "Remove duplicates",
+  "summary": "{{count}} items extracted"
+}

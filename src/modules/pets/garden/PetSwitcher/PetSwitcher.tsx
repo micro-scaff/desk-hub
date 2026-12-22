@@ -3,6 +3,8 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
+
 import type {
   IPetHome,
   TPetKind
@@ -35,11 +37,13 @@ export default function PetSwitcher({
     <div
       className={styles.switcher}
       role="group"
-      aria-label="选择宠物">
+      aria-label={t("pets:choosePet")}>
       {kinds.map(id => {
         const pet = home[id];
 
-        const title = pet.roaming ? `${pet.name}正在桌面漫游` : pet.name;
+        const title = pet.roaming ? t("pets:isRoamingTheDesktop", {
+          value1: String(pet.name)
+        }) : pet.name;
 
         return (
           <button
@@ -52,7 +56,7 @@ export default function PetSwitcher({
               select(id);
             }}>
             <span data-kind={id} />
-            {id === "cat" ? "猫咪" : "狗狗"}
+            {t((id === "cat") ? "pets:cat" : "pets:dog")}
           </button>
         );
       })}

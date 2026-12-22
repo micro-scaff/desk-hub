@@ -6,6 +6,8 @@ import type {
   ReactNode
 } from "react";
 
+import t from "@/i18";
+
 import type {
   IBoardControls,
   TOutput
@@ -92,7 +94,7 @@ export default function EditorLayout({
         className={styles.header}
         data-long={long}>
         <h1>
-          {long ? "滚动截图" : "屏幕截图"}
+          {t((long) ? "common:scrollingScreenshot" : "common:screenshot")}
         </h1>
 
         <div className={styles.sources}>

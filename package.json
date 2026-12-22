@@ -31,6 +31,7 @@
   "main": "out/main/index.js",
   "prettier": "@mt-kit/prettier-config",
   "dependencies": {
+    "i18next": "^27.2.16",
     "lucide-react": "^0.577.0",
     "lunar-javascript": "^1.7.4",
     "marked": "16.4.2",
@@ -38,6 +39,7 @@
     "onnxruntime-web": "1.23.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "react-i18next": "^18.0.4",
     "sharp": "^0.34.5"
   },
   "devDependencies": {

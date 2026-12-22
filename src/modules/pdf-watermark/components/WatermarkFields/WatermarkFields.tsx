@@ -9,6 +9,7 @@ import {
   Stamp
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   WatermarkDialog
 } from "@/shared/components";
@@ -62,7 +63,7 @@ export default function WatermarkFields({
           return setEditing(true);
         }}>
         <Stamp />
-        {mark ? "修改水印" : "设置水印"}
+        {t((mark) ? "pdf-watermark:editWatermark" : "pdf-watermark:setWatermark")}
       </button>
 
       {editing && canvas && (

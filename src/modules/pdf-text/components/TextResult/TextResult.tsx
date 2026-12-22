@@ -10,6 +10,7 @@ import {
   Download
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   ResultHint
 } from "@/shared/components";
@@ -55,14 +56,14 @@ export default function TextResult({
     try {
       if (copy) {
         await window.deskHub.copyText(text);
-        setStatus("已复制");
+        setStatus(t("pdf-text:copied"));
       } else {
         const bytes = new TextEncoder().encode(text);
 
         const name = items[0].file.name.replace(/\.pdf$/i, "");
 
         if (await window.deskHub.saveFile(bytes, `${name}.txt`)) {
-          setStatus("已保存");
+          setStatus(t("pdf-text:saved"));
         }
       }
     } catch (error) {
@@ -75,11 +76,11 @@ export default function TextResult({
   return (
     <div className={styles.output}>
       {items.length === 0 ? (
-        <ResultHint message="导入 PDF 并提取文字后，可在这里编辑结果" />
+        <ResultHint message={t("pdf-text:importAPDFAndExtractTextToEdit")} />
       ) : (
         <textarea
-          aria-label="提取结果"
-          placeholder="提取后的文字可在这里编辑"
+          aria-label={t("pdf-text:extractedText")}
+          placeholder={t("pdf-text:editTheExtractedTextHere")}
           value={text}
           disabled={locked}
           onChange={event => {
@@ -96,7 +97,7 @@ export default function TextResult({
           }}
           disabled={disabled}>
           <Copy />
-          复制
+          {t("pdf-text:copy")}
         </button>
 
         <button
@@ -106,7 +107,7 @@ export default function TextResult({
           }}
           disabled={disabled}>
           <Download />
-          保存 TXT
+          {t("pdf-text:saveTXT")}
         </button>
 
         <span role="status">

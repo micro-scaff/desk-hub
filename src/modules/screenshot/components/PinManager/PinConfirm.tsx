@@ -5,6 +5,8 @@ import {
   useState
 } from "react";
 
+import t from "@/i18";
+
 import styles from "./PinManager.module.css";
 
 interface IProps {
@@ -87,7 +89,7 @@ export default function PinConfirm({
         onClick={() => {
           setPending(!pending);
         }}>
-        {pending ? "取消" : label}
+        {pending ? t("screenshot:cancel") : label}
       </button>
 
       {pending && (

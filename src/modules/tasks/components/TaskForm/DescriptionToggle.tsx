@@ -7,6 +7,7 @@ import {
   FileText
 } from "lucide-react";
 
+import t from "@/i18";
 import type useMarkdown from "@/shared/markdown/hooks/useMarkdown";
 
 import styles from "./TaskForm.module.css";
@@ -31,7 +32,7 @@ export default function DescriptionToggle({
       aria-expanded={expanded}
       data-populated={populated}
       disabled={markdown.disabled}
-      title="展开或收起 Markdown 描述"
+      title={t("tasks:expandOrCollapseMarkdownDescription")}
       onClick={() => {
         setExpanded(!expanded);
 
@@ -45,7 +46,7 @@ export default function DescriptionToggle({
         size={16}
         aria-hidden />
 
-      {populated && !expanded ? "已写描述" : "描述"}
+      {t((populated && !expanded) ? "tasks:hasDescription" : "tasks:description")}
 
       <ChevronDown
         size={14}

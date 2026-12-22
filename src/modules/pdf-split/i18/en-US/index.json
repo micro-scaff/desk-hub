@@ -1,0 +1,7 @@
+{
+  "packageEachPageInZIP": "Package each page in ZIP",
+  "mergeIntoPDF": "Merge into PDF",
+  "packagePagesIndividuallyOrExtractPagesInA": "Package pages individually or extract pages in a specified order into a new PDF.",
+  "splitAndSave": "Split and save",
+  "saveMode": "Save mode"
+}

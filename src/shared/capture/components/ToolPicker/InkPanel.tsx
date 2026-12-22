@@ -11,6 +11,7 @@ import {
   Trash2
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   ColorField
 } from "@/shared/components";
@@ -41,7 +42,7 @@ export default function InkPanel(props: IToolPickerProps & { floating: boolean }
   if (tool === "select" || typeof tool === "object") {
     return props.floating ? null : (
       <div className={styles.panel}>
-        {tool === "select" ? "拖动框选裁剪区域，拖动边缘调整大小" : "在选区内拖动，用图片遮挡内容"}
+        {t((tool === "select") ? "common:dragToCropThenDragEdgesToResize" : "common:dragWithinTheSelectionToCoverContentWith")}
       </div>
     );
   }
@@ -68,41 +69,41 @@ export default function InkPanel(props: IToolPickerProps & { floating: boolean }
     <div
       className={styles.panel}
       role="group"
-      aria-label="标注属性">
+      aria-label={t("common:annotationProperties")}>
       {editing &&
         (objects.length > 0 ? (
           <>
             <span>
-              已选
+              {t("common:selected")}
               {objects.length}
             </span>
 
             <button
-              title="复制标注 (⌘ / Ctrl + D)"
-              aria-label="复制标注"
+              title={t("common:duplicateAnnotationCtrlD")}
+              aria-label={t("common:duplicateAnnotation")}
               onClick={duplicate}>
               <CopyPlus />
             </button>
 
             <button
-              title="删除标注"
-              aria-label="删除标注"
+              title={t("common:deleteAnnotation")}
+              aria-label={t("common:deleteAnnotation")}
               onClick={remove}>
               <Trash2 />
             </button>
           </>
         ) : (
           <span>
-            点击选中，拖动
-            {tool === "lasso" ? "套索" : "框选"}
-            ，Shift 多选，Alt 切换重叠标注，双击改字
+            {t("common:clickToSelectDragTo")}
+            {t((tool === "lasso") ? "common:lasso" : "common:marquee")}
+            {t("common:shiftToMultiSelectAltToCycleOverlapping")}
           </span>
         ))}
 
       {paint && (
         <>
           <ColorField
-            label="标注颜色"
+            label={t("common:annotationColor")}
             value={ink.color}
             onChange={color => {
               return change({
@@ -113,7 +114,7 @@ export default function InkPanel(props: IToolPickerProps & { floating: boolean }
           <ColorRow {...props} />
 
           <NumberField
-            label="不透明度 %"
+            label={t("common:opacity")}
             value={Math.round((ink.opacity ?? 1) * 100)}
             max={100}
             change={value => {
@@ -123,8 +124,8 @@ export default function InkPanel(props: IToolPickerProps & { floating: boolean }
             }} />
 
           <button
-            title="调色板与笔尖"
-            aria-label="调色板与笔尖"
+            title={t("common:paletteAndNibs")}
+            aria-label={t("common:paletteAndNibs")}
             aria-haspopup="dialog"
             onClick={() => {
               return setOpen(true);
@@ -146,7 +147,12 @@ export default function InkPanel(props: IToolPickerProps & { floating: boolean }
       <StyleFields {...props} />
       {isLine(kind) && <ArrowFields {...props} />}
       {type && <TextFields {...props} />}
-      {kind === "polyline" && !editing && <span>单击加点，双击或 Enter 完成</span>}
+
+      {kind === "polyline" && !editing && (
+        <span>
+          {t("common:clickToAddAPointDoubleClickOr")}
+        </span>
+      )}
     </div>
   );
 }

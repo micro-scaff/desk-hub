@@ -8,6 +8,8 @@ import {
   Star
 } from "lucide-react";
 
+import groupLabel from "@/i18/groupLabel";
+import t from "@/i18";
 import type {
   TPage,
   TToolId,
@@ -79,16 +81,16 @@ export default function Matches({
 
   const Blank = searching || empty ? SearchX : Star;
 
-  const message = empty ? "暂无已启用的工具" : (searching ? "没有找到匹配的工具" : "还没有收藏工具");
+  const message = empty ? t("common:noEnabledTools") : (t((searching) ? "common:noMatchingToolsFound" : "common:noFavoritesYet"));
 
-  const hint = searching ? "换个关键词，或查看全部工具。" : "点击工具右侧的星标，即可固定到侧边栏。";
+  const hint = t((searching) ? "common:tryAnotherKeywordOrBrowseAllTools" : "common:clickTheStarBesideAToolToPin");
 
   return (
     <div
       ref={listRef}
       className={styles.results}
       id="tool-matches"
-      aria-label="匹配的工具"
+      aria-label={t("common:matchingTools")}
       role="region">
       {groups.map(({
         label, ids
@@ -97,10 +99,10 @@ export default function Matches({
           <section
             className={styles.group}
             key={label}
-            aria-label={label}
+            aria-label={groupLabel(label)}
             data-single={manage}>
             <h3>
-              {label}
+              {groupLabel(label)}
             </h3>
 
             {ids.map((id, index) => {
@@ -141,11 +143,11 @@ export default function Matches({
           </strong>
 
           <p>
-            {empty ? "请在设置中启用工具。" : hint}
+            {empty ? t("common:enableAToolInSettings") : hint}
           </p>
 
           <button onClick={empty ? settings : browse}>
-            {empty ? "前往工具管理" : "浏览全部工具"}
+            {t((empty) ? "common:goToToolManagement" : "common:browseAllTools")}
           </button>
         </div>
       )}

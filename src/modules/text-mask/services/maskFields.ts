@@ -1,3 +1,4 @@
+import t from "@/i18";
 import type ITextResult from "@/shared/utils/text/ITextResult";
 import fieldPatterns from "@/shared/utils/text/fieldPatterns";
 
@@ -92,6 +93,8 @@ export default function maskFields(input: string, options: ReadonlySet<string>):
 
   return {
     output,
-    summary: `已脱敏 ${count} 处`
+    summary: t("text-mask:summary", {
+      count
+    })
   };
 }

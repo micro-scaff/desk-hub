@@ -9,6 +9,7 @@ import {
   Download
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   FileArea,
   ImageList,
@@ -61,7 +62,7 @@ export default function ScanTool({
   const summary = pending > 0 ? `正在识别 · 剩余 ${pending} 页` : (missed.length > 0 && multi && (
     <button
       className={styles.review}
-      title="逐页检查未能确定边缘的照片"
+      title={t("scan:reviewPhotosWithUndetectedEdgesPageByPage")}
       onClick={() => {
         const target = missed.find(item => {
           return items.indexOf(item) > queue.selected;
@@ -70,30 +71,32 @@ export default function ScanTool({
         queue.select(items.indexOf(target));
         setView("裁剪");
       }}>
-      {`${missed.length} 页保留整图 · 检查边缘`}
+      {t("scan:pagesRetainedInFullCheckEdges", {
+        value1: String(missed.length)
+      })}
     </button>
   ));
 
   return (
     <ImageWorkspace
-      title="扫描件优化"
+      title={t("scan:scanEnhancer")}
       sidebar
       error={queue.error || output.error}
       status={(
         <span role="status">
-          {output.progress || (loading ? "正在添加…" : (output.saved ? "已保存" : summary))}
+          {output.progress || (loading ? t("scan:adding") : (output.saved ? t("scan:saved") : summary))}
         </span>
       )}
       action={output.progress ? (
         <button
           className="btn"
           onClick={output.cancel}>
-          取消导出
+          {t("scan:cancelExport")}
         </button>
       ) : (
         <>
           <Segments
-            label="导出格式"
+            label={t("scan:exportFormat")}
             className={styles.formats}
             hideLabel
             value={output.format}
@@ -110,7 +113,7 @@ export default function ScanTool({
               },
               {
                 value: "pdf",
-                label: multi ? "合并 PDF" : "PDF"
+                label: multi ? t("scan:mergePDF") : "PDF"
               }
             ]} />
 
@@ -119,7 +122,10 @@ export default function ScanTool({
             disabled={disabled || !count || pending > 0}
             onClick={output.save}>
             <Download />
-            {multi ? `导出全部 ${count} 页` : "导出扫描件"}
+
+            {multi ? t("scan:exportAllPages", {
+              value1: String(count)
+            }) : t("scan:exportScan")}
           </button>
         </>
       )}>
@@ -127,7 +133,7 @@ export default function ScanTool({
         multiple
         full={count >= queue.limit}
         disabled={disabled || !active}
-        hint="每张照片放一页纸，尽量拍全四角。多张可合并为 PDF。"
+        hint={t("scan:useOnePagePerPhotoAndCaptureAll")}
         onFiles={queue.add}
         paste={queue.paste}
         clear={() => {
@@ -143,7 +149,9 @@ export default function ScanTool({
         )}
       </FileArea>
 
-      <ImagePanel title={multi ? `第 ${queue.selected + 1} 页 · 文稿增强` : "文稿增强"}>
+      <ImagePanel title={multi ? t("scan:pageDocumentEnhancement", {
+        value1: String(queue.selected + 1)
+      }) : t("scan:documentEnhancement")}>
         <ImageOptions disabled={disabled}>
           <ScanOptions
             scans={scans}
@@ -154,7 +162,9 @@ export default function ScanTool({
           {count > 0 && (
             <>
               <h2>
-                {`页面顺序 · ${count}`}
+                {t("scan:pageOrder", {
+                  value1: String(count)
+                })}
               </h2>
 
               <ImageList

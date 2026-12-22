@@ -9,6 +9,8 @@ import type {
   RefObject
 } from "react";
 
+import t from "@/i18";
+
 import useWatermarkSource from "../../hooks/useWatermarkSource";
 import type {
   IWatermark
@@ -70,9 +72,9 @@ export default function WatermarkDialog({
     opacity: values.opacity / 100
   };
 
-  const prompt = source.imageMode ? "支持选择、拖放或粘贴图片" : "输入水印文字以预览效果";
+  const prompt = t((source.imageMode) ? "common:selectDropOrPasteImages" : "common:enterWatermarkTextToPreview");
 
-  const hint = tiled ? "水印仅在当前选区内平铺" : "在预览图上点击或拖动定位，方向键微调";
+  const hint = t((tiled) ? "common:tileWatermarkWithinTheCurrentSelectionOnly" : "common:clickOrDragOnPreviewToPositionArrow");
 
   // 托盘可以直接切换页面，隐藏截图页时暂时关闭弹窗并保留草稿。
   useLayoutEffect(() => {
@@ -121,7 +123,9 @@ export default function WatermarkDialog({
           void source.load(file);
         }
       }}>
-      <h2 id={titleId}>添加水印</h2>
+      <h2 id={titleId}>
+        {t("common:addWatermark")}
+      </h2>
 
       <form onSubmit={event => {
         event.preventDefault();
@@ -152,7 +156,9 @@ export default function WatermarkDialog({
                   return setTiled(event.target.checked);
                 }} />
 
-              <span>平铺水印</span>
+              <span>
+                {t("common:tileWatermark")}
+              </span>
             </label>
           </div>
         </div>
@@ -168,14 +174,14 @@ export default function WatermarkDialog({
             onClick={() => {
               return onClose();
             }}>
-            取消
+            {t("common:cancel")}
           </button>
 
           <button
             type="submit"
             disabled={!draft.content}
             className="btn primary">
-            应用水印
+            {t("common:applyWatermark")}
           </button>
         </footer>
       </form>

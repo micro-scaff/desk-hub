@@ -8,6 +8,8 @@ import {
   Download
 } from "lucide-react";
 
+import t from "@/i18";
+
 import type useComposition from "../../hooks/useComposition";
 import ImageWorkspace from "../ImageWorkspace/ImageWorkspace";
 import ImagePanel from "../ImagePanel/ImagePanel";
@@ -53,7 +55,7 @@ export default function ImageCollection({
       error={queue.error || result.error || output.error}
       status={(
         <span role="status">
-          {queue.loading ? "正在添加…" : (output.saved ? "已保存" : detail)}
+          {queue.loading ? t("common:adding") : (output.saved ? t("common:saved") : detail)}
         </span>
       )}
       action={(
@@ -62,14 +64,17 @@ export default function ImageCollection({
           disabled={!canvas || !ready || disabled}
           onClick={output.save}>
           <Download />
-          {output.saving ? "正在导出…" : `导出 ${format}`}
+
+          {output.saving ? t("common:exporting") : t("common:export2", {
+            value1: String(format)
+          })}
         </button>
       )}>
       <Gallery
         queue={queue}
         canvas={canvas}
         disabled={disabled}
-        hint={hint ?? "可多次添加 PNG、JPG 或 WebP 图片"}
+        hint={hint ?? t("common:addMultipleImageFiles")}
         busy={result.busy} />
 
       <ImagePanel title={panel}>
@@ -77,7 +82,9 @@ export default function ImageCollection({
           {children}
 
           <h2>
-            {`图片列表 · ${items.length}`}
+            {t("common:imageList", {
+              value1: String(items.length)
+            })}
           </h2>
 
           {items.length > 0 ? (

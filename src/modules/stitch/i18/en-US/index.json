@@ -1,0 +1,11 @@
+{
+  "vertical": "Vertical",
+  "horizontal": "Horizontal",
+  "grid": "Grid",
+  "stitchingMode": "Stitching mode",
+  "imagesPerRow": "{{value1}} images per row",
+  "imageScale": "Image scale · {{value1}}%",
+  "imageSpacingPx": "Image spacing · {{value1}} px",
+  "backgroundColor": "Background color",
+  "stitchingSettings": "Stitching settings"
+}

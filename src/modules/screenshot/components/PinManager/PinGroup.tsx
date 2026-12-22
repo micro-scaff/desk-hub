@@ -13,6 +13,8 @@ import {
   Pin
 } from "lucide-react";
 
+import t from "@/i18";
+
 import type IPinPanel from "../../types/IPinPanel";
 import type TPinManage from "../../types/TPinManage";
 import PinMove from "./PinMove";
@@ -43,7 +45,9 @@ export default function PinGroup({
         {group ? (
           <>
             <input
-              aria-label={`组名 ${group}`}
+              aria-label={t("screenshot:groupName", {
+                value1: String(group)
+              })}
               maxLength={40}
               value={name}
               onChange={event => {
@@ -59,11 +63,11 @@ export default function PinGroup({
                   name
                 });
               }}>
-              改名
+              {t("screenshot:rename")}
             </button>
 
             <button
-              title="上移分组"
+              title={t("screenshot:moveGroupUp")}
               onClick={() => {
                 manage({
                   kind: "sort",
@@ -75,7 +79,7 @@ export default function PinGroup({
             </button>
 
             <button
-              title="下移分组"
+              title={t("screenshot:moveGroupDown")}
               onClick={() => {
                 manage({
                   kind: "sort",
@@ -87,13 +91,15 @@ export default function PinGroup({
             </button>
           </>
         ) : (
-          <strong>未分组</strong>
+          <strong>
+            {t("screenshot:ungrouped")}
+          </strong>
         )}
 
         <span>
           {items.length}
           {" "}
-张
+          {t("screenshot:images2")}
         </span>
 
         <PinMove
@@ -109,21 +115,21 @@ export default function PinGroup({
               visible: hidden
             });
           }}>
-          {hidden ? "显示" : "隐藏"}
+          {t((hidden) ? "screenshot:show" : "screenshot:hide")}
         </button>
 
         {group && (
           <>
             <button
               disabled={items.length === 0}
-              title="仅在本机保存成图、卡片正文与窗口位置"
+              title={t("screenshot:saveImagesCardContentAndWindowPositionsLocally")}
               onClick={() => {
                 manage({
                   kind: "archive",
                   group
                 });
               }}>
-              保存组
+              {t("screenshot:saveGroup")}
             </button>
 
             <button
@@ -133,7 +139,7 @@ export default function PinGroup({
                   group
                 });
               }}>
-              解散
+              {t("screenshot:ungroup")}
             </button>
           </>
         )}
@@ -177,7 +183,7 @@ export default function PinGroup({
                   id
                 });
               }}>
-              定位
+              {t("screenshot:locate")}
             </button>
           </div>
         );

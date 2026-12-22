@@ -1,6 +1,4 @@
-import {
-  toolNames
-} from "@/shared/contracts/tools";
+import t from "@/i18";
 import {
   OfficeWorkspace
 } from "@/shared/office/components";
@@ -14,9 +12,9 @@ export default function WordImages({
   return (
     <OfficeWorkspace
       active={active}
-      title={toolNames["word-images"]}
+      title={t("tools:word-images")}
       source="Word"
       output={imageOutput}
-      hint="缺少原文档字体可能影响分页，请先核对预览。" />
+      hint={t("word-images:missingOriginalDocumentFontsMayAffectPaginationReview")} />
   );
 }

@@ -2,6 +2,8 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
+
 import type {
   IShape
 } from "../../utils/drawing";
@@ -31,10 +33,10 @@ export default function LabelInput({
   return (
     <textarea
       className={styles.label}
-      aria-label="输入标注文字"
+      aria-label={t("common:enterAnnotationText")}
       autoFocus
       rows={2}
-      title="Enter 确认，Shift + Enter 换行，Esc 取消"
+      title={t("common:enterToConfirmShiftEnterForANew")}
       defaultValue={label.text}
       style={{
         left: overlay ? `${Math.max(0, Math.min(70, x))}%` : `clamp(0px, ${x}%, 100% - min(8em, 30%))`,

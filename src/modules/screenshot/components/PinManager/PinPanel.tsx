@@ -12,6 +12,7 @@ import {
   X
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   describeError
 } from "@/shared/utils/image";
@@ -78,7 +79,7 @@ export default function PinPanel({
         manage(action).
         then(() => {
           if (action.kind === "archive") {
-            setMessage("贴图组已保存到本机。");
+            setMessage(t("screenshot:pinGroupSavedLocally"));
           }
         }).
         catch(error => {
@@ -103,7 +104,10 @@ export default function PinPanel({
       }}>
       <div className={styles.heading}>
         <Pin size={20} />
-        <h2>贴图管理</h2>
+
+        <h2>
+          {t("screenshot:pinManager")}
+        </h2>
 
         <button
           className="btn primary"
@@ -118,22 +122,22 @@ export default function PinPanel({
                 });
           }}>
           <Clipboard />
-          从剪贴板新建
+          {t("screenshot:newFromClipboard")}
         </button>
 
         <button
           autoFocus
-          aria-label="关闭贴图管理"
+          aria-label={t("screenshot:closePinManager")}
           onClick={close}>
           <X size={18} />
         </button>
       </div>
 
       <p>
-        可直接粘贴或拖入图片、文字和文件。按住
+        {t("screenshot:pasteOrDropImagesTextAndFilesHold")}
         {window.deskHub.mac ? "⌘" : "Ctrl"}
         {" "}
-        点击桌面贴图可多选。
+        {t("screenshot:andClickDesktopPinsToSelectMultiple")}
       </p>
 
       {message && (
@@ -151,7 +155,11 @@ export default function PinPanel({
             manage={manage} />
 
           <div>
-            {data.pins.length === 0 && data.groups.length === 0 && <div className={styles.empty}>暂无贴图，粘贴后可在这里整理和分组。</div>}
+            {data.pins.length === 0 && data.groups.length === 0 && (
+              <div className={styles.empty}>
+                {t("screenshot:noPinsYetPasteSomethingToOrganizeAnd")}
+              </div>
+            )}
 
             {[
               ...data.groups,

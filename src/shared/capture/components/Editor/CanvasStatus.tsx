@@ -10,6 +10,8 @@ import {
   Plus
 } from "lucide-react";
 
+import t from "@/i18";
+
 import type {
   IBoardControls
 } from "../../types";
@@ -63,63 +65,68 @@ export default function CanvasStatus({
       <div className={styles.metadata}>
         <ImageIcon />
 
-        <span title="原图尺寸">
+        <span title={t("common:sourceImageSize")}>
           {`${bounds.width} × ${bounds.height} px`}
         </span>
 
         {cropped && (
           <span
             className={styles.cropSize}
-            title="当前选区尺寸">
-            {`选区 ${selection.width} × ${selection.height} px`}
+            title={t("common:currentSelectionSize")}>
+            {t("common:selectionPx", {
+              value1: String(selection.width),
+              value2: String(selection.height)
+            })}
           </span>
         )}
 
         {cropped && (
           <button
             className={styles.restore}
-            title={tool === "select" ? `恢复原图选区 (${shortcut})` : "恢复原图选区"}
+            title={tool === "select" ? t("common:restoreOriginalSelection", {
+              value1: shortcut
+            }) : t("common:restoreOriginalSelection2")}
             onClick={() => {
               select(bounds);
             }}>
-            取消裁剪
+            {t("common:cancelCrop")}
           </button>
         )}
 
         <span className={styles.tool}>
-          {typeof tool === "string" ? names.get(tool) : "图片遮挡"}
+          {typeof tool === "string" ? names.get(tool) : t("common:imageCover")}
         </span>
       </div>
 
       <div
         className={styles.fit}
         role="group"
-        aria-label="画布显示方式">
+        aria-label={t("common:canvasDisplayMode")}>
         <button
-          title="适应宽度"
+          title={t("common:fitWidth")}
           aria-pressed={mode === "width"}
           onClick={() => {
             return zoom("width");
           }}>
           <MoveHorizontal />
-          适宽
+          {t("common:fitWidth2")}
         </button>
 
         <button
-          title="适应窗口"
+          title={t("common:fitWindow")}
           aria-pressed={mode === "all"}
           onClick={() => {
             return zoom("all");
           }}>
           <Maximize />
-          整图
+          {t("common:fullImage")}
         </button>
       </div>
 
       <div className={styles.zoom}>
         <button
-          title="缩小"
-          aria-label="缩小"
+          title={t("common:zoomOut")}
+          aria-label={t("common:zoomOut")}
           disabled={smaller === undefined}
           onClick={() => {
             if (smaller !== undefined) {
@@ -131,8 +138,8 @@ export default function CanvasStatus({
 
         <button
           className={styles.percent}
-          aria-label="恢复到 100% 缩放"
-          title="恢复到 100% 缩放"
+          aria-label={t("common:resetZoomTo100")}
+          title={t("common:resetZoomTo100")}
           onClick={() => {
             return zoom(1);
           }}>
@@ -140,8 +147,8 @@ export default function CanvasStatus({
         </button>
 
         <button
-          title="放大"
-          aria-label="放大"
+          title={t("common:zoomIn")}
+          aria-label={t("common:zoomIn")}
           disabled={larger === undefined}
           onClick={() => {
             if (larger !== undefined) {

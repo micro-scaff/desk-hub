@@ -10,6 +10,8 @@ import {
   Trash2
 } from "lucide-react";
 
+import t from "@/i18";
+
 import styles from "./ClearBoard.module.css";
 
 interface IClearProps {
@@ -59,8 +61,8 @@ export default function ClearBoard({
           cancel();
         }}>
         <span>
-          {long ? "移除长图和全部标注？" : "移除图片和全部标注？"}
-          无法撤销
+          {t((long) ? "common:removeTheLongImageAndAllAnnotations" : "common:removeImageAndAllAnnotations")}
+          {t("common:cannotBeUndone")}
         </span>
 
         <button
@@ -68,14 +70,14 @@ export default function ClearBoard({
           autoFocus
           className="btn"
           onClick={cancel}>
-          取消
+          {t("common:cancel")}
         </button>
 
         <button
           type="button"
           className="btn danger"
           onClick={clear}>
-          确认清空
+          {t("common:confirmClear")}
         </button>
       </div>
     );

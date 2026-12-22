@@ -11,6 +11,8 @@ import {
   RotateCw
 } from "lucide-react";
 
+import t from "@/i18";
+
 import type usePinEditor from "../../hooks/usePinEditor";
 import styles from "./PinEditor.module.css";
 
@@ -43,7 +45,10 @@ export default function PinEditHeader({
   return (
     <header className={styles.header}>
       <GripVertical aria-hidden />
-      <strong>贴图标注</strong>
+
+      <strong>
+        {t("screenshot:pinAnnotation")}
+      </strong>
 
       {actions.map(([
         action,
@@ -56,7 +61,9 @@ export default function PinEditHeader({
           <button
             key={action}
             aria-label={title}
-            title={action === "left" || action === "right" ? `应用标注并${title}` : title}
+            title={action === "left" || action === "right" ? t("screenshot:applyAnnotationsAnd", {
+              value1: String(title)
+            }) : title}
             onClick={() => {
               void perform(action);
             }}>
@@ -66,21 +73,21 @@ export default function PinEditHeader({
       })}
 
       <button
-        title="取消本次标注"
+        title={t("screenshot:cancelAnnotation")}
         onClick={() => {
           void perform("cancel");
         }}>
-        取消
+        {t("screenshot:cancel")}
       </button>
 
       <button
         className={styles.done}
-        title="将标注应用到贴图"
+        title={t("screenshot:applyAnnotationsToPin")}
         onClick={() => {
           void perform("apply");
         }}>
         <Check aria-hidden />
-        完成
+        {t("screenshot:done")}
       </button>
     </header>
   );

@@ -10,6 +10,7 @@ import {
   Image as ImageIcon
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   decodeImage,
   describeError
@@ -76,7 +77,7 @@ export default function CoverPicker({
         setTool({
           cover
         });
-        setNotice("在选区内拖动，用图片遮挡内容");
+        setNotice(t("common:dragWithinTheSelectionToCoverContentWith"));
       }
     } catch (error) {
       if (request === revisionRef.current.value) {
@@ -92,7 +93,7 @@ export default function CoverPicker({
         hidden
         type="file"
         accept="image/png,image/jpeg,image/webp"
-        aria-label="选择遮挡图片"
+        aria-label={t("common:selectCoverImage")}
         onChange={event => {
           const file = event.target.files?.item(0);
 
@@ -107,7 +108,7 @@ export default function CoverPicker({
         type="button"
         aria-label={label}
         aria-pressed={typeof tool === "object"}
-        title={target ? "替换遮挡图片" : "图片遮挡（选择图片后拖动框选）"}
+        title={t((target) ? "common:replaceCoverImage" : "common:imageCoverSelectAnImageThenDragTo")}
         onClick={() => {
           return inputRef.current?.click();
         }}>

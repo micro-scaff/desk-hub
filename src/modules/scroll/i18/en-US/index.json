@@ -1,0 +1,20 @@
+{
+  "cancel": "Cancel",
+  "done": "Done",
+  "selectTheScrollableContentArea": "Select the scrollable content area",
+  "selectionMustBeAtLeast80120Pixels": "Selection must be at least 80 × 120 pixels",
+  "startScrolling": "Start scrolling",
+  "capturing": "Capturing…",
+  "captureAgain": "Capture again",
+  "dismissError": "Dismiss error",
+  "scrollingScreenshot": "Scrolling Screenshot",
+  "startScrollingScreenshot": "Start scrolling screenshot",
+  "scrollDownToCaptureACompleteLongImage": "Scroll down to capture a complete long image",
+  "selectContent": "Select content",
+  "avoidFixedHeadersAndToolbarsInPagesOr": "Avoid fixed headers and toolbars in pages or documents.",
+  "scrollHalfAPage": "Scroll half a page",
+  "scrollContinuouslyByHalfTheSelectionHeightIf": "Scroll continuously by half the selection height. If misaligned, scroll back half a page and follow the prompts.",
+  "finishCapture": "Finish capture",
+  "clickDoneInTheFloatingWindowToAnnotate": "Click Done in the floating window to annotate, copy or save the long image.",
+  "theEditorOpensAutomaticallyAfter3MinutesCanceling": "The editor opens automatically after 3 minutes. Canceling discards this capture."
+}

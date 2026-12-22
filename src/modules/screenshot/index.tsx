@@ -10,6 +10,7 @@ import {
   X
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   FileDrop
 } from "@/shared/components";
@@ -115,7 +116,7 @@ export default function Screenshot({
           {errorMessage}
 
           <button
-            aria-label="关闭错误提示"
+            aria-label={t("screenshot:dismissError")}
             onClick={dismissError}>
             <X size={16} />
           </button>
@@ -148,15 +149,19 @@ export default function Screenshot({
             capturing={capturing} />
 
           <FileDrop
-            title="拖入图片，开始标注"
-            hint="支持 PNG、JPG 和 WebP 图片"
+            title={t("screenshot:dropAnImageToStartAnnotating")}
+            hint={t("screenshot:supportsPNGJPGAndWebPImages")}
             disabled={capturing}
             browse={openImage}
             paste={paste} />
         </Workspace>
       )}
 
-      {dragging && <div className={local.dropHint}>松开以编辑图片</div>}
+      {dragging && (
+        <div className={local.dropHint}>
+          {t("screenshot:dropToEditImage")}
+        </div>
+      )}
     </section>
   );
 }

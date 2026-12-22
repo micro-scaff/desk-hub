@@ -11,6 +11,9 @@ import {
   Minimize2
 } from "lucide-react";
 
+import t from "@/i18";
+
+import type ICalendarProps from "./ICalendarPropsindex";
 import {
   Agenda,
   AppointmentEditor,
@@ -21,9 +24,6 @@ import {
 import {
   newAppointment
 } from "./services";
-import type {
-  ICalendarTasks
-} from "./types";
 import {
   monthGrid,
   solarDate
@@ -36,11 +36,6 @@ import useHolidayMonth from "./hooks/useHolidayMonth";
 import useAppointments from "./hooks/useAppointments";
 import useCalendarSelection from "./hooks/useCalendarSelection";
 import styles from "./calendar.module.css";
-
-interface ICalendarProps {
-  active?: boolean;
-  tasks?: ICalendarTasks;
-}
 
 /**
  * 日历页面，负责日期切换和日程、待办的展示。
@@ -90,7 +85,11 @@ export default function Calendar({
   });
 
   if (!current) {
-    return <p role="alert">无法显示所选日期。</p>;
+    return (
+      <p role="alert">
+        {t("calendar:cannotDisplayTheSelectedDate")}
+      </p>
+    );
   }
 
   const marked = new Set(appointments?.map(item => {
@@ -104,7 +103,9 @@ export default function Calendar({
   return (
     <section className={styles.calendar}>
       <header>
-        <h1>日历</h1>
+        <h1>
+          {t("calendar:calendar")}
+        </h1>
 
         {!writing && (
           <MonthStats
@@ -122,7 +123,7 @@ export default function Calendar({
               setWide(!wide);
             }}>
             <Expand aria-hidden />
-            {wide ? "显示月历" : "展开编辑区"}
+            {t((wide) ? "calendar:showCalendar" : "calendar:expandEditor")}
           </button>
         ) : (
           <button
@@ -133,7 +134,7 @@ export default function Calendar({
               return open(newAppointment(selected));
             }}>
             <Plus />
-            新建日程
+            {t("calendar:newEvent")}
           </button>
         )}
       </header>

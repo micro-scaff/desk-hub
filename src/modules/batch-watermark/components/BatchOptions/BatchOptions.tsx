@@ -9,6 +9,7 @@ import {
   Stamp
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   WatermarkDialog
 } from "@/shared/components";
@@ -39,23 +40,31 @@ export default function BatchOptions({
 
   return (
     <>
-      <p>水印位置和大小随图片比例调整，点击文件名可切换预览。</p>
+      <p>
+        {t("batch-watermark:watermarkPositionAndSizeScaleWithTheImage")}
+      </p>
 
       <button
         className="btn"
         disabled={!canvas}
         onClick={open}>
         <Stamp />
-        {mark ? "编辑水印" : "设置水印"}
+        {t((mark) ? "batch-watermark:editWatermark" : "batch-watermark:setWatermark")}
       </button>
 
       {mark && (
         <p>
-          {`${typeof mark.content === "string" ? "文字" : "图片"} · ${mark.tiled ? "平铺" : "单枚"} · 不透明度 ${Math.round(mark.opacity * 100)}%`}
+          {t("batch-watermark:opacity", {
+            value1: (typeof mark.content === "string" ? "文字" : "图片"),
+            value2: (mark.tiled ? "平铺" : "单枚"),
+            value3: String(Math.round(mark.opacity * 100))
+          })}
         </p>
       )}
 
-      <p>每批最多 100 张，多图按序编号并打包为 ZIP，PNG 总量上限 120 MB。</p>
+      <p>
+        {t("batch-watermark:upTo100ImagesPerBatchNumberedImages")}
+      </p>
 
       {editing && canvas && (
         <WatermarkDialog

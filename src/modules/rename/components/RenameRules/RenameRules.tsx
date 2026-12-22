@@ -7,6 +7,7 @@ import {
   SlidersHorizontal
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   Select
 } from "@/shared/components";
@@ -28,35 +29,37 @@ const digits = Array.from({
 }, (_value, index) => {
   return {
     value: String(index + 1),
-    label: `${index + 1} 位`
+    label: t("rename:digits", {
+      value1: String(index + 1)
+    })
   };
 });
 
 const fields = [
   [
     "base",
-    "统一名称",
-    "留空保留原名"
+    t("rename:unifiedName"),
+    t("rename:keepName")
   ],
   [
     "find",
-    "查找",
-    "原名中的文字"
+    t("rename:find"),
+    t("rename:originalText")
   ],
   [
     "replacement",
-    "替换为",
-    "留空则删除匹配文字"
+    t("rename:replaceWith"),
+    t("rename:removeMatchingText")
   ],
   [
     "prefix",
-    "前缀",
-    "例如 行政部_"
+    t("rename:prefix"),
+    t("rename:prefixExample")
   ],
   [
     "suffix",
-    "后缀",
-    "例如 _归档"
+    t("rename:suffix"),
+    t("rename:suffixExample")
   ]
 ] as const;
 
@@ -67,13 +70,15 @@ export default function RenameRules({
     <fieldset
       className={styles.grid}
       disabled={busy}
-      aria-label="命名规则">
+      aria-label={t("rename:namingRules")}>
       <div className={styles.top}>
         <SlidersHorizontal
           size={16}
           aria-hidden />
 
-        <h2>命名规则</h2>
+        <h2>
+          {t("rename:namingRules")}
+        </h2>
 
         <button
           onClick={reset}
@@ -81,7 +86,8 @@ export default function RenameRules({
           <RotateCcw
             size={14}
             aria-hidden />
-          重置规则
+
+          {t("rename:resetRules")}
         </button>
       </div>
 
@@ -98,7 +104,7 @@ export default function RenameRules({
 
             <input
               disabled={disabled}
-              placeholder={disabled ? "使用统一名称时停用" : placeholder}
+              placeholder={disabled ? t("rename:disabledWhenUsingAUnifiedName") : placeholder}
               maxLength={255}
               value={rule[key]}
               onChange={event => {
@@ -123,20 +129,24 @@ export default function RenameRules({
               });
             }} />
 
-          <span>末尾追加序号</span>
+          <span>
+            {t("rename:appendSequenceNumber")}
+          </span>
         </label>
 
         <div>
-          <span>从</span>
+          <span>
+            {t("rename:from")}
+          </span>
 
           <input
-            aria-label="起始序号"
-            title="起始序号"
+            aria-label={t("rename:startingNumber")}
+            title={t("rename:startingNumber")}
             disabled={!rule.numbered}
             value={rule.start}
             maxLength={9}
             aria-invalid={rule.numbered && !(/^\d{1,9}$/u).test(rule.start)}
-            placeholder="起始序号"
+            placeholder={t("rename:startingNumber")}
             inputMode="numeric"
             onChange={event => {
               return update({
@@ -146,7 +156,7 @@ export default function RenameRules({
             }} />
 
           <Select
-            label="序号位数"
+            label={t("rename:numberOfDigits")}
             disabled={busy || !rule.numbered}
             value={rule.digits}
             options={digits}

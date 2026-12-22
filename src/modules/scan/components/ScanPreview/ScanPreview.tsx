@@ -10,6 +10,7 @@ import {
   ChevronRight
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   CanvasPreview,
   ImagePreview
@@ -72,17 +73,17 @@ export default function ScanPreview({
         <div
           className={styles.views}
           role="group"
-          aria-label="查看扫描页">
+          aria-label={t("scan:viewScannedPage")}>
           {views.map(label => {
             return (
               <button
-                key={label}
+                key={t(label === "原图" ? "scan:originalImage" : "scan:scanResult")}
                 type="button"
                 aria-pressed={label === view}
                 onClick={() => {
                   switchView(label);
                 }}>
-                {label}
+                {t(label === "原图" ? "scan:originalImage" : "scan:scanResult")}
               </button>
             );
           })}
@@ -91,7 +92,7 @@ export default function ScanPreview({
         {items.length > 1 && (
           <div className={styles.pages}>
             <button
-              aria-label="上一页"
+              aria-label={t("scan:previousPage")}
               disabled={disabled || selected === 0}
               onClick={() => {
                 select(selected - 1);
@@ -102,7 +103,7 @@ export default function ScanPreview({
             {`${selected + 1} / ${items.length}`}
 
             <button
-              aria-label="下一页"
+              aria-label={t("scan:nextPage")}
               disabled={disabled || selected === items.length - 1}
               onClick={() => {
                 select(selected + 1);
@@ -116,12 +117,14 @@ export default function ScanPreview({
       {view === "原图" && (
         <ImagePreview
           source={asset.blob}
-          alt="原图"
+          alt={t("scan:originalImage")}
           zoom={false} />
       )}
 
       {view !== "原图" && waiting && (
-        <p className={styles.message}>正在识别纸张边缘…</p>
+        <p className={styles.message}>
+          {t("scan:detectingPageEdges")}
+        </p>
       )}
 
       {view === "裁剪" && !waiting && (
@@ -144,29 +147,31 @@ export default function ScanPreview({
       {view === "扫描效果" && !waiting && (canvas ? (
         <CanvasPreview
           canvas={canvas}
-          label="扫描效果" />
+          label={t("scan:scanResult")} />
       ) : (
         <p
           className={styles.message}
           role={busy ? "status" : "alert"}>
-          {busy ? "正在生成预览…" : error}
+          {busy ? t("scan:generatingPreview") : error}
         </p>
       ))}
 
       {view === "裁剪" && !waiting && (
         <p className={styles.hint}>
-          拖动四角框选纸张，方向键微调。切到「扫描效果」查看结果。
+          {t("scan:dragCornersToSelectThePageAndUse")}
         </p>
       )}
 
       {missed && view === "扫描效果" && (
         <p className={styles.hint}>
-          <span>未能确定纸张边缘，已保留整图。</span>
+          <span>
+            {t("scan:pageEdgesCouldNotBeDetectedTheFull")}
+          </span>
 
           <button onClick={() => {
             switchView("裁剪");
           }}>
-            手动裁剪
+            {t("scan:manualCrop")}
           </button>
         </p>
       )}

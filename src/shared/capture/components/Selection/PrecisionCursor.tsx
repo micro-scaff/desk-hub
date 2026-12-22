@@ -5,6 +5,8 @@ import {
   useState
 } from "react";
 
+import t from "@/i18";
+
 import {
   clamp,
   rectangle
@@ -164,7 +166,11 @@ export default function PrecisionCursor({
         }} />
 
       <span>
-        {`(${cursor.x}, ${cursor.y})  ·  ${preview ? `${preview.width} × ${preview.height} px  ·  Enter 确认选区` : "Enter 定起点"}  ·  Shift 加速  ·  Esc 取消`}
+        {t("common:shiftToAccelerateEscToCancel", {
+          value1: String(cursor.x),
+          value2: String(cursor.y),
+          value3: (preview ? `${preview.width} × ${preview.height} px  ·  Enter 确认选区` : "Enter 定起点")
+        })}
       </span>
     </div>
   );

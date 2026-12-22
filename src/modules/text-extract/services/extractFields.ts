@@ -1,3 +1,4 @@
+import t from "@/i18";
 import type ITextResult from "@/shared/utils/text/ITextResult";
 import fieldPatterns from "@/shared/utils/text/fieldPatterns";
 
@@ -68,6 +69,8 @@ export default function extractFields(input: string, options: ReadonlySet<string
 
   return {
     output: values.join("\n"),
-    summary: `提取到 ${values.length} 条`
+    summary: t("text-extract:summary", {
+      count: values.length
+    })
   };
 }

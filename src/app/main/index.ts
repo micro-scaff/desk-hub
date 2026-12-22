@@ -1,9 +1,11 @@
+import "@/app/i18/bootstrap";
+
 /** 组合主进程服务并协调工具开关、桌面窗口和跨模块操作。 */
 import {
-  app,
-  dialog
+  app
 } from "electron";
 
+import prepareLanguage from "@/i18/main";
 import registerCalendar from "@/modules/calendar/main";
 import {
   registerNotes
@@ -31,6 +33,7 @@ import type {
 } from "@/shared/contracts/tools";
 import registerMarkdown from "@/shared/markdown/main";
 
+import showCaptureError from "./showCaptureError";
 import registerCaptureTools from "./registerCaptureTools";
 import registerLoginItem from "./loginItem";
 import {
@@ -177,18 +180,14 @@ function initializeApp(): void {
       try {
         await captureService.start(fromTray);
       } catch (error) {
-        await dialog.showMessageBox({
-          type: "warning",
-          title: "截图失败",
-          message: error instanceof Error ? error.message : "请检查屏幕录制权限后重试。"
-        });
+        await showCaptureError(error);
       }
     }
 
     loadWindow(main);
   }
 
-  void app.whenReady().then(start);
+  void app.whenReady().then(prepareLanguage).then(start);
 }
 
 if (app.requestSingleInstanceLock()) {

@@ -7,24 +7,14 @@ import {
   TriangleAlert
 } from "lucide-react";
 
+import t from "@/i18";
 import shortcutLabel from "@/shared/utils/shortcutLabel";
 
+import type IProps from "./IProps";
 import ShortcutOptions from "./ShortcutOptions";
 import shortcutModifiers from "../../schema/shortcutModifiers";
 import needsConfirmation from "./needsConfirmation";
 import styles from "./ManualShortcut.module.css";
-
-interface IProps {
-  label: string;
-  refresh: boolean;
-  validate: (value: string) => string;
-  value: string;
-  change: (next: string) => void;
-  saved: string;
-  busy: boolean;
-  save: (next: string) => Promise<boolean>;
-  close: () => void;
-}
 
 export default function ManualShortcut({
   label, refresh, validate, value, change, saved, busy, save, close
@@ -83,7 +73,9 @@ export default function ManualShortcut({
     <div
       className={styles.panel}
       role="group"
-      aria-label={`手动设置${label}`}
+      aria-label={t("common:manuallySet", {
+        value1: String(label)
+      })}
       ref={ref}
       tabIndex={-1}
       onKeyDown={event => {
@@ -98,8 +90,11 @@ export default function ManualShortcut({
         <div
           className={styles.modifiers}
           role="group"
-          aria-label={`${label}修饰键`}>
-          修饰键
+          aria-label={t("common:modifierKeys", {
+            value1: String(label)
+          })}>
+          {t("common:modifierKeys2")}
+
           {modifiers.map(name => {
             return (
               <button
@@ -117,20 +112,26 @@ export default function ManualShortcut({
 
           <button
             className={styles.clear}
-            aria-label={`清空${label}修饰键`}
+            aria-label={t("common:clearModifierKeys", {
+              value1: String(label)
+            })}
             disabled={busy || parts.length === 1}
             onClick={() => {
               return change(key);
             }}>
-            清空
+            {t("common:clear")}
           </button>
         </div>
 
         <label>
-          <span>主键</span>
+          <span>
+            {t("common:primaryKey")}
+          </span>
 
           <ShortcutOptions
-            label={`${label}主键`}
+            label={t("common:primaryKey2", {
+              value1: String(label)
+            })}
             current={key}
             hasFn={hasFn}
             disabled={busy}
@@ -145,7 +146,7 @@ export default function ManualShortcut({
         {mac && !refresh && (
           <button
             className={styles.preset}
-            title="填入 Fn + 数字行 1"
+            title={t("common:enterFnNumberRow1")}
             disabled={busy}
             onClick={() => {
               return change("Fn+1");
@@ -176,14 +177,14 @@ export default function ManualShortcut({
           className="btn"
           disabled={busy}
           onClick={close}>
-          取消
+          {t("common:cancel")}
         </button>
 
         <button
           className="btn primary"
           disabled={busy || Boolean(error) || value === saved}
           onClick={apply}>
-          应用
+          {t("common:apply")}
         </button>
       </div>
     </div>

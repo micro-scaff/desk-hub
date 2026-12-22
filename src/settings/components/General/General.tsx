@@ -2,6 +2,8 @@ import {
   SlidersHorizontal
 } from "lucide-react";
 
+import t from "@/i18";
+
 import type {
   ISettings
 } from "../../schema";
@@ -26,7 +28,9 @@ export default function General({
   busy,
   onChange
 }: IGeneralProps): React.JSX.Element {
-  const trayLabel = `关闭窗口后常驻${window.deskHub.mac ? "菜单栏" : "系统托盘"}`;
+  const trayLabel = t("common:keepInAfterClosingTheWindow", {
+    value1: (window.deskHub.mac ? "菜单栏" : "系统托盘")
+  });
 
   return (
     <section>
@@ -34,7 +38,8 @@ export default function General({
         <SlidersHorizontal
           size={18}
           aria-hidden />
-        通用
+
+        {t("common:general")}
       </h2>
 
       <div className={settings.group}>
@@ -68,7 +73,7 @@ export default function General({
             {trayLabel}
 
             <small>
-              {closeToTray ? "关闭主窗口后，DeskHub 将在后台运行" : "关闭主窗口将退出 DeskHub"}
+              {t((closeToTray) ? "common:deskhubRunsInTheBackgroundAfterTheMain" : "common:closingTheMainWindowExitsDeskHub")}
             </small>
           </span>
 

@@ -6,6 +6,8 @@ import {
   createPortal
 } from "react-dom";
 
+import t from "@/i18";
+
 import PinPanel from "./PinPanel";
 import styles from "./PinManager.module.css";
 
@@ -27,7 +29,7 @@ export default function PinManager({
     return (
       <section
         className={styles.panel}
-        aria-label="贴图管理"
+        aria-label={t("screenshot:pinManager")}
         onKeyDown={event => {
           if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing) {
             return;
@@ -44,7 +46,7 @@ export default function PinManager({
   return createPortal(<dialog
     ref={ref}
     className={styles.panel}
-    aria-label="贴图管理"
+    aria-label={t("screenshot:pinManager")}
     onClose={close}>
     <PinPanel close={close} />
   </dialog>, document.body);

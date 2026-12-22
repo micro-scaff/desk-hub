@@ -7,6 +7,8 @@ import {
   Plus
 } from "lucide-react";
 
+import t from "@/i18";
+
 import styles from "./TaskForm.module.css";
 
 interface IProps {
@@ -23,21 +25,23 @@ export default function TaskActions({
   if (discard) {
     return (
       <div className={styles.confirm}>
-        <span role="alert">放弃未保存的更改？</span>
+        <span role="alert">
+          {t("tasks:discardUnsavedChanges")}
+        </span>
 
         <button
           type="button"
           className="btn"
           autoFocus
           onClick={leave}>
-          继续编辑
+          {t("tasks:continueEditing")}
         </button>
 
         <button
           type="button"
           className="btn danger"
           onClick={cancel}>
-          放弃更改
+          {t("tasks:discardChanges")}
         </button>
       </div>
     );
@@ -51,7 +55,7 @@ export default function TaskActions({
           type="button"
           disabled={locked}
           onClick={leave}>
-          取消
+          {t("tasks:cancel")}
         </button>
       )}
 
@@ -60,7 +64,7 @@ export default function TaskActions({
         type="submit"
         disabled={disabled}>
         {cancel ? <Check aria-hidden /> : <Plus aria-hidden />}
-        {cancel ? "保存" : "添加"}
+        {t((cancel) ? "tasks:save" : "tasks:add")}
       </button>
     </>
   );

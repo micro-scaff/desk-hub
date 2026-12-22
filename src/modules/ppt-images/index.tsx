@@ -1,6 +1,4 @@
-import {
-  toolNames
-} from "@/shared/contracts/tools";
+import t from "@/i18";
 import {
   OfficeWorkspace
 } from "@/shared/office/components";
@@ -14,9 +12,9 @@ export default function PptImages({
   return (
     <OfficeWorkspace
       active={active}
-      title={toolNames["ppt-images"]}
+      title={t("tools:ppt-images")}
       source="PPT"
       output={imageOutput}
-      hint="按原比例导出静态幻灯片，不包含动画和音视频。" />
+      hint={t("ppt-images:exportStaticSlidesAtTheirOriginalProportionsWithout")} />
   );
 }

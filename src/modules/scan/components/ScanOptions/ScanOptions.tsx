@@ -1,28 +1,20 @@
-import type {
-  ReactElement
-} from "react";
-
 import {
   Scan,
   RotateCw
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   Select,
   Slider
 } from "@/shared/components";
 
+import type IScanProps from "./IScanPropsScanOptions";
 import type {
   IScanOptions
 } from "../../types";
-import type useScanQueue from "../../hooks/useScanQueue";
 import modes from "./modes";
 import styles from "./ScanOptions.module.css";
-
-interface IScanProps {
-  scans: ReturnType<typeof useScanQueue>;
-  preview: () => void;
-}
 
 const sliders = {
   shadow: "去阴影",
@@ -32,7 +24,7 @@ const sliders = {
 
 export default function ScanOptions({
   scans, preview
-}: IScanProps): ReactElement {
+}: IScanProps): React.ReactElement {
   const {
     page, update, copy, queue, reset, same
   } = scans;
@@ -55,10 +47,12 @@ export default function ScanOptions({
   return (
     <>
       <label>
-        <span>输出模式</span>
+        <span>
+          {t("scan:outputMode")}
+        </span>
 
         <Select
-          label="输出模式"
+          label={t("scan:outputMode")}
           value={options.mode}
           options={modes}
           onChange={value => {
@@ -91,7 +85,7 @@ export default function ScanOptions({
           className="btn"
           disabled={same}
           onClick={copy}>
-          {same ? "全部页已使用此效果" : "将此效果应用到全部页"}
+          {t((same) ? "scan:allPagesUseThisEffect" : "scan:applyThisEffectToAllPages")}
         </button>
       )}
 
@@ -107,7 +101,9 @@ export default function ScanOptions({
             preview();
           }} />
 
-        <span>自动识别并裁剪纸张</span>
+        <span>
+          {t("scan:automaticallyDetectAndCropPages")}
+        </span>
       </label>
 
       <label>
@@ -121,7 +117,9 @@ export default function ScanOptions({
             });
           }} />
 
-        <span>透视矫正</span>
+        <span>
+          {t("scan:perspectiveCorrection")}
+        </span>
       </label>
 
       <label>
@@ -134,11 +132,15 @@ export default function ScanOptions({
             });
           }} />
 
-        <span>自动纠正文字倾斜</span>
+        <span>
+          {t("scan:automaticallyCorrectTextSkew")}
+        </span>
       </label>
 
       <label>
-        {`手动微调 · ${options.angle}°`}
+        {t("scan:manualAdjustment", {
+          value1: String(options.angle)
+        })}
 
         <Slider
           min={-15}
@@ -167,19 +169,19 @@ export default function ScanOptions({
             });
           }}>
           <Scan />
-          重新识别
+          {t("scan:recognizeAgain")}
         </button>
 
         <button
           className="btn"
-          title="顺时针旋转 90°"
+          title={t("scan:rotate90Clockwise")}
           onClick={() => {
             change({
               turns: (options.turns + 1) % 4
             });
           }}>
           <RotateCw />
-          旋转 90°
+          {t("scan:rotate90")}
         </button>
       </div>
 
@@ -189,7 +191,7 @@ export default function ScanOptions({
           reset();
           preview();
         }}>
-        恢复默认
+        {t("scan:restoreDefaults")}
       </button>
     </>
   );

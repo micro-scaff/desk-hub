@@ -5,6 +5,8 @@ import type {
   MenuItemConstructorOptions
 } from "electron";
 
+import t from "@/i18";
+
 import type TPinCommand from "../../types/TPinCommand";
 import type TPinBackground from "../../types/TPinBackground";
 import type IPin from "./IPin";
@@ -83,7 +85,7 @@ export default function pinMenu(pin: IPin, set: IPinSet): void {
           submenu: editing
         },
         {
-          label: "透明区域背景",
+          label: t("screenshot:transparentAreaBackground"),
           submenu: [
             background("跟随全局"),
             background("浅色棋盘格", "light"),

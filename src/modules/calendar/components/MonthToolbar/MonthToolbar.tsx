@@ -10,6 +10,8 @@ import type {
   ISolarDay
 } from "lunar-javascript";
 
+import t from "@/i18";
+
 import {
   dateRange
 } from "../../utils";
@@ -80,17 +82,17 @@ export default function MonthToolbar({
         <button
           className="btn"
           type="button"
-          title="回到今天"
+          title={t("calendar:goToToday")}
           onClick={() => {
             onSelect(today);
           }}>
-          今天
+          {t("calendar:today")}
         </button>
       )}
 
       <button
         className={calendar.icon}
-        aria-label="上个月"
+        aria-label={t("calendar:previousMonth")}
         disabled={year === firstYear && month === 1}
         onClick={() => {
           return shiftMonth(-1);
@@ -100,7 +102,7 @@ export default function MonthToolbar({
 
       <button
         className={calendar.icon}
-        aria-label="下个月"
+        aria-label={t("calendar:nextMonth")}
         disabled={year === lastYear && month === 12}
         onClick={() => {
           return shiftMonth(1);

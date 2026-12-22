@@ -2,6 +2,7 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
 import {
   Select
 } from "@/shared/components";
@@ -20,24 +21,24 @@ export default function ArrowFields({
   return (
     <>
       <Select
-        label="箭头方向"
+        label={t("common:arrowDirection")}
         value={direction}
         options={[
           {
             value: "none",
-            label: "无箭头"
+            label: t("common:noArrow")
           },
           {
             value: "end",
-            label: "单向"
+            label: t("common:oneWay")
           },
           {
             value: "start",
-            label: "反向"
+            label: t("common:reverse")
           },
           {
             value: "both",
-            label: "双向"
+            label: t("common:twoWay")
           }
         ]}
         onChange={value => {
@@ -49,20 +50,20 @@ export default function ArrowFields({
       {direction !== "none" && (
         <>
           <Select
-            label="箭头样式"
+            label={t("common:arrowStyle")}
             value={ink.head ?? "open"}
             options={[
               {
                 value: "open",
-                label: "开放式"
+                label: t("common:open2")
               },
               {
                 value: "filled",
-                label: "实心三角"
+                label: t("common:solidTriangle")
               },
               {
                 value: "outline",
-                label: "空心三角"
+                label: t("common:hollowTriangle")
               }
             ]}
             onChange={value => {
@@ -72,7 +73,7 @@ export default function ArrowFields({
             }} />
 
           <NumberField
-            label="箭头大小"
+            label={t("common:arrowSize")}
             min={1}
             max={30}
             value={ink.arrowSize ?? 5}

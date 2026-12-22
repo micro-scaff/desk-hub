@@ -5,6 +5,7 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
 import {
   ColorField
 } from "@/shared/components";
@@ -51,7 +52,7 @@ export default function PinColor({
       data-control="true">
       <div className={styles.row}>
         <ColorField
-          label="颜色"
+          label={t("screenshot:color")}
           value={value.slice(0, 7)}
           onChange={color => {
             change(color + value.slice(-2));
@@ -59,7 +60,7 @@ export default function PinColor({
 
         <span
           className={styles.patch}
-          title="含透明度的颜色预览"
+          title={t("screenshot:colorPreviewWithTransparency")}
           aria-hidden>
           <span
             style={{
@@ -69,7 +70,7 @@ export default function PinColor({
 
         <input
           value={hex}
-          aria-label="HEX 色值"
+          aria-label={t("screenshot:hexColor")}
           maxLength={9}
           onChange={event => {
             change(event.target.value);
@@ -117,7 +118,7 @@ export default function PinColor({
               notice("色值已复制");
             });
           }}>
-          复制色值
+          {t("screenshot:copyColorValue")}
         </button>
 
         <button
@@ -125,7 +126,7 @@ export default function PinColor({
           onClick={() => {
             notice(addPaletteColor(value) ? "已加入标注调色板" : "无法添加，请检查色板容量");
           }}>
-          加入调色板
+          {t("screenshot:addToPalette")}
         </button>
       </div>
     </div>

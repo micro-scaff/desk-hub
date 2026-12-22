@@ -6,6 +6,7 @@ import type {
   ReactElement
 } from "react";
 
+import t from "@/i18";
 import MarkdownField from "@/shared/markdown/components/MarkdownField/MarkdownField";
 import useMarkdown from "@/shared/markdown/hooks/useMarkdown";
 
@@ -123,7 +124,7 @@ export default function AppointmentEditor({
       {deleting ? (
         <div className={styles.confirm}>
           <time dateTime={draft.date}>
-            {`${draft.date} · ${draft.time || "全天"}`}
+            {`${draft.date} · ${draft.time || t("calendar:allDay")}`}
           </time>
 
           <p>
@@ -131,7 +132,7 @@ export default function AppointmentEditor({
           </p>
 
           <span>
-            {draft.subtitle ? "副标题将一并删除，图片资源保留。删除后无法恢复。" : "删除后无法恢复。"}
+            {t((draft.subtitle) ? "calendar:theSubtitleWillAlsoBeDeletedImageResources" : "calendar:deletionCannotBeUndone")}
           </span>
         </div>
       ) : (
@@ -146,7 +147,7 @@ export default function AppointmentEditor({
 
           <MarkdownField
             {...markdown}
-            label="副标题"
+            label={t("calendar:subtitle")}
             placeholder={"记录日程详情、会议纪要或待办清单…\n可粘贴或拖入图片"} />
         </>
       )}
@@ -155,7 +156,9 @@ export default function AppointmentEditor({
         <p
           role="alert"
           className={styles.error}>
-          {tooLong ? `日程标题不能超过 ${titleLimit} 个字符。` : "保存失败，请重试。"}
+          {tooLong ? t("calendar:eventTitleCannotExceedCharacters", {
+            value1: String(titleLimit)
+          }) : t("calendar:saveFailedTryAgain")}
         </p>
       )}
 
@@ -167,7 +170,9 @@ export default function AppointmentEditor({
         <footer>
           {!deleting && (
             <span>
-              {markdown.images.busy ? "正在保存图片…" : `${window.deskHub.mac ? "⌘" : "Ctrl"} S 保存`}
+              {markdown.images.busy ? t("calendar:savingImage") : t("calendar:sToSave", {
+                value1: (window.deskHub.mac ? "⌘" : "Ctrl")
+              })}
             </span>
           )}
 
@@ -175,17 +180,17 @@ export default function AppointmentEditor({
             type="button"
             className="btn"
             autoFocus={deleting}
-            title="取消 (Esc)"
+            title={t("calendar:cancelEsc")}
             onClick={leave}
             disabled={busy}>
-            取消
+            {t("calendar:cancel")}
           </button>
 
           <button
             type="submit"
             className={deleting ? "btn danger" : "btn primary"}
             disabled={disabled}>
-            {saving ? "保存中…" : (deleting ? "确认删除" : "保存")}
+            {saving ? t("calendar:saving") : (t((deleting) ? "calendar:confirmDeletion" : "calendar:save"))}
           </button>
         </footer>
       )}

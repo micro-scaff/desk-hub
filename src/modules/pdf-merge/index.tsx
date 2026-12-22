@@ -1,6 +1,4 @@
-import {
-  toolNames
-} from "@/shared/contracts/tools";
+import t from "@/i18";
 import {
   PdfWorkspace
 } from "@/shared/pdf/components";
@@ -19,10 +17,10 @@ export default function PdfMerge({
     <PdfWorkspace
       active={active}
       job={job}
-      title={toolNames["pdf-merge"]}
-      optionsTitle="合并顺序"
-      hint="用上下箭头调整合并顺序。合并后会保留源文件。"
-      action="合并并保存"
+      title={t("tools:pdf-merge")}
+      optionsTitle={t("pdf-merge:mergeOrder")}
+      hint={t("pdf-merge:useTheArrowsToReorderMergingSourceFiles")}
+      action={t("pdf-merge:mergeAndSave")}
       disabled={job.items.length < 2}
       convert={task => {
         return mergeFiles(job.items, task);

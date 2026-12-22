@@ -1,0 +1,8 @@
+{
+  "watermarkPositionAndSizeScaleWithTheImage": "水印位置和大小随图片比例调整，点击文件名可切换预览。",
+  "editWatermark": "编辑水印",
+  "setWatermark": "设置水印",
+  "opacity": "{{value1}} · {{value2}} · 不透明度 {{value3}}%",
+  "upTo100ImagesPerBatchNumberedImages": "每批最多 100 张，多图按序编号并打包为 ZIP，PNG 总量上限 120 MB。",
+  "unifiedWatermark": "统一水印"
+}

@@ -13,6 +13,8 @@ import {
   X
 } from "lucide-react";
 
+import t from "@/i18";
+
 import type {
   IPet
 } from "../../types";
@@ -65,8 +67,8 @@ export default function PetProfile({
 
             <button
               type="button"
-              title="修改名字"
-              aria-label="修改名字"
+              title={t("pets:rename")}
+              aria-label={t("pets:rename")}
               onClick={() => {
                 setDraft(pet.name);
               }}>
@@ -94,9 +96,9 @@ export default function PetProfile({
           }}>
             <input
               type="text"
-              aria-label="宠物名字"
+              aria-label={t("pets:petName")}
               aria-invalid={invalid}
-              placeholder="输入 1 至 10 个字"
+              placeholder={t("pets:enter1To10Characters")}
               autoFocus
               value={draft}
               disabled={busy}
@@ -111,14 +113,14 @@ export default function PetProfile({
 
             <button
               type="submit"
-              aria-label="保存名字"
+              aria-label={t("pets:saveName")}
               disabled={busy || invalid}>
               <Check size={18} />
             </button>
 
             <button
               type="button"
-              aria-label="取消改名"
+              aria-label={t("pets:cancelRename")}
               disabled={busy}
               onClick={() => {
                 setDraft(undefined);
@@ -129,25 +131,31 @@ export default function PetProfile({
         )}
 
         <p role="status">
-          {invalid ? "请输入 1 至 10 个字符的名字" : `相伴第 ${days} 天`}
+          {invalid ? t("pets:enterANameWith1To10Characters") : t("pets:dayTogether", {
+            value1: String(days)
+          })}
         </p>
       </div>
 
       <div className={styles.growth}>
         <div>
-          <strong>成长值</strong>
+          <strong>
+            {t("pets:growth")}
+          </strong>
 
           <span>
             {`${current} / ${target}`}
           </span>
 
           <span>
-            {stage === 2 ? "已成年" : `下一阶段 · ${stage === 0 ? "成长期" : "成年期"}`}
+            {stage === 2 ? t("pets:adult") : t("pets:nextStage", {
+              value1: t(stage === 0 ? "pets:growingStage" : "pets:adultStage")
+            })}
           </span>
         </div>
 
         <progress
-          aria-label="成长值"
+          aria-label={t("pets:growth")}
           value={current}
           max={target} />
       </div>

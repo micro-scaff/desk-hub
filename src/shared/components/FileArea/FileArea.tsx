@@ -12,6 +12,8 @@ import {
   Ban
 } from "lucide-react";
 
+import t from "@/i18";
+
 import FileDrop from "../FileDrop/FileDrop";
 import FileActions from "./FileActions";
 import styles from "./FileArea.module.css";
@@ -44,21 +46,29 @@ export default function FileArea({
     setDragging
   ] = useState(false);
 
-  const kind = documentType ? ` ${documentType}` : "图片";
+  const kind = documentType ? ` ${documentType}` : t("common:imageKind");
 
   const blocked = disabled || Boolean(full);
 
-  const single = documentType ? `拖入一份${kind}` : "拖入一张图片";
+  const single = documentType ? t("common:dropDocument", {
+    kind: documentType
+  }) : t("common:dropImage");
 
-  const documents = documentType === "PDF" ? "拖入多份 PDF" : `拖入一份或多份${kind}`;
+  const documents = documentType ? (documentType === "PDF" ? t("common:dropPdfs") : t("common:dropDocuments", {
+    kind: documentType
+  })) : single;
 
-  const title = multiple ? (documentType ? documents : "拖入一张或多张图片") : single;
+  const title = multiple ? (documentType ? documents : t("common:dropOneOrMoreImages")) : single;
 
-  const action = multiple ? "继续添加" : (documentType ? "更换文件" : "更换图片");
+  const action = t(multiple ? "common:addMore" : (documentType ? "common:replaceFile" : "common:replaceImage"));
 
-  const reason = full ? "已达上限，请先移除图片" : "暂时无法添加文件";
+  const reason = t(full ? "common:imageLimitReached" : "common:cannotAddFiles");
 
-  const dragHint = children ? `松开以${action}` : `松开以导入${kind}`;
+  const dragHint = children ? t("common:dropTo", {
+    value1: action
+  }) : t("common:dropToImport", {
+    value1: kind
+  });
 
   function browse(): void {
     inputRef.current?.click();

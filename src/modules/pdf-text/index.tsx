@@ -6,9 +6,7 @@ import {
   ScanText
 } from "lucide-react";
 
-import {
-  toolNames
-} from "@/shared/contracts/tools";
+import t from "@/i18";
 import {
   PdfWorkspace
 } from "@/shared/pdf/components";
@@ -43,9 +41,9 @@ export default function PdfText({
     <PdfWorkspace
       active={active}
       job={job}
-      title={toolNames["pdf-text"]}
-      hint="没有文字层的页面将使用本地 OCR 识别。"
-      action="提取文字"
+      title={t("tools:pdf-text")}
+      hint={t("pdf-text:pagesWithoutATextLayerUseLocalOCR")}
+      action={t("pdf-text:extractText")}
       icon={<ScanText />}
       sidebar={false}
       ocr

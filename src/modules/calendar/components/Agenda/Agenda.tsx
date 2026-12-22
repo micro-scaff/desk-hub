@@ -6,6 +6,8 @@ import {
   Plus
 } from "lucide-react";
 
+import t from "@/i18";
+
 import AppointmentList from "../AppointmentList/AppointmentList";
 import TaskAgenda from "../TaskAgenda/TaskAgenda";
 import {
@@ -60,7 +62,10 @@ export default function Agenda({
     <aside className={styles.details}>
       <header>
         <h2>
-          {`${month}月${day.day}日`}
+          {t("calendar:text", {
+            value1: String(month),
+            value2: String(day.day)
+          })}
         </h2>
 
         <span>
@@ -80,15 +85,19 @@ export default function Agenda({
 
       {day.status && (
         <span data-status={day.status}>
-          {day.holidayEstimated ? "参考 · " : ""}
-          {day.status === "休" ? "放假" : "调休上班"}
+          {day.holidayEstimated ? t("calendar:reference") : ""}
+          {t((day.status === "休") ? "calendar:holiday" : "calendar:adjustedWorkday")}
         </span>
       )}
 
-      {day.status === undefined && <p>该年暂无完整调休安排</p>}
+      {day.status === undefined && (
+        <p>
+          {t("calendar:completeHolidayAdjustmentsAreUnavailableForThisYear")}
+        </p>
+      )}
 
       <h3>
-        当日日程
+        {t("calendar:dailyEvents")}
 
         {showTasks && agenda?.length === 0 && (
           <button
@@ -99,13 +108,16 @@ export default function Agenda({
             <Plus
               size={14}
               aria-hidden />
-            添加日程
+
+            {t("calendar:addEvent")}
           </button>
         )}
 
         {agenda && agenda.length > 0 && (
           <span>
-            {`${agenda.length} 项`}
+            {t("calendar:items", {
+              value1: String(agenda.length)
+            })}
           </span>
         )}
       </h3>
@@ -114,12 +126,14 @@ export default function Agenda({
         <div
           className={showTasks ? styles.error : calendar.empty}
           role="alert">
-          <span>日程读取失败</span>
+          <span>
+            {t("calendar:couldNotLoadEvents")}
+          </span>
 
           <button
             className="btn"
             onClick={retry}>
-            重试
+            {t("calendar:retry")}
           </button>
         </div>
       ) : agenda && (!showTasks || agenda.length > 0) && (

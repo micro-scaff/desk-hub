@@ -2,6 +2,8 @@ import {
   Pencil
 } from "lucide-react";
 
+import t from "@/i18";
+
 import type useScreenshotSource from "../../hooks/useScreenshotSource";
 import CaptureOptions from "../CaptureOptions/CaptureOptions";
 import styles from "./CaptureIntro.module.css";
@@ -18,8 +20,13 @@ export default function CaptureIntro({
 }: IProps): React.JSX.Element {
   return (
     <div className={styles.intro}>
-      <h2>框选屏幕区域</h2>
-      <p>截图后可直接标注、复制或保存</p>
+      <h2>
+        {t("screenshot:selectScreenRegion")}
+      </h2>
+
+      <p>
+        {t("screenshot:annotateCopyOrSaveDirectlyAfterCapture")}
+      </p>
 
       <div className={styles.actions}>
         <CaptureOptions
@@ -30,8 +37,10 @@ export default function CaptureIntro({
           type="button"
           className={styles.hotkey}
           disabled={capturing}
-          title="修改截图快捷键"
-          aria-label={`修改截图快捷键，当前为 ${hotkey}`}
+          title={t("screenshot:changeScreenshotShortcut")}
+          aria-label={t("screenshot:changeScreenshotShortcutCurrently", {
+            value1: String(hotkey)
+          })}
           onClick={onSettings}>
           <kbd>
             {hotkey}

@@ -1,0 +1,8 @@
+{
+  "watermarkPositionAndSizeScaleWithTheImage": "Watermark position and size scale with the image. Click a filename to switch previews.",
+  "editWatermark": "Edit watermark",
+  "setWatermark": "Set watermark",
+  "opacity": "{{value1}} · {{value2}} · Opacity {{value3}}%",
+  "upTo100ImagesPerBatchNumberedImages": "Up to 100 images per batch. Numbered images are packaged in a ZIP, with a total PNG limit of 120 MB.",
+  "unifiedWatermark": "Unified watermark"
+}

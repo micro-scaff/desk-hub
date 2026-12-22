@@ -4,6 +4,7 @@ import {
   ImagePlus
 } from "lucide-react";
 
+import t from "@/i18";
 import ClearBoard from "@/shared/capture/components/ClearBoard/ClearBoard";
 
 import type useScreenshotSource from "../../hooks/useScreenshotSource";
@@ -35,21 +36,27 @@ export default function SourceActions({
         editing />
 
       <button
-        title="打开图片"
-        aria-label="打开图片"
+        title={t("screenshot:openImage")}
+        aria-label={t("screenshot:openImage")}
         disabled={capturing}
         onClick={openImage}>
         <ImagePlus />
-        <span>打开</span>
+
+        <span>
+          {t("screenshot:open")}
+        </span>
       </button>
 
       <button
-        title={window.deskHub.mac ? "粘贴图片 (⌘ V)" : "粘贴图片 (Ctrl + V)"}
-        aria-label="粘贴图片"
+        title={window.deskHub.mac ? t("screenshot:pasteImageV") : "粘贴图片 (Ctrl + V)"}
+        aria-label={t("screenshot:pasteImage")}
         disabled={capturing}
         onClick={paste}>
         <Clipboard />
-        <span>粘贴</span>
+
+        <span>
+          {t("screenshot:paste")}
+        </span>
       </button>
 
       <Workspace
@@ -58,12 +65,19 @@ export default function SourceActions({
         compact />
 
       <button
-        title={`截图快捷键 (${hotkey})`}
-        aria-label={`修改截图快捷键，当前为 ${hotkey}`}
+        title={t("screenshot:screenshotShortcut", {
+          value1: String(hotkey)
+        })}
+        aria-label={t("screenshot:changeScreenshotShortcutCurrently", {
+          value1: String(hotkey)
+        })}
         disabled={capturing}
         onClick={onSettings}>
         <Keyboard />
-        <span>快捷键</span>
+
+        <span>
+          {t("screenshot:shortcuts")}
+        </span>
       </button>
 
       {active && (

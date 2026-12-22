@@ -1,3 +1,5 @@
+import t from "@/i18";
+
 import styles from "./Brand.module.css";
 
 interface IProps {
@@ -11,8 +13,8 @@ export default function Brand({
     <button
       type="button"
       className={styles.brand}
-      title="返回首页"
-      aria-label="DeskHub，返回首页"
+      title={t("common:backToHome")}
+      aria-label={t("common:deskhubBackToHome")}
       disabled={!onHome}
       onClick={onHome}>
       <svg

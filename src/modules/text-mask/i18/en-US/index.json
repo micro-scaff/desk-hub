@@ -1,0 +1,10 @@
+{
+  "hint": "Matches common formats. Chinese names are recognized in standalone lists or with name/contact labels. Review before sharing.",
+  "phone": "Phone number",
+  "mail": "Email",
+  "id": "ID number",
+  "card": "Bank card number",
+  "name": "Chinese name",
+  "all": "Hide all",
+  "summary": "{{count}} items redacted"
+}

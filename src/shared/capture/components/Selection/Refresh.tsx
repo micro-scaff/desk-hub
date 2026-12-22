@@ -9,6 +9,7 @@ import {
   RefreshCw
 } from "lucide-react";
 
+import t from "@/i18";
 import defaultSettings from "@/settings/schema/defaultSettings";
 import {
   describeError
@@ -109,8 +110,10 @@ export default function Refresh({
     <>
       <button
         disabled={busy || dragging}
-        title={`刷新当前屏幕 (${label})`}
-        aria-label="刷新截图"
+        title={t("common:refreshCurrentScreen", {
+          value1: String(label)
+        })}
+        aria-label={t("common:refreshCapture")}
         onClick={request}>
         <RefreshCw size={15} />
       </button>
@@ -124,14 +127,19 @@ export default function Refresh({
       <dialog
         ref={ref}
         className={styles.dialog}
-        aria-label="刷新截图">
+        aria-label={t("common:refreshCapture")}>
         <form onSubmit={event => {
           event.preventDefault();
           ref.current?.close();
           void run();
         }}>
-          <h2>刷新截图？</h2>
-          <p>刷新会保留选区，清除当前屏幕的所有标注。</p>
+          <h2>
+            {t("common:refreshScreenshot")}
+          </h2>
+
+          <p>
+            {t("common:refreshingRetainsTheSelectionAndClearsAllAnnotations")}
+          </p>
 
           <footer>
             <button
@@ -140,13 +148,13 @@ export default function Refresh({
               onClick={() => {
                 return ref.current?.close();
               }}>
-            取消
+              {t("common:cancel")}
             </button>
 
             <button
               className="btn primary"
               type="submit">
-            确认刷新
+              {t("common:confirmRefresh")}
             </button>
           </footer>
         </form>

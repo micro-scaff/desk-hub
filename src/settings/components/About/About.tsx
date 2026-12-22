@@ -8,6 +8,8 @@ import {
   RefreshCw
 } from "lucide-react";
 
+import t from "@/i18";
+
 import settings from "../../Settings.module.css";
 
 export default function About({
@@ -34,7 +36,7 @@ export default function About({
         await window.deskHub.checkForUpdates();
       }
     } catch {
-      setError(open ? "未能打开发布页，请重试" : "检查失败，请检查网络后重试");
+      setError(t((open) ? "common:couldNotOpenTheReleasePageTryAgain" : "common:checkFailedCheckYourNetworkAndTryAgain"));
     } finally {
       setBusy(false);
     }
@@ -46,16 +48,22 @@ export default function About({
         <Info
           size={18}
           aria-hidden />
-        关于
+
+        {t("common:about")}
       </h2>
 
       <div className={settings.group}>
         <div className={settings.row}>
           <span>
-            <span>版本更新</span>
+            <span>
+              {t("common:updates")}
+            </span>
 
             <small role={error ? "alert" : "status"}>
-              {error || (release ? `当前版本 ${release.current}${release.latest ? "" : " · 已是最新版本"}` : "检查 GitHub Releases 中的新版本")}
+              {error || (release ? t("common:currentVersion", {
+                value1: String(release.current),
+                value2: (release.latest ? "" : " · 已是最新版本")
+              }) : t("common:checkGitHubReleasesForUpdates"))}
             </small>
           </span>
 
@@ -70,7 +78,7 @@ export default function About({
               size={16}
               aria-hidden />
 
-            {busy ? "请稍候…" : "检查更新"}
+            {t((busy) ? "common:pleaseWait" : "common:checkForUpdates")}
           </button>
         </div>
 
@@ -78,10 +86,14 @@ export default function About({
           <div className={settings.row}>
             <span>
               <span>
-                {`DeskHub ${release.latest} 已发布`}
+                {t("common:deskhubIsAvailable", {
+                  value1: String(release.latest)
+                })}
               </span>
 
-              <small>在浏览器中查看更新内容并下载安装包。</small>
+              <small>
+                {t("common:viewReleaseNotesAndDownloadTheInstallerIn")}
+              </small>
             </span>
 
             <button
@@ -94,7 +106,8 @@ export default function About({
               <ExternalLink
                 size={16}
                 aria-hidden />
-              前往下载
+
+              {t("common:download")}
             </button>
           </div>
         )}

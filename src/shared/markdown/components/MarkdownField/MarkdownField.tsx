@@ -1,8 +1,11 @@
+import i18next from "i18next";
 import {
   ImagePlus,
   UploadCloud,
   X
 } from "lucide-react";
+
+import t from "@/i18";
 
 import type useMarkdown from "../../hooks/useMarkdown";
 import MarkdownPreview from "../MarkdownPreview/MarkdownPreview";
@@ -37,7 +40,9 @@ export default function MarkdownField({
           <small>Markdown</small>
 
           <span>
-            {`${text.length.toLocaleString("zh-CN")} 字`}
+            {t("common:characters", {
+              value1: String(text.length.toLocaleString(i18next.language ?? "zh-CN"))
+            })}
           </span>
         </div>
       )}
@@ -54,7 +59,9 @@ export default function MarkdownField({
           <div
             className={styles.tabs}
             role="group"
-            aria-label={`${label}显示方式`}>
+            aria-label={t("common:displayMode2", {
+              value1: String(label)
+            })}>
             <button
               type="button"
               aria-pressed={!preview}
@@ -65,7 +72,7 @@ export default function MarkdownField({
                   textareaRef.current?.focus();
                 });
               }}>
-              编辑
+              {t("common:edit")}
             </button>
 
             <button
@@ -75,7 +82,7 @@ export default function MarkdownField({
               onClick={() => {
                 setPreview(true);
               }}>
-              预览
+              {t("common:preview")}
             </button>
           </div>
 
@@ -91,7 +98,9 @@ export default function MarkdownField({
             hidden
             multiple
             ref={pickerRef}
-            aria-label={`选择${label}图片`}
+            aria-label={t("common:selectImage", {
+              value1: String(label)
+            })}
             onChange={event => {
               onFiles(event.currentTarget.files);
               event.currentTarget.value = "";
@@ -100,8 +109,8 @@ export default function MarkdownField({
           <button
             type="button"
             className={styles.upload}
-            aria-label={busy ? "正在上传图片" : "上传图片"}
-            title="上传 PNG、JPG 或 WebP，也可直接粘贴或拖入"
+            aria-label={t((busy) ? "common:uploadingImage" : "common:uploadImage")}
+            title={t("common:uploadPNGJPGOrWebPOrPasteOr")}
             disabled={disabled}
             onClick={() => {
               pickerRef.current?.click();
@@ -112,7 +121,7 @@ export default function MarkdownField({
 
             {!compact && (
               <span>
-                {busy ? "上传中…" : "上传图片"}
+                {t((busy) ? "common:uploading" : "common:uploadImage")}
               </span>
             )}
           </button>
@@ -154,7 +163,8 @@ export default function MarkdownField({
             <UploadCloud
               size={25}
               aria-hidden />
-            松开以插入图片
+
+            {t("common:dropToInsertImage")}
           </div>
         )}
       </div>
@@ -170,7 +180,7 @@ export default function MarkdownField({
 
           <button
             type="button"
-            aria-label="关闭图片错误提示"
+            aria-label={t("common:dismissImageError")}
             onClick={() => {
               images.dismiss();
               const target = preview ? textareaRef.current?.parentElement?.querySelector("article") : textareaRef.current;

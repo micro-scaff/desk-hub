@@ -2,9 +2,7 @@ import {
   useState
 } from "react";
 
-import {
-  toolNames
-} from "@/shared/contracts/tools";
+import t from "@/i18";
 import {
   PagePreview,
   PdfWorkspace
@@ -69,9 +67,9 @@ export default function PdfWatermark({
     <PdfWorkspace
       active={active}
       job={job}
-      title={toolNames["pdf-watermark"]}
-      hint="在左侧预览下方设置文字或图片水印，可调整位置和透明度。水印只加到指定页。"
-      action="添加水印"
+      title={t("tools:pdf-watermark")}
+      hint={t("pdf-watermark:setATextOrImageWatermarkBelowThe")}
+      action={t("pdf-watermark:addWatermark")}
       disabled={!mark}
       convert={async task => {
         if (!mark) {

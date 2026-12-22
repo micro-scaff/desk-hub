@@ -7,6 +7,8 @@ import {
   SlidersHorizontal
 } from "lucide-react";
 
+import t from "@/i18";
+
 import type {
   usePdfJob
 } from "../../hooks";
@@ -21,7 +23,7 @@ interface IOptionsProps {
 }
 
 export default function OptionsPanel({
-  title = "处理选项", hint, ocr, job, children
+  title = t("common:processingOptions"), hint, ocr, job, children
 }: IOptionsProps): JSX.Element {
   const {
     items, options, busy, edit
@@ -49,14 +51,16 @@ export default function OptionsPanel({
 
       {job.input === "pdf" ? (
         <label className={styles.field}>
-          <span>页码范围</span>
+          <span>
+            {t("common:pageRange")}
+          </span>
 
           <input
-            aria-label="页码范围"
+            aria-label={t("common:pageRange")}
             type="text"
             disabled={busy}
             value={options.range}
-            placeholder="全部页，例如 1-3, 5"
+            placeholder={t("common:allPagesEG135")}
             onChange={event => {
               return edit({
                 range: event.target.value
@@ -65,7 +69,10 @@ export default function OptionsPanel({
         </label>
       ) : (
         <strong role="status">
-          {`已添加 ${items.length} 个文件，共 ${total} 页`}
+          {t("common:addedFilesPagesTotal", {
+            value1: String(items.length),
+            value2: String(total)
+          })}
         </strong>
       )}
 
@@ -81,7 +88,9 @@ export default function OptionsPanel({
               });
             }} />
 
-          <span>强制使用本地 OCR</span>
+          <span>
+            {t("common:forceLocalOCR")}
+          </span>
         </label>
       )}
 

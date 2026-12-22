@@ -9,6 +9,7 @@ import {
   Frame
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   describeError
 } from "@/shared/utils/image";
@@ -112,7 +113,7 @@ export default function OutputMenu({
 
       {(open || scan || draft) && selection && (
         <Modal
-          title={scan ? "二维码与条形码" : (draft ? "保存可编辑副本？" : "导出样式")}
+          title={scan ? t("common:qrCodesAndBarcodes") : (t((draft) ? "common:saveEditableCopy" : "common:exportStyle"))}
           close={close}>
           {scan ? (
             <CodeResults source={scan} />
@@ -135,7 +136,7 @@ export default function OutputMenu({
                 <button
                   className="btn"
                   onClick={close}>
-                  取消
+                  {t("common:cancel")}
                 </button>
 
                 <button
@@ -145,7 +146,7 @@ export default function OutputMenu({
                     close();
                   }}>
                   <Frame />
-                  应用样式
+                  {t("common:applyStyle")}
                 </button>
               </footer>
             </>

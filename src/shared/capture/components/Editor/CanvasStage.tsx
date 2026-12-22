@@ -7,6 +7,8 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
+
 import type {
   IBoardControls
 } from "../../types";
@@ -105,7 +107,7 @@ export default function CanvasStage({
         className={styles.viewport}
         role="region"
         tabIndex={0}
-        aria-label="截图画布，可用方向键和翻页键滚动"
+        aria-label={t("common:screenshotCanvasUseArrowOrPageKeysTo")}
         onScroll={event => {
           const viewport = event.currentTarget;
 

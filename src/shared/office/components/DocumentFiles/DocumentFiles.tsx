@@ -7,6 +7,7 @@ import {
   X
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   FileArea,
   Select
@@ -40,7 +41,9 @@ export default function DocumentFiles({
       documentType={ppt ? "PPT" : "Word"}
       disabled={!active || busy || !ready}
       onFiles={add}
-      hint={`支持 ${types}，单份不超过 100 MB`}
+      hint={t("common:supportsUpTo100MBPerFile", {
+        value1: types
+      })}
       clear={items.length > 1 ? () => {
         remove(true);
       } : undefined}>
@@ -53,11 +56,14 @@ export default function DocumentFiles({
 
             {items.length === 1 ? (
               <span title={current.name}>
-                {`${current.name}（${current.pages} 页）`}
+                {t("common:pages", {
+                  value1: String(current.name),
+                  value2: String(current.pages)
+                })}
               </span>
             ) : (
               <Select
-                label="预览文档"
+                label={t("common:previewDocument")}
                 disabled={busy}
                 value={current.id}
                 onChange={value => {
@@ -72,15 +78,22 @@ export default function DocumentFiles({
                 options={items.map((item, index) => {
                   return {
                     value: item.id,
-                    label: `${index + 1} / ${items.length} · ${item.name}（${item.pages} 页）`
+                    label: t("common:pages2", {
+                      value1: String(index + 1),
+                      value2: String(items.length),
+                      value3: String(item.name),
+                      value4: String(item.pages)
+                    })
                   };
                 })} />
             )}
 
             <button
               className="btn"
-              title="移除当前文档"
-              aria-label={`移除 ${current.name}`}
+              title={t("common:removeCurrentDocument")}
+              aria-label={t("common:remove3", {
+                value1: String(current.name)
+              })}
               disabled={busy}
               onClick={() => {
                 remove();

@@ -5,6 +5,7 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
 import {
   Select
 } from "@/shared/components";
@@ -20,16 +21,16 @@ import styles from "./InkPanel.module.css";
 const patterns = [
   {
     value: "solid",
-    label: "实线"
+    label: t("common:solid")
   },
   {
     value: "dash",
-    label: "虚线",
+    label: t("common:dashed"),
     stroke: "4 3"
   },
   {
     value: "dot",
-    label: "点线",
+    label: t("common:dotted"),
     stroke: "0.1 4"
   }
 ] as const;
@@ -54,7 +55,7 @@ export default function StyleFields({
     <>
       {objects.length === 1 && !isLine(kind) && (
         <NumberField
-          label="旋转°"
+          label={t("common:rotation")}
           value={ink.angle ?? 0}
           min={-360}
           max={360}
@@ -69,7 +70,7 @@ export default function StyleFields({
         <div
           className={styles.patterns}
           role="radiogroup"
-          aria-label="线型">
+          aria-label={t("common:lineStyle")}>
           {patterns.map(pattern => {
             return (
               <label
@@ -105,7 +106,7 @@ export default function StyleFields({
 
       {kind === "round" && (
         <NumberField
-          label="圆角"
+          label={t("common:cornerRadius")}
           value={ink.radius ?? 12}
           max={999}
           change={radius => {
@@ -117,7 +118,7 @@ export default function StyleFields({
 
       {kind === "lens" && (
         <NumberField
-          label="倍率"
+          label={t("common:magnification")}
           min={1}
           max={12}
           step={0.5}
@@ -131,24 +132,24 @@ export default function StyleFields({
 
       {(free || kind === "mosaic" || kind === "blur") && (
         <Select
-          label="作用区域"
+          label={t("common:effectRegion")}
           value={ink.region ?? (free ? "free" : "rectangle")}
           options={[
             {
               value: "free",
-              label: "自由笔触"
+              label: t("common:freehand")
             },
             {
               value: "rectangle",
-              label: "矩形"
+              label: t("common:rectangle")
             },
             {
               value: "ellipse",
-              label: "椭圆"
+              label: t("common:ellipse")
             },
             {
               value: "circle",
-              label: "正圆"
+              label: t("common:circle")
             }
           ].slice(free ? 0 : 1)}
           onChange={value => {
@@ -160,7 +161,7 @@ export default function StyleFields({
 
       {(kind === "mosaic" || kind === "blur") && (
         <NumberField
-          label={kind === "blur" ? "模糊强度" : "色块尺寸"}
+          label={t((kind === "blur") ? "common:blurIntensity" : "common:blockSize")}
           min={1}
           max={100}
           value={ink.intensity ?? 10}

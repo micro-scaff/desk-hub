@@ -1,8 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState
-} from "react";
+import * as React from "react";
 
 import {
   Database,
@@ -10,6 +6,7 @@ import {
   FileOutput
 } from "lucide-react";
 
+import t from "@/i18";
 import type {
   IImportPreview,
   TTransferKey
@@ -18,6 +15,7 @@ import {
   describeError
 } from "@/shared/utils/image";
 
+import type ITransferNotice from "./ITransferNotice";
 import settings from "../../Settings.module.css";
 import TransferNotice from "./TransferNotice";
 import ImageResources from "./ImageResources";
@@ -27,27 +25,24 @@ import styles from "./DataTransfer.module.css";
 export default function DataTransfer({
   busy
 }: { busy: boolean }): React.JSX.Element {
-  const importRef = useRef<HTMLButtonElement>(null);
+  const importRef = React.useRef<HTMLButtonElement>(null);
 
-  const tokenRef = useRef<string | null>(null);
+  const tokenRef = React.useRef<string | null>(null);
 
   const [
     preview,
     setPreview
-  ] = useState<IImportPreview | null>(null);
+  ] = React.useState<IImportPreview | null>(null);
 
   const [
     pending,
     setPending
-  ] = useState<"export" | "preview" | "apply">();
+  ] = React.useState<"export" | "preview" | "apply">();
 
   const [
     notice,
     setNotice
-  ] = useState<{
-    text: string;
-    error?: boolean;
-  }>();
+  ] = React.useState<ITransferNotice>();
 
   const disabled = busy || Boolean(pending);
 
@@ -61,7 +56,7 @@ export default function DataTransfer({
     tokenRef.current = null;
   }
 
-  useEffect(() => {
+  React.useEffect(() => {
     return release;
   }, []);
 
@@ -84,7 +79,7 @@ export default function DataTransfer({
       if (action === "export") {
         if (await window.deskHub.transfer.exportCsv()) {
           setNotice({
-            text: "CSV 文件已导出。"
+            text: t("common:csvFileExported")
           });
         }
 
@@ -118,7 +113,9 @@ export default function DataTransfer({
     try {
       await window.deskHub.transfer.apply(preview.token, keys);
       setNotice({
-        text: `已导入 ${keys.length} 类数据，并备份了导入前的本机数据。`
+        text: t("common:importedDataCategoriesAndBackedUpLocalData", {
+          value1: String(keys.length)
+        })
       });
     } catch (error) {
       fail(error);
@@ -152,14 +149,20 @@ export default function DataTransfer({
         <Database
           size={18}
           aria-hidden />
-        数据迁移
+
+        {t("common:dataMigration")}
       </h2>
 
       <div className={settings.group}>
         <div className={settings.row}>
           <span>
-            <span>待办、日程、便签、设置和桌面宠物</span>
-            <small>仅迁移已保存的数据。CSV 为明文，最大 32 MB，请妥善保管。</small>
+            <span>
+              {t("common:tasksEventsStickyNotesSettingsAndDesktopPets")}
+            </span>
+
+            <small>
+              {t("common:onlySavedDataIsMigratedCSVIsUnencrypted")}
+            </small>
           </span>
 
           <div className={styles.actions}>
@@ -170,7 +173,7 @@ export default function DataTransfer({
                 return choose("export");
               }}>
               <FileOutput aria-hidden />
-              {pending === "export" ? "正在导出…" : "导出 CSV"}
+              {t((pending === "export") ? "common:exporting" : "common:exportCSV")}
             </button>
 
             <button
@@ -181,7 +184,7 @@ export default function DataTransfer({
                 return choose("preview");
               }}>
               <FileInput aria-hidden />
-              {pending === "preview" ? "正在读取…" : "导入 CSV"}
+              {t((pending === "preview") ? "common:reading" : "common:importCSV")}
             </button>
           </div>
         </div>

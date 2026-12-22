@@ -1,12 +1,14 @@
+import t from "@/i18";
+
 const options = {
-  hint: "按原文顺序提取所选信息，每条一行，可直接复制到表格。",
+  hint: t("text-extract:hint"),
   options: {
-    phone: "手机号",
-    mail: "邮箱",
-    url: "网址",
-    id: "身份证号",
-    postcode: "六位邮编",
-    unique: "自动去重"
+    phone: t("text-extract:phone"),
+    mail: t("text-extract:mail"),
+    url: t("text-extract:url"),
+    id: t("text-extract:id"),
+    postcode: t("text-extract:postcode"),
+    unique: t("text-extract:unique")
   },
   defaults: [
     "phone",

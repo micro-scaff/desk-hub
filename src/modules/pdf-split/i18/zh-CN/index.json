@@ -1,0 +1,7 @@
+{
+  "packageEachPageInZIP": "逐页打包 ZIP",
+  "mergeIntoPDF": "合并为 PDF",
+  "packagePagesIndividuallyOrExtractPagesInA": "可逐页打包，也可以按指定顺序抽取页面，合成一份新 PDF。",
+  "splitAndSave": "拆分并保存",
+  "saveMode": "保存方式"
+}

@@ -2,6 +2,7 @@ import type {
   ReactElement
 } from "react";
 
+import t from "@/i18";
 import {
   ColorField,
   Segments,
@@ -13,15 +14,15 @@ import type IMontage from "../../types/IMontage";
 const directions = [
   {
     value: "vertical",
-    label: "纵向"
+    label: t("stitch:vertical")
   },
   {
     value: "horizontal",
-    label: "横向"
+    label: t("stitch:horizontal")
   },
   {
     value: "grid",
-    label: "网格"
+    label: t("stitch:grid")
   }
 ] as const;
 
@@ -36,7 +37,7 @@ export default function StitchOptions({
   return (
     <>
       <Segments
-        label="拼接方式"
+        label={t("stitch:stitchingMode")}
         value={options.direction}
         options={directions}
         onChange={direction => {
@@ -48,7 +49,9 @@ export default function StitchOptions({
 
       {options.direction === "grid" && (
         <label>
-          {`每行 ${options.columns} 张`}
+          {t("stitch:imagesPerRow", {
+            value1: String(options.columns)
+          })}
 
           <Slider
             min={2}
@@ -64,7 +67,9 @@ export default function StitchOptions({
       )}
 
       <label>
-        {`图片缩放 · ${options.scale}%`}
+        {t("stitch:imageScale", {
+          value1: String(options.scale)
+        })}
 
         <Slider
           min={5}
@@ -80,7 +85,9 @@ export default function StitchOptions({
       </label>
 
       <label>
-        {`图片间距 · ${options.gap} px`}
+        {t("stitch:imageSpacingPx", {
+          value1: String(options.gap)
+        })}
 
         <Slider
           min={0}
@@ -96,10 +103,12 @@ export default function StitchOptions({
       </label>
 
       <label>
-        <span>背景颜色</span>
+        <span>
+          {t("stitch:backgroundColor")}
+        </span>
 
         <ColorField
-          label="背景颜色"
+          label={t("stitch:backgroundColor")}
           value={options.background}
           onChange={background => {
             update({

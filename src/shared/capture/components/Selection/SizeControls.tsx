@@ -8,6 +8,8 @@ import {
   LockOpen
 } from "lucide-react";
 
+import t from "@/i18";
+
 import type {
   IRect
 } from "../../utils/geometry";
@@ -81,8 +83,8 @@ export default function SizeControls({
       {selection ? (
         <>
           <button
-            aria-label="调整选区尺寸"
-            title="调整尺寸、锚点和长宽比"
+            aria-label={t("common:adjustSelectionSize")}
+            title={t("common:adjustSizeAnchorAndAspectRatio")}
             onClick={() => {
               return setEditing(true);
             }}>
@@ -90,8 +92,8 @@ export default function SizeControls({
           </button>
 
           <button
-            title="切换 px / DIP"
-            aria-label="切换尺寸单位"
+            title={t("common:switchPxDIP")}
+            aria-label={t("common:switchSizeUnit")}
             onClick={() => {
               return setDip(!dip);
             }}>
@@ -99,8 +101,8 @@ export default function SizeControls({
           </button>
 
           <button
-            aria-label="锁定长宽比"
-            title={ratio ? "解除比例锁定" : "锁定当前长宽比"}
+            aria-label={t("common:lockAspectRatio")}
+            title={t((ratio) ? "common:unlockAspectRatio" : "common:lockCurrentAspectRatio")}
             aria-pressed={Boolean(ratio)}
             onClick={() => {
               return setRatio?.(ratio ? undefined : selection.width / selection.height);
@@ -108,7 +110,11 @@ export default function SizeControls({
             {ratio ? <Lock size={15} /> : <LockOpen size={15} />}
           </button>
         </>
-      ) : <span>拖动框选 · 单击全屏 · 方向键精确取点 · Esc 退出</span>}
+      ) : (
+        <span>
+          {t("common:dragToSelectClickForFullScreenArrow")}
+        </span>
+      )}
 
       <Refresh
         selection={selection}

@@ -9,9 +9,7 @@ import {
   Star
 } from "lucide-react";
 
-import {
-  toolNames
-} from "@/shared/contracts/tools";
+import t from "@/i18";
 import type {
   TToolId
 } from "@/shared/contracts/tools";
@@ -42,7 +40,7 @@ export default function ToolRow({
   select,
   edit
 }: IProps): React.JSX.Element {
-  const name = toolNames[id];
+  const name = t(`tools:${id}`);
 
   const Icon = icons[id];
 
@@ -77,8 +75,10 @@ export default function ToolRow({
       {sortable && (
         <>
           <button
-            title="上移"
-            aria-label={`上移${name}`}
+            title={t("common:moveUp")}
+            aria-label={t("common:moveUp2", {
+              value1: String(name)
+            })}
             disabled={position === 0}
             onClick={() => {
               return edit(-1);
@@ -89,8 +89,10 @@ export default function ToolRow({
           </button>
 
           <button
-            title="下移"
-            aria-label={`下移${name}`}
+            title={t("common:moveDown")}
+            aria-label={t("common:moveDown2", {
+              value1: String(name)
+            })}
             disabled={position === count - 1}
             onClick={() => {
               return edit(1);

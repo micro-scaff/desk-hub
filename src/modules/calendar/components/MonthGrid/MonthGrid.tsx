@@ -7,6 +7,9 @@ import type {
   ReactElement
 } from "react";
 
+import formatWeekday from "@/i18/formatWeekday";
+import t from "@/i18";
+
 import {
   dateRange,
   solarDate
@@ -97,10 +100,10 @@ export default function MonthGrid({
       <div
         className={styles.weekdays}
         data-compact={compact}>
-        {weekdays.map(name => {
+        {weekdays.map((name, index) => {
           return (
             <span key={name}>
-              {`周${name}`}
+              {formatWeekday(index)}
             </span>
           );
         })}
@@ -113,7 +116,7 @@ export default function MonthGrid({
           return grouped.has(day.key);
         })}
         role="group"
-        aria-label="月历，使用方向键切换日期">
+        aria-label={t("calendar:monthlyCalendarUseArrowKeysToChangeDates")}>
         {days.map(day => {
           const chosen = day.key === selected;
 

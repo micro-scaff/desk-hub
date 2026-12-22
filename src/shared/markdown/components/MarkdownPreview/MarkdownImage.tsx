@@ -8,6 +8,8 @@ import {
   ImageOff
 } from "lucide-react";
 
+import t from "@/i18";
+
 import isMarkdownImage from "../../utils/isMarkdownImage";
 import styles from "./MarkdownPreview.module.css";
 
@@ -115,7 +117,7 @@ export default function MarkdownImage({
           aria-hidden />
       )}
 
-      {local ? (failed ? "图片丢失或损坏" : "正在读取图片…") : "仅显示已上传的本地图片"}
+      {local ? (t((failed) ? "common:imageMissingOrCorrupted" : "common:loadingImage")) : t("common:onlyUploadedLocalImagesAreDisplayed")}
       {alt && ` · ${alt}`}
     </span>
   );

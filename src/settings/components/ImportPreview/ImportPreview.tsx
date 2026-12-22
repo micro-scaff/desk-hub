@@ -1,33 +1,18 @@
-import {
-  useState
-} from "react";
+import * as React from "react";
 
 import {
   FileSpreadsheet,
   ShieldCheck
 } from "lucide-react";
 
+import t from "@/i18";
 import type {
-  IImportPreview,
   TTransferKey
 } from "@/shared/contracts/transfer";
 
+import transferLabel from "./transferLabel";
+import type IPreviewProps from "./IPreviewProps";
 import styles from "./ImportPreview.module.css";
-
-const labels: Record<TTransferKey, string> = {
-  tasks: "待办事项",
-  calendar: "日历日程",
-  notes: "桌面便签",
-  settings: "应用设置",
-  pets: "桌面宠物"
-};
-
-interface IPreviewProps {
-  file: IImportPreview;
-  applying: boolean;
-  apply: (keys: TTransferKey[]) => Promise<void>;
-  cancel: () => void;
-}
 
 export default function ImportPreview({
   file, applying, apply, cancel
@@ -41,7 +26,7 @@ export default function ImportPreview({
   const [
     selected,
     setSelected
-  ] = useState(changes);
+  ] = React.useState(changes);
 
   function toggle(key: TTransferKey): void {
     setSelected(selected.includes(key) ? selected.filter(id => {
@@ -67,7 +52,8 @@ export default function ImportPreview({
         <FileSpreadsheet
           size={18}
           aria-hidden />
-        导入预览
+
+        {t("common:importPreview")}
       </h2>
 
       <div className={styles.preview}>
@@ -75,14 +61,28 @@ export default function ImportPreview({
           {file.name}
         </p>
 
-        <table aria-label="选择要导入的数据">
+        <table aria-label={t("common:selectDataToImport")}>
           <thead>
             <tr>
-              <th scope="col">数据类别</th>
-              <th scope="col">总数</th>
-              <th scope="col">新增</th>
-              <th scope="col">更新</th>
-              <th scope="col">相同</th>
+              <th scope="col">
+                {t("common:dataCategory")}
+              </th>
+
+              <th scope="col">
+                {t("common:total")}
+              </th>
+
+              <th scope="col">
+                {t("common:added")}
+              </th>
+
+              <th scope="col">
+                {t("common:updated")}
+              </th>
+
+              <th scope="col">
+                {t("common:unchanged")}
+              </th>
             </tr>
           </thead>
 
@@ -106,7 +106,7 @@ export default function ImportPreview({
                           toggle(key);
                         }} />
 
-                      {labels[key]}
+                      {transferLabel(key)}
                     </label>
                   </th>
 
@@ -132,21 +132,35 @@ export default function ImportPreview({
         </table>
 
         <div className={styles.notes}>
-          {changes.length === 0 ? <p>没有需要新增或更新的数据。</p> : (
+          {changes.length === 0 ? (
+            <p>
+              {t("common:noDataToAddOrUpdate")}
+            </p>
+          ) : (
             <>
-              <p>待办、日程和便签按编号合并。同编号以文件为准，本机独有的条目会保留。</p>
-              <p>选中的设置和宠物数据将替换本机对应数据。导入后会刷新所选工具。</p>
+              <p>
+                {t("common:tasksEventsAndNotesAreMergedByID")}
+              </p>
+
+              <p>
+                {t("common:selectedSettingsAndPetDataReplaceTheirLocal")}
+              </p>
             </>
           )}
 
-          {file.shortcutKept && selected.includes("settings") && <p>当前平台不支持的快捷键将沿用本机设置。</p>}
+          {file.shortcutKept && selected.includes("settings") && (
+            <p>
+              {t("common:shortcutsUnsupportedOnThisPlatformRetainTheirLocal")}
+            </p>
+          )}
 
           {changes.length > 0 && (
             <p className={styles.backup}>
               <ShieldCheck
                 size={16}
                 aria-hidden />
-              导入前自动备份本机数据，仅保留最近一次备份。
+
+              {t("common:localDataIsBackedUpBeforeImportOnly")}
             </p>
           )}
         </div>
@@ -154,7 +168,9 @@ export default function ImportPreview({
         <footer>
           {changes.length > 0 && (
             <span role="status">
-              {applying ? "正在导入…" : `已选 ${selected.length} 类数据`}
+              {applying ? t("common:importing") : t("common:dataCategoriesSelected", {
+                value1: String(selected.length)
+              })}
             </span>
           )}
 
@@ -163,7 +179,7 @@ export default function ImportPreview({
             autoFocus
             disabled={applying}
             onClick={cancel}>
-            {changes.length === 0 ? "关闭" : "取消"}
+            {t((changes.length === 0) ? "common:close" : "common:cancel")}
           </button>
 
           {changes.length > 0 && (
@@ -173,7 +189,7 @@ export default function ImportPreview({
               onClick={() => {
                 return apply(selected);
               }}>
-              确认导入
+              {t("common:confirmImport")}
             </button>
           )}
         </footer>

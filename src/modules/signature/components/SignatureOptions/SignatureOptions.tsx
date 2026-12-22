@@ -2,6 +2,7 @@ import type {
   ReactElement
 } from "react";
 
+import t from "@/i18";
 import {
   Segments,
   Slider
@@ -14,15 +15,15 @@ import type {
 const inks = [
   {
     value: "",
-    label: "保留原色"
+    label: t("signature:keepOriginalColor")
   },
   {
     value: "#101010",
-    label: "黑色"
+    label: t("signature:black")
   },
   {
     value: "#113c91",
-    label: "蓝色"
+    label: t("signature:blue")
   }
 ];
 
@@ -32,7 +33,9 @@ export default function SignatureOptions({
   return (
     <>
       <label>
-        {`提取阈值 · ${options.threshold}`}
+        {t("signature:extractionThreshold", {
+          value1: String(options.threshold)
+        })}
 
         <Slider
           min={30}
@@ -46,10 +49,12 @@ export default function SignatureOptions({
           }} />
       </label>
 
-      <p>笔画太淡时调高阈值，背景有杂点时调低阈值。</p>
+      <p>
+        {t("signature:raiseTheThresholdForFaintStrokesOrLower")}
+      </p>
 
       <Segments
-        label="笔迹颜色"
+        label={t("signature:inkColor")}
         value={options.ink}
         options={inks}
         onChange={ink => {
@@ -70,10 +75,14 @@ export default function SignatureOptions({
             });
           }} />
 
-        <span>自动裁去周围空白</span>
+        <span>
+          {t("signature:automaticallyCropSurroundingWhitespace")}
+        </span>
       </label>
 
-      <p>棋盘格表示透明区域，导出为透明 PNG。</p>
+      <p>
+        {t("signature:checkerboardAreasAreTransparentExportAsTransparentPNG")}
+      </p>
     </>
   );
 }

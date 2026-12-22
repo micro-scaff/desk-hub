@@ -2,6 +2,7 @@ import {
   useState
 } from "react";
 
+import t from "@/i18";
 import {
   ColorField
 } from "@/shared/components";
@@ -10,6 +11,7 @@ import {
 } from "@/shared/utils/image";
 import Modal from "@/shared/capture/components/OutputMenu/Modal";
 
+import type IProps from "./IPropsWhiteboard";
 import createWhiteboard from "./createWhiteboard";
 import styles from "./Workspace.module.css";
 
@@ -20,12 +22,6 @@ const presets = [
 ].map(item => {
   return item.split("x").map(Number);
 });
-
-interface IProps {
-  inline: boolean;
-  close: () => void;
-  create: (file: Blob) => void;
-}
 
 export default function Whiteboard({
   inline, close, create
@@ -74,7 +70,7 @@ export default function Whiteboard({
   return (
     <Modal
       inline={inline}
-      title="新建白板"
+      title={t("screenshot:newWhiteboard")}
       close={() => {
         if (!busy) {
           close();
@@ -88,7 +84,9 @@ export default function Whiteboard({
         }}>
         <div className={styles.size}>
           <label>
-            <span>宽度（px）</span>
+            <span>
+              {t("screenshot:widthPx")}
+            </span>
 
             <input
               required
@@ -104,7 +102,9 @@ export default function Whiteboard({
           <span>×</span>
 
           <label>
-            <span>高度（px）</span>
+            <span>
+              {t("screenshot:heightPx")}
+            </span>
 
             <input
               required
@@ -140,10 +140,12 @@ export default function Whiteboard({
 
         <div className={styles.buttons}>
           <label>
-            <span>背景色</span>
+            <span>
+              {t("screenshot:backgroundColor")}
+            </span>
 
             <ColorField
-              label="背景色"
+              label={t("screenshot:backgroundColor")}
               disabled={transparent || busy}
               value={color}
               onChange={setColor} />
@@ -157,7 +159,9 @@ export default function Whiteboard({
                 return setTransparent(e.target.checked);
               }} />
 
-            <span>透明白板</span>
+            <span>
+              {t("screenshot:transparentWhiteboard")}
+            </span>
           </label>
         </div>
 
@@ -167,7 +171,7 @@ export default function Whiteboard({
           </p>
         ) : (
           <p>
-            {inline ? "可选择常用尺寸或输入宽高，透明背景保存为 PNG 时会保留。" : "新白板将替换当前画布，透明区域以棋盘格预览。"}
+            {t((inline) ? "screenshot:chooseAPresetSizeOrEnterWidthAnd" : "screenshot:aNewWhiteboardReplacesTheCurrentCanvasTransparent")}
           </p>
         )}
 
@@ -177,13 +181,13 @@ export default function Whiteboard({
             className="btn"
             disabled={busy}
             onClick={close}>
-            取消
+            {t("screenshot:cancel")}
           </button>
 
           <button
             className="btn primary"
             disabled={busy}>
-            创建白板
+            {t("screenshot:createWhiteboard")}
           </button>
         </footer>
       </form>

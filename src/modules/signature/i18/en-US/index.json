@@ -1,0 +1,23 @@
+{
+  "keepOriginalColor": "Keep original color",
+  "black": "Black",
+  "blue": "Blue",
+  "extractionThreshold": "Extraction threshold · {{value1}}",
+  "raiseTheThresholdForFaintStrokesOrLower": "Raise the threshold for faint strokes or lower it for noisy backgrounds.",
+  "inkColor": "Ink color",
+  "automaticallyCropSurroundingWhitespace": "Automatically crop surrounding whitespace",
+  "checkerboardAreasAreTransparentExportAsTransparentPNG": "Checkerboard areas are transparent. Export as transparent PNG.",
+  "signatureExtraction": "Signature Extraction",
+  "saved": "Saved",
+  "exporting": "Exporting…",
+  "exportPNG": "Export PNG",
+  "chooseACloseUpPhotoOfASignature": "Choose a close-up photo of a signature on white paper",
+  "originalImage": "Original image",
+  "result": "Result",
+  "processingLocally": "Processing locally…",
+  "cannotGeneratePreview": "Cannot generate preview",
+  "extractInk": "Extract ink",
+  "viewResult": "View result",
+  "compareOriginal": "Compare original",
+  "restoreDefaults": "Restore defaults"
+}

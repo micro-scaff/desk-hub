@@ -10,6 +10,7 @@ import {
   Copy
 } from "lucide-react";
 
+import t from "@/i18";
 import {
   ImagePreview,
   ImageWorkspace,
@@ -51,8 +52,12 @@ export default function Ocr({
 
   return (
     <ImageWorkspace
-      title="图片转文字"
-      status={<span>简体中文 · 英文</span>}
+      title={t("ocr:imageToText")}
+      status={(
+        <span>
+          {t("ocr:simplifiedChineseEnglish")}
+        </span>
+      )}
       error={error}
       action={(
         <button
@@ -60,14 +65,14 @@ export default function Ocr({
           disabled={!text.trim() || busy}
           onClick={copy}>
           {copied ? <Check /> : <Copy />}
-          {copied ? "已复制" : "复制文字"}
+          {t((copied) ? "ocr:copied" : "ocr:copyText")}
         </button>
       )}>
       <ImportArea
         active={active}
         onInput={showImage}
         onError={setError}
-        hint="支持 PNG、JPG、WebP">
+        hint={t("ocr:supportsPNGJPGAndWebP")}>
         {input && (
           <ImagePreview
             source={input.blob}

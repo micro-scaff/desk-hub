@@ -6,6 +6,7 @@ import {
   Bell
 } from "lucide-react";
 
+import t from "@/i18";
 import TimeField from "@/shared/components/TimeField/TimeField";
 
 import {
@@ -39,7 +40,7 @@ export default function DeadlinePanel({
       className={styles.panel}
       tabIndex={-1}
       role="group"
-      aria-label="选择截止时间">
+      aria-label={t("tasks:selectDueTime")}>
       <DeadlineCalendar
         value={custom.slice(0, 10)}
         now={now}
@@ -49,11 +50,13 @@ export default function DeadlinePanel({
 
       <div className={styles.options}>
         <strong aria-live="polite">
-          {`截止时间 · ${formatDeadline(custom, now)}`}
+          {t("tasks:dueTime", {
+            value1: String(formatDeadline(custom, now))
+          })}
         </strong>
 
         <TimeField
-          label="截止时间"
+          label={t("tasks:dueTime2")}
           value={custom.slice(11, 16)}
           onChange={time => {
             update(`${custom.slice(0, 10)}T${time}`);
@@ -79,7 +82,7 @@ export default function DeadlinePanel({
             size={14}
             aria-hidden />
 
-          {Date.parse(custom) <= now ? "时间已过，保存后不会提醒。" : "DeskHub 运行时，到期会发送系统通知。"}
+          {t((Date.parse(custom) <= now) ? "tasks:theTimeHasPassedNoReminderWillBe" : "tasks:deskhubSendsASystemNotificationWhenDueWhile")}
         </p>
 
         <footer>
@@ -87,7 +90,7 @@ export default function DeadlinePanel({
             type="button"
             className="btn"
             onClick={close}>
-            取消
+            {t("tasks:cancel")}
           </button>
 
           <button
@@ -96,7 +99,7 @@ export default function DeadlinePanel({
             onClick={() => {
               choose(custom);
             }}>
-            确定
+            {t("tasks:confirm")}
           </button>
         </footer>
       </div>

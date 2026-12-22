@@ -10,6 +10,7 @@ import {
   X
 } from "lucide-react";
 
+import t from "@/i18";
 import type {
   IUpdateInfo
 } from "@/app/main/updater";
@@ -18,9 +19,6 @@ import type {
 } from "@/settings/schema";
 import type {
   TPage
-} from "@/shared/contracts/tools";
-import {
-  toolNames
 } from "@/shared/contracts/tools";
 
 import {
@@ -40,7 +38,7 @@ const loading = (
   <div
     className={styles.loading}
     role="status">
-    正在加载…
+    {t("common:loading")}
   </div>
 );
 
@@ -123,7 +121,7 @@ export default function App({
 
       <main
         className={styles.workspace}
-        aria-label={page === "settings" ? "设置" : toolNames[page]}
+        aria-label={t((page === "settings") ? "common:settings" : `tools:${page}`)}
         inert={expanded}>
         {visible.
             filter(id => {
@@ -182,11 +180,11 @@ export default function App({
             onClick={() => {
               navigate("settings", "general");
             }}>
-            打开设置
+            {t("common:openSettings")}
           </button>
 
           <button
-            aria-label="关闭提示"
+            aria-label={t("common:dismissNotice")}
             onClick={() => {
               return setWarning("");
             }}>

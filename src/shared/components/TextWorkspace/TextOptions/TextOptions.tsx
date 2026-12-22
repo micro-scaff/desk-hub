@@ -7,6 +7,8 @@ import {
   SlidersHorizontal
 } from "lucide-react";
 
+import t from "@/i18";
+
 import styles from "./TextOptions.module.css";
 
 interface IOptions {
@@ -48,13 +50,15 @@ export default function TextOptions({
   return (
     <section
       className={styles.options}
-      aria-label="处理选项">
+      aria-label={t("common:processingOptions")}>
       <div className={styles.top}>
         <SlidersHorizontal
           size={16}
           aria-hidden />
 
-        <h2>处理选项</h2>
+        <h2>
+          {t("common:processingOptions")}
+        </h2>
 
         <button
           disabled={disabled || unchanged}
@@ -64,7 +68,8 @@ export default function TextOptions({
           <RotateCcw
             size={14}
             aria-hidden />
-          恢复默认
+
+          {t("common:restoreDefaults")}
         </button>
       </div>
 

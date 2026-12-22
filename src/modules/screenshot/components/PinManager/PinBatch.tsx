@@ -5,6 +5,7 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
 import {
   Select
 } from "@/shared/components";
@@ -48,11 +49,14 @@ export default function PinBatch({
               kind: full ? "none" : "all"
             });
           }}>
-          {full && count ? "取消全选" : "全选"}
+          {t((full && count) ? "screenshot:deselectAll" : "screenshot:selectAll")}
         </button>
 
         <span>
-          {`${count} / ${data.pins.length} 张`}
+          {t("screenshot:images", {
+            value1: String(count),
+            value2: String(data.pins.length)
+          })}
         </span>
 
         <button
@@ -63,7 +67,7 @@ export default function PinBatch({
               kind: "solo"
             });
           }}>
-          {data.solo ? "退出 Solo" : "Solo"}
+          {data.solo ? t("screenshot:exitSolo") : "Solo"}
         </button>
 
         <form
@@ -76,10 +80,10 @@ export default function PinBatch({
             setName("");
           }}>
           <input
-            aria-label="新组名"
+            aria-label={t("screenshot:newGroupName")}
             disabled={!count}
             maxLength={40}
-            placeholder={count ? "输入组名" : "请先选择贴图"}
+            placeholder={t((count) ? "screenshot:enterGroupName" : "screenshot:selectPinsFirst")}
             value={name}
             onChange={event => {
               setName(event.target.value);
@@ -88,7 +92,7 @@ export default function PinBatch({
           <button
             type="submit"
             disabled={!count || !name.trim()}>
-            选中项建组
+            {t("screenshot:groupSelectedItems")}
           </button>
         </form>
       </div>
@@ -98,12 +102,12 @@ export default function PinBatch({
           <PinMove manage={manage} />
 
           <Select
-            label="批量调整不透明度"
+            label={t("screenshot:adjustOpacityInBulk")}
             value=""
             options={[
               {
                 value: "",
-                label: "不透明度",
+                label: t("screenshot:opacity"),
                 disabled: true
               },
               ...Array.from({
@@ -129,7 +133,7 @@ export default function PinBatch({
                 visible: true
               });
             }}>
-            显示
+            {t("screenshot:show")}
           </button>
 
           <button
@@ -139,14 +143,16 @@ export default function PinBatch({
                 visible: false
               });
             }}>
-            隐藏
+            {t("screenshot:hide")}
           </button>
 
           <PinConfirm
             key={ids.join(",")}
-            label="关闭选中"
-            message={`关闭选中的 ${count} 张贴图？未保存的内容将丢失。`}
-            confirm="确认关闭"
+            label={t("screenshot:closeSelected")}
+            message={t("screenshot:closeSelectedPinsUnsavedContentWillBeLost", {
+              value1: String(count)
+            })}
+            confirm={t("screenshot:confirmClose")}
             apply={() => {
               manage({
                 kind: "close",

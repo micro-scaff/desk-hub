@@ -1,16 +1,11 @@
-import {
-  useLayoutEffect,
-  useRef,
-  useState
-} from "react";
-import type {
-  JSX
-} from "react";
+import * as React from "react";
 
 import {
   Plus,
   Search
 } from "lucide-react";
+
+import t from "@/i18";
 
 import {
   NoteCard,
@@ -22,7 +17,7 @@ import {
 import noteExcerpt from "./utils/noteExcerpt";
 import styles from "./notes.module.css";
 
-export default function Notes(): JSX.Element {
+export default function Notes(): React.JSX.Element {
   const {
     items, message, ready, busy, run, retry
   } = useNotes();
@@ -30,15 +25,15 @@ export default function Notes(): JSX.Element {
   const [
     query,
     setQuery
-  ] = useState("");
+  ] = React.useState("");
 
-  const searchRef = useRef<HTMLInputElement>(null);
+  const searchRef = React.useRef<HTMLInputElement>(null);
 
-  const createRef = useRef<HTMLButtonElement>(null);
+  const createRef = React.useRef<HTMLButtonElement>(null);
 
-  const gridRef = useRef<HTMLDivElement>(null);
+  const gridRef = React.useRef<HTMLDivElement>(null);
 
-  const deletedRef = useRef<number | null>(null);
+  const deletedRef = React.useRef<number | null>(null);
 
   const keyword = query.trim().toLowerCase();
 
@@ -57,7 +52,7 @@ export default function Notes(): JSX.Element {
       });
 
   // IPC 可能先推送列表、再完成删除。按钮恢复可用后，把焦点留在相邻便签。
-  useLayoutEffect(() => {
+  React.useLayoutEffect(() => {
     const index = deletedRef.current;
 
     if (busy || index === null) {
@@ -91,19 +86,24 @@ export default function Notes(): JSX.Element {
         });
       }}>
       <Plus aria-hidden />
-      新建便签
+      {t("notes:newNote")}
     </button>
   );
 
   return (
     <section className={styles.page}>
       <header>
-        <h1>桌面便签</h1>
+        <h1>
+          {t("notes:stickyNotes")}
+        </h1>
 
         {ready && (items.length > 0 || query) && (
           <>
             <span role="status">
-              {`${keyword ? "找到" : "共"} ${filtered.length} 张`}
+              {t("notes:notes", {
+                value1: (keyword ? "找到" : "共"),
+                value2: String(filtered.length)
+              })}
             </span>
 
             <label className={styles.search}>
@@ -114,8 +114,8 @@ export default function Notes(): JSX.Element {
               <input
                 ref={searchRef}
                 type="search"
-                placeholder="搜索便签"
-                aria-label="搜索便签"
+                placeholder={t("notes:searchNotes")}
+                aria-label={t("notes:searchNotes")}
                 value={query}
                 onChange={event => {
                   setQuery(event.target.value);
@@ -136,7 +136,7 @@ export default function Notes(): JSX.Element {
             <button
               className="btn"
               onClick={retry}>
-              重新加载
+              {t("notes:reload")}
             </button>
           )}
         </p>
@@ -146,7 +146,7 @@ export default function Notes(): JSX.Element {
         <p
           className={styles.pending}
           role="status">
-          正在加载便签…
+          {t("notes:loadingNotes")}
         </p>
       )}
 

@@ -4,6 +4,7 @@ import {
   useState
 } from "react";
 
+import t from "@/i18";
 import {
   describeError
 } from "@/shared/utils/image";
@@ -109,7 +110,7 @@ export default function usePdfJob(input: TPdfInput = "pdf", onChange?: () => voi
     taskRef.current = task;
     setBusy(true);
     setProblem("");
-    setMessage("正在读取…");
+    setMessage(t("common:reading"));
 
     try {
       await work(task.signal);

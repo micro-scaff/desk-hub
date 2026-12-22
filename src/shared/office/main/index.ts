@@ -9,6 +9,7 @@ import {
   join
 } from "node:path";
 
+import t from "@/i18";
 import onDocumentNavigation from "@/platform/windows/onDocumentNavigation";
 
 import convertOffice from "./convertOffice";
@@ -24,7 +25,7 @@ export default function registerOffice(main: BrowserWindow): void {
     ? process.resourcesPath
     : join(app.getAppPath(), ".cache/office-runtime", `${process.platform}-${process.arch}`);
 
-  const missing = "未找到内置 LibreOffice，请修复安装。";
+  const missing = t("common:missingLibreOffice");
 
   const jobs = new Map<string, AbortController>();
 
@@ -55,7 +56,7 @@ export default function registerOffice(main: BrowserWindow): void {
 
     return {
       ready: Boolean(engine),
-      detail: engine ? "使用内置 LibreOffice，本地转换" : missing
+      detail: engine ? t("common:bundledLibreOffice") : missing
     };
   });
   ipc.handle("office:cancel", (_event, id: string) => {

@@ -2,6 +2,8 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
+
 import type {
   IToolPickerProps
 } from "../../types";
@@ -24,7 +26,9 @@ export default function Nibs({
         return (
           <WheelButton
             key={label}
-            title={`${label}，滚轮调整粗细`}
+            title={t("common:scrollToAdjustThickness", {
+              value1: label
+            })}
             aria-label={label}
             aria-pressed={width === ink.lineWidth}
             onClick={() => {

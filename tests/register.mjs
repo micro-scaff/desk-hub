@@ -36,3 +36,5 @@ registerHooks({
     return nextResolve(specifier, context);
   }
 });
+
+await import("../src/app/i18/bootstrap.ts");

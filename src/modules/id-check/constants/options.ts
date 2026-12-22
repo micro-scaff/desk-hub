@@ -1,10 +1,12 @@
+import t from "@/i18";
+
 const options = {
-  placeholder: "粘贴身份证号码，每行一个",
-  hint: "每行一个 18 位居民身份证号。仅本地校验格式、出生日期和校验码，不联网核验身份。",
+  placeholder: t("id-check:placeholder"),
+  hint: t("id-check:hint"),
   options: {
-    details: "显示出生日期与性别",
-    onlyErrors: "仅列出异常",
-    reveal: "显示完整号码"
+    details: t("id-check:details"),
+    onlyErrors: t("id-check:onlyErrors"),
+    reveal: t("id-check:reveal")
   },
   defaults: [
     "details"

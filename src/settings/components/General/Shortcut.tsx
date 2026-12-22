@@ -10,8 +10,10 @@ import {
   RotateCcw
 } from "lucide-react";
 
+import t from "@/i18";
 import shortcutLabel from "@/shared/utils/shortcutLabel";
 
+import type IProps from "./IPropsShortcut";
 import {
   defaultSettings,
   normalizeShortcut
@@ -22,15 +24,6 @@ import useShortcutRecorder from "./useShortcutRecorder";
 import needsConfirmation from "./needsConfirmation";
 import ManualShortcut from "./ManualShortcut";
 import styles from "./General.module.css";
-
-interface IProps {
-  shortcut: string;
-  other: string;
-  refresh?: boolean;
-  screenshot: boolean;
-  busy: boolean;
-  save: (next: string) => Promise<boolean>;
-}
 
 export default function Shortcut({
   shortcut, other, refresh = false, screenshot, busy, save
@@ -87,7 +80,7 @@ export default function Shortcut({
     }
   });
 
-  const hint = recorder.recording ? "请按下新的快捷键，按 Esc 取消" : (screenshot ? tip : "启用屏幕截图后生效");
+  const hint = recorder.recording ? t("common:pressANewShortcutOrEscToCancel") : (screenshot ? tip : t("common:appliesWhenScreenshotIsEnabled"));
 
   function close(): void {
     setDraft(undefined);
@@ -117,7 +110,12 @@ export default function Shortcut({
         <div className={styles.shortcut}>
           <button
             className={styles.record}
-            aria-label={recorder.recording ? `按下新的${label}` : `更改${label}，当前为 ${parts.join("+")}`}
+            aria-label={recorder.recording ? t("common:pressNew", {
+              value1: label
+            }) : t("common:changeCurrently", {
+              value1: label,
+              value2: String(parts.join("+"))
+            })}
             aria-pressed={recorder.recording}
             aria-describedby={hintId}
             disabled={busy}
@@ -131,7 +129,7 @@ export default function Shortcut({
               size={17}
               aria-hidden />
 
-            {recorder.recording ? "按下新的快捷键…" : parts.map(key => {
+            {recorder.recording ? t("common:pressANewShortcut") : parts.map(key => {
               return (
                 <kbd key={key}>
                   {key}
@@ -143,13 +141,16 @@ export default function Shortcut({
           <button
             ref={manualRef}
             className={styles.manual}
-            aria-label={`手动设置${label}`}
+            aria-label={t("common:manuallySet", {
+              value1: label
+            })}
             disabled={busy}
             aria-expanded={Boolean(draft)}
             onClick={() => {
               return setDraft(draft ? undefined : shortcut);
             }}>
-            手动设置
+            {t("common:setManually")}
+
             <ChevronDown
               size={15}
               aria-hidden />

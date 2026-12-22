@@ -2,6 +2,8 @@ import type {
   ReactElement
 } from "react";
 
+import t from "@/i18";
+
 import type useCollection from "../../../hooks/useCollection";
 import FileArea from "../../FileArea/FileArea";
 import CanvasPreview from "../../CanvasPreview/CanvasPreview";
@@ -35,13 +37,13 @@ export default function Gallery({
       {items.length > 0 && (canvas ? (
         <CanvasPreview
           canvas={canvas}
-          label="成品预览"
+          label={t("common:outputPreview")}
           transparent />
       ) : (
         <div
           className={styles.placeholder}
           role="status">
-          {busy ? "正在生成预览…" : "请调整输出设置"}
+          {t((busy) ? "common:generatingPreview" : "common:adjustOutputSettings")}
         </div>
       ))}
     </FileArea>

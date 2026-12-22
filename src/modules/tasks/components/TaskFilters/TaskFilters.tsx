@@ -7,6 +7,9 @@ import {
   Search
 } from "lucide-react";
 
+import t from "@/i18";
+
+import taskFilterLabel from "../../utils/taskFilterLabel";
 import styles from "./TaskFilters.module.css";
 
 interface IFiltersProps {
@@ -30,7 +33,7 @@ export default function TaskFilters({
 
   return (
     <div className={styles.bar}>
-      <nav aria-label="待办状态">
+      <nav aria-label={t("tasks:taskStatus")}>
         {Object.entries(counts).map(([
           label,
           count
@@ -42,7 +45,7 @@ export default function TaskFilters({
               onClick={() => {
                 setFilter(label);
               }}>
-              {label}
+              {taskFilterLabel(label)}
 
               <span>
                 {count}
@@ -60,8 +63,8 @@ export default function TaskFilters({
         <input
           ref={searchRef}
           type="search"
-          aria-label="搜索待办"
-          placeholder="搜索标题或描述"
+          aria-label={t("tasks:searchTasks")}
+          placeholder={t("tasks:searchTitleOrDescription")}
           value={query}
           onChange={event => {
             setQuery(event.target.value);
@@ -71,7 +74,12 @@ export default function TaskFilters({
       <span
         role="status"
         className={styles.status}>
-        {`当前显示${filter} ${counts[filter]} 项，共有 ${total - done} 项待完成、${done} 项已完成`}
+        {t("tasks:showingItemsPendingAndCompleted", {
+          value1: taskFilterLabel(filter),
+          value2: String(counts[filter]),
+          value3: String(total - done),
+          value4: String(done)
+        })}
       </span>
     </div>
   );

@@ -3,6 +3,7 @@ import type {
   ReactNode
 } from "react";
 
+import t from "@/i18";
 import {
   FileArea
 } from "@/shared/components";
@@ -47,7 +48,7 @@ export default function FileQueue({
     ]);
   }, setError);
 
-  const hint = images ? "支持 PNG、JPG 和 WebP" : (multiple ? "至少添加两份 PDF，可调整顺序" : "一次处理一份 PDF，文件仅在本机读取");
+  const hint = images ? t("common:supportsPNGJPGAndWebP") : (t((multiple) ? "common:addAtLeastTwoPDFsReorderingIsSupported" : "common:processOnePDFAtATimeFilesAre"));
 
   return (
     <FileArea

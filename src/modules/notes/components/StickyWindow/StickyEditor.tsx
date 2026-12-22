@@ -2,9 +2,6 @@ import {
   useRef,
   useState
 } from "react";
-import type {
-  JSX
-} from "react";
 
 import {
   Check,
@@ -13,6 +10,7 @@ import {
   X
 } from "lucide-react";
 
+import t from "@/i18";
 import MarkdownField from "@/shared/markdown/components/MarkdownField/MarkdownField";
 import useMarkdown from "@/shared/markdown/hooks/useMarkdown";
 import {
@@ -37,7 +35,7 @@ const colors = [
 
 export default function StickyEditor({
   initial
-}: {initial: INote}): JSX.Element {
+}: {initial: INote}): React.JSX.Element {
   const [
     note,
     setNote
@@ -90,7 +88,7 @@ export default function StickyEditor({
 
   const uploading = markdown.images.busy;
 
-  const pinLabel = note.pinned ? "取消置顶" : "置顶";
+  const pinLabel = t((note.pinned) ? "notes:unpin" : "notes:pin");
 
   return (
     <div
@@ -103,7 +101,9 @@ export default function StickyEditor({
           size={15}
           aria-hidden />
 
-        <strong>便签</strong>
+        <strong>
+          {t("notes:stickyNote")}
+        </strong>
 
         <button
           aria-label={pinLabel}
@@ -120,8 +120,8 @@ export default function StickyEditor({
         </button>
 
         <button
-          aria-label="关闭便签"
-          title={message ? "请重试保存或放弃修改" : "关闭便签"}
+          aria-label={t("notes:closeNote")}
+          title={t((message) ? "notes:retrySavingOrDiscardChanges" : "notes:closeNote")}
           disabled={Boolean(message) || pending || uploading}
           onClick={api.close}>
           <X size={17} />
@@ -131,8 +131,8 @@ export default function StickyEditor({
       <MarkdownField
         {...markdown}
         compact
-        label="便签内容"
-        placeholder="记下想法，支持 Markdown…" />
+        label={t("notes:noteContent")}
+        placeholder={t("notes:writeDownYourThoughtsWithMarkdown")} />
 
       <footer className={styles.footer}>
         {message ? (
@@ -140,20 +140,20 @@ export default function StickyEditor({
             <span
               role="alert"
               title={message}>
-              保存失败，
+              {t("notes:saveFailed")}
               {message}
             </span>
 
             <button onClick={() => {
               void save({});
             }}>
-              重试
+              {t("notes:retry")}
             </button>
 
             <button
               disabled={uploading}
               onClick={api.close}>
-              放弃并关闭
+              {t("notes:discardAndClose")}
             </button>
           </>
         ) : (
@@ -164,7 +164,9 @@ export default function StickyEditor({
                   key={color}
                   className={styles.tone}
                   title={colors[index]}
-                  aria-label={`纸张颜色 ${colors[index]}`}
+                  aria-label={t("notes:paperColor", {
+                    value1: String(colors[index])
+                  })}
                   aria-pressed={note.tone === index}
                   onClick={() => {
                     void save({
@@ -186,7 +188,7 @@ export default function StickyEditor({
             })}
 
             <span role="status">
-              {uploading ? "插入图片中…" : (pending ? "保存中…" : "已保存")}
+              {uploading ? t("notes:insertingImage") : (t((pending) ? "notes:saving" : "notes:saved"))}
             </span>
           </>
         )}
