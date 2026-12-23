@@ -14,4 +14,10 @@ export interface IUpdateInfo {
 
   /** 发布页地址，用户可点击前往下载。 */
   url: string;
+
+  /** 本次检查成功使用的代理域名，直连时省略。 */
+  proxyHost?: string;
+
+  /** 官方接口可用但发布页无法访问时，仅下载使用的代理域名。 */
+  downloadProxyHost?: string;
 }

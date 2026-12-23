@@ -12,6 +12,12 @@ import t from "@/i18";
 
 import settings from "../../Settings.module.css";
 
+/**
+ * 显示应用版本、代理信息和下载入口。
+ * @param props 关于页面属性
+ * @param props.release 最近一次成功的更新检查结果
+ * @returns 关于设置区域
+ */
 export default function About({
   release
 }: {release?: Awaited<ReturnType<typeof window.deskHub.checkForUpdates>>}): React.JSX.Element {
@@ -21,13 +27,21 @@ export default function About({
   ] = useState(false);
 
   const [
-    error,
-    setError
-  ] = useState("");
+    failure,
+    setFailure
+  ] = useState<{
+    release: typeof release;
+    message: string;
+  }>();
+
+  // 错误只属于当时的检查结果，自动检查成功后不再遮挡新状态。
+  const error = failure && failure.release === release ? failure.message : "";
+
+  const proxyHost = release?.proxyHost ?? release?.downloadProxyHost;
 
   async function run(open: boolean): Promise<void> {
     setBusy(true);
-    setError("");
+    setFailure(undefined);
 
     try {
       if (open) {
@@ -36,7 +50,10 @@ export default function About({
         await window.deskHub.checkForUpdates();
       }
     } catch {
-      setError(t((open) ? "common:couldNotOpenTheReleasePageTryAgain" : "common:checkFailedCheckYourNetworkAndTryAgain"));
+      setFailure({
+        release,
+        message: t(open ? "common:couldNotOpenTheReleasePageTryAgain" : "common:checkFailedCheckYourNetworkAndTryAgain")
+      });
     } finally {
       setBusy(false);
     }
@@ -60,10 +77,19 @@ export default function About({
             </span>
 
             <small role={error ? "alert" : "status"}>
-              {error || (release ? t("common:currentVersion", {
-                value1: String(release.current),
-                value2: (release.latest ? "" : " · 已是最新版本")
-              }) : t("common:checkGitHubReleasesForUpdates"))}
+              {error || (release ? (
+                <>
+                  {t("common:currentVersion", {
+                    value1: release.current
+                  })}
+
+                  {!release.latest && ` · ${t("common:upToDate")}`}
+                </>
+              ) : t("common:checkGitHubReleasesForUpdates"))}
+
+              {proxyHost && (!error || release?.latest) && ` · ${t(release?.proxyHost ? "common:updateProxy" : "common:downloadProxy", {
+                host: proxyHost
+              })}`}
             </small>
           </span>
 

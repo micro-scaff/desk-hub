@@ -1,74 +1,130 @@
 import type {
   IUpdateInfo
 } from "./IUpdateInfo";
+import isNewerVersion from "./isNewerVersion";
+import parseReleaseVersion from "./parseReleaseVersion";
 import readRelease from "./readRelease";
+
+interface IRelease {
+  value: string;
+  url: string;
+}
 
 const repo = "micro-scaff/desk-hub";
 
 const releases = `https://github.com/${repo}/releases`;
 
-// 发布流程使用流水号作为 tag，版本号在标题中。没有版本号的响应不能当作已是最新。
-function version(title: unknown): string {
-  const value = typeof title === "string" ? title.match(/\d+\.\d+\.\d+/)?.[0] : undefined;
+const latestPage = `${releases}/latest`;
 
-  if (!value) {
-    throw new Error("无法读取最新发布版本。");
-  }
+const latestApi = `https://api.github.com/repos/${repo}/releases/latest`;
 
-  return value;
-}
+const proxy = "https://gh-proxy.com/";
 
-function newer(current: string, latest: string): boolean {
-  const local = current.split(".").map(Number);
+const proxyHost = new URL(proxy).hostname;
 
-  for (const [
-    index,
-    part
-  ] of latest.split(".").entries()) {
-    const difference = Number(part) - (local[index] ?? 0);
+// 代理网页通过哈希接收仓库地址，查询接口则直接拼接完整的 API 地址。
+const proxyPage = `${proxy}#${releases}`;
 
-    if (difference !== 0) {
-      return difference > 0;
-    }
-  }
+const directTimeout = 3000;
 
-  return false;
-}
-
-function releaseUrl(input: unknown): string {
+function tagPage(input: unknown): string | undefined {
   const prefix = `${releases}/tag/`;
 
-  if (typeof input === "string" && input.startsWith(prefix) && (/^[\w.-]+$/).test(input.slice(prefix.length))) {
+  if (typeof input === "string" && input.startsWith(prefix) && (/^[\w-][\w.-]*$/).test(input.slice(prefix.length))) {
     return input;
   }
 
-  return `${releases}/latest`;
+  return undefined;
 }
 
-export default async function fetchLatest(current: string, request = readRelease): Promise<IUpdateInfo> {
-  let value: string;
+async function readFeed(request: typeof readRelease, tag: string, timeoutMs: number): Promise<string> {
+  const xml = await request(`${releases}.atom`, "application/atom+xml", {
+    timeoutMs
+  });
 
-  let url: string;
+  // 发布流水号不含版本，且新公开的构建不一定被标为 Latest。
+  for (const entry of xml.matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry>/g)) {
+    const link = entry[1].match(/<link\b[^>]+\bhref="([^"]+)"/)?.[1];
 
-  try {
-    const xml = await request(`${releases}.atom`, "application/atom+xml");
+    if (link === tag) {
+      return parseReleaseVersion(entry[1].match(/<title\b[^>]*>([^<]+)<\/title>/)?.[1]);
+    }
+  }
 
-    const entry = xml.match(/<entry\b[^>]*>([\s\S]*?)<\/entry>/)?.[1];
+  throw new Error("订阅源中没有与最新发布匹配的版本。");
+}
 
-    value = version(entry?.match(/<title\b[^>]*>([^<]+)<\/title>/)?.[1]);
-    url = releaseUrl(entry?.match(/<link\b[^>]+\bhref="([^"]+)"/)?.[1]);
-  } catch {
-    const data = await request(`https://api.github.com/repos/${repo}/releases/latest`, "application/vnd.github+json");
+async function readApi(request: typeof readRelease, useProxy: boolean): Promise<IRelease> {
+  const data = await request(useProxy ? `${proxy}${latestApi}` : latestApi, "application/vnd.github+json", {
+    timeoutMs: useProxy ? 10_000 : directTimeout
+  });
 
-    const release: Record<string, unknown> = JSON.parse(data);
+  const release: Record<string, unknown> = JSON.parse(data);
 
-    value = version(release?.name);
-    url = releaseUrl(release?.html_url);
+  if (release?.draft || release?.prerelease) {
+    throw new Error("无法使用草稿或预发布版本。");
   }
 
   return {
+    value: parseReleaseVersion(release?.name),
+    url: useProxy ? proxyPage : tagPage(release.html_url) ?? latestPage
+  };
+}
+
+/**
+ * 优先通过官网定位最新正式版，再尝试官方接口，最后使用代理。
+ * @param current 当前应用版本
+ * @param request 读取发布信息的请求函数
+ * @returns 版本比较结果、发布页及本次使用的代理信息
+ */
+export default async function fetchLatest(current: string, request = readRelease): Promise<IUpdateInfo> {
+  const deadline = Date.now() + directTimeout;
+
+  let tag: string | undefined;
+
+  let release: IRelease;
+
+  let viaProxy = false;
+
+  try {
+    tag = tagPage(await request(latestPage, "text/html", {
+      locationOnly: true,
+      timeoutMs: directTimeout
+    }));
+
+    const remaining = deadline - Date.now();
+
+    if (!tag || remaining <= 0) {
+      throw new Error("无法确认最新发布标签。");
+    }
+
+    release = {
+      value: await readFeed(request, tag, remaining),
+      url: tag
+    };
+  } catch {
+    try {
+      release = await readApi(request, false);
+    } catch {
+      release = await readApi(request, true);
+      viaProxy = true;
+    }
+  }
+
+  const latest = isNewerVersion(current, release.value) ? release.value : null;
+
+  // 官网和 API 可能只有后者可达。此时检查仍是直连，点击下载才访问代理。
+  const proxyDownload = latest !== null && !tag && !viaProxy;
+
+  return {
     current,
-    latest: newer(current, value) ? value : null,
-    url
+    latest,
+    url: proxyDownload ? proxyPage : release.url,
+    ...viaProxy && {
+      proxyHost
+    },
+    ...proxyDownload && {
+      downloadProxyHost: proxyHost
+    }
   };
 }
