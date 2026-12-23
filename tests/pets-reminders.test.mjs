@@ -5,7 +5,7 @@ import test from "node:test";
 import agendaItems from "@/app/main/agendaItems";
 import AgendaQueue from "@/modules/pets/reminders/domain/AgendaQueue";
 import RestClock from "@/modules/pets/reminders/domain/RestClock";
-import readOptions from "@/modules/pets/reminders/main/readOptions";
+import readOptions from "@/modules/pets/settings/readOptions";
 
 const minute = 60_000;
 

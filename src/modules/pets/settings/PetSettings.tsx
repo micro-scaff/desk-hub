@@ -1,0 +1,89 @@
+import type {
+  JSX
+} from "react";
+
+import {
+  X
+} from "lucide-react";
+
+import t from "@/i18";
+
+import type {
+  IPetHome,
+  TPetKind
+} from "../types";
+import DesktopSize from "./DesktopSize";
+import ReminderSettings from "./ReminderSettings";
+import styles from "./PetSettings.module.css";
+
+interface IProps {
+  kind: TPetKind;
+  home: IPetHome;
+  busy: boolean;
+  failed?: boolean;
+  until?: number;
+  interact: () => void;
+  close: () => void;
+}
+
+/**
+ * 组合当前宠物的互动、桌面大小、提醒和临时静音设置。
+ * @param props 档案、桌面状态和设置操作。
+ * @returns 陪伴设置对话框内容。
+ */
+export default function PetSettings(props: IProps): JSX.Element {
+  const {
+    kind, home, busy, failed, until, interact, close
+  } = props;
+
+  const pet = home[kind];
+
+  return (
+    <>
+      <header>
+        <h2>
+          {t("pets:preferences")}
+        </h2>
+
+        <button
+          type="button"
+          aria-label={t("pets:closePanel")}
+          onClick={close}>
+          <X size={18} />
+        </button>
+      </header>
+
+      <label className={styles.check}>
+        <input
+          type="checkbox"
+          disabled={busy}
+          checked={Boolean(pet.interaction)}
+          onChange={interact} />
+
+        {t("pets:interaction", {
+          name: pet.name
+        })}
+      </label>
+
+      <small>
+        {t("pets:menuHint")}
+      </small>
+
+      <DesktopSize
+        key={kind}
+        kind={kind}
+        pet={pet} />
+
+      <ReminderSettings catRoaming={home.cat.roaming && !failed && !until} />
+
+      <button
+        type="button"
+        className="btn"
+        onClick={() => {
+          void window.deskHub.pets.quiet(!until);
+        }}>
+        {t(until ? "pets:resume" : "pets:silence")}
+      </button>
+    </>
+  );
+}

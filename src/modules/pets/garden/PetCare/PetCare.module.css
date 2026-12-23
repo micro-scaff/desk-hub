@@ -35,7 +35,7 @@
 
 .picture {
   display: block;
-  background: url("../../../../../resources/pets/图片/庭院/care.webp") var(--icon-x) center / 300% 100% no-repeat;
+  background: url("../../assets/图片/庭院/care.webp") var(--icon-x) center / 300% 100% no-repeat;
   width: 100%;
   aspect-ratio: 1;
   justify-self: center;

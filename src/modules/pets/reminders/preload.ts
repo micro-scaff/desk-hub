@@ -6,7 +6,7 @@ import type {
 } from "electron";
 
 import type ICard from "./domain/ICard";
-import type IReminderSettings from "./domain/IReminderSettings";
+import type IReminderSettings from "../settings/IReminderSettings";
 import type TDecision from "./domain/TDecision";
 
 interface ISnapshot {

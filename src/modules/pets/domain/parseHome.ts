@@ -4,6 +4,7 @@ import type {
   IPetHome
 } from "../types";
 import parseUsage from "./parseUsage";
+import petStats from "./petStats";
 import petRules from "./petRules";
 import settlePet from "./settlePet";
 import validName from "./validName";
@@ -11,10 +12,10 @@ import validName from "./validName";
 /**
  * 判断存档字段是否为限定范围内的非负整数。
  * @param value 待校验的值。
- * @param maximum 该字段允许的最大值，普通状态默认为 100。
+ * @param maximum 该字段允许的最大值。
  * @returns 值是否合法。
  */
-function validCount(value: unknown, maximum = petRules.stats.max): value is number {
+function validCount(value: unknown, maximum: number): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= maximum;
 }
 
@@ -39,8 +40,7 @@ function validPet(input: unknown): input is IPet {
     && (pet.interaction === undefined || typeof pet.interaction === "boolean")
     && (pet.desktopScale === undefined || (Number.isSafeInteger(pet.desktopScale) && pet.desktopScale >= 50 && pet.desktopScale <= 180))
     && (pet.legacyAdult === undefined || typeof pet.legacyAdult === "boolean")
-    && validCount(pet.xp, petRules.adult) && validCount(pet.energy)
-    && validCount(pet.fullness) && validCount(pet.mood)
+    && validCount(pet.xp, petRules.adult) && petStats.valid(pet)
     && validCount(pet.updatedAt, 8_640_000_000_000_000) && validCount(pet.createdAt, pet.updatedAt);
 }
 
@@ -66,12 +66,12 @@ export default function parseHome(input: unknown, now: number): IPetHome {
       cat: {
         ...initial,
         name: "奶糖",
-        ...petRules.initial.cat
+        ...petStats.initial.cat
       },
       dog: {
         ...initial,
         name: "布丁",
-        ...petRules.initial.dog
+        ...petStats.initial.dog
       }
     };
   }

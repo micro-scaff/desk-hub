@@ -3,7 +3,7 @@
   flex: 1;
   position: relative;
   border-radius: 22px;
-  background: #c7eec0 url("../../../../../resources/pets/图片/庭院/garden.webp") center / cover no-repeat;
+  background: #c7eec0 url("../../assets/图片/庭院/garden.webp") center / cover no-repeat;
   min-height: 250px;
   overflow: hidden;
   isolation: isolate;

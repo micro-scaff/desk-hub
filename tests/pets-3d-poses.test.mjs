@@ -9,9 +9,9 @@ import {
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import preset from "@/modules/pets/avatars/model3d/config/preset";
-import createPet from "@/modules/pets/avatars/model3d/generation/createPet";
-import createCamera from "@/modules/pets/avatars/model3d/renderer/createCamera";
+import preset from "@/modules/pets/model3d/config/preset";
+import createPet from "@/modules/pets/model3d/generation/createPet";
+import createCamera from "@/modules/pets/model3d/renderer/createCamera";
 import poseFrame from "@/modules/pets/utils/poseFrame";
 
 function projectedExtent(root, camera) {

@@ -1,13 +1,10 @@
 /** 将单次照顾、改名或显示操作转换成可保存的新宠物记录。 */
-import {
-  clamp
-} from "@/shared/utils/geometry";
-
 import type {
   IPet,
   TPetAction
 } from "../types";
 import careLimits from "./careLimits";
+import petStats from "./petStats";
 import petRules from "./petRules";
 import settlePet from "./settlePet";
 import validName from "./validName";
@@ -37,15 +34,8 @@ export default function carePet(pet: IPet, action: TPetAction, now: number, name
         changes, xp
       } = petRules.actions[action];
 
-      const {
-        min, max
-      } = petRules.stats;
-
       return {
-        ...current,
-        fullness: clamp(current.fullness + changes.fullness, min, max),
-        mood: clamp(current.mood + changes.mood, min, max),
-        energy: clamp(current.energy + changes.energy, min, max),
+        ...petStats.change(current, changes),
         xp: Math.min(petRules.adult, current.xp + xp)
       };
     }

@@ -9,7 +9,7 @@ import type {
   IPetHome,
   TPetKind
 } from "../../types";
-import AvatarHost from "../../avatars/integration/AvatarHost";
+import AvatarHost from "../../integration/AvatarHost";
 import styles from "./PetSwitcher.module.css";
 
 interface ISwitcher {

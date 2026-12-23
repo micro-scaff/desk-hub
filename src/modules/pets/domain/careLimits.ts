@@ -5,6 +5,7 @@ import type {
   IPet,
   TPetAction
 } from "../types";
+import petStats from "./petStats";
 import petRules from "./petRules";
 
 /**
@@ -14,11 +15,11 @@ import petRules from "./petRules";
  * @returns 暂时无法执行时的提示，空字符串表示允许。
  */
 export default function careLimits(pet: IPet, action: TPetAction): string {
-  if (action === "feed" && pet.fullness >= petRules.stats.max) {
+  if (action === "feed" && pet.fullness >= petStats.max) {
     return t("pets:fullAlready");
   }
 
-  if (action === "rest" && pet.energy >= petRules.stats.max) {
+  if (action === "rest" && pet.energy >= petStats.max) {
     return t("pets:restedAlready");
   }
 

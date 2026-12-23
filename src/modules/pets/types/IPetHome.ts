@@ -1,5 +1,5 @@
 /** 每种宠物各有一份独立的养成进度与桌面显示偏好。 */
-import type IReminderSettings from "../reminders/domain/IReminderSettings";
+import type IReminderSettings from "../settings/IReminderSettings";
 import type IPet from "./IPet";
 import type IPetUsage from "./IPetUsage";
 

@@ -20,8 +20,8 @@ import type {
   IPet,
   TPetKind
 } from "../types";
-import type IAvatarProps from "../avatars/contracts/IAvatarProps";
-import AvatarHost from "../avatars/integration/AvatarHost";
+import type IAvatarProps from "../contracts/IAvatarProps";
+import AvatarHost from "../integration/AvatarHost";
 import {
   ReminderBubble
 } from "../reminders";

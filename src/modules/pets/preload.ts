@@ -12,7 +12,7 @@ import type {
   TPetAction,
   TPetKind
 } from "./types";
-import avatars from "./avatars/preload";
+import type IAvatarSelection from "./contracts/IAvatarSelection";
 import reminders from "./reminders/preload";
 
 interface IStatus {
@@ -25,7 +25,20 @@ type TChange = (home: IPetHome, kind: TPetKind, action: TPetAction, reaction?: I
 
 /** 庭院和桌面共用的受限操作。 */
 export const pets = {
-  avatars,
+  avatars: {
+    stage: (bytes: Uint8Array): Promise<string> => {
+      return ipcRenderer.invoke("pets:stage", bytes);
+    },
+    discard: (id?: string): Promise<void> => {
+      return ipcRenderer.invoke("pets:discard", id);
+    },
+    image: (id: string, still: boolean): Promise<Uint8Array> => {
+      return ipcRenderer.invoke("pets:image", id, still);
+    },
+    save: (kind: TPetKind, selection: IAvatarSelection): Promise<void> => {
+      return ipcRenderer.invoke("pets:avatar", kind, selection);
+    }
+  },
   reminders,
 
   /** 保存单只宠物的桌面缩放百分比，成功后广播更新。 */

@@ -1,5 +1,5 @@
 import {
-  useCallback,
+  useMemo,
   useState
 } from "react";
 import type {
@@ -14,12 +14,12 @@ import {
 import type {
   TPetKind
 } from "../types";
-import type IAvatarProps from "../avatars/contracts/IAvatarProps";
-import type IAvatarSelection from "../avatars/contracts/IAvatarSelection";
+import type IAvatarProps from "../contracts/IAvatarProps";
+import type IAvatarSelection from "../contracts/IAvatarSelection";
 import {
   petRules
 } from "../domain";
-import AvatarHost from "../avatars/integration/AvatarHost";
+import AvatarHost from "../integration/AvatarHost";
 import styles from "./Dialog.module.css";
 
 interface IPreview {
@@ -27,6 +27,7 @@ interface IPreview {
   stage: IAvatarProps["stage"];
   desktopScale?: number;
   pose: IAvatarProps["pose"];
+  poses?: readonly IAvatarProps["pose"][];
   setPose: (pose:IAvatarProps["pose"])=>void;
   draft: IAvatarSelection;
   ready: (draft?: IAvatarSelection) => void;
@@ -58,19 +59,33 @@ export default function Preview(props: IPreview): JSX.Element {
   ] = useState<{draft: IAvatarSelection;
 message: string;}>();
 
-  const loaded = useCallback(() => {
-    ready(draft);
-  }, [
-    ready,
-    draft
-  ]);
+  const report = useMemo(() => {
+    const views = new Set<IAvatarProps["scene"] | "failed">();
 
-  const fail = useCallback((message:string) => {
-    setError({
-      draft,
-      message
-    });
-    ready();
+    const loaded = (scene: IAvatarProps["scene"]): void => {
+      views.add(scene);
+
+      if (!views.has("failed") && views.size === 2) {
+        ready(draft);
+      }
+    };
+
+    return {
+      garden: () => {
+        return loaded("garden");
+      },
+      desktop: () => {
+        return loaded("desktop");
+      },
+      fail: (message: string) => {
+        views.add("failed");
+        setError({
+          draft,
+          message
+        });
+        ready();
+      }
+    };
   }, [
     draft,
     ready
@@ -83,7 +98,7 @@ message: string;}>();
     pose,
     facing: left ? "left" : "right",
     scene: "garden",
-    onError: fail
+    onError: report.fail
   };
 
   const size = Math.round(petRules.stages[stage].desktopSizePx * (props.desktopScale ?? 100) / 100);
@@ -95,7 +110,7 @@ message: string;}>();
           <AvatarHost
             {...input}
             selection={draft}
-            onReady={loaded} />
+            onReady={report.garden} />
         </div>
 
         <div
@@ -106,7 +121,8 @@ message: string;}>();
           <AvatarHost
             {...input}
             selection={draft}
-            scene="desktop" />
+            scene="desktop"
+            onReady={report.desktop} />
         </div>
       </div>
 
@@ -114,15 +130,9 @@ message: string;}>();
         <Select
           label={t("pets:pose")}
           value={pose}
-          options={[
-            "idle",
-            "run",
-            "pet",
-            "feed",
-            "play",
-            "rest",
-            "stretch"
-          ].map(value => {
+          options={(props.poses ?? [
+            pose
+          ]).map(value => {
             return {
               value,
               label: t(value === "pet" ? "pets:petting" : `pets:${value}`)

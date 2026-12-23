@@ -5,7 +5,7 @@ import type {
 import type {
   TPetKind
 } from "../types";
-import type IAvatarProps from "../avatars/contracts/IAvatarProps";
+import type IAvatarProps from "../contracts/IAvatarProps";
 import careDuration from "../domain/careDuration";
 import animateRoute from "./animateRoute";
 import planQuiet from "./planQuiet";

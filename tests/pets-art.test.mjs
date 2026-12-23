@@ -35,7 +35,7 @@ function measure(pixels, width, size, start) {
 }
 
 async function check(file, cols = 1, rows = 1) {
-  const input = sharp(`resources/pets/${file}`);
+  const input = sharp(`src/modules/pets/assets/${file}`);
 
   const {
     width, height, hasAlpha

@@ -10,30 +10,10 @@ import type {
   TCareAction
 } from "../../types";
 import {
-  careLimits
+  careLimits,
+  petStats
 } from "../../domain";
 import styles from "./PetCare.module.css";
-
-const options = [
-  {
-    key: "fullness",
-    label: t("pets:fullness"),
-    action: "feed",
-    title: t("pets:feed")
-  },
-  {
-    key: "mood",
-    label: t("pets:mood"),
-    action: "play",
-    title: t("pets:play")
-  },
-  {
-    key: "energy",
-    label: t("pets:energy"),
-    action: "rest",
-    title: t("pets:rest")
-  }
-] as const;
 
 interface IProps {
   pet: IPet;
@@ -54,9 +34,13 @@ export default function PetCare({
 }: IProps): JSX.Element {
   return (
     <div className={styles.cards}>
-      {options.map(({
-        key, label, action, title
+      {petStats.fields.map(({
+        key, action
       }) => {
+        const label = t(`pets:${key}`);
+
+        const title = t(`pets:${action}`);
+
         const reason = careLimits(pet, action);
 
         return (
@@ -80,7 +64,7 @@ export default function PetCare({
 
               <progress
                 value={pet[key]}
-                max={100}
+                max={petStats.max}
                 aria-label={label} />
             </div>
 

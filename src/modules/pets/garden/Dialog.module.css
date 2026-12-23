@@ -1,7 +1,6 @@
 .tools,
 .dialog header,
 .dialog footer,
-.check,
 .tabs,
 .actions {
   display: flex;

@@ -21,7 +21,7 @@ import type {
   IPet,
   TPetKind
 } from "../../types";
-import AvatarHost from "../../avatars/integration/AvatarHost";
+import AvatarHost from "../../integration/AvatarHost";
 import useReaction from "../hooks/useReaction";
 import styles from "./PetGarden.module.css";
 

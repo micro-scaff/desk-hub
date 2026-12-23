@@ -12,3 +12,4 @@ export { default as mergeHome } from "./mergeHome";
 export { default as petRules } from "./petRules";
 export { default as localDate } from "./localDate";
 export { default as usageProgress } from "./usageProgress";
+export { default as petStats } from "./petStats";

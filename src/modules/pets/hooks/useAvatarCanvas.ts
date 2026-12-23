@@ -6,7 +6,7 @@ import type {
   RefObject
 } from "react";
 
-import type IAvatarProps from "../avatars/contracts/IAvatarProps";
+import type IAvatarProps from "../contracts/IAvatarProps";
 import poseFrame from "../utils/poseFrame";
 
 interface ICanvasSession {
@@ -34,7 +34,8 @@ export default function useAvatarCanvas(props: IAvatarProps, mount: TMount): Ref
 
     latestRef.current = props;
 
-    if (last.parameters !== props.parameters || last.kind !== props.kind || last.stage !== props.stage
+    // 快速切回同一套参数时，新草稿仍需收到两种尺寸的就绪通知。
+    if ((props.preview && last.onReady !== props.onReady) || last.parameters !== props.parameters || last.kind !== props.kind || last.stage !== props.stage
       || last.preview !== props.preview || last.facing !== props.facing || last.paused !== props.paused || last.reduced !== props.reduced || last.pose !== props.pose) {
       wakeRef.current?.();
     }
@@ -118,7 +119,8 @@ export default function useAvatarCanvas(props: IAvatarProps, mount: TMount): Ref
         session.paint(input, state, size);
         slowFrames = Math.max(0, slowFrames + (performance.now() - before > 25 ? 2 : -1));
 
-        if (!ready || ready.parameters !== input.parameters || ready.kind !== input.kind) {
+        if (!ready || ready.parameters !== input.parameters || ready.kind !== input.kind
+          || (input.preview && ready.onReady !== input.onReady)) {
           ready = input;
           input.onReady?.();
         }

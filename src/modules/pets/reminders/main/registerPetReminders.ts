@@ -13,13 +13,13 @@ import {
 import type ICard from "../domain/ICard";
 import notifyWindows from "./notifyWindows";
 import registerDecisions from "./registerDecisions";
-import type IReminderSettings from "../domain/IReminderSettings";
+import type IReminderSettings from "../../settings/IReminderSettings";
 import AgendaQueue from "../domain/AgendaQueue";
 import CarePrompts from "./CarePrompts";
 import careStatus from "./careStatus";
 import type IReminderHost from "./IReminderHost";
 import registerIdle from "./registerIdle";
-import readOptions from "./readOptions";
+import readOptions from "../../settings/readOptions";
 
 interface IService {
   tick: () => void;

@@ -6,13 +6,13 @@ import {
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import preset from "@/modules/pets/avatars/procedural2d/config/preset";
-import valid from "@/modules/pets/avatars/procedural2d/config/valid";
-import markings from "@/modules/pets/avatars/procedural2d/generation/markings";
-import modelPreset from "@/modules/pets/avatars/model3d/config/preset";
-import modelValid from "@/modules/pets/avatars/model3d/config/valid";
-import createPet from "@/modules/pets/avatars/model3d/generation/createPet";
-import mount from "@/modules/pets/avatars/model3d/renderer/mount";
+import preset from "@/modules/pets/procedural2d/config/preset";
+import valid from "@/modules/pets/procedural2d/config/valid";
+import markings from "@/modules/pets/procedural2d/generation/markings";
+import modelPreset from "@/modules/pets/model3d/config/preset";
+import modelValid from "@/modules/pets/model3d/config/valid";
+import createPet from "@/modules/pets/model3d/generation/createPet";
+import mount from "@/modules/pets/model3d/renderer/mount";
 import poseFrame from "@/modules/pets/utils/poseFrame";
 
 test("卡通猫狗的四类预设均能复现，切换种子仅修改局部花纹", () => {

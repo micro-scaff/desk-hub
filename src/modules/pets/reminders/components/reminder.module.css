@@ -65,35 +65,6 @@
   outline-offset: 2px;
 }
 
-.settings {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 12px;
-}
-
-.settings label {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  cursor: pointer;
-  gap: 8px;
-}
-
-.settings input {
-  accent-color: var(--accent);
-}
-
-.settings > p,
-.current {
-  grid-column: 1 / -1;
-}
-
-.settings > p {
-  margin: 2px 0;
-  line-height: 1.6;
-  font-size: 13px;
-}
-
 .bubble[data-mode="care"] {
   padding: 12px;
   width: fit-content;
@@ -120,8 +91,4 @@
   flex: 1 0 auto;
   min-width: 60px;
   white-space: nowrap;
-}
-
-.careSetting {
-  grid-column: 1 / -1;
 }

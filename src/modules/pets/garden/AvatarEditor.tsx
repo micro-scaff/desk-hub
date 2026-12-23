@@ -15,8 +15,9 @@ import type {
   IPet,
   TPetKind
 } from "../types";
-import type IAvatarProps from "../avatars/contracts/IAvatarProps";
-import useDraft from "./hooks/useDraft";
+import type IAvatarProps from "../contracts/IAvatarProps";
+import useAvatarDraft from "../integration/useAvatarDraft";
+import registry from "../integration/registry";
 import Preview from "./Preview";
 import styles from "./Dialog.module.css";
 
@@ -40,8 +41,8 @@ export default function AvatarEditor({
   kind, pet, stage, close
 }:IProps): JSX.Element {
   const {
-    active, draft, api, config, valid, busy, error, ready, change, save, setReady, choose
-  } = useDraft(kind, pet.avatar, close);
+    reset, active, draft, api, config, valid, busy, error, ready, change, save, setReady, choose
+  } = useAvatarDraft(kind, pet.avatar, close);
 
   const [
     pending,
@@ -78,22 +79,20 @@ export default function AvatarEditor({
           stage={stage}
           pose={pose}
           setPose={setPose}
+          poses={api?.capabilities.poses}
           draft={draft}
           ready={setReady} />
 
         <div className={styles.options}>
           <div className={styles.tabs}>
-            {([
-              "procedural2d",
-              "image",
-              "model3d"
-            ] as const).map(id => {
+            {registry.ids.map(id => {
               return (
                 <button
                   type="button"
                   key={id}
                   aria-pressed={active === id}
                   onClick={() => {
+                    setPose("idle");
                     choose(id);
                   }}>
                   {t(`pets:${id}`)}
@@ -109,12 +108,6 @@ export default function AvatarEditor({
               onPending={setPending}
               previewPose={setPose}
               change={change} />
-          )}
-
-          {active === "model3d" && (
-            <small>
-              {t("pets:gpuNote")}
-            </small>
           )}
 
           {api && !valid && config && (
@@ -136,9 +129,7 @@ export default function AvatarEditor({
           type="button"
           disabled={!api || busy || pending}
           className="btn"
-          onClick={() => {
-            change(api?.defaults(kind));
-          }}>
+          onClick={reset}>
           {t("pets:resetLook")}
         </button>
 

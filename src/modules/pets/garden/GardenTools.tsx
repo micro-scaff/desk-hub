@@ -9,8 +9,7 @@ import type {
 
 import {
   Palette,
-  Settings2,
-  X
+  Settings2
 } from "lucide-react";
 
 import t from "@/i18";
@@ -22,12 +21,9 @@ import type {
 import {
   getGrowth
 } from "../domain";
-import {
-  ReminderSettings
-} from "../reminders";
+import PetSettings from "../settings/PetSettings";
 import useStatus from "./hooks/useStatus";
 import AvatarEditor from "./AvatarEditor";
-import DesktopSize from "./DesktopSize";
 import styles from "./Dialog.module.css";
 
 interface IProps {
@@ -144,52 +140,14 @@ export default function GardenTools(props:IProps): JSX.Element {
         )}
 
         {panel === "settings" && (
-          <>
-            <header>
-              <h2>
-                {t("pets:preferences")}
-              </h2>
-
-              <button
-                type="button"
-                aria-label={t("pets:closePanel")}
-                onClick={close}>
-                <X size={18} />
-              </button>
-            </header>
-
-            <label className={styles.check}>
-              <input
-                type="checkbox"
-                disabled={busy}
-                checked={Boolean(pet.interaction)}
-                onChange={interact} />
-
-              {t("pets:interaction", {
-                name: pet.name
-              })}
-            </label>
-
-            <small>
-              {t("pets:menuHint")}
-            </small>
-
-            <DesktopSize
-              key={kind}
-              kind={kind}
-              pet={pet} />
-
-            <ReminderSettings catRoaming={home.cat.roaming && !status?.failed && !status?.until} />
-
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                void api.quiet(!status?.until);
-              }}>
-              {t(status?.until ? "pets:resume" : "pets:silence")}
-            </button>
-          </>
+          <PetSettings
+            kind={kind}
+            home={home}
+            busy={busy}
+            failed={status?.failed}
+            until={status?.until}
+            interact={interact}
+            close={close} />
         )}
       </dialog>
     </div>

@@ -1,5 +1,6 @@
 import {
   careLimits,
+  petStats,
   settlePet
 } from "../../domain";
 import type {
@@ -9,21 +10,6 @@ import type {
 import type ICard from "../domain/ICard";
 import policy from "../domain/policy";
 import careStatus from "./careStatus";
-
-const needs = [
-  [
-    "fullness",
-    "feed"
-  ],
-  [
-    "energy",
-    "rest"
-  ],
-  [
-    "mood",
-    "play"
-  ]
-] as const;
 
 interface IChoice {
   kind: TPetKind;
@@ -98,10 +84,9 @@ export default class CarePrompts {
 
       const pet = settlePet(home[kind], Date.now());
 
-      for (const [
-        field,
-        care
-      ] of needs) {
+      for (const {
+        key: field, action: care
+      } of petStats.fields) {
         const value = pet[field];
 
         if (value <= policy.careThreshold && !careLimits(pet, care)) {

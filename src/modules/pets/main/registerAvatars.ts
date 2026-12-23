@@ -10,14 +10,9 @@ import {
   join
 } from "node:path";
 
-import {
-  valid as validModel
-} from "../avatars/model3d/main";
-import {
-  valid as validCartoon
-} from "../avatars/procedural2d/main";
-import createImages from "../avatars/image/main";
-import type IAvatarSelection from "../avatars/contracts/IAvatarSelection";
+import prepareSelection from "./prepareSelection";
+import createImages from "../image/main";
+import type IAvatarSelection from "../contracts/IAvatarSelection";
 import type {
   TPetKind
 } from "../types";
@@ -38,13 +33,15 @@ export default function registerAvatars(
     return join(app.getPath("userData"), "resources", "pets");
   });
 
-  main.webContents.on("did-start-loading", () => {
+  const owner = main.webContents;
+
+  owner.on("did-start-loading", () => {
     images.clear();
   });
   ipcMain.handle("pets:stage", ({
     sender
   }, bytes: Uint8Array) => {
-    if (sender !== main.webContents || !enabled()) {
+    if (sender !== owner || !enabled()) {
       throw new Error("请从庭院导入图片");
     }
 
@@ -53,14 +50,14 @@ export default function registerAvatars(
   ipcMain.handle("pets:discard", ({
     sender
   }, id?: string) => {
-    if (sender === main.webContents) {
+    if (sender === owner) {
       images.clear(id);
     }
   });
   ipcMain.handle("pets:image", ({
     sender
   }, id: string, still: boolean) => {
-    if (!enabled() || (sender !== main.webContents && sender !== desktop()?.webContents)) {
+    if (!enabled() || (sender !== owner && sender !== desktop()?.webContents)) {
       throw new Error("图片不可用");
     }
 
@@ -69,29 +66,16 @@ export default function registerAvatars(
   ipcMain.handle("pets:avatar", async ({
     sender
   }, kind: TPetKind, avatar: IAvatarSelection) => {
-    if (!enabled() || sender !== main.webContents || (kind !== "cat" && kind !== "dog")
-      || !avatar || ![
-      "image",
-      "procedural2d",
-      "model3d"
-    ].includes(avatar.active)
-      || avatar.configs?.[avatar.active]?.version !== 1 || JSON.stringify(avatar).length > 65_536) {
+    if (!enabled() || sender !== owner || (kind !== "cat" && kind !== "dog")) {
       throw new Error("形象配置无效");
     }
 
-    const parameters = avatar.configs[avatar.active]?.parameters;
+    const prepared = await prepareSelection(avatar, {
+      image: images.commit
+    });
 
-    if ((avatar.active === "model3d" && !validModel(parameters))
-      || (avatar.active === "procedural2d" && !validCartoon(parameters))) {
-      throw new Error("外观参数无效");
-    }
-
-    if (avatar.configs.image?.version === 1) {
-      await images.commit(avatar.configs.image.parameters);
-    }
-
-    if (enabled() && !main.isDestroyed() && sender === main.webContents) {
-      apply(kind, avatar);
+    if (enabled() && !main.isDestroyed() && sender === owner) {
+      apply(kind, prepared);
     } else {
       throw new Error("工具已停用");
     }

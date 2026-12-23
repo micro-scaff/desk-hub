@@ -15,7 +15,7 @@ import {
   join
 } from "node:path";
 
-import createImages from "@/modules/pets/avatars/image/main";
+import createImages from "@/modules/pets/image/main";
 
 /**
  * 提供独立资源根，结束后仅清理本用例的临时目录。
@@ -45,7 +45,7 @@ test("导入透明图片并取消不落盘，确认后独立于源文件与预�
     root, images
   } = await fixture(t);
 
-  const file = await readFile("resources/pets/图片/cat.png");
+  const file = await readFile("src/modules/pets/assets/图片/cat.png");
 
   const first = await images.stage(file);
 

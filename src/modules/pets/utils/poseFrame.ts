@@ -1,4 +1,4 @@
-import type IAvatarProps from "../avatars/contracts/IAvatarProps";
+import type IAvatarProps from "../contracts/IAvatarProps";
 
 interface IWeights {
   run: number;
