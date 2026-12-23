@@ -1,4 +1,7 @@
 {
+  "desktopSize": "Desktop size for {{name}}",
+  "defaultSize": "100% · Default",
+  "sizeFailed": "Could not save the size. Please try again.",
   "careNotice": "Occasional care requests",
   "missedFeed": "Feed within {{seconds}} seconds after a feeding request closes or lose {{xp}} XP. XP cannot drop below 0.",
   "hungryPrompt": "{{name}} wants a snack.",
@@ -110,6 +113,7 @@
   "classic": "Classic",
   "myPhoto": "My image",
   "actionFile": "Action image",
+  "configuredAction": "{{action}} · Added",
   "idle": "Idle",
   "run": "Walk",
   "petting": "Pet",

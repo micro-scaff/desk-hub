@@ -10,11 +10,11 @@
 .actor::before {
   content: "";
   position: absolute;
-  bottom: 0;
+  bottom: -1%;
   left: 11%;
   background: radial-gradient(ellipse, #3c221863, #311e172b 50%, transparent 71%);
   width: 78%;
-  height: 13%;
+  height: 9%;
 }
 
 .actor[data-facing="left"] {
@@ -35,7 +35,7 @@
 
 .actor[data-pose="feed"] .sprite {
   background-position-x: 33.3333%;
-  animation: munch 0.45s ease-in-out infinite;
+  animation: munch 0.85s ease-in-out infinite;
 }
 
 .actor[data-pose="play"] .sprite {
@@ -44,22 +44,27 @@
 }
 
 .actor[data-pose="rest"] .sprite {
-  top: 10%;
-  bottom: -10%;
   background-position-x: 100%;
-  animation-duration: 1.6s;
+  animation-duration: 3.8s;
 }
 
+/* 侧身跑步时头部略窄，围绕脚底放大以保持体型。 */
 .actor[data-pose="run"] .sprite {
-  top: 6%;
-  bottom: -6%;
   background-image: url("../../../../../resources/pets/图片/running.webp");
-  animation: stride 0.42s steps(4) infinite;
+  scale: 1.08;
+  transform-origin: center bottom;
+  animation: stride var(--step-period, 0.42s) steps(4) infinite;
 }
 
-.actor[data-pose="run"]::before {
+.actor[data-watercolor="true"] .sprite {
+  background-image: url("../../../../../resources/pets/图片/walking.webp");
+  scale: 1;
+  animation-duration: var(--step-period, 0.63s);
+}
+
+.actor[data-pose="run"]:not([data-watercolor="true"])::before {
   bottom: 0;
-  animation: shadow 0.42s ease-in-out infinite;
+  animation: shadow var(--step-period, 0.42s) ease-in-out infinite;
 }
 
 .stars {
@@ -106,7 +111,7 @@
 
 @keyframes jump {
   50% {
-    transform: translateY(-9%) rotate(-4deg);
+    transform: translateY(-4%) rotate(-2deg);
   }
 }
 
@@ -116,9 +121,8 @@
   animation-play-state: paused;
 }
 
-/* 桌面图集按主体面积校准，庭院仍使用原有尺寸。 */
 .actor[data-scene="desktop"]:not([data-pose="run"]) {
-  scale: 0.8;
+  scale: 0.9;
   transform-origin: bottom center;
 }
 

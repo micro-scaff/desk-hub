@@ -1,0 +1,12 @@
+.size label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.size small {
+  display: block;
+  margin-top: 6px;
+  color: var(--danger);
+}

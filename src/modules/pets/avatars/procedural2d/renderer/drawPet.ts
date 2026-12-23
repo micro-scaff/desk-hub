@@ -1,8 +1,10 @@
 import type poseFrame from "../../../utils/poseFrame";
 import type IAvatarProps from "../../contracts/IAvatarProps";
 import drawBody from "./drawBody";
+import drawBowl from "./drawBowl";
 import drawHead from "./drawHead";
 import type Painter from "./Painter";
+import drawWalk from "./drawWalk";
 
 /**
  * 绘制当前姿态，图案跟随部件，底部锚点与显示比例由宿主固定。
@@ -24,7 +26,7 @@ export default function drawPet(p: Painter, props: IAvatarProps, motion: ReturnT
   const cat = kind === "cat";
 
   const {
-    stride, hop, nod, rest, stretch, pet, breathe
+    run, stride, hop, nod, rest, stretch, pet, breathe
   } = motion;
 
   ctx.setTransform(size / 256, 0, 0, size / 256, 0, 0);
@@ -38,28 +40,34 @@ export default function drawPet(p: Painter, props: IAvatarProps, motion: ReturnT
     ctx.scale(-1, 1);
   }
 
-  p.oval(119, 239, 85, 10, "#5d2b292f");
+  p.glow(122, 239, 102, 14, "#662f315e");
   ctx.save();
-  const drop = 3 * Math.abs(stride) + 13 * hop;
+  const walking = run > 0.2;
 
-  ctx.translate(0, -drop);
-  drawBody(p, cat, motion);
+  const bob = 5 * stride ** 2 - 2 * run;
+
+  ctx.translate(0, -10 * hop);
+
+  if (walking) {
+    drawWalk(p, cat, motion, bob);
+  } else {
+    drawBody(p, cat, motion);
+  }
+
   ctx.save();
-  ctx.translate(136 + 9 * nod + 9 * stretch, 106 + 40 * nod + 63 * rest + 52 * stretch - 2 * breathe - stage * 2);
-  ctx.rotate(-pet * 0.14 + nod * 0.09 + stretch * 0.08);
-  const scale = 1 - 0.046 * stage;
+  ctx.translate(131 + 10 * nod + 10 * stretch + 34 * run, 110 + 45 * nod + 59 * rest + 47 * stretch - 2 * breathe - stage * 2 + bob);
+
+  ctx.rotate((cat ? -0.035 : 0.067) - pet * 0.12 + nod * 0.04 + stretch * 0.05 + 0.025 * stride + (cat ? 0.045 : -0.036) * run);
+  const scale = (1 - 0.046 * stage) * (1 - 0.196 * run);
 
   ctx.scale(scale, scale);
-  drawHead(p, cat, motion.open, motion.ear);
+  drawHead(p, cat, motion);
   ctx.restore();
   ctx.restore();
 
   if (motion.feed > 0.01) {
     ctx.globalAlpha = motion.feed;
-    p.paint("M143 221 H231 L220 242 Q186 249 154 242Z", "#e38771", 3);
-    p.oval(187, 221, 44, 9, "#ffdcc6", 3);
-    p.oval(187, 222, 35, 6, "#9c603b");
-    p.oval(187, 235, 6, 5, "#fff5cf");
+    drawBowl(p);
   }
 
   if (pet > 0.01) {

@@ -17,10 +17,11 @@
   top: 16px;
   right: 16px;
   z-index: 1;
+  max-width: calc(100% - 32px);
   gap: 8px;
 }
 
-.mode,
+.controls .mode,
 .roam {
   display: flex;
   align-items: center;
@@ -37,6 +38,15 @@
   gap: 7px;
 }
 
+.controls .mode {
+  --muted: #625f6d;
+}
+
+.roam {
+  flex-shrink: 0;
+}
+
+.controls .mode:hover:enabled,
 .roam:hover {
   background: white;
 }

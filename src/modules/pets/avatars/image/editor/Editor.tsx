@@ -7,6 +7,9 @@ import type {
 } from "react";
 
 import t from "@/i18";
+import {
+  Select
+} from "@/shared/components";
 
 import type IAvatarModule from "../../contracts/IAvatarModule";
 import valid from "../config/valid";
@@ -77,57 +80,56 @@ export default function Editor({
       <label>
         {t("pets:pictureStyle")}
 
-        <select
+        <Select
+          label={t("pets:pictureStyle")}
           value={preset}
-          onChange={event => {
+          options={[
+            "soft",
+            "classic",
+            ...slots.idle ? [
+              "custom"
+            ] : []
+          ].map(value => {
+            return {
+              value,
+              label: t(value === "custom" ? "pets:myPhoto" : `pets:${value}`)
+            };
+          })}
+          onChange={value => {
             change({
               ...parameters,
-              preset: event.target.value
+              preset: value
             });
-          }}>
-          <option value="soft">
-            {t("pets:soft")}
-          </option>
-
-          <option value="classic">
-            {t("pets:classic")}
-          </option>
-
-          {slots.idle && (
-            <option value="custom">
-              {t("pets:myPhoto")}
-            </option>
-          )}
-        </select>
+          }} />
       </label>
 
       <label>
         {t("pets:actionFile")}
 
-        <select
+        <Select
+          label={t("pets:actionFile")}
           disabled={!slots.idle}
           value={target}
-          onChange={event => {
-            setKey(event.target.value as TSlot);
-            previewPose?.(event.target.value as TSlot);
-          }}>
-          {[
+          options={[
             "idle",
             "run",
             "feed",
             "play",
             "rest"
-          ].map(action => {
-            return (
-              <option
-                key={action}
-                value={action}>
-                {t(`pets:${action}`)}
-                {Object.hasOwn(slots, action) ? " ✓" : ""}
-              </option>
-            );
+          ].map(value => {
+            const action = t(`pets:${value}`);
+
+            return {
+              value,
+              label: Object.hasOwn(slots, value) ? t("pets:configuredAction", {
+                action
+              }) : action
+            };
           })}
-        </select>
+          onChange={value => {
+            setKey(value as TSlot);
+            previewPose?.(value as TSlot);
+          }} />
       </label>
 
       <Upload

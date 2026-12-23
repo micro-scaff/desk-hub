@@ -26,13 +26,13 @@ export default function preset(kind: TPetKind): IModel {
 
   return {
     generator: 1,
-    base: cat ? "#ffc181" : "#e7af77",
-    ink: cat ? "#cd783f" : "#bf7c4c",
-    eyes: "#422e32",
-    ears: cat ? "#ff9f9e" : "#a56646",
+    base: cat ? "#ffb67a" : "#ffd7ae",
+    ink: cat ? "#d86b2c" : "#db8f54",
+    eyes: cat ? "#2c6956" : "#72442b",
+    ears: cat ? "#ff9f9e" : "#b76637",
     paws: "#fff8ee",
-    chest: "#fff3dc",
-    nose: cat ? "#953734" : "#542c27",
+    chest: "#fff5e5",
+    nose: cat ? "#ad4844" : "#492323",
     pattern: true,
     fluffy: true,
     angle: 0

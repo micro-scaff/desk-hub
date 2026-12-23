@@ -22,6 +22,9 @@ export default function createPet(bounds: Rectangle, host: IPetWindowHost): Brow
     webPreferences: host.webPreferences,
     title: t("pets:desktopPets"),
     show: false,
+
+    // macOS 的普通无焦点窗口仍可能激活整个应用，拖拽使用非激活面板。
+    type: process.platform === "darwin" ? "panel" : undefined,
     transparent: true,
     backgroundColor: "#00000000",
     frame: false,
@@ -36,6 +39,13 @@ export default function createPet(bounds: Rectangle, host: IPetWindowHost): Brow
     skipTaskbar: true,
     alwaysOnTop: true
   });
+
+  if (process.platform === "darwin") {
+    win.setVisibleOnAllWorkspaces(true, {
+      visibleOnFullScreen: true
+    });
+    win.setHiddenInMissionControl(true);
+  }
 
   win.setIgnoreMouseEvents(true, {
     forward: true

@@ -7,6 +7,9 @@ import type {
 } from "react";
 
 import t from "@/i18";
+import {
+  Select
+} from "@/shared/components";
 
 import type {
   TPetKind
@@ -22,6 +25,7 @@ import styles from "./Dialog.module.css";
 interface IPreview {
   kind: TPetKind;
   stage: IAvatarProps["stage"];
+  desktopScale?: number;
   pose: IAvatarProps["pose"];
   setPose: (pose:IAvatarProps["pose"])=>void;
   draft: IAvatarSelection;
@@ -82,7 +86,7 @@ message: string;}>();
     onError: fail
   };
 
-  const size = petRules.stages[stage].desktopSizePx;
+  const size = Math.round(petRules.stages[stage].desktopSizePx * (props.desktopScale ?? 100) / 100);
 
   return (
     <div className={styles.preview}>
@@ -102,57 +106,48 @@ message: string;}>();
           <AvatarHost
             {...input}
             selection={draft}
-            pose={draft.active === "image" ? "idle" : pose}
             scene="desktop" />
         </div>
       </div>
 
       <div className={styles.actions}>
-        <select
-          aria-label={t("pets:pose")}
+        <Select
+          label={t("pets:pose")}
           value={pose}
-          onChange={event => {
-            setPose(event.target.value as IAvatarProps["pose"]);
-          }}>
-          {[
+          options={[
             "idle",
             "run",
-            "petting",
+            "pet",
             "feed",
             "play",
             "rest",
             "stretch"
-          ].map(action => {
-            return (
-              <option
-                key={action}
-                value={action === "petting" ? "pet" : action}>
-                {t(`pets:${action}`)}
-              </option>
-            );
+          ].map(value => {
+            return {
+              value,
+              label: t(value === "pet" ? "pets:petting" : `pets:${value}`)
+            };
           })}
-        </select>
+          onChange={value => {
+            setPose(value as IAvatarProps["pose"]);
+          }} />
 
-        <select
-          aria-label={t("pets:growth")}
+        <Select
+          label={t("pets:growth")}
           value={stage}
-          onChange={event => {
-            setStage(Number(event.target.value) as IAvatarProps["stage"]);
-          }}>
-          {[
+          options={[
             "youngStage",
             "growingStage",
             "adultStage"
-          ].map((name, index) => {
-            return (
-              <option
-                key={name}
-                value={index}>
-                {t(`pets:${name}`)}
-              </option>
-            );
+          ].map((name, value) => {
+            return {
+              value,
+              label: t(`pets:${name}`)
+            };
           })}
-        </select>
+          onChange={value => {
+            setStage(Number(value) as IAvatarProps["stage"]);
+          }} />
 
         <button
           type="button"

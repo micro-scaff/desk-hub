@@ -1,66 +1,123 @@
 import {
-  Color,
-  Float32BufferAttribute,
-  MathUtils
+  Vector3
 } from "three";
 
-import type preset from "../config/preset";
 import type Part from "./Part";
+import sculpt from "./sculpt";
+import buildMuzzle from "./buildMuzzle";
 
 interface IHead {
-  highlights: ReturnType<Part["oval"]>[];
   eyes: Part[];
+  lids: Part[];
   ears: Part[];
+  tongue: Part;
+}
+
+function earShape(ear: Part, side: number): void {
+  const {
+    model, cat
+  } = ear;
+
+  if (cat) {
+    sculpt(ear.oval(model.base, 0, 0.2, 0, 0.46, 0.648, 0.342, "ear", 56), point => {
+      const {
+        x, y, z
+      } = point;
+
+      point.x *= 1 - y * 0.61;
+
+      if (z > 0) {
+        point.z -= 0.63 * z ** 1.2 * Math.exp(-2.74 * (x ** 2 + y ** 2));
+      }
+    });
+
+    if (model.fluffy) {
+      for (const sign of [
+        -1,
+        1
+      ]) {
+        const down = ear.oval(model.chest, sign * 0.058, 0.092, 0.195, 0.091, 0.202, 0.052, "coat", 24);
+
+        sculpt(down, p => {
+          p.x = p.x * (1 - 0.72 * p.y) - side * 0.18 * p.y ** 2;
+        });
+        down.rotation.z = 0.32 * sign;
+      }
+    }
+
+    return;
+  }
+
+  sculpt(ear.oval(model.ears, side * 0.27, -0.48, 0.378, 0.465, 0.86, 0.457, "ear", 84), point => {
+    const {
+      x, y, z
+    } = point;
+
+    point.x = x * (0.964 - 0.027 * y) + side * (0.18 * Math.cos(2.71 * y) - 0.28 * y);
+    point.z += 0.216 * Math.sin(y * 3.8) + 0.14 * Math.cos(5.4 * x * side + y) * Math.max(z, 0) - 0.25 * y ** 2;
+
+    if (model.fluffy && y < -0.21) {
+      const wave = (Math.cos(8.21 * x * side + 2.26 * y) - 0.18) * (-0.21 - y) ** 1.42;
+
+      point.z += 0.198 * wave * z;
+      point.y -= 0.063 * wave;
+      point.x += side * 0.038 * wave;
+    }
+  });
+}
+
+function tuft(head: Part, x: number, y: number, z: number, angle: number, size: number): void {
+  const curl = head.oval(head.model.base, x, y, z, 0.153 * size, 0.203 * size, 0.206 * size, "coat", 36);
+
+  sculpt(curl, point => {
+    point.x = point.x * (1 - 0.43 * point.y) - 0.27 * point.y ** 2;
+    point.z *= 1 - 0.46 * point.y;
+  });
+  curl.rotation.z = angle;
 }
 
 /**
- * 创建圆润头部，斑纹使用球面的局部顶点色，跟随头部转动。
- * @param head 头部关节。
- * @param model 材质和毛发参数。
- * @param cat 猫耳或狗耳。
- * @returns 动作驱动使用的眼睑、耳朵关节。
+ * 雕刻柔软头形、耳廓和眉眼，睁眼与闭眼使用各自的曲面。
+ * @param head 控制头部的关节。
+ * @returns 动画驱动的眼睛、眼睑和耳根。
  */
-export default function buildHead(head: Part, model: ReturnType<typeof preset>, cat: boolean): IHead {
-  const face = head.oval("#ffffff", [
-    0,
-    0,
-    0
-  ], [
-    1.39,
-    1.09,
-    1.12
-  ], 96);
+export default function buildHead(head: Part): IHead {
+  const {
+    model, cat
+  } = head;
 
-  const points = face.geometry.getAttribute("position");
+  const face = head.oval(model.base, 0, 0, 0, cat ? 1.404 : 1.309, cat ? 1.086 : 1.154, 1.14, "face", 112);
 
-  const colors: number[] = [];
+  sculpt(face, point => {
+    const {
+      y
+    } = point;
 
-  const base = new Color(model.base);
+    const fluff = model.fluffy ? (cat ? 0.049 : 0.029) * Math.exp(-12 * (y + 0.31) ** 2) : 0;
 
-  const ink = new Color(model.ink);
+    if (model.fluffy && cat) {
+      const ridge = Math.exp(-((y + 0.28) ** 2) * 346) + 0.76 * Math.exp(-((y + 0.426) ** 2) * 395);
 
-  const tint = new Color();
+      point.x *= 1 + 0.067 * ridge * Math.abs(point.x) ** 9;
+      point.y -= 0.046 * ridge * Math.abs(point.x) ** 10;
+    }
 
-  for (let i = 0; i < points.count; i++) {
-    const x = Math.abs(points.getX(i));
+    point.x *= 1 - (cat ? 0.118 : 0.045) * y + fluff + (cat ? 0 : 0.052 * y ** 2);
+    point.z *= 1 - 0.05 * y;
+    point.y *= cat ? 1.082 - 0.082 * y ** 2 : 1.067 - 0.067 * y ** 2;
+  });
 
-    const y = points.getY(i);
-
-    const stripe = Math.max(Math.min(0.096 - x, y - 0.48), Math.min(0.08 - Math.abs(x - 0.32), y - 0.56));
-
-    const edge = cat ? stripe : y - 0.4 + x * 0.7;
-
-    const mix = model.pattern ? MathUtils.smoothstep(edge, -0.06, 0.06) : 0;
-
-    colors.push(...tint.lerpColors(base, ink, mix));
+  if (model.fluffy) {
+    tuft(head, 0.048, 1.05, 0.146, 1.34, 1.02);
+    tuft(head, 0.225, 1.033, 0.171, 1.112, 0.92);
+    tuft(head, -0.12, 1.014, 0.144, 1.39, 0.955);
   }
 
-  face.geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
-  face.material.vertexColors = true;
-
-  const highlights: IHead["highlights"] = [];
+  const tongue = buildMuzzle(head);
 
   const eyes: Part[] = [];
+
+  const lids: Part[] = [];
 
   const ears: Part[] = [];
 
@@ -68,128 +125,52 @@ export default function buildHead(head: Part, model: ReturnType<typeof preset>, 
     -1,
     1
   ]) {
-    const ear = head.joint(0.86 * side, 0.62, 0);
+    const ear = head.joint((cat ? 0.885 : 0.956) * side, cat ? 0.604 : 0.675, cat ? 0.048 : 0.13);
 
     ears.push(ear);
+    earShape(ear, side);
 
-    if (cat) {
-      ear.oval(model.base, [
-        0,
-        0.2,
-        0
-      ], [
-        0.41,
-        0.66,
-        0.32
-      ]);
-      ear.oval(model.ears, [
-        0,
-        0.28,
-        0.13
-      ], [
-        0.28,
-        0.47,
-        0.23
-      ]);
-    } else {
-      ear.oval(model.ears, [
-        0.25 * side,
-        -0.54,
-        0.18
-      ], [
-        0.45,
-        0.88,
-        0.56
-      ]);
+    const eye = head.joint((cat ? 0.571 : 0.545) * side, cat ? -0.086 : -0.089, 1.049);
+
+    eye.rotation.y = side * 0.3;
+    eye.oval(model.eyes, 0, 0, 0, cat ? 0.221 : 0.238, cat ? 0.24 : 0.252, 0.126, "eye", 44);
+    eyes.push(eye);
+
+    const lid = head.joint(eye.position.x, eye.position.y, eye.position.z);
+
+    lid.rotation.y = eye.rotation.y;
+    lid.curve("#492421", 0.025, [
+      new Vector3(-0.178, 0.012, 0.009),
+      new Vector3(0, -0.047, 0.03),
+      new Vector3(0.178, 0.012, 0.009)
+    ]);
+    lids.push(lid);
+
+    if (cat && model.pattern) {
+      const brow = head.oval(model.base, side * 0.61, 0.262, 0.969, 0.108, 0.033, 0.034, "brow", 24);
+
+      brow.rotation.y = side * 0.39;
+      brow.rotation.z = -side * 0.23;
     }
 
-    const eye = head.joint(0.56 * side, -0.055, 1.019);
-
-    eyes.push(eye);
-    eye.rotation.y = side * 0.33;
-    eye.oval(model.eyes, [
-      0,
-      0,
-      0
-    ], [
-      0.144,
-      0.188,
-      0.087
-    ]);
-    highlights.push(eye.oval("#ffffff", [
-      -0.035,
-      0.06,
-      0.078
-    ], [
-      0.048,
-      0.048,
-      0.03
-    ], 16));
-    head.oval("#ff9896", [
-      side * 0.77,
-      -0.28,
-      0.87
-    ], [
-      0.18,
-      0.08,
-      0.048
-    ]).rotation.y = side * 0.5;
-
-    head.oval(model.chest, [
-      side * 0.16,
-      -0.31,
-      1.04
-    ], [
-      0.25,
-      0.19,
-      0.12
-    ]);
-    head.curve("#603b32", 0.022, [
-      [
-        0,
-        -0.29,
-        1.154
-      ],
-      [
-        0.115 * side,
-        -0.37,
-        1.16
-      ],
-      [
-        0.21 * side,
-        -0.33,
-        1.166
-      ]
-    ]);
-
-    if (model.fluffy) {
-      head.oval(model.base, [
-        side * 1.09,
-        -0.33,
-        0.19
-      ], [
-        0.32,
-        0.23,
-        0.33
-      ]).rotation.z = -side * 0.44;
+    if (cat) {
+      for (const sign of [
+        -1,
+        1
+      ]) {
+        head.curve("#864327", 0.014, [
+          new Vector3(0.926 * side, -0.308 + 0.037 * sign, 0.85),
+          new Vector3(1.221 * side, -0.247 + 0.093 * sign, 0.79),
+          new Vector3(1.557 * side, -0.292 + 0.182 * sign, 0.7)
+        ]);
+      }
     }
   }
 
-  const width = cat ? 0.118 : 0.174;
-
-  head.oval(model.nose, [
-    0,
-    -0.224,
-    1.153
-  ], [
-    width,
-    0.086,
-    0.072
-  ]);
-
   return {
-    highlights,
     eyes,
-    ears
+    lids,
+    ears,
+    tongue
   };
 }

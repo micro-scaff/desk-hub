@@ -42,7 +42,7 @@ interface IProps {
 }
 
 /**
- * 状态随时间和互动更新，条件不足时在按钮内显示原因。
+ * 状态和操作并排显示，条件不足时在对应进度条下说明原因。
  * @param props 选中的宠物档案及操作入口。
  * @param props.pet 当前宠物。
  * @param props.busy 是否有待完成的操作。
@@ -63,6 +63,7 @@ export default function PetCare({
           <div
             key={key}
             className={styles.card}
+            data-blocked={Boolean(reason)}
             data-action={action}>
             <span
               aria-hidden="true"

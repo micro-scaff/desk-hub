@@ -94,6 +94,22 @@ export default function registerHome(
 
     return careStatus.current(kind);
   });
+  ipcMain.handle("pets:scale", ({
+    sender
+  }, kind: TPetKind, scale: number) => {
+    if (!enabled() || sender !== main.webContents || ![
+      "cat",
+      "dog"
+    ].includes(kind)
+      || !Number.isSafeInteger(scale) || scale < 50 || scale > 180) {
+      throw new Error("请在主窗口设置 50% 至 180% 的宠物大小。");
+    }
+
+    const home = parseHome(readData("pets"), Date.now());
+
+    home[kind].desktopScale = scale;
+    apply(home, kind, "avatar");
+  });
   ipcMain.handle("pets:read", ({
     sender
   }) => {

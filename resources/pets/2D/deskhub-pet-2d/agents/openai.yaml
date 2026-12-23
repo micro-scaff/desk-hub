@@ -1,3 +1,4 @@
 interface:
-  display_name: "DeskHub 卡通宠物"
-  short_description: "用本地 Canvas 绘制卡通猫狗，调整花色、动作并导出透明预览"
+  display_name: "DeskHub 手绘 2D 宠物"
+  short_description: "用 Canvas 绘制可改色猫狗，导出透明立绘并按桌面大小检查动作"
+  default_prompt: "请用 $deskhub-pet-2d 设计一只新的手绘 2D 宠物，给出可复用的配色和花纹参数，导出待机图和动作对照图。"

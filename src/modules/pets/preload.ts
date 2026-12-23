@@ -27,6 +27,11 @@ type TChange = (home: IPetHome, kind: TPetKind, action: TPetAction, reaction?: I
 export const pets = {
   avatars,
   reminders,
+
+  /** 保存单只宠物的桌面缩放百分比，成功后广播更新。 */
+  scale: (kind: TPetKind, percent: number): Promise<void> => {
+    return ipcRenderer.invoke("pets:scale", kind, percent);
+  },
   garden: (kind: TPetKind): Promise<void> => {
     return ipcRenderer.invoke("pets:garden", kind);
   },

@@ -7,11 +7,12 @@ import type {
 } from "../types";
 import type IAvatarProps from "../avatars/contracts/IAvatarProps";
 import careDuration from "../domain/careDuration";
+import animateRoute from "./animateRoute";
 import planQuiet from "./planQuiet";
 import planRun from "./planRun";
 import roamTransform from "./roamTransform";
 
-type TMotion = Pick<IAvatarProps, "pose" | "facing" | "paused">;
+type TMotion = Pick<IAvatarProps, "pose" | "facing" | "paused" | "gait">;
 
 interface IController {
   react: (pose: IAvatarProps["pose"], duration?: number) => void;
@@ -40,7 +41,7 @@ export default function startRoaming(
 
   let facing: "left" | "right" = kind === "cat" ? "right" : "left";
 
-  let movement: Animation | undefined;
+  let route: ReturnType<typeof animateRoute> | undefined;
 
   let departure: number | undefined;
 
@@ -71,10 +72,10 @@ export default function startRoaming(
     window.clearTimeout(departure);
     departure = undefined;
 
-    if (movement) {
-      movement.onfinish = null;
-      movement.cancel();
-      movement = undefined;
+    if (route) {
+      route.movement.onfinish = null;
+      route.movement.cancel();
+      route = undefined;
     }
   }
 
@@ -97,17 +98,9 @@ export default function startRoaming(
     ({
       facing
     } = path);
-    movement = element.animate(path.points.map(point => {
-      return {
-        transform: roamTransform(point)
-      };
-    }), {
-      duration: path.duration,
-      easing: "cubic-bezier(0.27, 0.1, 0.73, 0.9)",
-      fill: "forwards"
-    });
+    route = animateRoute(element, path, width, height);
 
-    movement.onfinish = () => {
+    route.movement.onfinish = () => {
       element.style.transform = roamTransform(position);
       clearRoute();
       wait();
@@ -117,6 +110,8 @@ export default function startRoaming(
 
   function sync(): void {
     const blocked = dragging || inside || Boolean(reaction) || mode === "fixed";
+
+    const movement = route?.movement;
 
     if (blocked) {
       if (movement?.playState === "running") {
@@ -130,7 +125,8 @@ export default function startRoaming(
 
     update({
       facing,
-      pose: reaction ?? (movement && !blocked ? "run" : "idle"),
+      gait: route?.gait,
+      pose: reaction ?? (route && !blocked ? "run" : "idle"),
       paused: (dragging || inside) && !reaction
     });
   }

@@ -27,6 +27,7 @@ import {
 } from "../reminders";
 import useStatus from "./hooks/useStatus";
 import AvatarEditor from "./AvatarEditor";
+import DesktopSize from "./DesktopSize";
 import styles from "./Dialog.module.css";
 
 interface IProps {
@@ -172,6 +173,11 @@ export default function GardenTools(props:IProps): JSX.Element {
             <small>
               {t("pets:menuHint")}
             </small>
+
+            <DesktopSize
+              key={kind}
+              kind={kind}
+              pet={pet} />
 
             <ReminderSettings catRoaming={home.cat.roaming && !status?.failed && !status?.until} />
 

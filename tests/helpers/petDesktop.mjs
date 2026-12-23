@@ -85,6 +85,8 @@ function BrowserWindow(options) {
   };
 
   win.setBounds = mock.fn();
+  win.setVisibleOnAllWorkspaces = mock.fn();
+  win.setHiddenInMissionControl = mock.fn();
   win.setIgnoreMouseEvents = mock.fn();
 
   win.isDestroyed = () => {

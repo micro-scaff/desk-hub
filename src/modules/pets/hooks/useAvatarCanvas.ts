@@ -108,7 +108,9 @@ export default function useAvatarCanvas(props: IAvatarProps, mount: TMount): Ref
 
       previous = now;
       elapsed += delta;
-      state = poseFrame(input.pose, still ? 0 : elapsed, still ? undefined : state, delta || 0.04);
+      const phase = still ? 0 : input.gait?.phase();
+
+      state = poseFrame(input.pose, still ? 0 : elapsed, still ? undefined : state, delta || 0.04, phase);
 
       try {
         const before = performance.now();

@@ -61,9 +61,7 @@ export default function PetProfile({
     label, count, hours, hint
   } = usageProgress(pet, usage, now);
 
-  const {
-    minDailyUses
-  } = petRules.usage;
+  const target = petRules.usage.minDailyUses;
 
   return (
     <div className={styles.profile}>
@@ -88,6 +86,12 @@ export default function PetProfile({
               <PawPrint size={13} />
               {label}
             </span>
+
+            <small>
+              {t("pets:dayTogether", {
+                value1: String(days)
+              })}
+            </small>
           </div>
         ) : (
           <form onSubmit={event => {
@@ -139,16 +143,16 @@ export default function PetProfile({
           </form>
         )}
 
-        <p role="status">
-          {invalid ? t("pets:enterANameWith1To10Characters") : t("pets:dayTogether", {
-            value1: String(days)
-          })}
-        </p>
+        {invalid && (
+          <p role="status">
+            {t("pets:enterANameWith1To10Characters")}
+          </p>
+        )}
 
         <p>
-          {t(count === minDailyUses ? "pets:dailyReached" : "pets:dailyCount", {
+          {t(count === target ? "pets:dailyReached" : "pets:dailyCount", {
             value1: count,
-            target: minDailyUses
+            target
           })}
 
           {" · "}

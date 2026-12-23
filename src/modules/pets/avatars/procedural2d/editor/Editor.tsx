@@ -4,6 +4,9 @@ import type {
 } from "react";
 
 import t from "@/i18";
+import {
+  Select
+} from "@/shared/components";
 
 import type IAvatarModule from "../../contracts/IAvatarModule";
 import styles from "../../../components/CoatEditor.module.css";
@@ -121,28 +124,25 @@ export default function Editor({
       <label className={styles.row}>
         {t("pets:avatarArt_pattern")}
 
-        <select
+        <Select
+          label={t("pets:avatarArt_pattern")}
           value={coat.pattern}
-          onChange={event => {
-            apply({
-              pattern: event.target.value
-            });
-          }}>
-          {[
+          options={[
             "plain",
             "stripes",
             "spots",
             "patch"
-          ].map(name => {
-            return (
-              <option
-                key={name}
-                value={name}>
-                {t(`pets:avatarArt_${name}`)}
-              </option>
-            );
+          ].map(value => {
+            return {
+              value,
+              label: t(`pets:avatarArt_${value}`)
+            };
           })}
-        </select>
+          onChange={pattern => {
+            apply({
+              pattern
+            });
+          }} />
       </label>
 
       {coat.pattern !== "plain" && (

@@ -37,6 +37,7 @@ function validPet(input: unknown): input is IPet {
       "fixed"
     ].includes(pet.roamingMode))
     && (pet.interaction === undefined || typeof pet.interaction === "boolean")
+    && (pet.desktopScale === undefined || (Number.isSafeInteger(pet.desktopScale) && pet.desktopScale >= 50 && pet.desktopScale <= 180))
     && (pet.legacyAdult === undefined || typeof pet.legacyAdult === "boolean")
     && validCount(pet.xp, petRules.adult) && validCount(pet.energy)
     && validCount(pet.fullness) && validCount(pet.mood)

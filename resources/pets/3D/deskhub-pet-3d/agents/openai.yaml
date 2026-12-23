@@ -1,3 +1,4 @@
 interface:
-  display_name: "DeskHub 立体宠物"
-  short_description: "用 Three.js 构建桌面猫狗，调整材质和关节并导出透明预览"
+  display_name: "DeskHub 实时 3D 宠物"
+  short_description: "用 Three.js 塑造桌面猫狗，调整绒面、眼睛和关节，导出多视角动作对照图"
+  default_prompt: "请用 $deskhub-pet-3d 制作一只实时 3D 宠物，导出透明预览和多视角动作图，检查耳朵、四肢和尾巴的衔接。"

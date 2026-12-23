@@ -8,6 +8,7 @@ interface IPet {
   avatar?: IAvatarSelection;
   roamingMode?: "quiet" | "active" | "fixed";
   interaction?: boolean;
+  desktopScale?: number;
   name: string;
   xp: number;
   legacyAdult?: boolean;

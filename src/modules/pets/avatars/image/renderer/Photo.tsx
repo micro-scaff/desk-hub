@@ -34,6 +34,8 @@ export default function Photo(props: IAvatarProps): JSX.Element {
 
   const custom = photo?.preset === "custom";
 
+  const walking = photo?.preset === "soft" && pose === "run";
+
   const specific = custom && pose !== "pet" && pose !== "stretch" ? photo.slots[pose] : undefined;
 
   const slot = custom ? specific ?? photo.slots.idle : undefined;
@@ -95,18 +97,23 @@ url: string;}>();
   ]);
 
   useEffect(() => {
-    if (photo?.preset === "classic" || decoded === source) {
+    if (walking || photo?.preset === "classic" || decoded === source) {
       onReady?.();
     }
   }, [
+    walking,
     photo,
     onReady,
     source,
     decoded
   ]);
 
-  if (photo?.preset === "classic") {
-    return <PetActor {...props} />;
+  if (walking || photo?.preset === "classic") {
+    return (
+      <PetActor
+        {...props}
+        watercolor={walking} />
+    );
   }
 
   return (

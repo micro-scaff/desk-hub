@@ -1,11 +1,12 @@
 import markings from "../generation/markings";
 import type preset from "../config/preset";
+import strands from "../generation/strands";
 
 type TPath = string | Path2D;
 type TFill = string | CanvasGradient;
 
 /**
- * 单个画布的局部绘制器，缓存本角色反复使用的路径。
+ * 每只角色单独缓存曲线和毛流，部件变换时复用局部路径。
  */
 export default class Painter {
   private readonly paths = new Map<string, Path2D>();
@@ -27,11 +28,6 @@ export default class Painter {
     this.marks = markings(coat);
   }
 
-  /**
-   * 复用姿势变化时保持不变的贝塞尔曲线。
-   * @param shape 路径或描述。
-   * @returns 可直接填充或裁切的路径。
-   */
   private path(shape: TPath): Path2D {
     if (typeof shape !== "string") {
       return shape;
@@ -50,77 +46,116 @@ export default class Painter {
     return path;
   }
 
-  /**
-   * 绘制椭圆部件。
-   * @param x 横坐标。
-   * @param y 纵坐标。
-   * @param rx 水平半径。
-   * @param ry 垂直半径。
-   * @param color 填充颜色。
-   * @param border 描线宽度。
-   * @returns {void} 无返回值。
-   */
-  oval(x: number, y: number, rx: number, ry: number, color: TFill, border = 0): void {
-    const path = new Path2D();
+  /** 用等距色标沿指定方向渐变，坐标相对当前部件。 */
+  wash(x: number, y: number, endX: number, endY: number, ...colors: string[]): CanvasGradient {
+    const shade = this.ctx.createLinearGradient(x, y, endX, endY);
 
-    path.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-    this.paint(path, color, border);
+    for (let index = 0; index < colors.length; index++) {
+      shade.addColorStop(index / (colors.length - 1), colors[index]);
+    }
+
+    return shade;
   }
 
-  /**
-   * 按轮廓填色并绘制柔和描边。
-   * @param shape 路径。
-   * @param color 颜色或渐变。
-   * @param border 描线宽度。
-   * @param stroke 描线颜色。
-   * @returns {void} 无返回值。
-   */
-  paint(shape: TPath, color: TFill, border = 0, stroke = "#633a31aa"): void {
-    const path = this.path(shape);
-
+  /** 椭圆色块也可用渐变填充。 */
+  oval(x: number, y: number, rx: number, ry: number, color: TFill): void {
     const {
       ctx
     } = this;
 
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
     ctx.fillStyle = color;
-    ctx.fill(path);
+    ctx.fill();
+  }
 
-    if (border) {
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = border;
-      ctx.stroke(path);
+  /** 在部件表面叠加柔边的椭圆色晕。 */
+  glow(x: number, y: number, rx: number, ry: number, color: string): void {
+    const {
+      ctx
+    } = this;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(rx, ry);
+    const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+
+    gradient.addColorStop(0, color);
+    gradient.addColorStop(1, `${color.slice(0, 7)}00`);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+  }
+
+  /** 仅描画开放曲线，避免自动闭合。 */
+  line(shape: TPath, color: TFill, width: number): void {
+    this.ctx.strokeStyle = color;
+    this.ctx.lineWidth = width;
+    this.ctx.stroke(this.path(shape));
+  }
+
+  /** 按轮廓填色，并可叠加轮廓线。 */
+  paint(shape: TPath, color: TFill, width = 0, stroke = "#7c4430a8"): void {
+    const path = this.path(shape);
+
+    this.ctx.fillStyle = color;
+    this.ctx.fill(path);
+
+    if (width > 0) {
+      this.line(path, stroke, width);
     }
   }
 
-  /**
-   * 将图案与明暗限制在所属部件之内。
-   * @param shape 部件轮廓。
-   * @param marks 对应的花纹。
-   * @param details 局部毛色。
-   * @returns {void} 无返回值。
-   */
-  fur(shape: string, marks = "", details?: () => void): void {
+  /** 对指定局部轮廓应用裁切，完成后还原。 */
+  clip(shape: TPath, draw: () => void): void {
+    this.ctx.save();
+    this.ctx.clip(this.path(shape));
+    draw();
+    this.ctx.restore();
+  }
+
+  /** 固定毛流和花色共享坐标系，叠加稀疏短绒与光影。 */
+  fur(shape: TPath, marks: string, details: () => void, radius: number, base = this.coat.base, edge: TFill = "#6f3525dd"): void {
     const {
       ctx, coat
     } = this;
 
-    this.paint(shape, coat.base, 4);
-    ctx.save();
-    ctx.clip(this.path(shape));
+    const path = this.path(shape);
 
-    if (marks) {
-      ctx.globalAlpha = coat.intensity / 100;
-      this.paint(marks, coat.ink);
-      ctx.globalAlpha = 1;
-    }
+    this.line(path, edge, 3.1);
+    this.paint(path, base);
+    this.clip(path, () => {
+      if (marks && coat.intensity > 0) {
+        ctx.save();
+        ctx.globalAlpha *= coat.intensity / 100;
+        this.paint(marks, coat.ink);
+        ctx.restore();
+      }
 
-    details?.();
-    const light = ctx.createLinearGradient(-12, -65, 0, 65);
+      details();
 
-    light.addColorStop(0, "#fff8dd52");
-    light.addColorStop(0.56, "#ffffff00");
-    light.addColorStop(1, "#83443233");
-    this.paint(shape, light);
-    ctx.restore();
+      if (typeof shape === "string") {
+        this.line(path, "#81373120", 6.5);
+        this.line(path, "#ffbd974a", 1.2);
+      }
+
+      if (coat.fluffy) {
+        for (const shade of [
+          0,
+          1
+        ]) {
+          const key = `fur-${radius}-${shade}`;
+
+          let grain = this.paths.get(key);
+
+          if (!grain) {
+            grain = strands(radius, shade);
+            this.paths.set(key, grain);
+          }
+
+          this.paint(grain, shade ? "#fffaeb38" : "#90432616");
+        }
+      }
+    });
   }
 }

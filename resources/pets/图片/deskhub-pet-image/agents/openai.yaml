@@ -1,3 +1,4 @@
 interface:
   display_name: "DeskHub 图片宠物"
-  short_description: "生成透明水彩猫狗与动作图集，校准角色大小和脚底位置，在庭院和桌面验收"
+  short_description: "重绘透明水彩猫狗和毛绒动画，装配经典图集并检查实际桌面尺寸的动作"
+  default_prompt: "请用 $deskhub-pet-image 为这只宠物制作同一套透明姿态图和跑步帧，装配图集后展示深浅背景预览。"

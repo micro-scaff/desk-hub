@@ -74,6 +74,7 @@ export default function AvatarEditor({
         inert={busy}>
         <Preview
           kind={kind}
+          desktopScale={pet.desktopScale}
           stage={stage}
           pose={pose}
           setPose={setPose}

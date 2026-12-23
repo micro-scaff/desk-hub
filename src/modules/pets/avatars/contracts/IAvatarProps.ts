@@ -11,6 +11,12 @@ interface IAvatarProps {
   stage: 0 | 1 | 2;
   pose: "idle" | "run" | "pet" | "stretch" | TCareAction;
   facing?: "left" | "right";
+
+  /** 漫游时每个完整步态周期的毫秒数，以及随路线暂停、恢复的相位。 */
+  gait?: {
+    period: number;
+    phase: () => number;
+  };
   paused?: boolean;
   parameters?: unknown;
   onError?: (message: string) => void;

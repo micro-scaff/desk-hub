@@ -51,16 +51,6 @@
   accent-color: var(--accent);
 }
 
-.form select {
-  padding: 6px 10px;
-  border: 1px solid var(--control-border);
-  border-radius: var(--control-radius);
-  background: var(--surface);
-  min-height: 36px;
-  font-size: 13px;
-  color: inherit;
-}
-
 .form .grid button {
   padding-inline: 4px;
   font-size: 13px;

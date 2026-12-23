@@ -1,24 +1,28 @@
 ---
 name: deskhub-pet-3d
-description: 在 DeskHub 仓库中构建和维护 Three.js 实时桌面宠物。用于生成三维猫狗、调整材质与部件关节、预览和验证动作、排查 WebGL 2 降级，或复现 resources/pets/3D 的透明缩略图。
+description: 在 DeskHub 中制作和迭代 Three.js 实时桌面宠物。适用于新建三维猫狗造型、调整植绒材质与玻璃眼、修改关节和姿态、导出透明 PNG 与动作对照图，以及排查 WebGL 2 显示异常或穿模。
 ---
 
-# DeskHub 实时 3D 宠物
+# DeskHub 三维宠物
 
-只需要试色或导出某个角度时，直接使用配方。要让新形象长期可选时，再修改模型生成器、参数和编辑器。当前模块使用 Three.js 代码生成模型，按关节驱动动作。
+先打开 [猫咪](../cat.png) 和 [小狗](../dog.png)，记录要保留的轮廓、瞳色和毛色。试色、换姿态或转角度直接用配方。重做造型时先修改实时模型，再用同一个渲染入口生成交付图。
 
-## 导出默认图和自定义预览
+## 先生成可复查的样图
 
-在已安装项目依赖的 DeskHub 仓库根目录运行 [导出脚本](scripts/export.mjs)。脚本用现有 esbuild 打包实际渲染入口，在独立的无头 Chrome 中通过 WebGL 2 绘制并读取画布。非标准安装路径可通过 `CHROME_PATH` 指向 Chrome 或 Chromium 的可执行文件。输出文件必须使用新路径。
+在装好项目依赖的仓库根目录运行 [导出脚本](scripts/export.mjs)。脚本用 esbuild 打包当前代码，启动独立的无头 Chrome 并通过 WebGL 2 渲染。可用 `CHROME_PATH` 指向本机 Chrome 或 Chromium 可执行文件。每次选一个新的输出路径，避免覆盖上一轮对照图。
 
 ```sh
 node resources/pets/3D/deskhub-pet-3d/scripts/export.mjs cat .cache/pet-3d/cat.png
 node resources/pets/3D/deskhub-pet-3d/scripts/export.mjs dog .cache/pet-3d/dog.png
+node resources/pets/3D/deskhub-pet-3d/scripts/export.mjs cat .cache/pet-3d/cat-views.png --sheet
+node resources/pets/3D/deskhub-pet-3d/scripts/export.mjs dog .cache/pet-3d/dog-views.png --sheet
 ```
 
-默认取幼年、朝右、正面、待机 0.16 秒这一帧，导出 512 × 512 透明 PNG。和 [猫咪](../cat.png)、[小狗](../dog.png) 比较轮廓与配色。不同显卡和 Chrome 版本可能出现少量抗锯齿差异。只有要更新默认缩略图时，才将检查过的结果放回 `resources/pets/3D/`。WebGL 2 不可用时报告原因，保留原图。
+单图默认取幼年、朝右、正面待机 0.16 秒，尺寸为 512 × 512，背景透明。动作对照图为 1344 × 672，深浅底交替，每行六格。第一行从正面转到背面，第二行依次展示跑动、休息、伸展、进食，第三行检查抚摸、跳跃、侧跑、成年比例和侧身伸展。对照图仅供检验。
 
-例如预览一只侧身的奶油色小狗，将以下配方保存为 `.cache/pet-3d/cream.json`。
+### 通过配方复现外观
+
+例如将奶油色小狗的试样保存到 `.cache/pet-3d/cream.json`。
 
 ```json
 {
@@ -37,21 +41,32 @@ node resources/pets/3D/deskhub-pet-3d/scripts/export.mjs dog .cache/pet-3d/dog.p
 node resources/pets/3D/deskhub-pet-3d/scripts/export.mjs dog .cache/pet-3d/cream.png .cache/pet-3d/cream.json
 ```
 
-配方顶层支持 `size`（64 至 1024 的整数）、`time`（非负秒数）、`stage`（0、1、2）、`facing`（left、right）、`pose` 和 `parameters`。参数覆盖物种默认值。重现存档时将 `avatar.configs.model3d.parameters` 放入配方的 `parameters`。
+- 顶层可指定 `size`（64 至 1024 的整数）、`time`（非负秒数）、`stage`（0、1、2）、`facing`（left、right）、`pose` 和 `parameters`。追加 `--sheet` 时使用固定的尺寸、时间、动作及角度，保留配色和朝向。
+- `parameters` 覆盖[默认值](../../../../src/modules/pets/avatars/model3d/config/preset.ts)。复现存档时读取 `avatar.configs.model3d.parameters`。七个色值 `base`、`ink`、`eyes`、`ears`、`paws`、`chest`、`nose` 均为 `#RRGGBB`。用布尔值 `pattern` 和 `fluffy` 开关花纹、毛簇及蓬松效果。
+- `angle` 取 −180 到 180 的整数度，仅影响编辑预览。用 21° 近似桌面待机转角。跑动时设置 0°，步态会自行将身体转到约 80°，头部略向观察者偏转。朝左时由根节点镜像，别再翻转导出的文件。
 
-## 建模与配色
+## 雕刻轮廓与光泽
 
-源目录为 `src/modules/pets/avatars/model3d/`。先读 [模型参数](../../../../src/modules/pets/avatars/model3d/config/preset.ts) 和 [参数校验](../../../../src/modules/pets/avatars/model3d/config/valid.ts)。
+进入 [model3d](../../../../src/modules/pets/avatars/model3d/) 下的 `generation/`，依次处理轮廓、五官、柔光和动作。保持完整三维网格，侧面和背面也要能独立展示。
 
-- 材质区域为 `base`、`ink`、`eyes`、`ears`、`paws`、`chest`、`nose`，均用 `#RRGGBB`。猫默认浅橘，犬默认奶茶棕。`pattern` 控制头部顶点色，`fluffy` 控制脸颊毛簇与尾巴粗细。`angle` 只控制编辑器大图的预览角度，范围为 -180 至 180 的整数度。
-- [Part](../../../../src/modules/pets/avatars/model3d/generation/Part.ts) 用 `joint` 定义局部关节，`oval` 生成柔和椭球，`curve` 沿三维样条构建圆管。新部件先定位父关节，再用局部坐标布置曲面。让肩、髋、耳根、尾根与相邻曲面适度重叠，转动后检查关节是否露缝。
-- [头部生成器](../../../../src/modules/pets/avatars/model3d/generation/buildHead.ts) 以三轴半径 1.39、1.09、1.12 生成头部。猫耳上竖、狗耳下垂。用球面局部顶点的 `abs(x)` 和 `y` 计算猫额条纹或犬脸双色区域，沿边界用 smoothstep 混色。新斑纹沿用局部坐标，让花色稳定跟随旋转。五官与高光单独建模。
-- 新增可编辑区域时同步更新参数、校验、模型、`editor/Editor.tsx` 和 `pets/i18/` 中英文资源。款式存入 `configs.model3d`，目前外层 `version` 与内层 `generator` 均为 1。改变参数语义时提供旧版读取或迁移；保留原猫狗身份、成长与其他类型配置。材质和几何实例只在渲染会话中创建。
+1. 在 `buildHead.ts` 和 `buildMuzzle.ts` 区分物种。橘白猫有宽颊、凹进的粉色立耳、额头三条纹、弧形胡须和小红鼻。焦糖犬有宽白鼻梁、折叠垂耳、饱满口鼻和被笑嘴上缘遮住的舌尖。头顶按同一方向梳弯短毛，避免孤立尖角。
+2. 用 `Part.joint` 建立耳根、肩、髋和尾根，再对 `Part.oval` 用 `sculpt.ts` 在单位球局部空间塑形，重算法线并缝合极点与经线。沿胸腹本身雕出不对称毛流。前臂保留肩肘弧线，脚掌雕出趾沟和肉垫。让尾巴沿一条有渐变半径的 `Part.curve` 延伸，首端藏入身体，末端圆滑收束。
+3. 在 `faceMask.ts` 按头部局部坐标计算花色、眼窝暗部和腮红。在 `glassEye.ts` 让瞳孔略微偏上，猫用墨翠、犬用棕琥珀。上方留柔和窗光，下方露出细亮虹膜纹理，双眼保持一致的高光方向。小尺寸下要能读出注视方向。
+4. 在 `material.ts` 用法线控制柔和主光与轮廓光，保留耳内、下巴、肩窝和脚掌的接触暗部。浅色毛发仍须看得到体积，鼻头和眼睛的高光比绒面集中。将细绒噪声绑定到曲面，观察转身时是否闪烁。共用着色程序，避免逐帧重建几何、材质或随机纹理。
+5. 在 `createPet.ts` 按 [poseFrame](../../../../src/modules/pets/utils/poseFrame.ts) 的权重从基础关节位置计算每帧。检查 `idle` 呼吸眨眼、`run` 交替迈步、`pet` 闭眼歪头、`play` 跳跃、`feed` 低头靠近食盆、`rest` 伏地收爪、`stretch` 双臂前伸。犬在进食和休息时收回舌头，食盆仅在进食时出现。
 
-## 关节动画与验收
+### 单独检查步态
 
-[角色生成器](../../../../src/modules/pets/avatars/model3d/generation/createPet.ts) 接收 [姿态权重](../../../../src/modules/pets/utils/poseFrame.ts)。`idle` 呼吸眨眼，`run` 交替摆腿并转身，`pet` 歪头眯眼，`feed` 点头并展示食盆，`play` 轻跳，`rest` 降低头身收爪，`stretch` 前伸双臂。每帧从基础关节位置计算姿态，避免累加位移。成长阶段缩放头部，桌面基础转角为 0.36 弧度，行走再叠加最多 0.73 弧度。桌面路线由宿主控制。
+在 `applyStride.ts` 让左前与右后、右前与左后分别同相。支撑半周期内脚掌要匀速向后抵消宿主位移，半周期移动约 0.3 个画布宽。先确定脚掌落点，再反算肩髋摆角。将弯曲留给肘膝，让脚掌和地面平齐。起伏只作用于身体和头，尾根跟随骨架，尾尖略微滞后。
 
-[渲染入口](../../../../src/modules/pets/avatars/model3d/renderer/mount.ts) 使用固定正交相机，水平和垂直范围均为 ±2.28，机位 (0, 3.1, 10)，目标 (0, 2.03, 0)。保留柔和主光、半球补光和轮廓光。调节观察角度时复用模型，切换材质和造型时释放上一实例的几何体和材质。新增纹理时在释放逻辑里单独处理纹理。
+在单图配方中设置 `"pose": "run"`，分别取 `time` 为 0、0.079、0.157、0.236、0.314、0.393、0.471、0.55 秒，检查一整周期。切换 `facing` 后应镜像前进，检查从 `rest`、`stretch` 起身时前掌是否伸出画布。桌面步相由宿主提供，预览按每秒 10 弧度推进。
 
-运行 `node --import ./tests/register.mjs --test tests/pets-avatars.test.mjs`。在庭院转动模型，检查脸颊、耳背、尾根和脚底，尤其检查幼猫侧身跳跃时耳尖是否出界。在双宠物、快速切换、减少动态和关闭编辑器时核对帧回调与 WebGL 上下文的释放。模拟 WebGL 2 不可用或上下文中断，确认宿主提示故障并显示静态图，保存过的 3D 参数仍可恢复。
+## 验收和落盘
+
+```sh
+node --import ./tests/register.mjs --test tests/pets-avatars.test.mjs tests/pets-3d-poses.test.mjs
+```
+
+- 用实际正交相机测试七种动作的可见顶点，再检查动作对照图。重点看抖耳和跳跃是否出界、垂耳是否遮眼、食盆是否穿过嘴、肩肘与尾根是否脱节。回看原尺寸及约 96 像素缩略图，确认瞳色、表情、耳型和物种都清楚。
+- 切换两只宠物、修改颜色与开关、转动视角再退出。检查 `renderer/mount.ts` 在仅改变观察角度时复用模型，并在切换、卸载时释放旧实例。WebGL 2 不可用或着色器编译失败时让宿主降级，保留旧图和存档。
+- 仅在更新默认造型时，将验收合格的两张默认透明单图放回 `resources/pets/3D/cat.png` 和 `dog.png`。保持存档 `version` 与 `generator` 为 1。若扩展可编辑字段，同步修改默认值、校验、编辑器和中英文翻译，并为旧配置提供兼容读取。

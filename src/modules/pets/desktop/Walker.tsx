@@ -63,7 +63,7 @@ export default function Walker({
   const [
     motion,
     setMotion
-  ] = useState<Pick<IAvatarProps, "pose" | "paused" | "facing">>({
+  ] = useState<Pick<IAvatarProps, "pose" | "paused" | "facing" | "gait">>({
     pose: "idle"
   });
 
@@ -124,7 +124,7 @@ export default function Walker({
       data-pet-body={kind}
       ref={anchorRef}
       style={{
-        width: petRules.stages[stage].desktopSizePx
+        width: Math.round(petRules.stages[stage].desktopSizePx * (pet.desktopScale ?? 100) / 100)
       }}>
       <AvatarHost
         scene="desktop"
@@ -132,6 +132,7 @@ export default function Walker({
         kind={kind}
         stage={stage}
         facing={motion.facing}
+        gait={motion.gait}
         paused={!notice && motion.paused}
         pose={notice && notice !== "idle" ? notice : motion.pose} />
 

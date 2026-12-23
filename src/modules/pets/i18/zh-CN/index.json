@@ -1,4 +1,7 @@
 {
+  "desktopSize": "{{name}}的桌面大小",
+  "defaultSize": "100% · 默认",
+  "sizeFailed": "大小保存失败，请重试。",
   "careNotice": "随机照顾提醒",
   "missedFeed": "喂食气泡收起后 {{seconds}} 秒内未喂食，成长值减 {{xp}}，最低为 0。",
   "hungryPrompt": "{{name}}想吃点东西。",
@@ -110,6 +113,7 @@
   "classic": "经典动画",
   "myPhoto": "我的图片",
   "actionFile": "动作素材",
+  "configuredAction": "{{action}} · 已添加",
   "idle": "待机",
   "run": "走跑",
   "petting": "摸摸",

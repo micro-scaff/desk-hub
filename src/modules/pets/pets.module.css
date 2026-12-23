@@ -7,7 +7,7 @@
   max-width: 1260px;
   height: 100%;
   min-height: 600px;
-  gap: 22px;
+  gap: 14px;
 }
 
 .header,
@@ -24,6 +24,6 @@
 
 @media (max-height: 700px) {
   .page {
-    gap: 16px;
+    gap: 12px;
   }
 }

@@ -131,13 +131,10 @@
   color: var(--accent-text);
 }
 
-.actions select {
-  padding: 7px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  font: inherit;
-  color: inherit;
+.actions {
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
 }
 
 .dialog footer {

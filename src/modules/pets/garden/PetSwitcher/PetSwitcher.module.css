@@ -38,7 +38,7 @@
   overflow: hidden;
 }
 
-.switcher [data-kind="dog"] {
+.avatar[data-kind="dog"] {
   background-color: #c7f3eb;
 }
 

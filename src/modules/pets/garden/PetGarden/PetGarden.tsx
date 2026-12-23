@@ -13,6 +13,9 @@ import {
 } from "lucide-react";
 
 import t from "@/i18";
+import {
+  Select
+} from "@/shared/components";
 
 import type {
   IPet,
@@ -80,26 +83,24 @@ export default function PetGarden({
   return (
     <div className={styles.garden}>
       <div className={styles.controls}>
-        <select
+        <Select
           className={styles.mode}
-          aria-label={t("pets:roamingMode")}
+          label={t("pets:roamingMode")}
           disabled={busy}
           value={pet.roamingMode ?? "quiet"}
-          onChange={event => {
-            changeMode(event.target.value as NonNullable<IPet["roamingMode"]>);
-          }}>
-          <option value="quiet">
-            {t("pets:quietMode")}
-          </option>
-
-          <option value="active">
-            {t("pets:activeMode")}
-          </option>
-
-          <option value="fixed">
-            {t("pets:fixedMode")}
-          </option>
-        </select>
+          options={[
+            "quiet",
+            "active",
+            "fixed"
+          ].map(value => {
+            return {
+              value,
+              label: t(`pets:${value}Mode`)
+            };
+          })}
+          onChange={value => {
+            changeMode(value as NonNullable<IPet["roamingMode"]>);
+          }} />
 
         <button
           type="button"

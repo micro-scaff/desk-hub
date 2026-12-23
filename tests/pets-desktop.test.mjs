@@ -111,10 +111,24 @@ test("猫狗共用一个桌面窗口，截图期间保持隐藏，切换显示�
   assert.equal(win.options.width, main.getBounds().width);
   assert.equal(win.options.show, false);
   assert.equal(win.options.transparent, true);
+  assert.equal(win.options.type, process.platform === "darwin" ? "panel" : undefined);
   assert.equal(win.options.focusable, false);
   assert.equal(win.options.acceptFirstMouse, true);
   assert.equal(win.options.hiddenInMissionControl, true);
   assert.equal(win.options.alwaysOnTop, true);
+
+  if (process.platform === "darwin") {
+    assert.deepEqual(win.setVisibleOnAllWorkspaces.mock.calls[0].arguments, [
+      true,
+      {
+        visibleOnFullScreen: true
+      }
+    ]);
+    assert.deepEqual(win.setHiddenInMissionControl.mock.calls[0].arguments, [
+      true
+    ]);
+  }
+
   const loading = new AbortController();
 
   assert.equal(service.hideForCapture(loading.signal), false);
@@ -379,4 +393,47 @@ test("锁屏、截图与休眠交叠时最后一项结束才显示", t => {
   assert.ok(!win.isVisible());
   powerMonitor.emit("resume");
   assert.ok(win.isVisible());
+});
+
+test("桌面缩放分宠物保存并广播，浮层和非法输入不能改写", t => {
+  const {
+    service, update, event, windows
+  } = fixture(t);
+
+  service.setEnabled(true);
+  update("cat", "toggle");
+  const {
+    xp
+  } = data.pets.cat;
+
+  ipcMain["pets:scale"](event, "cat", 150);
+  assert.equal(data.pets.cat.desktopScale, 150);
+  assert.equal(data.pets.dog.desktopScale, undefined);
+  assert.equal(data.pets.cat.xp, xp);
+  assert.equal(ipcMain["pets:read"](event).cat.desktopScale, 150);
+  assert.equal(windows[0].webContents.send.mock.calls.at(-1).arguments[1].cat.desktopScale, 150);
+
+  for(const size of [
+    null,
+    49,
+    181,
+    75.5,
+    "100",
+    NaN
+  ]) {
+    assert.throws(() => {
+      return ipcMain["pets:scale"](event, "cat", size);
+    });
+  }
+
+  assert.throws(() => {
+    return ipcMain["pets:scale"]({
+      sender: windows[0].webContents
+    }, "cat", 100);
+  });
+  data.readOnly = true;
+  assert.throws(() => {
+    return ipcMain["pets:scale"](event, "cat", 100);
+  });
+  assert.equal(data.pets.cat.desktopScale, 150);
 });

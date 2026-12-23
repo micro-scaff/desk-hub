@@ -1,4 +1,4 @@
-/** 在 DeskHub 仓库根目录运行，使用当前版本渲染器导出一张透明 PNG。 */
+/** 在 DeskHub 仓库根目录运行，使用当前版本渲染器导出透明 PNG 或多视图动作预览。 */
 import {
   build
 } from "esbuild";
@@ -23,20 +23,29 @@ import {
   resolve
 } from "node:path";
 import {
+  fileURLToPath,
   pathToFileURL
 } from "node:url";
+
+const args = process.argv.slice(2);
+
+const sheet = args.at(-1) === "--sheet";
+
+if (sheet) {
+  args.pop();
+}
 
 const [
   kind,
   output,
   recipe
-] = process.argv.slice(2);
+] = args;
 
 if (![
   "cat",
   "dog"
-].includes(kind) || !output?.toLowerCase().endsWith(".png") || process.argv.length > 5) {
-  throw new Error("用法：node export.mjs cat|dog 输出路径.png [配方.json]");
+].includes(kind) || !output?.toLowerCase().endsWith(".png") || args.length > 3) {
+  throw new Error("用法：node export.mjs cat|dog 输出路径.png [配方.json] [--sheet]");
 }
 
 if (existsSync(output)) {
@@ -87,10 +96,11 @@ if (!Number.isSafeInteger(size) || size < 64 || size > 1024 || ![
   throw new Error("请检查导出尺寸、阶段、动作、朝向、时间或外观配置。");
 }
 
-const folder = resolve("src/modules/pets/avatars/model3d");
+const cell = sheet ? 224 : 0;
 
 const request = JSON.stringify({
   ...options,
+  cell,
   kind
 });
 
@@ -106,32 +116,12 @@ const {
     "@": resolve("src")
   },
   stdin: {
-    resolveDir: folder,
+    resolveDir: dirname(fileURLToPath(import.meta.url)),
     contents: `
-      import preset from "./config/preset";
-      import valid from "./config/valid";
-      import poseFrame from "../../utils/poseFrame";
-      import mount from "./renderer/mount";
-
+      import capture from "./capture.mjs";
       const out = document.querySelector("pre");
       try {
-        const data = RECIPE;
-        const defaults = preset(data.kind);
-        const input = {...data, scene:"garden", preview:true, parameters:{...defaults,...data.parameters}};
-        if (!valid(input.parameters) || Object.keys(data.parameters).some(key=>!Object.hasOwn(defaults,key))) {
-          throw new Error("外观参数不符合当前模块的规则");
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = data.size;
-        canvas.height = data.size;
-        const frame = poseFrame(data.pose, data.time);
-        const session = mount(canvas, message=>{ throw new Error(message); });
-        try {
-          session.paint(input, frame, data.size);
-          out.textContent = canvas.toDataURL("image/png");
-        } finally {
-          session.dispose();
-        }
+        out.textContent = capture(RECIPE);
       } catch (error) {
         out.textContent = error.message;
       }
@@ -177,7 +167,7 @@ try {
   // eslint-disable-next-line unicorn/prefer-uint8array-base64 -- 项目的 Node 24 仍需使用 Buffer。
   const bytes = Buffer.from(result.slice(22), "base64");
 
-  if (bytes.readUInt32BE(16) !== size || bytes.readUInt32BE(20) !== size) {
+  if (bytes.readUInt32BE(16) !== (sheet ? 6 * cell : size) || bytes.readUInt32BE(20) !== (sheet ? 3 * cell : size)) {
     throw new Error("渲染尺寸有误。");
   }
 

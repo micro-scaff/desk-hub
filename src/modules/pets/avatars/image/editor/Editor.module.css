@@ -14,13 +14,8 @@
   gap: 10px;
 }
 
-.panel select {
-  padding: 6px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
+.panel [data-select] {
   max-width: 60%;
-  color: var(--text);
 }
 
 .panel .drop {

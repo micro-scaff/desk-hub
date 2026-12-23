@@ -1,7 +1,4 @@
 import {
-  DirectionalLight,
-  HemisphereLight,
-  OrthographicCamera,
   Scene,
   WebGLRenderer
 } from "three";
@@ -12,6 +9,7 @@ import type useAvatarCanvas from "../../../hooks/useAvatarCanvas";
 import valid from "../config/valid";
 import preset from "../config/preset";
 import createPet from "../generation/createPet";
+import createCamera from "./createCamera";
 
 /**
  * 获取 WebGL 2 上下文并建立固定比例相机。上下文中断后交由宿主降级。
@@ -37,27 +35,21 @@ const mount: Parameters<typeof useAvatarCanvas>[1] = (canvas, fail) => {
     antialias: true
   });
 
-  const camera = new OrthographicCamera(-2.28, 2.28, 2.28, -2.28, 0.1, 30);
+  renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
+    console.error(gl.getProgramInfoLog(program), gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment));
+
+    throw new Error(t("pets:avatarArt_webgl"));
+  };
+
+  const camera = createCamera();
 
   const scene = new Scene();
-
-  const key = new DirectionalLight(0xFF_F5_DF, 2.1);
-
-  const fill = new HemisphereLight(0xFF_FB_FC, 0xFF_E5_DB, 1.86);
-
-  const rim = new DirectionalLight(0xE7_F1_FF, 1.2);
 
   let pet: ReturnType<typeof createPet> | undefined;
 
   let signature = "";
 
   let currentSize = 0;
-
-  camera.position.set(0, 3.1, 10);
-  camera.lookAt(0, 2.03, 0);
-  key.position.set(-4, 7, 5);
-  rim.position.set(2, 2, -4);
-  scene.add(key, fill, rim);
 
   const lost = (): void => {
     fail(t("pets:avatarArt_lost"));

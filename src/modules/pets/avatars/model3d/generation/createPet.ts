@@ -1,3 +1,5 @@
+import applyStride from "./applyStride";
+import buildBody from "./buildBody";
 import buildBowl from "./buildBowl";
 import type IAvatarProps from "../../contracts/IAvatarProps";
 import type poseFrame from "../../../utils/poseFrame";
@@ -17,151 +19,59 @@ interface IRig {
  * @returns 可更新姿态并独立释放的角色。
  */
 export default function createPet(model: ReturnType<typeof preset>, cat: boolean): IRig {
-  const root = new Part();
+  const root = new Part(model, cat);
 
   const torso = root.joint(0, 1.06, 0);
 
   const head = root.joint(0, 2.48, 0.23);
 
   const {
-    eyes, ears, highlights
-  } = buildHead(head, model, cat);
+    eyes, ears, lids, tongue
+  } = buildHead(head);
 
-  const tail = torso.joint(-0.54, -0.45, -0.34);
-
-  const arms: Part[] = [];
-
-  const legs: Part[] = [];
+  const {
+    tailBase, tail, arms, legs
+  } = buildBody(root, torso);
 
   const bowl = buildBowl(root);
-
-  torso.oval(model.base, [
-    0,
-    0,
-    0
-  ], [
-    0.98,
-    1,
-    0.9
-  ], 36);
-  torso.oval(model.chest, [
-    0,
-    -0.04,
-    0.48
-  ], [
-    0.68,
-    0.79,
-    0.51
-  ], 32);
-  const radius = model.fluffy ? 0.225 : 0.164;
-
-  tail.curve(model.base, radius, [
-    [
-      0,
-      0,
-      0
-    ],
-    [
-      -0.7,
-      -0.26,
-      -0.37
-    ],
-    [
-      -1.1,
-      0.32,
-      -0.38
-    ],
-    [
-      -0.95,
-      0.86,
-      -0.36
-    ]
-  ]);
-  tail.oval(model.chest, [
-    -0.95,
-    0.86,
-    -0.36
-  ], [
-    radius,
-    radius * 1.15,
-    radius
-  ]);
-
-  if (!cat) {
-    tail.scale.y = 0.67;
-  }
-
-  for (const side of [
-    -1,
-    1
-  ]) {
-    const arm = root.joint(0.52 * side, 1.24, 0.56);
-
-    const leg = root.joint(side * 0.64, 0.76, -0.21);
-
-    arms.push(arm);
-    legs.push(leg);
-    arm.oval(model.base, [
-      0,
-      -0.46,
-      0.13
-    ], [
-      0.254,
-      0.6,
-      0.262
-    ]);
-    arm.oval(model.paws, [
-      0,
-      -0.97,
-      0.23
-    ], [
-      0.282,
-      0.224,
-      0.29
-    ]);
-    leg.oval(model.base, [
-      side * 0.054,
-      -0.16,
-      0
-    ], [
-      0.46,
-      0.55,
-      0.53
-    ]);
-    leg.oval(model.paws, [
-      side * 0.12,
-      -0.496,
-      0.16
-    ], [
-      0.347,
-      0.255,
-      0.39
-    ]);
-  }
 
   return {
     root,
     pose: (input, motion, angle) => {
       const {
-        run, rest, pet, nod, breathe, hop, stride, open, wag, ear, stretch
+        run, rest, pet, nod, breathe, hop, stride, swing, open, wag, ear, stretch
       } = motion;
 
       const sign = input.facing === "left" ? -1 : 1;
 
-      const direction = input.scene === "desktop" ? 0.36 : (input.preview ? angle * Math.PI / 180 : 0);
+      const direction = input.scene === "desktop" ? 0.36 * (1 - run) : (input.preview ? angle * Math.PI / 180 : 0);
+
+      const bounce = run > 0 ? swing ** 2 / run : 0;
+
+      const follow = 0.84 * stride - 0.54 * swing;
 
       root.scale.x = sign;
-      root.rotation.y = sign * (direction + run * 0.73);
-      root.position.y = hop * 0.25 + Math.abs(stride) * 0.067;
-      head.rotation.set(0.52 * nod - 0.04 * breathe, -0.14 * run, 0.17 * pet);
-      head.scale.setScalar(1 - input.stage * 0.046);
-      head.position.y = 2.44 - 0.9 * rest - 0.65 * stretch - 0.88 * nod + 0.038 * breathe;
-      head.position.z = 0.23 + 0.47 * rest + 0.64 * stretch + 0.38 * nod;
-      torso.scale.y = 1 - 0.27 * rest + 0.02 * breathe;
-      torso.position.y = 1.06 - 0.29 * rest;
-      torso.rotation.x = 0.42 * stretch;
-      tail.rotation.z = wag * 0.2;
-      tail.rotation.y = wag * 0.2;
+      root.rotation.y = sign * (direction + run * 1.39);
+      root.position.y = hop * 0.165;
+      head.rotation.set(0.48 * nod - 0.04 * breathe + 0.048 * bounce, -0.31 * run, 0.15 * pet + (cat ? 0.054 : -0.103) * (1 - run) + 0.027 * stride);
+      const crouch = stretch + nod * 0.59 + 0.59 * rest;
+
+      head.scale.setScalar(1 - input.stage * 0.046 - (cat ? 0 : 0.088 * crouch) - (cat ? 0.081 : 0.174) * run);
+      head.position.y = 2.45 - 1.02 * rest - 0.694 * stretch - 0.946 * nod + 0.038 * breathe - 0.582 * run + 0.062 * bounce;
+      head.position.z = 0.18 + 0.414 * rest + 0.578 * stretch + 0.39 * nod + 0.64 * run;
+      torso.scale.y = 1 - 0.28 * rest - 0.352 * run + 0.02 * breathe;
+      torso.position.y = 1.06 - 0.29 * rest + 0.081 * run + 0.056 * bounce;
+      torso.rotation.x = 0.42 * stretch - 0.041 * stride;
+      torso.scale.z = 1 + 0.428 * run;
+      torso.position.z = -0.105 * run;
+      tailBase.scale.set(1, 1 + 0.568 * run, 1 - 0.294 * run);
+      tail.scale.x = 1 - 0.175 * run;
+      tailBase.position.x = -0.49 + 0.49 * run;
+      tailBase.position.y = -0.41 + 0.57 * run;
+      tailBase.position.z = -0.28 - 0.186 * run;
+      tail.rotation.y = wag * 0.187 - 1.51 * run + 0.23 * follow;
+      tail.rotation.z = wag * 0.18 * (1 - run) - (cat ? 0.406 : 0.55) * run + 0.078 * follow;
+      tongue.visible = rest + nod < 0.45;
       bowl.visible = nod > 0.25;
 
       for (const [
@@ -170,11 +80,11 @@ export default function createPet(model: ReturnType<typeof preset>, cat: boolean
       ] of arms.entries()) {
         const side = i * 2 - 1;
 
-        arm.rotation.x = -0.62 * side * stride - 1.15 * stretch - 0.93 * rest;
-        arm.position.y = 1.24 - 0.37 * rest - 0.47 * stretch;
-        legs[i].rotation.x = 0.69 * side * stride;
-        ears[i].rotation.z = side * (cat ? -0.48 : 0.18) + ear;
-        highlights[i].visible = open > 0.25;
+        applyStride(arm, side, true, motion, bounce);
+        applyStride(legs[i], side, false, motion, bounce);
+        ears[i].rotation.z = side * (cat ? -0.275 : 0.063) + ear * (cat ? 1 : 0.47);
+        eyes[i].visible = open > 0.28;
+        lids[i].visible = !eyes[i].visible;
         eyes[i].scale.y = Math.max(0.16, open);
       }
     }

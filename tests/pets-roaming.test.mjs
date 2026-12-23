@@ -333,3 +333,76 @@ test("固定模式仍可拖动，正在进食的宠物保持反馈且不会自�
   assert.equal(element.animate.mock.callCount(), 0);
   controller.stop();
 });
+
+test("步态按路线弧长分配时间，经过 0.6 个身位恰好完成一个周期", t => {
+  const {
+    element, movement
+  } = fixture(t);
+
+  const update = t.mock.fn();
+
+  const controller = startRoaming(element, "cat", update, "active");
+
+  const [
+    frames,
+    timing
+  ] = element.animate.mock.calls[0].arguments;
+
+  const [
+    {
+      gait
+    }
+  ] = update.mock.calls.at(-1).arguments;
+
+  assert.equal(timing.easing, "linear");
+  assert.equal(frames[0].offset, 0);
+  assert.equal(frames.at(-1).offset, 1);
+  assert.ok(gait.period >= 320);
+
+  for (let i = 1; i < frames.length; i++) {
+    assert.ok(frames[i].offset > frames[i - 1].offset);
+  }
+
+  movement.currentTime = gait.period / 4;
+  assert.ok(Math.abs(gait.phase() - Math.PI / 2) < 1e-9);
+  controller.hover(true);
+  assert.equal(movement.playState, "paused");
+  controller.hover(false);
+  assert.equal(update.mock.calls.at(-1).arguments[0].gait, gait);
+  movement.onfinish();
+  assert.equal(update.mock.calls.at(-1).arguments[0].gait, undefined);
+  controller.stop();
+});
+
+test("散步的落脚节奏随宠物尺寸变化，长大后同样距离迈步更少", t => {
+  const {
+    element, movement
+  } = fixture(t);
+
+  const update = t.mock.fn();
+
+  t.mock.method(Math, "random", () => {
+    return 0.5;
+  });
+
+  for (const size of [
+    138,
+    165,
+    192
+  ]) {
+    element.offsetWidth = size;
+    const controller = startRoaming(element, "cat", update);
+
+    t.mock.timers.tick(44_000);
+    const [
+      {
+        gait
+      }
+    ] = update.mock.calls.at(-1).arguments;
+
+    assert.ok(Math.abs(gait.period - size * 6) < 1e-6);
+    movement.currentTime = gait.period;
+    assert.ok(Math.abs(gait.phase() - 2 * Math.PI) < 1e-9);
+    controller.stop();
+  }
+});

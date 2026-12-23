@@ -75,11 +75,12 @@
   animation: tilt 0.9s ease-in-out 2;
 }
 
-.motion[data-pose="play"],
-.motion[data-pose="run"] {
+.motion[data-pose="play"] {
   animation: hop 0.6s ease-in-out infinite;
 }
 
+/* 个人素材只提供待机图时保持脚底位置，避免移动中反复整张跳起。 */
+.motion[data-pose="run"],
 .motion[data-pose="still"] {
   animation: none;
 }
