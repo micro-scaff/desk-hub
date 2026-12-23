@@ -16,8 +16,8 @@ description: 在 DeskHub 中用 Canvas 2D 生成可改色、可动的手绘感�
 从安装过依赖的 DeskHub 仓库根目录运行 [导出脚本](scripts/export.mjs)。脚本用项目的 esbuild 和本机无头 Chrome 绘制，找不到浏览器时将 `CHROME_PATH` 指向 Chrome 或 Chromium 可执行文件。每次选择一个新文件名，脚本会拒绝覆盖已有文件。
 
 ```sh
-node src/modules/pets/assets/2D/deskhub-pet-2d/scripts/export.mjs cat .cache/pet-2d/cat.png
-node src/modules/pets/assets/2D/deskhub-pet-2d/scripts/export.mjs dog .cache/pet-2d/dog.png
+node src/modules/pets/assets/2D/skill/scripts/export.mjs cat .cache/pet-2d/cat.png
+node src/modules/pets/assets/2D/skill/scripts/export.mjs dog .cache/pet-2d/dog.png
 ```
 
 默认导出 512 × 512 透明 PNG，幼年、朝右、待机第 0.16 秒。可在输出路径后加一个 JSON 配方，未写的字段继承对应物种默认值。复现存档时，把 `avatar.configs.procedural2d.parameters` 整体放入配方的 `parameters`。
@@ -42,7 +42,7 @@ node src/modules/pets/assets/2D/deskhub-pet-2d/scripts/export.mjs dog .cache/pet
 ```
 
 ```sh
-node src/modules/pets/assets/2D/deskhub-pet-2d/scripts/export.mjs cat .cache/pet-2d/gray.png .cache/pet-2d/gray.json
+node src/modules/pets/assets/2D/skill/scripts/export.mjs cat .cache/pet-2d/gray.png .cache/pet-2d/gray.json
 ```
 
 配方顶层可指定 `size`（64 至 1024 的整数）、`time`（非负秒数）、`stage`（0、1、2）、`facing`（left 或 right）、`pose`（见下方的七个动作）和 `parameters`。按 [校验规则](../../../procedural2d/config/valid.ts) 写外观参数。
@@ -69,9 +69,9 @@ node src/modules/pets/assets/2D/deskhub-pet-2d/scripts/export.mjs cat .cache/pet
 ## 3. 按桌面尺寸验收
 
 ```sh
-node src/modules/pets/assets/2D/deskhub-pet-2d/scripts/export.mjs cat .cache/pet-2d/cat-sheet.png --sheet
-node src/modules/pets/assets/2D/deskhub-pet-2d/scripts/export.mjs dog .cache/pet-2d/dog-sheet.png --sheet
-node src/modules/pets/assets/2D/deskhub-pet-2d/scripts/export.mjs cat .cache/pet-2d/gray-sheet.png .cache/pet-2d/gray.json --sheet
+node src/modules/pets/assets/2D/skill/scripts/export.mjs cat .cache/pet-2d/cat-sheet.png --sheet
+node src/modules/pets/assets/2D/skill/scripts/export.mjs dog .cache/pet-2d/dog-sheet.png --sheet
+node src/modules/pets/assets/2D/skill/scripts/export.mjs cat .cache/pet-2d/gray-sheet.png .cache/pet-2d/gray.json --sheet
 ```
 
 `--sheet` 仅沿用配方的外观参数。三行按 [conf/pets.json](../../../../../../conf/pets.json) 的成长阶段取桌面像素尺寸，背景依次为白、深灰、浅草绿，中间行朝左。七列取 [poseFrame](../../../utils/poseFrame.ts) 第 0.16 秒的待机呼吸 `idle`、侧身对角迈步 `run`、歪头受抚 `pet`、低头进食 `feed`、抬爪跳跃 `play`、趴睡 `rest`、前伸爪 `stretch`。

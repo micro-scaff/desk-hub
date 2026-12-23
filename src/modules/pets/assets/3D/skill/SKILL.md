@@ -12,10 +12,10 @@ description: 在 DeskHub 中制作和迭代 Three.js 实时桌面宠物。适用
 在装好项目依赖的仓库根目录运行 [导出脚本](scripts/export.mjs)。脚本用 esbuild 打包当前代码，启动独立的无头 Chrome 并通过 WebGL 2 渲染。可用 `CHROME_PATH` 指向本机 Chrome 或 Chromium 可执行文件。每次选一个新的输出路径，避免覆盖上一轮对照图。
 
 ```sh
-node src/modules/pets/assets/3D/deskhub-pet-3d/scripts/export.mjs cat .cache/pet-3d/cat.png
-node src/modules/pets/assets/3D/deskhub-pet-3d/scripts/export.mjs dog .cache/pet-3d/dog.png
-node src/modules/pets/assets/3D/deskhub-pet-3d/scripts/export.mjs cat .cache/pet-3d/cat-views.png --sheet
-node src/modules/pets/assets/3D/deskhub-pet-3d/scripts/export.mjs dog .cache/pet-3d/dog-views.png --sheet
+node src/modules/pets/assets/3D/skill/scripts/export.mjs cat .cache/pet-3d/cat.png
+node src/modules/pets/assets/3D/skill/scripts/export.mjs dog .cache/pet-3d/dog.png
+node src/modules/pets/assets/3D/skill/scripts/export.mjs cat .cache/pet-3d/cat-views.png --sheet
+node src/modules/pets/assets/3D/skill/scripts/export.mjs dog .cache/pet-3d/dog-views.png --sheet
 ```
 
 单图默认取幼年、朝右、正面待机 0.16 秒，尺寸为 512 × 512，背景透明。动作对照图为 1344 × 672，深浅底交替，每行六格。第一行从正面转到背面，第二行依次展示跑动、休息、伸展、进食，第三行检查抚摸、跳跃、侧跑、成年比例和侧身伸展。对照图仅供检验。
@@ -38,7 +38,7 @@ node src/modules/pets/assets/3D/deskhub-pet-3d/scripts/export.mjs dog .cache/pet
 ```
 
 ```sh
-node src/modules/pets/assets/3D/deskhub-pet-3d/scripts/export.mjs dog .cache/pet-3d/cream.png .cache/pet-3d/cream.json
+node src/modules/pets/assets/3D/skill/scripts/export.mjs dog .cache/pet-3d/cream.png .cache/pet-3d/cream.json
 ```
 
 - 顶层可指定 `size`（64 至 1024 的整数）、`time`（非负秒数）、`stage`（0、1、2）、`facing`（left、right）、`pose` 和 `parameters`。追加 `--sheet` 时使用固定的尺寸、时间、动作及角度，保留配色和朝向。

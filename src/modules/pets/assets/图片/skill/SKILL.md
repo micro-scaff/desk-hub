@@ -36,7 +36,7 @@ description: 为 DeskHub 绘制透明桌面宠物，生成奶油水彩立绘、�
 
 ```sh
 work=.cache/pet-image
-pack=src/modules/pets/assets/图片/deskhub-pet-image/scripts/pack.mjs
+pack=src/modules/pets/assets/图片/skill/scripts/pack.mjs
 node "$pack" walk "$work/cat-walk.png" "$work/dog-walk.png" "$work/walking.webp"
 node "$pack" poses "$work/cat-poses.png" "$work/dog-poses.png" "$work/companions.webp"
 node "$pack" run "$work/cat-run.png" "$work/dog-run.png" "$work/running.webp"
