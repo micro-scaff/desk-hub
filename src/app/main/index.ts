@@ -8,33 +8,17 @@ import {
 import prepareLanguage from "@/i18/main";
 import registerCalendar from "@/modules/calendar/main";
 import {
-  registerNotes
-} from "@/modules/notes/main";
-import registerOffice from "@/shared/office/main";
-import {
   registerPets
 } from "@/modules/pets/main";
-import hideForSave from "@/modules/screenshot/main/output/hideForSave";
-import outputDirectory from "@/modules/screenshot/main/output/outputDirectory";
-import {
-  registerReminders
-} from "@/modules/tasks/main";
-import {
-  registerRename
-} from "@/modules/rename/main";
-import {
-  registerFileExport
-} from "@/platform/files";
-import {
-  registerImageIo
-} from "@/platform/images";
 import type {
   TPage
 } from "@/shared/contracts/tools";
 import registerMarkdown from "@/shared/markdown/main";
 
+import createAgenda from "./createAgenda";
 import showCaptureError from "./showCaptureError";
 import registerCaptureTools from "./registerCaptureTools";
+import registerProductivity from "./registerProductivity";
 import registerLoginItem from "./loginItem";
 import {
   registerSettings
@@ -53,7 +37,6 @@ import {
 import {
   createMainWindow,
   createNavigation,
-  createNote,
   webPreferences,
   loadWindow
 } from "./windows";
@@ -83,38 +66,36 @@ function initializeApp(): void {
   function start(): void {
     const updateMenu = localizeMacMenu(showMain, capture);
 
+    let pets: ReturnType<typeof registerPets> | undefined;
+
     const updateTray = createTray(showMain, () => {
       return capture(true);
+    }, hide => {
+      pets?.quiet(hide);
     });
 
     let updateCapture: ((enabled: boolean) => void) | undefined;
 
-    let pets: ReturnType<typeof registerPets> | undefined;
-
-    let tasksEnabled = false;
-
-    const updateTasks = registerReminders(
-        () => {
-          return showMain("tasks");
-        },
-        () => {
-          return tasksEnabled;
-        }
-    );
+    const agenda = createAgenda(showMain, () => {
+      return pets?.window();
+    });
 
     const settings = registerSettings(
         capture,
         prefs => {
-          tasksEnabled = prefs.enabled.tasks;
+          agenda.setEnabled(prefs.enabled);
           pets?.setEnabled(prefs.enabled.pets);
           updateCapture?.(prefs.enabled.screenshot || prefs.enabled.scroll);
           updateTray(prefs);
           updateMenu(prefs);
         },
         (key, value) => {
-          if (key === "tasks") {
-            updateTasks(value);
+          if (key !== "tasks" && key !== "calendar") {
+            return;
           }
+
+          agenda.update(key, value);
+          pets?.recordUse();
         }
     );
 
@@ -125,27 +106,28 @@ function initializeApp(): void {
 
     registerUpdater(main);
     registerCalendar(main);
-    registerOffice(main);
     navigate = createNavigation(main.webContents);
     registerLoginItem(main, showMain);
     pets = registerPets(main, {
       webPreferences,
-      loadWindow
+      loadWindow,
+      onQuiet: quiet => {
+        updateTray(settings.getSettings(), quiet);
+      },
+      openGarden: () => {
+        showMain("pets");
+      }
     });
+    agenda.start(main, pets.care);
     pets.setEnabled(settings.getSettings().enabled.pets);
-    registerImageIo(hideForSave, outputDirectory.ensure);
-    registerFileExport(outputDirectory.ensure);
-    registerRename();
-    const notes = registerNotes({
-      main,
-      create: createNote
-    });
+    const notes = registerProductivity(main, pets.recordUse);
 
     registerMarkdown(main, notes.isNoteWindow);
     registerTransfer(main, {
       ...settings,
       isNoteOpen: notes.isNoteOpen,
-      updateTasks,
+      updateTasks: agenda.updateTasks,
+      refreshAgenda: agenda.reload,
       refreshPets: pets.refresh
     });
     registerVision(id => {
@@ -157,6 +139,7 @@ function initializeApp(): void {
     });
     const captureService = registerCaptureTools(main, {
       hideForCapture: pets.hideForCapture,
+      onCaptured: pets.recordUse,
       canExtract: () => {
         return settings.getSettings().enabled.ocr;
       },

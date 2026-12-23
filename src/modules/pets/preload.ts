@@ -8,13 +8,48 @@ import type {
 
 import type {
   IPetHome,
+  IPetReaction,
   TPetAction,
   TPetKind
 } from "./types";
+import avatars from "./avatars/preload";
+import reminders from "./reminders/preload";
 
-type TChange = (home: IPetHome, kind: TPetKind, action: TPetAction) => void;
+interface IStatus {
+  failed: boolean;
+  until: number;
+  selected?: TPetKind;
+}
 
+type TChange = (home: IPetHome, kind: TPetKind, action: TPetAction, reaction?: IPetReaction) => void;
+
+/** 庭院和桌面共用的受限操作。 */
 export const pets = {
+  avatars,
+  reminders,
+  garden: (kind: TPetKind): Promise<void> => {
+    return ipcRenderer.invoke("pets:garden", kind);
+  },
+  quiet: (quiet: boolean): Promise<void> => {
+    return ipcRenderer.invoke("pets:quiet", quiet);
+  },
+  hit: (hit: boolean): void => {
+    ipcRenderer.send("pets:hit", hit);
+  },
+  status: (): Promise<IStatus> => {
+    return ipcRenderer.invoke("pets:status");
+  },
+  onStatus: (callback: () => void): (() => void) => {
+    const handler = (): void => {
+      callback();
+    };
+
+    ipcRenderer.on("pets:status", handler);
+
+    return () => {
+      ipcRenderer.off("pets:status", handler);
+    };
+  },
 
   /**
    * 读取两只宠物当前的成长状态。
@@ -22,6 +57,15 @@ export const pets = {
    */
   read: (): Promise<IPetHome> => {
     return ipcRenderer.invoke("pets:read");
+  },
+
+  /**
+   * 切换宠物或重新打开桌面时取回仍在进行的照顾动作。
+   * @param kind 要查询的宠物。
+   * @returns 本次照顾的展示信息，结束时为空。
+   */
+  reaction: (kind: TPetKind): Promise<IPetReaction | undefined> => {
+    return ipcRenderer.invoke("pets:reaction", kind);
   },
 
   /**
@@ -67,8 +111,8 @@ export const pets = {
    * @returns 取消本次订阅的函数。
    */
   onChange: (callback: TChange): (() => void) => {
-    const handler = (_event: IpcRendererEvent, home: IPetHome, kind: TPetKind, action: TPetAction): void => {
-      callback(home, kind, action);
+    const handler = (_event: IpcRendererEvent, ...args: Parameters<TChange>): void => {
+      callback(...args);
     };
 
     ipcRenderer.on("pets:changed", handler);

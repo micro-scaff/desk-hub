@@ -58,7 +58,12 @@ test("桌面猫狗往返时终点上下错开，跑动保持在工作区内并�
   assert.equal(corners.size, 4);
 });
 
-test("连续互动暂停同一段动画，从原处恢复，回家后取消下一次出发", t => {
+/**
+ * 在固定大小的模拟工作区内观察实际交给合成器的路线和暂停状态。
+ * @param t 测试上下文。
+ * @returns 桌面容器及其动画。
+ */
+function fixture(t) {
   t.mock.timers.enable({
     apis: [
       "setTimeout"
@@ -97,18 +102,33 @@ test("连续互动暂停同一段动画，从原处恢复，回家后取消下�
     cancel: t.mock.fn()
   };
 
-  const animate = t.mock.fn(() => {
-    return movement;
-  });
+  const element = {
+    style: {},
+    offsetWidth: 138,
+    offsetHeight: 138,
+    animate: t.mock.fn(() => {
+      return movement;
+    })
+  };
+
+  return {
+    element,
+    movement
+  };
+}
+
+test("连续互动暂停同一段动画，从原处恢复，回家后取消下一次出发", t => {
+  const {
+    element, movement
+  } = fixture(t);
+
+  const {
+    animate
+  } = element;
 
   const poses = [];
 
-  const controller = startRoaming({
-    style: {},
-    offsetWidth: 110,
-    offsetHeight: 110,
-    animate
-  }, "dog", ({
+  const controller = startRoaming(element, "dog", ({
     pose
   }) => {
     poses.push(pose);
@@ -138,46 +158,13 @@ test("连续互动暂停同一段动画，从原处恢复，回家后取消下�
 });
 
 test("默认安静漫游错开首次出发，悬停和照顾均结束才恢复，减少动态时始终静止", t => {
-  t.mock.timers.enable({
-    apis: [
-      "setTimeout"
-    ]
-  });
+  const {
+    element, movement
+  } = fixture(t);
+
   t.mock.method(Math, "random", () => {
     return 0;
   });
-  Object.defineProperty(globalThis, "window", {
-    configurable: true,
-    value: {
-      innerWidth: 1440,
-      innerHeight: 900,
-      setTimeout,
-      clearTimeout
-    }
-  });
-  t.after(() => {
-    delete globalThis.window;
-  });
-  const movement = {
-    playState: "running",
-    pause: () => {
-      movement.playState = "paused";
-    },
-    play: () => {
-      movement.playState = "running";
-    },
-    cancel: t.mock.fn()
-  };
-
-  const element = {
-    style: {},
-    offsetWidth: 138,
-    offsetHeight: 138,
-    animate: t.mock.fn(() => {
-      return movement;
-    })
-  };
-
   const update = t.mock.fn();
 
   const cat = startRoaming(element, "cat", update);
@@ -195,7 +182,7 @@ test("默认安静漫游错开首次出发，悬停和照顾均结束才恢复�
   cat.hover(false);
   assert.equal(element.animate.mock.callCount(), 1);
   cat.hover(true);
-  cat.react("feed");
+  cat.react("play");
   t.mock.timers.tick(2000);
   assert.equal(movement.playState, "paused");
   cat.hover(false);
@@ -211,6 +198,17 @@ test("默认安静漫游错开首次出发，悬停和照顾均结束才恢复�
   t.mock.timers.tick(120_000);
   assert.equal(update.mock.calls.at(-1).arguments[0].pose, "idle");
   assert.equal(element.animate.mock.callCount(), 2);
+  fixed.react("feed");
+  t.mock.timers.tick(59_999);
+  fixed.react("pet");
+  assert.equal(update.mock.calls.at(-1).arguments[0].pose, "feed");
+  t.mock.timers.tick(1);
+  assert.equal(update.mock.calls.at(-1).arguments[0].pose, "idle");
+  fixed.react("rest");
+  t.mock.timers.tick(179_999);
+  assert.equal(update.mock.calls.at(-1).arguments[0].pose, "rest");
+  t.mock.timers.tick(1);
+  assert.equal(update.mock.calls.at(-1).arguments[0].pose, "idle");
   fixed.stop();
 });
 
@@ -240,4 +238,98 @@ test("安静模式在底边往返，窄屏不越界，每段不超过两个身�
       assert.deepEqual(planQuiet(kind, end, width, 138).end, start);
     }
   }
+});
+
+test("拖动取消旧的活泼路线，松开后从最终落点继续，悬停变化不抢走拖动", t => {
+  const {
+    element, movement
+  } = fixture(t);
+
+  const update = t.mock.fn();
+
+  const controller = startRoaming(element, "cat", update, "active");
+
+  controller.hover(true);
+  controller.drag({
+    x: 0.5,
+    y: 0.25
+  });
+  controller.hover(false);
+  assert.equal(movement.onfinish, null);
+  assert.equal(movement.cancel.mock.callCount(), 1);
+  assert.equal(update.mock.calls.at(-1).arguments[0].paused, true);
+  controller.drag({
+    x: 0.75,
+    y: 0.5
+  });
+  const landed = element.style.transform;
+
+  assert.equal(landed, "translate(calc(75vw - 75%), calc(50vh - 50%))");
+  t.mock.timers.tick(10_000);
+  controller.drop();
+  t.mock.timers.tick(1399);
+  assert.equal(element.animate.mock.callCount(), 1);
+  t.mock.timers.tick(2500);
+  assert.equal(element.animate.mock.callCount(), 2);
+  assert.equal(element.animate.mock.calls[1].arguments[0][0].transform, landed);
+  controller.stop();
+});
+
+test("拖放后安静漫游沿落点往返，原先的出发计时失效", t => {
+  const {
+    element, movement
+  } = fixture(t);
+
+  const controller = startRoaming(element, "dog", t.mock.fn());
+
+  t.mock.timers.tick(45_000);
+  controller.drag({
+    x: 0.25,
+    y: 0.75
+  });
+  controller.drop();
+  t.mock.timers.tick(29_999);
+  assert.equal(element.animate.mock.callCount(), 0);
+  t.mock.timers.tick(30_001);
+  const [
+    [
+      start,
+      end
+    ]
+  ] = element.animate.mock.calls[0].arguments;
+
+  assert.equal(start.transform, "translate(calc(25vw - 25%), calc(75vh - 75%))");
+  assert.match(end.transform, /calc\(75vh - 75%\)/u);
+  assert.notEqual(start.transform, end.transform);
+  movement.onfinish();
+  t.mock.timers.tick(60_000);
+  assert.deepEqual(element.animate.mock.calls[1].arguments[0], [
+    end,
+    start
+  ]);
+  controller.stop();
+});
+
+test("固定模式仍可拖动，正在进食的宠物保持反馈且不会自动移走", t => {
+  const {
+    element
+  } = fixture(t);
+
+  const update = t.mock.fn();
+
+  const controller = startRoaming(element, "dog", update, "fixed");
+
+  controller.react("feed");
+  controller.drag({
+    x: 0,
+    y: 0
+  });
+  controller.drop();
+  t.mock.timers.tick(59_999);
+  assert.equal(update.mock.calls.at(-1).arguments[0].pose, "feed");
+  t.mock.timers.tick(120_000);
+  assert.equal(update.mock.calls.at(-1).arguments[0].pose, "idle");
+  assert.equal(element.style.transform, "translate(calc(0vw - 0%), calc(0vh - 0%))");
+  assert.equal(element.animate.mock.callCount(), 0);
+  controller.stop();
 });

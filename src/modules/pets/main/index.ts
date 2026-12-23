@@ -1,7 +1,6 @@
 /** 在主进程校验并串行保存养成操作，同步主界面和透明桌面窗口。 */
 import {
-  app,
-  ipcMain
+  app
 } from "electron";
 import type {
   BrowserWindow
@@ -14,24 +13,34 @@ import {
 
 import type {
   IPetHome,
+  IPetReaction,
   TPetAction,
   TPetKind
 } from "../types";
 import {
-  carePet,
   parseHome
 } from "../domain";
+import {
+  createUsageRecorder
+} from "../growth";
+import markCare from "../reminders/markCare";
+import registerHome from "./registerHome";
+import registerDesktopCommands from "./registerDesktopCommands";
 import createDesktop from "./createDesktop";
 import type IPetWindowHost from "./IPetWindowHost";
 
 interface IPetService {
+  care: ReturnType<typeof registerHome>;
+  recordUse: () => void;
+  quiet: (hide:boolean)=>void;
+  window: () => BrowserWindow | undefined;
   refresh: () => void;
   setEnabled: (enabled: boolean) => void;
   hideForCapture: (signal: AbortSignal) => boolean;
 }
 
 /**
- * 注册宠物专用消息通道，桌面层只读，养成操作仅由主窗口发起。
+ * 注册宠物专用消息通道，庭院和经令牌校验的气泡共用照顾入口。
  * @param main 主窗口。
  * @param host 应用提供的窗口隔离配置和页面加载方法。
  * @returns 工具开关和屏幕采集期间的窗口控制接口。
@@ -39,17 +48,48 @@ interface IPetService {
 export function registerPets(main: BrowserWindow, host: IPetWindowHost): IPetService {
   let enabled = false;
 
-  const desktop = createDesktop(main, host, onFailure);
+  let commands: ReturnType<typeof registerDesktopCommands>;
+
+  const desktop = createDesktop(main, host, () => {
+    commands.fail();
+  });
+
+  commands = registerDesktopCommands(main, desktop, host.openGarden, start, host.onQuiet);
+
+  const active = (): boolean => {
+    return enabled;
+  };
+
+  const current = (): BrowserWindow | undefined => {
+    return desktop.window;
+  };
 
   /**
    * 持久化成功后再通知页面，避免写入失败时显示未生效的状态。
    * @param home 操作后的完整档案。
    * @param kind 操作的宠物。
    * @param action 已生效的操作。
+   * @param reaction 随存档变化同步的临时照顾反馈。
    * @returns {void} 无返回值。
    */
-  function save(home: IPetHome, kind: TPetKind, action: TPetAction): void {
-    writeData("pets", home);
+  function save(home: IPetHome, kind: TPetKind, action: TPetAction, reaction?: IPetReaction): void {
+    const opening = !desktop.window && !commands.blocked() && (home.cat.roaming || home.dog.roaming);
+
+    if (opening) {
+      desktop.open();
+    }
+
+    try {
+      writeData("pets", home);
+    } catch (error) {
+      if (opening) {
+        desktop.close();
+      }
+
+      throw error;
+    }
+
+    markCare(home, reaction);
 
     if (!home.cat.roaming && !home.dog.roaming) {
       desktop.close();
@@ -64,7 +104,7 @@ export function registerPets(main: BrowserWindow, host: IPetWindowHost): IPetSer
       }
 
       try {
-        win.webContents.send("pets:changed", home, kind, action);
+        win.webContents.send("pets:changed", home, kind, action, reaction);
       } catch (error) {
 
         // 热重载时接收页可能已销毁，重新挂载后会读取最新存档。已保存的操作不能重复执行。
@@ -74,113 +114,64 @@ export function registerPets(main: BrowserWindow, host: IPetWindowHost): IPetSer
   }
 
   /**
-   * 浮层异常退出时同步收起两个开关，允许从养成页重新打开。
+   * 恢复桌面时重新读取用户的选择。
    * @returns {void} 无返回值。
    */
-  function onFailure(): void {
-    try {
-      const home = parseHome(readData("pets"), Date.now());
-
-      const kind = home.cat.roaming ? "cat" : "dog";
-
-      home.cat.roaming = false;
-      home.dog.roaming = false;
-      save(home, kind, "toggle");
-    } catch (error) {
-      console.error(error);
-    }
-  }
-
-  /**
-   * 按工具开关恢复或收起桌面层。存档格式异常时让养成页报告错误。
-   * @param next 是否启用宠物工具。
-   * @returns {void} 无返回值。
-   */
-  function setEnabled(next: boolean): void {
-    if (next === enabled) {
-      return;
-    }
-
-    enabled = next;
-
-    if (!enabled) {
-      desktop.close();
-
+  function start(): void {
+    if (!enabled || commands.blocked()) {
       return;
     }
 
     try {
       const home = parseHome(readData("pets"), Date.now());
+
+      markCare(home);
 
       if (home.cat.roaming || home.dog.roaming) {
         desktop.open();
       }
     } catch (error) {
       console.error(error);
+      commands.fail();
     }
   }
 
-  ipcMain.handle("pets:read", ({
-    sender
-  }) => {
-    if (!enabled || (sender !== main.webContents && sender !== desktop.window?.webContents)) {
-      throw new Error("请从宠物页面查看档案。");
+  const setEnabled = (next: boolean): void => {
+    if (next === enabled) {
+      return;
     }
 
-    const saved = readData("pets");
+    enabled = next;
 
-    const home = parseHome(saved, Date.now());
-
-    // 首次进入养成页时确定领养日期，安装或启动应用本身不产生记录。
-    if (saved === null) {
-      writeData("pets", home);
+    if (enabled) {
+      start();
+    } else {
+      commands.stop();
+      desktop.close();
     }
+  };
 
-    return home;
-  });
-  ipcMain.handle("pets:update", ({
-    sender
-  }, kind: TPetKind, action: TPetAction, name?: string) => {
-    if (!enabled || sender !== main.webContents || (kind !== "cat" && kind !== "dog")) {
-      throw new Error("请在主窗口选择要照顾的宠物。");
-    }
+  const care = registerHome(main, current, active, save);
 
-    const now = Date.now();
-
-    const home = parseHome(readData("pets"), now);
-
-    home[kind] = carePet(home[kind], action, now, name);
-    const opening = !desktop.window && (home.cat.roaming || home.dog.roaming);
-
-    if (opening) {
-      desktop.open();
-    }
-
-    try {
-      save(home, kind, action);
-    } catch (error) {
-      if (opening) {
-        desktop.close();
-      }
-
-      throw error;
-    }
-
-    return home;
-  });
   app.once("before-quit", () => {
     setEnabled(false);
   });
 
   return {
     setEnabled,
+    care,
+    quiet: commands.quiet,
+    window: current,
+    recordUse: createUsageRecorder(active, home => {
+      save(home, "cat", "usage");
+    }),
     refresh: () => {
       if (!enabled) {
         return;
       }
 
-      setEnabled(false);
-      setEnabled(true);
+      desktop.close();
+      start();
     },
     hideForCapture: desktop.hideForCapture
   };

@@ -27,8 +27,8 @@ const office = {
   write: (token: string, name: string, bytes: Uint8Array): Promise<void> => {
     return ipcRenderer.invoke("office:write", token, name, bytes);
   },
-  endFolder: (token: string): Promise<void> => {
-    return ipcRenderer.invoke("office:end-folder", token);
+  endFolder: (token: string, success?: boolean): Promise<void> => {
+    return ipcRenderer.invoke("office:end-folder", token, success);
   }
 };
 

@@ -15,7 +15,7 @@ import {
 } from "./windows";
 
 /** 滚动截图沿用截图浮层，采集结束后再恢复主窗口和宠物。 */
-export default function registerCaptureTools(main: BrowserWindow, actions: Pick<ICaptureHost, "canExtract" | "onExtractText" | "hideForCapture">): ReturnType<typeof registerCapture> {
+export default function registerCaptureTools(main: BrowserWindow, actions: Pick<ICaptureHost, "canExtract" | "onExtractText" | "hideForCapture" | "onCaptured">): ReturnType<typeof registerCapture> {
   const service = registerCapture({
     ...actions,
     createOverlay,

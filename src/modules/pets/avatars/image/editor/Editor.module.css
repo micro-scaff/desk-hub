@@ -1,0 +1,52 @@
+.panel {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+  gap: 14px;
+}
+
+.panel label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.panel select {
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  max-width: 60%;
+  color: var(--text);
+}
+
+.panel .drop {
+  justify-content: center;
+  position: relative;
+  padding: 18px 8px;
+  border: 1px dashed var(--accent);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.drop input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+  inset: 0;
+}
+
+.drop:focus-within {
+  outline: 2px solid var(--accent);
+}
+
+.panel small {
+  line-height: 1.6;
+  font-size: 12px;
+  color: var(--muted);
+}

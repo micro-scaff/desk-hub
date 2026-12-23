@@ -112,8 +112,15 @@ test("已满的状态无法重复刷经验，成长进度准确跨越阶段并�
   assert.throws(() => {
     return carePet(rested, "rest", now);
   }, /精力/);
-  assert.equal(getGrowth(39).stage, 0);
-  assert.deepEqual(getGrowth(full.xp), {
+  assert.equal(getGrowth({
+    ...pet,
+    xp: 39
+  }, {
+    days: []
+  }).stage, 0);
+  assert.deepEqual(getGrowth(full, {
+    days: []
+  }), {
     stage: 1,
     label: "成长期",
     current: 0,
@@ -126,7 +133,12 @@ test("已满的状态无法重复刷经验，成长进度准确跨越阶段并�
   }, "play", now);
 
   assert.equal(adult.xp, 160);
-  assert.deepEqual(getGrowth(adult.xp), {
+  assert.deepEqual(getGrowth({
+    ...adult,
+    legacyAdult: true
+  }, {
+    days: []
+  }), {
     stage: 2,
     label: "成年期",
     current: 120,

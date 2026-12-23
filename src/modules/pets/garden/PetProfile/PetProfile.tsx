@@ -16,16 +16,20 @@ import {
 import t from "@/i18";
 
 import type {
-  IPet
+  IPet,
+  IPetUsage
 } from "../../types";
 import {
-  getGrowth,
+  localDate,
+  petRules,
+  usageProgress,
   validName
 } from "../../domain";
 import styles from "./PetProfile.module.css";
 
 interface IProfile {
   pet: IPet;
+  usage: IPetUsage;
   now: number;
   busy: boolean;
   rename: (name: string) => Promise<boolean>;
@@ -35,13 +39,14 @@ interface IProfile {
  * 名字以档案为准，保存失败时保留输入，便于重试。
  * @param props 宠物信息与改名操作。
  * @param props.pet 当前宠物。
+ * @param props.usage 当日使用及累计达标日期。
  * @param props.now 当前时间戳，单位为毫秒。
  * @param props.busy 正在保存时禁用重复操作。
  * @param props.rename 提交名字，成功时返回真。
  * @returns 名字和成长进度区域。
  */
 export default function PetProfile({
-  pet, now, busy, rename
+  pet, usage, now, busy, rename
 }: IProfile): JSX.Element {
   const [
     draft,
@@ -50,11 +55,15 @@ export default function PetProfile({
 
   const invalid = draft !== undefined && !validName(draft.trim());
 
-  const days = Math.max(1, Math.floor((now - pet.createdAt) / 86_400_000) + 1);
+  const days = Math.max(1, (Date.parse(localDate(now)) - Date.parse(localDate(pet.createdAt))) / 86_400_000 + 1);
 
   const {
-    label, stage, current, target
-  } = getGrowth(pet.xp);
+    label, count, hours, hint
+  } = usageProgress(pet, usage, now);
+
+  const {
+    minDailyUses
+  } = petRules.usage;
 
   return (
     <div className={styles.profile}>
@@ -135,29 +144,51 @@ export default function PetProfile({
             value1: String(days)
           })}
         </p>
+
+        <p>
+          {t(count === minDailyUses ? "pets:dailyReached" : "pets:dailyCount", {
+            value1: count,
+            target: minDailyUses
+          })}
+
+          {" · "}
+
+          {t("pets:creditedHours", {
+            hours
+          })}
+        </p>
       </div>
 
       <div className={styles.growth}>
-        <div>
-          <strong>
+        <div className={styles.meters}>
+          <label>
             {t("pets:growth")}
-          </strong>
 
-          <span>
-            {`${current} / ${target}`}
-          </span>
+            <span>
+              {`${pet.xp} / ${petRules.adult}`}
+            </span>
 
-          <span>
-            {stage === 2 ? t("pets:adult") : t("pets:nextStage", {
-              value1: t(stage === 0 ? "pets:growingStage" : "pets:adultStage")
-            })}
-          </span>
+            <progress
+              value={pet.xp}
+              max={petRules.adult} />
+          </label>
+
+          <label>
+            {t("pets:qualifiedDays")}
+
+            <span>
+              {`${usage.days.length} / ${petRules.activeDays}`}
+            </span>
+
+            <progress
+              value={Math.min(usage.days.length, petRules.activeDays)}
+              max={petRules.activeDays} />
+          </label>
         </div>
 
-        <progress
-          aria-label={t("pets:growth")}
-          value={current}
-          max={target} />
+        <p role="status">
+          {hint}
+        </p>
       </div>
     </div>
   );

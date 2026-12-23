@@ -25,6 +25,9 @@ const fake = `data:text/javascript,${encodeURIComponent(`
   export const clipboard = {};
   export const nativeImage = {};
   export const dialog = {
+    showOpenDialog() {
+      return { canceled: !dialog.folder, filePaths: [dialog.folder] };
+    },
     showSaveDialog(owner, options) {
       dialog.options = options;
       return { canceled: !dialog.filePath, filePath: dialog.filePath };
@@ -59,7 +62,11 @@ const {
 } = await import("@/modules/batch-watermark/utils/archiveImages");
 
 const {
-  handlers, dialog
+  default: registerOfficeOutput
+} = await import("@/shared/office/main/registerOutput");
+
+const {
+  handlers, dialog, ipcMain
 } = await import(fake);
 
 loader.deregister();
@@ -177,4 +184,77 @@ test("水印 ZIP 内同名图片按输入顺序逐秒命名，跨年无覆盖，
     "20270101000001.png"
   ]);
   assert.equal(Buffer.concat(Object.values(files)).toString(), "abc");
+});
+
+test("写入成功才通知一次独立导出，取消、失败与已有结果的副本不计次", async t => {
+  const root = await fs.mkdtemp(join(tmpdir(), "DeskHub 导出-"));
+
+  t.after(() => {
+    delete dialog.filePath;
+
+    return fs.rm(root, {
+      recursive: true,
+      force: true
+    });
+  });
+  const done = t.mock.fn();
+
+  registerFileExport(undefined, done);
+  assert.equal(await handlers["file:export"]({}, bytes, "取消.pdf"), false);
+  dialog.filePath = root;
+  await assert.rejects(handlers["file:export"]({}, bytes, "失败.pdf"));
+  dialog.filePath = join(root, "提取副本.txt");
+  assert.equal(await handlers["file:export"]({}, bytes, "提取副本.txt", "copy"), true);
+  assert.equal(done.mock.callCount(), 0);
+  dialog.filePath = join(root, "结果.zip");
+  assert.equal(await handlers["file:export"]({}, bytes, "结果.zip"), true);
+  assert.equal(done.mock.callCount(), 1);
+  assert.deepEqual(await fs.readFile(dialog.filePath), Buffer.from(bytes));
+});
+
+test("批量转换仅在全部文件写入且明确结束后通知一次，空批次、失败和中止均不通知", async t => {
+  dialog.folder = await fs.mkdtemp(join(tmpdir(), "DeskHub 批量转换-"));
+  t.after(() => {
+    const cleanup = fs.rm(dialog.folder, {
+      recursive: true,
+      force: true
+    });
+
+    delete dialog.folder;
+
+    return cleanup;
+  });
+  const done = t.mock.fn();
+
+  registerOfficeOutput({
+    webContents: {
+      ipc: ipcMain,
+      on: t.mock.fn()
+    }
+  }, done);
+  const start = handlers["office:begin-folder"];
+
+  const write = handlers["office:write"];
+
+  const finish = handlers["office:end-folder"];
+
+  finish({}, await start(), true);
+  const canceled = await start();
+
+  await write({}, canceled, "成功后取消.pdf", bytes);
+  finish({}, canceled, false);
+  const failed = await start();
+
+  await write({}, failed, "第一份.pdf", bytes);
+  await assert.rejects(write({}, failed, "第二份.pdf", new Uint8Array()));
+  finish({}, failed, true);
+  const success = await start();
+
+  await write({}, success, "一.pdf", bytes);
+  await write({}, success, "二.pdf", bytes);
+  assert.equal(done.mock.callCount(), 0);
+  finish({}, success, true);
+  finish({}, success, true);
+  assert.equal(done.mock.callCount(), 1);
+  await assert.rejects(write({}, success, "多余.pdf", bytes));
 });

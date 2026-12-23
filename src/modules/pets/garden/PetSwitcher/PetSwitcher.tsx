@@ -9,6 +9,7 @@ import type {
   IPetHome,
   TPetKind
 } from "../../types";
+import AvatarHost from "../../avatars/integration/AvatarHost";
 import styles from "./PetSwitcher.module.css";
 
 interface ISwitcher {
@@ -55,7 +56,18 @@ export default function PetSwitcher({
             onClick={() => {
               select(id);
             }}>
-            <span data-kind={id} />
+            <span
+              className={styles.avatar}
+              data-kind={id}>
+              <AvatarHost
+                kind={id}
+                selection={pet.avatar}
+                stage={0}
+                scene="garden"
+                pose="idle"
+                paused />
+            </span>
+
             {t((id === "cat") ? "pets:cat" : "pets:dog")}
           </button>
         );

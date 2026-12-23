@@ -21,7 +21,13 @@ interface IEditor {
   finish: (id: string) => void;
 }
 
-export default function useTaskEditor(items: ITask[]): IEditor {
+/**
+ * 管理待办表单以及提醒发起的查看请求，编辑期间推迟外部跳转。
+ * @param items 当前已加载的事项。
+ * @param busy 是否正在读取或写入列表。
+ * @returns 编辑操作和当前表单状态。
+ */
+export default function useTaskEditor(items: ITask[], busy: boolean): IEditor {
   const [
     selection,
     setSelection
@@ -36,6 +42,28 @@ export default function useTaskEditor(items: ITask[]): IEditor {
   const current = selection?.action === "edit" ? items.find(item => {
     return item.id === selection.id;
   }) : undefined;
+
+  useLayoutEffect(() => {
+    if (current || busy) {
+      return;
+    }
+
+    return window.deskHub.onAgendaOpen("tasks", id => {
+      if (items.some(item => {
+        return item.id === id;
+      })) {
+        setSelection({
+          id,
+          action: "edit",
+          preview: true
+        });
+      }
+    });
+  }, [
+    items,
+    busy,
+    current
+  ]);
 
   // 按截止时间排序后，新事项可能在可视区域外。仅退出编辑时把键盘焦点交还给列表。
   useLayoutEffect(() => {

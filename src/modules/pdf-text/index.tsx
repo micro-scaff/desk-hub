@@ -51,11 +51,17 @@ export default function PdfText({
         const pages = await readSelection(items[0], options, task);
 
         task.signal.throwIfAborted();
-        setText(pages.map(page => {
+        const result = pages.map(page => {
           return page.rows.map(row => {
             return row.join("\t");
           }).join("\n");
-        }).join("\n\n"));
+        }).join("\n\n");
+
+        if (result.trim()) {
+          window.deskHub.toolCompleted();
+        }
+
+        setText(result);
         task.progress("已提取文字");
 
         return undefined;

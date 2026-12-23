@@ -16,22 +16,21 @@ import t from "@/i18";
 
 import type {
   IPet,
-  IPetReaction,
   TPetKind
 } from "../../types";
-import {
-  getGrowth
-} from "../../domain";
 import AvatarHost from "../../avatars/integration/AvatarHost";
+import useReaction from "../hooks/useReaction";
 import styles from "./PetGarden.module.css";
 
 interface IGarden {
   kind: TPetKind;
   pet: IPet;
   busy: boolean;
+  stage: 0 | 1 | 2;
+  active: boolean;
   changeMode: (mode: NonNullable<IPet["roamingMode"]>) => void;
   toggle: () => void;
-  reaction?: IPetReaction;
+  stageLabel: string;
 }
 
 /**
@@ -39,18 +38,23 @@ interface IGarden {
  * @param props 当前庭院与互动信息。
  * @param props.kind 选中的猫咪或狗狗。
  * @param props.pet 包含名字、成长值和漫游状态的档案。
+ * @param props.stage 当前成长阶段。
+ * @param props.active 是否正在浏览庭院。
  * @param props.busy 是否有操作正在保存。
  * @param props.changeMode 保存当前宠物的漫游方式。
  * @param props.toggle 切换当前宠物的桌面显示。
- * @param props.reaction 当前照顾动作与提示。
+ * @param props.stageLabel 获得成长反馈时使用的阶段名称。
  * @returns 庭院和桌面开关。
  */
 export default function PetGarden({
-  kind, pet, busy, toggle, changeMode, reaction
+  kind, pet, busy, stage, active, toggle, changeMode, stageLabel
 }: IGarden): JSX.Element {
-  const {
-    stage
-  } = getGrowth(pet.xp);
+  const reaction = useReaction(kind, stageLabel);
+
+  const [
+    error,
+    setError
+  ] = useState("");
 
   const [
     touch,
@@ -82,7 +86,7 @@ export default function PetGarden({
           disabled={busy}
           value={pet.roamingMode ?? "quiet"}
           onChange={event => {
-            changeMode(event.target.value === "active" ? "active" : "quiet");
+            changeMode(event.target.value as NonNullable<IPet["roamingMode"]>);
           }}>
           <option value="quiet">
             {t("pets:quietMode")}
@@ -90,6 +94,10 @@ export default function PetGarden({
 
           <option value="active">
             {t("pets:activeMode")}
+          </option>
+
+          <option value="fixed">
+            {t("pets:fixedMode")}
           </option>
         </select>
 
@@ -126,10 +134,15 @@ export default function PetGarden({
         }}>
         <AvatarHost
           scene="garden"
+          paused={!active}
+          onError={setError}
+          onReady={() => {
+            setError("");
+          }}
           selection={pet.avatar}
           kind={kind}
           stage={stage}
-          pose={reaction?.pose ?? "idle"} />
+          pose={reaction?.pose ?? (touch ? "pet" : "idle")} />
 
         {touch > 0 && (
           <span
@@ -145,7 +158,7 @@ export default function PetGarden({
       <span
         className={styles.bubble}
         role="status">
-        {reaction?.message}
+        {reaction?.message ?? error}
       </span>
     </div>
   );

@@ -2,8 +2,13 @@
 import type {
   IPet
 } from "../types";
+import petRules from "./petRules";
 
-const interval = 15 * 60 * 1000;
+const {
+  decay, min
+} = petRules.stats;
+
+const interval = decay.intervalMinutes * 60 * 1000;
 
 /**
  * 每过一刻钟扣减一点状态。只推进完整周期以保留余数，时钟回拨时跳过已结算时段。
@@ -20,9 +25,9 @@ export default function settlePet(pet: IPet, now: number): IPet {
 
   return {
     ...pet,
-    fullness: Math.max(0, pet.fullness - ticks),
-    mood: Math.max(0, pet.mood - ticks),
-    energy: Math.max(0, pet.energy - ticks),
+    fullness: Math.max(min, pet.fullness - ticks * decay.loss.fullness),
+    mood: Math.max(min, pet.mood - ticks * decay.loss.mood),
+    energy: Math.max(min, pet.energy - ticks * decay.loss.energy),
     updatedAt: pet.updatedAt + ticks * interval
   };
 }

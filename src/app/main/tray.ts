@@ -17,7 +17,14 @@ import type {
   TPage
 } from "@/shared/contracts/tools";
 
-export function createTray(showMain: (page?: TPage) => void, capture: () => Promise<void>): (prefs: ISettings) => void {
+/**
+ * 组合启用工具的托盘操作，临时隐藏宠物不修改漫游偏好。
+ * @param showMain 显示主窗口并导航。
+ * @param capture 启动截图。
+ * @param quiet 设置宠物临时隐藏状态。
+ * @returns 更新托盘菜单的方法。
+ */
+export function createTray(showMain: (page?: TPage) => void, capture: () => Promise<void>, quiet: (hide:boolean)=>void): (prefs: ISettings, hidden?:boolean) => void {
   const mac = process.platform === "darwin";
 
   const root = app.isPackaged ? process.resourcesPath : join(app.getAppPath(), "resources");
@@ -43,9 +50,10 @@ export function createTray(showMain: (page?: TPage) => void, capture: () => Prom
     }
   });
 
-  return (prefs: ISettings): void => {
+  let hidden = false;
 
-    // 托盘菜单只保留已启用的截图和滚动截图入口。
+  return (prefs: ISettings, next = hidden): void => {
+    hidden = prefs.enabled.pets && next;
     const menu = Menu.buildFromTemplate([
       ...(prefs.enabled.screenshot ? [
         {
@@ -62,10 +70,24 @@ export function createTray(showMain: (page?: TPage) => void, capture: () => Prom
             return showMain("scroll");
           }
         }
+      ] : []),
+      ...(prefs.enabled.pets ? [
+        {
+          label: t("pets:openGarden"),
+          click: () => {
+            showMain("pets");
+          }
+        },
+        {
+          label: t(hidden ? "pets:resume" : "pets:silence"),
+          click: () => {
+            quiet(!hidden);
+          }
+        }
       ] : [])
     ]);
 
-    // 两项工具均停用时，直接点击图标重新打开主窗口。
+    // 所有快捷入口均停用时，直接点击图标重新打开主窗口。
     hasShortcuts = menu.items.length > 0;
     tray.setContextMenu(hasShortcuts ? menu : null);
   };

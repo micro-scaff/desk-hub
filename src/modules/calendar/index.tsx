@@ -55,7 +55,7 @@ export default function Calendar({
 
   const {
     appointments, saving, save, retry
-  } = useAppointments(editor, close);
+  } = useAppointments(editor, close, open);
 
   const grouped = useMemo(() => {
     return groupTasks(tasks?.items ?? []);

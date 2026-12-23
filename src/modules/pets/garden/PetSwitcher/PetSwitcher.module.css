@@ -29,16 +29,17 @@
   color: var(--accent-text);
 }
 
-.switcher span {
+.avatar {
+  position: relative;
   border-radius: 50%;
-  background: #ffebcf url("../../assets/companions.webp") no-repeat -5px 0 / 152px 76px;
+  background: #ffebcf;
   width: 28px;
   height: 28px;
+  overflow: hidden;
 }
 
 .switcher [data-kind="dog"] {
   background-color: #c7f3eb;
-  background-position: -5px -38px;
 }
 
 .switcher [data-roaming="true"]::after {

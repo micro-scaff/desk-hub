@@ -1,0 +1,175 @@
+.tools,
+.dialog header,
+.dialog footer,
+.check,
+.tabs,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tools {
+  margin-left: auto;
+}
+
+.dialog {
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  width: min(940px, 95vw);
+  max-height: 94vh;
+  overflow: auto;
+  color: var(--text);
+}
+
+.dialog::backdrop {
+  background: var(--scrim);
+}
+
+.dialog[open],
+.options,
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dialog[data-panel="settings"] {
+  width: min(490px, 95vw);
+}
+
+.dialog header {
+  justify-content: space-between;
+}
+
+.dialog h2 {
+  font-size: 18px;
+}
+
+.dialog :where(header) button {
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+}
+
+.dialog small {
+  line-height: 1.6;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dialog [role="alert"] {
+  color: var(--danger);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 324px;
+  gap: 20px;
+  min-height: 0;
+  overflow: auto;
+}
+
+.options {
+  padding-right: 5px;
+  max-height: min(560px, 65vh);
+  overflow: auto;
+}
+
+.preview {
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--bg);
+}
+
+.showcase {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+}
+
+.large,
+.actual {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.large {
+  flex: 1;
+  max-width: 320px;
+}
+
+.actual {
+  flex-shrink: 0;
+}
+
+.tabs {
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--hover);
+  gap: 4px;
+}
+
+.tabs button {
+  flex: 1;
+  padding: 8px 2px;
+  border-radius: 9px;
+  font-weight: 550;
+}
+
+.tabs button[aria-pressed="true"] {
+  box-shadow: var(--panel-shadow);
+  background: var(--surface);
+  color: var(--accent-text);
+}
+
+.actions select {
+  padding: 7px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font: inherit;
+  color: inherit;
+}
+
+.dialog footer {
+  justify-content: flex-end;
+}
+
+.dialog :where(header) button:hover {
+  background: var(--hover);
+}
+
+.dialog footer button:first-child {
+  margin-right: auto;
+}
+
+.save {
+  padding: 8px 18px;
+  border-radius: 9px;
+  background: var(--accent);
+  font-weight: 600;
+  color: var(--on-accent);
+}
+
+@media (width <= 800px) {
+  .body {
+    grid-template-columns: 1fr;
+  }
+
+  .options {
+    max-height: none;
+  }
+
+  .large {
+    max-width: 190px;
+  }
+}

@@ -61,7 +61,7 @@ export default function PaletteTransfer({
           2
       ));
 
-      await window.deskHub.saveFile(bytes, `${name}.json`);
+      await window.deskHub.saveFile(bytes, `${name}.json`, "copy");
     } catch {
       setError(t("common:cannotExportPaletteTryAgain"));
     }

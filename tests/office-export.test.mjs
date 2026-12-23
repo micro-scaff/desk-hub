@@ -244,7 +244,10 @@ test("文件夹导出先校验全部页码，用户取消或写入失败后关�
   await assert.rejects(run(), /写入失败/);
   assert.equal(write.mock.callCount(), 1);
   assert.equal(write.mock.calls[0].arguments[1], "甲.pdf");
-  assert.equal(endFolder.mock.calls[0].arguments[0], "folder-id");
+  assert.deepEqual(endFolder.mock.calls[0].arguments, [
+    "folder-id",
+    false
+  ]);
 
   beginFolder.mock.mockImplementation(() => {
     return null;
@@ -252,6 +255,18 @@ test("文件夹导出先校验全部页码，用户取消或写入失败后关�
   assert.equal(await run(), false);
   assert.equal(write.mock.callCount(), 1);
   assert.equal(endFolder.mock.callCount(), 1);
+  beginFolder.mock.mockImplementation(() => {
+    return "second-folder";
+  });
+  write.mock.mockImplementation(() => {
+    return true;
+  });
+  assert.equal(await run(), true);
+  assert.equal(write.mock.callCount(), 3);
+  assert.deepEqual(endFolder.mock.calls[1].arguments, [
+    "second-folder",
+    true
+  ]);
 });
 
 test("输出文件名过滤路径和设备名，中文长文件名保留后缀空间", () => {

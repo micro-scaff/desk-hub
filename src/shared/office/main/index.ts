@@ -16,7 +16,13 @@ import convertOffice from "./convertOffice";
 import findOffice from "./findOffice";
 import registerOutput from "./registerOutput";
 
-export default function registerOffice(main: BrowserWindow): void {
+/**
+ * 注册办公文档转换服务，取消或失败的任务不发送完成通知。
+ * @param main 主窗口。
+ * @param onExported 每批导出完成后的通知。
+ * @returns {void} 无返回值。
+ */
+export default function registerOffice(main: BrowserWindow, onExported?: () => void): void {
   const {
     ipc
   } = main.webContents;
@@ -50,7 +56,7 @@ export default function registerOffice(main: BrowserWindow): void {
       app.quit();
     });
   });
-  registerOutput(main);
+  registerOutput(main, onExported);
   ipc.handle("office:status", async () => {
     const engine = await findOffice(resources);
 

@@ -7,6 +7,7 @@ import test from "node:test";
 
 import {
   app,
+  powerMonitor,
   screen,
   ipcMain,
   data,
@@ -59,7 +60,10 @@ function fixture(t) {
       assert.equal(view, "pets");
       assert.equal(win.options.webPreferences, webPreferences);
       assert.deepEqual(win.setIgnoreMouseEvents.mock.calls[0].arguments, [
-        true
+        true,
+        {
+          forward: true
+        }
       ]);
       windows.push(win);
     }
@@ -108,6 +112,8 @@ test("猫狗共用一个桌面窗口，截图期间保持隐藏，切换显示�
   assert.equal(win.options.show, false);
   assert.equal(win.options.transparent, true);
   assert.equal(win.options.focusable, false);
+  assert.equal(win.options.acceptFirstMouse, true);
+  assert.equal(win.options.hiddenInMissionControl, true);
   assert.equal(win.options.alwaysOnTop, true);
   const loading = new AbortController();
 
@@ -175,8 +181,10 @@ test("主窗口独占写入权限，禁用时收起，重启时按存档恢复�
   service.setEnabled(true);
   assert.equal(windows.length, 2);
   windows[1].webContents.ipc.emit("pets:ready", {}, false);
-  assert.ok(windows[1].closed && !data.pets.dog.roaming);
-  update("dog", "toggle");
+  assert.ok(windows[1].closed && data.pets.dog.roaming);
+  assert.ok(ipcMain["pets:status"](event).failed);
+  ipcMain["pets:quiet"](event, false);
+  assert.ok(!ipcMain["pets:status"](event).failed);
   app.emit("before-quit");
   assert.ok(windows[2].closed && data.pets.dog.roaming);
   assert.throws(() => {
@@ -231,7 +239,8 @@ test("广播遇到正在重载的页面时保留已写入的状态，后续操�
     "pets:changed",
     played,
     "dog",
-    "play"
+    "play",
+    ipcMain["pets:reaction"](event, "dog")
   ]);
 });
 
@@ -280,4 +289,94 @@ test("负坐标屏幕的指针转为浮层本地坐标，截图和收起期间�
   update("cat", "toggle");
   t.mock.timers.tick(160);
   assert.equal(cursor.mock.callCount(), 2);
+});
+
+test("庭院启用桌面互动，主动打开定位到狗狗，免打扰期间不复活宠物", t => {
+  const {
+    service, windows, event, update
+  } = fixture(t);
+
+  service.setEnabled(true);
+  update("dog", "toggle");
+  update("dog", "interaction");
+  assert.equal(data.pets.dog.interaction, true);
+  const layer = {
+    sender: windows[0].webContents
+  };
+
+  ipcMain["pets:garden"](layer, "dog");
+  assert.equal(ipcMain["pets:status"](event).selected, "dog");
+  assert.equal(ipcMain["pets:status"](event).selected, undefined);
+  ipcMain["pets:quiet"](event, true);
+  assert.equal(windows[0].closed, true);
+  update("dog", "fixed");
+  assert.equal(windows.length, 1);
+  update("dog", "toggle");
+  ipcMain["pets:quiet"](event, false);
+  assert.equal(windows.length, 1);
+  assert.equal(data.pets.dog.roamingMode, "fixed");
+  assert.deepEqual(data.pets.usage, {
+    days: []
+  });
+});
+
+test("未授权浮层不能提交外观，保存失败保持原档", async t => {
+  const {
+    service, windows, event, update
+  } = fixture(t);
+
+  service.setEnabled(true);
+  update("cat", "toggle");
+  const layer = {
+    sender: windows[0].webContents
+  };
+
+  const avatar = {
+    active: "image",
+    configs: {
+      image: {
+        version: 1,
+        parameters: {
+          preset: "soft",
+          slots: {}
+        }
+      }
+    }
+  };
+
+  await assert.rejects(ipcMain["pets:avatar"](layer, "cat", avatar));
+  data.readOnly = true;
+  await assert.rejects(ipcMain["pets:avatar"](event, "cat", avatar), /写入失败/u);
+  assert.equal(data.pets.cat.avatar, undefined);
+  data.readOnly = false;
+  await ipcMain["pets:avatar"](event, "cat", avatar);
+  assert.deepEqual(data.pets.cat.avatar, avatar);
+  assert.equal(data.pets.dog.avatar, undefined);
+  assert.deepEqual(data.pets.usage, {
+    days: []
+  });
+});
+
+test("锁屏、截图与休眠交叠时最后一项结束才显示", t => {
+  const {
+    service, windows, update
+  } = fixture(t);
+
+  service.setEnabled(true);
+  update("cat", "toggle");
+  const [
+    win
+  ] = windows;
+
+  win.webContents.ipc.emit("pets:ready", {}, true);
+  const capture = new AbortController();
+
+  powerMonitor.emit("lock-screen");
+  service.hideForCapture(capture.signal);
+  powerMonitor.emit("suspend");
+  powerMonitor.emit("unlock-screen");
+  capture.abort();
+  assert.ok(!win.isVisible());
+  powerMonitor.emit("resume");
+  assert.ok(win.isVisible());
 });

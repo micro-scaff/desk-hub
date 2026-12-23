@@ -46,6 +46,7 @@ import type {
   IUpdateInfo
 } from "../main/updater";
 import transfer from "./transfer";
+import onAgendaOpen from "./onAgendaOpen";
 import output from "./output";
 
 /** 只向页面传递消息内容，返回清理函数供组件卸载时移除同一个监听器。 */
@@ -62,10 +63,14 @@ function listen<T>(channel: string, callback: (value: T) => void): () => void {
 }
 
 const deskHub = {
+  toolCompleted: (): void => {
+    ipcRenderer.send("tool:completed");
+  },
   language: (): Promise<"zh-CN" | "en-US"> => {
     return ipcRenderer.invoke("app:language");
   },
   calendarHolidays,
+  onAgendaOpen,
   markdown,
   office,
   output,
@@ -87,8 +92,8 @@ const deskHub = {
   onNotes: (callback: (items: INote[]) => void) => {
     return listen("notes:changed", callback);
   },
-  saveFile: (bytes: Uint8Array, name: string): Promise<boolean> => {
-    return ipcRenderer.invoke("file:export", bytes, name);
+  saveFile: (bytes: Uint8Array, name: string, mode?: "copy"): Promise<boolean> => {
+    return ipcRenderer.invoke("file:export", bytes, name, mode);
   },
   mac: process.platform === "darwin",
   fnPressed: (): boolean => {

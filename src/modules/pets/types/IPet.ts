@@ -6,9 +6,11 @@ import type IAvatarSelection from "../avatars/contracts/IAvatarSelection";
  */
 interface IPet {
   avatar?: IAvatarSelection;
-  roamingMode?: "quiet" | "active";
+  roamingMode?: "quiet" | "active" | "fixed";
+  interaction?: boolean;
   name: string;
   xp: number;
+  legacyAdult?: boolean;
   fullness: number;
   mood: number;
   energy: number;

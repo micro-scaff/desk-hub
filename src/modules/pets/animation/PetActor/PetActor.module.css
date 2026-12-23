@@ -24,7 +24,7 @@
 .sprite {
   position: absolute;
   inset: 0;
-  background: url("../../assets/companions.webp") no-repeat 0 0 / 400% 200%;
+  background: url("../../../../../resources/pets/图片/companions.webp") no-repeat 0 0 / 400% 200%;
   transform-origin: 50% 94%;
   animation: breathe 3s ease-in-out infinite;
 }
@@ -53,7 +53,7 @@
 .actor[data-pose="run"] .sprite {
   top: 6%;
   bottom: -6%;
-  background-image: url("../../assets/running.webp");
+  background-image: url("../../../../../resources/pets/图片/running.webp");
   animation: stride 0.42s steps(4) infinite;
 }
 

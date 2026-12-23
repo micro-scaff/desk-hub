@@ -32,6 +32,7 @@ import verifySelection from "./verifySelection";
 interface IHost extends ReturnType<typeof registerSettings> {
   isNoteOpen: (id: string) => boolean;
   updateTasks: (value: unknown) => void;
+  refreshAgenda: () => void;
   refreshPets: () => void;
 }
 
@@ -152,6 +153,7 @@ export default function registerTransfer(main: BrowserWindow, host: IHost): void
       host.refreshPets();
     }
 
+    host.refreshAgenda();
     main.webContents.send("transfer:imported", keys);
   });
 }

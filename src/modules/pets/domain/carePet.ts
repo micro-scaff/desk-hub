@@ -1,4 +1,8 @@
 /** 将单次照顾、改名或显示操作转换成可保存的新宠物记录。 */
+import {
+  clamp
+} from "@/shared/utils/geometry";
+
 import type {
   IPet,
   TPetAction
@@ -26,30 +30,35 @@ export default function carePet(pet: IPet, action: TPetAction, now: number, name
   }
 
   switch(action) {
-    case "feed": {
-      return {
-        ...current,
-        fullness: Math.min(100, current.fullness + 28),
-        mood: Math.min(100, current.mood + 3),
-        xp: Math.min(petRules.adult, current.xp + 8)
-      };
-    }
-    case "play": {
-      return {
-        ...current,
-        fullness: current.fullness - petRules.playFullness,
-        energy: current.energy - petRules.playEnergy,
-        mood: Math.min(100, current.mood + 24),
-        xp: Math.min(petRules.adult, current.xp + 12)
-      };
-    }
+    case "feed":
+    case "play":
     case "rest": {
+      const {
+        changes, xp
+      } = petRules.actions[action];
+
+      const {
+        min, max
+      } = petRules.stats;
+
       return {
         ...current,
-        energy: Math.min(100, current.energy + 35),
-        xp: Math.min(petRules.adult, current.xp + 6)
+        fullness: clamp(current.fullness + changes.fullness, min, max),
+        mood: clamp(current.mood + changes.mood, min, max),
+        energy: clamp(current.energy + changes.energy, min, max),
+        xp: Math.min(petRules.adult, current.xp + xp)
       };
     }
+    case "retry": {
+      return current;
+    }
+    case "interaction": {
+      return {
+        ...current,
+        interaction: !current.interaction
+      };
+    }
+    case "fixed":
     case "quiet":
     case "active": {
       return {

@@ -85,14 +85,26 @@ export default function usePetHome(active: boolean): IHomeView {
         setMessage(describeError(error));
       }
     });
-    const timer = window.setInterval(() => {
-      setNow(Date.now());
-    }, 30_000);
+    let timer: number;
+
+    // 临近午夜时提前刷新，普通时段仍按半分钟更新自然消耗。
+    const schedule = (): void => {
+      const instant = Date.now();
+
+      const midnight = new Date(instant).setHours(24, 0, 0, 0);
+
+      timer = window.setTimeout(() => {
+        setNow(Date.now());
+        schedule();
+      }, Math.min(midnight - instant, 30_000));
+    };
+
+    schedule();
 
     return () => {
       pending = false;
       off();
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
     };
   }, [
     active,
@@ -126,6 +138,7 @@ export default function usePetHome(active: boolean): IHomeView {
 
   return {
     home: home && {
+      ...home,
       cat: settlePet(home.cat, now),
       dog: settlePet(home.dog, now)
     },

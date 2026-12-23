@@ -3,6 +3,7 @@ import type {
   IPet,
   IPetHome
 } from "../types";
+import parseUsage from "./parseUsage";
 import petRules from "./petRules";
 import settlePet from "./settlePet";
 import validName from "./validName";
@@ -13,7 +14,7 @@ import validName from "./validName";
  * @param maximum 该字段允许的最大值，普通状态默认为 100。
  * @returns 值是否合法。
  */
-function validCount(value: unknown, maximum = 100): value is number {
+function validCount(value: unknown, maximum = petRules.stats.max): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= maximum;
 }
 
@@ -32,8 +33,11 @@ function validPet(input: unknown): input is IPet {
   return validName(pet.name) && typeof pet.roaming === "boolean"
     && (pet.roamingMode === undefined || [
       "quiet",
-      "active"
+      "active",
+      "fixed"
     ].includes(pet.roamingMode))
+    && (pet.interaction === undefined || typeof pet.interaction === "boolean")
+    && (pet.legacyAdult === undefined || typeof pet.legacyAdult === "boolean")
     && validCount(pet.xp, petRules.adult) && validCount(pet.energy)
     && validCount(pet.fullness) && validCount(pet.mood)
     && validCount(pet.updatedAt, 8_640_000_000_000_000) && validCount(pet.createdAt, pet.updatedAt);
@@ -55,19 +59,18 @@ export default function parseHome(input: unknown, now: number): IPetHome {
     };
 
     return {
+      usage: {
+        days: []
+      },
       cat: {
         ...initial,
         name: "奶糖",
-        fullness: 68,
-        mood: 82,
-        energy: 74
+        ...petRules.initial.cat
       },
       dog: {
         ...initial,
         name: "布丁",
-        fullness: 74,
-        mood: 76,
-        energy: 66
+        ...petRules.initial.dog
       }
     };
   }
@@ -78,8 +81,26 @@ export default function parseHome(input: unknown, now: number): IPetHome {
     throw new Error("宠物数据格式有误，请检查本地存档。");
   }
 
+  /**
+   * 旧档仅保留已经取得的成年资格，不补发达标日期。
+   * @param pet 读入的单只宠物。
+   * @returns 已迁移的宠物。
+   */
+  function migrate(pet: IPet): IPet {
+    const current = settlePet(pet, now);
+
+    return home.usage === undefined && current.xp >= petRules.adult
+      ? {
+        ...current,
+        legacyAdult: true
+      }
+      : current;
+  }
+
   return {
-    cat: settlePet(home.cat, now),
-    dog: settlePet(home.dog, now)
+    ...home,
+    usage: parseUsage(home.usage),
+    cat: migrate(home.cat),
+    dog: migrate(home.dog)
   };
 }

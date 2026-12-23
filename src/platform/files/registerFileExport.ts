@@ -32,9 +32,14 @@ const formats = new Set([
   "json"
 ]);
 
-/** 页面仅提供建议文件名，实际写入位置始终由用户在原生对话框中选择。 */
-export default function registerFileExport(imageDirectory?: () => Promise<string>): void {
-  ipcMain.handle("file:export", async (event, bytes:Uint8Array, name:string) => {
+/**
+ * 注册导出服务，实际写入位置由用户在原生对话框中选择。
+ * @param imageDirectory 可选的图片初始目录。
+ * @param onExported 独立导出成功的通知，已产出的结果另存副本时跳过。
+ * @returns {void} 无返回值。
+ */
+export default function registerFileExport(imageDirectory?: () => Promise<string>, onExported?: () => void): void {
+  ipcMain.handle("file:export", async (event, bytes:Uint8Array, name:string, mode?: "copy") => {
     const owner = BrowserWindow.fromWebContents(event.sender);
 
     if(!owner || !(bytes instanceof Uint8Array) || bytes.length === 0 || typeof name !== "string") {
@@ -71,6 +76,10 @@ export default function registerFileExport(imageDirectory?: () => Promise<string
     }
 
     await writeFile(filePath, bytes);
+
+    if (mode !== "copy") {
+      onExported?.();
+    }
 
     return true;
   });

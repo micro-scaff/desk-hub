@@ -20,12 +20,22 @@ import onDocumentNavigation from "@/platform/windows/onDocumentNavigation";
 
 import saveOutput from "./saveOutput";
 
-export default function registerOutput(main: BrowserWindow): void {
+/**
+ * 保存单个文档或一批文档的转换结果。
+ * @param main 主窗口。
+ * @param onExported 输出全部写入成功的通知。
+ * @returns {void} 无返回值。
+ */
+export default function registerOutput(main: BrowserWindow, onExported?: () => void): void {
   const {
     ipc
   } = main.webContents;
 
-  const folders = new Map<string, string>();
+  const folders = new Map<string, {
+    path: string;
+    wrote: boolean;
+    failed: boolean;
+  }>();
 
   onDocumentNavigation(main.webContents, () => {
     folders.clear();
@@ -56,6 +66,7 @@ export default function registerOutput(main: BrowserWindow): void {
     }
 
     await writeFile(filePath, bytes);
+    onExported?.();
 
     return true;
   });
@@ -77,7 +88,11 @@ export default function registerOutput(main: BrowserWindow): void {
 
     const token = randomUUID();
 
-    folders.set(token, filePaths[0]);
+    folders.set(token, {
+      path: filePaths[0],
+      wrote: false,
+      failed: false
+    });
 
     return token;
   });
@@ -88,9 +103,22 @@ export default function registerOutput(main: BrowserWindow): void {
       throw new Error("导出已结束，请重新选择文件夹。");
     }
 
-    await saveOutput(folder, name, bytes);
+    try {
+      await saveOutput(folder.path, name, bytes);
+      folder.wrote = true;
+    } catch (error) {
+      folder.failed = true;
+
+      throw error;
+    }
   });
-  ipc.handle("office:end-folder", (_event, token: string) => {
+  ipc.handle("office:end-folder", (_event, token: string, success?: boolean) => {
+    const folder = folders.get(token);
+
     folders.delete(token);
+
+    if (success === true && folder?.wrote && !folder.failed) {
+      onExported?.();
+    }
   });
 }

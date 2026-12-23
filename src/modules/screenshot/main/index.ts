@@ -110,11 +110,14 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
         plan.confirm();
       }
 
-      if (run && !signal.aborted) {
-        return await selection.finish(pending, run, signal);
+      const completed = run && !signal.aborted ? await selection.finish(pending, run, signal) : result;
+
+      // 只在本次采集交付图像或已成功钉图后通知一次，编辑与再次导出均不触发。
+      if ((completed || pinned) && !signal.aborted) {
+        host.onCaptured?.();
       }
 
-      return result;
+      return completed;
     } catch (error) {
       if (signal.aborted) {
         return;

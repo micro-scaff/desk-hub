@@ -1,4 +1,4 @@
-/** 创建独立的透明宠物层，桌面输入始终交给下方窗口。 */
+/** 猫狗共用透明浮层，避免在系统窗口总览里单独占位。 */
 import {
   BrowserWindow
 } from "electron";
@@ -26,6 +26,8 @@ export default function createPet(bounds: Rectangle, host: IPetWindowHost): Brow
     backgroundColor: "#00000000",
     frame: false,
     focusable: false,
+    acceptFirstMouse: true,
+    hiddenInMissionControl: true,
     hasShadow: false,
     resizable: false,
     movable: false,
@@ -35,7 +37,9 @@ export default function createPet(bounds: Rectangle, host: IPetWindowHost): Brow
     alwaysOnTop: true
   });
 
-  win.setIgnoreMouseEvents(true);
+  win.setIgnoreMouseEvents(true, {
+    forward: true
+  });
   host.loadWindow(win, "pets");
 
   return win;

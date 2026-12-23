@@ -6,6 +6,9 @@ import {
 } from "node:util";
 
 import {
+  mergeHome
+} from "@/modules/pets/domain";
+import {
   defaultSettings,
   normalizeShortcut
 } from "@/settings/schema";
@@ -132,7 +135,9 @@ export default function planImport(base: ISnapshot, file: ICsvSnapshot, name: st
     });
   }
 
-  const petUpdate = file.pets && base.pets && !isDeepStrictEqual(file.pets, base.pets);
+  const pets = mergeHome(base.pets, file.pets, Date.now());
+
+  const petUpdate = file.pets && base.pets && !isDeepStrictEqual(pets, base.pets);
 
   items.push({
     key: "settings",
@@ -160,7 +165,7 @@ export default function planImport(base: ISnapshot, file: ICsvSnapshot, name: st
       calendar: calendar.values,
       notes: notes.values,
       settings,
-      pets: file.pets ?? base.pets
+      pets
     }
   };
 }

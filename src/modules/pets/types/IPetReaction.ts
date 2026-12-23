@@ -1,11 +1,15 @@
-/** 庭院里短暂显示的宠物动作和互动气泡。 */
 import type TCareAction from "./TCareAction";
 import type TPetKind from "./TPetKind";
 
+/**
+ * 仅在当前会话展示的互动反馈，庭院和桌面共用同一个结束时间戳。
+ */
 interface IPetReaction {
   kind: TPetKind;
   pose: TCareAction;
-  message: string;
+  until: number;
+  gain: number;
+  advanced: boolean;
 }
 
 export type { IPetReaction as default };

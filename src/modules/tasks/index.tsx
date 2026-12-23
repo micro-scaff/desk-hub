@@ -56,7 +56,7 @@ export default function Tasks(): React.JSX.Element {
 
   const {
     current, newFormKey, preview, edit, finish
-  } = useTaskEditor(items);
+  } = useTaskEditor(items, busy);
 
   const keyword = query.trim().toLowerCase();
 

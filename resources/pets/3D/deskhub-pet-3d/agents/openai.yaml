@@ -1,0 +1,3 @@
+interface:
+  display_name: "DeskHub 立体宠物"
+  short_description: "用 Three.js 构建桌面猫狗，调整材质和关节并导出透明预览"

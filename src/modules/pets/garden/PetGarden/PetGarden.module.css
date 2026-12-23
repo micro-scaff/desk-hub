@@ -3,7 +3,7 @@
   flex: 1;
   position: relative;
   border-radius: 22px;
-  background: #c7eec0 url("../../assets/garden.webp") center / cover no-repeat;
+  background: #c7eec0 url("../../../../../resources/pets/图片/庭院/garden.webp") center / cover no-repeat;
   min-height: 250px;
   overflow: hidden;
   isolation: isolate;
@@ -73,7 +73,8 @@
 
 .pet {
   position: absolute;
-  bottom: 12%;
+  bottom: 8%;
+  aspect-ratio: 1;
   left: 50%;
   border-radius: 40%;
   width: min(64cqh, 35cqw);
@@ -126,12 +127,13 @@
 
 .bubble:not(:empty) {
   position: absolute;
-  top: 66px;
+  top: 16px;
   left: 50%;
   padding: 8px 16px;
   border-radius: 20px;
   box-shadow: 0 3px 12px #26351f18;
   background: white;
+  max-width: 48%;
   font-size: 13px;
   font-weight: 550;
   color: #473456;

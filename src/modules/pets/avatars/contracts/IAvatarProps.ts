@@ -9,9 +9,14 @@ import type {
 interface IAvatarProps {
   kind: TPetKind;
   stage: 0 | 1 | 2;
-  pose: "idle" | "run" | TCareAction;
+  pose: "idle" | "run" | "pet" | "stretch" | TCareAction;
   facing?: "left" | "right";
   paused?: boolean;
+  parameters?: unknown;
+  onError?: (message: string) => void;
+  onReady?: () => void;
+  reduced?: boolean;
+  preview?: boolean;
   scene: "desktop" | "garden";
 }
 

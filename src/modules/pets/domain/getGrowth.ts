@@ -3,6 +3,10 @@ import {
   clamp
 } from "@/shared/utils/geometry";
 
+import type {
+  IPet,
+  IPetUsage
+} from "../types";
 import petRules from "./petRules";
 
 interface IGrowth {
@@ -14,11 +18,15 @@ interface IGrowth {
 
 /**
  * 计算当前阶段进度，成年后保留满格的进度条。
- * @param xp 宠物累计获得的经验值。
+ * @param pet 当前宠物及旧版成年资格。
+ * @param usage 猫狗共享的使用记录。
  * @returns 阶段编号、显示名称、本阶段经验与本阶段所需经验。
  */
-/** 将累计经验换算为成长阶段及本阶段进度。 */
-export default function getGrowth(xp: number): IGrowth {
+export default function getGrowth(pet: IPet, usage: IPetUsage): IGrowth {
+  const {
+    xp
+  } = pet;
+
   const {
     growing, adult
   } = petRules;
@@ -32,7 +40,7 @@ export default function getGrowth(xp: number): IGrowth {
     };
   }
 
-  const mature = xp >= adult;
+  const mature = xp >= adult && (pet.legacyAdult || usage.days.length >= petRules.activeDays);
 
   return {
     stage: mature ? 2 : 1,

@@ -33,8 +33,12 @@ interface ISession {
   plan: ReturnType<typeof createRenamePlan>;
 }
 
-/** 每个窗口只保留当前批次，重新选文件或提交后轮换操作凭据，防止陈旧预览被执行。 */
-export default function registerRename(): void {
+/**
+ * 每个窗口只保留当前批次，重新选文件或提交后轮换操作凭据。
+ * @param onCommitted 整批文件重命名成功后的通知。
+ * @returns {void} 无返回值。
+ */
+export default function registerRename(onCommitted?: () => void): void {
   const sessions = new WeakMap<WebContents, ISession>();
 
   const pending = new WeakSet<WebContents>();
@@ -137,7 +141,11 @@ export default function registerRename(): void {
         return;
       }
 
-      return update(sender, await commitNames(files, names), previous);
+      const batch = update(sender, await commitNames(files, names), previous);
+
+      onCommitted?.();
+
+      return batch;
     });
   });
 }

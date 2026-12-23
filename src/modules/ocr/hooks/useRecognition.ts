@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useRef,
   useState
 } from "react";
 
@@ -35,6 +36,12 @@ interface IRecognition {
  * @returns 当前输入、识别结果及操作
  */
 export function useRecognition(incoming?: IImageInput): IRecognition {
+
+  // 由截图转入的图像已经计入本轮操作，旋转和重新识别同一张图也不重复通知。
+  const completedRef = useRef(new WeakSet(incoming ? [
+    incoming.blob
+  ] : []));
+
   const [
     input,
     setInput
@@ -105,6 +112,11 @@ export function useRecognition(incoming?: IImageInput): IRecognition {
 
         if (current) {
           if (result.trim()) {
+            if (!completedRef.current.has(blob)) {
+              completedRef.current.add(blob);
+              window.deskHub.toolCompleted();
+            }
+
             setText(result);
             setEdited(false);
           } else {

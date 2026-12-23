@@ -10,6 +10,7 @@ import type {
 import onDocumentNavigation from "@/platform/windows/onDocumentNavigation";
 
 import createPet from "./createPet";
+import watchSleep from "./watchSleep";
 import watchCursor from "./watchCursor";
 import type IPetWindowHost from "./IPetWindowHost";
 
@@ -24,7 +25,7 @@ interface IDesktop {
  * 管理桌面窗口从创建、就绪到关闭的完整生命周期。
  * @param main 用于确定目标显示器的主窗口。
  * @param host 应用提供的窗口隔离配置和页面加载方法。
- * @param failed 浮层异常关闭时通知养成页更新开关。
+ * @param failed 浮层异常关闭时通知庭院显示重试入口。
  * @returns 桌面窗口的启停、读取与临时隐藏接口。
  */
 export default function createDesktop(main: BrowserWindow, host: IPetWindowHost, failed: () => void): IDesktop {
@@ -32,7 +33,9 @@ export default function createDesktop(main: BrowserWindow, host: IPetWindowHost,
 
   let ready = false;
 
-  let capturing = false;
+  const pauses = new Set<AbortSignal>();
+
+  watchSleep(hideForCapture);
 
   /**
    * 根据当前显示器重新计算可活动区域。
@@ -69,7 +72,7 @@ export default function createDesktop(main: BrowserWindow, host: IPetWindowHost,
    * @returns {void} 无返回值。
    */
   function show(): void {
-    if (current && ready && !capturing) {
+    if (current && ready && pauses.size === 0) {
       current.showInactive();
     }
   }
@@ -143,7 +146,7 @@ export default function createDesktop(main: BrowserWindow, host: IPetWindowHost,
       main.off("moved", fit);
       main.off("resized", fit);
 
-      // 主动收起前已清除引用，只有意外关闭时才需要同步宠物开关。
+      // 主动收起前已清除引用，只有意外关闭时才提示重试。
       if (current === win) {
         current = undefined;
         ready = false;
@@ -158,9 +161,13 @@ export default function createDesktop(main: BrowserWindow, host: IPetWindowHost,
    * @returns 是否隐藏了可见窗口，供采集流程判断是否需要等待合成器刷新。
    */
   function hideForCapture(signal: AbortSignal): boolean {
-    capturing = true;
+    if (signal.aborted || pauses.has(signal)) {
+      return false;
+    }
+
+    pauses.add(signal);
     signal.addEventListener("abort", () => {
-      capturing = false;
+      pauses.delete(signal);
       show();
     }, {
       once: true

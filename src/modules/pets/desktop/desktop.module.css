@@ -17,7 +17,69 @@ body:has(.desktop) {
   position: absolute;
   top: 0;
   left: 0;
+  border-radius: 28%;
   max-width: min(100vw, 100vh);
+  cursor: grab;
   aspect-ratio: 1;
   will-change: transform;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+
+.walker > * {
+  pointer-events: none;
+}
+
+.walker[data-pet-grab] {
+  z-index: 1;
+  cursor: grabbing;
+}
+
+.menu {
+  display: flex;
+  position: fixed;
+  z-index: 5;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  width: 176px;
+  pointer-events: none;
+}
+
+.menu button {
+  flex: 1;
+  border-radius: 12px;
+  min-height: 36px;
+  font-size: 13px;
+  color: var(--text);
+  pointer-events: auto;
+}
+
+.menu button:hover {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.heart {
+  position: absolute;
+  top: 4%;
+  right: 5%;
+  width: 20%;
+  height: 20%;
+  animation: heart 1.5s both;
+  fill: #ff6088;
+  color: white;
+}
+
+@keyframes heart {
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
 }

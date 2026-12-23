@@ -62,7 +62,7 @@ export default function TextResult({
 
         const name = items[0].file.name.replace(/\.pdf$/i, "");
 
-        if (await window.deskHub.saveFile(bytes, `${name}.txt`)) {
+        if (await window.deskHub.saveFile(bytes, `${name}.txt`, "copy")) {
           setStatus(t("pdf-text:saved"));
         }
       }

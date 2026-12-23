@@ -123,7 +123,13 @@ export function usePortrait(color: string): IPortrait {
       return window.deskHub.saveFile(await canvasPage(canvas, 152.4, 101.6), "证件照-6寸排版.pdf");
     }
 
-    return window.deskHub.saveImage(await canvasBytes(canvas, format), format);
+    const exported = await window.deskHub.saveImage(await canvasBytes(canvas, format), format);
+
+    if (exported) {
+      window.deskHub.toolCompleted();
+    }
+
+    return exported;
   }, [
     canvas,
     format

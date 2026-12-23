@@ -78,8 +78,13 @@ export default async function exportOffice(items: IOfficeItem[], output: IOffice
       });
     }
 
+    if (folder) {
+      task.signal.throwIfAborted();
+      saved = true;
+    }
+
     if (!multiple || folder) {
-      return Boolean(folder) || saved;
+      return saved;
     }
 
     task.signal.throwIfAborted();
@@ -90,7 +95,7 @@ export default async function exportOffice(items: IOfficeItem[], output: IOffice
     }));
   } finally {
     if (folder) {
-      await office.endFolder(folder);
+      await office.endFolder(folder, saved);
     }
   }
 }

@@ -17,6 +17,8 @@ function events() {
 
 const app = events();
 
+const powerMonitor = events();
+
 const screen = events();
 
 screen.getDisplayMatching = bounds => {
@@ -111,6 +113,7 @@ function BrowserWindow(options) {
 
 export {
   app,
+  powerMonitor,
   screen,
   ipcMain,
   data,

@@ -1,0 +1,73 @@
+/* 毛色编辑统一使用系统取色器，标记和颜色可通过键盘单独调整。 */
+.form {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.grid {
+  display: grid;
+  gap: 6px 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.row,
+.grid label,
+.grid > div {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  gap: 6px;
+}
+
+.grid > div,
+.row {
+  justify-content: space-between;
+}
+
+.form input[type="color"] {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  width: 40px;
+  height: 36px;
+  cursor: pointer;
+}
+
+.form input[type="color"]::-webkit-color-swatch {
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+}
+
+.form input:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.form input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.form select {
+  padding: 6px 10px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  min-height: 36px;
+  font-size: 13px;
+  color: inherit;
+}
+
+.form .grid button {
+  padding-inline: 4px;
+  font-size: 13px;
+}
+
+.form output {
+  min-width: 36px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

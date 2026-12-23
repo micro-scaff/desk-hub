@@ -87,7 +87,7 @@ export default function PetCare({
               type="button"
               disabled={busy || Boolean(reason)}
               title={reason || title}
-              aria-label={title}
+              aria-label={reason ? `${title}，${reason}` : title}
               onClick={() => {
                 care(action);
               }}>

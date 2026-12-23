@@ -80,6 +80,7 @@ export default function useTextActions(title: string, output: string, input: str
     try {
       if (action === "copy") {
         await window.deskHub.copyText(output);
+        window.deskHub.toolCompleted();
         setMessage("已复制结果");
       } else if (action === "save") {
         const bytes = new TextEncoder().encode([

@@ -21,22 +21,27 @@ import type {
 import {
   validNotes
 } from "../utils";
-
-interface IHost {
-  main: BrowserWindow;
-  create: (pinned: boolean) => BrowserWindow;
-}
+import type INoteHost from "./INoteHost";
 
 interface INoteWindows {
   isNoteOpen: (id: string) => boolean;
   isNoteWindow: (sender: WebContents) => boolean;
 }
 
-/** 同一便签仅开一个编辑窗口。按发送窗口查找记录，不接受任意编号的跨窗口写入。 */
+/**
+ * 每张便签只使用一个窗口，按发送窗口查找记录。
+ * @param host 应用提供的窗口和通知。
+ * @param host.main 主窗口。
+ * @param host.create 创建便签窗口。
+ * @param host.onEdited 每次聚焦编辑后的首次正文保存通知。
+ * @returns 当前便签与窗口检查方法。
+ */
 export function registerNotes({
-  main, create
-}: IHost): INoteWindows {
+  main, create, onEdited
+}: INoteHost): INoteWindows {
   const windows = new Map<string, BrowserWindow>();
+
+  const edited = new WeakSet<WebContents>();
 
   function list(): INote[] {
     const items = readData("notes") ?? [];
@@ -110,6 +115,13 @@ export function registerNotes({
     const win = create(item.pinned);
 
     windows.set(item.id, win);
+
+    if (onEdited) {
+      win.on("focus", () => {
+        edited.delete(win.webContents);
+      });
+    }
+
     win.once("closed", () => {
       windows.delete(item.id);
     });
@@ -138,6 +150,12 @@ export function registerNotes({
     save(list().map(item => {
       return item.id === note.id ? updated : item;
     }));
+
+    // 同一轮便签编辑只在首次保存正文变化时通知，置顶或配色操作不计。
+    if (onEdited && note.text !== updated.text && !edited.has(event.sender)) {
+      edited.add(event.sender);
+      onEdited();
+    }
 
     if (note.pinned !== updated.pinned) {
       windows.get(note.id)?.setAlwaysOnTop(updated.pinned);

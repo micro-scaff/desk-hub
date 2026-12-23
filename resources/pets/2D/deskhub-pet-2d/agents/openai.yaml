@@ -1,0 +1,3 @@
+interface:
+  display_name: "DeskHub 卡通宠物"
+  short_description: "用本地 Canvas 绘制卡通猫狗，调整花色、动作并导出透明预览"
