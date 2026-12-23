@@ -8,19 +8,12 @@ import type {
 import type IAvatarProps from "../contracts/IAvatarProps";
 import careDuration from "../domain/careDuration";
 import animateRoute from "./animateRoute";
+import type IRoamingController from "./IRoamingController";
+import planDestination from "./planDestination";
 import planQuiet from "./planQuiet";
 import planRun from "./planRun";
+import roamDelay from "./roamDelay";
 import roamTransform from "./roamTransform";
-
-type TMotion = Pick<IAvatarProps, "pose" | "facing" | "paused" | "gait">;
-
-interface IController {
-  react: (pose: IAvatarProps["pose"], duration?: number) => void;
-  hover: (inside: boolean) => void;
-  drag: (position: IPoint) => void;
-  drop: () => void;
-  stop: () => void;
-}
 
 /**
  * 拖动重新设置漫游起点，悬停和照顾独立控制何时可以出发。
@@ -31,9 +24,10 @@ interface IController {
  * @returns 本次漫游的交互与释放接口。
  */
 export default function startRoaming(
-    element: HTMLElement, kind: TPetKind, update: (motion: TMotion) => void,
+    element: HTMLElement, kind: TPetKind,
+    update: (motion: Pick<IAvatarProps, "pose" | "facing" | "paused" | "gait">) => void,
     mode: "quiet" | "active" | "fixed" = "quiet"
-): IController {
+): IRoamingController {
   let position = {
     x: kind === "cat" ? 0 : 1,
     y: 1
@@ -47,7 +41,7 @@ export default function startRoaming(
 
   let feedback: number | undefined;
 
-  let inside = false;
+  let inside: boolean | "hold" = false;
 
   let dragging = false;
 
@@ -56,16 +50,10 @@ export default function startRoaming(
   let reaction: IAvatarProps["pose"] | undefined;
 
   function wait(first = false): void {
-
-    // 两只宠物首次出发时间错开，后续各自随机停留。
-    const base = first && kind === "dog" ? 46_000 : 30_000;
-
-    const quiet = base + Math.random() * (first ? 14_000 : 30_000);
-
     departure = window.setTimeout(() => {
       departure = undefined;
       sync();
-    }, mode === "quiet" ? quiet : 1400 + Math.random() * 2400);
+    }, roamDelay(kind, mode, first));
   }
 
   function clearRoute(): void {
@@ -79,14 +67,16 @@ export default function startRoaming(
     }
   }
 
-  function run(): void {
+  function run(target?: IPoint): void {
     const width = window.innerWidth - element.offsetWidth;
 
     const height = window.innerHeight - element.offsetHeight;
 
-    const path = mode === "quiet"
-      ? planQuiet(kind, position, width, element.offsetWidth, anchor)
-      : planRun(kind, position, width, height);
+    const path = target ? planDestination(element, target, width, height) : automatic(width, height);
+
+    if (target) {
+      clearRoute();
+    }
 
     if (mode === "quiet" && path.end.x === position.x) {
       wait();
@@ -94,11 +84,10 @@ export default function startRoaming(
       return;
     }
 
-    position = path.end;
     ({
-      facing
+      end: position, facing
     } = path);
-    route = animateRoute(element, path, width, height);
+    route = animateRoute(element, path, width, height, Boolean(target));
 
     route.movement.onfinish = () => {
       element.style.transform = roamTransform(position);
@@ -108,8 +97,14 @@ export default function startRoaming(
     };
   }
 
+  function automatic(width: number, height: number): ReturnType<typeof planRun> {
+    return mode === "quiet"
+      ? planQuiet(kind, position, width, element.offsetWidth, anchor)
+      : planRun(kind, position, width, height);
+  }
+
   function sync(): void {
-    const blocked = dragging || inside || Boolean(reaction) || mode === "fixed";
+    const blocked = dragging || inside === "hold" || (inside && !route?.directed) || Boolean(reaction) || mode === "fixed";
 
     const movement = route?.movement;
 
@@ -127,7 +122,7 @@ export default function startRoaming(
       facing,
       gait: route?.gait,
       pose: reaction ?? (route && !blocked ? "run" : "idle"),
-      paused: (dragging || inside) && !reaction
+      paused: blocked && !reaction && Boolean(dragging || inside)
     });
   }
 
@@ -140,6 +135,14 @@ export default function startRoaming(
   sync();
 
   return {
+    moveTo: target => {
+      if (mode !== "active" || dragging || reaction || inside === "hold") {
+        return;
+      }
+
+      run(target);
+      sync();
+    },
     drag: next => {
       position = next;
       element.style.transform = roamTransform(position);
@@ -186,7 +189,6 @@ export default function startRoaming(
       }, duration);
     },
     stop: () => {
-      dragging = false;
       clearRoute();
       window.clearTimeout(feedback);
     }

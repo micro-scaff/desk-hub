@@ -77,7 +77,7 @@ top: number;}>();
 
       const near = box && x >= box.left - 8 && x <= box.right + 8 && y >= box.top - 12 && y <= box.bottom + 12;
 
-      controllerRef.current?.hover(Boolean(document.hidden || notice || over || near));
+      controllerRef.current?.hover(document.hidden || notice ? "hold" : Boolean(over || near));
 
       if (dragging || !enabled || notice || (!over && !near)) {
         clear();
@@ -92,12 +92,12 @@ top: number;}>();
     };
 
     const refresh = (): void => {
-      controllerRef.current?.hover(document.hidden || notice);
+      controllerRef.current?.hover(document.hidden || notice ? "hold" : false);
       clear();
     };
 
     document.addEventListener("visibilitychange", refresh);
-    controllerRef.current?.hover(document.hidden || notice);
+    controllerRef.current?.hover(document.hidden || notice ? "hold" : false);
     const off = window.deskHub.pets.onCursor(hover);
 
     return () => {

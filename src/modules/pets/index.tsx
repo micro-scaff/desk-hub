@@ -62,8 +62,8 @@ export default function Pets({
             active={active}
             busy={busy}
             select={setKind}
-            interact={() => {
-              void update(kind, "interaction");
+            interact={action => {
+              void update(kind, action);
             }} />
         )}
 

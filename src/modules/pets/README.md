@@ -13,6 +13,7 @@
 | 成长与达标               | [成长阶段](domain/getGrowth.ts)                                                    | `stages` 控制阶段门槛，`usage` 控制每日使用要求                              |
 | 随机提醒与漏喂扣分       | [提示选择](reminders/main/CarePrompts.ts) · [宽限期](reminders/main/careStatus.ts) | `reminders` 中的间隔、阈值、`feedGraceSeconds` 和 `missedFeedXp`             |
 | 桌面大小                 | [大小选项](settings/DesktopSize.tsx) · [桌面角色](desktop/Walker.tsx)              | 阶段基础尺寸乘以单宠缩放比例。调整可选范围时同步检查预览、IPC 校验和旧档解析 |
+| 右键移动                 | [监听开关](main/watchDestination.ts) · [落点路线](desktop/planDestination.ts)      | 按宠物保存 `rightClickMove`，仅活泼模式响应，默认关闭                        |
 | 桌面位置、拖拽、点击穿透 | [漫游调度](desktop/startRoaming.ts) · [拖拽](desktop/attachPetDrag.ts)             | 移动单只角色，共用浮层保持原位。空白处穿透，命中角色或按钮时接收输入         |
 | 走路方向与滑步           | [路线时钟](desktop/animateRoute.ts) · [姿态计算](utils/poseFrame.ts)               | 先检查位移和步态相位，再检查具体形象的脚部动画                               |
 | 形象选择、预览或保存失败 | [草稿](integration/useAvatarDraft.ts) · [统一宿主](integration/AvatarHost.tsx)     | 检查两种尺寸的就绪通知、配置版本、资源提交及写盘结果                         |
@@ -22,7 +23,7 @@
 - **启动**　[应用主进程](../../app/main/index.ts) 调用 `registerPets`。庭院由[工具注册表](../../app/registry/tools.tsx)加载，透明浮层由[渲染入口](../../app/renderer/index.tsx)加载。跨工具事项由[应用层](../../app/main/createAgenda.ts)传入。
 - **照顾**　庭院请求或通过令牌校验的气泡操作进入 `main/registerHome.ts`。主进程读取最新档案，结算消耗、动作和奖励，写盘成功后通过 `pets:changed` 通知两端。动画结束不重复发奖。
 - **换形象**　编辑器维护独立草稿。庭院和桌面尺寸的预览都就绪后才能保存。主进程先准备资源，再把形象合并进最新档案。临时降级保留用户首选和其他类型的配置。
-- **持久化**　用户数据目录下的 `modules/pets/data.json` 保存猫狗档案。成长值、外观、漫游和缩放按宠物独立保存，使用记录和提醒偏好共享。上传图片保存在同一用户数据目录下的 `resources/pets/image/<资源标识>/`。备份档案时需另外保留上传资源。
+- **持久化**　用户数据目录下的 `resources/pets/data.json` 保存猫狗档案。[存储层](../../platform/storage/readData.ts)首次读取时迁移旧文件 `modules/pets/data.json`，两份均存在时以新文件为准。成长值、外观、漫游和缩放按宠物独立保存，使用记录和提醒偏好共享。上传图片保存在同一用户数据目录下的 `resources/pets/image/<资源标识>/`。[CSV 导出](../../app/main/transfer/csv/encodeCsv.ts)和[导入合并](domain/mergeHome.ts)保留档案及资源标识。换机时另行复制 `resources/pets/image/`，避免覆盖新设备的 `data.json`。
 - **会话状态**　拖拽落点、未结束的照顾反馈和漏喂宽限期不写入养成档案。重新挂载时通过 `pets:reaction` 恢复剩余动作时间。补喂成功会取消该宠物的待扣分记录。
 
 ## 文件索引
@@ -65,19 +66,21 @@
 
 ### 主进程与桌面
 
-| 文件                                                                                                                                     | 职责                                                           |
-| ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| [main/index.ts](main/index.ts) [main/IPetWindowHost.ts](main/IPetWindowHost.ts)                                                          | 注册宠物服务，协调存储、广播及窗口启停，定义应用提供的窗口能力 |
-| [main/registerHome.ts](main/registerHome.ts)                                                                                             | 校验请求来源，处理档案读写、照顾、漏喂扣分、反应恢复和缩放     |
-| [main/registerAvatars.ts](main/registerAvatars.ts) [main/prepareSelection.ts](main/prepareSelection.ts)                                  | 图片暂存、读取、取消和保存 IPC，校验形象并提交资源             |
-| [main/createPet.ts](main/createPet.ts) [main/createDesktop.ts](main/createDesktop.ts)                                                    | 创建无焦点透明窗口，管理加载、显示、关闭与截图期间的隐藏       |
-| [main/registerDesktopCommands.ts](main/registerDesktopCommands.ts)                                                                       | 打开庭院、临时隐藏、恢复和浮层故障状态                         |
-| [main/watchCursor.ts](main/watchCursor.ts) [main/watchSleep.ts](main/watchSleep.ts)                                                      | 同步指针并控制窗口穿透，协调锁屏和休眠的嵌套暂停               |
-| [desktop/index.tsx](desktop/index.tsx) [desktop/desktop.module.css](desktop/desktop.module.css)                                          | 读取与订阅档案，挂载桌面角色后报告浮层就绪，定义浮层样式       |
-| [desktop/Walker.tsx](desktop/Walker.tsx) [desktop/useHover.ts](desktop/useHover.ts)                                                      | 装配单只宠物、尺寸、形象和气泡，处理悬停菜单与提醒优先级       |
-| [desktop/watchDesktopInput.ts](desktop/watchDesktopInput.ts) [desktop/attachPetDrag.ts](desktop/attachPetDrag.ts)                        | 判断命中区域，捕获指针、保留抓取偏移并清理拖拽状态             |
-| [desktop/startRoaming.ts](desktop/startRoaming.ts) [desktop/roamTransform.ts](desktop/roamTransform.ts)                                  | 调度移动和暂停，将归一化位置转换为可用区域内的坐标             |
-| [desktop/planQuiet.ts](desktop/planQuiet.ts) [desktop/planRun.ts](desktop/planRun.ts) [desktop/animateRoute.ts](desktop/animateRoute.ts) | 规划安静和活泼路线，按路程分配关键帧时间并提供步态相位         |
+| 文件                                                                                                                                                                     | 职责                                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [main/index.ts](main/index.ts) [main/IPetWindowHost.ts](main/IPetWindowHost.ts)                                                                                          | 注册宠物服务，协调存储、广播及窗口启停，定义应用提供的窗口能力                                                                                                                    |
+| [main/registerHome.ts](main/registerHome.ts)                                                                                                                             | 校验请求来源，处理档案读写、照顾、漏喂扣分、反应恢复和缩放                                                                                                                        |
+| [main/registerAvatars.ts](main/registerAvatars.ts) [main/prepareSelection.ts](main/prepareSelection.ts)                                                                  | 图片暂存、读取、取消和保存 IPC，校验形象并提交资源                                                                                                                                |
+| [main/createPet.ts](main/createPet.ts) [main/createDesktop.ts](main/createDesktop.ts)                                                                                    | 创建无焦点透明窗口，管理加载、显示、关闭与截图期间的隐藏                                                                                                                          |
+| [main/registerDesktopCommands.ts](main/registerDesktopCommands.ts)                                                                                                       | 打开庭院、临时隐藏、恢复和浮层故障状态                                                                                                                                            |
+| [main/watchCursor.ts](main/watchCursor.ts) [main/watchSleep.ts](main/watchSleep.ts)                                                                                      | 同步指针并控制窗口穿透，协调锁屏和休眠的嵌套暂停                                                                                                                                  |
+| [desktop/index.tsx](desktop/index.tsx) [desktop/desktop.module.css](desktop/desktop.module.css)                                                                          | 读取与订阅档案，挂载桌面角色后报告浮层就绪，定义浮层样式                                                                                                                          |
+| [desktop/Walker.tsx](desktop/Walker.tsx) [desktop/useHover.ts](desktop/useHover.ts)                                                                                      | 装配单只宠物、尺寸、形象和气泡，处理悬停菜单与提醒优先级                                                                                                                          |
+| [desktop/watchDesktopInput.ts](desktop/watchDesktopInput.ts) [desktop/attachPetDrag.ts](desktop/attachPetDrag.ts)                                                        | 判断命中区域，捕获指针、保留抓取偏移并清理拖拽状态                                                                                                                                |
+| [main/watchDestination.ts](main/watchDestination.ts) · [平台右键观察器](../../platform/pointer/watchRightClick.ts)                                                       | 仅在浮层可见且启用时观察右键。macOS 使用 [AppKit](../../platform/pointer/macRightClick.m)，Windows 使用系统 PowerShell 读取右键状态。坐标转换后通过 `pets:destination` 发送给桌面 |
+| [desktop/IRoamingController.ts](desktop/IRoamingController.ts) · [desktop/planDestination.ts](desktop/planDestination.ts) · [desktop/roamDelay.ts](desktop/roamDelay.ts) | 定义漫游控制接口，从当前位置规划右键路线，计算自动漫游停留时间                                                                                                                    |
+| [desktop/startRoaming.ts](desktop/startRoaming.ts) [desktop/roamTransform.ts](desktop/roamTransform.ts)                                                                  | 调度移动和暂停，将归一化位置转换为可用区域内的坐标                                                                                                                                |
+| [desktop/planQuiet.ts](desktop/planQuiet.ts) [desktop/planRun.ts](desktop/planRun.ts) [desktop/animateRoute.ts](desktop/animateRoute.ts)                                 | 规划安静和活泼路线，按路程分配关键帧时间并提供步态相位                                                                                                                            |
 
 ### 形象契约与集成
 

@@ -107,6 +107,23 @@ export const pets = {
   },
 
   /**
+   * 订阅当前工作区内的右键目标点。
+   * @param callback 使用浮层内的逻辑像素坐标。
+   * @returns 取消订阅的方法。
+   */
+  onDestination: (callback: (x: number, y: number) => void): (() => void) => {
+    const handler = (_event: IpcRendererEvent, x: number, y: number): void => {
+      callback(x, y);
+    };
+
+    ipcRenderer.on("pets:destination", handler);
+
+    return () => {
+      ipcRenderer.off("pets:destination", handler);
+    };
+  },
+
+  /**
    * 监听桌面浮层本地坐标，不改变鼠标穿透状态。
    * @param callback 根据坐标判断是否悬停。
    * @returns 取消订阅的方法。

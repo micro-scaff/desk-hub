@@ -19,6 +19,7 @@ extraResources:
     to: tray.png
 asarUnpack:
   - out/main/mac-fn.node
+  - out/main/mac-right-click.node
   - out/main/mac-capture.node
   - node_modules/onnxruntime-node/bin/**/*
   - node_modules/onnxruntime-web/dist/**/*
@@ -39,6 +40,7 @@ win:
   files:
     - out/**/*
     - "!out/main/mac-fn.node"
+    - "!out/main/mac-right-click.node"
     - "!out/main/mac-capture.node"
     - package.json
     - "!node_modules/onnxruntime-node/bin/napi-v6/darwin/**/*"

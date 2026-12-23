@@ -143,6 +143,8 @@
   "resume": "Resume pets",
   "silence": "Hide desktop pets for 30 minutes",
   "interaction": "Desktop interaction for {{name}}",
+  "rightClickMove": "Right-click to send {{name}} to a spot",
+  "rightClickHint": "Only in active roaming. Right-click anywhere in the work area on your pet’s screen. The usual context menu still opens.",
   "menuHint": "Hover for half a second to show Pet and Garden when enabled. You can always drag the pet.",
   "fixedMode": "Stay in place",
   "closePanel": "Close settings",

@@ -143,6 +143,8 @@
   "resume": "恢复桌面宠物",
   "silence": "隐藏桌面宠物 30 分钟",
   "interaction": "开启{{name}}的桌面互动",
+  "rightClickMove": "右键点击让{{name}}跑过去",
+  "rightClickHint": "仅在活泼漫游时生效。右键点击宠物所在屏幕的工作区，宠物会跑到点击位置。原有右键菜单仍会打开。",
   "menuHint": "开启后，悬停半秒显示「摸摸」和「打开庭院」。无论是否开启，都可以按住宠物拖动。",
   "fixedMode": "固定位置",
   "closePanel": "关闭设置",

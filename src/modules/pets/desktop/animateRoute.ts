@@ -3,6 +3,7 @@ import type planRun from "./planRun";
 import roamTransform from "./roamTransform";
 
 interface IRoute {
+  directed: boolean;
   movement: Animation;
   gait: NonNullable<IAvatarProps["gait"]>;
 }
@@ -14,9 +15,10 @@ interface IRoute {
  * @param path 规划的路线和预计耗时。
  * @param width 可移动宽度。
  * @param height 可移动高度。
+ * @param directed 右键指定的路线到达前忽略指针悬停。
  * @returns 合成器位移动画及渲染器共用的步态时钟。
  */
-export default function animateRoute(element: HTMLElement, path: ReturnType<typeof planRun>, width: number, height: number): IRoute {
+export default function animateRoute(element: HTMLElement, path: ReturnType<typeof planRun>, width: number, height: number, directed = false): IRoute {
   let distance = 0;
 
   const offsets = path.points.map((point, index) => {
@@ -48,6 +50,7 @@ export default function animateRoute(element: HTMLElement, path: ReturnType<type
   });
 
   return {
+    directed,
     movement,
     gait: {
       period,

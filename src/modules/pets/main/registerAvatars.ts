@@ -1,5 +1,4 @@
 import {
-  app,
   ipcMain
 } from "electron";
 import type {
@@ -7,8 +6,12 @@ import type {
 } from "electron";
 
 import {
-  join
+  dirname
 } from "node:path";
+
+import {
+  pathFor
+} from "@/platform/storage";
 
 import prepareSelection from "./prepareSelection";
 import createImages from "../image/main";
@@ -30,7 +33,7 @@ export default function registerAvatars(
     enabled: () => boolean, apply: (kind: TPetKind, avatar: IAvatarSelection) => void
 ): void {
   const images = createImages(() => {
-    return join(app.getPath("userData"), "resources", "pets");
+    return dirname(pathFor("pets"));
   });
 
   const owner = main.webContents;

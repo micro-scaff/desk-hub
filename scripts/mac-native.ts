@@ -14,6 +14,8 @@ import {
 export default function macNative(): Plugin {
   let enabled = false;
 
+  const pointer = resolve("src/platform/pointer/macRightClick.m");
+
   const source = resolve("src/platform/shortcuts/mac-fn.c");
 
   const capture = resolve("src/modules/screenshot/main/screens/macCapture.m");
@@ -32,6 +34,8 @@ export default function macNative(): Plugin {
       this.addWatchFile(source);
       // eslint-disable-next-line unicorn/no-this-outside-of-class -- 同步监听原生取屏模块。
       this.addWatchFile(capture);
+      // eslint-disable-next-line unicorn/no-this-outside-of-class -- 右键观察器随主进程重新构建。
+      this.addWatchFile(pointer);
     },
     writeBundle(output) {
       if (!enabled || !output.dir) {
@@ -51,6 +55,20 @@ export default function macNative(): Plugin {
         include
       ];
 
+      execFileSync("xcrun", [
+        ...options,
+        "-fobjc-arc",
+        "-fblocks",
+        "-framework",
+        "AppKit",
+        "-framework",
+        "CoreGraphics",
+        pointer,
+        "-o",
+        resolve(output.dir, "mac-right-click.node")
+      ], {
+        stdio: "inherit"
+      });
       execFileSync("xcrun", [
         ...options,
         "-std=c11",

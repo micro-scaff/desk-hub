@@ -42,10 +42,11 @@ export default function carePet(pet: IPet, action: TPetAction, now: number, name
     case "retry": {
       return current;
     }
+    case "rightClickMove":
     case "interaction": {
       return {
         ...current,
-        interaction: !current.interaction
+        [action]: current[action] !== true
       };
     }
     case "fixed":

@@ -8,6 +8,7 @@ import type IAvatarSelection from "../contracts/IAvatarSelection";
 interface IPet extends IPetStats {
   avatar?: IAvatarSelection;
   roamingMode?: "quiet" | "active" | "fixed";
+  rightClickMove?: boolean;
   interaction?: boolean;
   desktopScale?: number;
   name: string;

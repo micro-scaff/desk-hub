@@ -5,12 +5,16 @@ import type {
   BrowserWindow
 } from "electron";
 
+import watchDestination from "./watchDestination";
+
 /**
  * 空白处穿透，宠物本体和按钮可交互。指针静止时仍需定期检查经过的宠物。
  * @param win 宠物浮层。
  * @returns {void} 无返回值，窗口关闭时自动释放。
  */
 export default function watchCursor(win: BrowserWindow): void {
+  const syncDestination = watchDestination(win);
+
   let interactive = false;
 
   win.webContents.ipc.on("pets:hit", (_event, hit: boolean) => {
@@ -36,6 +40,7 @@ export default function watchCursor(win: BrowserWindow): void {
       return;
     }
 
+    syncDestination();
     const point = screen.getCursorScreenPoint();
 
     const bounds = win.getBounds();

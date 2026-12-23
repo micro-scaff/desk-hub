@@ -22,7 +22,7 @@ interface IProps {
   busy: boolean;
   failed?: boolean;
   until?: number;
-  interact: () => void;
+  interact: (action: "interaction" | "rightClickMove") => void;
   close: () => void;
 }
 
@@ -58,7 +58,9 @@ export default function PetSettings(props: IProps): JSX.Element {
           type="checkbox"
           disabled={busy}
           checked={Boolean(pet.interaction)}
-          onChange={interact} />
+          onChange={() => {
+            interact("interaction");
+          }} />
 
         {t("pets:interaction", {
           name: pet.name
@@ -67,6 +69,24 @@ export default function PetSettings(props: IProps): JSX.Element {
 
       <small>
         {t("pets:menuHint")}
+      </small>
+
+      <label className={styles.check}>
+        <input
+          type="checkbox"
+          disabled={busy}
+          checked={Boolean(pet.rightClickMove)}
+          onChange={() => {
+            interact("rightClickMove");
+          }} />
+
+        {t("pets:rightClickMove", {
+          name: pet.name
+        })}
+      </label>
+
+      <small>
+        {t("pets:rightClickHint")}
       </small>
 
       <DesktopSize

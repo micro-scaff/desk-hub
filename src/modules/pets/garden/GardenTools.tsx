@@ -32,7 +32,7 @@ interface IProps {
   active: boolean;
   busy: boolean;
   select: (kind: TPetKind) => void;
-  interact: () => void;
+  interact: (action: "interaction" | "rightClickMove") => void;
 }
 
 /**

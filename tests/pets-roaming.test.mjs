@@ -406,3 +406,97 @@ test("散步的落脚节奏随宠物尺寸变化，长大后同样距离迈步�
     controller.stop();
   }
 });
+
+test("活泼模式从当前显示位置改道，目标居中，边缘限位，到达后继续漫游", t => {
+  const {
+    element, movement
+  } = fixture(t);
+
+  const update = t.mock.fn();
+
+  const controller = startRoaming(element, "cat", update, "active");
+
+  element.getBoundingClientRect = () => {
+    return {
+      left: 651,
+      top: 381
+    };
+  };
+
+  controller.moveTo({
+    x: 0,
+    y: 899
+  });
+  assert.equal(movement.cancel.mock.callCount(), 1);
+  const [
+    frames
+  ] = element.animate.mock.calls.at(-1).arguments;
+
+  assert.equal(frames[0].transform, "translate(calc(50vw - 50%), calc(50vh - 50%))");
+  assert.equal(frames[1].transform, "translate(calc(0vw - 0%), calc(100vh - 100%))");
+  assert.equal(update.mock.calls.at(-1).arguments[0].facing, "left");
+  controller.hover(true);
+  assert.equal(movement.playState, "running");
+  controller.hover("hold");
+  assert.equal(movement.playState, "paused");
+  controller.hover(false);
+  assert.equal(movement.playState, "running");
+
+  element.getBoundingClientRect = () => {
+    return {
+      left: 0,
+      top: 762
+    };
+  };
+
+  controller.moveTo({
+    x: 720,
+    y: 450
+  });
+  assert.equal(movement.cancel.mock.callCount(), 2);
+  assert.equal(update.mock.calls.at(-1).arguments[0].facing, "right");
+  movement.onfinish();
+  assert.equal(element.style.transform, frames[0].transform);
+  controller.hover(false);
+  t.mock.timers.tick(4000);
+  assert.equal(element.animate.mock.callCount(), 4);
+  controller.stop();
+});
+
+test("安静、固定、照顾和拖动期间不响应右键目标", t => {
+  const {
+    element
+  } = fixture(t);
+
+  const point = {
+    x: 100,
+    y: 200
+  };
+
+  for (const mode of [
+    "quiet",
+    "fixed",
+    "active"
+  ]) {
+    const controller = startRoaming(element, "dog", t.mock.fn(), mode);
+
+    if (mode === "active") {
+      controller.react("feed");
+    }
+
+    const before = element.animate.mock.callCount();
+
+    controller.moveTo(point);
+    assert.equal(element.animate.mock.callCount(), before);
+    t.mock.timers.tick(61_000);
+    controller.drag({
+      x: 0.4,
+      y: 0.3
+    });
+    const count = element.animate.mock.callCount();
+
+    controller.moveTo(point);
+    assert.equal(element.animate.mock.callCount(), count);
+    controller.stop();
+  }
+});

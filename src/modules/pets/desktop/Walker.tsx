@@ -114,6 +114,25 @@ export default function Walker({
     kind
   ]);
 
+  useLayoutEffect(() => {
+    if (!pet.rightClickMove || mode !== "active" || notice) {
+      return;
+    }
+
+    return window.deskHub.pets.onDestination((x, y) => {
+      if (!document.hidden && !document.querySelector("[data-pet-grab]")) {
+        controllerRef.current?.moveTo({
+          x,
+          y
+        });
+      }
+    });
+  }, [
+    mode,
+    pet.rightClickMove,
+    notice
+  ]);
+
   const {
     menuRef, point
   } = useHover(anchorRef, controllerRef, Boolean(pet.interaction), Boolean(notice), mode);

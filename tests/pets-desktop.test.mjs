@@ -437,3 +437,28 @@ test("桌面缩放分宠物保存并广播，浮层和非法输入不能改写",
   });
   assert.equal(data.pets.cat.desktopScale, 150);
 });
+
+test("右键移动默认关闭，各宠物分别持久化，切换模式和开关不影响成长", t => {
+  const {
+    service, update, event
+  } = fixture(t);
+
+  service.setEnabled(true);
+  const home = ipcMain["pets:read"](event);
+
+  assert.equal(Boolean(home.cat.rightClickMove), false);
+  update("cat", "active");
+  assert.equal(Boolean(data.pets.cat.rightClickMove), false);
+  update("cat", "rightClickMove");
+  update("cat", "quiet");
+  assert.equal(ipcMain["pets:read"](event).cat.rightClickMove, true);
+  assert.equal(Boolean(data.pets.dog.rightClickMove), false);
+  update("cat", "rightClickMove");
+  assert.equal(data.pets.cat.rightClickMove, false);
+  assert.equal(data.pets.cat.xp, home.cat.xp);
+  assert.deepEqual(data.pets.usage, home.usage);
+  data.pets.cat.rightClickMove = "yes";
+  assert.throws(() => {
+    return ipcMain["pets:read"](event);
+  }, /格式有误/u);
+});
