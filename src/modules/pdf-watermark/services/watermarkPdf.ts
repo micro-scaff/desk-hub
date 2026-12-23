@@ -21,6 +21,8 @@ import type {
   IRunContext
 } from "@/shared/pdf/types";
 
+import visiblePageBox from "../utils/visiblePageBox";
+
 /** 只将水印绘制为透明图层。文档原有的文字、图片和矢量内容均保留。 */
 export default async function watermarkPdf(pdf: PDFDocument, pages: number[], mark: IWatermark, task: IRunContext): Promise<Uint8Array> {
   const layers = new Map<string, PDFImage>();
@@ -35,7 +37,7 @@ export default async function watermarkPdf(pdf: PDFDocument, pages: number[], ma
 
     const {
       x, y, width, height
-    } = page.getCropBox();
+    } = visiblePageBox(page);
 
     const angle = (page.getRotation().angle % 360 + 360) % 360;
 

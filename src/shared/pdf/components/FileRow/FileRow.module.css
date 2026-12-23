@@ -57,3 +57,16 @@
   width: 16px;
   height: 16px;
 }
+
+.row[data-selected="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.row .pick {
+  display: block;
+  width: 100%;
+  height: auto;
+  text-align: left;
+  color: var(--accent-text);
+}

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import planQuiet from "@/modules/pets/desktop/planQuiet";
 import planRun from "@/modules/pets/desktop/planRun";
 import startRoaming from "@/modules/pets/desktop/startRoaming";
 
@@ -103,6 +104,7 @@ test("连续互动暂停同一段动画，从原处恢复，回家后取消下�
   const poses = [];
 
   const controller = startRoaming({
+    style: {},
     offsetWidth: 110,
     offsetHeight: 110,
     animate
@@ -110,7 +112,7 @@ test("连续互动暂停同一段动画，从原处恢复，回家后取消下�
     pose
   }) => {
     poses.push(pose);
-  });
+  }, "active");
 
   controller.react("feed");
   t.mock.timers.tick(1000);
@@ -133,4 +135,109 @@ test("连续互动暂停同一段动画，从原处恢复，回家后取消下�
   t.mock.timers.tick(10_000);
   assert.equal(animate.mock.callCount(), 1);
   assert.equal(movement.cancel.mock.callCount(), 1);
+});
+
+test("默认安静漫游错开首次出发，悬停和照顾均结束才恢复，减少动态时始终静止", t => {
+  t.mock.timers.enable({
+    apis: [
+      "setTimeout"
+    ]
+  });
+  t.mock.method(Math, "random", () => {
+    return 0;
+  });
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: {
+      innerWidth: 1440,
+      innerHeight: 900,
+      setTimeout,
+      clearTimeout
+    }
+  });
+  t.after(() => {
+    delete globalThis.window;
+  });
+  const movement = {
+    playState: "running",
+    pause: () => {
+      movement.playState = "paused";
+    },
+    play: () => {
+      movement.playState = "running";
+    },
+    cancel: t.mock.fn()
+  };
+
+  const element = {
+    style: {},
+    offsetWidth: 138,
+    offsetHeight: 138,
+    animate: t.mock.fn(() => {
+      return movement;
+    })
+  };
+
+  const update = t.mock.fn();
+
+  const cat = startRoaming(element, "cat", update);
+
+  const dog = startRoaming({
+    ...element,
+    style: {}
+  }, "dog", update);
+
+  t.mock.timers.tick(29_999);
+  assert.equal(element.animate.mock.callCount(), 0);
+  cat.hover(true);
+  t.mock.timers.tick(1);
+  assert.equal(element.animate.mock.callCount(), 0);
+  cat.hover(false);
+  assert.equal(element.animate.mock.callCount(), 1);
+  cat.hover(true);
+  cat.react("feed");
+  t.mock.timers.tick(2000);
+  assert.equal(movement.playState, "paused");
+  cat.hover(false);
+  assert.equal(movement.playState, "running");
+  cat.stop();
+  t.mock.timers.tick(14_000);
+  assert.equal(element.animate.mock.callCount(), 2);
+  dog.stop();
+  const fixed = startRoaming(element, "cat", update, "fixed");
+
+  fixed.react("play");
+  assert.equal(update.mock.calls.at(-1).arguments[0].pose, "play");
+  t.mock.timers.tick(120_000);
+  assert.equal(update.mock.calls.at(-1).arguments[0].pose, "idle");
+  assert.equal(element.animate.mock.callCount(), 2);
+  fixed.stop();
+});
+
+test("安静模式在底边往返，窄屏不越界，每段不超过两个身位", () => {
+  for (const width of [
+    0,
+    100,
+    400,
+    3840
+  ]) {
+    for (const kind of [
+      "cat",
+      "dog"
+    ]) {
+      const start = {
+        x: kind === "cat" ? 0 : 1,
+        y: 1
+      };
+
+      const {
+        end
+      } = planQuiet(kind, start, width, 138);
+
+      assert.ok(end.x >= 0 && end.x <= 1);
+      assert.equal(end.y, 1);
+      assert.ok(Math.abs(end.x - start.x) * width <= 276);
+      assert.deepEqual(planQuiet(kind, end, width, 138).end, start);
+    }
+  }
 });

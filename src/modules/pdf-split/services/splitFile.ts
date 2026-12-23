@@ -20,7 +20,7 @@ import {
 export default async function splitFile(item: IQueueItem, range: string, individual: boolean, task: IRunContext): Promise<IFileResult> {
   const pages = pageNumbers(range, item.pages);
 
-  const source = await loadPdf(item.file);
+  const source = await loadPdf(item.file, item.pageTurns);
 
   task.signal.throwIfAborted();
   const name = `${fileName(item.file)}-拆分`;

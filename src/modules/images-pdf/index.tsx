@@ -2,6 +2,8 @@ import {
   useState
 } from "react";
 
+import RotateAll from "@/shared/components/ImageRotation/RotateAll";
+import rotateItems from "@/shared/utils/image/rotateItems";
 import t from "@/i18";
 import {
   Segments
@@ -50,8 +52,8 @@ export default function ImagesPdf({
       hint={t("images-pdf:eachImageOccupiesOnePageUseTheArrows")}
       action={t("images-pdf:createPDF")}
       convert={async task => {
-        const bytes = await buildPdf(job.items, task, (pdf, file) => {
-          return addImage(pdf, file, a4);
+        const bytes = await buildPdf(job.items, task, (pdf, file, item) => {
+          return addImage(pdf, file, a4, item.turns);
         });
 
         return {
@@ -68,6 +70,15 @@ export default function ImagesPdf({
           setA4(value === "a4");
           job.reset();
         }} />
+
+      {job.items.length > 0 && (
+        <RotateAll
+          items={job.items}
+          disabled={job.busy}
+          onRotate={step => {
+            job.update(rotateItems(job.items, step));
+          }} />
+      )}
     </PdfWorkspace>
   );
 }

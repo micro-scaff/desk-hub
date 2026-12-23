@@ -1,3 +1,6 @@
+import {
+  useState
+} from "react";
 import type {
   JSX,
   ReactNode
@@ -14,6 +17,7 @@ import {
 import type {
   usePdfJob
 } from "../../hooks";
+import PagePreview from "../PagePreview/PagePreview";
 import FileRow from "../FileRow/FileRow";
 import styles from "./FileQueue.module.css";
 
@@ -29,6 +33,21 @@ export default function FileQueue({
   const {
     items, add, busy, update, setError
   } = job;
+
+  const [
+    selected,
+    setSelected
+  ] = useState("");
+
+  const merging = job.input === "pdfs";
+
+  const current = items.find(item => {
+    return item.id === selected;
+  }) ?? items[0];
+
+  if (merging && current && current.id !== selected) {
+    setSelected(current.id);
+  }
 
   const images = job.input === "images";
 
@@ -65,11 +84,14 @@ export default function FileQueue({
         <>
           <ol
             className={styles.list}
+            data-merging={merging}
             data-multiple={multiple}>
             {items.map((item, index) => {
               return (
                 <FileRow
                   key={item.id}
+                  select={merging ? setSelected : undefined}
+                  active={merging && item === current}
                   index={index}
                   images={images}
                   items={items}
@@ -78,6 +100,13 @@ export default function FileQueue({
               );
             })}
           </ol>
+
+          {merging && (
+            <PagePreview
+              key={current.id}
+              item={current}
+              rotation={job} />
+          )}
 
           {children}
         </>

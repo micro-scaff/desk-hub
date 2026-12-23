@@ -1,4 +1,3 @@
-/** 将位移交给合成器，只有停下、起跑、互动时才触发角色姿势更新。 */
 import type {
   IPoint
 } from "@/shared/utils/geometry";
@@ -7,130 +6,181 @@ import type {
   TCareAction,
   TPetKind
 } from "../types";
+import type IAvatarProps from "../avatars/contracts/IAvatarProps";
+import planQuiet from "./planQuiet";
 import planRun from "./planRun";
 
-interface IMotion {
-  facing: "left" | "right";
-  pose: "run" | "idle" | TCareAction;
-}
+type TMotion = Pick<IAvatarProps, "pose" | "facing" | "paused">;
 
 interface IController {
   react: (pose: TCareAction) => void;
+  hover: (inside: boolean) => void;
   stop: () => void;
 }
 
 /**
- * 计算相对位移，窗口尺寸或成长阶段变化时由浏览器按新尺寸重新定位。
- * @param point 横纵坐标均在 0 到 1 之间的位置。
- * @returns 对应的位移动画关键帧。
+ * 以可移动区域的比例定位，工作区或成长尺寸变化时仍保持在屏内。
+ * @param point 归一化的落脚位置。
+ * @param point.x 水平方向比例。
+ * @param point.y 垂直方向比例。
+ * @returns 合成器使用的位移。
  */
-function frame(point: IPoint): Keyframe {
-  const x = point.x * 100;
-
-  const y = point.y * 100;
-
-  return {
-    transform: `translate(calc(${x}vw - ${x}%), calc(${y}vh - ${y}%))`
-  };
+function transform({
+  x, y
+}: IPoint): string {
+  return `translate(calc(${x * 100}vw - ${x * 100}%), calc(${y * 100}vh - ${y * 100}%))`;
 }
 
 /**
- * 在往返跑动间穿插休息，收到互动时短暂停在原地，随后继续原路线。
- * @param element 只负责定位的宠物容器，角色内部可独立播放动画。
- * @param kind 宠物种类，用于确定出生位置和运动路线。
- * @param update 更新朝向和姿势。
- * @returns 响应养成操作和销毁动画的控制方法。
+ * 分离出发与互动计时，悬停、照顾重叠时等待两者都结束再恢复原路线。
+ * @param element 负责位移的容器。
+ * @param kind 宠物身份。
+ * @param update 切换角色姿势与朝向。
+ * @param mode 漫游方式，减少动态时固定在角落。
+ * @returns 本次漫游的交互与释放接口。
  */
-export default function startRoaming(element: HTMLElement, kind: TPetKind, update: (motion: IMotion) => void): IController {
-  const initial = {
-    x: kind === "cat" ? 0.08 : 0.92,
-    y: 0.82
+export default function startRoaming(
+    element: HTMLElement, kind: TPetKind, update: (motion: TMotion) => void,
+    mode: "quiet" | "active" | "fixed" = "quiet"
+): IController {
+  let position = {
+    x: kind === "cat" ? 0 : 1,
+    y: 1
   };
 
-  let path: ReturnType<typeof planRun>;
+  let facing: "left" | "right" = kind === "cat" ? "right" : "left";
 
-  let movement: Animation;
+  let movement: Animation | undefined;
 
-  let timer: number;
+  let departure: number | undefined;
+
+  let feedback: number | undefined;
+
+  let inside = false;
+
+  let reaction: TCareAction | undefined;
 
   /**
-   * 继续播放被打断的跑动，或从上次停留位置开始下一段。
+   * 两只宠物首段等待时间错开，后续各自随机停留。
+   * @param first 是否首次出发。
+   * @returns {void} 无返回值。
+   */
+  function wait(first = false): void {
+    const base = first && kind === "dog" ? 46_000 : 30_000;
+
+    const quiet = base + Math.random() * (first ? 14_000 : 30_000);
+
+    departure = window.setTimeout(() => {
+      departure = undefined;
+      sync();
+    }, mode === "quiet" ? quiet : 1400 + Math.random() * 2400);
+  }
+
+  /**
+   * 已到终点时将位移交还给容器，避免保留已完成的动画。
+   * @returns {void} 无返回值。
+   */
+  function finish(): void {
+    element.style.transform = transform(position);
+    movement?.cancel();
+    movement = undefined;
+    wait();
+    sync();
+  }
+
+  /**
+   * 当前没有等待或暂停条件时才创建下一段路线。
    * @returns {void} 无返回值。
    */
   function run(): void {
-    if (movement?.playState === "paused") {
+    const width = window.innerWidth - element.offsetWidth;
+
+    const height = window.innerHeight - element.offsetHeight;
+
+    const path = mode === "quiet"
+      ? planQuiet(kind, position, width, element.offsetWidth)
+      : planRun(kind, position, width, height);
+
+    if (mode === "quiet" && path.end.x === position.x) {
+      wait();
+
+      return;
+    }
+
+    position = path.end;
+    ({
+      facing
+    } = path);
+    movement = element.animate(path.points.map(point => {
+      return {
+        transform: transform(point)
+      };
+    }), {
+      duration: path.duration,
+      easing: "cubic-bezier(0.27, 0.1, 0.73, 0.9)",
+      fill: "forwards"
+    });
+    movement.onfinish = finish;
+  }
+
+  /**
+   * 按交互优先级同步位移与角色动作。
+   * @returns {void} 无返回值。
+   */
+  function sync(): void {
+    const blocked = inside || Boolean(reaction) || mode === "fixed";
+
+    if (blocked) {
+      if (movement?.playState === "running") {
+        movement.pause();
+      }
+    } else if (movement?.playState === "paused") {
       movement.play();
-    } else {
-      movement?.cancel();
-      const width = window.innerWidth - element.offsetWidth;
-
-      const height = window.innerHeight - element.offsetHeight;
-
-      path = planRun(kind, path?.end ?? initial, width, height);
-      const frames = path.points.map(point => {
-        return frame(point);
-      });
-
-      movement = element.animate(frames, {
-        duration: path.duration,
-        easing: "cubic-bezier(0.27, 0.1, 0.73, 0.9)",
-        fill: "forwards"
-      });
+    } else if (!movement && departure === undefined) {
+      run();
     }
 
     update({
-      facing: path.facing,
-      pose: "run"
+      facing,
+      pose: reaction ?? (movement && !blocked ? "run" : "idle"),
+      paused: mode === "fixed" || (inside && !reaction)
     });
-    movement.onfinish = pause;
   }
 
-  /**
-   * 每段结束后等待一会儿，两只宠物各自决定下一次出发时间。
-   * @returns {void} 无返回值。
-   */
-  function pause(): void {
-    update({
-      facing: path.facing,
-      pose: "idle"
-    });
-    timer = window.setTimeout(run, 1400 + Math.random() * 2400);
+  element.style.transform = transform(position);
+
+  if (mode === "quiet") {
+    wait(true);
   }
 
-  /**
-   * 连续互动只保留最近一次动作的恢复计时。
-   * @param pose 由养成页发起的喂食、玩耍或休息动作。
-   * @returns {void} 无返回值。
-   */
-  function react(pose: TCareAction): void {
-    window.clearTimeout(timer);
-    movement.onfinish = null;
-
-    if (movement.playState === "running") {
-      movement.pause();
-    }
-
-    update({
-      facing: path.facing,
-      pose
-    });
-    timer = window.setTimeout(run, 2000);
-  }
-
-  /**
-   * 宠物回家或窗口卸载后销毁位移与待执行的回调。
-   * @returns {void} 无返回值。
-   */
-  function stop(): void {
-    window.clearTimeout(timer);
-    movement.onfinish = null;
-    movement.cancel();
-  }
-
-  run();
+  sync();
 
   return {
-    react,
-    stop
+    hover: next => {
+      if (inside === next) {
+        return;
+      }
+
+      inside = next;
+      sync();
+    },
+    react: pose => {
+      window.clearTimeout(feedback);
+      reaction = pose;
+      sync();
+      feedback = window.setTimeout(() => {
+        reaction = undefined;
+        sync();
+      }, 2000);
+    },
+    stop: () => {
+      window.clearTimeout(departure);
+      window.clearTimeout(feedback);
+
+      if (movement) {
+        movement.onfinish = null;
+        movement.cancel();
+      }
+    }
   };
 }

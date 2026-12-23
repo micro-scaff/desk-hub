@@ -51,12 +51,14 @@
 }
 
 .actor[data-pose="run"] .sprite {
+  top: 6%;
+  bottom: -6%;
   background-image: url("../../assets/running.webp");
   animation: stride 0.42s steps(4) infinite;
 }
 
 .actor[data-pose="run"]::before {
-  bottom: 4%;
+  bottom: 0;
   animation: shadow 0.42s ease-in-out infinite;
 }
 
@@ -108,8 +110,21 @@
   }
 }
 
+.actor[data-paused="true"] .sprite,
+.actor[data-paused="true"] .stars,
+.actor[data-paused="true"]::before {
+  animation-play-state: paused;
+}
+
+/* 桌面图集按主体面积校准，庭院仍使用原有尺寸。 */
+.actor[data-scene="desktop"]:not([data-pose="run"]) {
+  scale: 0.8;
+  transform-origin: bottom center;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .actor:not([data-pose="run"]) .sprite,
+  .actor .sprite,
+  .actor::before,
   .stars {
     animation: none;
   }

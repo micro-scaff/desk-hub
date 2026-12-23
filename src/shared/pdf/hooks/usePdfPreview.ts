@@ -1,6 +1,7 @@
 import {
   useEffect,
   useRef,
+  useMemo,
   useState,
   useLayoutEffect
 } from "react";
@@ -8,6 +9,7 @@ import type {
   RefObject
 } from "react";
 
+import drawOriented from "@/shared/utils/image/drawOriented";
 import {
   createSurface,
   getCanvasContext
@@ -31,13 +33,53 @@ interface IPage {
   canvas?: HTMLCanvasElement;
 }
 
+/**
+ * 缓存源页并按手动方向生成预览，让水印编辑器使用无水印的旋转页。
+ * @param item 队列条目
+ * @param page 从一开始的源页码
+ * @param decorate 叠加内容的绘制函数
+ * @returns 当前画布、加载状态和编辑底图
+ */
 export default function usePdfPreview(item: IQueueItem, page: number, decorate?: (context: CanvasRenderingContext2D, page: number) => void): IPreview {
   const [
     preview,
     setPreview
   ] = useState<IPage>();
 
-  const canvas = preview?.page === page ? preview.canvas : undefined;
+  const raw = preview?.page === page ? preview.canvas : undefined;
+
+  const turns = item.pageTurns?.[page] ?? 0;
+
+  // 旋转时复用 PDF.js 已按原始角度渲染的页面，不重复解析文档。
+  const source = useMemo(() => {
+    if (!raw || !turns) {
+      return raw;
+    }
+
+    const width = turns % 2 ? raw.height : raw.width;
+
+    const height = turns % 2 ? raw.width : raw.height;
+
+    const rotated = createSurface(width, height);
+
+    drawOriented(getCanvasContext(rotated), raw, {
+      x: 0,
+      y: 0,
+      width,
+      height
+    }, turns);
+
+    return rotated;
+  }, [
+    raw,
+    turns
+  ]);
+
+  const canvas = useMemo(() => {
+    return source && createSurface(source.width, source.height);
+  }, [
+    source
+  ]);
 
   const failed = preview?.page === page && !preview.canvas;
 
@@ -51,10 +93,9 @@ export default function usePdfPreview(item: IQueueItem, page: number, decorate?:
         return;
       }
 
-      sourceRef.current = image;
       setPreview({
         page,
-        canvas: createSurface(image.width, image.height)
+        canvas: image
       });
     }).catch(() => {
       if (!controller.signal.aborted) {
@@ -68,13 +109,13 @@ export default function usePdfPreview(item: IQueueItem, page: number, decorate?:
       controller.abort();
     };
   }, [
-    item,
+    item.file,
     page
   ]);
 
   // 在副本上绘制预览，保留原始页面供编辑时使用。
   useLayoutEffect(() => {
-    const source = sourceRef.current;
+    sourceRef.current = source ?? null;
 
     if (!canvas || !source) {
       return;
@@ -87,6 +128,7 @@ export default function usePdfPreview(item: IQueueItem, page: number, decorate?:
     decorate?.(context, page);
   }, [
     canvas,
+    source,
     decorate,
     page
   ]);

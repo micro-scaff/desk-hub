@@ -10,32 +10,33 @@ import type {
 } from "react";
 
 import type {
+  IPet,
   IPetHome,
   TPetKind
 } from "../types";
 import {
   getGrowth
 } from "../domain";
-import PetActor from "../animation/PetActor/PetActor";
+import AvatarHost from "../avatars/integration/AvatarHost";
 import startRoaming from "./startRoaming";
 import styles from "./desktop.module.css";
 
-type TMotion = Pick<ComponentProps<typeof PetActor>, "pose" | "facing">;
+type TMotion = Pick<ComponentProps<typeof AvatarHost>, "paused" | "pose" | "facing">;
 
 interface IWalkerProps {
   kind: TPetKind;
-  xp: number;
+  pet: IPet;
 }
 
 /**
  * 每只宠物独立播放位移和互动，成长或改名时保留当前路线。
  * @param props 宠物种类与累计经验。
  * @param props.kind 决定角色外观和跑动路线的种类。
- * @param props.xp 计算宠物尺寸所需的累计经验。
+ * @param props.pet 当前宠物的成长与桌面偏好。
  * @returns 尺寸随成长阶段变化的宠物图层。
  */
 function Walker({
-  kind, xp
+  kind, pet
 }: IWalkerProps): JSX.Element {
   const elementRef = useRef<HTMLDivElement>(null);
 
@@ -49,27 +50,64 @@ function Walker({
 
   const {
     stage
-  } = getGrowth(xp);
+  } = getGrowth(pet.xp);
+
+  const mode = pet.roamingMode ?? "quiet";
 
   useLayoutEffect(() => {
     if (!elementRef.current) {
       return;
     }
 
-    const movement = startRoaming(elementRef.current, kind, setMotion);
+    const element = elementRef.current;
+
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const start = (): ReturnType<typeof startRoaming> => {
+      return startRoaming(element, kind, setMotion, preference.matches ? "fixed" : mode);
+    };
+
+    let movement = start();
+
+    const restart = (): void => {
+      movement.stop();
+      movement = start();
+    };
+
+    preference.addEventListener("change", restart);
+
+    const offCursor = window.deskHub.pets.onCursor((x, y) => {
+      const bounds = element.getBoundingClientRect();
+
+      movement.hover(x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom);
+    });
 
     const unsubscribe = window.deskHub.pets.onChange((_home, changed, action) => {
-      if (changed === kind && action !== "toggle" && action !== "rename") {
-        movement.react(action);
+      if (changed !== kind) {
+        return;
+      }
+
+      switch(action) {
+        case "feed":
+        case "play":
+        case "rest": {
+          movement.react(action);
+
+          break;
+        }
+        default:
       }
     });
 
     return () => {
+      preference.removeEventListener("change", restart);
+      offCursor();
       unsubscribe();
       movement.stop();
     };
   }, [
-    kind
+    kind,
+    mode
   ]);
 
   return (
@@ -77,9 +115,11 @@ function Walker({
       ref={elementRef}
       className={styles.walker}
       style={{
-        width: 110 + 22 * stage
+        width: 138 + 27 * stage
       }}>
-      <PetActor
+      <AvatarHost
+        scene="desktop"
+        selection={pet.avatar}
         kind={kind}
         stage={stage}
         {...motion} />
@@ -142,13 +182,13 @@ export default function PetDesktop(): JSX.Element {
       {home?.cat.roaming && (
         <Walker
           kind="cat"
-          xp={home.cat.xp} />
+          pet={home.cat} />
       )}
 
       {home?.dog.roaming && (
         <Walker
           kind="dog"
-          xp={home.dog.xp} />
+          pet={home.dog} />
       )}
     </div>
   );

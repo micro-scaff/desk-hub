@@ -10,8 +10,8 @@ import {
   decodeImage
 } from "@/shared/utils/image";
 
-export default async function addImage(pdf: PDFDocument, file: File, a4: boolean): Promise<void> {
-  const canvas = await decodeImage(file);
+export default async function addImage(pdf: PDFDocument, file: File, a4: boolean, turns = 0): Promise<void> {
+  const canvas = await decodeImage(file, turns);
 
   // 浏览器解码时已处理照片方向。PNG 透明层保留，照片使用 JPEG 控制文件体积。
   const image = file.type === "image/jpeg"

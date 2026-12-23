@@ -9,6 +9,7 @@ import {
   Download
 } from "lucide-react";
 
+import ImageRotation from "@/shared/components/ImageRotation/ImageRotation";
 import t from "@/i18";
 import {
   CanvasPreview,
@@ -29,7 +30,7 @@ export default function Portrait({
   active
 }: { active: boolean }): ReactElement {
   const {
-    canvas, busy, error, hasInput, importPhoto, setError, settings, update, output
+    canvas, busy, error, turns, rotate, hasInput, importPhoto, setError, settings, update, output
   } = usePortrait(defaultColor);
 
   const [
@@ -68,19 +69,27 @@ export default function Portrait({
         }}
         onError={setError}
         hint={t("id-photo:selectAWellLitFrontFacingPortraitOf")}>
-        {hasInput &&
-          (canvas ? (
-            <CanvasPreview
-              canvas={canvas}
-              label={t("id-photo:idPhotoPreview")}
-              zoom={zoom} />
-          ) : (
-            <div
-              className={styles.loading}
-              role="status">
-              {t((busy) ? "id-photo:processingLocally" : "id-photo:replaceTheImageOrAdjustSettings")}
-            </div>
-          ))}
+        {hasInput && (
+          <>
+            <ImageRotation
+              turns={turns}
+              disabled={output.saving}
+              onRotate={rotate} />
+
+            {canvas ? (
+              <CanvasPreview
+                canvas={canvas}
+                label={t("id-photo:idPhotoPreview")}
+                zoom={zoom} />
+            ) : (
+              <div
+                className={styles.loading}
+                role="status">
+                {t((busy) ? "id-photo:processingLocally" : "id-photo:replaceTheImageOrAdjustSettings")}
+              </div>
+            )}
+          </>
+        )}
       </ImportArea>
 
       <PortraitControls

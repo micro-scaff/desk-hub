@@ -3,6 +3,7 @@ import {
   useState
 } from "react";
 
+import rotateItems from "../utils/image/rotateItems";
 import {
   describeError,
   readAsset
@@ -23,6 +24,7 @@ interface ICollection {
   loading: boolean;
   add: (files: File[]) => void;
   paste: () => Promise<void>;
+  rotate: (step: number, id?: string) => void;
   select: (i: number) => void;
   reorder: (i: number, direction: 1 | -1) => void;
   remove: (i: number) => void;
@@ -133,6 +135,17 @@ export default function useCollection(active: boolean, limit: number): ICollecti
     items,
     selected,
     select: setSelected,
+    rotate: (step, id) => {
+      if (id) {
+        setSelected(items.findIndex(item => {
+          return item.id === id;
+        }));
+      }
+
+      setItems(previous => {
+        return rotateItems(previous, step, id);
+      });
+    },
     limit,
     error: message,
     loading,

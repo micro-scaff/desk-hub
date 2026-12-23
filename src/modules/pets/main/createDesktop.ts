@@ -10,6 +10,7 @@ import type {
 import onDocumentNavigation from "@/platform/windows/onDocumentNavigation";
 
 import createPet from "./createPet";
+import watchCursor from "./watchCursor";
 import type IPetWindowHost from "./IPetWindowHost";
 
 interface IDesktop {
@@ -85,6 +86,7 @@ export default function createDesktop(main: BrowserWindow, host: IPetWindowHost,
     const win = createPet(workArea(), host);
 
     current = win;
+    watchCursor(win);
     const contents = win.webContents;
 
     /**

@@ -11,3 +11,9 @@
   flex: 1;
   overflow: auto;
 }
+
+.list[data-merging="true"] {
+  flex: 0 1 auto;
+  min-height: 64px;
+  max-height: 30%;
+}

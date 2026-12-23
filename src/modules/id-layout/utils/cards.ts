@@ -7,7 +7,7 @@ import type {
 } from "@/shared/utils/image";
 
 /** 在 300 像素/英寸的 A4 页面上，预留两个 85.6 × 54 毫米的位置。 */
-export default async function cards(items: IAsset[], purpose: string, rotations: Record<string, number>, signal: AbortSignal): Promise<HTMLCanvasElement> {
+export default async function cards(items: IAsset[], purpose: string, signal: AbortSignal): Promise<HTMLCanvasElement> {
   const units = 300 / 25.4;
 
   const canvas = createSurface(Math.round(210 * units), Math.round(297 * units), "#ffffff");
@@ -31,7 +31,7 @@ export default async function cards(items: IAsset[], purpose: string, rotations:
       signal.throwIfAborted();
       context.save();
       context.translate(canvas.width / 2, canvas.height / 2 + (index === 0 ? -1 : 1) * 40 * units);
-      const turns = (rotations[item.id] ?? 0) + (image.height > image.width ? 1 : 0);
+      const turns = (item.turns ?? 0) + (image.height > image.width ? 1 : 0);
 
       const scale = Math.min(width / (turns % 2 ? image.height : image.width), height / (turns % 2 ? image.width : image.height));
 

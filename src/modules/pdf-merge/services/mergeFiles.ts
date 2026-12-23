@@ -13,8 +13,8 @@ import {
 
 /** 直接复制原始页，保留文字和矢量内容。 */
 export default async function mergeFiles(items: IQueueItem[], task: IRunContext): Promise<IFileResult> {
-  const bytes = await buildPdf(items, task, async (pdf, file) => {
-    const source = await loadPdf(file);
+  const bytes = await buildPdf(items, task, async (pdf, file, item) => {
+    const source = await loadPdf(file, item.pageTurns);
 
     const copied = await pdf.copyPages(source, source.getPageIndices());
 

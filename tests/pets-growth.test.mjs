@@ -194,3 +194,35 @@ test("拒绝未知操作、非法名称与部分损坏的宠物档案", () => {
     }, /存档/);
   }
 });
+
+test("旧档无漫游模式也能读取，切换模式独立保存并保留形象和成长", () => {
+  const home = parseHome(null, now);
+
+  const avatar = {
+    active: "model3d",
+    configs: {
+      model3d: {
+        version: 1,
+        parameters: {
+          seed: 72
+        }
+      }
+    }
+  };
+
+  home.cat.avatar = avatar;
+  home.cat.xp = 88;
+  const cat = carePet(home.cat, "active", now);
+
+  const saved = parseHome({
+    ...home,
+    cat
+  }, now);
+
+  assert.deepEqual(saved.cat, {
+    ...home.cat,
+    roamingMode: "active"
+  });
+  assert.deepEqual(saved.dog, home.dog);
+  assert.equal(carePet(cat, "quiet", now).roamingMode, "quiet");
+});

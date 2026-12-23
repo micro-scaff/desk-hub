@@ -9,6 +9,7 @@ import useImageExport from "@/shared/hooks/useImageExport";
 import type {
   IImageInput
 } from "@/shared/utils/image";
+import nextTurns from "@/shared/utils/image/nextTurns";
 import {
   canvasBytes,
   canvasPage,
@@ -38,6 +39,8 @@ const defaults: Omit<IPortraitSettings, "color"> = {
 interface IPortrait {
   settings: IPortraitSettings;
   update: (next: Partial<IPortraitSettings>) => void;
+  turns: number;
+  rotate: (step: number) => void;
   hasInput: boolean;
   canvas?: HTMLCanvasElement;
   busy: boolean;
@@ -77,7 +80,7 @@ export function usePortrait(color: string): IPortrait {
           throw new Error("请先选择人像照片。");
         }
 
-        return cutout ? separatePortrait(input.blob, signal) : decodeImage(input.blob);
+        return cutout ? separatePortrait(input.blob, signal, input.turns) : decodeImage(input.blob, input.turns);
       },
       [
         input,
@@ -145,6 +148,16 @@ export function usePortrait(color: string): IPortrait {
     }
   }
 
+  function importPhoto(next: IImageInput): void {
+    setInput(next);
+    update({
+      x: 0,
+      y: 0,
+      scale: 100
+    });
+    setMessage("");
+  }
+
   return {
     settings,
     update,
@@ -152,16 +165,19 @@ export function usePortrait(color: string): IPortrait {
     output,
     busy: portrait.busy,
     hasInput: Boolean(input),
-    error: message || portrait.error || result.error || output.error,
-    importPhoto: next => {
-      setInput(next);
-      update({
-        x: 0,
-        y: 0,
-        scale: 100
+    turns: input?.turns ?? 0,
+    rotate: step => {
+      if (!input) {
+        return;
+      }
+
+      importPhoto({
+        ...input,
+        turns: nextTurns(input.turns, step)
       });
-      setMessage("");
     },
+    error: message || portrait.error || result.error || output.error,
+    importPhoto,
     setError: setMessage
   };
 }

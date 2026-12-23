@@ -22,16 +22,19 @@ import {
 import type {
   IQueueItem
 } from "../../types";
+import type usePdfJob from "../../hooks/usePdfJob";
+import PageRotation from "./PageRotation";
 import styles from "./PagePreview.module.css";
 
 interface IPreviewProps {
   item: IQueueItem;
+  rotation?: ReturnType<typeof usePdfJob>;
   decorate?: (context: CanvasRenderingContext2D, page: number) => void;
   controls?: (preview: ReturnType<typeof usePdfPreview>) => ReactNode;
 }
 
 export default function PagePreview({
-  item, decorate, controls
+  item, decorate, controls, rotation
 }: IPreviewProps): JSX.Element {
   const [
     page,
@@ -80,6 +83,14 @@ export default function PagePreview({
           }}>
           <ChevronRight />
         </button>
+
+        {rotation && (
+          <PageRotation
+            job={rotation}
+            item={item}
+            page={page}
+            showPage={setPage} />
+        )}
 
         {controls?.(preview)}
       </div>

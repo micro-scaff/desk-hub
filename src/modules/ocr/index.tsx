@@ -10,6 +10,7 @@ import {
   Copy
 } from "lucide-react";
 
+import ImageRotation from "@/shared/components/ImageRotation/ImageRotation";
 import t from "@/i18";
 import {
   ImagePreview,
@@ -36,7 +37,7 @@ export default function Ocr({
   incoming, active
 }: IOcrProps): ReactElement {
   const {
-    input, text, error, busy, copied, selectImage, editText, setError, copy
+    input, edited, rotate, text, error, busy, copied, selectImage, editText, setError, copy
   } = useRecognition(incoming);
 
   const [
@@ -74,17 +75,28 @@ export default function Ocr({
         onError={setError}
         hint={t("ocr:supportsPNGJPGAndWebP")}>
         {input && (
-          <ImagePreview
-            source={input.blob}
-            alt={input.name}
-            zoom={zoom}
-            onToggleZoom={() => {
-              setZoom(!zoom);
-            }} />
+          <>
+            <ImageRotation
+              turns={input.turns}
+              onRotate={step => {
+                setZoom(false);
+                rotate(step);
+              }} />
+
+            <ImagePreview
+              turns={input.turns}
+              source={input.blob}
+              alt={input.name}
+              zoom={zoom}
+              onToggleZoom={() => {
+                setZoom(!zoom);
+              }} />
+          </>
         )}
       </ImportArea>
 
       <RecognitionResult
+        edited={edited}
         text={text}
         busy={busy}
         onChange={editText}

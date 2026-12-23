@@ -50,6 +50,13 @@ export default function carePet(pet: IPet, action: TPetAction, now: number, name
         xp: Math.min(petRules.adult, current.xp + 6)
       };
     }
+    case "quiet":
+    case "active": {
+      return {
+        ...current,
+        roamingMode: action
+      };
+    }
     case "toggle": {
       return {
         ...current,

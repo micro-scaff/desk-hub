@@ -196,6 +196,7 @@ test("证件排版调整顺序后旋转角度跟随原图，独立保留竖图�
     },
     {
       id: "horizontal",
+      turns: 2,
       blob: {
         width: 140,
         height: 90
@@ -203,16 +204,12 @@ test("证件排版调整顺序后旋转角度跟随原图，独立保留竖图�
     }
   ];
 
-  const rotations = {
-    horizontal: 2
-  };
-
   const {
     signal
   } = new AbortController();
 
-  await cards(items, "", rotations, signal);
-  await cards(items.toReversed(), "", rotations, signal);
+  await cards(items, "", signal);
+  await cards(items.toReversed(), "", signal);
   assert.deepEqual(angles, [
     Math.PI / 2,
     Math.PI,

@@ -3,10 +3,6 @@ import {
   useState
 } from "react";
 
-import {
-  RotateCw
-} from "lucide-react";
-
 import t from "@/i18";
 import {
   ImageCollection
@@ -34,16 +30,10 @@ export default function IdLayout({
     setPurpose
   ] = useState("");
 
-  const [
-    rotations,
-    setRotations
-  ] = useState<Record<string, number>>({});
-
   const render = useCallback((items: IAsset[], signal: AbortSignal) => {
-    return cards(items, purpose, rotations, signal);
+    return cards(items, purpose, signal);
   }, [
-    purpose,
-    rotations
+    purpose
   ]);
 
   const job = useComposition({
@@ -57,19 +47,6 @@ export default function IdLayout({
     items
   } = job.queue;
 
-  // 旋转角度跟随原图，调整正反面顺序后仍保持用户选择。
-  function rotate(id: string): void {
-    const next: Record<string, number> = {};
-
-    for (const item of items) {
-      const turns = rotations[item.id] ?? 0;
-
-      next[item.id] = item.id === id ? (turns + 1) % 4 : turns;
-    }
-
-    setRotations(next);
-  }
-
   return (
     <ImageCollection
       job={job}
@@ -82,21 +59,6 @@ export default function IdLayout({
       list={{
         label: index => {
           return index === 0 ? "正面" : "背面";
-        },
-        action: (id, label) => {
-          return (
-            <button
-              type="button"
-              title={t("id-layout:rotateClockwise")}
-              aria-label={t("id-layout:rotate", {
-                value1: String(label)
-              })}
-              onClick={() => {
-                rotate(id);
-              }}>
-              <RotateCw />
-            </button>
-          );
         }
       }}>
       <CardOptions

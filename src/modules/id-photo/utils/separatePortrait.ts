@@ -5,8 +5,8 @@ import {
 } from "@/shared/utils/image";
 
 /** 通过本地人像模型提取蒙版，在原图分辨率下合成透明人像。 */
-export default async function separatePortrait(blob: Blob, signal: AbortSignal): Promise<HTMLCanvasElement> {
-  const photo = await decodeImage(blob);
+export default async function separatePortrait(blob: Blob, signal: AbortSignal, turns = 0): Promise<HTMLCanvasElement> {
+  const photo = await decodeImage(blob, turns);
 
   // 用户可能在解码、编码或推理期间换图。每个耗时步骤结束后都检查任务是否仍有效。
   signal.throwIfAborted();

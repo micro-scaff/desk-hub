@@ -17,9 +17,11 @@ import t from "@/i18";
 import type {
   IPoint
 } from "../../utils/geometry";
+import usePreviewSize from "./usePreviewSize";
 import css from "./ImagePreview.module.css";
 
 interface IPreviewProps {
+  turns?: number;
   source: Blob;
   alt: string;
   zoom: boolean;
@@ -28,7 +30,7 @@ interface IPreviewProps {
 }
 
 export default function ImagePreview({
-  source, alt, zoom, background, onToggleZoom
+  source, alt, zoom, turns = 0, background, onToggleZoom
 }: IPreviewProps): ReactElement {
   const imageRef = useRef<HTMLImageElement>(null);
 
@@ -53,17 +55,21 @@ export default function ImagePreview({
     source
   ]);
 
+  usePreviewSize(imageRef, zoom, turns % 2 === 1);
+
   // 放大后把点击位置移到视口中央，便于直接核对局部文字。
   useLayoutEffect(() => {
     const image = imageRef.current;
 
-    const viewport = image?.parentElement;
+    const frame = image?.parentElement;
+
+    const viewport = frame?.parentElement;
 
     const point = anchorRef.current;
 
-    if (zoom && image && viewport && point) {
-      viewport.scrollLeft = image.clientWidth * point.x - viewport.clientWidth / 2;
-      viewport.scrollTop = image.clientHeight * point.y - viewport.clientHeight / 2;
+    if (zoom && frame && viewport && point) {
+      viewport.scrollLeft = frame.clientWidth * point.x - viewport.clientWidth / 2;
+      viewport.scrollTop = frame.clientHeight * point.y - viewport.clientHeight / 2;
     }
 
     anchorRef.current = undefined;
@@ -72,12 +78,15 @@ export default function ImagePreview({
   ]);
 
   const image = (
-    <img
-      ref={imageRef}
-      alt={alt}
-      style={{
-        background
-      }} />
+    <span className={css.frame}>
+      <img
+        ref={imageRef}
+        alt={alt}
+        style={{
+          background,
+          transform: `translate(-50%, -50%) rotate(${turns * 90}deg)`
+        }} />
+    </span>
   );
 
   if (!onToggleZoom) {

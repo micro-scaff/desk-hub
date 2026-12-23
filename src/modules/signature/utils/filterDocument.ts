@@ -12,9 +12,9 @@ import signaturePixels from "./signaturePixels";
 export default async function filterDocument(
     file: Blob,
     options: IFilters,
-    signal: AbortSignal
+    signal: AbortSignal, turns = 0
 ): Promise<HTMLCanvasElement> {
-  const source = await decodeImage(file);
+  const source = await decodeImage(file, turns);
 
   signal.throwIfAborted();
   const context = getCanvasContext(source);

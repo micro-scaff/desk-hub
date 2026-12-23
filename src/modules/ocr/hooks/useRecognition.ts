@@ -1,10 +1,9 @@
 import {
   useEffect,
-  useLayoutEffect,
-  useRef,
   useState
 } from "react";
 
+import nextTurns from "@/shared/utils/image/nextTurns";
 import {
   canvasBytes,
   decodeImage,
@@ -14,18 +13,27 @@ import type {
   IImageInput
 } from "@/shared/utils/image";
 
+import useOcrClipboard from "./useOcrClipboard";
+
 interface IRecognition {
   input?: IImageInput;
   text: string;
   error: string;
   busy: boolean;
   copied: boolean;
+  edited: boolean;
+  rotate: (step: number) => void;
   selectImage: (image: IImageInput) => void;
   editText: (value: string) => void;
   setError: (message: string) => void;
   copy: () => Promise<void>;
 }
 
+/**
+ * 管理图片方向、识别任务及用户编辑的文字。
+ * @param incoming 其他工具传入的图片
+ * @returns 当前输入、识别结果及操作
+ */
 export function useRecognition(incoming?: IImageInput): IRecognition {
   const [
     input,
@@ -48,39 +56,35 @@ export function useRecognition(incoming?: IImageInput): IRecognition {
   ] = useState(Boolean(incoming));
 
   const [
-    copied,
-    setCopied
+    edited,
+    setEdited
   ] = useState(false);
 
-  const copyTimeoutRef = useRef<number>(undefined);
-
-  const copyRequestRef = useRef(0);
-
-  // 切换图片或编辑文字后，即使旧的剪贴板请求完成，也应忽略它的成功提示。
-  function cancelCopy(): void {
-    copyRequestRef.current++;
-    window.clearTimeout(copyTimeoutRef.current);
-  }
+  const {
+    copied, cancelCopy, copy
+  } = useOcrClipboard(text, setError);
 
   function editText(value: string): void {
+    setEdited(true);
     cancelCopy();
     setText(value);
     setError("");
-    setCopied(false);
   }
 
   function selectImage(next: IImageInput): void {
     setInput(next);
     setBusy(true);
-    editText("");
+    setError("");
+    cancelCopy();
+
+    if (input?.blob !== next.blob || !edited) {
+      setText("");
+      setEdited(false);
+    }
   }
 
-  useLayoutEffect(() => {
-    return cancelCopy;
-  }, []);
-
   useEffect(() => {
-    if (!input) {
+    if (!input || !busy) {
       return;
     }
 
@@ -89,7 +93,7 @@ export function useRecognition(incoming?: IImageInput): IRecognition {
 
     async function recognize(blob: Blob): Promise<void> {
       try {
-        const image = await decodeImage(blob);
+        const image = await decodeImage(blob, input?.turns);
 
         const bytes = await canvasBytes(image);
 
@@ -100,9 +104,10 @@ export function useRecognition(incoming?: IImageInput): IRecognition {
         const result = await window.deskHub.recognize(bytes);
 
         if (current) {
-          setText(result);
-
-          if (!result.trim()) {
+          if (result.trim()) {
+            setText(result);
+            setEdited(false);
+          } else {
             setError("没有检测到文字，请尝试更清晰的图片。");
           }
         }
@@ -117,41 +122,18 @@ export function useRecognition(incoming?: IImageInput): IRecognition {
       }
     }
 
-    void recognize(input.blob);
+    const timer = window.setTimeout(() => {
+      void recognize(input.blob);
+    }, 140);
 
     return () => {
+      window.clearTimeout(timer);
       current = false;
     };
   }, [
-    input
+    input,
+    busy
   ]);
-
-  async function copy(): Promise<void> {
-
-    // 重试时清除上一次的提示，避免同时显示复制成功与失败。
-    cancelCopy();
-    const request = copyRequestRef.current;
-
-    setCopied(false);
-    setError("");
-
-    try {
-      await window.deskHub.copyText(text);
-
-      if (request !== copyRequestRef.current) {
-        return;
-      }
-
-      setCopied(true);
-      copyTimeoutRef.current = window.setTimeout(() => {
-        return setCopied(false);
-      }, 1800);
-    } catch (error) {
-      if (request === copyRequestRef.current) {
-        setError(describeError(error));
-      }
-    }
-  }
 
   return {
     input,
@@ -159,6 +141,23 @@ export function useRecognition(incoming?: IImageInput): IRecognition {
     error,
     busy,
     copied,
+    edited,
+    rotate: step => {
+      if (!input) {
+        return;
+      }
+
+      const next = {
+        ...input,
+        turns: nextTurns(input.turns, step)
+      };
+
+      if (edited && !busy) {
+        setInput(next);
+      } else {
+        selectImage(next);
+      }
+    },
     selectImage,
     editText,
     setError,

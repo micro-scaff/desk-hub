@@ -30,6 +30,10 @@ function validPet(input: unknown): input is IPet {
   const pet = input as Partial<IPet>;
 
   return validName(pet.name) && typeof pet.roaming === "boolean"
+    && (pet.roamingMode === undefined || [
+      "quiet",
+      "active"
+    ].includes(pet.roamingMode))
     && validCount(pet.xp, petRules.adult) && validCount(pet.energy)
     && validCount(pet.fullness) && validCount(pet.mood)
     && validCount(pet.updatedAt, 8_640_000_000_000_000) && validCount(pet.createdAt, pet.updatedAt);

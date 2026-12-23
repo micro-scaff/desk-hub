@@ -1,3 +1,6 @@
+import {
+  useState
+} from "react";
 import type {
   ReactElement
 } from "react";
@@ -17,6 +20,7 @@ import {
 import styles from "./RecognitionResult.module.css";
 
 interface IResultProps {
+  edited: boolean;
   text: string;
   busy: boolean;
   retry?: () => void;
@@ -24,8 +28,17 @@ interface IResultProps {
 }
 
 export default function RecognitionResult({
-  text, busy, retry, onChange
+  edited, text, busy, retry, onChange
 }: IResultProps): ReactElement {
+  const [
+    confirming,
+    setConfirming
+  ] = useState(false);
+
+  if (confirming && (!edited || busy)) {
+    setConfirming(false);
+  }
+
   return (
     <ImagePanel>
       <ImagePanelRow>
@@ -33,17 +46,53 @@ export default function RecognitionResult({
           {t("ocr:recognitionResult")}
         </span>
 
-        {retry && (
+        {retry && !confirming && (
           <button
             type="button"
             disabled={busy}
             className="btn"
-            onClick={retry}>
+            onClick={() => {
+              if (edited) {
+                setConfirming(true);
+              } else {
+                retry();
+              }
+            }}>
             <RefreshCw />
             {t("ocr:recognizeAgain")}
           </button>
         )}
       </ImagePanelRow>
+
+      {confirming && edited && retry && !busy && (
+        <div
+          className={styles.confirm}
+          role="group"
+          aria-label={t("ocr:recognizeAgain")}>
+          <span>
+            {t("ocr:replaceEdited")}
+          </span>
+
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              setConfirming(false);
+            }}>
+            {t("common:cancel")}
+          </button>
+
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => {
+              setConfirming(false);
+              retry();
+            }}>
+            {t("ocr:recognizeAgain")}
+          </button>
+        </div>
+      )}
 
       <div
         className={styles.result}

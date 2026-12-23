@@ -1,4 +1,7 @@
 {
+  "roamingMode": "Roaming mode",
+  "quietMode": "Quiet",
+  "activeMode": "Active",
   "adultStage": "Adult stage",
   "growingStage": "Growing stage",
   "fullness": "Fullness",

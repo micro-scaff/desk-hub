@@ -1,4 +1,7 @@
 {
+  "roamingMode": "漫游方式",
+  "quietMode": "安静漫游",
+  "activeMode": "活泼漫游",
   "adultStage": "成年期",
   "growingStage": "成长期",
   "fullness": "饱腹度",

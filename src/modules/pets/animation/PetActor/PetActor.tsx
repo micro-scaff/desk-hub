@@ -7,18 +7,8 @@ import {
   Sparkles
 } from "lucide-react";
 
-import type {
-  TCareAction,
-  TPetKind
-} from "../../types";
+import type IAvatarProps from "../../avatars/contracts/IAvatarProps";
 import styles from "./PetActor.module.css";
-
-interface IActorProps {
-  kind: TPetKind;
-  stage: 0 | 1 | 2;
-  pose: "idle" | "run" | TCareAction;
-  facing?: "left" | "right";
-}
 
 /**
  * 显示一只带地面阴影的宠物。朝向翻转与逐帧动画分别在两层上执行。
@@ -26,15 +16,19 @@ interface IActorProps {
  * @param props.kind 选取猫咪或狗狗所在的图集行。
  * @param props.pose 当前动作。
  * @param props.stage 成长阶段，成年后显示星光。
+ * @param props.scene 根据展示场景校准图集。
+ * @param props.paused 暂停循环动作。
  * @param props.facing 跑动朝向，默认向右。
  * @returns 填满外部正方形容器的宠物动画。
  */
 export default function PetActor({
-  kind, pose, stage, facing = "right"
-}: IActorProps): JSX.Element {
+  kind, pose, stage, scene, paused, facing = "right"
+}: IAvatarProps): JSX.Element {
   return (
     <span
       className={styles.actor}
+      data-scene={scene}
+      data-paused={paused}
       data-facing={facing}
       data-pose={pose}
       aria-hidden="true">

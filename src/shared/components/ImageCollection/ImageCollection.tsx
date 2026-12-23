@@ -15,6 +15,7 @@ import ImageWorkspace from "../ImageWorkspace/ImageWorkspace";
 import ImagePanel from "../ImagePanel/ImagePanel";
 import ImageOptions from "../ImageOptions/ImageOptions";
 import ImageList from "../ImageList/ImageList";
+import RotateAll from "../ImageRotation/RotateAll";
 import Gallery from "./Gallery/Gallery";
 
 interface IProps {
@@ -87,9 +88,17 @@ export default function ImageCollection({
             })}
           </h2>
 
+          {items.length > 0 && (
+            <RotateAll
+              items={items}
+              disabled={disabled}
+              onRotate={queue.rotate} />
+          )}
+
           {items.length > 0 ? (
             <ImageList
               queue={queue}
+              rotatable
               {...list} />
           ) : (
             <p>

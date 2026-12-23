@@ -1,4 +1,5 @@
 {
+  "replaceEdited": "Replace your edits if recognition succeeds?",
   "recognitionResult": "Recognition result",
   "recognizeAgain": "Recognize again",
   "editTheRecognizedTextHere": "Edit the recognized text here",

@@ -1,5 +1,5 @@
 {
   "mergeOrder": "合并顺序",
-  "useTheArrowsToReorderMergingSourceFiles": "用上下箭头调整合并顺序。合并后会保留源文件。",
+  "useTheArrowsToReorderMergingSourceFiles": "点击文件名预览并旋转页面。用上下箭头调整合并顺序，源文件保持不变。",
   "mergeAndSave": "合并并保存"
 }

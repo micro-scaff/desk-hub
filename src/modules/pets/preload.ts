@@ -45,6 +45,23 @@ export const pets = {
   },
 
   /**
+   * 监听桌面浮层本地坐标，不改变鼠标穿透状态。
+   * @param callback 根据坐标判断是否悬停。
+   * @returns 取消订阅的方法。
+   */
+  onCursor: (callback: (x: number, y: number) => void): (() => void) => {
+    const handler = (_event: IpcRendererEvent, x: number, y: number): void => {
+      callback(x, y);
+    };
+
+    ipcRenderer.on("pets:cursor", handler);
+
+    return () => {
+      ipcRenderer.off("pets:cursor", handler);
+    };
+  },
+
+  /**
    * 订阅已保存的宠物变化，只把业务数据传入页面。
    * @param callback 同步档案及触发动作的回调。
    * @returns 取消本次订阅的函数。

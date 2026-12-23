@@ -9,6 +9,7 @@ import {
   describeError
 } from "@/shared/utils/image";
 
+import rotatePages from "../utils/rotatePages";
 import {
   queueItems
 } from "../services";
@@ -27,6 +28,7 @@ interface IJob {
   error: string;
   busy: boolean;
   add: (files: File[]) => Promise<void>;
+  rotate: (id: string, pages: number[], step: number) => void;
   update: (items: IQueueItem[]) => void;
   edit: (values: Partial<IPdfOptions>) => void;
   run: (convert: TPdfAction) => Promise<void>;
@@ -170,6 +172,14 @@ export default function usePdfJob(input: TPdfInput = "pdf", onChange?: () => voi
     busy,
     add,
     update,
+    rotate: (id, pages, step) => {
+      setItems(previous => {
+        return previous.map(item => {
+          return item.id === id ? rotatePages(item, pages, step) : item;
+        });
+      });
+      reset();
+    },
     edit,
     run,
     stop,

@@ -79,7 +79,7 @@ export default function PdfWatermark({
         const pages = pageNumbers(job.options.range, item.pages);
 
         return {
-          bytes: await watermarkPdf(await loadPdf(item.file), pages, mark, task),
+          bytes: await watermarkPdf(await loadPdf(item.file, item.pageTurns), pages, mark, task),
           name: `${fileName(item.file)}-水印.pdf`
         };
       }}
@@ -87,6 +87,7 @@ export default function PdfWatermark({
         <PagePreview
           key={item.id}
           item={item}
+          rotation={job}
           decorate={decorate}
           controls={preview => {
             return (

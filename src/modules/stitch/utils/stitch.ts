@@ -5,6 +5,7 @@ import {
 import type {
   IAsset
 } from "@/shared/utils/image";
+import drawOriented from "@/shared/utils/image/drawOriented";
 
 import type IMontage from "../types/IMontage";
 import layout from "./layout";
@@ -13,7 +14,12 @@ import layout from "./layout";
 export default async function stitch(items: IAsset[], options: IMontage, signal: AbortSignal): Promise<HTMLCanvasElement> {
   const {
     width, height, boxes
-  } = layout(items, options);
+  } = layout(items.map(item => {
+    return (item.turns ?? 0) % 2 ? {
+      width: item.height,
+      height: item.width
+    } : item;
+  }), options);
 
   const output = createSurface(width, height, options.background);
 
@@ -32,7 +38,7 @@ export default async function stitch(items: IAsset[], options: IMontage, signal:
       signal.throwIfAborted();
       const box = boxes[index];
 
-      context.drawImage(image, box.x, box.y, box.width, box.height);
+      drawOriented(context, image, box, item.turns);
     } finally {
       image.close();
     }

@@ -18,3 +18,28 @@
   padding-inline: 8px;
   min-height: 31px;
 }
+
+.rotation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.rotation input {
+  padding: 0 8px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  width: 128px;
+  height: 34px;
+  color: var(--text);
+}
+
+.rotation small {
+  flex-basis: 100%;
+  text-align: center;
+  color: var(--danger);
+}

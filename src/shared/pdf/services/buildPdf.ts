@@ -7,7 +7,7 @@ import type {
   IRunContext
 } from "../types";
 
-type TAppend = (pdf: PDFDocument, file: File) => Promise<void>;
+type TAppend = (pdf: PDFDocument, file: File, item: IQueueItem) => Promise<void>;
 
 /** 合并 PDF 和图片排版均按队列顺序追加页面，单次只解析一个文件。 */
 export default async function buildPdf(items: IQueueItem[], task: IRunContext, append: TAppend): Promise<Uint8Array> {
@@ -21,7 +21,7 @@ export default async function buildPdf(items: IQueueItem[], task: IRunContext, a
     task.progress(`正在处理第 ${index + 1} / ${items.length} 个文件`);
 
     // eslint-disable-next-line no-await-in-loop -- 逐份写入以保留队列顺序。
-    await append(pdf, item.file);
+    await append(pdf, item.file, item);
   }
 
   task.signal.throwIfAborted();

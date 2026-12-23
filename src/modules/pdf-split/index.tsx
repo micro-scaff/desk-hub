@@ -7,6 +7,7 @@ import {
   Segments
 } from "@/shared/components";
 import {
+  PagePreview,
   PdfWorkspace
 } from "@/shared/pdf/components";
 import {
@@ -41,6 +42,12 @@ export default function PdfSplit({
       active={active}
       job={job}
       title={t("tools:pdf-split")}
+      preview={job.items[0] && (
+        <PagePreview
+          key={job.items[0].id}
+          item={job.items[0]}
+          rotation={job} />
+      )}
       hint={t("pdf-split:packagePagesIndividuallyOrExtractPagesInA")}
       action={t("pdf-split:splitAndSave")}
       convert={task => {

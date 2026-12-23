@@ -234,3 +234,50 @@ test("广播遇到正在重载的页面时保留已写入的状态，后续操�
     "play"
   ]);
 });
+
+test("负坐标屏幕的指针转为浮层本地坐标，截图和收起期间停止读取", t => {
+  t.mock.timers.enable({
+    apis: [
+      "setInterval"
+    ]
+  });
+  const {
+    service, windows, update
+  } = fixture(t);
+
+  const cursor = t.mock.fn(() => {
+    return {
+      x: -875,
+      y: 67
+    };
+  });
+
+  screen.getCursorScreenPoint = cursor;
+  t.after(() => {
+    delete screen.getCursorScreenPoint;
+  });
+  service.setEnabled(true);
+  update("cat", "toggle");
+  const [
+    win
+  ] = windows;
+
+  win.webContents.ipc.emit("pets:ready", {}, true);
+  t.mock.timers.tick(80);
+  assert.deepEqual(win.webContents.send.mock.calls.at(-1).arguments, [
+    "pets:cursor",
+    25,
+    45
+  ]);
+  const capture = new AbortController();
+
+  service.hideForCapture(capture.signal);
+  t.mock.timers.tick(160);
+  assert.equal(cursor.mock.callCount(), 1);
+  capture.abort();
+  t.mock.timers.tick(80);
+  assert.equal(cursor.mock.callCount(), 2);
+  update("cat", "toggle");
+  t.mock.timers.tick(160);
+  assert.equal(cursor.mock.callCount(), 2);
+});

@@ -24,3 +24,16 @@
   align-items: center;
   gap: 7px;
 }
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 13px;
+  gap: 8px;
+}
+
+.confirm span {
+  flex: 1 1 180px;
+}

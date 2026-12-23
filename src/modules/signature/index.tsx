@@ -10,6 +10,7 @@ import {
   Download
 } from "lucide-react";
 
+import ImageRotation from "@/shared/components/ImageRotation/ImageRotation";
 import t from "@/i18";
 import {
   CanvasPreview,
@@ -21,6 +22,7 @@ import {
 } from "@/shared/components";
 import useImageResult from "@/shared/hooks/useImageResult";
 import useImageExport from "@/shared/hooks/useImageExport";
+import nextTurns from "@/shared/utils/image/nextTurns";
 import {
   canvasBytes
 } from "@/shared/utils/image";
@@ -28,18 +30,10 @@ import type {
   IImageInput
 } from "@/shared/utils/image";
 
-import type {
-  IFilters
-} from "./types";
 import filterDocument from "./utils/filterDocument";
 import SignatureOptions from "./components/SignatureOptions/SignatureOptions";
 import styles from "./signature.module.css";
-
-const defaults: IFilters = {
-  threshold: 185,
-  ink: "",
-  trim: true
-};
+import defaults from "./defaults";
 
 export default function Signature({
   active
@@ -72,7 +66,7 @@ export default function Signature({
           throw new Error("请先添加图片。");
         }
 
-        return filterDocument(source.blob, options, signal);
+        return filterDocument(source.blob, options, signal, source.turns);
       },
       [
         source,
@@ -98,11 +92,6 @@ export default function Signature({
   ]);
 
   const output = useImageExport(write);
-
-  function change(next: IFilters): void {
-    setOptions(next);
-    setOriginal(false);
-  }
 
   return (
     <ImageWorkspace
@@ -132,29 +121,46 @@ export default function Signature({
           setOriginal(false);
           setError("");
         }}>
-        {source &&
-          (original ? (
-            <ImagePreview
-              source={source.blob}
-              alt={t("signature:originalImage")}
-              zoom={false} />
-          ) : (canvas ? (
-            <CanvasPreview
-              canvas={canvas}
-              label={t("signature:result")}
-              transparent />
-          ) : (
-            <div className={styles.busy}>
-              {t((busy) ? "signature:processingLocally" : "signature:cannotGeneratePreview")}
-            </div>
-          )))}
+        {source && (
+          <>
+            <ImageRotation
+              turns={source.turns}
+              disabled={output.saving}
+              onRotate={step => {
+                setSource({
+                  ...source,
+                  turns: nextTurns(source.turns, step)
+                });
+              }} />
+
+            {original ? (
+              <ImagePreview
+                turns={source.turns}
+                source={source.blob}
+                alt={t("signature:originalImage")}
+                zoom={false} />
+            ) : (canvas ? (
+              <CanvasPreview
+                canvas={canvas}
+                label={t("signature:result")}
+                transparent />
+            ) : (
+              <div className={styles.busy}>
+                {t((busy) ? "signature:processingLocally" : "signature:cannotGeneratePreview")}
+              </div>
+            ))}
+          </>
+        )}
       </ImportArea>
 
       <ImagePanel title={t("signature:extractInk")}>
         <ImageOptions disabled={output.saving}>
           <SignatureOptions
             options={options}
-            update={change} />
+            update={next => {
+              setOptions(next);
+              setOriginal(false);
+            }} />
 
           {source && (
             <button
@@ -170,6 +176,14 @@ export default function Signature({
             className="btn"
             onClick={() => {
               setOptions(defaults);
+
+              if (source?.turns) {
+                setSource({
+                  ...source,
+                  turns: 0
+                });
+              }
+
               setOriginal(false);
             }}>
             {t("signature:restoreDefaults")}

@@ -14,7 +14,7 @@ import type {
 
 /** 单图预览和批量处理使用相同的相对位置，横竖图片可以混排。 */
 export default async function markImage(item: IAsset, mark?: IWatermark): Promise<HTMLCanvasElement> {
-  const canvas = await decodeImage(item.blob);
+  const canvas = await decodeImage(item.blob, item.turns);
 
   if (mark) {
     paintWatermark(

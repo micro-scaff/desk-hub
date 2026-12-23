@@ -1,4 +1,5 @@
 {
+  "replaceEdited": "重新识别成功后将替换你编辑过的文字，是否继续？",
   "recognitionResult": "识别结果",
   "recognizeAgain": "重新识别",
   "editTheRecognizedTextHere": "可在这里编辑识别结果",

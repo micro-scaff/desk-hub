@@ -1,6 +1,5 @@
 import type {
-  ReactElement,
-  ReactNode
+  ReactElement
 } from "react";
 
 import {
@@ -12,17 +11,19 @@ import {
 import t from "@/i18";
 
 import type useCollection from "../../hooks/useCollection";
+import ImageThumbnail from "../ImageRotation/ImageThumbnail";
+import ImageRotation from "../ImageRotation/ImageRotation";
 import styles from "./ImageList.module.css";
 
 interface IListProps {
   queue: ReturnType<typeof useCollection>;
   label?: (index: number) => string;
-  action?: (id: string, label: string) => ReactNode;
+  rotatable?: boolean;
   preview?: boolean;
 }
 
 export default function ImageList({
-  queue, label, action, preview = false
+  queue, label, rotatable, preview = false
 }: IListProps): ReactElement {
   const {
     items, select, selected, reorder, remove
@@ -31,7 +32,7 @@ export default function ImageList({
   return (
     <div className={styles.list}>
       {items.map(({
-        id, name
+        id, name, turns, blob
       }, i) => {
         const prefix = label?.(i) ?? String(i + 1);
 
@@ -39,7 +40,14 @@ export default function ImageList({
           <div
             className={styles.row}
             key={id}
+            data-rotation={rotatable}
             data-active={preview && selected === i}>
+            {rotatable && (
+              <ImageThumbnail
+                blob={blob}
+                turns={turns} />
+            )}
+
             <button
               type="button"
               className={styles.name}
@@ -48,10 +56,16 @@ export default function ImageList({
                 select(i);
               }}
               title={name}>
-              {`${prefix} · ${name}`}
+              {`${prefix}${turns ? ` · ${turns * 90}°` : ""} · ${name}`}
             </button>
 
-            {action?.(id, prefix)}
+            {rotatable && (
+              <ImageRotation
+                label={`${prefix} · ${name}`}
+                onRotate={step => {
+                  queue.rotate(step, id);
+                }} />
+            )}
 
             <button
               type="button"

@@ -148,6 +148,9 @@ export default function Pets({
             kind={kind}
             busy={busy}
             reaction={reaction?.kind === kind ? reaction : undefined}
+            changeMode={mode => {
+              void update(kind, mode);
+            }}
             toggle={() => {
               void update(kind, "toggle");
             }} />
