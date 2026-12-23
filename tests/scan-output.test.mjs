@@ -15,6 +15,45 @@ import scanDefaults from "@/modules/scan/utils/scanDefaults";
 import exportScans from "@/modules/scan/utils/exportScans";
 import moveScanCorner from "@/modules/scan/utils/moveScanCorner";
 import scanSettings from "@/modules/scan/utils/scanSettings";
+import toSourceOffset from "@/modules/scan/utils/toSourceOffset";
+
+test("四个方向下拖动与方向键位移均映射回原图", () => {
+  const offsets = [
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      -2
+    ],
+    [
+      -2,
+      -3
+    ],
+    [
+      -3,
+      2
+    ]
+  ];
+
+  for (const [
+    turns,
+    [
+      x,
+      y
+    ]
+  ] of offsets.entries()) {
+    assert.deepEqual(toSourceOffset(2, 3, turns), {
+      x,
+      y
+    });
+    const delta = toSourceOffset(1, 0, turns);
+
+    assert.equal(Math.abs(delta.x), turns % 2 === 0 ? 1 : 0);
+    assert.equal(Math.abs(delta.y), turns % 2 === 0 ? 0 : 1);
+  }
+});
 
 test("手调四角会限制边界并阻止交叉，裁纸开关不丢失已调整的范围", () => {
   const corners = moveScanCorner(fullCorners, 0, -0.2, 0.1);

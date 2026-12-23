@@ -5,49 +5,35 @@ import type {
   ReactElement
 } from "react";
 
-import {
-  ChevronLeft,
-  ChevronRight
-} from "lucide-react";
-
 import t from "@/i18";
 import {
-  CanvasPreview,
-  ImagePreview
+  CanvasPreview
 } from "@/shared/components";
 import useImageResult from "@/shared/hooks/useImageResult";
 
-import type {
-  TScanView
-} from "../../types";
-import type useScanQueue from "../../hooks/useScanQueue";
+import type IPreviewProps from "./IPreviewProps";
 import renderScan from "../../services/renderScan";
 import scanSettings from "../../utils/scanSettings";
 import ScanCrop from "../ScanCrop/ScanCrop";
+import ScanToolbar from "./ScanToolbar";
 import styles from "./ScanPreview.module.css";
 
-interface IPreviewProps {
-  scans: ReturnType<typeof useScanQueue>;
-  view: TScanView;
-  switchView: (value: TScanView) => void;
-  disabled: boolean;
-}
+/**
+ * 切换扫描视图并调整当前页方向。
+ * @param props 扫描队列、视图和交互状态
+ * @returns 预览工具栏与当前页
+ */
+export default function ScanPreview(props: IPreviewProps): ReactElement {
+  const {
+    scans, view, disabled
+  } = props;
 
-const views: TScanView[] = [
-  "原图",
-  "裁剪",
-  "扫描效果"
-];
-
-export default function ScanPreview({
-  scans, view, switchView, disabled
-}: IPreviewProps): ReactElement {
   const {
     queue, page, update
   } = scans;
 
   const {
-    items, selected, select
+    items, selected
   } = queue;
 
   const asset = items[selected];
@@ -69,57 +55,7 @@ export default function ScanPreview({
 
   return (
     <>
-      <div className={styles.toolbar}>
-        <div
-          className={styles.views}
-          role="group"
-          aria-label={t("scan:viewScannedPage")}>
-          {views.map(label => {
-            return (
-              <button
-                key={t(label === "原图" ? "scan:originalImage" : "scan:scanResult")}
-                type="button"
-                aria-pressed={label === view}
-                onClick={() => {
-                  switchView(label);
-                }}>
-                {t(label === "原图" ? "scan:originalImage" : "scan:scanResult")}
-              </button>
-            );
-          })}
-        </div>
-
-        {items.length > 1 && (
-          <div className={styles.pages}>
-            <button
-              aria-label={t("scan:previousPage")}
-              disabled={disabled || selected === 0}
-              onClick={() => {
-                select(selected - 1);
-              }}>
-              <ChevronLeft size={16} />
-            </button>
-
-            {`${selected + 1} / ${items.length}`}
-
-            <button
-              aria-label={t("scan:nextPage")}
-              disabled={disabled || selected === items.length - 1}
-              onClick={() => {
-                select(selected + 1);
-              }}>
-              <ChevronRight size={16} />
-            </button>
-          </div>
-        )}
-      </div>
-
-      {view === "原图" && (
-        <ImagePreview
-          source={asset.blob}
-          alt={t("scan:originalImage")}
-          zoom={false} />
-      )}
+      <ScanToolbar {...props} />
 
       {view !== "原图" && waiting && (
         <p className={styles.message}>
@@ -127,8 +63,9 @@ export default function ScanPreview({
         </p>
       )}
 
-      {view === "裁剪" && !waiting && (
+      {(view === "原图" || (view === "裁剪" && !waiting)) && (
         <ScanCrop
+          original={view === "原图"}
           asset={asset}
           options={scanSettings(page)}
           disabled={disabled}
@@ -169,7 +106,7 @@ export default function ScanPreview({
           </span>
 
           <button onClick={() => {
-            switchView("裁剪");
+            props.switchView("裁剪");
           }}>
             {t("scan:manualCrop")}
           </button>

@@ -1,5 +1,6 @@
 .toolbar,
 .views,
+.rotation,
 .pages {
   display: flex;
   align-items: center;
@@ -26,6 +27,16 @@
   height: 28px;
   font-size: 13px;
   place-items: center;
+}
+
+.rotation {
+  margin-left: auto;
+}
+
+.rotation button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .pages {

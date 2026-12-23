@@ -1,6 +1,5 @@
 import {
-  Scan,
-  RotateCw
+  Scan
 } from "lucide-react";
 
 import t from "@/i18";
@@ -174,25 +173,13 @@ export default function ScanOptions({
 
         <button
           className="btn"
-          title={t("scan:rotate90Clockwise")}
           onClick={() => {
-            change({
-              turns: (options.turns + 1) % 4
-            });
+            reset();
+            preview();
           }}>
-          <RotateCw />
-          {t("scan:rotate90")}
+          {t("scan:restoreDefaults")}
         </button>
       </div>
-
-      <button
-        className="btn"
-        onClick={() => {
-          reset();
-          preview();
-        }}>
-        {t("scan:restoreDefaults")}
-      </button>
     </>
   );
 }
