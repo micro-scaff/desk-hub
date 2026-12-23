@@ -54,7 +54,27 @@ export function createTray(showMain: (page?: TPage) => void, capture: () => Prom
 
   return (prefs: ISettings, next = hidden): void => {
     hidden = prefs.enabled.pets && next;
+    hasShortcuts = prefs.enabled.screenshot || prefs.enabled.scroll || prefs.enabled.pets;
+
+    // macOS 没有工具快捷操作时，保留单击直接打开主窗口的行为。
+    if (mac && !hasShortcuts) {
+      tray.setContextMenu(null);
+
+      return;
+    }
+
     const menu = Menu.buildFromTemplate([
+      {
+        label: t("common:openDeskHub"),
+        click: () => {
+          showMain();
+        }
+      },
+      ...(hasShortcuts ? [
+        {
+          type: "separator" as const
+        }
+      ] : []),
       ...(prefs.enabled.screenshot ? [
         {
           label: t("common:startScreenshot"),
@@ -87,8 +107,6 @@ export function createTray(showMain: (page?: TPage) => void, capture: () => Prom
       ] : [])
     ]);
 
-    // 所有快捷入口均停用时，直接点击图标重新打开主窗口。
-    hasShortcuts = menu.items.length > 0;
-    tray.setContextMenu(hasShortcuts ? menu : null);
+    tray.setContextMenu(menu);
   };
 }

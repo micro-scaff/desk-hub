@@ -47,6 +47,9 @@ cpSync(resolve("resources/models/LICENSE-Apache-2.0.txt"), resolve(publicDir, "l
 
 const config = defineConfig({
   main: {
+    define: {
+      WINDOWS_UPDATE_KEY: JSON.stringify(process.env.WINDOWS_UPDATE_PUBLIC_KEY ?? "")
+    },
     resolve: {
       alias
     },

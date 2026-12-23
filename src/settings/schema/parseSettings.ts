@@ -48,6 +48,10 @@ function parseSettings(input: unknown, mac: boolean): ISettings {
     }
   }
 
+  if (typeof saved.autoCheckUpdates === "boolean") {
+    prefs.autoCheckUpdates = saved.autoCheckUpdates;
+  }
+
   if (typeof saved.closeToTray === "boolean") {
     prefs.closeToTray = saved.closeToTray;
   }

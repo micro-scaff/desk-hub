@@ -147,6 +147,11 @@ export default function ReminderBubble({
   ]);
 
   return card ? createPortal(<div
+    onPointerDownCapture={event => {
+
+      // 桌面按钮保留点击动作，不让浏览器把键盘焦点移到浮层。
+      event.preventDefault();
+    }}
     data-mode={mode}
     className={styles.bubble}
     ref={panelRef}

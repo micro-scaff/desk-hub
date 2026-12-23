@@ -20,4 +20,12 @@ export interface IUpdateInfo {
 
   /** 官方接口可用但发布页无法访问时，仅下载使用的代理域名。 */
   downloadProxyHost?: string;
+
+  /** Windows 可安装更新的公开状态。安装地址、校验值和本地路径只在主进程保存。 */
+  windows?: {
+    phase: "available" | "downloading" | "ready" | "installing" | "failed";
+    percent: number;
+    notes?: string;
+    error?: "download" | "install" | "verification";
+  };
 }

@@ -16,6 +16,7 @@ import type IPetWindowHost from "./IPetWindowHost";
 
 interface IDesktop {
   readonly window: BrowserWindow | undefined;
+  interacting: () => boolean;
   open: () => void;
   close: () => void;
   hideForCapture: (signal: AbortSignal) => boolean;
@@ -32,6 +33,8 @@ export default function createDesktop(main: BrowserWindow, host: IPetWindowHost,
   let current: BrowserWindow | undefined;
 
   let ready = false;
+
+  let hit: (() => boolean) | undefined;
 
   const pauses = new Set<AbortSignal>();
 
@@ -63,14 +66,12 @@ export default function createDesktop(main: BrowserWindow, host: IPetWindowHost,
     const win = current;
 
     current = undefined;
+    hit = undefined;
     ready = false;
     win?.destroy();
   }
 
-  /**
-   * 只在透明布局就绪并且没有采集任务时显示，避免抢占操作焦点。
-   * @returns {void} 无返回值。
-   */
+  /** 透明布局就绪后无焦点显示。 */
   function show(): void {
     if (current && ready && pauses.size === 0) {
       current.showInactive();
@@ -89,7 +90,7 @@ export default function createDesktop(main: BrowserWindow, host: IPetWindowHost,
     const win = createPet(workArea(), host);
 
     current = win;
-    watchCursor(win);
+    hit = watchCursor(win);
     const contents = win.webContents;
 
     /**
@@ -149,6 +150,7 @@ export default function createDesktop(main: BrowserWindow, host: IPetWindowHost,
       // 主动收起前已清除引用，只有意外关闭时才提示重试。
       if (current === win) {
         current = undefined;
+        hit = undefined;
         ready = false;
         failed();
       }
@@ -184,10 +186,9 @@ export default function createDesktop(main: BrowserWindow, host: IPetWindowHost,
 
   return {
 
-    /**
-     * 读取唯一活动的桌面窗口。
-     * @returns 当前窗口，全部收起时为空。
-     */
+    interacting() {
+      return Boolean(current && hit?.());
+    },
     get window() {
       return current;
     },

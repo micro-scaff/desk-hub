@@ -16,6 +16,7 @@ function defaultSettings(mac: boolean): ISettings {
     appearance: {
       ...defaultAppearance
     },
+    autoCheckUpdates: true,
     closeToTray: true,
     shortcut: mac ? "Fn+1" : "Alt+1",
     refreshShortcut: defaultSettings.refreshShortcut(),

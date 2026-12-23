@@ -8,6 +8,11 @@ on:
   #   branches: [main]
   # 只允许手动触发：在 Actions 页面选择「发布 DeskHub → Run workflow」发起构建。
   workflow_dispatch:
+    inputs:
+      notes:
+        description: 本次更新内容（可选）
+        required: false
+        type: string
 
 # 默认只允许读取仓库。安装依赖、跑测试和打包的任务都无需写入仓库。
 permissions:
@@ -132,6 +137,8 @@ jobs:
 
       - name: 构建 Windows 和 Win7 安装包
         if: runner.os == 'Windows'
+        env:
+          WINDOWS_UPDATE_PUBLIC_KEY: ${{ vars.WINDOWS_UPDATE_PUBLIC_KEY }}
         shell: bash
         run: |
           # 常规版和兼容版各生成一个 NSIS 安装包，安装时自动选择 x64 或 ia32。
@@ -195,6 +202,38 @@ jobs:
           path: installers
           merge-multiple: true
 
+      # 私钥只在此步骤可用，不传给编译、依赖或上传命令。
+      - name: 生成更新说明和 Windows 安装包签名
+        shell: bash
+        working-directory: installers
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+          NOTES: ${{ inputs.notes }}
+          PUBLIC_KEY: ${{ vars.WINDOWS_UPDATE_PUBLIC_KEY }}
+          PRIVATE_KEY: ${{ secrets.WINDOWS_UPDATE_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          notes="$RUNNER_TEMP/release-notes.md"
+          printf '%s\n' "$NOTES" > "$notes"
+          if [[ -z "$PUBLIC_KEY" && -z "$PRIVATE_KEY" ]]; then exit 0; fi
+          if [[ -z "$PUBLIC_KEY" || -z "$PRIVATE_KEY" ]]; then
+            echo "::error::请同时配置 Windows 更新公钥和私钥"
+            exit 1
+          fi
+          actual=$(openssl pkey -in <(printf '%s\n' "$PRIVATE_KEY") -pubout -outform DER | openssl base64 -A)
+          if [[ "$actual" != "$PUBLIC_KEY" ]]; then
+            echo "::error::Windows 更新密钥不匹配"
+            exit 1
+          fi
+          tag="build-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:8}"
+          for target in 10-11 7-SP1; do
+            file="DeskHub-$VERSION-Windows-$target.exe"
+            digest=$(sha256sum "$file" | cut -d' ' -f1)
+            printf '%s\n%s\n%s\n%s' "$tag" "$file" "$(wc -c < "$file" | tr -d ' ')" "$digest" > "$RUNNER_TEMP/message"
+            signature=$(openssl pkeyutl -sign -rawin -inkey <(printf '%s\n' "$PRIVATE_KEY") -in "$RUNNER_TEMP/message" | openssl base64 -A)
+            printf '\n<!-- %s %s -->\n' "$file" "$signature" >> "$notes"
+          done
+
       - name: 校验安装包并上传发行草稿
         shell: bash
         working-directory: installers
@@ -249,4 +288,4 @@ jobs:
           head_sha=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
           latest=false
           if [[ "$head_sha" == "$GITHUB_SHA" ]]; then latest=true; fi
-          gh release edit "$tag" --title "$VERSION" --notes "" --draft=false --latest="$latest"
+          gh release edit "$tag" --title "$VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" --draft=false --latest="$latest"

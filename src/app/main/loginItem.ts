@@ -70,7 +70,14 @@ function openedAtLogin(): boolean {
   }
 }
 
-export default function registerLoginItem(main: BrowserWindow, showMain: () => void): void {
+/**
+ * 处理开机启动、二次启动和系统激活事件。
+ * @param main 主窗口。
+ * @param showMain 用户主动打开应用时显示主窗口。
+ * @param interacting 桌面浮层是否正在接收鼠标操作。
+ * @returns {void} 无返回值。
+ */
+export default function registerLoginItem(main: BrowserWindow, showMain: () => void, interacting?: () => boolean): void {
   main.webContents.ipc.handle("settings:login-item", (_event, enabled: unknown) => {
     return loginItem(enabled);
   });
@@ -94,7 +101,9 @@ export default function registerLoginItem(main: BrowserWindow, showMain: () => v
 
     // macOS 首次启动也会发出 activate，加载完成后才响应用户再次打开应用。
     app.on("activate", () => {
-      showMain();
+      if (!interacting?.()) {
+        showMain();
+      }
     });
 
     if (!background) {

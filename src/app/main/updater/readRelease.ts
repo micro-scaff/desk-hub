@@ -67,6 +67,10 @@ export default function readRelease(url: string, accept: string, options: IReque
       response.setEncoding("utf8");
       response.on("data", (part: string) => {
         body += part;
+
+        if (body.length > 2 * 1024 * 1024) {
+          request.destroy(new Error("版本信息过大。"));
+        }
       });
       response.once("end", () => {
         clearTimeout(timeout);

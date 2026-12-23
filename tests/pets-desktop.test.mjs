@@ -462,3 +462,35 @@ test("右键移动默认关闭，各宠物分别持久化，切换模式和开�
     return ipcMain["pets:read"](event);
   }, /格式有误/u);
 });
+
+test("桌面照顾仅在浮层命中时抑制主窗口激活，离开、隐藏和关闭后释放", t => {
+  const {
+    service, windows, update
+  } = fixture(t);
+
+  service.setEnabled(true);
+  update("cat", "toggle");
+  const [
+    win
+  ] = windows;
+
+  win.webContents.ipc.emit("pets:ready", {}, true);
+  assert.equal(service.interacting(), false);
+
+  for (const action of [
+    "feed",
+    "play"
+  ]) {
+    win.webContents.ipc.emit("pets:hit", {}, true);
+    assert.equal(service.interacting(), true);
+    service.care("cat", action);
+    win.webContents.ipc.emit("pets:hit", {}, false);
+    assert.equal(service.interacting(), false);
+  }
+
+  win.webContents.ipc.emit("pets:hit", {}, true);
+  win.hide();
+  assert.equal(service.interacting(), false);
+  service.setEnabled(false);
+  assert.equal(service.interacting(), false);
+});

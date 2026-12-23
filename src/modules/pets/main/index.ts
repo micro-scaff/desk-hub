@@ -34,6 +34,7 @@ interface IPetService {
   recordUse: () => void;
   quiet: (hide:boolean)=>void;
   window: () => BrowserWindow | undefined;
+  interacting: () => boolean;
   refresh: () => void;
   setEnabled: (enabled: boolean) => void;
   hideForCapture: (signal: AbortSignal) => boolean;
@@ -162,6 +163,7 @@ export function registerPets(main: BrowserWindow, host: IPetWindowHost): IPetSer
     care,
     quiet: commands.quiet,
     window: current,
+    interacting: desktop.interacting,
     recordUse: createUsageRecorder(active, home => {
       save(home, "cat", "usage");
     }),

@@ -10,6 +10,7 @@ import type {
 interface ISettings {
   annotation?: IPreferences;
   appearance: typeof defaultAppearance;
+  autoCheckUpdates: boolean;
   closeToTray: boolean;
   shortcut: string;
   refreshShortcut: string;

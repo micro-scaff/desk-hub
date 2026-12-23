@@ -8,6 +8,7 @@ import readRelease from "./readRelease";
 interface IRelease {
   value: string;
   url: string;
+  data?: Record<string, unknown>;
 }
 
 const repo = "micro-scaff/desk-hub";
@@ -66,6 +67,7 @@ async function readApi(request: typeof readRelease, useProxy: boolean): Promise<
   }
 
   return {
+    data: release,
     value: parseReleaseVersion(release?.name),
     url: useProxy ? proxyPage : tagPage(release.html_url) ?? latestPage
   };
@@ -75,9 +77,14 @@ async function readApi(request: typeof readRelease, useProxy: boolean): Promise<
  * 优先通过官网定位最新正式版，再尝试官方接口，最后使用代理。
  * @param current 当前应用版本
  * @param request 读取发布信息的请求函数
+ * @param inspect Windows 版在发现更新时读取同一正式版的附件和来源。
  * @returns 版本比较结果、发布页及本次使用的代理信息
  */
-export default async function fetchLatest(current: string, request = readRelease): Promise<IUpdateInfo> {
+export default async function fetchLatest(
+    current: string,
+    request = readRelease,
+    inspect?: (data: Record<string, unknown>, viaProxy: boolean) => void
+): Promise<IUpdateInfo> {
   const deadline = Date.now() + directTimeout;
 
   let tag: string | undefined;
@@ -112,6 +119,28 @@ export default async function fetchLatest(current: string, request = readRelease
   }
 
   const latest = isNewerVersion(current, release.value) ? release.value : null;
+
+  // 订阅源不提供附件摘要。仅有 Windows 新版时补查，附件不可用仍允许手动下载。
+  if (latest && inspect) {
+    let metadata: IRelease | undefined = release;
+
+    let proxied = viaProxy;
+
+    if (!metadata.data) {
+      try {
+        metadata = await readApi(request, false);
+      } catch {
+        metadata = await readApi(request, true).catch(() => {
+          return undefined;
+        });
+        proxied = true;
+      }
+    }
+
+    if (metadata?.data && metadata.value === latest && (release.data || metadata.data.html_url === tag)) {
+      inspect(metadata.data, proxied);
+    }
+  }
 
   // 官网和 API 可能只有后者可达。此时检查仍是直连，点击下载才访问代理。
   const proxyDownload = latest !== null && !tag && !viaProxy;

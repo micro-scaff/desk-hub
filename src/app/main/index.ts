@@ -80,6 +80,8 @@ function initializeApp(): void {
       return pets?.window();
     });
 
+    let setAutoCheck: ReturnType<typeof registerUpdater> | undefined;
+
     const settings = registerSettings(
         capture,
         prefs => {
@@ -88,6 +90,7 @@ function initializeApp(): void {
           updateCapture?.(prefs.enabled.screenshot || prefs.enabled.scroll);
           updateTray(prefs);
           updateMenu(prefs);
+          setAutoCheck?.(prefs.autoCheckUpdates);
         },
         (key, value) => {
           if (key !== "tasks" && key !== "calendar") {
@@ -104,10 +107,12 @@ function initializeApp(): void {
     });
     main.webContents.ipc.handle("settings:favorites", settings.saveFavorites);
 
-    registerUpdater(main);
+    setAutoCheck = registerUpdater(main, settings.getSettings().autoCheckUpdates);
     registerCalendar(main);
     navigate = createNavigation(main.webContents);
-    registerLoginItem(main, showMain);
+    registerLoginItem(main, showMain, () => {
+      return pets?.interacting() ?? false;
+    });
     pets = registerPets(main, {
       webPreferences,
       loadWindow,

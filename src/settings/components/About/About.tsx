@@ -1,64 +1,29 @@
 import {
-  useState
-} from "react";
-
-import {
-  ExternalLink,
-  Info,
-  RefreshCw
+  Info
 } from "lucide-react";
 
 import t from "@/i18";
 
 import settings from "../../Settings.module.css";
+import UpdateRows from "./UpdateRows";
 
 /**
  * 显示应用版本、代理信息和下载入口。
- * @param props 关于页面属性
- * @param props.release 最近一次成功的更新检查结果
- * @returns 关于设置区域
+ * @param props 关于页面属性。
+ * @param props.release 最近一次成功的更新检查结果。
+ * @param props.autoCheck Windows 是否允许每天自动检查。
+ * @param props.busy 是否正在保存设置。
+ * @param props.save 持久化开关状态。
+ * @returns 关于设置区域。
  */
 export default function About({
-  release
-}: {release?: Awaited<ReturnType<typeof window.deskHub.checkForUpdates>>}): React.JSX.Element {
-  const [
-    busy,
-    setBusy
-  ] = useState(false);
-
-  const [
-    failure,
-    setFailure
-  ] = useState<{
-    release: typeof release;
-    message: string;
-  }>();
-
-  // 错误只属于当时的检查结果，自动检查成功后不再遮挡新状态。
-  const error = failure && failure.release === release ? failure.message : "";
-
-  const proxyHost = release?.proxyHost ?? release?.downloadProxyHost;
-
-  async function run(open: boolean): Promise<void> {
-    setBusy(true);
-    setFailure(undefined);
-
-    try {
-      if (open) {
-        await window.deskHub.openRelease();
-      } else {
-        await window.deskHub.checkForUpdates();
-      }
-    } catch {
-      setFailure({
-        release,
-        message: t(open ? "common:couldNotOpenTheReleasePageTryAgain" : "common:checkFailedCheckYourNetworkAndTryAgain")
-      });
-    } finally {
-      setBusy(false);
-    }
-  }
-
+  release, autoCheck, busy, save
+}: {
+  release?: Awaited<ReturnType<typeof window.deskHub.checkForUpdates>>;
+  autoCheck: boolean;
+  busy: boolean;
+  save: (patch: { autoCheckUpdates: boolean }) => Promise<boolean>;
+}): React.JSX.Element {
   return (
     <section>
       <h2>
@@ -70,72 +35,30 @@ export default function About({
       </h2>
 
       <div className={settings.group}>
-        <div className={settings.row}>
-          <span>
+        <UpdateRows release={release} />
+
+        {window.deskHub.windows && (
+          <label className={settings.row}>
             <span>
-              {t("common:updates")}
-            </span>
-
-            <small role={error ? "alert" : "status"}>
-              {error || (release ? (
-                <>
-                  {t("common:currentVersion", {
-                    value1: release.current
-                  })}
-
-                  {!release.latest && ` · ${t("common:upToDate")}`}
-                </>
-              ) : t("common:checkGitHubReleasesForUpdates"))}
-
-              {proxyHost && (!error || release?.latest) && ` · ${t(release?.proxyHost ? "common:updateProxy" : "common:downloadProxy", {
-                host: proxyHost
-              })}`}
-            </small>
-          </span>
-
-          <button
-            type="button"
-            className="btn"
-            disabled={busy}
-            onClick={() => {
-              void run(false);
-            }}>
-            <RefreshCw
-              size={16}
-              aria-hidden />
-
-            {t((busy) ? "common:pleaseWait" : "common:checkForUpdates")}
-          </button>
-        </div>
-
-        {release?.latest && (
-          <div className={settings.row}>
-            <span>
-              <span>
-                {t("common:deskhubIsAvailable", {
-                  value1: String(release.latest)
-                })}
-              </span>
+              {t("common:autoCheckUpdates")}
 
               <small>
-                {t("common:viewReleaseNotesAndDownloadTheInstallerIn")}
+                {t("common:autoCheckUpdatesHint")}
               </small>
             </span>
 
-            <button
-              type="button"
-              className="btn primary"
+            <input
+              type="checkbox"
+              role="switch"
+              aria-label={t("common:autoCheckUpdates")}
+              checked={autoCheck}
               disabled={busy}
-              onClick={() => {
-                void run(true);
-              }}>
-              <ExternalLink
-                size={16}
-                aria-hidden />
-
-              {t("common:download")}
-            </button>
-          </div>
+              onChange={event => {
+                void save({
+                  autoCheckUpdates: event.target.checked
+                });
+              }} />
+          </label>
         )}
       </div>
     </section>

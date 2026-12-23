@@ -7,9 +7,7 @@ import type {
 } from "react";
 
 import {
-  ArrowLeft,
-  CircleAlert,
-  CircleCheck
+  ArrowLeft
 } from "lucide-react";
 
 import t from "@/i18";
@@ -26,14 +24,9 @@ import type {
 } from "./schema";
 import About from "./components/About/About";
 import Capture from "./components/Capture/Capture";
+import SaveStatus from "./SaveStatus";
 import SettingsNav from "./SettingsNav";
 import styles from "./SettingsLayout.module.css";
-
-const captions = {
-  idle: "更改自动保存",
-  saving: "正在保存…",
-  saved: "已保存"
-};
 
 type TSection = ComponentProps<typeof SettingsNav>["section"];
 
@@ -60,7 +53,7 @@ export default function Preferences({
   const [
     status,
     setStatus
-  ] = useState<keyof typeof captions>("idle");
+  ] = useState<ComponentProps<typeof SaveStatus>["status"]>("idle");
 
   const busy = status === "saving";
 
@@ -128,29 +121,10 @@ export default function Preferences({
           </h1>
         </div>
 
-        {error ? (
-          <p
-            role="alert"
-            className={styles.error}>
-            <CircleAlert
-              size={16}
-              aria-hidden />
-
-            {error}
-          </p>
-        ) : showStatus && (
-          <p
-            role="status"
-            data-saved={status === "saved"}>
-            {status === "saved" && (
-              <CircleCheck
-                size={16}
-                aria-hidden />
-            )}
-
-            {captions[status]}
-          </p>
-        )}
+        <SaveStatus
+          error={error}
+          status={status}
+          visible={showStatus} />
       </header>
 
       <div className={styles.body}>
@@ -184,7 +158,14 @@ export default function Preferences({
 
           {section === "capture" && <Capture />}
           {section === "data" && <DataTransfer busy={busy} />}
-          {section === "about" && <About release={release} />}
+
+          {section === "about" && (
+            <About
+              release={release}
+              autoCheck={prefs.autoCheckUpdates}
+              busy={busy}
+              save={save} />
+          )}
 
           {section === "tools" && (
             <ToolSettings

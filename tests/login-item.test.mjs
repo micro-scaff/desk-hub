@@ -82,10 +82,13 @@ function start(t, platform, {
       }
     }
   };
-  registerLoginItem(main, show);
+  const interacting = t.mock.fn();
+
+  registerLoginItem(main, show, interacting);
 
   return {
     state,
+    interacting,
     show,
     item(value) {
       return handler({}, value);
@@ -227,3 +230,20 @@ for (const [
     assert.equal(app.setLoginItemSettings.mock.callCount(), 0);
   });
 }
+
+test("宠物交互触发系统激活时主窗保持隐藏，离开浮层后仍可主动打开", t => {
+  const {
+    interacting, show
+  } = start(t, "darwin", {
+    login: true
+  });
+
+  main.emit("ready-to-show");
+  interacting.mock.mockImplementationOnce(() => {
+    return true;
+  });
+  app.emit("activate");
+  assert.equal(show.mock.callCount(), 0);
+  app.emit("activate");
+  assert.equal(show.mock.callCount(), 1);
+});

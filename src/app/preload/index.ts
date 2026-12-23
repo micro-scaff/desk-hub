@@ -96,6 +96,7 @@ const deskHub = {
     return ipcRenderer.invoke("file:export", bytes, name, mode);
   },
   mac: process.platform === "darwin",
+  windows: process.platform === "win32",
   fnPressed: (): boolean => {
     return process.platform === "darwin" && ipcRenderer.sendSync("shortcut:fn") === true;
   },
@@ -115,6 +116,12 @@ const deskHub = {
   },
   openRelease: (): Promise<void> => {
     return ipcRenderer.invoke("update:open");
+  },
+  downloadUpdate: (version: string): Promise<void> => {
+    return ipcRenderer.invoke("update:download", version);
+  },
+  installUpdate: (version: string): Promise<void> => {
+    return ipcRenderer.invoke("update:install", version);
   },
   saveSettings: (prefs: TSettingsPatch): Promise<ISettings> => {
     return ipcRenderer.invoke("settings:save", prefs);

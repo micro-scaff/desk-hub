@@ -1,0 +1,50 @@
+.row {
+  flex-wrap: wrap;
+}
+
+.details {
+  flex: 1 1 240px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  margin-top: 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-text);
+  gap: 10px;
+}
+
+.progress progress {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.notes {
+  margin-top: 4px;
+  line-height: 1.6;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.notes summary {
+  width: fit-content;
+  line-height: 26px;
+  cursor: pointer;
+  color: var(--accent-text);
+}
+
+.notes p {
+  white-space: pre-wrap;
+  color: var(--muted);
+}
