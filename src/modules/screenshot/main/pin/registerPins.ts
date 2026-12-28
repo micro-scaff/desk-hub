@@ -104,7 +104,7 @@ export default function registerPins(host: IPinHost): void {
           valid
         })
       ) {
-        recordOutput(png, "pin");
+        recordOutput(png, "pin", Boolean(frame));
 
         if (frame) {
           host.finish();

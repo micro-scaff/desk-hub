@@ -31,9 +31,11 @@ function parse(input: Partial<TStored>): TStored {
   if (
     typeof hideMainWindow !== "boolean" ||
     !Array.isArray(automatic) ||
-    automatic.length > 3 ||
+    automatic.length > 4 ||
+    new Set(automatic).size !== automatic.length ||
     automatic.some(item => {
       return ![
+        "capture",
         "copy",
         "pin",
         "extract"

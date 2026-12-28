@@ -25,7 +25,7 @@ export default function verifySelection(
       return row.key === key;
     });
 
-    if (!item || !(item.added + item.updated)) {
+    if (!item || !(item.added + item.updated + (item.images ?? 0))) {
       throw new Error("导入选项无效，请重新选择文件。");
     }
 

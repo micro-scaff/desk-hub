@@ -11,7 +11,8 @@ export default async function archiveOutput(
     history: History,
     png: Uint8Array,
     action: string,
-    draft?: string
+    draft?: string,
+    captured = false
 ): Promise<void> {
   const prefs = config.get();
 
@@ -25,12 +26,14 @@ export default async function archiveOutput(
 
   const triggers: readonly string[] = prefs.automatic;
 
+  const automatic = triggers.includes(action) || (captured && action !== "quick" && triggers.includes("capture"));
+
   const [
     record,
     file
   ] = await Promise.allSettled([
     recent,
-    triggers.includes(action) ? outputDirectory.save(png) : undefined
+    automatic ? outputDirectory.save(png) : undefined
   ]);
 
   const errors = [];

@@ -1,6 +1,7 @@
 import {
   useState,
-  useEffect
+  useEffect,
+  useRef
 } from "react";
 import type {
   RefObject
@@ -65,13 +66,15 @@ export default function useEditorActions({
     setBusy
   ] = useState(false);
 
+  const outputPendingRef = useRef(false);
+
   const [
     style,
     setStyle
   ] = useState(frameStyle);
 
   async function output(action: TOutput): Promise<void> {
-    if (!selection || !canvasRef.current || busy) {
+    if (!selection || !canvasRef.current || outputPendingRef.current) {
       return;
     }
 
@@ -81,6 +84,7 @@ export default function useEditorActions({
       return;
     }
 
+    outputPendingRef.current = true;
     setBusy(true);
 
     try {
@@ -100,6 +104,7 @@ export default function useEditorActions({
     } catch (error) {
       setNotice(describeError(error));
     } finally {
+      outputPendingRef.current = false;
       setBusy(false);
     }
   }

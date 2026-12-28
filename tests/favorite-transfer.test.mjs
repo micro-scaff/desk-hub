@@ -1,10 +1,11 @@
+/* eslint-disable no-await-in-loop -- 逐项读写工作簿，限制内存占用并按顺序验证存档。 */
 import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  decodeCsv,
-  encodeCsv
-} from "@/app/main/transfer/csv";
+  decodeExcel,
+  encodeExcel
+} from "@/app/main/transfer/excel";
 import planImport from "@/app/main/transfer/planImport";
 import verifySelection from "@/app/main/transfer/verifySelection";
 import {
@@ -50,8 +51,7 @@ test("首次使用预置截图组，清空收藏和暂时停用工具后仍保�
   assert.deepEqual(parsed, source);
   assert.notEqual(parsed.favorites, source.favorites);
 });
-
-test("非法或重复的收藏编号在本地回退到初始值，导入文件则明确拒绝", () => {
+test("非法或重复的收藏编号在本地回退到初始值，导入文件则明确拒绝", async () => {
   for (const value of [
     null,
     "ocr",
@@ -75,36 +75,37 @@ test("非法或重复的收藏编号在本地回退到初始值，导入文件�
     const data = snapshot(value);
 
     assert.deepEqual(parseSettings(data.settings, true).favorites, defaultSettings(true).favorites);
-    assert.throws(() => {
-      decodeCsv(encodeCsv(data));
+    await assert.rejects(async () => {
+      await decodeExcel(await encodeExcel(data));
     }, /收藏列表无效/);
   }
 });
-
-test("旧 CSV 未提供收藏时保留本机顺序，含收藏的备份能改变顺序或主动清空", () => {
+test("旧 Excel 未提供收藏时保留本机顺序，含收藏的备份能改变顺序或主动清空", async () => {
   const local = snapshot([
     "notes",
     "tasks"
   ]);
 
-  function preview(incoming) {
-    return planImport(local, decodeCsv(encodeCsv(incoming)), "DeskHub.csv", true);
+  async function preview(incoming) {
+    return planImport(local, await decodeExcel(await encodeExcel(incoming)), "DeskHub.xlsx", true);
   }
 
   const old = snapshot(undefined);
 
   old.settings.closeToTray = false;
-  const legacy = preview(old);
+  const legacy = await preview(old);
 
   assert.deepEqual(legacy.next.settings.favorites, local.settings.favorites);
   assert.equal(legacy.next.settings.closeToTray, false);
-  assert.deepEqual(preview(snapshot([])).next.settings.favorites, []);
+  const cleared = await preview(snapshot([]));
+
+  assert.deepEqual(cleared.next.settings.favorites, []);
   const reordered = snapshot([
     "tasks",
     "notes"
   ]);
 
-  const plan = preview(reordered);
+  const plan = await preview(reordered);
 
   assert.deepEqual(plan.next.settings.favorites, reordered.settings.favorites);
   assert.equal(plan.preview.items.find(row => {

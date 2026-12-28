@@ -17,7 +17,7 @@ import type {
   IImportPreview
 } from "@/shared/contracts/transfer";
 
-import type ICsvSnapshot from "./ICsvSnapshot";
+import type IImportSnapshot from "./IImportSnapshot";
 import type ISnapshot from "./ISnapshot";
 
 interface IMerge<T> {
@@ -49,7 +49,7 @@ function merge<T extends { id: string }>(local: T[], incoming: T[], optionalText
       continue;
     }
 
-    // 旧 CSV 没有 Markdown 字段。只有文件明确提供正文（包括空字符串）才覆盖本机内容。
+    // 文件可能没有 Markdown 字段。只有文件明确提供正文（包括空字符串）才覆盖本机内容。
     const next = optionalText && item[optionalText] === undefined && previous[optionalText] !== undefined ? {
       ...item,
       [optionalText]: previous[optionalText]
@@ -79,32 +79,42 @@ interface IPlan {
   changedNotes: string[];
 }
 
-export default function planImport(base: ISnapshot, file: ICsvSnapshot, name: string, mac: boolean): IPlan {
-  const tasks = merge(base.tasks, file.tasks, "description");
+/**
+ * 为文件已包含的类别生成合并预览，缺失类别保留本机数据。
+ * @param base 本机完整快照。
+ * @param file 已通过校验的迁移数据。
+ * @param name 预览中的文件名。
+ * @param mac 目标系统是否为 macOS。
+ * @returns 合并结果、统计和提交时的基准快照。
+ */
+export default function planImport(base: ISnapshot, file: IImportSnapshot, name: string, mac: boolean): IPlan {
+  const incomingSettings = file.settings ?? base.settings;
 
-  const calendar = merge(base.calendar, file.calendar, "subtitle");
+  const tasks = merge(base.tasks, file.tasks ?? [], "description");
 
-  const notes = merge(base.notes, file.notes);
+  const calendar = merge(base.calendar, file.calendar ?? [], "subtitle");
 
-  const shortcut = normalizeShortcut(file.settings.shortcut, mac);
+  const notes = merge(base.notes, file.notes ?? []);
+
+  const shortcut = normalizeShortcut(incomingSettings.shortcut, mac);
 
   const capture = shortcut ?? base.settings.shortcut;
 
-  const refresh = normalizeRefreshShortcut(file.settings.refreshShortcut, mac);
+  const refresh = normalizeRefreshShortcut(incomingSettings.refreshShortcut, mac);
 
   // 两个按键分别回退时可能产生新的冲突。优先保留全局截图键。
   const local = base.settings.refreshShortcut === capture ? defaultSettings.refreshShortcut(capture) : base.settings.refreshShortcut;
 
   const settings = {
     ...base.settings,
-    ...file.settings,
+    ...incomingSettings,
     enabled: {
       ...base.settings.enabled,
-      ...file.settings.enabled
+      ...incomingSettings.enabled
     },
     appearance: {
       ...base.settings.appearance,
-      ...file.settings.appearance
+      ...incomingSettings.appearance
     },
     shortcut: capture,
     refreshShortcut: refresh && refresh !== capture ? refresh : local
@@ -129,26 +139,35 @@ export default function planImport(base: ISnapshot, file: ICsvSnapshot, name: st
 
     items.push({
       key,
-      total: file[key].length,
+      total: file[key]?.length ?? 0,
       added,
-      updated
+      updated,
+      ...((file[key] === undefined) && {
+        missing: true
+      })
     });
   }
 
-  const pets = mergeHome(base.pets, file.pets, Date.now());
+  const pets = mergeHome(base.pets, file.pets ?? null, Date.now());
 
   const petUpdate = file.pets && base.pets && !isDeepStrictEqual(pets, base.pets);
 
   items.push({
     key: "settings",
-    total: 1,
+    total: file.settings ? 1 : 0,
     added: 0,
-    updated: Number(!isDeepStrictEqual(settings, base.settings))
+    updated: file.settings ? Number(!isDeepStrictEqual(settings, base.settings)) : 0,
+    ...((file.settings === undefined) && {
+      missing: true
+    })
   }, {
     key: "pets",
     total: Number(Boolean(file.pets)),
     added: Number(Boolean(file.pets && !base.pets)),
-    updated: petUpdate ? 1 : 0
+    updated: petUpdate ? 1 : 0,
+    ...((file.pets === undefined) && {
+      missing: true
+    })
   });
 
   return {
@@ -156,7 +175,7 @@ export default function planImport(base: ISnapshot, file: ICsvSnapshot, name: st
       token: randomUUID(),
       name,
       items,
-      shortcutKept: !shortcut || (file.settings.refreshShortcut !== undefined && !refresh)
+      shortcutKept: Boolean(file.settings) && (!shortcut || (incomingSettings.refreshShortcut !== undefined && !refresh))
     },
     base,
     changedNotes: notes.changed,

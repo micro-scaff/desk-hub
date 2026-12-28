@@ -1,4 +1,4 @@
-/** 按本地日历自测计次、双条件成长、旧档兼容与 CSV 合并。 */
+/** 按本地日历自测计次、双条件成长、旧档兼容与 Excel 合并。 */
 import assert from "node:assert/strict";
 import {
   registerHooks
@@ -6,9 +6,9 @@ import {
 import test from "node:test";
 
 import {
-  decodeCsv,
-  encodeCsv
-} from "@/app/main/transfer/csv";
+  decodeExcel,
+  encodeExcel
+} from "@/app/main/transfer/excel";
 import planImport from "@/app/main/transfer/planImport";
 import {
   carePet,
@@ -54,7 +54,6 @@ const {
 } = await import("@/modules/pets/main/registerHome");
 
 hooks.deregister();
-
 const saturday = new Date(2026, 11, 19, 23, 59, 59).getTime();
 
 const sunday = saturday + 1000;
@@ -84,7 +83,6 @@ test("周六使用一次，周日零点清零；同日重启和回拨不重复�
 
   assert.equal(recordUse(rollback, sunday), rollback);
 });
-
 test("第 90 天第二次使用时同时达到成长值和天数要求，猫狗共享日期但经验独立", () => {
   const {
     cat, dog
@@ -114,7 +112,6 @@ test("第 90 天第二次使用时同时达到成长值和天数要求，猫狗�
   assert.equal(getGrowth(dog, second).stage, 2);
   assert.equal(usageProgress(fed, second, sunday).hours, 540);
 });
-
 test("旧版成年宠物继续成年，新宠物须同时达标，不虚构日期", () => {
   const home = parseHome(null, saturday);
 
@@ -150,8 +147,7 @@ test("旧版成年宠物继续成年，新宠物须同时达标，不虚构日�
     }, sunday);
   }, /使用次数/u);
 });
-
-test("CSV 反复导入按日期去重，今日次数不累加，同时保留较高成长值和形象引用", () => {
+test("Excel 反复导入按日期去重，今日次数不累加，同时保留较高成长值和形象引用", async () => {
   const base = {
     settings: defaultSettings(false),
     calendar: [],
@@ -173,7 +169,8 @@ test("CSV 反复导入按日期去重，今日次数不累加，同时保留较�
       image: {
         version: 1,
         parameters: {
-          id: "flower"
+          preset: "classic",
+          slots: {}
         }
       }
     }
@@ -182,9 +179,9 @@ test("CSV 反复导入按日期去重，今日次数不累加，同时保留较�
     "2026-12-19",
     "2026-12-20"
   ];
-  const incoming = decodeCsv(encodeCsv(file));
+  const incoming = await decodeExcel(await encodeExcel(file));
 
-  const result = planImport(base, incoming, "DeskHub.csv", false).next;
+  const result = planImport(base, incoming, "DeskHub.xlsx", false).next;
 
   assert.equal(result.pets.cat.xp, 145);
   assert.deepEqual(result.pets.cat.avatar, file.pets.cat.avatar);
@@ -193,7 +190,7 @@ test("CSV 反复导入按日期去重，今日次数不累加，同时保留较�
     "2026-12-19",
     "2026-12-20"
   ]);
-  assert.deepEqual(planImport(result, incoming, "DeskHub.csv", false).next, result);
+  assert.deepEqual(planImport(result, incoming, "DeskHub.xlsx", false).next, result);
   const once = {
     ...base.pets,
     usage: recordUse(base.pets.usage, sunday)
@@ -201,7 +198,6 @@ test("CSV 反复导入按日期去重，今日次数不累加，同时保留较�
 
   assert.deepEqual(mergeHome(once, once, sunday), once);
 });
-
 test("工具关闭、尚未领养或存档写入失败时不计次，重新启用后不补记", t => {
   t.mock.method(Date, "now", () => {
     return saturday;
@@ -242,7 +238,6 @@ test("工具关闭、尚未领养或存档写入失败时不计次，重新启�
     ]
   });
 });
-
 test("同一轮便签编辑多次保存只计一次，换色和保存失败不计，重新聚焦可再次编辑", t => {
   ipcMain.on = t.mock.fn();
   const main = new BrowserWindow({});
@@ -297,7 +292,6 @@ test("同一轮便签编辑多次保存只计一次，换色和保存失败不�
   });
   assert.equal(edited.mock.callCount(), 2);
 });
-
 test("新旧偏好均不计次，喂食和达标同一次提交，失败重试不重复升级", t => {
   t.mock.method(Date, "now", () => {
     return sunday;
@@ -313,7 +307,6 @@ test("新旧偏好均不计次，喂食和达标同一次提交，失败重试�
   }, () => {
     return true;
   }, saved);
-
   data.pets = parseHome(null, saturday);
   data.pets.cat.xp = 152;
   data.pets.usage.days = Array.from({

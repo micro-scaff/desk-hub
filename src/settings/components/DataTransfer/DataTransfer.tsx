@@ -77,9 +77,9 @@ export default function DataTransfer({
 
     try {
       if (action === "export") {
-        if (await window.deskHub.transfer.exportCsv()) {
+        if (await window.deskHub.transfer.exportExcel()) {
           setNotice({
-            text: t("common:csvFileExported")
+            text: t("common:excelFileExported")
           });
         }
 
@@ -161,7 +161,7 @@ export default function DataTransfer({
             </span>
 
             <small>
-              {t("common:onlySavedDataIsMigratedCSVIsUnencrypted")}
+              {t("common:onlySavedDataIsMigratedExcelIsUnencrypted")}
             </small>
           </span>
 
@@ -173,7 +173,7 @@ export default function DataTransfer({
                 return choose("export");
               }}>
               <FileOutput aria-hidden />
-              {t((pending === "export") ? "common:exporting" : "common:exportCSV")}
+              {t((pending === "export") ? "common:exporting" : "common:exportExcel")}
             </button>
 
             <button
@@ -184,7 +184,7 @@ export default function DataTransfer({
                 return choose("preview");
               }}>
               <FileInput aria-hidden />
-              {t((pending === "preview") ? "common:reading" : "common:importCSV")}
+              {t((pending === "preview") ? "common:reading" : "common:importExcel")}
             </button>
           </div>
         </div>

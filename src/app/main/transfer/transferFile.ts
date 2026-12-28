@@ -1,5 +1,6 @@
 import {
-  dialog
+  dialog,
+  app
 } from "electron";
 import type {
   BrowserWindow
@@ -10,72 +11,62 @@ import {
 } from "node:fs/promises";
 import {
   basename,
-  extname
+  extname,
+  join
 } from "node:path";
-import {
-  TextDecoder
-} from "node:util";
 
 import {
-  decodeCsv,
-  encodeCsv
-} from "./csv";
-import type ICsvSnapshot from "./ICsvSnapshot";
+  decodeExcel,
+  encodeExcel
+} from "./excel";
+import type IImportSnapshot from "./IImportSnapshot";
 import type ISnapshot from "./ISnapshot";
 import replaceFiles from "./replaceFiles";
+import collectImages from "./images/collectImages";
 
 interface IFile {
   name: string;
-  data: ICsvSnapshot;
+  data: IImportSnapshot;
 }
 
 const filters = [
   {
-    name: "DeskHub CSV",
+    name: "DeskHub Excel",
     extensions: [
-      "csv"
+      "xlsx"
     ]
   }
 ];
 
-const limit = 32 * 1024 * 1024;
-
-function encode(snapshot: ISnapshot): string {
-  const text = encodeCsv(snapshot);
-
-  if (Buffer.byteLength(text) > limit) {
-    throw new Error("迁移数据超过 32 MB，无法生成可导入的 CSV。");
-  }
-
-  return text;
-}
-
-async function read(path: string): Promise<string> {
+async function read(path: string): Promise<Uint8Array> {
   try {
     const file = await open(path, "r");
 
     try {
       const info = await file.stat();
 
-      if (!info.isFile() || info.size > limit) {
-        throw new Error("文件类型或大小不符");
+      if (!info.isFile()) {
+        throw new Error("文件类型不符");
       }
 
-      return new TextDecoder("utf-8", {
-        fatal: true
-      }).decode(await file.readFile());
+      return await file.readFile();
     } finally {
       await file.close();
     }
   } catch (error) {
-    throw new Error("无法读取文件，请选择不超过 32 MB 的 UTF-8 CSV 文件。", {
+    throw new Error("无法读取文件，请选择 Excel（.xlsx）文件。", {
       cause: error
     });
   }
 }
 
+/** 通过系统对话框读写 Excel 迁移文件，取消操作不会写入数据。 */
 const transferFile = {
-  encode,
+  async encode(snapshot: ISnapshot): Promise<Uint8Array> {
+    const images = await collectImages(snapshot, join(app.getPath("userData"), "resources"));
+
+    return encodeExcel(snapshot, images);
+  },
   async pick(main: BrowserWindow): Promise<IFile | null> {
     const {
       canceled, filePaths
@@ -95,21 +86,21 @@ const transferFile = {
       return null;
     }
 
-    if (extname(path).toLowerCase() !== ".csv") {
-      throw new Error("请选择 DeskHub 导出的 CSV 文件。");
+    if (extname(path).toLowerCase() !== ".xlsx") {
+      throw new Error("请选择 DeskHub 导出的 Excel（.xlsx）文件。");
     }
 
-    const text = await read(path);
+    const data = await read(path);
 
     try {
       return {
         name: basename(path),
-        data: decodeCsv(text)
+        data: await decodeExcel(data)
       };
     } catch (error) {
       const reason = error instanceof Error ? error.message.replace("，请检查本地存档", "") : "数据格式无效";
 
-      throw new Error(`无法导入此 CSV，${reason}`, {
+      throw new Error(`无法导入此 Excel，${reason}`, {
         cause: error
       });
     }
@@ -129,7 +120,7 @@ const transferFile = {
       canceled, filePath
     } = await dialog.showSaveDialog(main, {
       title: "导出 DeskHub 数据",
-      defaultPath: `DeskHub-${name}.csv`,
+      defaultPath: `DeskHub-${name}.xlsx`,
       filters
     });
 
@@ -137,14 +128,14 @@ const transferFile = {
       return false;
     }
 
-    if (extname(filePath).toLowerCase() !== ".csv") {
-      throw new Error("请将文件保存为 .csv 格式。");
+    if (extname(filePath).toLowerCase() !== ".xlsx") {
+      throw new Error("请将文件保存为 .xlsx 格式。");
     }
 
     replaceFiles([
       {
         path: filePath,
-        text: encode(snapshot())
+        content: await transferFile.encode(snapshot())
       }
     ]);
 

@@ -45,17 +45,17 @@ function validateSettings(raw?: ISettings): ISettings {
   }
 
   if (raw.favorites !== undefined && !validFavorites(raw.favorites)) {
-    throw new Error("CSV 工具收藏列表无效。");
+    throw new Error("迁移文件 工具收藏列表无效。");
   }
 
   const parsed = parseSettings(raw, mac);
 
   if (raw.appearance.sidebarMode !== undefined && raw.appearance.sidebarMode !== parsed.appearance.sidebarMode) {
-    throw new Error("CSV 侧边栏显示方式无效。");
+    throw new Error("迁移文件 侧边栏显示方式无效。");
   }
 
   if(raw.annotation !== undefined && !parsed.annotation) {
-    throw new Error("CSV 标注偏好无效。");
+    throw new Error("迁移文件 标注偏好无效。");
   }
 
   return parsed;

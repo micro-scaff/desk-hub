@@ -28,7 +28,7 @@ function defaultSettings(mac: boolean): ISettings {
     enabled: Object.fromEntries(toolIds.map(id => {
       return [
         id,
-        true
+        id !== "scroll"
       ];
     })) as Record<TToolId, boolean>
   };

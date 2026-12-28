@@ -13,18 +13,15 @@ import {
   join
 } from "node:path";
 
+import type ITransferFile from "./ITransferFile";
+
 interface ICommitted {
   path: string;
   original?: string;
 }
 
-interface IFile {
-  path: string;
-  text: string;
-}
-
 /** 所有新文件及回滚副本准备好后才逐个原子替换。临时目录与目标同卷。 */
-export default function replaceFiles(files: IFile[]): void {
+export default function replaceFiles(files: ITransferFile[]): void {
   const folders: string[] = [];
 
   const committed: ICommitted[] = [];
@@ -33,7 +30,7 @@ export default function replaceFiles(files: IFile[]): void {
 
   try {
     const staged = files.map(({
-      path, text
+      path, content
     }) => {
       const dir = dirname(path);
 
@@ -48,7 +45,7 @@ export default function replaceFiles(files: IFile[]): void {
 
       const original = existsSync(path) ? join(folder, "original") : undefined;
 
-      writeFileSync(pending, text, {
+      writeFileSync(pending, content, {
         mode: 0o600
       });
 

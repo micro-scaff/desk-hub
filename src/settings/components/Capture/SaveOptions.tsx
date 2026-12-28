@@ -13,10 +13,11 @@ import SaveDirectory from "./SaveDirectory";
 import styles from "./Capture.module.css";
 
 const titles = {
-  copy: "复制",
-  pin: "贴图",
-  extract: "提取文字"
-};
+  capture: "common:afterCapture",
+  copy: "common:autoSaveOnCopy",
+  pin: "common:pin",
+  extract: "common:extractText"
+} as const;
 
 const retention = [
   1,
@@ -33,11 +34,13 @@ const retention = [
 });
 
 const choices = [
+  "capture",
   "copy",
   "pin",
   "extract"
 ] as const;
 
+/** 配置截图完成及输出动作的自动保存规则，保存目录不可用时禁用选择。 */
 export default function SaveOptions({
   prefs, busy, run
 }: IOptions): React.JSX.Element {
@@ -74,10 +77,6 @@ export default function SaveOptions({
           <span>
             {t("common:autoSave")}
           </span>
-
-          <small>
-            {t((prefs.directory) ? "common:saveScreenshotsToTheSelectedFolderWhenChecked" : "common:changeTheScreenshotSaveFolderFirst")}
-          </small>
         </span>
 
         <div
@@ -98,7 +97,7 @@ export default function SaveOptions({
                   strokeWidth={2.5}
                   aria-hidden />
 
-                {titles[action]}
+                {t(titles[action])}
               </button>
             );
           })}

@@ -6,6 +6,10 @@
   gap: 6px;
 }
 
+.choices {
+  flex-wrap: wrap;
+}
+
 .choices button[aria-pressed="true"] {
   border-color: var(--accent-text);
   background: var(--accent-soft);

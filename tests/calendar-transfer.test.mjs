@@ -1,14 +1,17 @@
+/* eslint-disable no-await-in-loop -- 逐项读写工作簿，限制内存占用并按顺序验证存档。 */
 import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  decodeCsv,
-  encodeCsv
-} from "@/app/main/transfer/csv";
+  decodeExcel,
+  encodeExcel
+} from "@/app/main/transfer/excel";
 import planImport from "@/app/main/transfer/planImport";
 import {
   defaultSettings
 } from "@/settings/schema";
+
+import editWorkbook from "./helpers/editWorkbook.mjs";
 
 const original = {
   id: "a",
@@ -29,14 +32,7 @@ function snapshot(...calendar) {
   };
 }
 
-const empty = encodeCsv(snapshot());
-
-test("无正文的日程沿用原 CSV 格式，带正文时只扩展其他数据列", () => {
-  const legacy = encodeCsv(snapshot(original));
-
-  assert.equal(legacy.slice(empty.length), "1,日程,\"a\",\"会议\",\"2026-12-21\",\"09:05\",,,,,,\r\n");
-  assert.deepEqual(decodeCsv(legacy), snapshot(original));
-
+test("日程 Excel 保留正文缺省、明确空文本和 Markdown 原文", async () => {
   const data = snapshot(original, {
     ...original,
     id: "b",
@@ -47,70 +43,73 @@ test("无正文的日程沿用原 CSV 格式，带正文时只扩展其他数据
     subtitle: ""
   });
 
-  const csv = encodeCsv(data);
-
-  assert.equal(csv.split("\r\n").length, 6);
-  assert.deepEqual(decodeCsv(csv), data);
+  assert.deepEqual(await decodeExcel(await encodeExcel(data)), data);
 });
 
-test("日程扩展列拒绝非字符串、未知字段和覆盖已有列的额外键", () => {
-  for (const payload of [
-    "null",
-    "[]",
-    "{}",
-    "{\"subtitle\":123}",
-    "{\"subtitle\":null}",
-    "{\"subtitle\":[\"片段\"]}",
-    "{\"unknown\":\"附加字段\"}",
-    "{\"subtitle\":\"正文\",\"id\":\"替换编号\"}",
-    "{\"subtitle\":\"正文\",\"__proto__\":{\"title\":\"替换标题\"}}"
+test("日程拒绝正文类型错误及无效日期，错误指出原始行", async () => {
+  const data = await encodeExcel(snapshot(original));
+
+  for (const value of [
+    123,
+    true,
+    {
+      formula: "1+1"
+    }
   ]) {
-    const cell = `"${payload.replaceAll("\"", "\"\"")}"`;
+    const changed = await editWorkbook(data, book => {
+      book.getWorksheet("日程").getCell("E3").value = value;
+    });
 
-    assert.throws(() => {
-      decodeCsv(`${empty}1,日程,a,会议,2026-12-21,09:05,,,,,,${cell}`);
-    }, /CSV/);
+    await assert.rejects(decodeExcel(changed), /日程第 3 行/);
   }
+
+  const changed = await editWorkbook(data, book => {
+    book.getWorksheet("日程").getCell("F3").value = "2026-02-30";
+  });
+
+  await assert.rejects(decodeExcel(changed), /日程第 3 行/);
 });
 
-test("相同编号只在 CSV 明确提供正文时更新正文，重复迁移没有变化", () => {
+test("相同编号只在 Excel 明确提供正文时更新正文，重复迁移没有变化", async () => {
   const existing = snapshot({
     ...original,
     subtitle
   });
 
-  function preview(item) {
-    const incoming = decodeCsv(encodeCsv(snapshot(item)));
+  async function preview(item) {
+    const incoming = await decodeExcel(await encodeExcel(snapshot(item)));
 
-    return planImport(existing, incoming, "日程.csv", false);
+    return planImport(existing, incoming, "日程.xlsx", false);
   }
 
-  const old = preview({
+  const old = await preview({
     ...original,
     title: "旧版日程"
   });
 
   assert.equal(old.next.calendar[0].title, "旧版日程");
   assert.equal(old.next.calendar[0].subtitle, subtitle);
-  assert.equal(preview(original).preview.items[1].updated, 0);
+  const unchanged = await preview(original);
+
+  assert.equal(unchanged.preview.items[1].updated, 0);
 
   for (const value of [
     "",
     "  最新记录  \n"
   ]) {
-    const plan = preview({
+    const plan = await preview({
       ...original,
       subtitle: value
     });
 
     assert.equal(plan.preview.items[1].updated, 1);
     assert.equal(plan.next.calendar[0].subtitle, value);
-    const same = decodeCsv(encodeCsv(plan.next));
+    const same = await decodeExcel(await encodeExcel(plan.next));
 
-    assert.equal(planImport(plan.next, same, "日程.csv", false).preview.items[1].updated, 0);
+    assert.equal(planImport(plan.next, same, "日程.xlsx", false).preview.items[1].updated, 0);
   }
 
-  const added = planImport(snapshot(), decodeCsv(encodeCsv(existing)), "日程.csv", false);
+  const added = planImport(snapshot(), await decodeExcel(await encodeExcel(existing)), "日程.xlsx", false);
 
   assert.deepEqual(added.next.calendar, existing.calendar);
   assert.equal(existing.calendar[0].subtitle, subtitle);

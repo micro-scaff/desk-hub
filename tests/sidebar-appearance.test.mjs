@@ -1,10 +1,11 @@
+/* eslint-disable no-await-in-loop -- 逐项读写工作簿，限制内存占用并按顺序验证存档。 */
 import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  decodeCsv,
-  encodeCsv
-} from "@/app/main/transfer/csv";
+  decodeExcel,
+  encodeExcel
+} from "@/app/main/transfer/excel";
 import planImport from "@/app/main/transfer/planImport";
 import {
   defaultSettings,
@@ -48,8 +49,7 @@ test("新安装和旧设置使用图标侧边栏，保存名称模式后重新�
     assert.equal(defaultSettings(mac).appearance.sidebarMode, "icons");
   }
 });
-
-test("无效的侧边栏设置在本机退回图标，迁移文件中则拒绝导入", () => {
+test("无效的侧边栏设置在本机退回图标，迁移文件中则拒绝导入", async () => {
   for (const value of [
     null,
     true,
@@ -62,39 +62,37 @@ test("无效的侧边栏设置在本机退回图标，迁移文件中则拒绝�
     const file = snapshot(value);
 
     assert.deepEqual(parseSettings(file.settings, true), defaultSettings(true));
-    assert.throws(() => {
-      decodeCsv(encodeCsv(file));
+    await assert.rejects(async () => {
+      await decodeExcel(await encodeExcel(file));
     }, /侧边栏显示方式无效/u);
   }
 });
-
-test("旧版 CSV 缺少侧边栏显示方式时仅合并已有外观字段", () => {
+test("旧版 Excel 缺少侧边栏显示方式时仅合并已有外观字段", async () => {
   const local = snapshot("labels");
 
   const legacy = snapshot(undefined);
 
   legacy.settings.appearance.mode = "light";
   legacy.settings.appearance.primaryColor = "#123456";
-  const file = decodeCsv(encodeCsv(legacy));
+  const file = await decodeExcel(await encodeExcel(legacy));
 
   assert.ok(!Object.hasOwn(file.settings.appearance, "sidebarMode"));
-  assert.deepEqual(planImport(local, file, "旧版.csv", true).next.settings.appearance, {
+  assert.deepEqual(planImport(local, file, "旧版.xlsx", true).next.settings.appearance, {
     mode: "light",
     primaryColor: "#123456",
     sidebarMode: "labels"
   });
 });
-
-test("CSV 可双向切换侧边栏模式，重复导入不再标记设置变更", () => {
+test("Excel 可双向切换侧边栏模式，重复导入不再标记设置变更", async () => {
   for (const mode of [
     "labels",
     "icons"
   ]) {
     const local = snapshot(mode === "labels" ? "icons" : "labels");
 
-    const file = decodeCsv(encodeCsv(snapshot(mode)));
+    const file = await decodeExcel(await encodeExcel(snapshot(mode)));
 
-    const plan = planImport(local, file, "外观.csv", true);
+    const plan = planImport(local, file, "外观.xlsx", true);
 
     function changes(result) {
       return result.preview.items.find(row => {
@@ -104,6 +102,6 @@ test("CSV 可双向切换侧边栏模式，重复导入不再标记设置变更"
 
     assert.equal(changes(plan), 1);
     assert.equal(plan.next.settings.appearance.sidebarMode, mode);
-    assert.equal(changes(planImport(plan.next, file, "外观.csv", true)), 0);
+    assert.equal(changes(planImport(plan.next, file, "外观.xlsx", true)), 0);
   }
 });

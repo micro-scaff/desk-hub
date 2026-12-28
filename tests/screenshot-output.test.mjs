@@ -1,6 +1,10 @@
 import sharp from "sharp";
 
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import {
+  syncBuiltinESMExports
+} from "node:module";
 import {
   mkdir,
   mkdtemp,
@@ -323,4 +327,74 @@ test("图片跨进程读取按子数组的偏移校验尺寸并拒绝无效、�
     width: 16,
     height: 27
   });
+});
+
+test("截图完成规则可以和其他三项一起持久化，重复或未知规则不会覆盖原配置", async t => {
+  const dir = await temp(t);
+
+  const automatic = [
+    "capture",
+    "copy",
+    "pin",
+    "extract"
+  ];
+
+  config.open(dir);
+  config.update({
+    automatic
+  });
+  config.open(dir);
+  assert.deepEqual(config.get().automatic, automatic);
+  assert.throws(() => {
+    config.update({
+      automatic: [
+        "capture",
+        "capture"
+      ]
+    });
+  }, /设置/);
+  assert.throws(() => {
+    config.update({
+      automatic: [
+        "unknown"
+      ]
+    });
+  }, /设置/);
+  assert.deepEqual(config.get().automatic, automatic);
+});
+
+test("磁盘中途写入失败不会留下半张 PNG，也不会删除重名的原文件", async t => {
+  const dir = await temp(t);
+
+  const date = new Date(2026, 11, 28, 12, 34, 56);
+
+  const original = join(dir, "20261228123456.png");
+
+  await writeFile(original, png);
+  const {
+    open
+  } = fs.promises;
+
+  t.mock.method(fs.promises, "open", async (...args) => {
+    const handle = await open(...args);
+
+    const write = handle.writeFile.bind(handle);
+
+    t.mock.method(handle, "writeFile", async bytes => {
+      await write(bytes.subarray(0, 3));
+
+      throw new Error("模拟磁盘空间不足");
+    });
+
+    return handle;
+  });
+  syncBuiltinESMExports();
+  t.after(() => {
+    t.mock.restoreAll(); syncBuiltinESMExports();
+  });
+  await assert.rejects(saveUnique(dir, png, date), /磁盘空间不足/);
+  assert.deepEqual(await readdir(dir), [
+    "20261228123456.png"
+  ]);
+  assert.deepEqual(await readFile(original), png);
 });

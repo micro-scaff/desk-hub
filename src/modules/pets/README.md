@@ -23,7 +23,7 @@
 - **启动**　[应用主进程](../../app/main/index.ts) 调用 `registerPets`。庭院由[工具注册表](../../app/registry/tools.tsx)加载，透明浮层由[渲染入口](../../app/renderer/index.tsx)加载。跨工具事项由[应用层](../../app/main/createAgenda.ts)传入。
 - **照顾**　庭院请求或通过令牌校验的气泡操作进入 `main/registerHome.ts`。主进程读取最新档案，结算消耗、动作和奖励，写盘成功后通过 `pets:changed` 通知两端。动画结束不重复发奖。
 - **换形象**　编辑器维护独立草稿。庭院和桌面尺寸的预览都就绪后才能保存。主进程先准备资源，再把形象合并进最新档案。临时降级保留用户首选和其他类型的配置。
-- **持久化**　用户数据目录下的 `resources/pets/data.json` 保存猫狗档案。[存储层](../../platform/storage/readData.ts)首次读取时迁移旧文件 `modules/pets/data.json`，两份均存在时以新文件为准。成长值、外观、漫游和缩放按宠物独立保存，使用记录和提醒偏好共享。上传图片保存在同一用户数据目录下的 `resources/pets/image/<资源标识>/`。[CSV 导出](../../app/main/transfer/csv/encodeCsv.ts)和[导入合并](domain/mergeHome.ts)保留档案及资源标识。换机时另行复制 `resources/pets/image/`，避免覆盖新设备的 `data.json`。
+- **持久化**　用户数据目录下的 `resources/pets/data.json` 保存猫狗档案。[存储层](../../platform/storage/readData.ts)首次读取时迁移旧文件 `modules/pets/data.json`，两份均存在时以新文件为准。成长值、外观、漫游和缩放按宠物独立保存，使用记录和提醒偏好共享。上传图片保存在同一用户数据目录下的 `resources/pets/image/<资源标识>/`。[Excel 导出](../../app/main/transfer/excel/encodeExcel.ts)和[导入合并](domain/mergeHome.ts)保留档案及资源标识。换机时另行复制 `resources/pets/image/`，避免覆盖新设备的 `data.json`。
 - **会话状态**　拖拽落点、未结束的照顾反馈和漏喂宽限期不写入养成档案。重新挂载时通过 `pets:reaction` 恢复剩余动作时间。补喂成功会取消该宠物的待扣分记录。
 
 ## 文件索引

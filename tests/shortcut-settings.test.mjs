@@ -1,3 +1,4 @@
+/* eslint-disable no-await-in-loop -- 逐项读写工作簿，限制内存占用并按顺序验证存档。 */
 import assert from "node:assert/strict";
 import {
   mkdirSync,
@@ -17,9 +18,9 @@ import {
 import test from "node:test";
 
 import {
-  decodeCsv,
-  encodeCsv
-} from "@/app/main/transfer/csv";
+  decodeExcel,
+  encodeExcel
+} from "@/app/main/transfer/excel";
 import planImport from "@/app/main/transfer/planImport";
 import {
   defaultSettings,
@@ -74,7 +75,6 @@ test("只为截图注册全局键，刷新键保存后同步给浮层，冲突�
   t.after(() => {
     loader.deregister();
   });
-
   const {
     app, handlers, active, blocked, globalShortcut, windows
   } = await import(fake);
@@ -124,7 +124,6 @@ test("只为截图注册全局键，刷新键保存后同步给浮层，冲突�
   assert.equal(register.mock.calls.at(-1).arguments[0], "F2");
   active.get("F2")();
   assert.equal(capture.mock.callCount(), 1);
-
   const send = t.mock.fn();
 
   windows.push({
@@ -166,7 +165,6 @@ test("只为截图注册全局键，刷新键保存后同步给浮层，冲突�
   assert.equal(register.mock.calls.at(-1).arguments[0], "Control+Shift+P");
   check("F2");
   assert.equal(changed.mock.callCount(), 3);
-
   app.emit("will-quit");
   assert.equal(active.size, 0);
   const restarted = t.mock.fn();
@@ -180,7 +178,6 @@ test("只为截图注册全局键，刷新键保存后同步给浮层，冲突�
   assert.equal(restarted.mock.callCount(), 1);
   assert.equal(capture.mock.callCount(), 1);
 });
-
 test("刷新默认 F5，旧存档已将 F5 用于全局截图时避让，异常设置不覆盖截图键", () => {
   for (const mac of [
     true,
@@ -223,27 +220,26 @@ function snapshot(mac, shortcut = defaultSettings(mac).shortcut) {
   };
 }
 
-test("单键 F2 可在 macOS 和 Windows 之间双向迁移", () => {
+test("单键 F2 可在 macOS 和 Windows 之间双向迁移", async () => {
   for (const mac of [
     true,
     false
   ]) {
-    const incoming = decodeCsv(encodeCsv(snapshot(!mac, "F2")));
+    const incoming = await decodeExcel(await encodeExcel(snapshot(!mac, "F2")));
 
-    const plan = planImport(snapshot(mac), incoming, "F2.csv", mac);
+    const plan = planImport(snapshot(mac), incoming, "F2.xlsx", mac);
 
     assert.equal(incoming.settings.shortcut, "F2");
     assert.equal(plan.preview.shortcutKept, false);
     assert.equal(plan.next.settings.shortcut, "F2");
   }
 });
+test("Mac 导出的 Fn+2 在另一台 Mac 上恢复，在 Windows 上保留本机 F2", async () => {
+  const file = await decodeExcel(await encodeExcel(snapshot(true, "Fn+2")));
 
-test("Mac 导出的 Fn+2 在另一台 Mac 上恢复，在 Windows 上保留本机 F2", () => {
-  const file = decodeCsv(encodeCsv(snapshot(true, "Fn+2")));
+  const mac = planImport(snapshot(true, "F2"), file, "Fn.xlsx", true);
 
-  const mac = planImport(snapshot(true, "F2"), file, "Fn.csv", true);
-
-  const windows = planImport(snapshot(false, "F2"), file, "Fn.csv", false);
+  const windows = planImport(snapshot(false, "F2"), file, "Fn.xlsx", false);
 
   assert.equal(file.settings.shortcut, "Fn+2");
   assert.equal(mac.preview.shortcutKept, false);
@@ -251,43 +247,40 @@ test("Mac 导出的 Fn+2 在另一台 Mac 上恢复，在 Windows 上保留本�
   assert.equal(windows.preview.shortcutKept, true);
   assert.equal(windows.next.settings.shortcut, "F2");
 });
-
-test("CSV 保留来源系统的专用组合键，目标系统不支持时保留本机 F2", () => {
+test("Excel 保留来源系统的专用组合键，目标系统不支持时保留本机 F2", async () => {
   for (const mac of [
     true,
     false
   ]) {
     const shortcut = mac ? "Command+Shift+2" : "Super+Shift+S";
 
-    const file = decodeCsv(encodeCsv(snapshot(mac, shortcut)));
+    const file = await decodeExcel(await encodeExcel(snapshot(mac, shortcut)));
 
-    const plan = planImport(snapshot(!mac, "F2"), file, "迁移.csv", !mac);
+    const plan = planImport(snapshot(!mac, "F2"), file, "迁移.xlsx", !mac);
 
     assert.equal(file.settings.shortcut, shortcut);
     assert.equal(plan.preview.shortcutKept, true);
     assert.equal(plan.next.settings.shortcut, "F2");
   }
 });
-
-test("旧 CSV 无刷新键时保留本地记录，遇到与全局截图键冲突时自动避让", () => {
+test("旧 Excel 无刷新键时保留本地记录，遇到与全局截图键冲突时自动避让", async () => {
   const local = snapshot(false, "F2");
 
   local.settings.refreshShortcut = "F8";
   const old = snapshot(false, "F4");
 
   delete old.settings.refreshShortcut;
-  const file = decodeCsv(encodeCsv(old));
+  const file = await decodeExcel(await encodeExcel(old));
 
   assert.equal(file.settings.refreshShortcut, undefined);
-  assert.equal(planImport(local, file, "旧版.csv", false).next.settings.refreshShortcut, "F8");
+  assert.equal(planImport(local, file, "旧版.xlsx", false).next.settings.refreshShortcut, "F8");
   old.settings.shortcut = "F8";
-  const conflict = planImport(local, decodeCsv(encodeCsv(old)), "旧版.csv", false);
+  const conflict = planImport(local, await decodeExcel(await encodeExcel(old)), "旧版.xlsx", false);
 
   assert.equal(conflict.next.settings.shortcut, "F8");
   assert.equal(conflict.next.settings.refreshShortcut, "F5");
 });
-
-test("CSV 单独识别刷新键的来源平台，导入时只回退目标平台不支持的按键", () => {
+test("Excel 单独识别刷新键的来源平台，导入时只回退目标平台不支持的按键", async () => {
   for (const mac of [
     true,
     false
@@ -297,22 +290,21 @@ test("CSV 单独识别刷新键的来源平台，导入时只回退目标平台�
     const shortcut = mac ? "Command+Shift+R" : "Super+Shift+R";
 
     incoming.settings.refreshShortcut = shortcut;
-    const file = decodeCsv(encodeCsv(incoming));
+    const file = await decodeExcel(await encodeExcel(incoming));
 
     assert.equal(file.settings.refreshShortcut, shortcut);
-    assert.equal(planImport(snapshot(mac), file, "同平台.csv", mac).next.settings.refreshShortcut, shortcut);
+    assert.equal(planImport(snapshot(mac), file, "同平台.xlsx", mac).next.settings.refreshShortcut, shortcut);
     const local = snapshot(!mac);
 
     local.settings.refreshShortcut = "F8";
-    const plan = planImport(local, file, "跨平台.csv", !mac);
+    const plan = planImport(local, file, "跨平台.xlsx", !mac);
 
     assert.equal(plan.next.settings.shortcut, "F2");
     assert.equal(plan.next.settings.refreshShortcut, "F8");
     assert.equal(plan.preview.shortcutKept, true);
   }
 });
-
-test("拒绝刷新键无效或与截图键重复的 CSV，包括修饰键排列不同的组合", () => {
+test("拒绝刷新键无效或与截图键重复的 Excel，包括修饰键排列不同的组合", async () => {
   for (const refreshShortcut of [
     "Alt+Shift+R",
     "Escape",
@@ -321,8 +313,8 @@ test("拒绝刷新键无效或与截图键重复的 CSV，包括修饰键排列�
     const incoming = snapshot(false, "Shift+Alt+R");
 
     incoming.settings.refreshShortcut = refreshShortcut;
-    assert.throws(() => {
-      decodeCsv(encodeCsv(incoming));
+    await assert.rejects(async () => {
+      await decodeExcel(await encodeExcel(incoming));
     }, /设置数据/u);
   }
 });

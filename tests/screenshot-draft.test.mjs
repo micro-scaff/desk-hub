@@ -2,15 +2,17 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  encodeCsv,
-  decodeCsv
-} from "@/app/main/transfer/csv";
+  encodeExcel,
+  decodeExcel
+} from "@/app/main/transfer/excel";
 import planImport from "@/app/main/transfer/planImport";
 import {
   defaultSettings
 } from "@/settings/schema";
 import draft from "@/shared/capture/utils/output/draft";
 import webLink from "@/shared/contracts/capture/webLink";
+
+import editWorkbook from "./helpers/editWorkbook.mjs";
 
 test("副本剔除框外的文本，按选区平移，并保留旋转后进入选区的标注", async () => {
   const text = {
@@ -86,7 +88,6 @@ test("副本剔除框外的文本，按选区平移，并保留旋转后进入�
   assert.equal(rect.angle, 90);
   await assert.rejects(draft.unpack("[{\"tool\":\"pen\"}]"));
 });
-
 test("识码链接只允许显式打开 http(s)，拒绝系统协议、换行与内嵌账号", () => {
   assert.equal(webLink("https://example.org/测试"), "https://example.org/%E6%B5%8B%E8%AF%95");
 
@@ -102,8 +103,7 @@ test("识码链接只允许显式打开 http(s)，拒绝系统协议、换行与
     assert.equal(webLink(value), undefined);
   }
 });
-
-test("CSV 保留笔尖和调色板，导入旧 CSV 不会抹掉本机标注设置，未知画笔被拒绝", () => {
+test("Excel 保留笔尖和调色板，导入旧 Excel 不会抹掉本机标注设置，未知画笔被拒绝", async () => {
   const base = {
     settings: defaultSettings(true),
     tasks: [],
@@ -138,17 +138,24 @@ test("CSV 保留笔尖和调色板，导入旧 CSV 不会抹掉本机标注设�
     }
   };
 
-  const file = encodeCsv(current);
+  const file = await encodeExcel(current);
 
-  assert.deepEqual(decodeCsv(file), current);
-  const legacy = decodeCsv(encodeCsv(base));
+  assert.deepEqual(await decodeExcel(file), current);
+  const legacy = await decodeExcel(await encodeExcel(base));
 
-  assert.deepEqual(planImport(current, legacy, "旧.csv", true).next.settings.annotation, annotation);
-  assert.throws(() => {
-    decodeCsv(file.replace("arrow", "bad-key"));
+  assert.deepEqual(planImport(current, legacy, "旧.xlsx", true).next.settings.annotation, annotation);
+  await assert.rejects(async () => {
+    const invalid = await editWorkbook(file, book => {
+      book.getWorksheet("应用设置").eachRow((row, index) => {
+        if (index > 2 && typeof row.getCell(3).value === "string") {
+          row.getCell(3).value = row.getCell(3).value.replace("/brushes/arrow", "/brushes/bad-key");
+        }
+      });
+    });
+
+    await decodeExcel(invalid);
   });
 });
-
 test("多处遮挡共用同一份副本素材，重新打开仍是可编辑的图片遮挡", async t => {
   let closed = 0;
 

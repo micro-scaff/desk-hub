@@ -76,7 +76,7 @@ const file = {
   pets: null
 };
 
-const plan = planImport(base, file, "DeskHub.csv", false);
+const plan = planImport(base, file, "DeskHub.xlsx", false);
 
 test("换机预览区分新增、更新和相同记录，合并保留本机独有条目，再次导入没有变更", () => {
   const {
@@ -102,13 +102,13 @@ test("换机预览区分新增、更新和相同记录，合并保留本机独�
   assert.equal(next.settings.shortcut, base.settings.shortcut);
   assert.equal(base.tasks[2].done, false);
 
-  const repeat = planImport(next, file, "再次导入.csv", false);
+  const repeat = planImport(next, file, "再次导入.xlsx", false);
 
   for (const row of repeat.preview.items) {
     assert.equal(row.added + row.updated, 0);
   }
 
-  const mac = planImport(base, file, "mac.csv", true);
+  const mac = planImport(base, file, "mac.xlsx", true);
 
   assert.equal(mac.preview.shortcutKept, false);
   assert.equal(mac.next.settings.shortcut, file.settings.shortcut);
@@ -167,7 +167,7 @@ test("不能写入任意类别、重复项、空项或预览后在本机发生�
 test("写入中断会恢复已替换的文件和上次备份，移除本轮新建的文件", context => {
   const folder = fs.mkdtempSync(join(tmpdir(), "desk-hub-import-"));
 
-  const previous = join(folder, "before-import.csv");
+  const previous = join(folder, "before-import.xlsx");
 
   const added = join(folder, "tasks.json");
 
@@ -194,7 +194,7 @@ test("写入中断会恢复已替换的文件和上次备份，移除本轮新�
       ].map(path => {
         return {
           path,
-          text: "替换内容"
+          content: "替换内容"
         };
       }));
     }, /原有数据已保留/);

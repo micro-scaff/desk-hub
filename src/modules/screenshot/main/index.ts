@@ -8,6 +8,7 @@ import type TScrollHandler from "@/shared/contracts/capture/TScrollHandler";
 import type ICaptureHost from "./ICaptureHost";
 import type ICaptureService from "./ICaptureService";
 import config from "./output/config";
+import saveCaptured from "./output/saveCaptured";
 import overlayPool from "./overlayPool";
 import registerActions from "./registerActions";
 import capturePlan from "./screens/capturePlan";
@@ -28,6 +29,7 @@ import {
   watchDisplays
 } from "./screens";
 
+/** 统一调度普通与滚动截图，成功后处理保存与使用事件。 */
 export function registerCapture(host: ICaptureHost): ICaptureService {
   const pool = overlayPool(host.createOverlay);
 
@@ -112,12 +114,13 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
 
       const completed = run && !signal.aborted ? await selection.finish(pending, run, signal) : result;
 
-      // 只在本次采集交付图像或已成功钉图后通知一次，编辑与再次导出均不触发。
+      await saveCaptured(completed, Boolean(run), signal);
+
       if ((completed || pinned) && !signal.aborted) {
         host.onCaptured?.();
       }
 
-      return completed;
+      return signal.aborted ? undefined : completed;
     } catch (error) {
       if (signal.aborted) {
         return;
@@ -142,7 +145,6 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
     }
   }
 
-  // 屏幕变更时待命窗口同样失效，按最新的显示器列表重新准备。
   const stopWatching = watchDisplays(() => {
     plan.reset();
     cancel();
@@ -180,7 +182,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
   });
 
   return {
-    start: async tray => {
+    async start(tray) {
       await capture(undefined, tray);
     },
     startScroll: capture,

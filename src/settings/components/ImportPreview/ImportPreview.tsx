@@ -10,7 +10,7 @@ import type {
   TTransferKey
 } from "@/shared/contracts/transfer";
 
-import transferLabel from "./transferLabel";
+import ImportRow from "./ImportRow";
 import type IPreviewProps from "./IPreviewProps";
 import styles from "./ImportPreview.module.css";
 
@@ -18,7 +18,7 @@ export default function ImportPreview({
   file, applying, apply, cancel
 }: IPreviewProps): React.JSX.Element {
   const changes = file.items.filter(item => {
-    return item.total > 0 && item.added + item.updated > 0;
+    return item.total > 0 && item.added + item.updated + (item.images ?? 0) > 0;
   }).map(item => {
     return item.key;
   });
@@ -87,45 +87,15 @@ export default function ImportPreview({
           </thead>
 
           <tbody>
-            {file.items.map(({
-              key, total, added, updated
-            }) => {
-              const enabled = changes.includes(key);
-
+            {file.items.map(item => {
               return (
-                <tr
-                  key={key}
-                  data-enabled={enabled && !applying}>
-                  <th scope="row">
-                    <label>
-                      <input
-                        type="checkbox"
-                        disabled={!enabled || applying}
-                        checked={selected.includes(key)}
-                        onChange={() => {
-                          toggle(key);
-                        }} />
-
-                      {transferLabel(key)}
-                    </label>
-                  </th>
-
-                  <td>
-                    {total}
-                  </td>
-
-                  <td>
-                    {added}
-                  </td>
-
-                  <td>
-                    {updated}
-                  </td>
-
-                  <td>
-                    {total - added - updated}
-                  </td>
-                </tr>
+                <ImportRow
+                  key={item.key}
+                  item={item}
+                  enabled={changes.includes(item.key)}
+                  applying={applying}
+                  selected={selected.includes(item.key)}
+                  toggle={toggle} />
               );
             })}
           </tbody>

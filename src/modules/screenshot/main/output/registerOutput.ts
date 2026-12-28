@@ -100,14 +100,14 @@ export default function registerOutput(main: () => BrowserWindow, overlay: (id: 
     });
   });
 
-  function archive(png: Uint8Array, action: string, draft?: string): Promise<void> {
+  function archive(png: Uint8Array, action: string, draft?: string, captured = false): Promise<void> {
     return run(() => {
-      return archiveOutput(history, png, action, draft);
+      return archiveOutput(history, png, action, draft, captured);
     });
   }
 
-  recordOutput.onPinned = png => {
-    void archive(png, "pin").catch(() => {
+  recordOutput.onPinned = (png, captured) => {
+    void archive(png, "pin", undefined, captured).catch(() => {
       return dialog.showErrorBox("贴图已创建", "记录截图失败，请检查保存目录与磁盘空间。");
     });
   };
@@ -171,7 +171,7 @@ export default function registerOutput(main: () => BrowserWindow, overlay: (id: 
       return false;
     }
 
-    await archive(png, action, action === "draft" ? draft : undefined);
+    await archive(png, action, action === "draft" ? draft : undefined, overlay(sender.id));
 
     return true;
   });

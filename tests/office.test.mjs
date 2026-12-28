@@ -45,7 +45,8 @@ test("工具只属于一个分组，设置升级时保留旧开关并启用新�
   for (const id of toolIds) {
     assert.equal(enabled[id], ![
       "id-photo",
-      "ocr"
+      "ocr",
+      "scroll"
     ].includes(id));
   }
 });

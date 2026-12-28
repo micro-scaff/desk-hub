@@ -3,7 +3,7 @@ interface IOutputSettings {
   hideMainWindow: boolean;
   directory: string;
   usingDefault: boolean;
-  automatic: ("copy" | "pin" | "extract")[];
+  automatic: ("capture" | "copy" | "pin" | "extract")[];
   disk: boolean;
   days: number;
   listary: boolean;

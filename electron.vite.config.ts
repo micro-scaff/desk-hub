@@ -60,7 +60,10 @@ const config = defineConfig({
         // 数据迁移校验会间接引用日历。安装包不单独携带农历库，交给 Vite 编译进代码。
         exclude: [
           "lunar-javascript",
-          "i18next"
+          "i18next",
+          "exceljs",
+          "fflate",
+          "marked"
         ],
         include: [
           "onnxruntime-web"

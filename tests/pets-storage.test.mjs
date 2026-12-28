@@ -1,4 +1,5 @@
-/** 通过真实文件系统和 CSV 编解码器验证宠物档案迁移，用户目录使用独立临时路径。 */
+/* eslint-disable no-await-in-loop -- 逐项读写工作簿，限制内存占用并按顺序验证存档。 */
+/** 通过真实文件系统和 Excel 编解码器验证宠物档案迁移，用户目录使用独立临时路径。 */
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {
@@ -14,9 +15,9 @@ import {
 import test from "node:test";
 
 import {
-  encodeCsv,
-  decodeCsv
-} from "@/app/main/transfer/csv";
+  encodeExcel,
+  decodeExcel
+} from "@/app/main/transfer/excel";
 import planImport from "@/app/main/transfer/planImport";
 import replaceFiles from "@/app/main/transfer/replaceFiles";
 import {
@@ -95,17 +96,16 @@ function setup(t) {
 }
 
 test("Windows 使用本机分隔符，普通工具和设置位置不变", () => {
-  const root = String.raw`C:\Users\小李\AppData\Roaming\Desk Hub`;
+  const root = String.raw `C:\Users\小李\AppData\Roaming\Desk Hub`;
 
   app.getPath = () => {
     return root;
   };
 
-  assert.equal(windowsPath("pets"), root + String.raw`\resources\pets\data.json`);
-  assert.equal(windowsPath("notes"), root + String.raw`\modules\notes\data.json`);
-  assert.equal(windowsPath("settings"), root + String.raw`\settings.json`);
+  assert.equal(windowsPath("pets"), root + String.raw `\resources\pets\data.json`);
+  assert.equal(windowsPath("notes"), root + String.raw `\modules\notes\data.json`);
+  assert.equal(windowsPath("settings"), root + String.raw `\settings.json`);
 });
-
 test("旧档首次读取时移到 images 同级目录，保留原始内容和已上传图片，新档始终优先", t => {
   const {
     root, old, file
@@ -136,7 +136,6 @@ test("旧档首次读取时移到 images 同级目录，保留原始内容和已
   assert.equal(fs.readFileSync(poster, "utf8"), "original");
   assert.equal(pathFor("tasks"), join(root, "modules", "tasks", "data.json"));
 });
-
 test("损坏的旧档和目录冲突保留原文件，损坏的新档不回退到旧档", t => {
   const {
     old, file
@@ -164,8 +163,7 @@ test("损坏的旧档和目录冲突保留原文件，损坏的新档不回退�
   }, /无法读取/u);
   assert.equal(fs.readFileSync(file, "utf8"), "{");
 });
-
-test("双向跨平台 CSV 迁移保留宠物状态、偏好和形象引用，并能从新路径再次导出", t => {
+test("双向跨平台 Excel 迁移保留宠物状态、偏好和形象引用，并能从新路径再次导出", async t => {
   const {
     old, file
   } = setup(t);
@@ -211,29 +209,30 @@ test("双向跨平台 CSV 迁移保留宠物状态、偏好和形象引用，并
     care: true
   };
   fs.writeFileSync(old, JSON.stringify(home));
-
   const snapshot = readSnapshot(defaultSettings(process.platform === "darwin"));
 
   for (const mac of [
     true,
     false
   ]) {
-    const csv = encodeCsv({
+    const workbook = await encodeExcel({
       ...snapshot,
       settings: defaultSettings(mac)
     });
 
-    assert.ok(csv.includes("1,宠物,"));
-    assert.ok(!csv.includes(file));
-    const incoming = decodeCsv(csv);
+    assert.ok(workbook instanceof Uint8Array);
 
+    const incoming = await decodeExcel(workbook);
+
+    assert.deepEqual(incoming.pets, home);
+    assert.ok(!JSON.stringify(incoming).includes(file));
     const target = {
       ...snapshot,
       settings: defaultSettings(!mac),
       pets: null
     };
 
-    const plan = planImport(target, incoming, "桌宠.csv", !mac);
+    const plan = planImport(target, incoming, "桌宠.xlsx", !mac);
 
     assert.equal(plan.preview.items.find(item => {
       return item.key === "pets";
@@ -241,14 +240,16 @@ test("双向跨平台 CSV 迁移保留宠物状态、偏好和形象引用，并
     replaceFiles([
       {
         path: pathFor("pets"),
-        text: JSON.stringify(plan.next.pets)
+        content: JSON.stringify(plan.next.pets)
       }
     ]);
-    const exported = encodeCsv(readSnapshot(snapshot.settings));
+    const exported = await encodeExcel(readSnapshot(snapshot.settings));
 
-    assert.deepEqual(decodeCsv(exported).pets, home);
+    const restored = await decodeExcel(exported);
+
+    assert.deepEqual(restored.pets, home);
     assert.equal(fs.existsSync(old), false);
-    assert.equal(planImport(plan.next, incoming, "再次导入.csv", !mac).preview.items.find(item => {
+    assert.equal(planImport(plan.next, incoming, "再次导入.xlsx", !mac).preview.items.find(item => {
       return item.key === "pets";
     }).updated, 0);
   }

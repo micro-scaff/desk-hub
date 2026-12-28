@@ -7,6 +7,8 @@ interface IImportPreview {
   shortcutKept: boolean;
   items: {
     key: TTransferKey;
+    missing?: boolean;
+    images?: number;
     total: number;
     added: number;
     updated: number;

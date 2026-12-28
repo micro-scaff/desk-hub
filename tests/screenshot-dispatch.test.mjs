@@ -17,6 +17,7 @@ const fake = `data:text/javascript,${encodeURIComponent(`
   };
   export const shell = {openPath: async path => {shell.opened=path;return "";}};
   export const dialog = {
+    showMessageBox: async options => { dialog.warning=options; return {response:0}; },
     showOpenDialog: () => ({canceled:true, filePaths:[]}),
     showSaveDialog(...args) {
       dialog.onOpen?.(...args);
@@ -66,6 +67,10 @@ const {
 } = await import("@/modules/screenshot/main/output/archiveOutput");
 
 const {
+  default: saveCaptured
+} = await import("@/modules/screenshot/main/output/saveCaptured");
+
+const {
   default: outputDirectory
 } = await import("@/modules/screenshot/main/output/outputDirectory");
 
@@ -93,6 +98,7 @@ async function setup(t) {
   });
   BrowserWindow.windows = [];
   dialog.confirm = false;
+  dialog.warning = undefined;
   app.pictures = path.join(root, "本机图片");
   config.open(root);
 
@@ -208,4 +214,123 @@ test("Listary 自定义目录失效回退另存为，窗口和焦点在取消、
   dialog.confirm = true;
   assert.equal(await save(), true);
   assert.deepEqual(await fs.readFile(dialog.path), png);
+});
+
+test("截图完成与复制等规则同时开启时，每次实际截图输出只自动落盘一份", async t => {
+  await setup(t);
+  const history = {
+    add: t.mock.fn()
+  };
+
+  config.update({
+    automatic: [
+      "capture",
+      "copy",
+      "pin",
+      "extract"
+    ]
+  });
+  const folder = path.join(app.pictures, "desk-hub");
+
+  await archiveOutput(history, png, "copy", undefined, true);
+  const files1 = await fs.readdir(folder);
+
+  assert.equal(files1.length, 1);
+  await archiveOutput(history, png, "pin", undefined, true);
+  const files2 = await fs.readdir(folder);
+
+  assert.equal(files2.length, 2);
+  await archiveOutput(history, png, "extract", undefined, true);
+  const files3 = await fs.readdir(folder);
+
+  assert.equal(files3.length, 3);
+  await archiveOutput(history, png, "save", undefined, true);
+  const files4 = await fs.readdir(folder);
+
+  assert.equal(files4.length, 4);
+  assert.equal(history.add.mock.callCount(), 4);
+});
+
+test("仅开启截图完成时，主窗口导入图输出及可编辑副本不会触发自动保存", async t => {
+  await setup(t);
+  const history = {
+    add: t.mock.fn()
+  };
+
+  config.update({
+    automatic: [
+      "capture"
+    ]
+  });
+  await archiveOutput(history, png, "copy");
+  await archiveOutput(history, png, "pin");
+  await archiveOutput(history, png, "extract");
+  await archiveOutput(history, png, "draft", "[]", true);
+  await assert.rejects(fs.stat(path.join(app.pictures, "desk-hub")), /ENOENT/u);
+  assert.equal(history.add.mock.callCount(), 4);
+});
+
+test("截图快存成功后不再因截图完成规则重复保存", async t => {
+  await setup(t);
+  config.update({
+    automatic: [
+      "capture"
+    ]
+  });
+  const history = {
+    add: t.mock.fn()
+  };
+
+  await quickSave(win("overlay"), png);
+  await archiveOutput(history, png, "quick", undefined, true);
+  const files = await fs.readdir(path.join(app.pictures, "desk-hub"));
+
+  assert.equal(files.length, 1);
+});
+
+test("滚动成图在进入编辑器前自动保存，未完成、已取消或关闭规则时不写文件", async t => {
+  await setup(t);
+  const {
+    signal
+  } = new AbortController();
+
+  await saveCaptured(png, true, signal);
+  config.update({
+    automatic: [
+      "capture"
+    ]
+  });
+  await saveCaptured(undefined, true, signal);
+  await saveCaptured(png, false, signal);
+  await saveCaptured(png, true, AbortSignal.abort());
+  const folder = path.join(app.pictures, "desk-hub");
+
+  await assert.rejects(fs.stat(folder), /ENOENT/u);
+  await saveCaptured(png, true, signal);
+  const files = await fs.readdir(folder);
+
+  assert.equal(files.length, 1);
+  assert.deepEqual(await fs.readFile(path.join(folder, files[0])), png);
+});
+
+test("自动保存失败仍记录成图并提示错误，不重新执行原输出", async t => {
+  const root = await setup(t);
+
+  const history = {
+    add: t.mock.fn()
+  };
+
+  config.update({
+    automatic: [
+      "capture"
+    ]
+  });
+  config.selectDirectory(path.join(root, "disconnected"));
+  await archiveOutput(history, png, "copy", undefined, true);
+  assert.equal(history.add.mock.callCount(), 1);
+  assert.match(dialog.warning.detail, /自动保存失败/);
+  dialog.warning = undefined;
+  await saveCaptured(png, true, new AbortController().signal);
+  assert.match(dialog.warning.message, /滚动截图已完成/);
+  assert.match(dialog.warning.detail, /编辑器/);
 });

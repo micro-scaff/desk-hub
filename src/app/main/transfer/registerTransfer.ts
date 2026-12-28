@@ -8,12 +8,12 @@ import type {
 } from "electron";
 
 import {
+  isDeepStrictEqual
+} from "node:util";
+import {
   join
 } from "node:path";
 
-import {
-  pathFor
-} from "@/platform/storage";
 import onDocumentNavigation from "@/platform/windows/onDocumentNavigation";
 import type {
   TTransferKey
@@ -23,9 +23,10 @@ import type {
   registerSettings
 } from "../settings";
 import type ISnapshot from "./ISnapshot";
-import planImport from "./planImport";
+import prepareImport from "./prepareImport";
+import persistImport from "./persistImport";
+import verifyImages from "./images/verifyImages";
 import readSnapshot from "./readSnapshot";
-import replaceFiles from "./replaceFiles";
 import transferFile from "./transferFile";
 import verifySelection from "./verifySelection";
 
@@ -36,10 +37,13 @@ interface IHost extends ReturnType<typeof registerSettings> {
   refreshPets: () => void;
 }
 
+/** 注册迁移通道，校验通过并备份成功后才原子提交所选类别。 */
 export default function registerTransfer(main: BrowserWindow, host: IHost): void {
-  let pending: ReturnType<typeof planImport> | undefined;
+  let pending: Awaited<ReturnType<typeof prepareImport>> | undefined;
 
   let choosing = false;
+
+  let navigation = 0;
 
   function authorize(sender: WebContents): void {
     if (main.isDestroyed() || sender !== main.webContents) {
@@ -57,6 +61,7 @@ export default function registerTransfer(main: BrowserWindow, host: IHost): void
 
   onDocumentNavigation(main.webContents, () => {
     pending = undefined;
+    navigation++;
   });
   ipcMain.handle("transfer:export", async ({
     sender
@@ -84,7 +89,7 @@ export default function registerTransfer(main: BrowserWindow, host: IHost): void
         return null;
       }
 
-      pending = planImport(snapshot(), file.data, file.name, process.platform === "darwin");
+      pending = await prepareImport(snapshot(), file.data, file.name, process.platform === "darwin", join(app.getPath("userData"), "resources"));
 
       return pending.preview;
     } finally {
@@ -98,7 +103,7 @@ export default function registerTransfer(main: BrowserWindow, host: IHost): void
       pending = undefined;
     }
   });
-  ipcMain.handle("transfer:apply", ({
+  ipcMain.handle("transfer:apply", async ({
     sender
   }, token: string, keys: TTransferKey[]) => {
     authorize(sender);
@@ -113,47 +118,57 @@ export default function registerTransfer(main: BrowserWindow, host: IHost): void
 
     verifySelection(plan, keys, current, host.isNoteOpen);
 
-    const persist = (): void => {
-      const files = keys.map(key => {
-        return {
-          path: pathFor(key),
-          text: JSON.stringify(plan.next[key], null, 2)
-        };
-      });
+    choosing = true;
 
-      // 先备份再覆盖。任何一项替换失败，同时恢复本机存档和上一次备份。
-      files.unshift({
-        path: join(app.getPath("userData"), "backups", "before-import.csv"),
-        text: transferFile.encode(current)
-      });
-      replaceFiles(files);
-    };
+    try {
+      const revision = navigation;
 
-    if (keys.includes("settings")) {
-      try {
-        host.saveSettings(plan.next.settings, persist);
-      } catch (error) {
-        if (error instanceof Error && error.message.includes("快捷键已被占用")) {
-          throw new Error("文件中的截图快捷键已被占用。请重新导入并取消勾选应用设置，或先释放该快捷键。", {
-            cause: error
-          });
-        }
+      const backup = await transferFile.encode(current);
 
-        throw error;
+      await verifyImages(plan.images, keys, join(app.getPath("userData"), "resources"));
+
+      if (main.isDestroyed() || revision !== navigation) {
+        throw new Error("导入窗口已变化，请重新选择文件。");
       }
-    } else {
-      persist();
-    }
 
-    if (keys.includes("tasks")) {
-      host.updateTasks(plan.next.tasks);
-    }
+      if (!isDeepStrictEqual(snapshot(), current)) {
+        throw new Error("准备备份期间本机数据已变化，请重新选择文件并确认。");
+      }
 
-    if (keys.includes("pets")) {
-      host.refreshPets();
-    }
+      verifySelection(plan, keys, current, host.isNoteOpen);
 
-    host.refreshAgenda();
-    main.webContents.send("transfer:imported", keys);
+      const persist = (): void => {
+        persistImport(plan, keys, backup, app.getPath("userData"));
+      };
+
+      if (keys.includes("settings")) {
+        try {
+          host.saveSettings(plan.next.settings, persist);
+        } catch (error) {
+          if (error instanceof Error && error.message.includes("快捷键已被占用")) {
+            throw new Error("文件中的截图快捷键已被占用。请重新导入并取消勾选应用设置，或先释放该快捷键。", {
+              cause: error
+            });
+          }
+
+          throw error;
+        }
+      } else {
+        persist();
+      }
+
+      if (keys.includes("tasks")) {
+        host.updateTasks(plan.next.tasks);
+      }
+
+      if (keys.includes("pets")) {
+        host.refreshPets();
+      }
+
+      host.refreshAgenda();
+      main.webContents.send("transfer:imported", keys);
+    } finally {
+      choosing = false;
+    }
   });
 }

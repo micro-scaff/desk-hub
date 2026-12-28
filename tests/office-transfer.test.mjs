@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  decodeCsv,
-  encodeCsv
-} from "@/app/main/transfer/csv";
+  decodeExcel,
+  encodeExcel
+} from "@/app/main/transfer/excel";
 import planImport from "@/app/main/transfer/planImport";
 import {
   defaultSettings
@@ -20,7 +20,7 @@ function snapshot() {
   };
 }
 
-test("旧 CSV 缺少全部文档转换工具时，保留本机开关，其他设置和待办仍可迁移", () => {
+test("旧 Excel 缺少全部文档转换工具时，保留本机开关，其他设置和待办仍可迁移", async () => {
   const base = snapshot();
 
   base.settings.enabled["word-pdf"] = false;
@@ -37,11 +37,11 @@ test("旧 CSV 缺少全部文档转换工具时，保留本机开关，其他设
   delete before.settings.enabled["word-images"];
   delete before.settings.enabled["ppt-images"];
   delete before.settings.appearance.sidebarMode;
-  const old = decodeCsv(encodeCsv(before));
+  const old = await decodeExcel(await encodeExcel(before));
 
   const {
     next
-  } = planImport(base, old, "old.csv", true);
+  } = planImport(base, old, "old.xlsx", true);
 
   assert.equal(next.settings.enabled["word-pdf"], false);
   assert.equal(next.settings.enabled["word-images"], true);
@@ -49,23 +49,21 @@ test("旧 CSV 缺少全部文档转换工具时，保留本机开关，其他设
   assert.equal(next.settings.enabled.scan, false);
   assert.deepEqual(next.tasks, before.tasks);
 });
-
-test("当前版本导出的设置正常合并，损坏的开关不能冒充旧版", () => {
+test("当前版本导出的设置正常合并，损坏的开关不能冒充旧版", async () => {
   const incoming = snapshot();
 
   incoming.settings.enabled["ppt-images"] = false;
-  const file = decodeCsv(encodeCsv(incoming));
+  const file = await decodeExcel(await encodeExcel(incoming));
 
-  assert.equal(planImport(snapshot(), file, "new.csv", true).next.settings.enabled["ppt-images"], false);
-
+  assert.equal(planImport(snapshot(), file, "new.xlsx", true).next.settings.enabled["ppt-images"], false);
   delete incoming.settings.enabled["word-images"];
-  assert.throws(() => {
-    decodeCsv(encodeCsv(incoming));
+  await assert.rejects(async () => {
+    await decodeExcel(await encodeExcel(incoming));
   }, /设置数据/);
   delete incoming.settings.enabled["ppt-images"];
   delete incoming.settings.enabled["word-pdf"];
   delete incoming.settings.enabled.scan;
-  assert.throws(() => {
-    decodeCsv(encodeCsv(incoming));
+  await assert.rejects(async () => {
+    await decodeExcel(await encodeExcel(incoming));
   }, /设置数据/);
 });
