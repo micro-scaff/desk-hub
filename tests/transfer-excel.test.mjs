@@ -23,6 +23,7 @@ import {
 } from "@/settings/schema";
 
 import editWorkbook from "./helpers/editWorkbook.mjs";
+import petAvatar from "./helpers/petAvatar.mjs";
 
 function snapshot() {
   return {
@@ -109,18 +110,10 @@ test("保留顺序、前导零、全天日程、空便签、Markdown 和嵌套�
     }
   ];
   data.pets = parseHome(null, 123_456);
-  data.pets.cat.avatar = {
-    active: "image",
-    configs: {
-      image: {
-        version: 1,
-        parameters: {
-          slots: {},
-          preset: "custom"
-        }
-      }
-    }
-  };
+  data.pets.cat.avatar = petAvatar("cat", {
+    seed: 197,
+    belly: ""
+  });
   data.pets.usage.days = [
     "2026-12-25",
     "2026-12-26"

@@ -5,6 +5,7 @@ import {
 } from "node:module";
 import test from "node:test";
 
+import petAvatar from "./helpers/petAvatar.mjs";
 import preventPanelActivation, {
   app,
   powerMonitor,
@@ -430,25 +431,21 @@ test("未授权浮层不能提交外观，保存失败保持原档", async t => 
     sender: windows[0].webContents
   };
 
-  const avatar = {
-    active: "image",
-    configs: {
-      image: {
-        version: 1,
-        parameters: {
-          preset: "soft",
-          slots: {}
-        }
-      }
-    }
+  const avatar = petAvatar("cat", {
+    base: "#ef8b84",
+    seed: 451
+  });
+
+  const save = async sender => {
+    return ipcMain["pets:avatar"](sender, "cat", avatar);
   };
 
-  await assert.rejects(ipcMain["pets:avatar"](layer, "cat", avatar));
+  await assert.rejects(save(layer));
   data.readOnly = true;
-  await assert.rejects(ipcMain["pets:avatar"](event, "cat", avatar), /写入失败/u);
+  await assert.rejects(save(event), /写入失败/u);
   assert.equal(data.pets.cat.avatar, undefined);
   data.readOnly = false;
-  await ipcMain["pets:avatar"](event, "cat", avatar);
+  await save(event);
   assert.deepEqual(data.pets.cat.avatar, avatar);
   assert.equal(data.pets.dog.avatar, undefined);
   assert.deepEqual(data.pets.usage, {

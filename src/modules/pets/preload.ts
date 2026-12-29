@@ -26,15 +26,13 @@ type TChange = (home: IPetHome, kind: TPetKind, action: TPetAction, reaction?: I
 /** 庭院和桌面共用的受限操作。 */
 export const pets = {
   avatars: {
-    stage: (bytes: Uint8Array): Promise<string> => {
-      return ipcRenderer.invoke("pets:stage", bytes);
-    },
-    discard: (id?: string): Promise<void> => {
-      return ipcRenderer.invoke("pets:discard", id);
-    },
-    image: (id: string, still: boolean): Promise<Uint8Array> => {
-      return ipcRenderer.invoke("pets:image", id, still);
-    },
+
+    /**
+     * 保存当前宠物的卡通外观。
+     * @param kind 宠物身份。
+     * @param selection 通过预览的外观配置。
+     * @returns 保存并广播外观变更的异步结果。
+     */
     save: (kind: TPetKind, selection: IAvatarSelection): Promise<void> => {
       return ipcRenderer.invoke("pets:avatar", kind, selection);
     }

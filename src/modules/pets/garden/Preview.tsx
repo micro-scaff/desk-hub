@@ -16,6 +16,7 @@ import type {
 } from "../types";
 import type IAvatarProps from "../contracts/IAvatarProps";
 import type IAvatarSelection from "../contracts/IAvatarSelection";
+import previewPoses from "../animation/previewPoses";
 import {
   petRules
 } from "../domain";
@@ -26,9 +27,6 @@ interface IPreview {
   kind: TPetKind;
   stage: IAvatarProps["stage"];
   desktopScale?: number;
-  pose: IAvatarProps["pose"];
-  poses?: readonly IAvatarProps["pose"][];
-  setPose: (pose:IAvatarProps["pose"])=>void;
   draft: IAvatarSelection;
   ready: (draft?: IAvatarSelection) => void;
 }
@@ -40,8 +38,13 @@ interface IPreview {
  */
 export default function Preview(props: IPreview): JSX.Element {
   const {
-    kind, draft, ready, pose, setPose
+    kind, draft, ready
   } = props;
+
+  const [
+    pose,
+    setPose
+  ] = useState<IAvatarProps["pose"]>("idle");
 
   const [
     stage,
@@ -130,9 +133,7 @@ message: string;}>();
         <Select
           label={t("pets:pose")}
           value={pose}
-          options={(props.poses ?? [
-            pose
-          ]).map(value => {
+          options={previewPoses.map(value => {
             return {
               value,
               label: t(value === "pet" ? "pets:petting" : `pets:${value}`)

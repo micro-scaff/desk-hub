@@ -1,4 +1,4 @@
-/** 检查形象接入边界、配置迁移及异步草稿隔离。 */
+/** 检查 2D 外观的集成边界、参数校验及旧档迁移。 */
 import ts from "typescript";
 
 import assert from "node:assert/strict";
@@ -13,57 +13,86 @@ import {
   resolve
 } from "node:path";
 
+import parseHome from "@/modules/pets/domain/parseHome";
 import petStats from "@/modules/pets/domain/petStats";
-import registry from "@/modules/pets/integration/registry";
 import resolveConfig from "@/modules/pets/integration/resolveConfig";
 import prepareSelection from "@/modules/pets/main/prepareSelection";
-import stageImage from "@/modules/pets/image/generation/stageImage";
+import schema from "@/modules/pets/procedural2d/config";
 
-test("只展示卡通 2D，图片和 3D 旧档也使用同一外观入口", () => {
-  assert.deepEqual(registry.visibleIds, [
-    "procedural2d"
-  ]);
-  assert.equal(registry.visibleId(), "procedural2d");
+import petAvatar from "./helpers/petAvatar.mjs";
 
-  for (const active of [
-    "image",
-    "model3d",
-    "procedural2d"
+test("猫狗的 2D 外观可独立保存，只提交当前配置，拒绝非法类型和未来版本", () => {
+  for (const kind of [
+    "cat",
+    "dog"
   ]) {
-    assert.ok(registry.has(active));
-    assert.equal(registry.visibleId(active), "procedural2d");
+    const selection = petAvatar(kind);
+
+    const config = selection.configs.procedural2d;
+
+    assert.ok(schema.valid(config.parameters));
+    assert.notEqual(schema.defaults(kind), schema.defaults(kind));
+    const draft = structuredClone(selection);
+
+    draft.configs.legacy = {
+      version: 1,
+      parameters: {}
+    };
+    assert.deepEqual(prepareSelection(draft), selection);
+    assert.throws(() => {
+      prepareSelection({
+        ...draft,
+        active: "legacy"
+      });
+    });
+    config.version++;
+    assert.throws(() => {
+      prepareSelection(selection);
+    });
+    config.version--;
+    config.parameters = {};
+    assert.throws(() => {
+      prepareSelection(selection);
+    });
   }
 });
 
-test("三类形象的默认配置分别通过校验，拒绝非法类型和未来版本", async () => {
-  assert.ok(registry.has(registry.defaultId));
-  assert.equal(registry.has("constructor"), false);
-  const requests = registry.ids.map(async active => {
-    const schema = registry.configs[active];
+test("旧存档只恢复已有的卡通配置，缺少卡通配置时使用默认外观，保留养成状态", () => {
+  const original = parseHome(null, 123);
 
-    const config = {
-      version: schema.version,
-      parameters: schema.defaults("cat")
-    };
-
-    const selection = {
-      active,
-      configs: {
-        [active]: config
-      }
-    };
-
-    assert.notEqual(schema.defaults("cat"), config.parameters);
-    assert.deepEqual(await prepareSelection(selection, {}), selection);
-    assert.ok(schema.valid(schema.defaults("dog")));
-    config.version++;
-    await assert.rejects(prepareSelection(selection, {}));
-    config.version--;
-    config.parameters = {};
-    await assert.rejects(prepareSelection(selection, {}));
+  const cat = petAvatar("cat", {
+    seed: 99,
+    paws: ""
   });
 
-  await Promise.all(requests);
+  const legacy = {
+    active: "legacy",
+    configs: {
+      legacy: {
+        version: 1,
+        parameters: {}
+      }
+    }
+  };
+
+  original.cat.avatar = {
+    ...legacy,
+    configs: {
+      ...legacy.configs,
+      ...cat.configs
+    }
+  };
+  original.dog.avatar = legacy;
+  original.dog.roaming = true;
+  original.dog.xp = 86;
+  const restored = parseHome(original, 123);
+
+  assert.deepEqual(restored.cat.avatar, cat);
+  assert.equal(restored.dog.avatar, undefined);
+  assert.equal(restored.dog.roaming, true);
+  assert.equal(restored.dog.xp, 86);
+  assert.equal(original.cat.avatar.active, "legacy");
+  assert.deepEqual(parseHome(restored, 123), restored);
 });
 
 test("版本转换由模块提供，不改写原存档，转换后必须再次校验", () => {
@@ -96,69 +125,8 @@ test("版本转换由模块提供，不改写原存档，转换后必须再次�
   }), undefined);
 });
 
-test("保存另一形象仍提交图片草稿，提交失败不返回新档案，未知版本原样保留", async () => {
-  const configs = Object.fromEntries(registry.ids.map(id => {
-    const schema = registry.configs[id];
-
-    return [
-      id,
-      {
-        version: schema.version,
-        parameters: schema.defaults("dog")
-      }
-    ];
-  }));
-
-  const draft = {
-    active: "model3d",
-    configs
-  };
-
-  const commits = {
-    image: async () => {
-      throw new Error("资源写入失败");
-    }
-  };
-
-  await assert.rejects(prepareSelection(draft, commits), /资源写入失败/u);
-  configs.image.version++;
-  assert.deepEqual(await prepareSelection(draft, commits), draft);
-});
-
-test("切换形象后释放迟到的上传结果，不覆盖新草稿", async () => {
-  const task = new AbortController();
-
-  const discarded = [];
-
-  const api = {
-    stage: () => {
-      task.abort();
-
-      return "late";
-    },
-    discard: id => {
-      discarded.push(id);
-    }
-  };
-
-  assert.equal(await stageImage(new File([
-    "data"
-  ], "pet.png"), task.signal, api), undefined);
-  assert.deepEqual(discarded, [
-    "late"
-  ]);
-});
-
-test("形象禁止互相导入，公共层不引用实现，集成层只引用公开入口", () => {
+test("卡通绘制与庭院及桌面隔离，外部只通过公开入口使用卡通外观", () => {
   const root = resolve("src/modules/pets");
-
-  const owner = file => {
-    const [
-      id
-    ] = file.split("/");
-
-    return registry.has(id) ? id : undefined;
-  };
 
   const files = readdirSync(root, {
     recursive: true
@@ -173,8 +141,6 @@ test("形象禁止互相导入，公共层不引用实现，集成层只引用�
 
     const source = readFileSync(resolve(root, file), "utf8");
 
-    const current = owner(file);
-
     const imports = ts.preProcessFile(source, true, true).importedFiles;
 
     for (const {
@@ -184,19 +150,15 @@ test("形象禁止互相导入，公共层不引用实现，集成层只引用�
 
       const path = relative(root, target).replaceAll("\\", "/");
 
-      const other = owner(path);
-
       const note = `${file} → ${path}`;
 
-      if (current) {
-        assert.ok(!other || other === current, note);
+      if (file.startsWith("procedural2d/")) {
         assert.doesNotMatch(path, /^(?:garden|desktop|domain|reminders|settings|main|integration)\//u, note);
-      } else if (other) {
-        assert.ok(file.startsWith("integration/") || file.startsWith("main/"), note);
+      } else if ((/^procedural2d(?:\/|$)/u).test(path)) {
+        assert.match(file, /^(?:integration|main|garden)\//u, note);
         assert.ok([
-          other,
-          `${other}/config`,
-          `${other}/main`
+          "procedural2d",
+          "procedural2d/config"
         ].includes(path), note);
       }
     }

@@ -1,18 +1,10 @@
-/** 检查角色参数、图案复现、姿态过渡和三维资源生命周期。 */
-import {
-  Mesh
-} from "three";
-
+/** 检查卡通角色的参数、图案复现和姿态过渡。 */
 import assert from "node:assert/strict";
 import test from "node:test";
 
 import preset from "@/modules/pets/procedural2d/config/preset";
 import valid from "@/modules/pets/procedural2d/config/valid";
 import markings from "@/modules/pets/procedural2d/generation/markings";
-import modelPreset from "@/modules/pets/model3d/config/preset";
-import modelValid from "@/modules/pets/model3d/config/valid";
-import createPet from "@/modules/pets/model3d/generation/createPet";
-import mount from "@/modules/pets/model3d/renderer/mount";
 import poseFrame from "@/modules/pets/utils/poseFrame";
 
 test("卡通猫狗的四类预设均能复现，切换种子仅修改局部花纹", () => {
@@ -52,61 +44,46 @@ test("卡通猫狗的四类预设均能复现，切换种子仅修改局部花�
   }
 });
 
-test("拒绝错误版本、超范围角度、无效色值，局部毛色开关允许空值", () => {
+test("拒绝错误版本、越界参数和无效色值，局部毛色开关允许空值", () => {
   const cat = preset("cat");
-
-  const dog = modelPreset("dog");
 
   assert.ok(valid({
     ...cat,
-    paws: ""
+    paws: "",
+    seed: 999_999,
+    intensity: 100
   }));
-  assert.ok(!valid({
-    ...cat,
-    seed: 1.2
-  }));
-  assert.ok(!valid({
-    ...cat,
-    intensity: -1
-  }));
-  assert.ok(!valid({
-    ...cat,
-    pattern: "unknown"
-  }));
-  assert.ok(modelValid({
-    ...dog,
-    angle: -180
-  }));
-  assert.ok(!modelValid({
-    ...dog,
-    angle: 181
-  }));
+  assert.ok(!valid(null));
 
-  for(const [
-    check,
-    value
-  ] of [
-      [
-        valid,
-        cat
-      ],
-      [
-        modelValid,
-        dog
-      ]
-    ]) {
-    assert.ok(!check(null));
-    assert.ok(!check({
-      ...value,
+  for (const patch of [
+    {
+      seed: 1.2
+    },
+    {
+      seed: 1_000_000
+    },
+    {
+      intensity: -1
+    },
+    {
+      intensity: 101
+    },
+    {
+      pattern: "unknown"
+    },
+    {
       generator: 2
-    }));
-    assert.ok(!check({
-      ...value,
+    },
+    {
       base: "red"
-    }));
-    assert.ok(!check({
-      ...value,
+    },
+    {
       eyes: undefined
+    }
+  ]) {
+    assert.ok(!valid({
+      ...cat,
+      ...patch
     }));
   }
 });
@@ -182,74 +159,4 @@ test("摸摸会眯眼来回蹭，不打断翻身和舔食", () => {
     assert.equal(touched.lick, normal.lick);
     assert.equal(touched.nod, normal.nod);
   }
-});
-
-test("三维角色不共享关节，桌面方向独立于预览角度，释放幂等", () => {
-  const cat = createPet(modelPreset("cat"), true);
-
-  const dog = createPet(modelPreset("dog"), false);
-
-  const input = {
-    scene: "garden",
-    facing: "right",
-    stage: 0
-  };
-
-  const motion = poseFrame("idle", 0);
-
-  const released = [];
-
-  let meshCount = 0;
-
-  cat.root.traverse(part => {
-    if (!(part instanceof Mesh)) {
-      return;
-    }
-
-    meshCount++;
-    part.material.addEventListener("dispose", () => {
-      released.push("material");
-    });
-    part.geometry.addEventListener("dispose", () => {
-      released.push("geometry");
-    });
-  });
-  assert.ok(meshCount > 10);
-  cat.pose(input, motion, 90);
-  assert.equal(cat.root.rotation.y, 0);
-  cat.pose({
-    ...input,
-    preview: true
-  }, motion, 90);
-  assert.equal(cat.root.rotation.y, Math.PI / 2);
-  assert.equal(dog.root.rotation.y, 0);
-  cat.pose({
-    ...input,
-    scene: "desktop"
-  }, motion, 90);
-  const angle = cat.root.rotation.y;
-
-  cat.pose({
-    ...input,
-    scene: "desktop"
-  }, motion, -120);
-  assert.equal(cat.root.rotation.y, angle);
-  cat.root.dispose();
-  cat.root.dispose();
-  assert.equal(cat.root.children.length, 0);
-  assert.equal(released.length, meshCount * 2);
-  assert.ok(dog.root.children.length > 0);
-  dog.root.dispose();
-});
-
-test("设备不支持 WebGL 2 时向宿主说明原因，不依赖已存在的预览资源", () => {
-  assert.throws(() => {
-    mount({
-      getContext: type => {
-        assert.equal(type, "webgl2");
-
-        return null;
-      }
-    }, assert.fail);
-  }, /WebGL 2/u);
 });

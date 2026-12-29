@@ -10,12 +10,15 @@ import type {
 
 import t from "@/i18";
 
-import registry from "./registry";
-import resolveFallback from "./resolveFallback";
+import cat from "../assets/2D/cat.png";
+import dog from "../assets/2D/dog.png";
+import {
+  Cartoon
+} from "../procedural2d";
+import schema from "../procedural2d/config";
 import resolveConfig from "./resolveConfig";
 import type IAvatarProps from "../contracts/IAvatarProps";
 import type IAvatarSelection from "../contracts/IAvatarSelection";
-import useModule from "./useModule";
 
 type TProps = IAvatarProps & { selection?: IAvatarSelection };
 
@@ -28,29 +31,17 @@ type TProps = IAvatarProps & { selection?: IAvatarSelection };
 export default function AvatarHost({
   selection, ...props
 }: TProps): JSX.Element {
-  const type = registry.visibleId(selection?.active);
-
-  const api = useModule(type);
-
-  const config = selection?.configs?.[type];
+  const config = selection?.configs?.procedural2d;
 
   const {
     kind, onError
   } = props;
 
   const parameters = useMemo(() => {
-    if (!api || !registry.has(type)) {
-      return;
-    }
-
-    const schema = registry.configs[type];
-
     return config === undefined ? schema.defaults(kind) : resolveConfig(schema, config)?.parameters;
   }, [
     kind,
-    type,
-    config,
-    api
+    config
   ]);
 
   const [
@@ -97,14 +88,12 @@ message: string;}>();
     parameters
   ]);
 
-  const status = api?.availability();
-
   let message = failure?.parameters === parameters ? failure?.message : undefined;
 
-  if (api === null || (api && parameters === undefined)) {
+  if (parameters === undefined) {
     message = t("pets:invalidAvatar");
-  } else if (status && !status.available) {
-    message = status.reason ?? t("pets:invalidAvatar");
+  } else if (typeof CanvasRenderingContext2D === "undefined") {
+    message = t("pets:avatarArt_canvas");
   }
 
   useEffect(() => {
@@ -116,7 +105,7 @@ message: string;}>();
     onError
   ]);
 
-  if (!api || parameters === undefined || message) {
+  if (message) {
     return (
       <img
         alt=""
@@ -125,12 +114,12 @@ message: string;}>();
           width: "100%",
           display: "block"
         }}
-        src={resolveFallback(type, kind)} />
+        src={kind === "cat" ? cat : dog} />
     );
   }
 
   return (
-    <api.Renderer
+    <Cartoon
       {...props}
       parameters={parameters}
       onError={fail}

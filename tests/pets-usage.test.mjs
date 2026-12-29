@@ -23,6 +23,7 @@ import {
   defaultSettings
 } from "@/settings/schema";
 
+import petAvatar from "./helpers/petAvatar.mjs";
 import {
   BrowserWindow,
   data,
@@ -147,7 +148,7 @@ test("旧版成年宠物继续成年，新宠物须同时达标，不虚构日�
     }, sunday);
   }, /使用次数/u);
 });
-test("Excel 反复导入按日期去重，今日次数不累加，同时保留较高成长值和形象引用", async () => {
+test("Excel 反复导入按日期去重，今日次数不累加，同时保留较高成长值和卡通外观", async () => {
   const base = {
     settings: defaultSettings(false),
     calendar: [],
@@ -163,18 +164,9 @@ test("Excel 反复导入按日期去重，今日次数不累加，同时保留�
     "2026-12-19"
   ];
   base.pets.cat.xp = 145;
-  file.pets.cat.avatar = {
-    active: "image",
-    configs: {
-      image: {
-        version: 1,
-        parameters: {
-          preset: "classic",
-          slots: {}
-        }
-      }
-    }
-  };
+  file.pets.cat.avatar = petAvatar("cat", {
+    pattern: "patch"
+  });
   file.pets.usage.days = [
     "2026-12-19",
     "2026-12-20"

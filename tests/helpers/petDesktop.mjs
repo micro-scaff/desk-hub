@@ -45,14 +45,6 @@ const ipcMain = {
 const data = {};
 
 /**
- * 窗口测试不应读写实际资源目录。
- * @throws 错误使用磁盘时终止测试。
- */
-function pathFor() {
-  throw new Error("模拟窗口不访问磁盘");
-}
-
-/**
  * 在每次读取时模拟从磁盘还原对象。
  * @param key 模块名。
  * @returns 当前存档的副本。
@@ -131,7 +123,6 @@ export {
   screen,
   ipcMain,
   data,
-  pathFor,
   readData,
   writeData,
   BrowserWindow

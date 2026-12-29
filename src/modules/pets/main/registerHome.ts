@@ -28,7 +28,8 @@ import {
 } from "../domain";
 import type IReminderHost from "../reminders/main/IReminderHost";
 import careStatus from "../reminders/main/careStatus";
-import registerAvatars from "./registerAvatars";
+import type IAvatarSelection from "../contracts/IAvatarSelection";
+import prepareSelection from "./prepareSelection";
 
 /**
  * 庭院与照顾提示共用结算过程，桌面窗口不能直接写入档案。
@@ -81,10 +82,18 @@ export default function registerHome(
     return home;
   }
 
-  registerAvatars(main, desktop, enabled, (kind, avatar) => {
+  ipcMain.handle("pets:avatar", ({
+    sender
+  }, kind: TPetKind, avatar: IAvatarSelection) => {
+    if (!enabled() || main.isDestroyed() || sender !== main.webContents || (kind !== "cat" && kind !== "dog")) {
+      throw new Error("请在主窗口选择要编辑的宠物。");
+    }
+
+    const selection = prepareSelection(avatar);
+
     const home = parseHome(readData("pets"), Date.now());
 
-    home[kind].avatar = avatar;
+    home[kind].avatar = selection;
     apply(home, kind, "avatar");
   });
   ipcMain.handle("pets:reaction", ({

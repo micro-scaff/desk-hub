@@ -1,6 +1,3 @@
-import {
-  useState
-} from "react";
 import type {
   JSX
 } from "react";
@@ -15,9 +12,10 @@ import type {
   IPet,
   TPetKind
 } from "../types";
-import type IAvatarProps from "../contracts/IAvatarProps";
 import useAvatarDraft from "../integration/useAvatarDraft";
-import registry from "../integration/registry";
+import {
+  CoatEditor
+} from "../procedural2d";
 import Preview from "./Preview";
 import styles from "./Dialog.module.css";
 
@@ -29,7 +27,7 @@ interface IProps {
 }
 
 /**
- * 切换类型只改独立草稿，预览成功且资源和档案已写入后才关闭。
+ * 调整卡通宠物的外观草稿，两种尺寸均已绘制并保存成功后关闭。
  * @param props 当前宠物和窗口操作。
  * @param props.kind 宠物身份。
  * @param props.pet 已保存档案。
@@ -41,18 +39,8 @@ export default function AvatarEditor({
   kind, pet, stage, close
 }:IProps): JSX.Element {
   const {
-    reset, active, draft, api, config, valid, busy, error, ready, change, save, setReady, choose
+    reset, draft, config, busy, error, ready, change, save, setReady
   } = useAvatarDraft(kind, pet.avatar, close);
-
-  const [
-    pending,
-    setPending
-  ] = useState(false);
-
-  const [
-    pose,
-    setPose
-  ] = useState<IAvatarProps["pose"]>("idle");
 
   return (
     <>
@@ -77,42 +65,16 @@ export default function AvatarEditor({
           kind={kind}
           desktopScale={pet.desktopScale}
           stage={stage}
-          pose={pose}
-          setPose={setPose}
-          poses={api?.capabilities.poses}
           draft={draft}
           ready={setReady} />
 
         <div className={styles.options}>
-          {registry.visibleIds.length > 1 && (
-            <div className={styles.tabs}>
-              {registry.visibleIds.map(id => {
-                return (
-                  <button
-                    type="button"
-                    key={id}
-                    aria-pressed={active === id}
-                    onClick={() => {
-                      setPose("idle");
-                      choose(id);
-                    }}>
-                    {t(`pets:${id}`)}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {valid && api && config && (
-            <api.Editor
+          {config ? (
+            <CoatEditor
               kind={kind}
               parameters={config.parameters}
-              onPending={setPending}
-              previewPose={setPose}
               change={change} />
-          )}
-
-          {api && !valid && config && (
+          ) : (
             <p role="alert">
               {t("pets:invalidAvatar")}
             </p>
@@ -129,7 +91,7 @@ export default function AvatarEditor({
       <footer>
         <button
           type="button"
-          disabled={!api || busy || pending}
+          disabled={busy}
           className="btn"
           onClick={reset}>
           {t("pets:resetLook")}
@@ -145,7 +107,7 @@ export default function AvatarEditor({
 
         <button
           type="button"
-          disabled={!valid || pending || busy || ready !== draft}
+          disabled={!config || busy || ready !== draft}
           className={styles.save}
           onClick={save}>
           {t("pets:saveLook")}

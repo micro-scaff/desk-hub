@@ -84,19 +84,30 @@ export default function parseHome(input: unknown, now: number): IPetHome {
   }
 
   /**
-   * 旧档仅保留已经取得的成年资格，不补发达标日期。
+   * 旧档只读取卡通外观，保留已经取得的成年资格，不补发达标日期。
    * @param pet 读入的单只宠物。
    * @returns 已迁移的宠物。
    */
   function migrate(pet: IPet): IPet {
-    const current = settlePet(pet, now);
+    const {
+      avatar, ...current
+    } = settlePet(pet, now);
 
-    return home.usage === undefined && current.xp >= petRules.adult
-      ? {
-        ...current,
-        legacyAdult: true
+    const coat = avatar?.configs?.procedural2d;
+
+    if (home.usage === undefined && current.xp >= petRules.adult) {
+      current.legacyAdult = true;
+    }
+
+    return coat ? {
+      ...current,
+      avatar: {
+        active: "procedural2d",
+        configs: {
+          procedural2d: coat
+        }
       }
-      : current;
+    } : current;
   }
 
   return {

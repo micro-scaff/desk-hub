@@ -1,15 +1,16 @@
 import type poseFrame from "../../utils/poseFrame";
 import type Painter from "./Painter";
-import drawTail from "./drawTail";
 import drawWalkLeg from "./drawWalkLeg";
+import type walkCycle from "./walkCycle";
 
-function side(p: Painter, bob: number, run: number): void {
+function side(p: Painter, cycle: ReturnType<typeof walkCycle>, run: number): void {
   const {
     ctx, coat
   } = p;
 
   ctx.save();
-  ctx.translate(121 - 4 * run, bob + 182 - 13 * run);
+  ctx.translate(121 - 4 * run, cycle.bob + 182 - 13 * run);
+  ctx.rotate(cycle.pitch);
   ctx.scale(0.84 + 0.16 * run, 1.23 - 0.23 * run);
   p.fur("M-70 6 C-72 -28 -38 -38 -13 -37 C18 -36 53 -57 65 -16 Q81 21 46 34 Q11 43 -22 37 Q-67 37 -70 6Z", p.marks.torso, () => {
     if (coat.belly) {
@@ -19,6 +20,9 @@ function side(p: Painter, bob: number, run: number): void {
     p.glow(-36, -28, 51, 32, "#fff5b9a1");
     p.glow(22, -15, 60, 33, "#6b2e2385");
     p.glow(-30, 35, 78, 20, "#a965425b");
+    p.glow(44, -17, 45, 33, "#823a2375");
+    p.paint("M-55 -18 Q-36 -31 -15 -28 L-21 -25 Q-12 -26 -5 -21 Q-30 -25 -55 -12Z", "#fff6cc70");
+    p.line("M-48 9 Q-41 15 -32 14 M-32 18 L-27 19 M-9 20 Q-1 22 7 18", "#fff6d589", 1.4);
     p.line("M-56 -20 Q-45 -28 -33 -29 M-46 -19 L-43 -21", "#fff6cf95", 2);
   }, 80);
 
@@ -38,56 +42,29 @@ function side(p: Painter, bob: number, run: number): void {
 }
 
 /**
- * 侧身小跑，近前腿与远后腿同相，另一对反相。头部由外层按步幅点动。
+ * 侧身行进时分层绘制四肢，肩髋跟随身体转动，落脚点保持独立。
  * @param p 当前角色。
- * @param cat 是否为猫咪。
  * @param motion 含正弦步态和余弦抬脚相位的动作权重。
- * @param bob 身体随重心移动的纵向偏移。
+ * @param cycle 当前帧的步态与身体起伏。
  * @returns {void} 无返回值。
  */
-export default function drawWalk(p: Painter, cat: boolean, motion: ReturnType<typeof poseFrame>, bob: number): void {
+export default function drawWalk(p: Painter, motion: ReturnType<typeof poseFrame>, cycle: ReturnType<typeof walkCycle>): void {
   const {
-    ctx
-  } = p;
-
-  const {
-    run, stride, swing, wag
+    run
   } = motion;
-
-  // 一个周期前行画布宽度的 60%，支撑半周期内脚掌从 +38.4 匀速后移到 -38.4。
-  const position = Math.atan2(stride, Math.abs(swing)) * 2 / Math.PI;
-
-  const range = 256 * 0.6 / 4;
-
-  const sign = swing > 0 ? 1 : -1;
-
-  const swingX = range * stride * sign;
-
-  const groundX = -range * position * run * sign;
 
   const pair = (near: boolean): void => {
     for (const fore of [
       false,
       true
     ]) {
-      const rising = (near === fore) === (swing > 0);
+      const top = 194 - 24 * run + cycle.bob + (fore ? 37 : -36) * cycle.pitch;
 
-      const height = rising ? swing ** 2 : 0;
-
-      const top = 194 - 24 * run + bob + (fore ? -1 : 1) * stride * 2;
-
-      drawWalkLeg(p, fore, near, top, rising ? swingX : groundX, height, run);
+      drawWalkLeg(p, fore, near, top, cycle.step(fore, near), run);
     }
   };
 
-  ctx.save();
-  ctx.translate(79 - 11 * run, 197 - 50 * run + bob);
-  ctx.scale(1 - 0.16 * run, 1 + 0.08 * run);
-  ctx.rotate(0.84 * run + 0.07 * stride);
-  ctx.translate(42, -15);
-  drawTail(p, cat, wag);
-  ctx.restore();
   pair(false);
-  side(p, bob, run);
+  side(p, cycle, run);
   pair(true);
 }

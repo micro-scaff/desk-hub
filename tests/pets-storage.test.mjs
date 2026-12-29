@@ -27,6 +27,7 @@ import {
   defaultSettings
 } from "@/settings/schema";
 
+import petAvatar from "./helpers/petAvatar.mjs";
 import {
   app
 } from "./helpers/petDesktop.mjs";
@@ -106,7 +107,7 @@ test("Windows 使用本机分隔符，普通工具和设置位置不变", () => 
   assert.equal(windowsPath("notes"), root + String.raw `\modules\notes\data.json`);
   assert.equal(windowsPath("settings"), root + String.raw `\settings.json`);
 });
-test("旧档首次读取时移到 images 同级目录，保留原始内容和已上传图片，新档始终优先", t => {
+test("旧档首次读取时移到资源目录，保留原始内容和其他文件，新档始终优先", t => {
   const {
     root, old, file
   } = setup(t);
@@ -115,15 +116,15 @@ test("旧档首次读取时移到 images 同级目录，保留原始内容和已
 
   const text = JSON.stringify(home, null, 2);
 
-  const poster = join(dirname(file), "image", "猫咪", "poster.webp");
+  const backup = join(dirname(file), "备份", "data.json");
 
   assert.equal(pathFor("pets"), file);
   assert.equal(readData("pets"), null);
   assert.equal(fs.existsSync(file), false);
-  fs.mkdirSync(dirname(poster), {
+  fs.mkdirSync(dirname(backup), {
     recursive: true
   });
-  fs.writeFileSync(poster, "original");
+  fs.writeFileSync(backup, "original");
   fs.writeFileSync(old, text);
   assert.deepEqual(readData("pets"), home);
   assert.equal(fs.existsSync(old), false);
@@ -133,7 +134,7 @@ test("旧档首次读取时移到 images 同级目录，保留原始内容和已
   writeData("pets", home);
   assert.deepEqual(readData("pets"), home);
   assert.equal(fs.readFileSync(old, "utf8"), text);
-  assert.equal(fs.readFileSync(poster, "utf8"), "original");
+  assert.equal(fs.readFileSync(backup, "utf8"), "original");
   assert.equal(pathFor("tasks"), join(root, "modules", "tasks", "data.json"));
 });
 test("损坏的旧档和目录冲突保留原文件，损坏的新档不回退到旧档", t => {
@@ -163,40 +164,28 @@ test("损坏的旧档和目录冲突保留原文件，损坏的新档不回退�
   }, /无法读取/u);
   assert.equal(fs.readFileSync(file, "utf8"), "{");
 });
-test("双向跨平台 Excel 迁移保留宠物状态、偏好和形象引用，并能从新路径再次导出", async t => {
+test("双向跨平台 Excel 迁移保留宠物状态、偏好和卡通外观，并能从新路径再次导出", async t => {
   const {
     old, file
   } = setup(t);
 
   const home = parseHome(null, 123);
 
-  const id = "ab".repeat(16);
-
   home.cat.name = "奶糖,喵";
   home.cat.xp = 42;
   home.cat.desktopScale = 150;
   home.cat.rightClickMove = true;
   home.cat.roamingMode = "active";
-  home.cat.avatar = {
-    active: "image",
-    configs: {
-      image: {
-        version: 1,
-        parameters: {
-          preset: "custom",
-          slots: {
-            idle: {
-              id,
-              x: 0,
-              y: 0,
-              circle: false,
-              scale: 1
-            }
-          }
-        }
-      }
-    }
-  };
+  home.cat.avatar = petAvatar("cat", {
+    seed: 0,
+    chest: "",
+    fluffy: false
+  });
+  home.dog.avatar = petAvatar("dog", {
+    pattern: "spots",
+    intensity: 100,
+    base: "#abcdef"
+  });
   home.dog.energy = 23;
   home.usage.days = [
     "2026-09-10"

@@ -1,7 +1,6 @@
 .tools,
 .dialog header,
 .dialog footer,
-.tabs,
 .actions {
   display: flex;
   align-items: center;
@@ -108,26 +107,6 @@
 
 .actual {
   flex-shrink: 0;
-}
-
-.tabs {
-  padding: 4px;
-  border-radius: 12px;
-  background: var(--hover);
-  gap: 4px;
-}
-
-.tabs button {
-  flex: 1;
-  padding: 8px 2px;
-  border-radius: 9px;
-  font-weight: 550;
-}
-
-.tabs button[aria-pressed="true"] {
-  box-shadow: var(--panel-shadow);
-  background: var(--surface);
-  color: var(--accent-text);
 }
 
 .actions {

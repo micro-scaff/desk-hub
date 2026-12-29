@@ -28,7 +28,12 @@ export default class Painter {
     this.marks = markings(coat);
   }
 
-  private path(shape: TPath): Path2D {
+  /**
+   * 复用固定轮廓，动态曲线直接传回，不加入缓存。
+   * @param shape 固定路径字符串或本帧构造的曲线。
+   * @returns 可供绘制或组合的只读路径，调用方不修改原路径。
+   */
+  path(shape: TPath): Path2D {
     if (typeof shape !== "string") {
       return shape;
     }

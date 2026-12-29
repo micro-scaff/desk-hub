@@ -1,5 +1,4 @@
 import type {
-  ComponentProps,
   JSX
 } from "react";
 
@@ -8,10 +7,10 @@ import {
   Select
 } from "@/shared/components";
 
-import type IAvatarModule from "../../contracts/IAvatarModule";
-import styles from "../../components/CoatEditor.module.css";
 import preset from "../config/preset";
 import valid from "../config/valid";
+import type ICoatEditorProps from "../types/ICoatEditorProps";
+import styles from "./Editor.module.css";
 
 const fields = [
   "base",
@@ -37,7 +36,7 @@ const areas = [
  */
 export default function Editor({
   kind, parameters, change
-}: ComponentProps<IAvatarModule["Editor"]>): JSX.Element {
+}: ICoatEditorProps): JSX.Element {
   const coat = valid(parameters) ? parameters : preset(kind);
 
   const apply = (patch: Partial<typeof coat>): void => {

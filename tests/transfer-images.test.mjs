@@ -37,6 +37,7 @@ import {
 } from "@/settings/schema";
 
 import editWorkbook from "./helpers/editWorkbook.mjs";
+import petAvatar from "./helpers/petAvatar.mjs";
 
 const path = "images/20261228123456.png";
 
@@ -451,22 +452,23 @@ test("设置及宠物只导出支持的字段，同时完整保留养成记录",
   data.pets.cat.internal = "不导出";
   data.pets.cat.xp = 42;
   data.pets.cat.fullness = 15;
-  data.pets.cat.avatar = {
-    active: "image",
+  const avatar = petAvatar("cat", {
+    seed: 12,
+    pattern: "spots"
+  });
+
+  data.pets.cat.avatar = structuredClone(avatar);
+  data.pets.cat.avatar.active = "legacy";
+  data.pets.cat.avatar.configs.procedural2d.cache = "不导出";
+  data.pets.cat.avatar.configs.procedural2d.parameters.cache = "不导出";
+  data.pets.cat.avatar.configs.legacy = {
+    version: 99,
+    parameters: {}
+  };
+  data.pets.dog.avatar = {
+    active: "legacy",
     configs: {
-      image: {
-        version: 1,
-        parameters: {
-          preset: "classic",
-          slots: {},
-          cache: "不导出"
-        },
-        cache: "不导出"
-      },
-      future: {
-        version: 99,
-        parameters: {}
-      }
+      legacy: data.pets.cat.avatar.configs.legacy
     }
   };
   data.pets.usage.days = [
@@ -477,7 +479,15 @@ test("设置及宠物只导出支持的字段，同时完整保留养成记录",
     count: 1,
     internal: "不导出"
   };
-  const file = await decodeExcel(await encodeExcel(data));
+  const encoded = await encodeExcel(data);
+
+  // 直接检查工作表，避免导入时的旧档归一化掩盖导出的多余字段。
+  await editWorkbook(encoded, book => {
+    const rows = book.getWorksheet("桌面宠物").getSheetValues();
+
+    assert.doesNotMatch(JSON.stringify(rows), /"legacy"|\/legacy"|\/dog\/avatar|不导出/u);
+  });
+  const file = await decodeExcel(encoded);
 
   assert.equal(file.settings.debug, undefined);
   assert.equal(file.settings.appearance.cache, undefined);
@@ -497,18 +507,10 @@ test("设置及宠物只导出支持的字段，同时完整保留养成记录",
       count: 1
     }
   });
-  assert.deepEqual(file.pets.cat.avatar, {
-    active: "image",
-    configs: {
-      image: {
-        version: 1,
-        parameters: {
-          preset: "classic",
-          slots: {}
-        }
-      }
-    }
-  });
+  assert.deepEqual(file.pets.cat.avatar, avatar);
+  assert.equal(file.pets.dog.avatar, undefined);
+  assert.equal(data.pets.cat.avatar.active, "legacy");
+  assert.equal(data.pets.cat.avatar.configs.procedural2d.parameters.cache, "不导出");
   assert.equal(data.pets.cat.internal, "不导出");
   assert.equal(data.settings.appearance.cache, "内部颜色缓存");
 });

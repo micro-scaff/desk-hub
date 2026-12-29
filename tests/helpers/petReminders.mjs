@@ -24,7 +24,6 @@ export {
   app,
   data,
   BrowserWindow,
-  pathFor,
   readData,
   writeData
 } from "./petDesktop.mjs";

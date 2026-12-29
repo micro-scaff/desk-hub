@@ -11,15 +11,14 @@ import poseFrame from "../utils/poseFrame";
 
 interface ICanvasSession {
   paint: (props: IAvatarProps, motion: ReturnType<typeof poseFrame>, size: number) => void;
-  dispose?: () => void;
 }
 
-type TMount = (canvas: HTMLCanvasElement, fail: (message: string) => void) => ICanvasSession;
+type TMount = (canvas: HTMLCanvasElement) => ICanvasSession;
 
 /**
- * 管理小画布的尺寸、时钟和可见性。暂停时仅响应显式更新，资源由具体形象释放。
+ * 管理卡通画布的尺寸、时钟和可见性。暂停时仅响应显式更新。
  * @param props 当前实例的显示和动作输入。
- * @param mount 模块创建画布会话的方法。
+ * @param mount 初始化卡通绘制会话的方法。
  * @returns 供渲染组件挂载的画布引用。
  */
 export default function useAvatarCanvas(props: IAvatarProps, mount: TMount): RefObject<HTMLCanvasElement | null> {
@@ -80,7 +79,7 @@ export default function useAvatarCanvas(props: IAvatarProps, mount: TMount): Ref
     };
 
     try {
-      session = mount(canvas, fail);
+      session = mount(canvas);
     } catch (error) {
       fail(error instanceof Error ? error.message : "无法创建宠物画布");
 
@@ -112,7 +111,7 @@ export default function useAvatarCanvas(props: IAvatarProps, mount: TMount): Ref
       elapsed += delta;
       const phase = still ? 0 : input.gait?.phase();
 
-      state = poseFrame(input.pose, still ? 0 : elapsed, still ? undefined : state, delta || 0.04, phase, input.petting);
+      state = poseFrame(input.pose, still ? 0 : elapsed, still ? undefined : state, delta || 0.04, phase, input.petting, input.gait?.period);
 
       try {
         const before = performance.now();
@@ -161,7 +160,6 @@ export default function useAvatarCanvas(props: IAvatarProps, mount: TMount): Ref
       observer.disconnect();
       document.removeEventListener("visibilitychange", refresh);
       cancelAnimationFrame(frame);
-      session.dispose?.();
     };
   }, [
     mount

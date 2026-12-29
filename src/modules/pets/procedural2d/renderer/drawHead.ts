@@ -71,19 +71,20 @@ function highlights(p: Painter, cat: boolean): void {
  * @param p 当前角色。
  * @param cat 猫咪或垂耳犬。
  * @param motion 含眨眼、伸展及睡眠的动作权重。
+ * @param follow 由脚步和跳跃带动的耳尖回弹量。
  * @returns {void} 无返回值。
  */
-export default function drawHead(p: Painter, cat: boolean, motion: ReturnType<typeof poseFrame>): void {
+export default function drawHead(p: Painter, cat: boolean, motion: ReturnType<typeof poseFrame>, follow: number): void {
   const {
     ctx
   } = p;
 
-  const turn = motion.run > 0.2 ? motion.run : 0;
+  const turn = motion.run > 0.01 ? motion.run : 0;
 
-  const ears = motion.ear + 0.15 * motion.nuzzle;
+  const ears = motion.ear + 0.15 * motion.nuzzle + 0.07 * motion.gaze;
 
   if (cat || turn) {
-    drawEars(p, cat, ears, turn, true);
+    drawEars(p, cat, ears, turn, true, follow);
   }
 
   p.fur(outline(cat, p.coat.fluffy), p.marks.head, () => {
@@ -96,7 +97,7 @@ export default function drawHead(p: Painter, cat: boolean, motion: ReturnType<ty
   }, 97);
 
   if (!cat) {
-    drawEars(p, false, ears, turn);
+    drawEars(p, false, ears, turn, false, follow);
   }
 
   if (p.coat.fluffy) {
@@ -112,7 +113,7 @@ export default function drawHead(p: Painter, cat: boolean, motion: ReturnType<ty
   }
 
   ctx.save();
-  ctx.translate((cat ? 5 : 1) + (cat ? 28 : 33) * turn + 3 * motion.nuzzle, 1 + 2 * motion.nod - 3 * motion.pet);
+  ctx.translate((cat ? 5 : 1) + (cat ? 28 : 33) * turn + 3 * motion.nuzzle + 4 * motion.gaze, 1 + 2 * motion.nod - 3 * motion.pet);
   drawEyes(p, cat, motion, turn);
   drawMuzzle(p, cat, motion, turn);
   ctx.restore();

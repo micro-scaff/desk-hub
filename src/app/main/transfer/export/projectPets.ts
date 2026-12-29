@@ -61,12 +61,13 @@ export default function projectPets(home: IPetHome | null): IPetHome | null {
       "roamingMode",
       "rightClickMove",
       "interaction",
-      "desktopScale",
-      "avatar"
+      "desktopScale"
     ]);
 
-    if (pet.avatar) {
-      pet.avatar = projectAvatar(pet.avatar);
+    const avatar = projectAvatar(result[key].avatar);
+
+    if (avatar) {
+      pet.avatar = avatar;
     }
 
     result[key] = pet;

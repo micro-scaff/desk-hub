@@ -11,6 +11,8 @@ import {
   validName
 } from "@/modules/pets/domain";
 
+import petAvatar from "./helpers/petAvatar.mjs";
+
 const now = Date.UTC(2026, 11, 15);
 
 const quarter = 15 * 60 * 1000;
@@ -210,19 +212,9 @@ test("拒绝未知操作、非法名称与部分损坏的宠物档案", () => {
 test("旧档无漫游模式也能读取，切换模式独立保存并保留形象和成长", () => {
   const home = parseHome(null, now);
 
-  const avatar = {
-    active: "model3d",
-    configs: {
-      model3d: {
-        version: 1,
-        parameters: {
-          seed: 72
-        }
-      }
-    }
-  };
-
-  home.cat.avatar = avatar;
+  home.cat.avatar = petAvatar("cat", {
+    seed: 72
+  });
   home.cat.xp = 88;
   const cat = carePet(home.cat, "active", now);
 

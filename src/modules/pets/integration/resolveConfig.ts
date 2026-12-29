@@ -1,4 +1,8 @@
-import type IAvatarModule from "../contracts/IAvatarModule";
+interface ISchema {
+  version: number;
+  valid: (value: unknown) => boolean;
+  migrate?: (version: number, value: unknown) => unknown;
+}
 
 interface IStored {
   version: number;
@@ -7,11 +11,11 @@ interface IStored {
 
 /**
  * 校验当前配置，仅将明确支持的旧版本转换为新配置，未知版本不覆盖。
- * @param schema 当前模块的存档规则。
+ * @param schema 卡通外观的存档规则。
  * @param stored 待检查的存档。
  * @returns 可提交的配置，无法识别时返回空。
  */
-export default function resolveConfig(schema: IAvatarModule["config"], stored?: IStored): IStored | undefined {
+export default function resolveConfig(schema: ISchema, stored?: IStored): IStored | undefined {
   if (!stored || !Number.isSafeInteger(stored.version) || stored.version < 1 || stored.version > schema.version) {
     return;
   }
