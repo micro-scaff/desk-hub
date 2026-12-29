@@ -105,7 +105,7 @@
   "avatarArt_bad": "Invalid style. Choose another preset.",
   "avatarArt_canvas": "The cartoon canvas is unavailable.",
   "missingImage": "Image missing or damaged. Import it again.",
-  "invalidAvatar": "Cannot load this style. Reset it or choose another appearance.",
+  "invalidAvatar": "Cannot load this style. Reset it in Edit appearance.",
   "saveFailed": "Could not save. Your previous appearance is safe. Try again.",
   "uploadError": "Import failed. Check the format, dimensions and frame count.",
   "pictureStyle": "Image style",

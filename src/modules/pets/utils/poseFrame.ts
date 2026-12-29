@@ -40,6 +40,22 @@ function sleepRoll(seconds: number): number {
   return side * smooth((t - 1.8) / 1.6) * smooth((10 - t) / 1.8);
 }
 
+// 每轮舔三次，再抬头吞咽。舌头比低头稍迟伸出，抬头前先收起。
+function feeding(seconds: number, weight: number): Pick<IPose, "lick" | "nod"> {
+  const t = seconds % 3.2;
+
+  const swallow = smooth((t - 1.8) / 0.5) * smooth((3.2 - t) / 0.5);
+
+  const dip = t < 2.4 ? (1 + Math.cos(t * 2 * Math.PI / 0.8)) / 2 : 1;
+
+  const lap = dip * (1 - swallow);
+
+  return {
+    lick: smooth((lap - 0.15) / 0.75) * weight,
+    nod: (0.78 + 0.22 * lap - 0.21 * swallow) * weight
+  };
+}
+
 /**
  * 计算一个角色的姿态权重和关节节律。位移、气泡以及动作结束由宿主管理。
  * @param pose 当前动作意图。
@@ -50,9 +66,7 @@ function sleepRoll(seconds: number): number {
  * @param petting 照顾中额外叠加抚摸表情，保留正在进行的动作。
  * @returns 新权重与四足交替、呼吸、眼睑等通用节律。
  */
-export default function poseFrame(
-    pose: IAvatarProps["pose"], time: number, previous?: IPose, delta = 1, phase = time * 10, petting = false
-): IPose {
+export default function poseFrame(pose: IAvatarProps["pose"], time: number, previous?: IPose, delta = 1, phase = time * 10, petting = false): IPose {
   const started = previous && previous.pose !== pose ? time : previous?.started ?? 0;
 
   const age = time - started;
@@ -82,33 +96,32 @@ export default function poseFrame(
 
   const blink = Math.min(1, Math.abs(time % 4.25 - 3.8) * 8);
 
-  // 三次舔食间留一个吞咽停顿。舌头比低头稍迟伸出，抬头前先收起。
-  const bite = age % 3.2;
+  // 退出动作时从上一帧收回，避免把舌头、头和身体先跳回动作首帧。
+  const {
+    lick, nod
+  } = pose === "feed" ? feeding(age, feed) : {
+    lick: (previous?.lick ?? 0) * retain,
+    nod: (previous?.nod ?? 0) * retain
+  };
 
-  const dip = bite < 2.4 ? (1 + Math.cos(bite * Math.PI / 0.8 * 2)) / 2 : 1;
-
-  const swallow = smooth((bite - 1.8) / 0.5) * smooth((3.2 - bite) / 0.5);
-
-  const lap = dip * (1 - swallow);
-
-  const lick = smooth((lap - 0.15) / 0.75) * feed;
-
-  const nuzzle = Math.sin(age * 5.6 + 0.7) * pet * (1 - 0.8 * (feed + rest));
+  const nuzzle = pose === "pet" || petting
+    ? Math.sin(age * 5.6 + 0.7) * pet * (1 - 0.8 * (feed + rest + play))
+    : (previous?.nuzzle ?? 0) * retain;
 
   return {
     ...weights,
     pose,
     started,
     lick,
+    nod,
     nuzzle,
     roll: pose === "rest" ? sleepRoll(age) * rest : (previous?.roll ?? 0) * retain,
     open: Math.max(0, blink * (1 - rest - pet - stretch) * (1 - 0.26 * lick)),
     stride: Math.sin(phase) * run,
     swing: Math.cos(phase) * run,
     hop: Math.max(0, Math.sin(time * 6)) * play,
-    nod: (0.78 + 0.22 * lap - 0.21 * swallow) * feed,
     breathe: Math.sin(time * 2.2) * (1 - run),
-    wag: Math.sin(time * 3) * (1 - rest) + 0.6 * nuzzle,
+    wag: Math.sin(time * 3) * (1 - rest) * (1 - 0.65 * pet) + 0.65 * nuzzle,
     ear: Math.sin(time * 24) * Math.max(0, 0.12 - Math.abs(time % 6 - 2.7) / 2)
   };
 }

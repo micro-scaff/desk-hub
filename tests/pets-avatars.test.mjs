@@ -124,6 +124,66 @@ test("从移动过渡到伸展，角度插值不会改变物种和外观，静�
   assert.equal(poseFrame("idle", 0).open, 1);
 });
 
+test("低头伸舌、抬头收舌，三口后停顿吞咽，切换动作时不重新伸舌", () => {
+  const lap = poseFrame("feed", 0);
+
+  const lift = poseFrame("feed", 0.4);
+
+  const swallow = poseFrame("feed", 2.4);
+
+  assert.equal(lap.lick, 1);
+  assert.equal(lift.lick, 0);
+  assert.ok(lap.nod > lift.nod && lift.nod > swallow.nod);
+  assert.equal(poseFrame("feed", 0.8).lick, 1);
+  assert.equal(poseFrame("feed", 1.6).lick, 1);
+  assert.equal(swallow.lick, 0);
+  assert.equal(poseFrame("feed", 3.2).lick, 1);
+  assert.equal(poseFrame("idle", 0.44, lift, 0.04).lick, 0);
+});
+
+test("睡觉从趴下开始，两侧交替翻身，起身时逐步收回", () => {
+  const idle = poseFrame("idle", 28);
+
+  const start = poseFrame("rest", 28, idle);
+
+  const turning = poseFrame("rest", 30.6, start);
+
+  const right = poseFrame("rest", 32, turning);
+
+  assert.equal(start.roll, 0);
+  assert.ok(turning.roll > 0 && turning.roll < 1);
+  assert.equal(right.roll, 1);
+  assert.equal(poseFrame("rest", 39, right).roll, 0);
+  assert.equal(poseFrame("rest", 44, right).roll, -1);
+  assert.equal(poseFrame("rest", 52, right).roll, 0);
+  const wake = poseFrame("idle", 32.04, right, 0.04);
+
+  assert.ok(wake.roll > 0 && wake.roll < right.roll);
+  assert.equal(poseFrame("idle", 33, wake).roll, 0);
+});
+
+test("摸摸会眯眼来回蹭，不打断翻身和舔食", () => {
+  const pet = poseFrame("pet", 0.15);
+
+  assert.equal(pet.open, 0);
+  assert.ok(pet.nuzzle > 0.9 && poseFrame("pet", 0.7).nuzzle < -0.9);
+
+  for (const pose of [
+    "feed",
+    "rest"
+  ]) {
+    const normal = poseFrame(pose, 4);
+
+    const touched = poseFrame(pose, 4, normal, 1, undefined, true);
+
+    assert.equal(touched.pet, 1);
+    assert.equal(touched.open, 0);
+    assert.equal(touched.roll, normal.roll);
+    assert.equal(touched.lick, normal.lick);
+    assert.equal(touched.nod, normal.nod);
+  }
+});
+
 test("三维角色不共享关节，桌面方向独立于预览角度，释放幂等", () => {
   const cat = createPet(modelPreset("cat"), true);
 

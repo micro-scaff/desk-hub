@@ -33,7 +33,7 @@ function mouth(p: Painter, cat: boolean, motion: ReturnType<typeof poseFrame>): 
   if (length > 0.4) {
     ctx.save();
     ctx.translate(0, 5 + 2 * Math.min(1, opening));
-    ctx.rotate(-0.10 * nuzzle - 0.08 * lick);
+    ctx.rotate(-0.1 * nuzzle - 0.08 * lick);
     ctx.scale((cat ? 0.83 : 1) + 0.21 * lick, length / 12);
     p.paint("M-8 1 Q0 -2 8 1 C10 16 -10 16 -8 1Z", p.wash(0, 0, 0, 12, "#ce425d", "#f77989", "#ffaaa0"), 1.2, "#9e444a");
     p.line("M0 0 Q-0.4 3 0 6", "#af385ba8", 1.3);

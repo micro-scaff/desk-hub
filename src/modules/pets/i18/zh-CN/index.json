@@ -105,7 +105,7 @@
   "avatarArt_bad": "款式版本或参数无效，请重新选择预设。",
   "avatarArt_canvas": "当前设备无法使用卡通画布。",
   "missingImage": "图片缺失或损坏，请重新导入",
-  "invalidAvatar": "无法加载该款式，请恢复默认或选择其他形象",
+  "invalidAvatar": "无法加载该款式，请在「编辑外观」中恢复默认。",
   "saveFailed": "保存失败，原形象已保留，请重试",
   "uploadError": "导入失败，请检查图片格式、大小与帧数后重试",
   "pictureStyle": "图片款式",

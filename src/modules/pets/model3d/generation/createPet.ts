@@ -38,7 +38,7 @@ export default function createPet(model: IModel, cat: boolean): IRig {
     root,
     pose: (input, motion, angle) => {
       const {
-        run, rest, pet, nod, breathe, hop, stride, swing, wag, stretch, nuzzle, roll, feed
+        run, rest, pet, nod, breathe, hop, stride, swing, wag, stretch, nuzzle, roll, feed, play, lick
       } = motion;
 
       const sign = input.facing === "left" ? -1 : 1;
@@ -51,24 +51,27 @@ export default function createPet(model: IModel, cat: boolean): IRig {
 
       const curl = Math.abs(roll);
 
-      const lean = pet * (1 - feed - rest);
+      const lean = pet * (1 - feed - rest - play);
+
+      const bob = breathe * (1 - lick);
 
       root.scale.x = sign;
       root.rotation.y = sign * (direction + run * 1.39);
       root.position.y = hop * 0.165;
       head.rotation.set(
-          0.28 * nod - 0.04 * breathe + 0.048 * bounce - 0.125 * lean,
+          0.28 * nod - 0.04 * bob + 0.048 * bounce - 0.125 * lean,
           -0.31 * run + 0.115 * nuzzle - 0.13 * roll,
           (cat ? 0.054 : -0.103) * (1 - run - curl - lean) + 0.027 * stride + 0.214 * nuzzle - 1.04 * roll
       );
       const crouch = stretch + nod * 0.59 + 0.59 * rest;
 
       head.scale.setScalar(1 - input.stage * 0.046 - (cat ? 0 : 0.088 * crouch) - (cat ? 0.081 : 0.174) * run - 0.113 * curl);
+
       // 随生长补偿口鼻的高度和前伸距离，让舌尖落在同一碗粮上。
       const reach = (1 - head.scale.x) * nod;
 
       head.position.x = 0.105 * nuzzle + 0.5 * roll;
-      head.position.y = 2.45 - 1.02 * rest - 0.694 * stretch - 0.744 * nod + 0.038 * breathe - 0.582 * run + 0.062 * bounce
+      head.position.y = 2.45 - 1.02 * rest - 0.694 * stretch - 0.744 * nod + 0.038 * bob - 0.582 * run + 0.062 * bounce
         + 0.046 * lean + 0.116 * curl - 1.17 * reach;
       head.position.z = 0.18 + 0.414 * rest + 0.578 * stretch + 0.31 * nod + 0.64 * run + 1.09 * reach - 0.31 * curl;
       animateHead(motion);
@@ -80,12 +83,12 @@ export default function createPet(model: IModel, cat: boolean): IRig {
       torso.scale.z = 1 + 0.428 * run;
       torso.position.z = -0.105 * run;
       tailBase.rotation.z = -torso.rotation.z;
-      tailBase.scale.set(1 - 0.26 * curl, 1 + 0.568 * run, 1 - 0.294 * run);
+      tailBase.scale.set(1 - 0.3 * curl, 1 + 0.568 * run, 1 - 0.294 * run);
       tail.scale.x = 1 - 0.175 * run;
       tailBase.position.x = -0.49 + 0.49 * run + 0.49 * curl;
-      tailBase.position.y = -0.41 + 0.57 * run - 0.03 * curl;
+      tailBase.position.y = -0.41 + 0.57 * run + 0.78 * curl * (1 - curl);
       tailBase.position.z = -0.28 - 0.186 * run;
-      tail.rotation.y = wag * 0.187 - 1.51 * run + 0.23 * follow;
+      tail.rotation.y = wag * 0.187 - 1.51 * run + 0.23 * follow + Math.PI * Math.min(0, roll);
       tail.rotation.z = wag * 0.18 * (1 - run) - (cat ? 0.406 : 0.55) * run + 0.078 * follow;
       bowl.visible = nod > 0.25;
 

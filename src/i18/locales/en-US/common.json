@@ -150,7 +150,7 @@
   "reading": "Reading…",
   "importExcel": "Import Excel",
   "markdownImages": "Images and pet assets",
-  "excelIncludesMarkdownImages": "Excel includes local Markdown images and restores them on import. Custom pet images still require copying resources/pets/image.",
+  "excelIncludesMarkdownImages": "Excel includes local Markdown images and restores them on import.",
   "cannotOpenTheImageFolderCheckFolderPermissions": "Cannot open the image folder. Check folder permissions.",
   "opening": "Opening…",
   "openImageFolder": "Open image folder",

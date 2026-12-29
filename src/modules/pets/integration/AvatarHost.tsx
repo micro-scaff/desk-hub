@@ -28,7 +28,7 @@ type TProps = IAvatarProps & { selection?: IAvatarSelection };
 export default function AvatarHost({
   selection, ...props
 }: TProps): JSX.Element {
-  const type = selection?.active ?? registry.defaultId;
+  const type = registry.visibleId(selection?.active);
 
   const api = useModule(type);
 

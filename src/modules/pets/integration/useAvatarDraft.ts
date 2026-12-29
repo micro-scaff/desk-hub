@@ -42,9 +42,11 @@ export default function useAvatarDraft(kind:TPetKind, initial:IAvatarSelection |
   const [
     stored,
     setStored
-  ] = useState<IAvatarSelection>(initial?.configs ? initial : {
-    active: registry.defaultId,
-    configs: {}
+  ] = useState<IAvatarSelection>(() => {
+    return {
+      active: registry.visibleId(initial?.active),
+      configs: initial?.configs ?? {}
+    };
   });
 
   const [
@@ -161,7 +163,7 @@ export default function useAvatarDraft(kind:TPetKind, initial:IAvatarSelection |
     save,
     setReady,
     choose: id => {
-      if (id === active) {
+      if (id === active || !registry.visibleIds.includes(id)) {
         return;
       }
 

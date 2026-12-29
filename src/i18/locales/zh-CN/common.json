@@ -150,7 +150,7 @@
   "reading": "正在读取…",
   "importExcel": "导入 Excel",
   "markdownImages": "图片与宠物资源",
-  "excelIncludesMarkdownImages": "正文中的本地图片会随 Excel 导出并在导入时恢复。自定义宠物图片仍需另行复制 resources/pets/image。",
+  "excelIncludesMarkdownImages": "正文中的本地图片会随 Excel 导出并在导入时恢复。",
   "cannotOpenTheImageFolderCheckFolderPermissions": "无法打开图片目录，请检查目录权限。",
   "opening": "正在打开…",
   "openImageFolder": "打开图片目录",

@@ -19,6 +19,22 @@ import resolveConfig from "@/modules/pets/integration/resolveConfig";
 import prepareSelection from "@/modules/pets/main/prepareSelection";
 import stageImage from "@/modules/pets/image/generation/stageImage";
 
+test("只展示卡通 2D，图片和 3D 旧档也使用同一外观入口", () => {
+  assert.deepEqual(registry.visibleIds, [
+    "procedural2d"
+  ]);
+  assert.equal(registry.visibleId(), "procedural2d");
+
+  for (const active of [
+    "image",
+    "model3d",
+    "procedural2d"
+  ]) {
+    assert.ok(registry.has(active));
+    assert.equal(registry.visibleId(active), "procedural2d");
+  }
+});
+
 test("三类形象的默认配置分别通过校验，拒绝非法类型和未来版本", async () => {
   assert.ok(registry.has(registry.defaultId));
   assert.equal(registry.has("constructor"), false);

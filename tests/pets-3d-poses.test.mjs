@@ -116,12 +116,14 @@ for (const kind of [
         "stretch"
       ]) {
 
-        // 取迈步、跳跃、抖耳和眨眼时的极端姿态。
+        // 左右侧卧时耳尖和脚掌的投影不同，分别检查。
         for (const time of [
           0.16,
           0.27,
           2.72,
-          3.8
+          3.8,
+          14.6,
+          16
         ]) {
           for (let angle = -180; angle < 180; angle += 15) {
             pet.pose(input, poseFrame(pose, time), angle);
@@ -148,6 +150,49 @@ for (const kind of [
             assert.ok(projectedExtent(pet.root, projection) < 0.99, `${from} 起身，${angle}°`);
           }
         }
+      }
+    } finally {
+      pet.root.dispose();
+    }
+  });
+
+  test(`三维 ${kind} 各阶段都能舔到碗内食物，抬头或睡着后收舌`, () => {
+    const pet = createPet(preset(kind), kind === "cat");
+
+    const tongue = pet.root.getObjectByName("tongue");
+
+    try {
+      for (const stage of [
+        0,
+        1,
+        2
+      ]) {
+        const input = {
+          scene: "garden",
+          stage,
+          kind
+        };
+
+        for (const t of [
+          0,
+          0.8,
+          1.6
+        ]) {
+          pet.pose(input, poseFrame("feed", t), 0);
+          pet.root.updateMatrixWorld(true);
+          const bounds = new Box3().setFromObject(tongue, true);
+
+          assert.ok(tongue.visible);
+          assert.ok(bounds.max.y - bounds.min.y > 0.35);
+          assert.ok(bounds.min.y > 0.45 && bounds.min.y < 0.56);
+          assert.ok(bounds.min.x > -0.35 && bounds.max.x < 0.45);
+          assert.ok(bounds.max.z > 1.4 && bounds.max.z < 1.85);
+        }
+
+        pet.pose(input, poseFrame("feed", 0.4), 0);
+        assert.ok(!tongue.visible);
+        pet.pose(input, poseFrame("rest", 4, undefined, 1, undefined, true), 0);
+        assert.ok(!tongue.visible);
       }
     } finally {
       pet.root.dispose();

@@ -84,22 +84,24 @@ export default function AvatarEditor({
           ready={setReady} />
 
         <div className={styles.options}>
-          <div className={styles.tabs}>
-            {registry.ids.map(id => {
-              return (
-                <button
-                  type="button"
-                  key={id}
-                  aria-pressed={active === id}
-                  onClick={() => {
-                    setPose("idle");
-                    choose(id);
-                  }}>
-                  {t(`pets:${id}`)}
-                </button>
-              );
-            })}
-          </div>
+          {registry.visibleIds.length > 1 && (
+            <div className={styles.tabs}>
+              {registry.visibleIds.map(id => {
+                return (
+                  <button
+                    type="button"
+                    key={id}
+                    aria-pressed={active === id}
+                    onClick={() => {
+                      setPose("idle");
+                      choose(id);
+                    }}>
+                    {t(`pets:${id}`)}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {valid && api && config && (
             <api.Editor

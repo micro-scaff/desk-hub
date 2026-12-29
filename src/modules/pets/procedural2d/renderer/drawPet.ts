@@ -60,7 +60,7 @@ export default function drawPet(p: Painter, props: IAvatarProps, motion: ReturnT
   ctx.save();
   ctx.translate(
       131 + 10 * nod + 10 * stretch + 34 * run + 6 * nuzzle - 3 * curl + 23 * roll,
-      110 + (45 + 4.5 * stage) * nod + 59 * rest + 47 * stretch - 2 * breathe - stage * 2 + bob - 12 * curl - 3 * Math.abs(nuzzle)
+      110 + (45 + 4.5 * stage) * nod + 59 * rest + 47 * stretch - 2 * breathe * (1 - motion.lick) - stage * 2 + bob - 12 * curl - 3 * Math.abs(nuzzle)
   );
 
   ctx.rotate((cat ? -0.035 : 0.067) * (1 - curl) - nuzzle * 0.21 + nod * 0.04 + stretch * 0.05

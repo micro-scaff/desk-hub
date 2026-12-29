@@ -121,6 +121,7 @@ export default function drawBody(p: Painter, cat: boolean, motion: ReturnType<ty
     ctx.save();
     const reach = side > 0 ? 0.65 * play + 0.62 * hop : 0;
 
+    ctx.globalAlpha = Math.min(1, 2 * (1 - rest));
     ctx.translate(6 + side * (28 + 5 * rest - 27 * curl) + stretch * 8 + 11 * roll, 13 + 13 * rest - 4 * stretch - 28 * curl + side * 21 * roll);
     ctx.rotate(0.14 * side - 0.87 * stretch - reach - 0.73 * roll);
     ctx.scale(side, 1 - rest * 0.6 + stretch * 0.1);
