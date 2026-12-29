@@ -17,6 +17,8 @@ function events() {
 
 const app = events();
 
+const preventPanelActivation = mock.fn();
+
 const powerMonitor = events();
 
 const screen = events();
@@ -120,6 +122,8 @@ function BrowserWindow(options) {
 
   return win;
 }
+
+export default preventPanelActivation;
 
 export {
   app,

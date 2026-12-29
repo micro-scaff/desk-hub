@@ -7,6 +7,7 @@ import type {
 } from "electron";
 
 import t from "@/i18";
+import preventPanelActivation from "@/platform/windows/preventPanelActivation";
 
 import type IPetWindowHost from "./IPetWindowHost";
 
@@ -45,6 +46,11 @@ export default function createPet(bounds: Rectangle, host: IPetWindowHost): Brow
       visibleOnFullScreen: true
     });
     win.setHiddenInMissionControl(true);
+
+    // electron/electron#53889：系统会在网页收到点击前激活应用并切换到主窗所在桌面。
+    if (Number(process.getSystemVersion?.().split(".", 1)[0]) >= 27) {
+      preventPanelActivation(win);
+    }
   }
 
   win.setIgnoreMouseEvents(true, {

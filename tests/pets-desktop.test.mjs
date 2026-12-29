@@ -5,7 +5,7 @@ import {
 } from "node:module";
 import test from "node:test";
 
-import {
+import preventPanelActivation, {
   app,
   powerMonitor,
   screen,
@@ -16,9 +16,15 @@ import {
 
 const fake = new URL("helpers/petDesktop.mjs", import.meta.url).href;
 
+const mockedModules = new Set([
+  "electron",
+  "@/platform/storage",
+  "@/platform/windows/preventPanelActivation"
+]);
+
 const loader = registerHooks({
   resolve(id, context, next) {
-    return id === "electron" || id === "@/platform/storage" ? {
+    return mockedModules.has(id) ? {
       shortCircuit: true,
       url: fake
     } : next(id, context);
@@ -54,8 +60,11 @@ function fixture(t) {
     nodeIntegration: false
   };
 
+  const openGarden = t.mock.fn();
+
   const service = registerPets(main, {
     webPreferences,
+    openGarden,
     loadWindow: (win, view) => {
       assert.equal(view, "pets");
       assert.equal(win.options.webPreferences, webPreferences);
@@ -85,11 +94,74 @@ function fixture(t) {
 
   return {
     service,
+    openGarden,
     main,
     windows,
     update,
     event
   };
+}
+
+for (const [
+  platform,
+  version,
+  protect
+] of [
+    [
+      "darwin",
+      "27.2.1",
+      true
+    ],
+    [
+      "darwin",
+      "26.6.2",
+      false
+    ],
+    [
+      "win32",
+      "27.0.0",
+      false
+    ]
+  ]) {
+  test(`${platform} ${version} 创建及重建宠物浮层时按系统版本启用点击保护`, t => {
+    t.mock.property(process, "platform", platform);
+    Object.defineProperty(process, "getSystemVersion", {
+      configurable: true,
+      value: () => {
+        return version;
+      }
+    });
+    t.after(() => {
+      delete process.getSystemVersion;
+    });
+    preventPanelActivation.mock.resetCalls();
+    const {
+      service, windows, update, openGarden
+    } = fixture(t);
+
+    preventPanelActivation.mock.mockImplementation(win => {
+      assert.equal(win.isVisible(), false);
+      assert.equal(windows.includes(win), false);
+    });
+    t.after(() => {
+      preventPanelActivation.mock.restore();
+    });
+    service.setEnabled(true);
+    update("cat", "toggle");
+    service.quiet(true);
+    service.quiet(false);
+    assert.equal(windows.length, 2);
+    assert.equal(preventPanelActivation.mock.callCount(), protect ? windows.length : 0);
+
+    for (const [
+      index,
+      call
+    ] of preventPanelActivation.mock.calls.entries()) {
+      assert.equal(call.arguments[0], windows[index]);
+    }
+
+    assert.equal(openGarden.mock.callCount(), 0);
+  });
 }
 
 test("猫狗共用一个桌面窗口，截图期间保持隐藏，切换显示器时重算工作区", t => {
@@ -307,7 +379,7 @@ test("负坐标屏幕的指针转为浮层本地坐标，截图和收起期间�
 
 test("庭院启用桌面互动，主动打开定位到狗狗，免打扰期间不复活宠物", t => {
   const {
-    service, windows, event, update
+    service, windows, event, update, openGarden
   } = fixture(t);
 
   service.setEnabled(true);
@@ -319,6 +391,7 @@ test("庭院启用桌面互动，主动打开定位到狗狗，免打扰期间�
   };
 
   ipcMain["pets:garden"](layer, "dog");
+  assert.equal(openGarden.mock.callCount(), 1);
   assert.equal(ipcMain["pets:status"](event).selected, "dog");
   assert.equal(ipcMain["pets:status"](event).selected, undefined);
   ipcMain["pets:quiet"](event, true);
@@ -465,7 +538,7 @@ test("右键移动默认关闭，各宠物分别持久化，切换模式和开�
 
 test("桌面照顾仅在浮层命中时抑制主窗口激活，离开、隐藏和关闭后释放", t => {
   const {
-    service, windows, update
+    service, windows, update, openGarden
   } = fixture(t);
 
   service.setEnabled(true);
@@ -484,6 +557,7 @@ test("桌面照顾仅在浮层命中时抑制主窗口激活，离开、隐藏�
     win.webContents.ipc.emit("pets:hit", {}, true);
     assert.equal(service.interacting(), true);
     service.care("cat", action);
+    assert.equal(openGarden.mock.callCount(), 0);
     win.webContents.ipc.emit("pets:hit", {}, false);
     assert.equal(service.interacting(), false);
   }
