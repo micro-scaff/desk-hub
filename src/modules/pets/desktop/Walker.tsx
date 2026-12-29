@@ -152,6 +152,7 @@ export default function Walker({
         stage={stage}
         facing={motion.facing}
         gait={motion.gait}
+        petting={touches > 0}
         paused={!notice && motion.paused}
         pose={notice && notice !== "idle" ? notice : motion.pose} />
 

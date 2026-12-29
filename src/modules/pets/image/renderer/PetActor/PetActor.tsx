@@ -5,10 +5,12 @@ import type {
 } from "react";
 
 import {
+  Heart,
   Sparkles
 } from "lucide-react";
 
 import type IAvatarProps from "../../../contracts/IAvatarProps";
+import gestures from "../Gestures.module.css";
 import styles from "./PetActor.module.css";
 
 /**
@@ -20,13 +22,14 @@ import styles from "./PetActor.module.css";
  * @param props.scene 根据展示场景校准图集。
  * @param props.paused 暂停循环动作。
  * @param props.reduced 在减少动态模式下保留静态姿势。
+ * @param props.preview 在预览中补充庭院和桌面提供的抚摸反馈。
  * @param props.facing 跑动朝向，默认向右。
  * @param props.watercolor 选用水彩款的四足步态。
  * @param props.gait 漫游路线提供的步态周期。
  * @returns 填满外部正方形容器的宠物动画。
  */
 export default function PetActor({
-  kind, pose, stage, scene, paused, reduced, facing = "right", watercolor, gait
+  kind, pose, stage, scene, paused, reduced, preview, facing = "right", watercolor, gait
 }: IAvatarProps & {watercolor?: boolean}): JSX.Element {
   return (
     <span
@@ -41,9 +44,11 @@ export default function PetActor({
       } as CSSProperties : undefined}
       aria-hidden="true">
       <span
-        className={styles.sprite}
+        className={`${styles.sprite} ${gestures.subject}`}
+        data-pose={pose}
         data-kind={kind} />
 
+      {preview && pose === "pet" && <Heart className={gestures.heart} />}
       {stage === 2 && <Sparkles className={styles.stars} />}
     </span>
   );

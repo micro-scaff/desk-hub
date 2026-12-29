@@ -143,6 +143,7 @@ export default function PetGarden({
           selection={pet.avatar}
           kind={kind}
           stage={stage}
+          petting={touch > 0}
           pose={reaction?.pose ?? (touch ? "pet" : "idle")} />
 
         {touch > 0 && (

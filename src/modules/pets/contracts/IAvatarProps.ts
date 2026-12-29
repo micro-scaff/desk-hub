@@ -10,6 +10,7 @@ interface IAvatarProps {
   kind: TPetKind;
   stage: 0 | 1 | 2;
   pose: "idle" | "run" | "pet" | "stretch" | TCareAction;
+  petting?: boolean;
   facing?: "left" | "right";
 
   /** 漫游时每个完整步态周期的毫秒数，以及随路线暂停、恢复的相位。 */

@@ -3,6 +3,7 @@ import type IAvatarProps from "../../contracts/IAvatarProps";
 import drawBody from "./drawBody";
 import drawBowl from "./drawBowl";
 import drawHead from "./drawHead";
+import drawPad from "./drawPad";
 import type Painter from "./Painter";
 import drawWalk from "./drawWalk";
 
@@ -26,8 +27,10 @@ export default function drawPet(p: Painter, props: IAvatarProps, motion: ReturnT
   const cat = kind === "cat";
 
   const {
-    run, stride, hop, nod, rest, stretch, pet, breathe
+    run, stride, hop, nod, rest, stretch, pet, breathe, nuzzle, roll
   } = motion;
+
+  const curl = Math.abs(roll);
 
   ctx.setTransform(size / 256, 0, 0, size / 256, 0, 0);
   ctx.clearRect(0, 0, 256, 256);
@@ -55,22 +58,42 @@ export default function drawPet(p: Painter, props: IAvatarProps, motion: ReturnT
   }
 
   ctx.save();
-  ctx.translate(131 + 10 * nod + 10 * stretch + 34 * run, 110 + 45 * nod + 59 * rest + 47 * stretch - 2 * breathe - stage * 2 + bob);
+  ctx.translate(
+      131 + 10 * nod + 10 * stretch + 34 * run + 6 * nuzzle - 3 * curl + 23 * roll,
+      110 + (45 + 4.5 * stage) * nod + 59 * rest + 47 * stretch - 2 * breathe - stage * 2 + bob - 12 * curl - 3 * Math.abs(nuzzle)
+  );
 
-  ctx.rotate((cat ? -0.035 : 0.067) - pet * 0.12 + nod * 0.04 + stretch * 0.05 + 0.025 * stride + (cat ? 0.045 : -0.036) * run);
-  const scale = (1 - 0.046 * stage) * (1 - 0.196 * run);
+  ctx.rotate((cat ? -0.035 : 0.067) * (1 - curl) - nuzzle * 0.21 + nod * 0.04 + stretch * 0.05
+    + 0.025 * stride + (cat ? 0.045 : -0.036) * run + 0.96 * roll);
+  const scale = (1 - 0.046 * stage) * (1 - 0.196 * run - 0.11 * curl);
 
   ctx.scale(scale, scale);
   drawHead(p, cat, motion);
   ctx.restore();
   ctx.restore();
 
+  // 沿脸颊边缘收起前爪，托住侧卧时的下巴。
+  if (rest > 0.5 && !walking) {
+    for (const side of [
+      -1,
+      1
+    ]) {
+      ctx.save();
+      ctx.globalAlpha = 2 * rest - 1;
+      ctx.translate(127 - 20 * roll + side * (28 - 21 * curl), 222 - 24 * curl + side * 21 * roll);
+      ctx.rotate(0.45 * roll);
+      ctx.scale(side * 0.83, 0.69 + 0.13 * curl);
+      drawPad(p);
+      ctx.restore();
+    }
+  }
+
   if (motion.feed > 0.01) {
     ctx.globalAlpha = motion.feed;
     drawBowl(p);
   }
 
-  if (pet > 0.01) {
+  if (pet > 0.01 && props.preview) {
     ctx.globalAlpha = pet;
     p.paint("M215 39 C186 22 211 8 216 20 C231 2 245 21 215 39", "#ee7183", 2.5, "#fff");
   }

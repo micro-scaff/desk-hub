@@ -1,18 +1,22 @@
+import type poseFrame from "../../utils/poseFrame";
 import type Painter from "./Painter";
 
 /**
  * 同侧光源照亮两只眼睛，眼皮带动虹膜和高光一起闭合。
  * @param p 当前角色的绘制器。
  * @param cat 猫咪的眼尾略翘。
- * @param open 睁眼程度。
- * @param sleep 睡眠时放松眼睑。
+ * @param motion 睁眼程度、目光和面颊表情。
  * @param turn 侧头时远眼的透视强度。
  * @returns {void} 无返回值。
  */
-export default function drawEyes(p: Painter, cat: boolean, open: number, sleep: boolean, turn = 0): void {
+export default function drawEyes(p: Painter, cat: boolean, motion: ReturnType<typeof poseFrame>, turn = 0): void {
   const {
     ctx, coat
   } = p;
+
+  const {
+    open, rest, pet, nuzzle, feed
+  } = motion;
 
   for (const side of [
     -1,
@@ -23,6 +27,16 @@ export default function drawEyes(p: Painter, cat: boolean, open: number, sleep: 
     ctx.scale(1 - (side > 0 ? 0.32 : 0.03) * turn, 1);
     p.glow(side * 9, 20, 26, 13, "#ff7a7e80");
     p.glow(side * 9, 20, 16, 10, "#ffb39094");
+
+    if (pet > 0.01) {
+      ctx.save();
+      ctx.globalAlpha *= 0.8 * pet + 0.2 * Math.abs(nuzzle);
+      ctx.translate(side * 7, 17);
+      p.glow(0, 0, 26, 15, "#fa5269");
+      p.oval(0, 0, 13, 6.8, "#ff788983");
+      p.line("M-5 -2 L-7 2 M1 -2 L-1 2 M7 -2 L5 2", "#ffded0", 1.9);
+      ctx.restore();
+    }
 
     ctx.save();
     ctx.scale(side, 1);
@@ -38,8 +52,11 @@ export default function drawEyes(p: Painter, cat: boolean, open: number, sleep: 
 
     ctx.restore();
 
-    if (open < 0.15) {
-      p.line(sleep ? "M-12 4 Q0 15 12 4" : "M-12 7 Q-1 -6 12 7", "#522930", 3.4);
+    if (open < 0.15 && pet > 0.5) {
+      ctx.scale(side, 1 + 0.16 * Math.abs(nuzzle));
+      p.paint("M-14 6 Q-3 -12 11 1 Q14 3 17 1 Q16 5 12 5 Q14 8 11 8 Q-1 -5 -12 8 Q-15 9 -14 6", "#542a2b");
+    } else if (open < 0.15) {
+      p.line(rest > 0.4 ? "M-12 4 Q0 15 12 4" : "M-12 7 Q-1 -6 12 7", "#522930", 3.4);
     } else {
       ctx.scale(cat ? 1 : 0.94, open);
       p.glow(0, -5, 23, 22, "#9441397e");
@@ -51,7 +68,7 @@ export default function drawEyes(p: Painter, cat: boolean, open: number, sleep: 
       const pupil = cat ? p.wash(0, -14, 0, 9, "#221f31", "#181c2a", "#1a3841")
         : p.wash(0, -14, 0, 9, "#351e29", "#241426", "#432630");
 
-      p.oval(-side * 0.6 + 2.4 * turn, -2, cat ? 10 : 10.6, cat ? 11.4 : 12.1, pupil);
+      p.oval(-side * (0.6 + 1.6 * feed) + 2.4 * turn, -2 + 4.3 * feed, cat ? 10 : 10.6, cat ? 11.4 : 12.1, pupil);
       p.paint("M-13 -4 C-11 -20 10 -19 13 -4 C8 -7 1 0 -13 -4", p.wash(0, -15, 0, -2, "#f3c6b287", "#c6c2ff12"));
       p.paint("M-10 8 Q-3 18 9 9 Q3 19 -10 8", "#fff0b88a");
       ctx.save();

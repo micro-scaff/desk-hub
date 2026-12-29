@@ -156,6 +156,9 @@ export default function material(model: IModel, cat: boolean, color: string, fin
       flexion: {
         value: 0
       },
+      affection: {
+        value: 0
+      },
       pigment: swatch(color),
       ink: swatch(model.ink),
       cream: swatch(model.chest),

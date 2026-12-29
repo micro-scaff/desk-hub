@@ -2,15 +2,16 @@ import {
   Vector3
 } from "three";
 
+import type poseFrame from "../../utils/poseFrame";
 import type Part from "./Part";
 import sculpt from "./sculpt";
 
 /**
  * 口鼻共用一片起伏的曲面，沿其弧度安放微笑和胡须根。
  * @param head 角色的头部关节。
- * @returns 可在睡觉和进食时收回的舌头关节。
+ * @returns 同步张嘴幅度与舌尖伸缩的姿态更新函数。
  */
-export default function buildMuzzle(head: Part): Part {
+export default function buildMuzzle(head: Part): (motion: ReturnType<typeof poseFrame>) => void {
   const {
     model, cat
   } = head;
@@ -22,17 +23,21 @@ export default function buildMuzzle(head: Part): Part {
     p.z -= 0.06 * Math.exp(-11 * p.x ** 2);
   });
 
-  const tongue = head.joint(0, 0, 0);
+  const jaw = head.joint(0, -0.33, 1.229);
 
-  if (!cat) {
-    tongue.oval("#552624", 0, -0.435, 1.229, 0.171, 0.113, 0.046, "line");
-    tongue.oval("#ff7d86", 0, -0.509, 1.261, 0.118, 0.121, 0.049).rotation.x = -0.16;
-    tongue.curve("#d74d60", 0.007, [
-      new Vector3(0, -0.434, 1.303),
-      new Vector3(0, -0.518, 1.31),
-      new Vector3(0, -0.581, 1.308)
-    ]);
-  }
+  jaw.oval("#552624", 0, -0.105, 0, cat ? 0.15 : 0.171, 0.113, 0.046, "line");
+  const tongue = head.joint(0, -0.388, 1.243);
+
+  tongue.name = "tongue";
+  sculpt(tongue.oval("#ff7d86", 0, -0.121, 0, cat ? 0.105 : 0.118, 0.121, 0.049, "nose"), p => {
+    p.x *= 1 - 0.16 * p.y;
+    p.z -= 0.065 * Math.exp(-26 * p.x ** 2) * (1 - p.y ** 2);
+  });
+  tongue.curve("#c9435c", 0.009, [
+    new Vector3(0, -0.031, 0.032),
+    new Vector3(0, -0.106, 0.046),
+    new Vector3(0, -0.189, 0.039)
+  ]);
 
   for (const side of [
     -1,
@@ -61,5 +66,24 @@ export default function buildMuzzle(head: Part): Part {
     vertex.y -= 0.07 * Math.cos(vertex.x * 3.8);
   });
 
-  return tongue;
+  return ({
+    feed, lick, rest, pet, nuzzle
+  }) => {
+
+    // 狗狗平时吐舌，进食时与猫咪一样先张嘴，再从唇下向前探舌。
+    const pant = cat ? 0 : Math.max(0, 1 - feed - rest);
+
+    const smile = pet * Math.max(0, 1 - feed - rest);
+
+    const opening = pant + 0.14 * feed + 1.18 * lick + (cat ? 0.85 : 0.18) * smile;
+
+    const length = pant + 1.98 * lick + (cat ? 0.47 : 0.12) * smile;
+
+    jaw.visible = opening > 0.06;
+    jaw.scale.set(1 + 0.14 * pet + 0.1 * lick, opening, 1);
+    tongue.visible = length > 0.06;
+    tongue.position.y = -0.33 - 0.058 * Math.min(1, opening);
+    tongue.scale.set(1 + 0.28 * lick, length, 1);
+    tongue.rotation.set(-0.16 - 0.13 * lick, 0, 0.12 * nuzzle);
+  };
 }

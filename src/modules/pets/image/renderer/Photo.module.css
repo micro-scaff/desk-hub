@@ -15,6 +15,9 @@
 }
 
 .motion {
+  --dip: 4deg;
+  --rest-height: 0.92;
+
   inset: 8% 6% 4%;
   transform-origin: center bottom;
   animation: breathe 3s infinite ease-in-out;
@@ -41,14 +44,6 @@
   object-position: center;
 }
 
-.motion[data-pose="feed"] {
-  animation: tilt 1.4s ease-in-out infinite;
-}
-
-.motion[data-pose="rest"] {
-  animation: sleep 4.5s ease-in-out infinite;
-}
-
 .moon {
   position: absolute;
   top: 4%;
@@ -59,18 +54,6 @@
   fill: #ffe383;
 }
 
-@keyframes sleep {
-  0%,
-  100% {
-    transform: rotate(-5deg) scaleY(0.93);
-  }
-
-  50% {
-    transform: rotate(-5deg) scaleY(0.9);
-  }
-}
-
-.motion[data-pose="pet"],
 .motion[data-pose="stretch"] {
   animation: tilt 0.9s ease-in-out 2;
 }

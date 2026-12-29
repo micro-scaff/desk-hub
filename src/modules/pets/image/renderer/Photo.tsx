@@ -7,6 +7,7 @@ import type {
 } from "react";
 
 import {
+  Heart,
   MoonStar,
   Soup
 } from "lucide-react";
@@ -18,6 +19,7 @@ import dog from "../../assets/图片/dog.png";
 import type IAvatarProps from "../../contracts/IAvatarProps";
 import PetActor from "./PetActor/PetActor";
 import valid from "../config/valid";
+import gestures from "./Gestures.module.css";
 import styles from "./Photo.module.css";
 
 /**
@@ -122,7 +124,7 @@ url: string;}>();
       data-face={props.facing}
       aria-hidden="true">
       <span
-        className={styles.motion}
+        className={`${styles.motion} ${gestures.subject}`}
         data-pose={still ? "still" : (custom && specific && pose !== "idle" ? "idle" : pose)}>
         <span
           className={styles.crop}
@@ -145,6 +147,7 @@ url: string;}>();
         </span>
       </span>
 
+      {props.preview && pose === "pet" && <Heart className={gestures.heart} />}
       {pose === "rest" && !specific && <MoonStar className={styles.moon} />}
       {pose === "feed" && !specific && <Soup className={styles.bowl} />}
     </span>

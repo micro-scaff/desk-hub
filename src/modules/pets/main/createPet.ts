@@ -42,8 +42,11 @@ export default function createPet(bounds: Rectangle, host: IPetWindowHost): Brow
   });
 
   if (process.platform === "darwin") {
+
+    // 避免跨桌面显示宠物时，Electron 隐藏整个应用的程序坞图标。
     win.setVisibleOnAllWorkspaces(true, {
-      visibleOnFullScreen: true
+      visibleOnFullScreen: true,
+      skipTransformProcessType: true
     });
     win.setHiddenInMissionControl(true);
 

@@ -1,24 +1,29 @@
 import type poseFrame from "../../utils/poseFrame";
 import type Painter from "./Painter";
+import drawPad from "./drawPad";
 import drawTail from "./drawTail";
 
-function hind(p: Painter): void {
+function hind(p: Painter, side: number, motion: ReturnType<typeof poseFrame>): void {
   const {
-    coat
+    ctx
   } = p;
 
+  const {
+    roll, rest, stretch
+  } = motion;
+
+  const curl = Math.abs(roll);
+
+  ctx.save();
+  ctx.translate((56 - 49 * curl) * side - 34 * roll, 24 - 10 * rest - 8 * stretch - 11 * curl + 22 * side * roll);
+  ctx.scale(side, 1 - 0.16 * rest);
+  ctx.rotate(-0.12 + side * 0.32 * roll);
   p.fur("M-29 16 C-33 -20 -2 -39 17 -14 Q29 -1 23 15 Q22 31 1 33 Q-19 36 -29 16", "", () => {
     p.glow(0, -7, 27, 23, "#fff7c48c");
     p.paint("M-35 -30 H34 V43 H-35Z", p.wash(0, -16, -20, 28, "#ea843100", "#9f472857"));
   }, 38);
-  p.fur("M-17 15 C-15 -10 23 -17 23 8 Q23 30 6 32 Q-16 35 -17 15Z", "", () => {
-    p.glow(-5, 14, 23, 21, "#d7a88165");
-    p.paint("M-7 21 Q-8 17 -4 15 Q-2 8 3 12 Q13 11 13 18 Q12 23 6 22 Q3 25 -3 24 Q-6 24 -7 21", "#d68178");
-    p.oval(2, 15, 4, 2.4, "#ffb2a6");
-    p.oval(0, 5, 2.5, 3, "#e49387");
-    p.oval(8, 3, 2.7, 3.2, "#e49387");
-    p.oval(15, 6, 2.5, 3, "#e49387");
-  }, 36, coat.paws || coat.base);
+  drawPad(p);
+  ctx.restore();
 }
 
 function paw(p: Painter, side: number): void {
@@ -74,30 +79,40 @@ export default function drawBody(p: Painter, cat: boolean, motion: ReturnType<ty
   } = p;
 
   const {
-    wag, rest, stretch, breathe, play, hop
+    wag, rest, stretch, breathe, play, hop, roll
   } = motion;
 
-  ctx.save();
-  ctx.translate(121, 182 + 17 * rest + 7 * stretch - breathe);
-  drawTail(p, cat, wag);
+  const curl = Math.abs(roll);
 
-  for (const side of [
-    -1,
-    1
-  ]) {
-    ctx.save();
-    ctx.translate(56 * side, 24 - 10 * rest - 8 * stretch);
-    ctx.scale(side, 1 - 0.16 * rest);
-    ctx.rotate(-0.12);
-    hind(p);
-    ctx.restore();
+  ctx.save();
+  ctx.translate(121 - 34 * roll, 182 + 17 * rest + 7 * stretch - breathe - 10 * curl);
+  ctx.save();
+  ctx.scale(1 - 0.35 * Math.max(0, roll), 1);
+  ctx.translate(0, -3 * rest - 11 * curl);
+  drawTail(p, cat, wag);
+  ctx.restore();
+
+  // 翻身时后腿从身体两侧抬到腹前，交接时只混合被躯干遮住的部分。
+  const raised = Math.min(1, curl * 4);
+
+  if (raised < 1) {
+    hind(p, -1, motion);
+    hind(p, 1, motion);
   }
 
   ctx.save();
-  ctx.rotate(stretch * 0.23);
-  ctx.scale(1 + 0.18 * rest + 0.08 * stretch, 1 - 0.35 * rest - 0.16 * stretch);
+  ctx.rotate(stretch * 0.23 + 1.13 * roll);
+  ctx.scale(1 + 0.18 * rest + 0.08 * stretch - 0.22 * curl, 1 - 0.35 * rest - 0.16 * stretch + 0.26 * curl);
   torso(p);
   ctx.restore();
+
+  if (raised > 0) {
+    ctx.save();
+    ctx.globalAlpha = raised;
+    hind(p, -1, motion);
+    hind(p, 1, motion);
+    ctx.restore();
+  }
 
   for (const side of [
     -1,
@@ -106,8 +121,8 @@ export default function drawBody(p: Painter, cat: boolean, motion: ReturnType<ty
     ctx.save();
     const reach = side > 0 ? 0.65 * play + 0.62 * hop : 0;
 
-    ctx.translate(6 + side * (28 + 5 * rest) + stretch * 8, 13 + 13 * rest - 4 * stretch);
-    ctx.rotate(0.14 * side - 0.87 * stretch - reach);
+    ctx.translate(6 + side * (28 + 5 * rest - 27 * curl) + stretch * 8 + 11 * roll, 13 + 13 * rest - 4 * stretch - 28 * curl + side * 21 * roll);
+    ctx.rotate(0.14 * side - 0.87 * stretch - reach - 0.73 * roll);
     ctx.scale(side, 1 - rest * 0.6 + stretch * 0.1);
     paw(p, side);
     ctx.restore();
@@ -115,7 +130,8 @@ export default function drawBody(p: Painter, cat: boolean, motion: ReturnType<ty
 
   if (p.coat.chest) {
     ctx.save();
-    ctx.translate(5, -3);
+    ctx.translate(5 + 21 * roll, -3);
+    ctx.rotate(roll * 1.13);
     ctx.scale(1 + 0.08 * rest, 1 - 0.35 * rest);
     const ruff = p.coat.fluffy
       ? "Q35 8 29 11 Q26 17 18 17 Q18 19 20 21 Q17 23 10 21 Q7 27 0 28 Q1 25 -1 25 Q-8 29 -16 21 Q-23 22 -25 18 Q-22 18 -22 15 Q-35 14 -34 -9"

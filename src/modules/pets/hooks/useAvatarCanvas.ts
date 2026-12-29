@@ -36,7 +36,8 @@ export default function useAvatarCanvas(props: IAvatarProps, mount: TMount): Ref
 
     // 快速切回同一套参数时，新草稿仍需收到两种尺寸的就绪通知。
     if ((props.preview && last.onReady !== props.onReady) || last.parameters !== props.parameters || last.kind !== props.kind || last.stage !== props.stage
-      || last.preview !== props.preview || last.facing !== props.facing || last.paused !== props.paused || last.reduced !== props.reduced || last.pose !== props.pose) {
+      || last.preview !== props.preview || last.facing !== props.facing || last.paused !== props.paused || last.reduced !== props.reduced
+      || last.pose !== props.pose || last.petting !== props.petting) {
       wakeRef.current?.();
     }
   }, [
@@ -111,7 +112,7 @@ export default function useAvatarCanvas(props: IAvatarProps, mount: TMount): Ref
       elapsed += delta;
       const phase = still ? 0 : input.gait?.phase();
 
-      state = poseFrame(input.pose, still ? 0 : elapsed, still ? undefined : state, delta || 0.04, phase);
+      state = poseFrame(input.pose, still ? 0 : elapsed, still ? undefined : state, delta || 0.04, phase, input.petting);
 
       try {
         const before = performance.now();

@@ -1,14 +1,56 @@
+import type poseFrame from "../../utils/poseFrame";
 import type Painter from "./Painter";
 
+function mouth(p: Painter, cat: boolean, motion: ReturnType<typeof poseFrame>): void {
+  const {
+    feed, lick, pet, rest, nuzzle
+  } = motion;
+
+  const {
+    ctx
+  } = p;
+
+  const awake = Math.max(0, 1 - rest - feed);
+
+  const smile = pet * awake;
+
+  const pant = cat ? 0 : awake;
+
+  const opening = pant + (cat ? 0.8 : 0.18) * smile + 0.16 * feed + 1.05 * lick;
+
+  if (opening < 0.02) {
+    return;
+  }
+
+  ctx.save();
+  ctx.translate(0, 5);
+  ctx.scale((cat ? 0.88 : 1) + 0.12 * smile, opening);
+  p.paint("M-13 -1 Q-10 12 0 12 Q11 12 14 -1 Q6 2 0 -1 Q-5 3 -13 -1Z", "#733335");
+  ctx.restore();
+
+  const length = 11 * pant + (cat ? 5.5 : 2) * smile + (cat ? 28 : 22) * lick;
+
+  if (length > 0.4) {
+    ctx.save();
+    ctx.translate(0, 5 + 2 * Math.min(1, opening));
+    ctx.rotate(-0.10 * nuzzle - 0.08 * lick);
+    ctx.scale((cat ? 0.83 : 1) + 0.21 * lick, length / 12);
+    p.paint("M-8 1 Q0 -2 8 1 C10 16 -10 16 -8 1Z", p.wash(0, 0, 0, 12, "#ce425d", "#f77989", "#ffaaa0"), 1.2, "#9e444a");
+    p.line("M0 0 Q-0.4 3 0 6", "#af385ba8", 1.3);
+    p.oval(-3.5, 7.7, 1.45, 0.78, "#ffdfd6cb");
+    ctx.restore();
+  }
+}
+
 /**
- * 区分粉鼻猫的微笑和垂耳犬的吐舌。低头进食及睡觉时合嘴。
+ * 口鼻随头部转向，舌根固定在唇下，舌尖随舔食动作伸缩。
  * @param p 当前角色的绘制器。
  * @param cat 是否绘制猫咪。
- * @param tongue 舌头露出的比例。
+ * @param motion 当前动作及口舌、表情权重。
  * @param turn 头部转向行进方向的比例。
  * @returns {void} 无返回值。
  */
-export default function drawMuzzle(p: Painter, cat: boolean, tongue: number, turn = 0): void {
+export default function drawMuzzle(p: Painter, cat: boolean, motion: ReturnType<typeof poseFrame>, turn = 0): void {
   const {
     ctx, coat
   } = p;
@@ -24,18 +66,11 @@ export default function drawMuzzle(p: Painter, cat: boolean, tongue: number, tur
   p.glow(0, 6, 32, 19, "#b972574d");
   p.paint("M-25 4 C-29 -7 -10 -17 0 -14 C13 -17 28 -6 25 4 C23 14 7 14 0 10 C-8 15 -22 13 -25 4", p.wash(-2, -14, 2, 15, "#fff9eddf", "#fffef5", "#ffe3cc99"));
 
-  if (!cat && tongue > 0.02) {
-    ctx.save();
-    ctx.translate(0, 5);
-    ctx.scale(1, tongue);
-    p.paint("M-13 -1 Q-10 12 0 12 Q11 12 14 -1 Q6 2 0 -1 Q-5 3 -13 -1Z", "#733335");
-    p.paint("M-8 3 Q0 0 8 3 C10 18 -9 18 -8 3Z", p.wash(0, 3, 0, 15, "#dc6272", "#ffa9a5"), 1.2, "#9e444a");
-    p.line("M0 3 L0 8", "#b43b578c", 1.3);
-    p.oval(-3, 10, 1.6, 0.8, "#ffd9c6");
-    ctx.restore();
-  }
-
+  mouth(p, cat, motion);
+  ctx.save();
+  ctx.scale(1 + 0.22 * motion.pet, 1);
   p.line("M0 -3 L0 3 M-12 4 Q-8 10 0 3 Q8 10 12 4", "#653433", 2.1);
+  ctx.restore();
 
   if (cat) {
     for (const side of [

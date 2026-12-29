@@ -11,7 +11,7 @@ export default function drawBowl(p: Painter): void {
   } = p;
 
   ctx.save();
-  ctx.translate(171, 216);
+  ctx.translate(151, 216);
   p.oval(0, 28, 45, 5, "#66372037");
   p.paint("M-42 0 L-33 24 Q-25 33 28 28 L33 25 L42 0Z", p.wash(-36, 0, 35, 18, "#f87a48", "#ffc46e", "#ef7244"), 1.8);
   p.line("M-32 11 L-29 18", "#fff5c6ad", 3.5);

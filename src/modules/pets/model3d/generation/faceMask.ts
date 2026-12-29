@@ -2,6 +2,8 @@
  * 脸部局部投影。花色、眼窝和腮红由曲面位置决定，随头骨一起运动。
  */
 const faceMask = `
+uniform float affection;
+
 float softSpot(vec2 p,vec2 center,vec2 radii){
   vec2 v = (p - center) / radii;
   return exp(-dot(v,v));
@@ -41,8 +43,15 @@ vec3 face(vec3 base){
   vec2 socket = (p-vec2(0.404,-0.10))/vec2(0.185,0.243);
   float shadow = exp(-dot(socket,socket)*0.71);
   float muzzle = softSpot(p,vec2(0.0,-0.36),vec2(0.34,0.18));
-  float blush = softSpot(p,vec2(0.57,-0.29),vec2(0.15,0.087));
-  base = mix(base,vec3(1.0,0.49,0.45),0.75*blush*front);
+  vec2 cheek = p-vec2(0.57,-0.29);
+  float blush = softSpot(cheek,vec2(0.0),vec2(0.15,0.087)+vec2(0.055,0.052)*affection);
+  vec3 rose = mix(vec3(1.0,0.49,0.45),vec3(1.0,0.34,0.42),affection);
+  base = mix(base,rose,(0.75+0.22*affection)*blush*front);
+  if (affection>0.0){
+    vec2 dash = vec2(abs(cheek.x-0.37*cheek.y),cheek.y);
+    float shine = softSpot(dash,vec2(0.041,0.0),vec2(0.018,0.046));
+    base = mix(base,vec3(1.0,0.88,0.77),0.9*shine*affection*front);
+  }
   base *= 1.0-vec3(0.251,0.361,0.387)*front*(shadow+0.37*muzzle);
   if (!cat) base*=1.0-0.20*softSpot(p,vec2(0.89,0.28),vec2(0.205,0.52))*front;
   return base;

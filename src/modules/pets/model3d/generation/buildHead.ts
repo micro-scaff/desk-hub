@@ -2,16 +2,12 @@ import {
   Vector3
 } from "three";
 
+import type poseFrame from "../../utils/poseFrame";
 import type Part from "./Part";
 import sculpt from "./sculpt";
 import buildMuzzle from "./buildMuzzle";
 
-interface IHead {
-  eyes: Part[];
-  lids: Part[];
-  ears: Part[];
-  tongue: Part;
-}
+type TAnimate = (motion: ReturnType<typeof poseFrame>) => void;
 
 function earShape(ear: Part, side: number): void {
   const {
@@ -79,9 +75,9 @@ function tuft(head: Part, x: number, y: number, z: number, angle: number, size: 
 /**
  * 雕刻柔软头形、耳廓和眉眼，睁眼与闭眼使用各自的曲面。
  * @param head 控制头部的关节。
- * @returns 动画驱动的眼睛、眼睑和耳根。
+ * @returns 根据姿态同步更新口舌、眼睑、耳根和腮红的函数。
  */
-export default function buildHead(head: Part): IHead {
+export default function buildHead(head: Part): TAnimate {
   const {
     model, cat
   } = head;
@@ -113,13 +109,9 @@ export default function buildHead(head: Part): IHead {
     tuft(head, -0.12, 1.014, 0.144, 1.39, 0.955);
   }
 
-  const tongue = buildMuzzle(head);
-
-  const eyes: Part[] = [];
-
-  const lids: Part[] = [];
-
-  const ears: Part[] = [];
+  const animate = [
+    buildMuzzle(head)
+  ];
 
   for (const side of [
     -1,
@@ -127,15 +119,12 @@ export default function buildHead(head: Part): IHead {
   ]) {
     const ear = head.joint((cat ? 0.885 : 0.956) * side, cat ? 0.604 : 0.675, cat ? 0.048 : 0.13);
 
-    ears.push(ear);
     earShape(ear, side);
 
     const eye = head.joint((cat ? 0.571 : 0.545) * side, cat ? -0.086 : -0.089, 1.049);
 
     eye.rotation.y = side * 0.3;
     eye.oval(model.eyes, 0, 0, 0, cat ? 0.221 : 0.238, cat ? 0.24 : 0.252, 0.126, "eye", 44);
-    eyes.push(eye);
-
     const lid = head.joint(eye.position.x, eye.position.y, eye.position.z);
 
     lid.rotation.y = eye.rotation.y;
@@ -144,7 +133,22 @@ export default function buildHead(head: Part): IHead {
       new Vector3(0, -0.047, 0.03),
       new Vector3(0.178, 0.012, 0.009)
     ]);
-    lids.push(lid);
+
+    animate.push(({
+      ear: twitch, open, pet, nuzzle, feed
+    }) => {
+      const relax = (cat ? -0.17 : 0.105) * pet;
+
+      ear.rotation.z = side * ((cat ? -0.275 : 0.063) + relax) + twitch * (cat ? 1 : 0.47) + 0.086 * nuzzle;
+      eye.visible = open > 0.28;
+      eye.scale.y = Math.max(0.16, open);
+      eye.position.y = lid.position.y - 0.06 * feed;
+      lid.visible = !eye.visible;
+
+      // 抚摸时眼尾向下，弧度随蹭头加深。睡眠和眨眼保持自然下垂。
+      lid.scale.x = 1 + 0.22 * pet;
+      lid.scale.y = pet > 0.5 ? -1.52 - 0.35 * Math.abs(nuzzle) : 1;
+    });
 
     if (cat && model.pattern) {
       const brow = head.oval(model.base, side * 0.61, 0.262, 0.969, 0.108, 0.033, 0.034, "brow", 24);
@@ -167,10 +171,11 @@ export default function buildHead(head: Part): IHead {
     }
   }
 
-  return {
-    eyes,
-    lids,
-    ears,
-    tongue
+  return motion => {
+    face.material.uniforms.affection.value = 0.85 * motion.pet + 0.15 * Math.abs(motion.nuzzle);
+
+    for (const update of animate) {
+      update(motion);
+    }
   };
 }

@@ -35,7 +35,6 @@
 
 .actor[data-pose="feed"] .sprite {
   background-position-x: 33.3333%;
-  animation: munch 0.85s ease-in-out infinite;
 }
 
 .actor[data-pose="play"] .sprite {
@@ -45,7 +44,6 @@
 
 .actor[data-pose="rest"] .sprite {
   background-position-x: 100%;
-  animation-duration: 3.8s;
 }
 
 /* 侧身跑步时头部略窄，围绕脚底放大以保持体型。 */
@@ -100,12 +98,6 @@
 @keyframes breathe {
   50% {
     transform: scale(1.012, 0.98) rotate(1deg);
-  }
-}
-
-@keyframes munch {
-  50% {
-    transform: rotate(2deg) scaleY(0.97);
   }
 }
 

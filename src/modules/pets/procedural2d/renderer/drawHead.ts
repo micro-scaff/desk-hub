@@ -80,8 +80,10 @@ export default function drawHead(p: Painter, cat: boolean, motion: ReturnType<ty
 
   const turn = motion.run > 0.2 ? motion.run : 0;
 
+  const ears = motion.ear + 0.15 * motion.nuzzle;
+
   if (cat || turn) {
-    drawEars(p, cat, motion.ear, turn, true);
+    drawEars(p, cat, ears, turn, true);
   }
 
   p.fur(outline(cat, p.coat.fluffy), p.marks.head, () => {
@@ -94,7 +96,7 @@ export default function drawHead(p: Painter, cat: boolean, motion: ReturnType<ty
   }, 97);
 
   if (!cat) {
-    drawEars(p, false, motion.ear, turn);
+    drawEars(p, false, ears, turn);
   }
 
   if (p.coat.fluffy) {
@@ -110,8 +112,8 @@ export default function drawHead(p: Painter, cat: boolean, motion: ReturnType<ty
   }
 
   ctx.save();
-  ctx.translate((cat ? 5 : 1) + (cat ? 28 : 33) * turn, 1);
-  drawEyes(p, cat, motion.open, motion.rest > 0.4, turn);
-  drawMuzzle(p, cat, Math.max(0, 1 - motion.rest - motion.feed), turn);
+  ctx.translate((cat ? 5 : 1) + (cat ? 28 : 33) * turn + 3 * motion.nuzzle, 1 + 2 * motion.nod - 3 * motion.pet);
+  drawEyes(p, cat, motion, turn);
+  drawMuzzle(p, cat, motion, turn);
   ctx.restore();
 }

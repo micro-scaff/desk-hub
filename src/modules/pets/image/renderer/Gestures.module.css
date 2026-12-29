@@ -1,0 +1,80 @@
+/* 图集和单张图片只围绕脚底调整重心，保留各自动作素材中的五官和轮廓。 */
+.subject[data-pose="pet"] {
+  animation: nuzzle 1.2s ease-in-out infinite;
+}
+
+.subject[data-pose="feed"] {
+  animation: munch 1.6s ease-in-out infinite;
+}
+
+.subject[data-pose="rest"] {
+  animation: settle 9s ease-in-out infinite alternate;
+}
+
+.heart {
+  position: absolute;
+  top: 5%;
+  right: 5%;
+  width: 16%;
+  height: 16%;
+  fill: #ff6088;
+  color: white;
+}
+
+@keyframes nuzzle {
+  12% {
+    transform: rotate(-1deg) scaleY(0.965);
+  }
+
+  34% {
+    transform: rotate(-4deg) scaleY(1.01);
+  }
+
+  62% {
+    transform: rotate(2.8deg) scaleY(0.985);
+  }
+
+  83% {
+    transform: rotate(-1.5deg);
+  }
+}
+
+/* 低头吃一口，短促咀嚼后稍停。图集已有食盆，减少其随身体移动的幅度。 */
+@keyframes munch {
+  22% {
+    transform: rotate(var(--dip, 1deg)) scaleY(0.95);
+  }
+
+  39%,
+  63% {
+    transform: scaleY(0.995);
+  }
+
+  51%,
+  75% {
+    transform: rotate(0.5deg) scaleY(0.975);
+  }
+}
+
+/* 先呼吸，再缓缓换到另一侧，侧卧一阵后才翻回。 */
+@keyframes settle {
+  0%,
+  36% {
+    transform: rotate(-1deg) scaleY(var(--rest-height, 1));
+  }
+
+  18%,
+  42% {
+    transform: rotate(-1deg) scaleY(calc(var(--rest-height, 1) - 0.03));
+  }
+
+  56%,
+  91% {
+    transform: rotate(2.3deg) scaleY(var(--rest-height, 1));
+  }
+
+  73%,
+  100% {
+    transform: rotate(2.3deg) scaleY(calc(var(--rest-height, 1) - 0.03));
+  }
+}

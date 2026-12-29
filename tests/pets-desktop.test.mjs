@@ -123,7 +123,7 @@ for (const [
       false
     ]
   ]) {
-  test(`${platform} ${version} 创建及重建宠物浮层时按系统版本启用点击保护`, t => {
+  test(`${platform} ${version} 创建及重建宠物浮层时保留程序坞状态，按系统版本启用点击保护`, t => {
     t.mock.property(process, "platform", platform);
     Object.defineProperty(process, "getSystemVersion", {
       configurable: true,
@@ -152,6 +152,24 @@ for (const [
     service.quiet(false);
     assert.equal(windows.length, 2);
     assert.equal(preventPanelActivation.mock.callCount(), protect ? windows.length : 0);
+
+    for (const win of windows) {
+      const {
+        calls
+      } = win.setVisibleOnAllWorkspaces.mock;
+
+      assert.equal(calls.length, platform === "darwin" ? 1 : 0);
+
+      if (platform === "darwin") {
+        assert.deepEqual(calls[0].arguments, [
+          true,
+          {
+            visibleOnFullScreen: true,
+            skipTransformProcessType: true
+          }
+        ]);
+      }
+    }
 
     for (const [
       index,
@@ -190,12 +208,6 @@ test("猫狗共用一个桌面窗口，截图期间保持隐藏，切换显示�
   assert.equal(win.options.alwaysOnTop, true);
 
   if (process.platform === "darwin") {
-    assert.deepEqual(win.setVisibleOnAllWorkspaces.mock.calls[0].arguments, [
-      true,
-      {
-        visibleOnFullScreen: true
-      }
-    ]);
     assert.deepEqual(win.setHiddenInMissionControl.mock.calls[0].arguments, [
       true
     ]);
