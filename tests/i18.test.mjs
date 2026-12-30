@@ -1,3 +1,6 @@
+import i18next, {
+  exists
+} from "i18next";
 import ts from "typescript";
 
 import assert from "node:assert/strict";
@@ -14,6 +17,7 @@ import initialize from "@/i18/initialize";
 import resolveLanguage from "@/i18/resolveLanguage";
 import t from "@/i18";
 import resources from "@/i18/resources";
+import updateResources from "@/i18/updateResources";
 import taskFilterLabel from "@/modules/tasks/utils/taskFilterLabel";
 import cleanText from "@/modules/text-clean/services/cleanText";
 
@@ -101,6 +105,66 @@ test("切换语言后公共与模块翻译生效，用户插值保留原文", as
     assert.equal(t("calendar:yearSelector"), "年份");
   } finally {
     await initialize("zh-CN");
+  }
+});
+
+test("翻译热更新同步新增、修改与删除的键，保留语言、未变更的命名空间和英文回退", async () => {
+  await initialize("zh-CN");
+  const changes = [];
+
+  function changed(language, name) {
+    changes.push([
+      language,
+      name
+    ]);
+  }
+
+  const chinese = {
+    ...resources.zh,
+    common: {
+      ...resources.zh.common,
+      save: "保存更改",
+      hotExample: "已更新 {{count}} 项"
+    },
+    screenshot: {
+      ...resources.zh.screenshot,
+      hotExample: "新增截图文案"
+    }
+  };
+
+  const english = {
+    ...resources.en,
+    common: {
+      ...resources.en.common,
+      hotExample: "Updated {{count}} items"
+    }
+  };
+
+  i18next.store.on("added", changed);
+
+  try {
+    updateResources("zh-CN", resources.zh, chinese);
+    assert.equal(t("common:save"), "保存更改");
+    assert.equal(t("common:hotExample", {
+      count: 3
+    }), "已更新 3 项");
+    assert.equal(t("screenshot:hotExample"), "新增截图文案");
+    assert.equal(t("tools:calendar"), "日历");
+    assert.equal(resources.zh.common.save, "保存");
+    updateResources("zh-CN", chinese, chinese);
+    assert.equal(changes.length, 2);
+    updateResources("en-US", resources.en, english);
+    assert.equal(i18next.language, "zh-CN");
+    updateResources("zh-CN", chinese, resources.zh);
+    assert.equal(t("common:hotExample", {
+      count: 3
+    }), "Updated 3 items");
+    assert.equal(exists("screenshot:hotExample"), false);
+    assert.equal(t("common:save"), "保存");
+  } finally {
+    i18next.store.off("added", changed);
+    updateResources("zh-CN", chinese, resources.zh);
+    updateResources("en-US", english, resources.en);
   }
 });
 

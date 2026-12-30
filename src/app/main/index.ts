@@ -1,5 +1,3 @@
-import "@/app/i18/bootstrap";
-
 /** 组合主进程服务并协调工具开关、桌面窗口和跨模块操作。 */
 import {
   app

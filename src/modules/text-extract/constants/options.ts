@@ -1,15 +1,7 @@
-import t from "@/i18";
-
+/**
+ * 默认提取的字段类型及去重规则。
+ */
 const options = {
-  hint: t("text-extract:hint"),
-  options: {
-    phone: t("text-extract:phone"),
-    mail: t("text-extract:mail"),
-    url: t("text-extract:url"),
-    id: t("text-extract:id"),
-    postcode: t("text-extract:postcode"),
-    unique: t("text-extract:unique")
-  },
   defaults: [
     "phone",
     "mail",

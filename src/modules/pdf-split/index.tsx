@@ -16,20 +16,26 @@ import {
 
 import splitFile from "./services/splitFile";
 
-const saveModes = [
-  {
-    value: "zip",
-    label: t("pdf-split:packageEachPageInZIP")
-  },
-  {
-    value: "pdf",
-    label: t("pdf-split:mergeIntoPDF")
-  }
-];
-
+/**
+ * 展示 PDF 拆分预览并选择保存方式。
+ * @param props 页面状态。
+ * @param props.active 当前是否显示此工具。
+ * @returns PDF 拆分页面。
+ */
 export default function PdfSplit({
   active
 }: { active: boolean }): React.JSX.Element {
+  const saveModes = [
+    {
+      value: "zip",
+      label: t("pdf-split:packageEachPageInZIP")
+    },
+    {
+      value: "pdf",
+      label: t("pdf-split:mergeIntoPDF")
+    }
+  ];
+
   const job = usePdfJob();
 
   const [

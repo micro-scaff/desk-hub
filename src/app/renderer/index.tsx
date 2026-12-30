@@ -1,5 +1,3 @@
-import "@/app/i18/bootstrap";
-
 /** 根据窗口参数挂载独立视图，并同步应用主题。 */
 import {
   useEffect,
@@ -9,6 +7,9 @@ import type {
   ComponentType,
   JSX
 } from "react";
+import {
+  useTranslation
+} from "react-i18next";
 
 import {
   createRoot
@@ -106,6 +107,11 @@ function syncPalette(prefs:ISettings):void {
 function Root({
   initial, view
 }: IRootProps): JSX.Element {
+
+  // 全局取词函数本身不订阅变化。在现有组件树内刷新文案，保留工具和编辑状态。
+  useTranslation("common", {
+    bindI18nStore: "added removed"
+  });
   const View = view;
 
   const [

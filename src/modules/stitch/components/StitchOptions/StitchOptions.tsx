@@ -11,29 +11,36 @@ import {
 
 import type IMontage from "../../types/IMontage";
 
-const directions = [
-  {
-    value: "vertical",
-    label: t("stitch:vertical")
-  },
-  {
-    value: "horizontal",
-    label: t("stitch:horizontal")
-  },
-  {
-    value: "grid",
-    label: t("stitch:grid")
-  }
-] as const;
-
 interface IProps {
   options: IMontage;
   update: (options: IMontage) => void;
 }
 
+/**
+ * 调整图片拼接方式、缩放、间距和底色。
+ * @param props 图片拼接参数。
+ * @param props.options 当前拼接设置。
+ * @param props.update 应用修改后的设置。
+ * @returns 图片拼接选项。
+ */
 export default function StitchOptions({
   options, update
 }: IProps): ReactElement {
+  const directions = [
+    {
+      value: "vertical",
+      label: t("stitch:vertical")
+    },
+    {
+      value: "horizontal",
+      label: t("stitch:horizontal")
+    },
+    {
+      value: "grid",
+      label: t("stitch:grid")
+    }
+  ] as const;
+
   return (
     <>
       <Segments

@@ -6,6 +6,9 @@ import {
 import type {
   JSX
 } from "react";
+import {
+  useTranslation
+} from "react-i18next";
 
 import {
   Copy,
@@ -16,7 +19,6 @@ import {
   CircleCheck
 } from "lucide-react";
 
-import t from "@/i18";
 import useTextActions from "@/shared/hooks/useTextActions";
 import type ITextResult from "@/shared/utils/text/ITextResult";
 
@@ -34,10 +36,22 @@ interface IProps {
   processText: (input: string, selected: ReadonlySet<string>) => ITextResult;
 }
 
-/** 每个工具独立保留输入与选项，双栏编辑、导入、撤销及导出流程共用。 */
-export default function TextWorkspace({
-  title, options, defaults, hint, placeholder, exclusive, processText
-}: IProps): JSX.Element {
+/**
+ * 每个工具独立保留输入与选项，共用双栏编辑、导入、撤销及导出流程。
+ * @param props 工具文案、规则和处理函数。
+ * @returns 文本处理工作区。
+ */
+export default function TextWorkspace(props: IProps): JSX.Element {
+  const {
+    title, options, defaults, hint, placeholder, exclusive, processText
+  } = props;
+
+  const {
+    t
+  } = useTranslation("common", {
+    bindI18nStore: "added removed"
+  });
+
   const pickerRef = useRef<HTMLInputElement>(null);
 
   const [
@@ -53,10 +67,16 @@ export default function TextWorkspace({
   ] = useState("");
 
   const {
-    output, summary, emptyHint
+    output, summary, resultPlaceholder
   } = useMemo(() => {
-    return processText(input, selected);
+    const result = processText(input, selected);
+
+    return {
+      ...result,
+      resultPlaceholder: input ? (result.emptyHint ?? "当前规则下没有结果") : t("common:resultsAppearHereAsYouEnterText")
+    };
   }, [
+    t,
     processText,
     input,
     selected
@@ -146,7 +166,7 @@ export default function TextWorkspace({
         <TextPanel
           title={t("common:result")}
           value={output}
-          placeholder={input ? (emptyHint ?? "当前规则下没有结果") : t("common:resultsAppearHereAsYouEnterText")} />
+          placeholder={resultPlaceholder} />
       </div>
 
       <footer className={styles.foot}>

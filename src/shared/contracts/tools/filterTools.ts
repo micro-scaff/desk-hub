@@ -1,6 +1,6 @@
 import groupLabel from "@/i18/groupLabel";
+import resources from "@/i18/resources";
 
-import englishToolNames from "../../../i18/locales/en-US/tools.json" with { type: "json" };
 import toolGroups from "./toolGroups";
 import toolNames from "./toolNames";
 import type TToolId from "./TToolId";
@@ -57,7 +57,12 @@ function normalize(value: string): string {
   return value.replaceAll(/\s/g, "").toLowerCase();
 }
 
-/** 搜索与设置保持分类顺序一致，侧栏只返回已启用的工具。 */
+/**
+ * 搜索与设置保持分类顺序一致，侧栏只返回已启用的工具。
+ * @param query 中英文工具名称或搜索词。
+ * @param visible 可见工具编号，省略时搜索全部。
+ * @returns 包含匹配工具的分类列表。
+ */
 export default function filterTools(query: string, visible?: TToolId[]): typeof toolGroups {
   const filter = normalize(query).replace("代办", "待办").replace("pdf文档", "文档处理").replace("powerpoint", "ppt");
 
@@ -73,7 +78,7 @@ export default function filterTools(query: string, visible?: TToolId[]): typeof 
 
         const terms = [
           normalize(label + toolNames[id]),
-          normalize(groupLabel(label) + englishToolNames[id]),
+          normalize(groupLabel(label) + resources.en.tools[id]),
           id,
           id.replaceAll("-", ""),
           ...(aliases[id] ?? [])

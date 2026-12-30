@@ -24,48 +24,57 @@ interface IProps {
   update: (rule: IRenameRule) => void;
 }
 
-const digits = Array.from({
-  length: 9
-}, (_value, index) => {
-  return {
-    value: String(index + 1),
-    label: t("rename:digits", {
-      value1: String(index + 1)
-    })
-  };
-});
-
-const fields = [
-  [
-    "base",
-    t("rename:unifiedName"),
-    t("rename:keepName")
-  ],
-  [
-    "find",
-    t("rename:find"),
-    t("rename:originalText")
-  ],
-  [
-    "replacement",
-    t("rename:replaceWith"),
-    t("rename:removeMatchingText")
-  ],
-  [
-    "prefix",
-    t("rename:prefix"),
-    t("rename:prefixExample")
-  ],
-  [
-    "suffix",
-    t("rename:suffix"),
-    t("rename:suffixExample")
-  ]
-] as const;
-
+/**
+ * 编辑批量重命名的文本替换与编号规则。
+ * @param props 表单状态和操作。
+ * @param props.rule 当前命名规则。
+ * @param props.busy 是否正在执行重命名。
+ * @param props.reset 还原默认规则。
+ * @param props.update 应用修改后的规则。
+ * @returns 重命名规则表单。
+ */
 export default function RenameRules({
   rule, busy, reset, update
 }: IProps): JSX.Element {
+  const digits = Array.from({
+    length: 9
+  }, (_value, index) => {
+    return {
+      value: String(index + 1),
+      label: t("rename:digits", {
+        value1: String(index + 1)
+      })
+    };
+  });
+
+  const fields = [
+    [
+      "base",
+      t("rename:unifiedName"),
+      t("rename:keepName")
+    ],
+    [
+      "find",
+      t("rename:find"),
+      t("rename:originalText")
+    ],
+    [
+      "replacement",
+      t("rename:replaceWith"),
+      t("rename:removeMatchingText")
+    ],
+    [
+      "prefix",
+      t("rename:prefix"),
+      t("rename:prefixExample")
+    ],
+    [
+      "suffix",
+      t("rename:suffix"),
+      t("rename:suffixExample")
+    ]
+  ] as const;
+
   return (
     <fieldset
       className={styles.grid}

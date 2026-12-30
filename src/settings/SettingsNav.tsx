@@ -18,32 +18,32 @@ import styles from "./SettingsNav.module.css";
 const sections = [
   {
     id: "appearance",
-    label: t("common:appearance"),
+    label: "common:appearance",
     icon: Palette
   },
   {
     id: "general",
-    label: t("common:general"),
+    label: "common:general",
     icon: SlidersHorizontal
   },
   {
     id: "capture",
-    label: t("common:screenshotsPins"),
+    label: "common:screenshotsPins",
     icon: ScanLine
   },
   {
     id: "tools",
-    label: t("common:toolManagement"),
+    label: "common:toolManagement",
     icon: LayoutGrid
   },
   {
     id: "data",
-    label: t("common:dataMigration"),
+    label: "common:dataMigration",
     icon: Database
   },
   {
     id: "about",
-    label: t("common:about"),
+    label: "common:about",
     icon: Info
   }
 ] as const;
@@ -56,9 +56,16 @@ interface IProps {
   setSection: (section: TSection) => void;
 }
 
-export default function SettingsNav({
-  section, setSection, update
-}: IProps): React.JSX.Element {
+/**
+ * 显示设置分区并支持键盘切换。
+ * @param props 当前分区、更新提示及切换操作。
+ * @returns 设置分区导航。
+ */
+export default function SettingsNav(props: IProps): React.JSX.Element {
+  const {
+    section, setSection, update
+  } = props;
+
   function move(event: KeyboardEvent<HTMLDivElement>): void {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.nativeEvent.isComposing) {
       return;
@@ -114,7 +121,7 @@ export default function SettingsNav({
               size={18}
               aria-hidden />
 
-            {label}
+            {t(label)}
 
             {id === "about" && update && (
               <span className={styles.update}>

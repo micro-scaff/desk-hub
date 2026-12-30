@@ -21,21 +21,6 @@ interface IOptionsProps {
   job: IOfficeJob;
 }
 
-const sizes = [
-  {
-    value: 1600,
-    label: t("common:standardLongEdge1600Px")
-  },
-  {
-    value: 2400,
-    label: t("common:highLongEdge2400Px")
-  },
-  {
-    value: 3840,
-    label: t("common:ultraLongEdge3840Px")
-  }
-];
-
 const formats = [
   {
     value: "png",
@@ -47,31 +32,53 @@ const formats = [
   }
 ] as const;
 
-const layouts = [
-  {
-    value: "single",
-    label: t("common:oneImagePerPage")
-  },
-  {
-    value: "long",
-    label: t("common:mergeIntoLongImage")
-  }
-];
+/**
+ * 显示文档转换和页面导出的选项。
+ * @param props 当前文档任务和处理提示。
+ * @returns 文档选项面板。
+ */
+export default function OfficeOptions(props: IOptionsProps): JSX.Element {
+  const {
+    images, hint, detail, job
+  } = props;
 
-const destinations = [
-  {
-    value: "zip",
-    label: t("common:zipArchive")
-  },
-  {
-    value: "folder",
-    label: t("common:selectedFolder")
-  }
-];
+  const sizes = [
+    {
+      value: 1600,
+      label: t("common:standardLongEdge1600Px")
+    },
+    {
+      value: 2400,
+      label: t("common:highLongEdge2400Px")
+    },
+    {
+      value: 3840,
+      label: t("common:ultraLongEdge3840Px")
+    }
+  ];
 
-export default function OfficeOptions({
-  images, hint, detail, job
-}: IOptionsProps): JSX.Element {
+  const layouts = [
+    {
+      value: "single",
+      label: t("common:oneImagePerPage")
+    },
+    {
+      value: "long",
+      label: t("common:mergeIntoLongImage")
+    }
+  ];
+
+  const destinations = [
+    {
+      value: "zip",
+      label: t("common:zipArchive")
+    },
+    {
+      value: "folder",
+      label: t("common:selectedFolder")
+    }
+  ];
+
   const {
     options, busy, items, current, range, edit
   } = job;

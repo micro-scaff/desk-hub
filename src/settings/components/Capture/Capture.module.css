@@ -8,6 +8,14 @@
 
 .choices {
   flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+
+.switchRow > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .choices button[aria-pressed="true"] {
@@ -58,6 +66,7 @@
 
 .actions {
   flex: none;
+  margin-inline-start: auto;
   gap: 8px;
 }
 
@@ -75,10 +84,33 @@
   color: var(--text);
 }
 
-.choices .days {
-  margin-right: 4px;
+.history {
+  flex-wrap: wrap;
+}
+
+.history > span {
+  flex: 1 1 260px;
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.retention {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: auto;
+  max-width: 100%;
+  gap: 10px;
+}
+
+.retention .days {
+  flex-shrink: 1;
   width: 200px;
   font-variant-numeric: tabular-nums;
+}
+
+.retention .days:lang(en) {
+  width: 260px;
 }
 
 .notice {

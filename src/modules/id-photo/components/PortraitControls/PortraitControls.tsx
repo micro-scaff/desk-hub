@@ -45,24 +45,35 @@ const colors = [
   ]
 ] as const;
 
-const formats = [
-  {
-    value: "jpg",
-    label: "JPG"
-  },
-  {
-    value: "png",
-    label: "PNG"
-  },
-  {
-    value: "pdf",
-    label: t("id-photo:6InchLayout")
-  }
-] as const;
-
+/**
+ * 调整证件照的背景、构图和导出格式。
+ * @param props 面板状态和操作。
+ * @param props.settings 当前照片设置。
+ * @param props.update 更新指定设置项。
+ * @param props.photo 可供预览的照片。
+ * @param props.zoom 是否按原始尺寸预览。
+ * @param props.disabled 是否禁用设置。
+ * @param props.onToggleZoom 切换缩放模式。
+ * @returns 照片设置面板。
+ */
 export default function PortraitControls({
   settings, update, photo, zoom, disabled, onToggleZoom
 }: IProps): ReactElement {
+  const formats = [
+    {
+      value: "jpg",
+      label: "JPG"
+    },
+    {
+      value: "png",
+      label: "PNG"
+    },
+    {
+      value: "pdf",
+      label: t("id-photo:6InchLayout")
+    }
+  ] as const;
+
   const selected = settings.color.toUpperCase();
 
   const custom = colors.every(color => {

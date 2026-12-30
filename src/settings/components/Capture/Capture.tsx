@@ -31,7 +31,7 @@ function CaptureSwitch({
   const hintId = useId();
 
   return (
-    <label className={settings.row}>
+    <label className={`${settings.row} ${styles.switchRow}`}>
       <span>
         {title}
 

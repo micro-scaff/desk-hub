@@ -1,4 +1,8 @@
 import {
+  useId
+} from "react";
+
+import {
   Check
 } from "lucide-react";
 
@@ -19,19 +23,12 @@ const titles = {
   extract: "common:extractText"
 } as const;
 
-const retention = [
+const retentionDays = [
   1,
   7,
   30,
   90
-].map(days => {
-  return {
-    value: days,
-    label: t("common:days", {
-      value1: String(days)
-    })
-  };
-});
+];
 
 const choices = [
   "capture",
@@ -53,6 +50,17 @@ export default function SaveOptions(options: IOptions): React.JSX.Element {
   const {
     output
   } = window.deskHub;
+
+  const hintId = useId();
+
+  const retention = retentionDays.map(days => {
+    return {
+      value: days,
+      label: days === 1 ? t("common:oneDay") : t("common:days", {
+        value1: String(days)
+      })
+    };
+  });
 
   function toggle(action: (typeof choices)[number]): void {
     const current = prefs.automatic;
@@ -110,18 +118,18 @@ export default function SaveOptions(options: IOptions): React.JSX.Element {
         </div>
       </div>
 
-      <div className={settings.row}>
+      <div className={`${settings.row} ${styles.history}`}>
         <span>
           <span>
             {t("common:keepScreenshotHistoryAfterExit")}
           </span>
 
-          <small>
+          <small id={hintId}>
             {t("common:upTo24ImagesAnd128MBDisabling")}
           </small>
         </span>
 
-        <div className={styles.choices}>
+        <div className={styles.retention}>
           {prefs.disk && (
             <Segments
               label={t("common:historyRetentionInDays")}
@@ -141,6 +149,7 @@ export default function SaveOptions(options: IOptions): React.JSX.Element {
             type="checkbox"
             role="switch"
             aria-label={t("common:keepScreenshotHistoryAfterExit")}
+            aria-describedby={hintId}
             disabled={busy}
             checked={prefs.disk}
             onChange={event => {

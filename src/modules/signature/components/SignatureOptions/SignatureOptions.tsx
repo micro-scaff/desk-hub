@@ -12,24 +12,31 @@ import type {
   IFilterProps
 } from "../../types";
 
-const inks = [
-  {
-    value: "",
-    label: t("signature:keepOriginalColor")
-  },
-  {
-    value: "#101010",
-    label: t("signature:black")
-  },
-  {
-    value: "#113c91",
-    label: t("signature:blue")
-  }
-];
-
+/**
+ * 调整签名提取阈值、墨色和裁剪方式。
+ * @param props 签名提取参数。
+ * @param props.options 当前提取设置。
+ * @param props.update 应用修改后的设置。
+ * @returns 签名提取选项。
+ */
 export default function SignatureOptions({
   options, update
 }: IFilterProps): ReactElement {
+  const inks = [
+    {
+      value: "",
+      label: t("signature:keepOriginalColor")
+    },
+    {
+      value: "#101010",
+      label: t("signature:black")
+    },
+    {
+      value: "#113c91",
+      label: t("signature:blue")
+    }
+  ];
+
   return (
     <>
       <label>

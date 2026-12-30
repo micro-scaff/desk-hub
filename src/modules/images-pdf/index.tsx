@@ -23,20 +23,26 @@ import {
 
 import addImage from "./services/addImage";
 
-const pageSizes = [
-  {
-    value: "a4",
-    label: t("images-pdf:a4CenteredWithMargins")
-  },
-  {
-    value: "image",
-    label: t("images-pdf:matchSourceAspectRatio")
-  }
-];
-
+/**
+ * 将图片按选定的页面尺寸合并成 PDF。
+ * @param props 页面状态。
+ * @param props.active 当前是否显示此工具。
+ * @returns 图片转 PDF 页面。
+ */
 export default function ImagesPdf({
   active
 }: { active: boolean }): React.JSX.Element {
+  const pageSizes = [
+    {
+      value: "a4",
+      label: t("images-pdf:a4CenteredWithMargins")
+    },
+    {
+      value: "image",
+      label: t("images-pdf:matchSourceAspectRatio")
+    }
+  ];
+
   const job = usePdfJob("images");
 
   const [

@@ -20,34 +20,41 @@ interface IProps {
 
 const steps = [
   {
-    label: t("screenshot:moveLeft"),
+    label: "screenshot:moveLeft",
     x: -24,
     y: 0,
     icon: ChevronLeft
   },
   {
-    label: t("screenshot:moveUp"),
+    label: "screenshot:moveUp",
     x: 0,
     y: -24,
     icon: ChevronUp
   },
   {
-    label: t("screenshot:moveDown"),
+    label: "screenshot:moveDown",
     x: 0,
     y: 24,
     icon: ChevronDown
   },
   {
-    label: t("screenshot:moveRight"),
+    label: "screenshot:moveRight",
     x: 24,
     y: 0,
     icon: ChevronRight
   }
 ];
 
-export default function PinMove({
-  group, manage
-}: IProps): JSX.Element {
+/**
+ * 按方向移动贴图或分组。
+ * @param props 目标分组及贴图操作。
+ * @returns 位置调整按钮。
+ */
+export default function PinMove(props: IProps): JSX.Element {
+  const {
+    group, manage
+  } = props;
+
   return (
     <div
       role="group"
@@ -58,7 +65,7 @@ export default function PinMove({
         return (
           <button
             key={step.label}
-            title={step.label + (t((group === undefined) ? "screenshot:selectedPins" : "screenshot:entireGroup"))}
+            title={t(step.label) + (t((group === undefined) ? "screenshot:selectedPins" : "screenshot:entireGroup"))}
             onClick={() => {
               manage({
                 kind: "move",

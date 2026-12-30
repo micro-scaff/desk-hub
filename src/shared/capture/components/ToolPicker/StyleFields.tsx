@@ -21,23 +21,30 @@ import styles from "./InkPanel.module.css";
 const patterns = [
   {
     value: "solid",
-    label: t("common:solid")
+    label: "common:solid"
   },
   {
     value: "dash",
-    label: t("common:dashed"),
+    label: "common:dashed",
     stroke: "4 3"
   },
   {
     value: "dot",
-    label: t("common:dotted"),
+    label: "common:dotted",
     stroke: "0.1 4"
   }
 ] as const;
 
-export default function StyleFields({
-  kind, ink, change, objects
-}: IToolPickerProps): JSX.Element {
+/**
+ * 显示当前标注工具的样式字段。
+ * @param props 标注工具、样式数据及更新操作。
+ * @returns 适用于当前工具的选项。
+ */
+export default function StyleFields(props: IToolPickerProps): JSX.Element {
+  const {
+    kind, ink, change, objects
+  } = props;
+
   const groupId = useId();
 
   const name = typeof kind === "string" ? kind : "cover";
@@ -72,15 +79,17 @@ export default function StyleFields({
           role="radiogroup"
           aria-label={t("common:lineStyle")}>
           {patterns.map(pattern => {
+            const label = t(pattern.label);
+
             return (
               <label
                 key={pattern.value}
-                title={pattern.label}>
+                title={label}>
                 <input
                   type="radio"
                   name={groupId}
                   value={pattern.value}
-                  aria-label={pattern.label}
+                  aria-label={label}
                   checked={(ink.dash ?? "solid") === pattern.value}
                   onChange={() => {
                     change({

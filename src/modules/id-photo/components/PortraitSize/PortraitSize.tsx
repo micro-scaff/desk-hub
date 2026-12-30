@@ -12,38 +12,45 @@ import type {
 } from "../../types";
 import styles from "./PortraitSize.module.css";
 
-const sizes = [
-  {
-    value: "one",
-    label: t("id-photo:1Inch295413"),
-    width: 295,
-    height: 413
-  },
-  {
-    value: "two",
-    label: t("id-photo:2Inch413579"),
-    width: 413,
-    height: 579
-  },
-  {
-    value: "small-two",
-    label: t("id-photo:small2Inch390567"),
-    width: 390,
-    height: 567
-  },
-  {
-    value: "original",
-    label: t("id-photo:originalSize")
-  },
-  {
-    value: "custom",
-    label: t("id-photo:customPixels")
-  }
-];
-
+/**
+ * 选择预设证件照尺寸或自定义宽高。
+ * @param props 尺寸选择参数。
+ * @param props.settings 当前照片设置。
+ * @param props.update 更新尺寸模式和宽高。
+ * @returns 尺寸选择控件。
+ */
 export default function PortraitSize({
   settings, update
 }: IControls): ReactElement {
+  const sizes = [
+    {
+      value: "one",
+      label: t("id-photo:1Inch295413"),
+      width: 295,
+      height: 413
+    },
+    {
+      value: "two",
+      label: t("id-photo:2Inch413579"),
+      width: 413,
+      height: 579
+    },
+    {
+      value: "small-two",
+      label: t("id-photo:small2Inch390567"),
+      width: 390,
+      height: 567
+    },
+    {
+      value: "original",
+      label: t("id-photo:originalSize")
+    },
+    {
+      value: "custom",
+      label: t("id-photo:customPixels")
+    }
+  ];
+
   return (
     <div className={styles.wrap}>
       <label>

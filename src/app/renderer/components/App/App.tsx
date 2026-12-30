@@ -35,14 +35,6 @@ const Preferences = lazy(() => {
   return import("@/settings");
 });
 
-const loading = (
-  <div
-    className={styles.loading}
-    role="status">
-    {t("common:loading")}
-  </div>
-);
-
 /**
  * 装配主窗口导航、工具页面和首页展示。
  * @param props 主窗口参数。
@@ -80,6 +72,14 @@ export default function App(props: { prefs: ISettings }): React.JSX.Element {
   function openGeneral(): void {
     navigate("settings", "general");
   }
+
+  const loading = (
+    <div
+      className={styles.loading}
+      role="status">
+      {t("common:loading")}
+    </div>
+  );
 
   const warning = guide.failed || (shortcuts.warning && page !== "settings");
 
