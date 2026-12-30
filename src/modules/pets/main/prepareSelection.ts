@@ -1,6 +1,7 @@
+import config from "@/shared/avatar/config";
+
 import type IAvatarSelection from "../contracts/IAvatarSelection";
 import resolveConfig from "../integration/resolveConfig";
-import config from "../procedural2d/config";
 
 /**
  * 校验来自庭院的卡通外观，只接收当前版本可用的参数。

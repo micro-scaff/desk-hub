@@ -41,7 +41,8 @@ for (const folder of [
   });
 }
 
-// 仅打包 ZXing 读码模块及其许可证，解码器按需加载。
+// 离线渲染和读码依赖的许可证随应用分发。
+cpSync(resolve("node_modules/mochi2d/LICENSE.txt"), resolve(publicDir, "licenses/Mochi2D-MIT.txt"));
 cpSync(resolve("node_modules/zxing-wasm/LICENSE"), resolve(publicDir, "licenses/zxing-wasm-MIT.txt"));
 cpSync(resolve("resources/models/LICENSE-Apache-2.0.txt"), resolve(publicDir, "licenses/zxing-cpp-Apache-2.0.txt"));
 

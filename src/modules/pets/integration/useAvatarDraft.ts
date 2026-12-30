@@ -3,12 +3,12 @@ import {
 } from "react";
 
 import t from "@/i18";
+import schema from "@/shared/avatar/config";
 
 import type {
   TPetKind
 } from "../types";
 import type IAvatarSelection from "../contracts/IAvatarSelection";
-import schema from "../procedural2d/config";
 import resolveConfig from "./resolveConfig";
 
 interface ISession {

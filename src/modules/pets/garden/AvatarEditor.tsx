@@ -13,9 +13,7 @@ import type {
   TPetKind
 } from "../types";
 import useAvatarDraft from "../integration/useAvatarDraft";
-import {
-  CoatEditor
-} from "../procedural2d";
+import CoatEditor from "./CoatEditor/CoatEditor";
 import Preview from "./Preview";
 import styles from "./Dialog.module.css";
 

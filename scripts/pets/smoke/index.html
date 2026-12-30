@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:"
+    />
+    <title>桌面宠物渲染测试</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      #root {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      #root > div {
+        min-width: 0;
+        aspect-ratio: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script
+      type="module"
+      src="./page.mjs"
+    ></script>
+  </body>
+</html>

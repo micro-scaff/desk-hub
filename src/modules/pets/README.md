@@ -15,15 +15,15 @@
 | 桌面大小                 | [大小选项](settings/DesktopSize.tsx) · [桌面角色](desktop/Walker.tsx)              | 阶段基础尺寸乘以单宠缩放比例。调整可选范围时同步检查预览、IPC 校验和旧档解析 |
 | 右键移动                 | [监听开关](main/watchDestination.ts) · [落点路线](desktop/planDestination.ts)      | 按宠物保存 `rightClickMove`，仅活泼模式响应，默认关闭                        |
 | 桌面位置、拖拽、点击穿透 | [漫游调度](desktop/startRoaming.ts) · [拖拽](desktop/attachPetDrag.ts)             | 移动单只角色，共用浮层保持原位。空白处穿透，命中角色或按钮时接收输入         |
-| 走路方向与滑步           | [路线时钟](desktop/animateRoute.ts) · [姿态计算](utils/poseFrame.ts)               | 先检查位移和步态相位，再检查具体形象的脚部动画                               |
+| 走路方向与滑步           | [路线时钟](desktop/animateRoute.ts) · [步态](live2d/motion/stride.ts)              | 先检查位移和步态相位，再检查具体形象的脚部动画                               |
 | 外观编辑、预览或保存失败 | [草稿](integration/useAvatarDraft.ts) · [显示组件](integration/AvatarHost.tsx)     | 检查两种尺寸的就绪通知、外观参数、版本和写盘结果                             |
 
 ## 运行流程与数据边界
 
 - **启动**　[应用主进程](../../app/main/index.ts) 调用 `registerPets`。庭院由[工具注册表](../../app/registry/tools.tsx)加载，透明浮层由[渲染入口](../../app/renderer/index.tsx)加载。跨工具事项由[应用层](../../app/main/createAgenda.ts)传入。
 - **照顾**　庭院请求或通过令牌校验的气泡操作进入 `main/registerHome.ts`。主进程读取最新档案，结算消耗、动作和奖励，写盘成功后通过 `pets:changed` 通知两端。动画结束不重复发奖。
-- **编辑外观**　编辑器维护独立草稿。庭院和桌面尺寸的预览都就绪后才能保存。主进程校验 2D 参数，再把外观合并进最新档案。
-- **持久化**　用户数据目录下的 `resources/pets/data.json` 保存猫狗档案。[存储层](../../platform/storage/readData.ts)首次读取时迁移旧文件 `modules/pets/data.json`，两份均存在时以新文件为准。成长值、外观、漫游和缩放按宠物独立保存，使用记录和提醒偏好共享。[Excel 导出](../../app/main/transfer/export/projectAvatar.ts)保留 2D 外观参数和种子，[导入合并](domain/mergeHome.ts)保留较高成长值并按日期合并达标记录。
+- **编辑外观**　编辑器维护独立草稿。庭院和桌面尺寸的预览都就绪后才能保存。主进程校验外观参数，再把外观合并进最新档案。
+- **持久化**　用户数据目录下的 `resources/pets/data.json` 保存猫狗档案。[存储层](../../platform/storage/readData.ts)首次读取时迁移旧文件 `modules/pets/data.json`，两份均存在时以新文件为准。成长值、外观、漫游和缩放按宠物独立保存，使用记录和提醒偏好共享。[Excel 导出](../../app/main/transfer/export/projectAvatar.ts)保留外观参数和种子，[导入合并](domain/mergeHome.ts)保留较高成长值并按日期合并达标记录。
 - **会话状态**　拖拽落点、未结束的照顾反馈和漏喂宽限期不写入养成档案。重新挂载时通过 `pets:reaction` 恢复剩余动作时间。补喂成功会取消该宠物的待扣分记录。
 
 ## 文件索引
@@ -70,7 +70,7 @@
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [main/index.ts](main/index.ts) [main/IPetWindowHost.ts](main/IPetWindowHost.ts)                                                                                          | 注册宠物服务，协调存储、广播及窗口启停，定义应用提供的窗口能力                                                                                                                    |
 | [main/registerHome.ts](main/registerHome.ts)                                                                                                                             | 校验请求来源，处理档案读写、照顾、漏喂扣分、反应恢复和缩放                                                                                                                        |
-| [main/prepareSelection.ts](main/prepareSelection.ts)                                                                                                                     | 校验主窗口通过 `pets:avatar` 提交的 2D 外观配置                                                                                                                                   |
+| [main/prepareSelection.ts](main/prepareSelection.ts)                                                                                                                     | 校验主窗口通过 `pets:avatar` 提交的外观配置                                                                                                                                       |
 | [main/createPet.ts](main/createPet.ts) [main/createDesktop.ts](main/createDesktop.ts)                                                                                    | 创建无焦点透明窗口，管理加载、显示、关闭与截图期间的隐藏                                                                                                                          |
 | [main/registerDesktopCommands.ts](main/registerDesktopCommands.ts)                                                                                                       | 打开庭院、临时隐藏、恢复和浮层故障状态                                                                                                                                            |
 | [main/watchCursor.ts](main/watchCursor.ts) [main/watchSleep.ts](main/watchSleep.ts)                                                                                      | 同步指针并控制窗口穿透，协调锁屏和休眠的嵌套暂停                                                                                                                                  |
@@ -84,26 +84,18 @@
 
 ### 外观与动画
 
-庭院、头像、桌面及编辑预览均使用卡通 2D。旧档和导入档案优先读取 `avatar.configs.procedural2d`，缺少配置时使用对应猫狗的预设。保存时 `avatar.active` 为 `procedural2d`。
+庭院、头像、桌面和编辑预览统一由 [AvatarHost](integration/AvatarHost.tsx) 选择渲染器。每个实例优先加载 Live2D，加载中显示默认 PNG。WebGL 不可用、初始化失败或上下文恢复超时时改用 Canvas 2D，仍失败则保留 PNG。两套动画不会同时运行。
 
-| 文件                                                                                                                        | 职责                                                     |
-| --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| [contracts/IAvatarProps.ts](contracts/IAvatarProps.ts) [contracts/IAvatarSelection.ts](contracts/IAvatarSelection.ts)       | 定义画布实例的输入与回调、外观存档结构                   |
-| [integration/AvatarHost.tsx](integration/AvatarHost.tsx)                                                                    | 挂载画布，传递暂停和减少动态偏好，绘制失败时显示静态预览 |
-| [integration/useAvatarDraft.ts](integration/useAvatarDraft.ts) [integration/resolveConfig.ts](integration/resolveConfig.ts) | 管理草稿与提交，解析外观版本和参数                       |
-| [animation/previewPoses.ts](animation/previewPoses.ts) [utils/poseFrame.ts](utils/poseFrame.ts)                             | 定义预览动作顺序，计算姿态权重与步态相位                 |
-| [hooks/useAvatarCanvas.ts](hooks/useAvatarCanvas.ts)                                                                        | 管理画布尺寸、帧循环、暂停和清理                         |
+外观沿用 `avatar.configs.procedural2d`，缺少配置时使用物种预设。`avatar.active` 固定为 `procedural2d`，仅用于兼容旧档和 Excel。渲染器选择只在当前实例生效。
 
-### 卡通 2D 实现
-
-[procedural2d/index.ts](procedural2d/index.ts) 导出 `Cartoon` 和 `CoatEditor`，主进程通过 [config/index.ts](procedural2d/config/index.ts) 复用纯数据规则。下表路径相对于 `procedural2d/`，同一行省略的路径沿用该行首个文件的目录。
-
-| 目录                       | 专属文件与职责                                                                                                                                                                                                                                       |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [参数化 2D](procedural2d/) | `types/ICoat.ts` 定义外观字段，`config/preset.ts` 提供调色板和种子，`config/valid.ts` 校验参数，`editor/Editor.tsx` 和 [Editor.module.css](procedural2d/editor/Editor.module.css) 实现花色编辑                                                       |
-| 2D 生成                    | `generation/markings.ts` 按种子生成局部斑纹，`generation/strands.ts` 生成毛流                                                                                                                                                                        |
-| 2D 绘制                    | `renderer/Cartoon.tsx` 挂载画布，`Painter.ts` 缓存路径，`drawPet.ts` 组合姿态。 `drawHead.ts`、`drawEars.ts`、`drawEyes.ts`、`drawMuzzle.ts`、`drawBody.ts`、`drawPad.ts`、`drawTail.ts`、`drawBowl.ts` 绘制头、耳、眼、口鼻、身体、肉垫、尾巴和食盆 |
-| 2D 行走                    | `renderer/drawWalk.ts` 组合侧身姿态，`renderer/drawWalkLeg.ts` 计算四肢落脚和摆动                                                                                                                                                                    |
+| 文件                                                                                                                                      | 职责                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| [输入契约](contracts/IAvatarProps.ts) · [外观存档](contracts/IAvatarSelection.ts)                                                         | 描述阶段、朝向、动作、路线时钟、回调及外观数据         |
+| [花色编辑器](garden/CoatEditor/CoatEditor.tsx) · [草稿](integration/useAvatarDraft.ts) · [版本校验](integration/resolveConfig.ts)         | 管理预设、局部配色、斑纹和保存                         |
+| [共用外观规则](../../shared/avatar/config/index.ts) · [姿态](../../shared/avatar/poseFrame.ts) · [步态](../../shared/avatar/walkCycle.ts) | 提供可独立校验的外观参数和四足节律                     |
+| [LiveAvatar](live2d/LiveAvatar.tsx) · [运行时](live2d/runtime/)                                                                           | 延迟加载、资源复用、上下文恢复、帧率调节和释放         |
+| [外观](live2d/appearance/palette.ts) · [动作](live2d/motion/actor.ts) · [绘制](live2d/renderer/createRenderer.ts)                         | 绑定染色区、驱动骨骼和表情、合并网格绘制               |
+| [Canvas 2D](../../shared/avatar2d/index.ts)                                                                                               | 独立封装二维绘制、生成和帧循环，通过同一份输入接管显示 |
 
 ### 提醒系统
 
@@ -121,24 +113,27 @@
 ## 内置资源
 
 - [庭院背景](assets/garden/garden.webp)和[照顾图标](assets/garden/care.webp)由庭院组件使用。
-- [猫咪](assets/2D/cat.png)和[狗狗](assets/2D/dog.png)是画布不可用时的静态预览。按 [2D 导出说明](assets/2D/skill/SKILL.md)使用 `scripts/readRecipe.mjs` 校验配方，`scripts/export.mjs` 调用绘制代码导出单图或动作检查图。修改造型后先导出到临时目录，检查实际桌面尺寸和动作，再替换预览图。
+- [猫咪](assets/live2d/cat/)和[狗狗](assets/live2d/dog/)各自包含模型清单、MOC3、纹理图集、七个动作、表情和物理配置。修改[分层原画或动作](../../../scripts/pets/live2d/)后，在仓库根目录执行 `node --import ./tests/register.mjs scripts/pets/live2d/generate.mjs`，会同时重建两套模型和[默认 PNG](assets/2D/)。
+- [Mochi2D](https://github.com/waifucave/Mochi2D) 是非官方的 MIT 开源实现。根目录通过 `file:vendor/mochi2d` 引用[本地包](../../../vendor/mochi2d/package.json)，执行 `npm ci` 时随项目安装。应用、模型脚本和测试统一从 `mochi2d` 导入。
+- 仅重建运行库时需将上游仓库切到本地包 `gitHead` 指定的提交，保持上游工作区干净，再在本项目根目录执行 `node scripts/pets/live2d/vendor.mjs /path/to/Mochi2D`。
 
 ## 修改后如何验证
 
-在仓库根目录运行。第一条只执行宠物相关测试，后续命令用于全量检查。
+在仓库根目录运行。`smoke.mjs` 使用临时配置和隐藏的 Electron 透明窗口，检查离线加载、双宠、减少动态、WebGL 1、故障降级与资源释放。可传入截图目录，省略时会打印临时目录路径。查看 `poses.png`，对照七种动作的左右朝向。
 
 ```sh
 node --import ./tests/register.mjs --test "tests/pets-*.test.mjs"
+node scripts/pets/smoke.mjs
 npm test
 npm run lint
 npm run build
 ```
 
-涉及兼容性或构建配置时再执行 `npm run build:win7`。新增源码遵守[仓库规范](../../../AGENTS.md)，单文件最多 200 行。
+涉及兼容性或构建配置时加跑 `npm run build:win7`，再在目标设备验收。新增源码遵守[仓库规范](../../../AGENTS.md)，单文件最多 200 行。
 
 | 改动             | 对应测试与人工检查                                                                                             |
 | ---------------- | -------------------------------------------------------------------------------------------------------------- |
 | 状态、成长和导入 | `pets-growth`、`pets-usage`、`pets-storage`。检查离线结算、跨日计数和旧档恢复                                  |
-| 形象与资源       | `pets-integration`、`pets-art`、`pets-avatars`。快速切换预设、取消和保存，确认另一只宠物的配置不变             |
+| 形象与资源       | `pets-integration`、`pets-art`、`pets-avatars`、`pets-live2d`、`pets-moc`、`pets-webgl`。检查预览、取消和保存  |
 | 桌面与窗口       | `pets-desktop`、`pets-drag`、`pets-roaming`。检查拖动不抢主窗焦点、空白穿透、缩放持久化和 macOS 切换桌面       |
 | 提醒与扣分       | `pets-reminders`、`pets-reminder-service`、`pets-care-prompts`。检查关闭喂食提示后及时补喂不扣分，超时只扣一次 |

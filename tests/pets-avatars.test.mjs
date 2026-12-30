@@ -2,10 +2,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import preset from "@/modules/pets/procedural2d/config/preset";
-import valid from "@/modules/pets/procedural2d/config/valid";
-import markings from "@/modules/pets/procedural2d/generation/markings";
-import poseFrame from "@/modules/pets/utils/poseFrame";
+import preset from "@/shared/avatar/config/preset";
+import valid from "@/shared/avatar/config/valid";
+import markings from "@/shared/avatar2d/generation/markings";
+import poseFrame from "@/shared/avatar/poseFrame";
 
 test("卡通猫狗的四类预设均能复现，切换种子仅修改局部花纹", () => {
   for (const kind of [

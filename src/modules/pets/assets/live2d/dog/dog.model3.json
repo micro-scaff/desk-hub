@@ -1,0 +1,53 @@
+{
+  "Version": 3,
+  "FileReferences": {
+    "Moc": "dog.moc3",
+    "Textures": [
+      "texture.png"
+    ],
+    "Physics": "dog.physics3.json",
+    "Expressions": [
+      {
+        "Name": "happy",
+        "File": "happy.exp3.json"
+      }
+    ],
+    "Motions": {
+      "idle": [
+        {
+          "File": "idle.motion3.json"
+        }
+      ],
+      "run": [
+        {
+          "File": "run.motion3.json"
+        }
+      ],
+      "pet": [
+        {
+          "File": "pet.motion3.json"
+        }
+      ],
+      "feed": [
+        {
+          "File": "feed.motion3.json"
+        }
+      ],
+      "play": [
+        {
+          "File": "play.motion3.json"
+        }
+      ],
+      "rest": [
+        {
+          "File": "rest.motion3.json"
+        }
+      ],
+      "stretch": [
+        {
+          "File": "stretch.motion3.json"
+        }
+      ]
+    }
+  }
+}

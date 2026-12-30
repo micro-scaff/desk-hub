@@ -9,33 +9,27 @@ import type {
 } from "react";
 
 import t from "@/i18";
+import Fallback from "@/shared/avatar2d";
+import schema from "@/shared/avatar/config";
 
 import cat from "../assets/2D/cat.png";
 import dog from "../assets/2D/dog.png";
-import {
-  Cartoon
-} from "../procedural2d";
-import schema from "../procedural2d/config";
+import LiveAvatar from "../live2d/LiveAvatar";
 import resolveConfig from "./resolveConfig";
 import type IAvatarProps from "../contracts/IAvatarProps";
 import type IAvatarSelection from "../contracts/IAvatarSelection";
+import styles from "./AvatarHost.module.css";
 
 type TProps = IAvatarProps & { selection?: IAvatarSelection };
 
-/**
- * 每个实例独立监听动态偏好和可见性，加载失败暂用静态图，保留配置。
- * @param props 形象选择、姿态和预览回调。
- * @param props.selection 已保存外观或预览草稿。
- * @returns 当前形象或随包静态兜底图。
- */
-export default function AvatarHost({
+function View({
   selection, ...props
 }: TProps): JSX.Element {
-  const config = selection?.configs?.procedural2d;
-
   const {
-    kind, onError
+    kind, onReady, onError
   } = props;
+
+  const config = selection?.configs?.procedural2d;
 
   const parameters = useMemo(() => {
     return config === undefined ? schema.defaults(kind) : resolveConfig(schema, config)?.parameters;
@@ -45,56 +39,47 @@ export default function AvatarHost({
   ]);
 
   const [
-    failure,
-    setFailure
-  ] = useState<{parameters: unknown;
-message: string;}>();
+    engine,
+    setEngine
+  ] = useState<"live" | "fallback" | "image">("live");
+
+  const [
+    loading,
+    setLoading
+  ] = useState(true);
+
+  const [
+    media
+  ] = useState(() => {
+    return window.matchMedia("(prefers-reduced-motion: reduce)");
+  });
 
   const [
     reduced,
     setReduced
-  ] = useState(() => {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  });
-
-  const [
-    hidden,
-    setHidden
-  ] = useState(document.hidden);
+  ] = useState(media.matches);
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    const refresh = (): void => {
-      setReduced(media.matches);
-      setHidden(document.hidden);
+    const update = (): void => {
+      return setReduced(media.matches);
     };
 
-    media.addEventListener("change", refresh);
-    document.addEventListener("visibilitychange", refresh);
+    media.addEventListener("change", update);
 
     return () => {
-      media.removeEventListener("change", refresh);
-      document.removeEventListener("visibilitychange", refresh);
+      return media.removeEventListener("change", update);
     };
-  }, []);
-
-  const fail = useCallback((message:string) => {
-    setFailure({
-      parameters,
-      message
-    });
   }, [
-    parameters
+    media
+  ]);
+  const ready = useCallback(() => {
+    setLoading(false);
+    onReady?.();
+  }, [
+    onReady
   ]);
 
-  let message = failure?.parameters === parameters ? failure?.message : undefined;
-
-  if (parameters === undefined) {
-    message = t("pets:invalidAvatar");
-  } else if (typeof CanvasRenderingContext2D === "undefined") {
-    message = t("pets:avatarArt_canvas");
-  }
+  const message = parameters === undefined ? t("pets:invalidAvatar") : (engine === "image" ? t("pets:avatarArt_canvas") : undefined);
 
   useEffect(() => {
     if (message) {
@@ -105,25 +90,57 @@ message: string;}>();
     onError
   ]);
 
-  if (message) {
-    return (
-      <img
-        alt=""
-        title={message}
-        style={{
-          width: "100%",
-          display: "block"
-        }}
-        src={kind === "cat" ? cat : dog} />
-    );
-  }
+  const input = {
+    ...props,
+    parameters,
+    reduced: props.reduced || reduced,
+    onReady: ready
+  };
 
   return (
-    <Cartoon
-      {...props}
-      parameters={parameters}
-      onError={fail}
-      paused={props.paused || hidden}
-      reduced={reduced || props.reduced} />
+    <span
+      className={styles.host}
+      aria-busy={!message && loading}>
+      {!message && engine === "live" && (
+        <LiveAvatar
+          {...input}
+          loading={() => {
+            return setLoading(true);
+          }}
+          onError={() => {
+            setLoading(true);
+            setEngine("fallback");
+          }} />
+      )}
+
+      {!message && engine === "fallback" && (
+        <Fallback
+          {...input}
+          onError={() => {
+            return setEngine("image");
+          }} />
+      )}
+
+      {(message || loading) && (
+        <img
+          alt=""
+          title={message}
+          data-left={props.facing === "left"}
+          src={kind === "cat" ? cat : dog} />
+      )}
+    </span>
+  );
+}
+
+/**
+ * 统一庭院、头像、桌面和预览的渲染决策。切换物种重新探测，临时选择不进入存档。
+ * @param props 旧版外观配置与当前动作意图。
+ * @returns 一个活动渲染器或静态兜底图。
+ */
+export default function AvatarHost(props: TProps): JSX.Element {
+  return (
+    <View
+      key={props.kind}
+      {...props} />
   );
 }

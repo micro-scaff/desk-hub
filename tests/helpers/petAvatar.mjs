@@ -1,4 +1,4 @@
-import config from "@/modules/pets/procedural2d/config";
+import config from "@/shared/avatar/config";
 
 /**
  * 生成独立的卡通外观存档，供保存、迁移和导出测试使用。

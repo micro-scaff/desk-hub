@@ -1,0 +1,23 @@
+.host {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.host > canvas,
+.host > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.host > img {
+  position: absolute;
+  inset: 0;
+}
+
+.host > img[data-left="true"] {
+  transform: scaleX(-1);
+}

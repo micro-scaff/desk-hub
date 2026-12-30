@@ -1,4 +1,4 @@
-/** 检查 2D 外观的集成边界、参数校验及旧档迁移。 */
+/** 检查共用外观的集成边界、参数校验及旧档迁移。 */
 import ts from "typescript";
 
 import assert from "node:assert/strict";
@@ -17,7 +17,7 @@ import parseHome from "@/modules/pets/domain/parseHome";
 import petStats from "@/modules/pets/domain/petStats";
 import resolveConfig from "@/modules/pets/integration/resolveConfig";
 import prepareSelection from "@/modules/pets/main/prepareSelection";
-import schema from "@/modules/pets/procedural2d/config";
+import schema from "@/shared/avatar/config";
 
 import petAvatar from "./helpers/petAvatar.mjs";
 
@@ -125,8 +125,8 @@ test("版本转换由模块提供，不改写原存档，转换后必须再次�
   }), undefined);
 });
 
-test("卡通绘制与庭院及桌面隔离，外部只通过公开入口使用卡通外观", () => {
-  const root = resolve("src/modules/pets");
+function inspectSources(folder, inspect) {
+  const root = resolve("src", folder);
 
   const files = readdirSync(root, {
     recursive: true
@@ -141,27 +141,55 @@ test("卡通绘制与庭院及桌面隔离，外部只通过公开入口使用�
 
     const source = readFileSync(resolve(root, file), "utf8");
 
-    const imports = ts.preProcessFile(source, true, true).importedFiles;
-
-    for (const {
+    const imports = ts.preProcessFile(source, true, true).importedFiles.map(({
       fileName
-    } of imports) {
+    }) => {
+      if (!fileName.startsWith(".") && !fileName.startsWith("@/")) {
+        return fileName;
+      }
+
       const target = fileName.startsWith("@/") ? resolve("src", fileName.slice(2)) : resolve(root, dirname(file), fileName);
 
-      const path = relative(root, target).replaceAll("\\", "/");
+      return relative(resolve("src"), target).replaceAll("\\", "/");
+    });
 
-      const note = `${file} → ${path}`;
+    inspect(file, source, imports);
+  }
+}
 
-      if (file.startsWith("procedural2d/")) {
-        assert.doesNotMatch(path, /^(?:garden|desktop|domain|reminders|settings|main|integration)\//u, note);
-      } else if ((/^procedural2d(?:\/|$)/u).test(path)) {
-        assert.match(file, /^(?:integration|main|garden)\//u, note);
-        assert.ok([
-          "procedural2d",
-          "procedural2d/config"
-        ].includes(path), note);
+test("宠物工具只在集成层通过公开入口降级，二维绘制与外观数据不反向依赖工具", () => {
+  const fallbacks = new Set();
+
+  inspectSources("modules/pets", (file, source, imports) => {
+    assert.doesNotMatch(source, /CanvasRenderingContext2D|Path2D|getContext\(\s*["']2d["']/u, file);
+
+    for (const path of imports) {
+      if (!(/^shared\/avatar2d(?:\/|$)/u).test(path)) {
+        continue;
       }
+
+      assert.match(file, /^integration\//u);
+      assert.equal(path, "shared/avatar2d");
+      fallbacks.add(file);
     }
+  });
+  assert.equal(fallbacks.size, 1);
+
+  for (const folder of [
+    "shared/avatar",
+    "shared/avatar2d"
+  ]) {
+    inspectSources(folder, (file, source, imports) => {
+      assert.doesNotMatch(source, /pets:/u, file);
+
+      for (const path of imports) {
+        assert.doesNotMatch(path, /^(?:modules|app|i18)(?:\/|$)/u, file);
+
+        if (folder === "shared/avatar") {
+          assert.doesNotMatch(path, /^shared\/avatar2d(?:\/|$)/u, file);
+        }
+      }
+    });
   }
 });
 

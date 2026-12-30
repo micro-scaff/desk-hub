@@ -96,7 +96,7 @@
   "avatarArt_roll": "换一组斑纹",
   "avatarArt_fluffy": "蓬松毛发",
   "avatarArt_bad": "款式版本或参数无效，请重新选择预设。",
-  "avatarArt_canvas": "当前设备无法使用卡通画布。",
+  "avatarArt_canvas": "动态形象加载失败，已显示默认图片。",
   "invalidAvatar": "无法加载该款式，请在「编辑外观」中恢复默认。",
   "saveFailed": "保存失败，原形象已保留，请重试",
   "idle": "待机",

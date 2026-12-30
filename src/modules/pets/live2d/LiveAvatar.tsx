@@ -1,0 +1,95 @@
+import {
+  useLayoutEffect,
+  useRef
+} from "react";
+import type {
+  JSX
+} from "react";
+
+import type IAvatarProps from "@/shared/avatar/IAvatarProps";
+
+import type start from "./runtime/start";
+
+type TProps = IAvatarProps & { loading: () => void };
+
+/**
+ * 延迟导入离线模型运行库，换色和切换动作时复用现有上下文。
+ * @param props 宿主提供的输入及占位通知。
+ * @returns 透明模型表面。
+ */
+export default function LiveAvatar(props: TProps): JSX.Element {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  const latestRef = useRef(props);
+
+  const sessionRef = useRef<ReturnType<typeof start>>(undefined);
+
+  useLayoutEffect(() => {
+    const old = latestRef.current;
+
+    latestRef.current = props;
+
+    if (
+      old.parameters !== props.parameters ||
+      old.stage !== props.stage ||
+      old.paused !== props.paused ||
+      old.pose !== props.pose ||
+      old.petting !== props.petting ||
+      old.gait !== props.gait ||
+      old.reduced !== props.reduced ||
+      old.facing !== props.facing ||
+      (props.preview && old.onReady !== props.onReady)
+    ) {
+      sessionRef.current?.refresh();
+    }
+  }, [
+    props
+  ]);
+  useLayoutEffect(() => {
+    const target = canvasRef.current;
+
+    if (!target) {
+      return;
+    }
+
+    let active = true;
+
+    const fail = (): void => {
+      if (active) {
+        latestRef.current.onError?.("Live2D");
+      }
+    };
+
+    void import("./runtime/start").
+        then(({
+          default: mount
+        }) => {
+          if (active) {
+            sessionRef.current = mount(
+                target,
+                () => {
+                  return latestRef.current;
+                },
+                () => {
+                  return latestRef.current.loading();
+                },
+                fail
+            );
+          }
+        }).
+        catch(fail);
+
+    return () => {
+      active = false;
+      sessionRef.current?.dispose();
+      sessionRef.current = undefined;
+    };
+  }, []);
+
+  return (
+    <canvas
+      data-renderer="live2d"
+      ref={canvasRef}
+      aria-hidden="true" />
+  );
+}

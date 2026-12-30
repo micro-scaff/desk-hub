@@ -103,6 +103,7 @@ export default [
   {
     ignores: [
       "out/**",
+      "vendor/mochi2d/core.mjs",
       ".agents",
       "release/**",
       "release-archive/**"

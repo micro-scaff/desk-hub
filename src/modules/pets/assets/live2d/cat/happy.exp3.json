@@ -1,0 +1,27 @@
+{
+  "Type": "Live2D Expression",
+  "FadeInTime": 0.14,
+  "FadeOutTime": 0.25,
+  "Parameters": [
+    {
+      "Id": "ParamBlush",
+      "Value": 1,
+      "Blend": "Add"
+    },
+    {
+      "Id": "ParamSmile",
+      "Value": 1,
+      "Blend": "Add"
+    },
+    {
+      "Id": "ParamEyeLOpen",
+      "Value": -1,
+      "Blend": "Add"
+    },
+    {
+      "Id": "ParamEyeROpen",
+      "Value": -1,
+      "Blend": "Add"
+    }
+  ]
+}

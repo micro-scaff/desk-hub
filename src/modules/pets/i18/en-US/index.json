@@ -96,7 +96,7 @@
   "avatarArt_roll": "Shuffle markings",
   "avatarArt_fluffy": "Fluffy coat",
   "avatarArt_bad": "Invalid style. Choose another preset.",
-  "avatarArt_canvas": "The cartoon canvas is unavailable.",
+  "avatarArt_canvas": "The animated pet could not load. Showing the default image.",
   "invalidAvatar": "Cannot load this style. Reset it in Edit appearance.",
   "saveFailed": "Could not save. Your previous appearance is safe. Try again.",
   "idle": "Idle",
