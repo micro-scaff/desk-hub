@@ -8,8 +8,8 @@ import {
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import mergeFiles from "@/modules/pdf-merge/services/mergeFiles";
-import splitFile from "@/modules/pdf-split/services/splitFile";
+import mergeFiles from "@/modules/pdf/merge/services/mergeFiles";
+import splitFile from "@/modules/pdf/split/services/splitFile";
 import {
   queueItems
 } from "@/shared/pdf/services";

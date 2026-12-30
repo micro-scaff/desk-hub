@@ -3,7 +3,9 @@ import type {
   TToolId
 } from "@/shared/contracts/tools";
 
-/** ToolSearch 的组件参数。 */
+/**
+ * 工具搜索、导航及收藏设置参数。
+ */
 interface ISearchProps {
   visible: TToolId[];
   favorites: TToolId[];

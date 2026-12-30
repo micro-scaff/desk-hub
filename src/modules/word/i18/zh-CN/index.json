@@ -1,0 +1,6 @@
+{
+  "outputFormat": "导出格式",
+  "toPdf": "转 PDF",
+  "toImages": "转图片",
+  "hint": "缺少原文档字体可能影响分页，请先核对预览。"
+}

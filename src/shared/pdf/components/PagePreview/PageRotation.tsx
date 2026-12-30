@@ -8,8 +8,8 @@ import {
 } from "@/shared/components";
 import ImageRotation from "@/shared/components/ImageRotation/ImageRotation";
 
-import type usePdfJob from "../../hooks/usePdfJob";
 import type {
+  TPdfJob,
   IQueueItem
 } from "../../types";
 import pageNumbers from "../../utils/pageNumbers";
@@ -19,7 +19,7 @@ interface IProps {
   item: IQueueItem;
   page: number;
   showPage: (page: number) => void;
-  job: ReturnType<typeof usePdfJob>;
+  job: Exclude<TPdfJob, { input: "images" }>;
 }
 
 /**

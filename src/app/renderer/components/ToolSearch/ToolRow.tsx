@@ -14,6 +14,7 @@ import type {
   TToolId
 } from "@/shared/contracts/tools";
 
+import type ISearchProps from "./ISearchPropsToolSearch";
 import icons from "../../../registry/icons";
 import styles from "./Matches.module.css";
 
@@ -25,26 +26,27 @@ interface IProps {
   count: number;
   sortable: boolean;
   drag?: HTMLAttributes<HTMLElement>;
-  select: (id: TToolId) => void;
+  select: ISearchProps["select"];
   edit: (step: -1 | 0 | 1) => void;
 }
 
-export default function ToolRow({
-  id,
-  active,
-  favorite,
-  position,
-  count,
-  sortable,
-  drag,
-  select,
-  edit
-}: IProps): React.JSX.Element {
+/**
+ * 显示工具名称及收藏操作。
+ * @param props 当前工具、收藏状态和导航回调。
+ * @returns 可打开和收藏的工具行。
+ */
+export default function ToolRow(props: IProps): React.JSX.Element {
+  const {
+    id, active, favorite, position, count, sortable, drag, select, edit
+  } = props;
+
   const name = t(`tools:${id}`);
 
   const Icon = icons[id];
 
-  const label = `${favorite ? "取消收藏" : "收藏"}「${name}」`;
+  const label = t(favorite ? "common:unfavoriteTool" : "common:favoriteTool", {
+    value1: name
+  });
 
   return (
     <div

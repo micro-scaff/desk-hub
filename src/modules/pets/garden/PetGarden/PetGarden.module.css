@@ -87,17 +87,17 @@
   aspect-ratio: 1;
   left: 50%;
   border-radius: 40%;
-  width: min(64cqh, 35cqw);
+  width: min(70cqh, 38cqw);
   transform: translateX(-50%);
   transition: width 0.45s ease-out;
 }
 
 .pet[data-stage="1"] {
-  width: min(71cqh, 38cqw);
+  width: min(76cqh, 41cqw);
 }
 
 .pet[data-stage="2"] {
-  width: min(78cqh, 41cqw);
+  width: min(82cqh, 44cqw);
 }
 
 .pet:active {

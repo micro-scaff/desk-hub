@@ -14,13 +14,16 @@ export default function face(parts: Record<string, IPart>, p: Record<string, num
     ParamAngleX: turn, ParamRun: run, ParamMouthOpenY: open, ParamTongue: tongue
   } = p;
 
-  const center = joint(skull, 2 + 19 * turn + (dog ? 6 : 9) * run, 7 + 13 * p.ParamAngleY, 0, 1 - 0.07 * Math.abs(turn));
+  const center = joint(skull, 1 + 19 * turn + (dog ? 7 : 9) * run, 9 + 13 * p.ParamAngleY, 0, 1 - 0.06 * Math.abs(turn));
 
-  const muzzle = joint(center, (dog ? 6 : 5) * turn, 0);
+  const muzzle = joint(center, (dog ? 6 : 5) * turn, (dog ? 3 : 1) + 2 * run, 1.5 * turn, 1 - 0.09 * Math.abs(turn));
 
   parts.Cheeks = {
-    point: center,
-    alpha: 0.69 + 0.31 * p.ParamBlush
+    columns: 6,
+    point(x, y) {
+      return center(x - (turn * 15 + run * 7) * (x / 64) ** 2, y - 2 * p.ParamSmile);
+    },
+    alpha: 0.75 + 0.25 * p.ParamBlush
   };
 
   for (const side of [
@@ -31,25 +34,42 @@ export default function face(parts: Record<string, IPart>, p: Record<string, num
 
     const eye = joint(
         center,
-        s * ((dog ? 29 : 31) - 4 * Math.abs(turn)) - (s > 0 ? 6 * run : 0),
+        s * ((dog ? 30 : 32) - 3 * Math.abs(turn)) - (s > 0 ? 5 * run : 0),
         0,
         0,
-        1 - 0.12 * Math.max(0, turn * s) - (s > 0 ? 0.09 * run : 0)
+        1.04 - 0.14 * Math.max(0, turn * s) - (s > 0 ? 0.09 * run : 0)
     );
 
-    const lid = p[`ParamEye${side}Open`];
+    const lid = Math.max(0, Math.min(1, p[`ParamEye${side}Open`]));
+
+    const arch = (x: number): number => {
+      return (x * x / 30 - 1.5) * (1 - 2 * p.ParamRest) + 5 * p.ParamRest;
+    };
+
+    const visible = Math.min(1, lid * 6);
 
     const lash: IPart = {
-      alpha: Math.min(1, lid * 5),
+      columns: 8,
+      alpha: visible,
       point: (x, y) => {
-        return eye(x, 4 + (y - 4) * (0.03 + 0.97 * lid));
+        return eye(x, y * lid + arch(x) * (1 - lid));
       }
     };
 
+    // 将被眼睑遮住的网格行收在睑缘，保留瞳孔和高光的圆形。
     const iris: IPart = {
       ...lash,
+      rows: 12,
       point: (x, y) => {
-        return lash.point(x + 2.6 * p.ParamEyeBallX, y + 1.9 * p.ParamEyeBallY);
+        const u = x + 2.1 * p.ParamEyeBallX;
+
+        const v = y + 1.6 * p.ParamEyeBallY;
+
+        const middle = arch(u) * (1 - lid);
+
+        const radius = (13 + 4 * lid) * lid;
+
+        return eye(u, Math.min(middle + radius, Math.max(middle - radius, v)));
       }
     };
 
@@ -57,14 +77,21 @@ export default function face(parts: Record<string, IPart>, p: Record<string, num
     parts[`Eyes_Iris${side}`] = iris;
     parts[`Spark${side}`] = iris;
     parts[`Closed${side}`] = {
+      columns: 8,
       point: (x, y) => {
-        return eye(x, p.ParamRest > 0.5 ? 5 - y : y);
+
+        // 用离当前姿态最近的弧线作基准，完全睡着时直接镜像原笔触。
+        const bend = p.ParamRest > 0.5 ? 5 - y : y;
+
+        const offset = p.ParamRest > 0.5 ? p.ParamRest - 1 : p.ParamRest;
+
+        return eye(x, bend + offset * (8 - x * x / 15));
       },
-      alpha: Math.max(0, 1 - 4.6 * lid)
+      alpha: 1 - Math.min(1, lid * 3)
     };
     parts[`Brow${side}`] = {
       point: (x, y) => {
-        return eye(s * x, y - 2 * p.ParamSmile);
+        return eye(s * x, y - 2 * p.ParamSmile + 4 * (1 - lid));
       },
       alpha: dog ? 0.12 : 1
     };
@@ -78,7 +105,9 @@ export default function face(parts: Record<string, IPart>, p: Record<string, num
     } else {
       parts[`Whisker${side}`] = {
         point: (x, y) => {
-          return center(s * x * (1 - 0.16 * turn * s - (s > 0 ? 0.19 : 0.07) * run), y + 0.04 * (x - 38) * p.ParamBreath);
+          const length = 1 - 0.16 * turn * s - (s > 0 ? 0.19 : 0.07) * run - 0.12 * p.ParamRest;
+
+          return center(s * x * length, y + (x - 38) * (0.04 * p.ParamBreath - 0.09 * p.ParamRest));
         }
       };
     }

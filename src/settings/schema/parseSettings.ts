@@ -12,7 +12,12 @@ import normalizeRefreshShortcut from "./normalizeRefreshShortcut";
 import normalizeShortcut from "./normalizeShortcut";
 import validFavorites from "./validFavorites";
 
-/** 仅使用通过校验的字段覆盖默认值。旧存档缺少新工具开关时沿用默认设置。 */
+/**
+ * 仅使用通过校验的字段覆盖默认值。旧存档缺少新工具开关时沿用默认设置。
+ * @param input 本地存档或迁移文件中的设置。
+ * @param mac 是否按 macOS 快捷键规则解析。
+ * @returns 当前版本的完整设置。
+ */
 function parseSettings(input: unknown, mac: boolean): ISettings {
   const prefs = defaultSettings(mac);
 
@@ -61,10 +66,15 @@ function parseSettings(input: unknown, mac: boolean): ISettings {
 
   prefs.refreshShortcut = refresh && refresh !== prefs.shortcut ? refresh : defaultSettings.refreshShortcut(prefs.shortcut);
 
-  if (validFavorites(saved.favorites)) {
-    prefs.favorites = [
-      ...saved.favorites
-    ];
+  // 只读取当前工具。个别入口下线不影响其他收藏的位置。
+  if (Array.isArray(saved.favorites)) {
+    const favorites = saved.favorites.filter(id => {
+      return toolIds.includes(id);
+    });
+
+    if ((favorites.length > 0 || saved.favorites.length === 0) && validFavorites(favorites)) {
+      prefs.favorites = favorites;
+    }
   }
 
   for (const id of toolIds) {

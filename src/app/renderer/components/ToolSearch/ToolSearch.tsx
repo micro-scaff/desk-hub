@@ -29,17 +29,16 @@ import Matches from "./Matches";
 import SearchHeader from "./SearchHeader";
 import styles from "./ToolSearch.module.css";
 
-export default function ToolSearch({
-  visible,
-  favorites,
-  page,
-  select,
-  close,
-  settings,
-  change,
-  shortcut,
-  error
-}: ISearchProps): React.JSX.Element {
+/**
+ * 显示工具箱，支持按分类浏览、搜索和管理收藏。
+ * @param props 工具列表、当前页面和导航操作。
+ * @returns 挂载在主窗口的工具箱弹窗。
+ */
+export default function ToolSearch(props: ISearchProps): React.JSX.Element {
+  const {
+    visible, favorites, page, select, close, settings, change, shortcut, error
+  } = props;
+
   const {
     query, category, manage, enabled, categories, results, choose, search
   } = useLibrary(visible, favorites);

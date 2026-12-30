@@ -159,7 +159,7 @@ test("旧设置缺少工具时补齐默认值，非法字段不会污染后续�
 
 test("导航与设置统一按分组、工具名和英文标识搜索，忽略空格与大小写", () => {
   assert.deepEqual(filterTools(" ".repeat(3)), toolGroups);
-  assert.deepEqual(filterTools("P d F 文档"), [
+  assert.deepEqual(filterTools("文档 处理"), [
     toolGroups[2]
   ]);
   assert.deepEqual(filterTools("Ocr")[0].ids, [
@@ -189,7 +189,6 @@ test("按常用说法、操作或英文组合搜索，只返回已启用的工�
     白板: "screenshot",
     备忘录: "notes",
     日程: "calendar",
-    "PDF Word": "pdf-word",
     ToDo: "tasks"
   };
 

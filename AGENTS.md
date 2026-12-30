@@ -31,9 +31,6 @@
 
 ## 新增与维护工具
 
-1. 创建同名模块及页面入口。
-2. 在 `src/shared/contracts/tools/toolNames.ts`、`toolGroups.ts` 登记名称、分组和顺序。
-3. 在 `src/app/registry/icons.ts`、`tools.tsx` 注册图标及懒加载入口，保证注册完整。
-4. 执行 `npm test`、`npm run lint`、`npm run build` 验证。涉及兼容性或构建配置时，同时执行 `npm run build:win7`。
+执行 `npm test`、`npm run lint`、`npm run build` 验证。涉及兼容性或构建配置时，同时执行 `npm run build:win7`。
 
 README 保持简洁，详细使用说明、产品需求及构建说明放在 `docs/`。

@@ -1,13 +1,8 @@
 import {
-  useEffect,
-  useRef,
   useState
 } from "react";
 
 import t from "@/i18";
-import {
-  describeError
-} from "@/shared/utils/image";
 
 import {
   exportOffice,
@@ -17,10 +12,10 @@ import type {
   IOfficeItem,
   IOfficeJob,
   IOfficeOptions,
-  IOfficeTask,
   TOfficeSource,
   IOfficeOutput
 } from "../types";
+import useDocumentTask from "./useDocumentTask";
 
 /**
  * 管理文档队列、每份文档的选页、导出选项和取消操作。
@@ -49,64 +44,11 @@ export default function useOfficeJob(source: TOfficeSource, output: IOfficeOutpu
     folder: false
   });
 
-  const [
-    problem,
-    setProblem
-  ] = useState("");
+  const task = useDocumentTask();
 
-  const [
-    progress,
-    setProgress
-  ] = useState("");
-
-  const [
-    busy,
-    setBusy
-  ] = useState(false);
-
-  const jobRef = useRef<AbortController | undefined>(undefined);
-
-  function cancel(): void {
-    jobRef.current?.abort();
-  }
-
-  useEffect(() => {
-    return cancel;
-  }, []);
-
-  function reset(): void {
-    setProblem("");
-    setProgress("");
-  }
-
-  async function perform(work: (task: IOfficeTask) => Promise<void>): Promise<void> {
-    if (jobRef.current) {
-      return;
-    }
-
-    const controller = new AbortController();
-
-    jobRef.current = controller;
-    reset();
-    setBusy(true);
-
-    try {
-      await work({
-        signal: controller.signal,
-        progress: setProgress
-      });
-    } catch (error) {
-      setProblem(controller.signal.aborted ? "" : describeError(error));
-      setProgress("");
-    } finally {
-      if (controller.signal.aborted) {
-        setProgress(t("common:jobCancelled"));
-      }
-
-      jobRef.current = undefined;
-      setBusy(false);
-    }
-  }
+  const {
+    perform, setError, reset
+  } = task;
 
   function add(files: File[]): Promise<void> {
     return perform(async task => {
@@ -123,20 +65,38 @@ export default function useOfficeJob(source: TOfficeSource, output: IOfficeOutpu
         }
       });
 
-      setProblem(error);
+      setError(error);
     });
   }
 
   return {
     items,
     current: items[selected],
-    busy,
-    progress,
-    error: problem,
+    ...task,
     options,
     add,
-    cancel,
-    select: setSelected,
+    select(index) {
+      reset();
+      setSelected(index);
+    },
+    reorder(order) {
+      reset();
+      const byId = new Map(items.map(item => {
+        return [
+          item.id,
+          item
+        ] as const;
+      }));
+
+      const next = order.flatMap(id => {
+        return byId.get(id) ?? [];
+      });
+
+      const index = next.indexOf(items[selected]);
+
+      setItems(next);
+      setSelected(index === -1 ? Math.max(0, Math.min(next.length - 1, selected)) : index);
+    },
     edit(values) {
       reset();
       setOptions({

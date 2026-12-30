@@ -1,5 +1,6 @@
 import type {
-  JSX
+  JSX,
+  ReactNode
 } from "react";
 
 import {
@@ -25,6 +26,7 @@ interface IFilesProps {
   source: TOfficeSource;
   ready: boolean;
   active: boolean;
+  children?: ReactNode;
 }
 
 const formats = {
@@ -40,10 +42,11 @@ const formats = {
  * @param props.source 输入类型。
  * @param props.ready 是否可以开始导入。
  * @param props.active 当前页面是否处于前台。
+ * @param props.children 当前操作的定制预览，缺省为通用文档预览。
  * @returns 多文件导入和预览区域。
  */
 export default function DocumentFiles({
-  job, source, ready, active
+  job, source, ready, active, children
 }: IFilesProps): JSX.Element {
   const {
     add, items, current, remove, select, busy
@@ -116,10 +119,12 @@ export default function DocumentFiles({
             </button>
           </div>
 
-          <Preview
-            key={current.id}
-            item={current}
-            active={active} />
+          {children ?? (
+            <Preview
+              key={current.id}
+              item={current}
+              active={active} />
+          )}
         </>
       )}
     </FileArea>

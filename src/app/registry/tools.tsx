@@ -52,38 +52,17 @@ const pages: Record<TToolId, ComponentType<IPageProps>> = {
   "signature": lazy(() => {
     return import("@/modules/signature");
   }),
-  "word-pdf": lazy(() => {
-    return import("@/modules/word-pdf");
-  }),
-  "word-images": lazy(() => {
-    return import("@/modules/word-images");
-  }),
-  "ppt-images": lazy(() => {
-    return import("@/modules/ppt-images");
-  }),
-  "pdf-images": lazy(() => {
-    return import("@/modules/pdf-images");
-  }),
   "images-pdf": lazy(() => {
     return import("@/modules/images-pdf");
   }),
-  "pdf-merge": lazy(() => {
-    return import("@/modules/pdf-merge");
+  "word": lazy(() => {
+    return import("@/modules/word");
   }),
-  "pdf-split": lazy(() => {
-    return import("@/modules/pdf-split");
+  "ppt": lazy(() => {
+    return import("@/modules/ppt");
   }),
-  "pdf-watermark": lazy(() => {
-    return import("@/modules/pdf-watermark");
-  }),
-  "pdf-text": lazy(() => {
-    return import("@/modules/pdf-text");
-  }),
-  "pdf-word": lazy(() => {
-    return import("@/modules/pdf-word");
-  }),
-  "pdf-excel": lazy(() => {
-    return import("@/modules/pdf-excel");
+  "pdf": lazy(() => {
+    return import("@/modules/pdf");
   }),
   "rename": lazy(() => {
     return import("@/modules/rename");
@@ -114,9 +93,16 @@ const pages: Record<TToolId, ComponentType<IPageProps>> = {
   })
 };
 
-export function renderTool({
-  id, incoming, ...props
-}: IPageProps & { id: TToolId }): ReactNode {
+/**
+ * 渲染工具页面并向文字识别工具转发截图。
+ * @param page 工具编号和页面参数。
+ * @returns 保留独立编辑状态的工具页面。
+ */
+export function renderTool(page: IPageProps & { id: TToolId }): ReactNode {
+  const {
+    id, incoming, ...props
+  } = page;
+
   const Page = pages[id];
 
   // 收到新截图时只重置 OCR，其他工具保留未完成的编辑。

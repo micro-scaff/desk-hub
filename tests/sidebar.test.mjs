@@ -11,7 +11,7 @@ test("侧栏只显示跨分类收藏，不改变首页，也不为临时打开�
   const favorites = [
     "tasks",
     "scroll",
-    "pdf-merge"
+    "pdf"
   ];
 
   const state = sidebarState(toolIds, favorites, "scroll");

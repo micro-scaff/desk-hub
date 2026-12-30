@@ -14,15 +14,9 @@ import idPhotoMessages from "../modules/id-photo/i18/en-US/index.json" with { ty
 import imagesPdfMessages from "../modules/images-pdf/i18/en-US/index.json" with { type: "json" };
 import notesMessages from "../modules/notes/i18/en-US/index.json" with { type: "json" };
 import ocrMessages from "../modules/ocr/i18/en-US/index.json" with { type: "json" };
-import pdfExcelMessages from "../modules/pdf-excel/i18/en-US/index.json" with { type: "json" };
-import pdfImagesMessages from "../modules/pdf-images/i18/en-US/index.json" with { type: "json" };
-import pdfMergeMessages from "../modules/pdf-merge/i18/en-US/index.json" with { type: "json" };
-import pdfSplitMessages from "../modules/pdf-split/i18/en-US/index.json" with { type: "json" };
-import pdfTextMessages from "../modules/pdf-text/i18/en-US/index.json" with { type: "json" };
-import pdfWatermarkMessages from "../modules/pdf-watermark/i18/en-US/index.json" with { type: "json" };
-import pdfWordMessages from "../modules/pdf-word/i18/en-US/index.json" with { type: "json" };
+import pdfMessages from "../modules/pdf/i18/en-US/index.json" with { type: "json" };
 import petsMessages from "../modules/pets/i18/en-US/index.json" with { type: "json" };
-import pptImagesMessages from "../modules/ppt-images/i18/en-US/index.json" with { type: "json" };
+import pptMessages from "../modules/ppt/i18/en-US/index.json" with { type: "json" };
 import renameMessages from "../modules/rename/i18/en-US/index.json" with { type: "json" };
 import scanMessages from "../modules/scan/i18/en-US/index.json" with { type: "json" };
 import screenshotMessages from "../modules/screenshot/i18/en-US/index.json" with { type: "json" };
@@ -30,8 +24,7 @@ import scrollMessages from "../modules/scroll/i18/en-US/index.json" with { type:
 import signatureMessages from "../modules/signature/i18/en-US/index.json" with { type: "json" };
 import stitchMessages from "../modules/stitch/i18/en-US/index.json" with { type: "json" };
 import tasksMessages from "../modules/tasks/i18/en-US/index.json" with { type: "json" };
-import wordImagesMessages from "../modules/word-images/i18/en-US/index.json" with { type: "json" };
-import wordPdfMessages from "../modules/word-pdf/i18/en-US/index.json" with { type: "json" };
+import wordMessages from "../modules/word/i18/en-US/index.json" with { type: "json" };
 
 /**
  * 应用随附的本地翻译资源。
@@ -53,15 +46,9 @@ const enResources = {
   "images-pdf": imagesPdfMessages,
   "notes": notesMessages,
   "ocr": ocrMessages,
-  "pdf-excel": pdfExcelMessages,
-  "pdf-images": pdfImagesMessages,
-  "pdf-merge": pdfMergeMessages,
-  "pdf-split": pdfSplitMessages,
-  "pdf-text": pdfTextMessages,
-  "pdf-watermark": pdfWatermarkMessages,
-  "pdf-word": pdfWordMessages,
+  "pdf": pdfMessages,
   "pets": petsMessages,
-  "ppt-images": pptImagesMessages,
+  "ppt": pptMessages,
   "rename": renameMessages,
   "scan": scanMessages,
   "screenshot": screenshotMessages,
@@ -69,8 +56,7 @@ const enResources = {
   "signature": signatureMessages,
   "stitch": stitchMessages,
   "tasks": tasksMessages,
-  "word-images": wordImagesMessages,
-  "word-pdf": wordPdfMessages
+  "word": wordMessages
 };
 
 export default enResources;

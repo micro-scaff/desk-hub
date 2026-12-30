@@ -33,8 +33,8 @@
   position: relative;
   border-radius: 50%;
   background: #ffebcf;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   overflow: hidden;
 }
 
@@ -42,11 +42,20 @@
   background-color: #c7f3eb;
 }
 
+.avatar > span {
+  transform: translate(-3%, -4%) scale(1.42);
+  transform-origin: 50% 0;
+}
+
+.avatar[data-kind="dog"] > span {
+  transform: translate(-3%, -10%) scale(1.4);
+}
+
 .switcher [data-roaming="true"]::after {
   content: "";
   position: absolute;
   bottom: 3px;
-  left: 30px;
+  left: 34px;
   border: 2px solid var(--surface);
   border-radius: 50%;
   background: #35ba80;

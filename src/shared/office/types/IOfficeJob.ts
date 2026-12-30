@@ -1,20 +1,21 @@
 import type IOfficeItem from "./IOfficeItem";
 import type IOfficeOptions from "./IOfficeOptions";
+import type IDocumentTask from "./IDocumentTask";
 
-interface IOfficeJob {
+/**
+ * 文档工作区共享的文件队列、导出参数及可取消任务。
+ */
+interface IOfficeJob extends IDocumentTask {
   items: IOfficeItem[];
   current?: IOfficeItem;
-  busy: boolean;
-  error: string;
-  progress: string;
   options: IOfficeOptions;
   select: (index: number) => void;
+  reorder: (order: string[]) => void;
   remove: (all?: boolean) => void;
   range: (value: string) => void;
   edit: (values: Partial<IOfficeOptions>) => void;
   add: (files: File[]) => Promise<void>;
   save: () => Promise<void>;
-  cancel: () => void;
 }
 
 export type { IOfficeJob as default };

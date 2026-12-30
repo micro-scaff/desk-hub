@@ -68,6 +68,8 @@
   "moveUp2": "上移{{value1}}",
   "moveDown": "下移",
   "moveDown2": "下移{{value1}}",
+  "favoriteTool": "收藏「{{value1}}」",
+  "unfavoriteTool": "取消收藏「{{value1}}」",
   "removedFromFavorites": "已取消收藏「{{value1}}」",
   "addedToFavorites": "已收藏「{{value1}}」",
   "movedToPosition": "{{value1}}已移至第 {{value2}} 位",

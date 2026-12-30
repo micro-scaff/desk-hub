@@ -68,6 +68,8 @@
   "moveUp2": "Move {{value1}} up",
   "moveDown": "Move down",
   "moveDown2": "Move {{value1}} down",
+  "favoriteTool": "Add “{{value1}}” to favorites",
+  "unfavoriteTool": "Remove “{{value1}}” from favorites",
   "removedFromFavorites": "Removed “{{value1}}” from favorites",
   "addedToFavorites": "Added “{{value1}}” to favorites",
   "movedToPosition": "{{value1}} moved to position {{value2}}",

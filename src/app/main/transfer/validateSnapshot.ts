@@ -61,7 +61,11 @@ function validateSettings(raw?: ISettings): ISettings {
   return parsed;
 }
 
-/** 使用各工具的原生校验规则，禁止以缺失或损坏的记录覆盖本机数据。 */
+/**
+ * 使用各工具的原生校验规则，禁止以缺失或损坏的记录覆盖本机数据。
+ * @param input 待验证的完整数据快照。
+ * @returns 通过校验的完整快照。
+ */
 export default function validateSnapshot(input: unknown): ISnapshot {
   const data = input as Partial<ISnapshot> | null;
 

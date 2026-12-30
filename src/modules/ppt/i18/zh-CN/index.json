@@ -1,0 +1,6 @@
+{
+  "outputFormat": "导出格式",
+  "toPdf": "转 PDF",
+  "toImages": "转图片",
+  "hint": "按原比例导出静态幻灯片，不包含动画和音视频。"
+}

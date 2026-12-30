@@ -35,20 +35,20 @@ export default function fur(id: string, d: string, box: TBox, flow: (x: number, 
     return `${x.toFixed(2)} ${y.toFixed(2)}`;
   };
 
-  for (let i = 0; i < width * height * 0.115; i++) {
+  for (let i = 0; i < width * height * 0.049; i++) {
     const x = left + random() * width;
 
     const y = top + random() * height;
 
-    const a = flow(x, y) + (random() - 0.5) * 0.62;
+    const a = flow(x, y) + (random() - 0.5) * 0.38;
 
-    const length = 0.7 + random() ** 3 * 4.7;
+    const length = 1.3 + random() ** 2 * 5.4;
 
     const dx = Math.cos(a) * length;
 
     const dy = Math.sin(a) * length;
 
-    const thickness = 0.12 + random() * 0.52;
+    const thickness = 0.24 + random() * 0.68;
 
     const mx = x + dx * 0.42;
 
@@ -62,5 +62,5 @@ export default function fur(id: string, d: string, box: TBox, flow: (x: number, 
   }
 
   return `<clipPath id="${id}"><path d="${d}"/></clipPath>
-    <g clip-path="url(#${id})"><path d="${paths[0]}" fill="#fffbcc" opacity=".35"/><path d="${paths[1]}" fill="#7a392d" opacity=".17"/></g>`;
+    <g clip-path="url(#${id})"><path d="${paths[0]}" fill="#fff8dc" opacity=".27"/><path d="${paths[1]}" fill="#763431" opacity=".105"/></g>`;
 }

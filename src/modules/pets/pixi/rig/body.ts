@@ -16,6 +16,12 @@ export default function body(parts: Record<string, IPart>, p: Record<string, num
 
   const torso = joint(root, 122 - 3 * run, 179 - 17 * run - 13 * stretch + 24 * rest + p.ParamBob, p.ParamPitch);
 
+  const seated = 1 - run - stretch - rest;
+
+  const raised = (dog ? 0.62 : 1) * run + 0.48 * stretch;
+
+  const lift = (dog ? 10 * run : 0) + 23 * raised;
+
   const tail: IPart = {
     columns: 6,
     rows: 11,
@@ -24,13 +30,14 @@ export default function body(parts: Record<string, IPart>, p: Record<string, num
 
       const wave = (dog ? 18 : 13) * p.ParamTail * t + (12 * p.ParamTailTip + 7 * p.ParamTailLag) * t * t;
 
-      const raised = (dog ? 0.62 : 1) * run + 0.48 * stretch;
+      // 坐姿的尾巴沿地面向外绕，转为侧身时逐渐提起，避免尾尖藏在脸后。
+      const curl = Math.sin(t * Math.PI);
 
-      const swing = wave + 9 * run + 13 * t * rest + raised * (-13 - 12 * Math.sin(t * Math.PI) + 10 * t);
+      const swing = wave + 10 * run + 11 * t * rest + raised * (-12 - 11 * curl + 10 * t) - seated * (9 * t + 3 * curl);
 
-      const lift = (dog ? 10 * run : 0) + 23 * raised;
+      const drop = seated * (19 + (dog ? 2 : 8) * t + 2 * curl) + 40 * t * rest;
 
-      return torso(x + swing, y + t * (40 * rest - 9 * p.ParamTail - lift) - Math.max(0, -x - 47) * run * 0.22);
+      return torso(x + swing, y + drop - t * (12 * p.ParamTail + lift) - Math.max(0, -x - 47) * run * 0.22);
     }
   };
 
@@ -41,9 +48,9 @@ export default function body(parts: Record<string, IPart>, p: Record<string, num
     ...tail,
     alpha: p.ParamStripes
   };
-  const width = 1 + 0.036 * breath + 0.19 * rest + 0.35 * run + 0.1 * grow + 0.28 * stretch;
+  const width = 1.04 + 0.022 * breath + 0.15 * rest + 0.34 * run + 0.1 * grow + 0.24 * stretch;
 
-  const height = 1 + 0.024 * breath - 0.35 * rest - 0.22 * run - 0.15 * stretch;
+  const height = 1.03 + 0.021 * breath - 0.4 * rest - 0.22 * run - 0.18 * stretch;
 
   const fur: IPart = {
     columns: 6,
@@ -51,7 +58,7 @@ export default function body(parts: Record<string, IPart>, p: Record<string, num
     point(x, y) {
       const tuck = 10 * Math.max(0, 1 - (x / 48) ** 2) * Math.max(0, y / 53) * (run + stretch);
 
-      return torso(x * width, y * height + breath - 3 * grow - tuck);
+      return torso(x * width + 6 * seated, y * height + breath - 3 * grow - tuck);
     }
   };
 
@@ -77,19 +84,31 @@ export default function body(parts: Record<string, IPart>, p: Record<string, num
     columns: 4,
     rows: 4,
     point(x, y) {
-      return torso(x * (0.87 + 0.13 * p.ParamFluff - 0.22 * (run + stretch)) + 7 + 35 * (run + stretch), y * (1 - 0.2 * rest) + 3 * breath);
+      return torso(x * (0.85 + 0.16 * p.ParamFluff - 0.22 * (run + stretch)) + 8 + 36 * (run + stretch), y * (1 - 0.2 * rest) + 3 + 2 * breath);
     }
   };
   parts.Ruff = parts.Chest_Bib;
   const ground = joint(undefined, 0, 0);
 
+  // 身体离地时地面阴影变小变淡，伸展和侧卧时铺开。
+  const spread = 0.83 + 0.16 * (run + stretch + rest) + 0.04 * grow + 0.006 * p.ParamJump;
+
   parts.Shadow = {
-    point: ground,
-    alpha: 0.87 + 0.012 * p.ParamJump
+    point: (x, y) => {
+      return [
+        128 + (x - 130) * spread,
+        237 + (y - 237) * (1 + 0.01 * p.ParamJump)
+      ];
+    },
+    alpha: 0.94 + 0.021 * p.ParamJump
   };
   parts.Bowl = {
     point: ground,
     alpha: p.ParamFeed
+  };
+  parts.BallShadow = {
+    point: joint(undefined, 186 + 44 * p.ParamBallX, 240, 0, 1 - 0.42 * p.ParamBallY),
+    alpha: p.ParamPlay * (0.85 - 0.72 * p.ParamBallY)
   };
   parts.Ball = {
     point: joint(undefined, 186 + 44 * p.ParamBallX, 222 - 85 * p.ParamBallY, 100 * (1 - p.ParamBallX)),

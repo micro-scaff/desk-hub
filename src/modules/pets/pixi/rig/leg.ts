@@ -33,29 +33,31 @@ export default function leg(parts: Record<string, IPart>, p: Record<string, numb
 
   const ground = near ? 228 : 219;
 
-  const seated = fore ? 132 + side * 22 : 124 + side * 51;
+  const seated = fore ? 130 + side * (dog ? 21 : 20) : 129 + side * 54;
 
   const footX = seated + (standing - seated) * run + travel;
 
-  const footY = (fore ? 227 : 218) * (1 - standingWeight) + ground * standingWeight - raised + (fore ? 1 : 6) * rest;
+  const floor = (fore ? 228 : 221) * (1 - standingWeight) + ground * standingWeight + (fore ? 0 : 3) * rest;
 
-  const shoulder = fore ? 130 + side * 23 : 123 + side * 36;
+  const footY = floor - raised;
+
+  const shoulder = fore ? 130 + side * 26 : 129 + side * 46;
 
   const push = fore ? 4 * (p[`ParamShoulder${id[1]}`] ?? 0) : 0;
 
-  const pivot = (fore ? 158 : 78) + side * 5 + 0.13 * travel + push;
+  const pivot = (fore ? 158 : 76) + side * 5 + 0.18 * travel + push;
 
   const bow = fore ? 137 + 16 * side : 77 + 9 * side;
 
   const hipX = shoulder * (1 - standingWeight) + pivot * run + bow * stretch;
 
-  const hipY = (fore ? 159 + 5 * run : 166 - 3 * run) + 27 * rest + p.ParamBob + (fore ? 23 : -15) * stretch;
+  const hipY = (fore ? 159 - 4 * run + 27 * rest : 184 - 31 * run + 9 * rest) + p.ParamBob + (fore ? 23 : -33) * stretch;
 
-  const reach = footX - 3 * standingWeight - hipX;
+  const reach = footX - 2 * standingWeight - hipX;
 
   const limb: IPart = {
     columns: 4,
-    rows: 11,
+    rows: 14,
     point(x, y) {
       const t = Math.max(0, Math.min(1, y / 63));
 
@@ -66,18 +68,27 @@ export default function leg(parts: Record<string, IPart>, p: Record<string, numb
       const hock = Math.sin(2 * Math.PI * t);
 
       const stride = fore
-        ? -knee * (11 + raised * 0.6)
-        : knee * (9 + raised * 0.2) + hock * ((dog ? 4 : 3.4) + travel * 0.03 + raised * 0.11);
+        ? -knee * (13 + raised * 0.72)
+        : knee * (12 + raised * 0.34) + hock * ((dog ? 5 : 4) + travel * 0.04 + raised * 0.08);
 
-      const sit = mid * ((fore ? -1 : 1) * (3 + raised * 0.31) + (fore ? 0 : side * 10));
+      // 坐姿的肘部略向外，腕部内收。拍球时先屈肘再伸掌。
+      const sit = fore ? side * (1.4 * hock + mid) - raised * 0.21 * mid : side * 2 * mid;
 
       const bend = run * stride + stretch * (fore ? -4 * mid : 8 * knee + 5 * hock) + (1 - standingWeight) * sit;
 
-      const taper = fore ? 0.13 * t : 0.12 + 0.44 * t;
+      // 蹲坐时后腿折叠，膝部最宽。站起时沿足跟逐渐收细。
+      const haunch = 1.24 - 0.2 * t + 0.73 * Math.exp(-(((t - 0.61) / 0.23) ** 2));
 
-      const width = ((fore ? 1 : 1.39) - taper * standingWeight) * (1 + 0.07 * grow + (dog ? 0.05 * run : 0));
+      const width = fore ? 1.05 - 0.28 * t * standingWeight : haunch * (1 - standingWeight) + (1.36 - 0.6 * t) * standingWeight;
 
-      return root(hipX + reach * t + bend + x * width, hipY + ((footY - 3 * standingWeight - hipY) * y) / 63 - (x * reach * mid * standingWeight) / 120);
+      const thickness = width * (1 + 0.06 * grow + (dog ? 0.04 * run : 0));
+
+      // 落脚时腕部收向足跟，避免小腿在脚掌处形成直角。
+      const ankle = reach * (t - 0.12 * mid * t * standingWeight);
+
+      const round = fore ? 0 : Math.min(0, y) * 0.56 * (1 - standingWeight);
+
+      return root(hipX + ankle + bend + x * thickness, hipY + ((footY - hipY) * y) / 63 + round - (x * reach * mid * standingWeight) / 155);
     }
   };
 
@@ -101,14 +112,16 @@ export default function leg(parts: Record<string, IPart>, p: Record<string, numb
     };
   }
 
-  const paw = joint(root, footX, footY, p[`ParamTilt${id}`] ?? 0, 1 - (dog ? 0.15 : 0.19) * standingWeight);
+  const spread = side * (fore ? 3 : 15) * (1 - standingWeight);
+
+  const paw = joint(root, footX, footY, (p[`ParamTilt${id}`] ?? 0) + spread, 1 - (dog ? 0.15 : 0.19) * standingWeight);
 
   // 压缩以脚底为轴心，不改变着地期间的水平位移。
-  const squash = (dog ? 0.1 : 0.15) * standingWeight + 0.1 * pressure + 0.1 * stretch;
+  const squash = (dog ? 0.12 : 0.16) * standingWeight + 0.1 * pressure + 0.1 * stretch;
 
   const toes: IPart = {
     point: (x, y) => {
-      return paw(x + 0.12 * y * standingWeight, y + (13 - y) * squash);
+      return paw(x + (0.18 * y + 1) * standingWeight, y + (14 - y) * squash);
     }
   };
 
@@ -127,7 +140,7 @@ export default function leg(parts: Record<string, IPart>, p: Record<string, numb
     alpha: fore ? Math.max(Math.abs(p.ParamRoll), near ? 0 : p.ParamReach) : 1 - standingWeight
   };
   parts[`Contact${id}`] = {
-    point: joint(undefined, footX, ground + 10),
-    alpha: standingWeight * (1 - raised / 26) * (near ? 0.9 : 0.5)
+    point: joint(undefined, footX, floor + 13 - 2 * standingWeight),
+    alpha: Math.max(0, 1 - (raised - p.ParamJump) / 18) * (0.68 + (near ? 0.22 : -0.18) * standingWeight)
   };
 }

@@ -10,6 +10,7 @@ import {
   join
 } from "node:path";
 
+import actor from "@/modules/pets/pixi/motion/actor";
 import createRig from "@/modules/pets/pixi/rig/createRig";
 import preset from "@/shared/avatar/config/preset";
 import type IAvatarProps from "@/shared/avatar/IAvatarProps";
@@ -64,7 +65,15 @@ async function generate(kind: IAvatarProps["kind"]): Promise<void> {
 
   const batch = createRig(kind, manifest);
 
-  batch.update({}, colors, false);
+  const still = actor().advance({
+    kind,
+    pose: "idle",
+    stage: 0,
+    scene: "desktop",
+    reduced: true
+  }, 0);
+
+  batch.update(still, colors, false);
   mkdirSync(folder, {
     recursive: true
   });

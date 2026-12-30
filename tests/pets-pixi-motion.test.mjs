@@ -258,6 +258,29 @@ test("玩耍蓄力后腾空伸爪拨球，落地后球再反弹；侧卧交替�
   assert.ok(sample("stretch", 1.5).ParamStepFR > sample("stretch", 0).ParamStepFR);
 });
 
+test("同屏待机时小狗侧耳收舌，猫咪慢眨眼，两者喂食时合眼再睁开", () => {
+  const listen = sample("idle", 2.3, dog);
+
+  assert.equal(listen.ParamTongue, 0);
+  assert.ok(listen.ParamAngleZ > 7 && listen.ParamEarR > listen.ParamEarL);
+  assert.ok(sample("idle", 4, dog).ParamTongue > 0);
+  assert.equal(sample("idle", 7.21, cat).ParamEyeLOpen, 0);
+  assert.equal(sample("idle", 7.21, dog).ParamEyeLOpen, 1);
+
+  for (const pet of [
+    cat,
+    dog
+  ]) {
+    const lick = sample("feed", 0.8, pet);
+
+    const raised = sample("feed", 1.2, pet);
+
+    assert.equal(lick.ParamEyeLOpen + lick.ParamEyeROpen, 0);
+    assert.ok(raised.ParamHeadY < lick.ParamHeadY);
+    assert.equal(raised.ParamEyeLOpen + raised.ParamEyeROpen, 2);
+  }
+});
+
 test("玩耍中断时小球停在末帧位置淡出", () => {
   const {
     advance

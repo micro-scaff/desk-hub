@@ -37,7 +37,7 @@ export default function stride(input: IAvatarProps, time: number): Record<string
     ParamBob: bob,
     ParamPitch: gait.pitch * (dog ? 58 : 38),
     ParamHeadY: (dog ? 12 : 15) + gait.head * (dog ? 0.96 : 0.62),
-    ParamHeadX: (dog ? 33 : 34) + motion.stride * 1.05,
+    ParamHeadX: (dog ? 29 : 34) + motion.stride * 1.05,
     ParamHeadScale: dog ? 0.8 : 0.84,
     ParamAngleX: dog ? 0.86 : 1,
     ParamAngleY: 0.025 * bob,

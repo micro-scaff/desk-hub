@@ -1,20 +1,13 @@
-/** 维护每个工具在导航中的图标。 */
 import {
   BadgeCheck,
   CalendarDays,
   ContactRound,
   EyeOff,
-  FileBadge,
   FileImage,
-  FileOutput,
-  FileSpreadsheet,
   FileText,
   FileType2,
-  Files,
   FolderPen,
   IdCard,
-  ImageDown,
-  Images,
   ListChecks,
   PanelsTopLeft,
   PawPrint,
@@ -23,7 +16,6 @@ import {
   Scan,
   ScanLine,
   ScanText,
-  Scissors,
   ScrollText,
   Signature,
   Stamp,
@@ -38,6 +30,9 @@ import type {
   TToolId
 } from "@/shared/contracts/tools";
 
+/**
+ * 每个工具在导航中的图标。
+ */
 const icons: Record<TToolId, LucideIcon> = {
   "screenshot": ScanLine,
   "scroll": ScrollText,
@@ -48,17 +43,10 @@ const icons: Record<TToolId, LucideIcon> = {
   "stitch": PanelsTopLeft,
   "scan": Scan,
   "signature": Signature,
-  "word-pdf": FileOutput,
-  "word-images": Images,
-  "ppt-images": Presentation,
-  "pdf-images": ImageDown,
   "images-pdf": FileImage,
-  "pdf-merge": Files,
-  "pdf-split": Scissors,
-  "pdf-watermark": FileBadge,
-  "pdf-text": FileText,
-  "pdf-word": FileType2,
-  "pdf-excel": FileSpreadsheet,
+  "word": FileType2,
+  "ppt": Presentation,
+  "pdf": FileText,
   "rename": FolderPen,
   "text-clean": RemoveFormatting,
   "text-extract": TextSearch,

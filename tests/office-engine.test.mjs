@@ -22,9 +22,6 @@ import convertOffice from "@/shared/office/main/convertOffice";
 import findOffice from "@/shared/office/main/findOffice";
 import runOffice from "@/shared/office/main/runOffice";
 import saveOutput from "@/shared/office/main/saveOutput";
-import {
-  filterTools
-} from "@/shared/contracts/tools";
 
 import downloadOffice from "../scripts/office/download.ts";
 import officeRelease from "../scripts/office/release.ts";
@@ -41,19 +38,6 @@ function temporary(t) {
 
   return folder;
 }
-
-test("文档工具可按 Word、PPT 和完整的 PowerPoint 名称搜索", () => {
-  assert.deepEqual(filterTools("word转")[0].ids, [
-    "word-pdf",
-    "word-images"
-  ]);
-  assert.deepEqual(filterTools("PowerPoint 转图")[0].ids, [
-    "ppt-images"
-  ]);
-  assert.deepEqual(filterTools("ppt转图")[0].ids, [
-    "ppt-images"
-  ]);
-});
 
 test("Mac、Windows 双架构和 Win7 分别选择带固定摘要和源码地址的内置引擎", () => {
   const releases = [

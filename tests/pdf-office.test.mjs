@@ -7,9 +7,9 @@ import {
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import writeExcel from "@/modules/pdf-excel/services/writeExcel";
-import tableLayout from "@/modules/pdf-excel/utils/tableLayout";
-import writeWord from "@/modules/pdf-word/services/writeWord";
+import writeExcel from "@/modules/pdf/excel/services/writeExcel";
+import tableLayout from "@/modules/pdf/excel/utils/tableLayout";
+import writeWord from "@/modules/pdf/word/services/writeWord";
 import {
   normalizeText,
   textRows

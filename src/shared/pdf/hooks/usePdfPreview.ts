@@ -37,10 +37,11 @@ interface IPage {
  * 缓存源页并按手动方向生成预览，让水印编辑器使用无水印的旋转页。
  * @param item 队列条目
  * @param page 从一开始的源页码
+ * @param active 是否为当前可见操作
  * @param decorate 叠加内容的绘制函数
  * @returns 当前画布、加载状态和编辑底图
  */
-export default function usePdfPreview(item: IQueueItem, page: number, decorate?: (context: CanvasRenderingContext2D, page: number) => void): IPreview {
+export default function usePdfPreview(item: IQueueItem, page: number, active: boolean, decorate?: (context: CanvasRenderingContext2D, page: number) => void): IPreview {
   const [
     preview,
     setPreview
@@ -86,6 +87,10 @@ export default function usePdfPreview(item: IQueueItem, page: number, decorate?:
   const sourceRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    if (!active || preview?.page === page) {
+      return;
+    }
+
     const controller = new AbortController();
 
     previewPage(item.file, page, controller.signal).then(image => {
@@ -110,6 +115,8 @@ export default function usePdfPreview(item: IQueueItem, page: number, decorate?:
     };
   }, [
     item.file,
+    active,
+    preview?.page,
     page
   ]);
 

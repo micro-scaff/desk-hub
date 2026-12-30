@@ -1,5 +1,6 @@
 import type {
-  JSX
+  JSX,
+  ReactNode
 } from "react";
 
 import {
@@ -14,12 +15,11 @@ import {
 import DocumentFiles from "../DocumentFiles/DocumentFiles";
 import OfficeOptions from "../OfficeOptions/OfficeOptions";
 import {
-  useOfficeEngine,
-  useOfficeJob
+  useOfficeEngine
 } from "../../hooks";
 import type {
-  TOfficeSource,
-  IOfficeOutput
+  IOfficeJob,
+  TOfficeSource
 } from "../../types";
 
 interface IOfficeProps {
@@ -27,7 +27,9 @@ interface IOfficeProps {
   title: string;
   source: TOfficeSource;
   hint: string;
-  output: IOfficeOutput;
+  job: IOfficeJob;
+  images: boolean;
+  headerExtra?: ReactNode;
 }
 
 /**
@@ -37,23 +39,24 @@ interface IOfficeProps {
  * @param props.title 工具名称。
  * @param props.source 输入类型。
  * @param props.hint 针对当前格式的提示。
- * @param props.output 导出策略。
+ * @param props.job 文件队列、选页和导出操作。
+ * @param props.images 是否显示图片导出选项。
+ * @param props.headerExtra 标题旁的功能切换控件。
  * @returns 带文件队列和处理选项的文档工作区。
  */
 export default function OfficeWorkspace({
-  active, title, source, hint, output
+  active, title, source, hint, job, images, headerExtra
 }: IOfficeProps): JSX.Element {
-  const job = useOfficeJob(source, output);
-
   const pdf = source === "PDF";
 
   const engine = useOfficeEngine(active && !pdf);
 
-  const label = t(output.kind === "pdf" ? "common:exportPdf" : "common:exportImages");
+  const label = t(images ? "common:exportImages" : "common:exportPdf");
 
   return (
     <ImageWorkspace
       title={title}
+      headerExtra={headerExtra}
       sidebar
       status={(
         <span role="status">
@@ -84,7 +87,7 @@ export default function OfficeWorkspace({
 
       <OfficeOptions
         detail={pdf ? undefined : engine?.detail ?? t("common:checkingLibreOffice")}
-        images={output.kind === "images"}
+        images={images}
         hint={hint}
         job={job} />
     </ImageWorkspace>

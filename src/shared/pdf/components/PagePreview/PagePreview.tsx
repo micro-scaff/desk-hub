@@ -20,28 +20,36 @@ import {
   usePdfPreview
 } from "../../hooks";
 import type {
-  IQueueItem
+  IQueueItem,
+  TPdfJob
 } from "../../types";
-import type usePdfJob from "../../hooks/usePdfJob";
 import PageRotation from "./PageRotation";
 import styles from "./PagePreview.module.css";
 
 interface IPreviewProps {
+  active: boolean;
   item: IQueueItem;
-  rotation?: ReturnType<typeof usePdfJob>;
+  rotation?: Exclude<TPdfJob, { input: "images" }>;
   decorate?: (context: CanvasRenderingContext2D, page: number) => void;
   controls?: (preview: ReturnType<typeof usePdfPreview>) => ReactNode;
 }
 
-export default function PagePreview({
-  item, decorate, controls, rotation
-}: IPreviewProps): JSX.Element {
+/**
+ * 在可见时渲染当前 PDF 页，保留切换前的页码和旋转设置。
+ * @param props 文档、可见性及当前操作提供的预览控件。
+ * @returns 页面画布和翻页控件。
+ */
+export default function PagePreview(props: IPreviewProps): JSX.Element {
+  const {
+    active, item, decorate, controls, rotation
+  } = props;
+
   const [
     page,
     setPage
   ] = useState(1);
 
-  const preview = usePdfPreview(item, page, decorate);
+  const preview = usePdfPreview(item, page, active, decorate);
 
   const {
     canvas, failed

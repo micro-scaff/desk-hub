@@ -1,0 +1,6 @@
+{
+  "outputFormat": "Export format",
+  "toPdf": "To PDF",
+  "toImages": "To images",
+  "hint": "Missing original document fonts may affect pagination. Review the preview first."
+}

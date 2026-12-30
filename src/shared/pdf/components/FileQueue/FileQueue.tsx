@@ -1,12 +1,10 @@
-import {
-  useState
-} from "react";
 import type {
   JSX,
   ReactNode
 } from "react";
 
 import t from "@/i18";
+import DocumentFiles from "@/shared/office/components/DocumentFiles/DocumentFiles";
 import {
   FileArea
 } from "@/shared/components";
@@ -15,43 +13,47 @@ import {
 } from "@/shared/hooks/useImagePaste";
 
 import type {
-  usePdfJob
-} from "../../hooks";
+  TPdfJob
+} from "../../types";
 import PagePreview from "../PagePreview/PagePreview";
 import FileRow from "../FileRow/FileRow";
 import styles from "./FileQueue.module.css";
 
 interface IQueueProps {
   active: boolean;
-  job: ReturnType<typeof usePdfJob>;
+  job: TPdfJob;
   children?: ReactNode;
 }
 
-export default function FileQueue({
-  active, job, children
-}: IQueueProps): JSX.Element {
+/**
+ * 共享 PDF 的文档切换器，合并和图片转 PDF 使用可重排列表。
+ * @param props 操作、可见性和自定义预览。
+ * @returns 文件导入及预览区域。
+ */
+export default function FileQueue(props: IQueueProps): JSX.Element {
+  const {
+    active, job, children
+  } = props;
+
   const {
     items, add, busy, update, setError
   } = job;
 
-  const [
-    selected,
-    setSelected
-  ] = useState("");
+  const documents = job.input === "images" ? undefined : job.documents;
 
   const merging = job.input === "pdfs";
 
   const current = items.find(item => {
-    return item.id === selected;
+    return item.id === documents?.current?.id;
   }) ?? items[0];
 
-  if (merging && current && current.id !== selected) {
-    setSelected(current.id);
+  function select(id: string): void {
+    documents?.select(items.findIndex(item => {
+      return item.id === id;
+    }));
   }
 
   const images = job.input === "images";
-
-  const multiple = job.input !== "pdf";
 
   const {
     paste
@@ -67,7 +69,19 @@ export default function FileQueue({
     ]);
   }, setError);
 
-  const hint = images ? t("common:supportsPNGJPGAndWebP") : (t((multiple) ? "common:addAtLeastTwoPDFsReorderingIsSupported" : "common:processOnePDFAtATimeFilesAre"));
+  if (job.input === "pdf") {
+    return (
+      <DocumentFiles
+        job={job.documents}
+        active={active}
+        source="PDF"
+        ready>
+        {children}
+      </DocumentFiles>
+    );
+  }
+
+  const hint = t(images ? "common:supportsPNGJPGAndWebP" : "common:addAtLeastTwoPDFsReorderingIsSupported");
 
   return (
     <FileArea
@@ -75,7 +89,7 @@ export default function FileQueue({
       disabled={busy || !active}
       onFiles={add}
       paste={images ? paste : undefined}
-      multiple={multiple}
+      multiple
       hint={hint}
       clear={items.length > 1 ? () => {
         update([]);
@@ -84,13 +98,12 @@ export default function FileQueue({
         <>
           <ol
             className={styles.list}
-            data-merging={merging}
-            data-multiple={multiple}>
+            data-merging={merging}>
             {items.map((item, index) => {
               return (
                 <FileRow
                   key={item.id}
-                  select={merging ? setSelected : undefined}
+                  select={merging ? select : undefined}
                   active={merging && item === current}
                   index={index}
                   images={images}
@@ -104,11 +117,10 @@ export default function FileQueue({
           {merging && (
             <PagePreview
               key={current.id}
+              active={active}
               item={current}
               rotation={job} />
           )}
-
-          {children}
         </>
       )}
     </FileArea>

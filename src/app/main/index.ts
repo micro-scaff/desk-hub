@@ -140,7 +140,7 @@ function initializeApp(): void {
         enabled
       } = settings.getSettings();
 
-      return enabled[id] || (id === "ocr" && (enabled["pdf-text"] || enabled["pdf-word"] || enabled["pdf-excel"]));
+      return enabled[id] || (id === "ocr" && enabled.pdf);
     });
     const captureService = registerCaptureTools(main, {
       prepareForCapture: pets.prepareForCapture,

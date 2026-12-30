@@ -1,15 +1,12 @@
 .list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  flex: 1;
   align-content: start;
   margin: 0;
   padding: 0;
-  gap: 8px;
-}
-
-.list[data-multiple="true"] {
-  flex: 1;
   overflow: auto;
+  gap: 8px;
 }
 
 .list[data-merging="true"] {

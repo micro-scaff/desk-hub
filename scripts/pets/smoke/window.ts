@@ -89,14 +89,25 @@ app.whenReady().then(async () => {
 
       let gray = 0;
 
+      let margin = size;
+
       for (let i = 0; i < size * size; i++) {
-        const offset = ((2 * Math.floor(i / size) + side) * size + i % size) * 4;
+        const x = i % size;
+
+        const y = Math.floor(i / size);
+
+        const offset = ((2 * y + side) * size + x) * 4;
+
+        if (rgba[offset + 3] > 64) {
+          margin = Math.min(margin, x, y, size - 1 - x, size - 1 - y);
+        }
 
         area += Number(rgba[offset + 3] > 24);
         gray += Number(rgba[offset + 3] > 224 && rgba[offset + 2] - rgba[offset] > 10);
       }
 
       assert.ok(area > 0.1 * size * size && area < 0.85 * size * size, `${name} 第 ${side + 1} 格内容缺失或窗口不透明`);
+      assert.ok(margin >= 2, `${name} 第 ${side + 1} 格角色或道具贴边`);
 
       // 灰色草稿主毛色偏蓝，慢加载时只绘制一帧，截图就是实际首帧。
       if ([

@@ -14,7 +14,7 @@ import {
   setImmediate
 } from "node:timers/promises";
 
-import tableLayout from "@/modules/pdf-excel/utils/tableLayout";
+import tableLayout from "@/modules/pdf/excel/utils/tableLayout";
 import {
   exportOffice,
   imageOutput,

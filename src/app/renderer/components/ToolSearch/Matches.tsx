@@ -16,6 +16,7 @@ import type {
   toolGroups
 } from "@/shared/contracts/tools";
 
+import type ISearchProps from "./ISearchPropsToolSearch";
 import ToolRow from "./ToolRow";
 import useFavoriteDrag from "../../hooks/useFavoriteDrag";
 import styles from "./Matches.module.css";
@@ -27,26 +28,23 @@ interface IProps {
   manage: boolean;
   searching: boolean;
   empty: boolean;
-  select: (id: TToolId) => void;
+  select: ISearchProps["select"];
   edit: (id: TToolId, step: -1 | 0 | 1) => void;
   reorder: (source: TToolId, target: TToolId) => void;
   browse: () => void;
   settings: () => void;
 }
 
-export default function Matches({
-  groups,
-  page,
-  favorites,
-  manage,
-  searching,
-  empty,
-  select,
-  edit,
-  reorder,
-  settings,
-  browse
-}: IProps): React.JSX.Element {
+/**
+ * 按分类显示工具搜索结果。
+ * @param props 工具分组、搜索状态和收藏操作。
+ * @returns 工具结果列表或无匹配提示。
+ */
+export default function Matches(props: IProps): React.JSX.Element {
+  const {
+    groups, page, favorites, manage, searching, empty, select, edit, reorder, settings, browse
+  } = props;
+
   const listRef = useRef<HTMLDivElement>(null);
 
   const focusRef = useRef<number | undefined>(undefined);

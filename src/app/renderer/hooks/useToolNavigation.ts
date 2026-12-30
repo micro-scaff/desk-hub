@@ -36,6 +36,11 @@ interface IToolNavigation {
   extract: (blob: Blob) => void;
 }
 
+/**
+ * 协调主窗口、搜索和托盘导航，保留各工具的编辑状态。
+ * @param enabled 当前工具开关。
+ * @returns 页面状态和导航操作。
+ */
 export function useToolNavigation(enabled: ISettings["enabled"]): IToolNavigation {
   const visible = toolIds.filter(id => {
     return enabled[id];
@@ -81,7 +86,7 @@ export function useToolNavigation(enabled: ISettings["enabled"]): IToolNavigatio
     setExpanded
   ] = useState(false);
 
-  const navigate = useCallback((next: TPage, section?: ISettingsEntry["section"]) => {
+  const navigate = useCallback<IToolNavigation["navigate"]>((next, section) => {
 
     // 托盘和识别也可以再次打开同一页，不应让工具箱挡住新的结果。
     setExpanded(false);
@@ -122,7 +127,11 @@ export function useToolNavigation(enabled: ISettings["enabled"]): IToolNavigatio
   useEffect(() => {
     const api = window.deskHub;
 
-    const removeNavigate = api.onNavigate(navigate);
+    const removeNavigate = api.onNavigate(page => {
+      if (page === "settings" || toolIds.includes(page)) {
+        navigate(page);
+      }
+    });
 
     const removeExtract = api.onExtract(bytes => {
       return extract(new Blob([

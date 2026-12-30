@@ -21,7 +21,7 @@ import styles from "./Illustration.module.css";
 const samples = [
   "screenshot",
   "calendar",
-  "pdf-merge",
+  "pdf",
   "notes",
   "ocr",
   "pets"

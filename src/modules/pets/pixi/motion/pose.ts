@@ -1,6 +1,7 @@
 import type IAvatarProps from "@/shared/avatar/IAvatarProps";
 import poseFrame from "@/shared/avatar/poseFrame";
 
+import idle from "./idle";
 import stride from "./stride";
 
 /**
@@ -15,8 +16,6 @@ export default function pose(input: IAvatarProps, time: number): Record<string, 
   }
 
   const dog = input.kind === "dog";
-
-  const m = poseFrame(input.pose, time);
 
   const beat = time * Math.PI * 2;
 
@@ -34,6 +33,8 @@ export default function pose(input: IAvatarProps, time: number): Record<string, 
 
   switch (input.pose) {
     case "rest": {
+      const m = poseFrame(input.pose, time);
+
       const side = Math.abs(m.roll);
 
       return {
@@ -61,7 +62,7 @@ export default function pose(input: IAvatarProps, time: number): Record<string, 
       };
     }
     case "pet": {
-      const rub = m.nuzzle;
+      const rub = poseFrame(input.pose, time).nuzzle;
 
       return {
         ...ambient,
@@ -77,13 +78,16 @@ export default function pose(input: IAvatarProps, time: number): Record<string, 
       };
     }
     case "feed": {
+      const m = poseFrame(input.pose, time);
+
       const swallow = Math.max(0, (0.78 - m.nod) / 0.21);
 
-      const open = 0.95 - 0.37 * m.lick - 0.62 * swallow;
+      // 舔到食物时合眼，抬头吞咽后再睁开。
+      const open = Math.max(0, 1 - 1.6 * m.lick - 1.25 * swallow);
 
       return {
         ParamFeed: 1,
-        ParamHeadY: -5 + 62 * m.nod + input.stage * 2,
+        ParamHeadY: -5 + 54 * m.nod + input.stage * 2.5,
         ParamHeadX: -2,
         ParamHeadScale: 0.91,
         ParamAngleY: 0.82 * m.nod,
@@ -101,6 +105,8 @@ export default function pose(input: IAvatarProps, time: number): Record<string, 
       };
     }
     case "play": {
+      const m = poseFrame(input.pose, time);
+
       const jump = time % 1;
 
       const reach = Math.sin(Math.PI * Math.min(1, Math.max(0, (jump - 0.16) / 0.52))) ** 2;
@@ -168,22 +174,7 @@ export default function pose(input: IAvatarProps, time: number): Record<string, 
       };
     }
     default: {
-      const turn = poseFrame("idle", Math.max(0, time - 0.16)).gaze;
-
-      return {
-        ...ambient,
-        ParamEyeLOpen: m.open,
-        ParamEyeROpen: poseFrame("idle", time + 0.026).open,
-        ParamEyeBallX: m.gaze,
-        ParamEyeBallY: -0.28 * m.gaze,
-        ParamAngleX: turn * 0.68,
-        ParamAngleY: breath * 0.15,
-        ParamHeadX: turn * 4,
-        ParamHeadY: -breath * 1.8,
-        ParamAngleZ: turn * 4 + breath * 2,
-        ParamEarL: m.ear * 6,
-        ParamEarR: 0.7 * Math.sin(time * 23) * Math.max(0, 1 - Math.abs(time % 7 - 5.85) * 4)
-      };
+      return idle(dog, time, ambient);
     }
   }
 }

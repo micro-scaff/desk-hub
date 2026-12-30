@@ -1,0 +1,6 @@
+{
+  "outputFormat": "Export format",
+  "toPdf": "To PDF",
+  "toImages": "To images",
+  "hint": "Export static slides at their original proportions, without animations, audio or video."
+}

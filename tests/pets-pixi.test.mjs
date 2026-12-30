@@ -343,6 +343,49 @@ for (const kind of [
     assert.ok(low.head > begin.head + 20 && low.chest > begin.chest);
   });
 
+  test(`${kind} 腾空时宠物和小球的投影留在地面，落地时投影加深`, () => {
+    const rig = createRig(kind, atlas);
+
+    const play = {
+      ...input,
+      pose: "play"
+    };
+
+    const animation = actor();
+
+    function shadows(delta) {
+      rig.update(animation.advance(play, delta), coat, false);
+
+      return [
+        "Shadow",
+        "BallShadow"
+      ].map(id => {
+        const vertices = layer(rig, id);
+
+        return {
+          opacity: vertices[7],
+          center: (vertices[1] + vertices[17]) / 2
+        };
+      });
+    }
+
+    animation.advance(play, 0);
+    const air = shadows(0.42);
+
+    const ground = shadows(0.5);
+
+    for (const [
+      index,
+      shadow
+    ] of air.entries()) {
+      assert.ok(shadow.opacity > 0 && shadow.opacity < ground[index].opacity);
+      assert.ok(Math.abs(ground[index].center - shadow.center) < 1);
+    }
+
+    rig.update(idle, coat, false);
+    assert.equal(layer(rig, "BallShadow")[7], 0);
+  });
+
   test(`${kind} 的分区染色只更新目标图层，关闭局部颜色后沿用底毛`, () => {
     const rig = createRig(kind, atlas);
 

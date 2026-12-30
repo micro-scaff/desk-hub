@@ -1,0 +1,81 @@
+.workspace {
+  display: grid;
+  grid-template-columns: clamp(136px, 13vw, 158px) minmax(0, 1fr);
+  height: 100%;
+  min-height: 490px;
+}
+
+.workspace:lang(en) {
+  grid-template-columns: clamp(146px, 13vw, 158px) minmax(0, 1fr);
+}
+
+.panel {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.menu {
+  padding: var(--page-padding) 10px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  overflow-y: auto;
+}
+
+.menu h2 {
+  display: flex;
+  align-items: center;
+  padding-inline: 10px;
+  min-height: 36px;
+  font-size: 16px;
+}
+
+.menu h3 {
+  margin: 21px 0 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  padding-inline: 10px;
+}
+
+.menu button {
+  display: flex;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: var(--control-radius);
+  width: 100%;
+  min-height: 39px;
+  font-size: 14px;
+  text-align: left;
+  gap: 8px;
+}
+
+.menu button + button {
+  margin-top: 3px;
+}
+
+.menu button:hover:enabled {
+  background: var(--hover);
+}
+
+.menu button[aria-current="page"] {
+  background: var(--accent-soft);
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.menu button svg {
+  flex: none;
+}
+
+@media (width <= 1050px) {
+  .workspace {
+    grid-template-columns: 125px minmax(0, 1fr);
+  }
+
+  .menu button {
+    padding-inline: 7px;
+    font-size: 13px;
+    gap: 6px;
+  }
+}

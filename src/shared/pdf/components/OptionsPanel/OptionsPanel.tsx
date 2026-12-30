@@ -10,8 +10,8 @@ import {
 import t from "@/i18";
 
 import type {
-  usePdfJob
-} from "../../hooks";
+  TPdfJob
+} from "../../types";
 import styles from "./OptionsPanel.module.css";
 
 interface IOptionsProps {
@@ -19,14 +19,21 @@ interface IOptionsProps {
   hint: string;
   ocr?: boolean;
   children?: ReactNode;
-  job: ReturnType<typeof usePdfJob>;
+  job: TPdfJob;
 }
 
-export default function OptionsPanel({
-  title = t("common:processingOptions"), hint, ocr, job, children
-}: IOptionsProps): JSX.Element {
+/**
+ * 单份 PDF 显示页码与识别选项，多文件操作显示总页数。
+ * @param props 当前文件、操作说明和扩展选项。
+ * @returns 操作选项面板。
+ */
+export default function OptionsPanel(props: IOptionsProps): JSX.Element {
   const {
-    items, options, busy, edit
+    title = t("common:processingOptions"), hint, ocr, job, children
+  } = props;
+
+  const {
+    items, busy
   } = job;
 
   let total = 0;
@@ -58,11 +65,11 @@ export default function OptionsPanel({
           <input
             aria-label={t("common:pageRange")}
             type="text"
-            disabled={busy}
-            value={options.range}
+            disabled={busy || items.length === 0}
+            value={job.options.range}
             placeholder={t("common:allPagesEG135")}
             onChange={event => {
-              return edit({
+              return job.edit({
                 range: event.target.value
               });
             }} />
@@ -76,14 +83,14 @@ export default function OptionsPanel({
         </strong>
       )}
 
-      {ocr && (
+      {ocr && job.input === "pdf" && (
         <label className={styles.check}>
           <input
             type="checkbox"
-            disabled={busy}
-            checked={options.scan}
+            disabled={busy || items.length === 0}
+            checked={job.options.scan}
             onChange={event => {
-              return edit({
+              return job.edit({
                 scan: event.target.checked
               });
             }} />

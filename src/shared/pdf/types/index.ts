@@ -8,3 +8,4 @@ export type { default as ITextRun } from "./ITextRun";
 export type { default as ICell } from "./ICell";
 export type { default as ITextLayout } from "./ITextLayout";
 export type { default as IPdfOptions } from "./IPdfOptions";
+export type { default as TPdfJob } from "./TPdfJob";

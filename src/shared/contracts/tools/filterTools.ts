@@ -1,6 +1,7 @@
 import groupLabel from "@/i18/groupLabel";
 import resources from "@/i18/resources";
 
+import documentActions from "./documentActions";
 import toolGroups from "./toolGroups";
 import toolNames from "./toolNames";
 import type TToolId from "./TToolId";
@@ -34,15 +35,6 @@ const aliases: Partial<Record<TToolId, string[]>> = {
     "证件照换底",
     "换背景"
   ],
-  "pdf-images": [
-    "pdf转png",
-    "pdf转jpg",
-    "pdf转jpeg",
-    "pdf转长图",
-    "pdftopng",
-    "pdftojpg",
-    "pdftojpeg"
-  ],
   "text-clean": [
     "去重",
     "去空行",
@@ -63,7 +55,7 @@ const aliases: Partial<Record<TToolId, string[]>> = {
 };
 
 function normalize(value: string): string {
-  return value.replaceAll(/\s/g, "").toLowerCase();
+  return value.replaceAll(/\s/g, "").toLowerCase().replace("powerpoint", "ppt");
 }
 
 /**
@@ -73,7 +65,7 @@ function normalize(value: string): string {
  * @returns 包含匹配工具的分类列表。
  */
 export default function filterTools(query: string, visible?: TToolId[]): typeof toolGroups {
-  const filter = normalize(query).replace("代办", "待办").replace("pdf文档", "文档处理").replace("powerpoint", "ppt");
+  const filter = normalize(query).replace("代办", "待办");
 
   return toolGroups.map(({
     label, ids
@@ -83,6 +75,10 @@ export default function filterTools(query: string, visible?: TToolId[]): typeof 
       ids: ids.filter(id => {
         if (visible && !visible.includes(id)) {
           return false;
+        }
+
+        if (Object.hasOwn(documentActions, filter)) {
+          return id === filter;
         }
 
         const terms = [

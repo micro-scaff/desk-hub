@@ -121,13 +121,22 @@ export default async function atlas(artwork: ILayer[], colors: ICoat): Promise<I
 
   const source = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" stroke-linecap="round" stroke-linejoin="round"><defs>
     ${defs}
-    <linearGradient id="cream" x2="0" y2="1"><stop stop-color="#fff8eb" stop-opacity=".38"/><stop offset=".51" stop-color="#fff8eb" stop-opacity=".92"/><stop offset="1" stop-color="#ffebd6" stop-opacity=".82"/></linearGradient>
-    <linearGradient id="shade" x2=".12" y2="1"><stop stop-color="#fff9d5" stop-opacity=".48"/><stop offset=".42" stop-color="#fff9ec" stop-opacity="0"/><stop offset=".78" stop-color="#bf562d" stop-opacity=".08"/><stop offset="1" stop-color="#7b3340" stop-opacity=".34"/></linearGradient>
+    <linearGradient id="cream" x2=".08" y2="1"><stop stop-color="#fffaed" stop-opacity=".72"/><stop offset=".6" stop-color="#fff9ed" stop-opacity=".98"/><stop offset="1" stop-color="#ffebd6" stop-opacity=".88"/></linearGradient>
+    <linearGradient id="shade" x2=".12" y2="1"><stop stop-color="#fff2c8" stop-opacity=".46"/><stop offset=".45" stop-color="#fff9ec" stop-opacity="0"/><stop offset=".76" stop-color="#c75830" stop-opacity=".11"/><stop offset="1" stop-color="#843d46" stop-opacity=".32"/></linearGradient>
+    <radialGradient id="velvet" cx=".43" cy=".39" r=".65">
+      <stop stop-color="#ffe8bc" stop-opacity=".08"/><stop offset=".6" stop-color="#fff3dd" stop-opacity="0"/>
+      <stop offset=".85" stop-color="#ae5336" stop-opacity=".21"/><stop offset="1" stop-color="#6e3238" stop-opacity=".45"/>
+    </radialGradient>
+    <linearGradient id="rim" x2=".28" y2="1"><stop stop-color="#fff4d4" stop-opacity=".92"/><stop offset=".45" stop-color="#fffaf0" stop-opacity=".12"/><stop offset="1" stop-color="#fff2c6" stop-opacity=".5"/></linearGradient>
+    <linearGradient id="ruff" x2="0" y2="1">
+      <stop stop-color="#653032" stop-opacity=".36"/><stop offset=".34" stop-color="#a35231" stop-opacity=".24"/>
+      <stop offset=".68" stop-color="#ffe9d5" stop-opacity="0"/><stop offset="1" stop-color="#a95241" stop-opacity=".32"/>
+    </linearGradient>
     <linearGradient id="pink" x2=".23" y2="1"><stop stop-color="#cd6460"/><stop offset="1" stop-color="#ffc0a1"/></linearGradient>
     <radialGradient id="gloss" cx=".42" cy=".23" r=".8"><stop stop-color="white" stop-opacity=".58"/><stop offset=".6" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="#552431" stop-opacity=".28"/></radialGradient>
-    <radialGradient id="blush"><stop stop-color="#ff6b68" stop-opacity=".85"/><stop offset="1" stop-color="#ff8e82" stop-opacity="0"/></radialGradient>
+    <radialGradient id="blush"><stop stop-color="#ff7b67" stop-opacity=".85"/><stop offset=".55" stop-color="#ff8e78" stop-opacity=".55"/><stop offset="1" stop-color="#ff916b" stop-opacity="0"/></radialGradient>
     <linearGradient id="pupil" x2=".1" y2="1"><stop stop-color="#211529"/><stop offset=".54" stop-color="#302032" stop-opacity=".7"/><stop offset="1" stop-color="#121947" stop-opacity="0"/></linearGradient>
-    <radialGradient id="shadow"><stop stop-color="#4b2522" stop-opacity=".44"/><stop offset="1" stop-color="#682934" stop-opacity="0"/></radialGradient>
+    <radialGradient id="shadow"><stop stop-color="#402432" stop-opacity=".46"/><stop offset=".52" stop-color="#492732" stop-opacity=".26"/><stop offset="1" stop-color="#482535" stop-opacity="0"/></radialGradient>
   </defs>${art}</svg>`;
 
   return {

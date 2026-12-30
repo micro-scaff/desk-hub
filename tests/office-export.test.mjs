@@ -8,10 +8,10 @@ import {
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import selectPdf from "@/modules/word-pdf/services/selectPdf";
 import {
   exportOffice,
-  openDocument
+  openDocument,
+  pdfOutput
 } from "@/shared/office/services";
 import renderImages from "@/shared/office/services/renderImages";
 import {
@@ -155,7 +155,7 @@ test("单个 Word 整份另存沿用排版结果，选页按输入页码顺序�
 
   assert.equal(await exportOffice([
     item
-  ], selectPdf, options, task), true);
+  ], pdfOutput, options, task), true);
   const [
     name,
     bytes
@@ -168,7 +168,7 @@ test("单个 Word 整份另存沿用排版结果，选页按输入页码顺序�
       ...item,
       range: "3,1,3"
     }
-  ], selectPdf, options, task);
+  ], pdfOutput, options, task);
   const pdf = await PDFDocument.load(save.mock.calls[1].arguments[1]);
 
   assert.deepEqual(pdf.getPages().map(page => {
@@ -177,6 +177,50 @@ test("单个 Word 整份另存沿用排版结果，选页按输入页码顺序�
     500,
     300
   ]);
+});
+
+test("PPT 导出 PDF 复用预览排版结果，按所选幻灯片顺序输出", async t => {
+  const item = await documentItem();
+
+  const bytes = new Uint8Array(await item.file.arrayBuffer());
+
+  const convert = t.mock.fn(() => {
+    return bytes;
+  });
+
+  const save = t.mock.fn(() => {
+    return true;
+  });
+
+  bridge(t, {
+    convert,
+    save
+  });
+  const opened = await openDocument(new File([
+    "pptx"
+  ], "产品介绍.pptx"), "PPT", task.signal);
+
+  await exportOffice([
+    opened
+  ], pdfOutput, options, task);
+  assert.deepEqual(save.mock.calls[0].arguments, [
+    "产品介绍.pdf",
+    bytes
+  ]);
+
+  opened.range = "3,1";
+  await exportOffice([
+    opened
+  ], pdfOutput, options, task);
+  const pdf = await PDFDocument.load(save.mock.calls[1].arguments[1]);
+
+  assert.deepEqual(pdf.getPages().map(page => {
+    return page.getWidth();
+  }), [
+    500,
+    300
+  ]);
+  assert.equal(convert.mock.callCount(), 1);
 });
 
 test("批量 Word 可导出 ZIP，同名文件依次编号，每份独立选页", async t => {
@@ -189,7 +233,7 @@ test("批量 Word 可导出 ZIP，同名文件依次编号，每份独立选页"
   await exportOffice([
     await documentItem("报告.doc", "2"),
     await documentItem("报告.docx", "1-2")
-  ], selectPdf, options, task);
+  ], pdfOutput, options, task);
   const [
     name,
     bytes
@@ -232,7 +276,7 @@ test("文件夹导出先校验全部页码，用户取消或写入失败后关�
   ];
 
   const run = () => {
-    return exportOffice(items, selectPdf, {
+    return exportOffice(items, pdfOutput, {
       ...options,
       folder: true
     }, task);

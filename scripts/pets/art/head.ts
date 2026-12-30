@@ -4,7 +4,7 @@ import type {
   TBox
 } from "./types.ts";
 
-const line = "#683932";
+const line = "#603638";
 
 function ear({
   add, dog
@@ -12,16 +12,21 @@ function ear({
   const side = s < 0 ? "L" : "R";
 
   const tip = dog
-    ? "M24 -42 C39 -64 68 -63 77 -42 C85 -26 91 4 89 20 Q90 17 85 14 C83 39 56 35 49 14 Q39 -19 24 -42Z"
-    : "M20 -41 Q46 -85 65 -81 C76 -76 75 -38 68 -10 L62 -16 L57 -4Z";
+    ? "M26 -43 Q40 -62 58 -55 C79 -50 91 -18 89 5 Q89 16 82 20 L84 14 Q80 30 68 29 Q62 35 52 26 Q44 24 43 13 L46 17 C44 -9 36 -33 26 -43Z"
+    : "M19 -40 C35 -66 58 -87 67 -80 Q78 -70 73 -27 L76 -30 Q76 -22 70 -14 L70 -9 L60 -14 L54 -3Z";
 
   const cut = dog
-    ? `<path d="M43 -48 C75 -77 99 30 68 23 Q60 22 56 14 Q78 20 69 -25 Q64 -49 43 -48" fill="#ffdb87" opacity=".26"/>
-    <path d="M54 -40 Q71 -29 66 6 Q74 -20 64 -36 M83 5 Q82 19 73 21" fill="#55232a" opacity=".35"/>`
-    : `<path d="M32 -44 Q55 -79 63 -74 Q71 -66 63 -23" fill="#fff3d3"/>
-    <path d="M38 -41 Q59 -75 62 -68 Q67 -60 61 -25" fill="url(#pink)"/>
-    <path d="M54 -24 L41 -51 Q53 -49 58 -41 L56 -50 Q63 -44 64 -36 L70 -39 Q69 -26 63 -23" fill="#fff2d4"/>
-    <path d="M54 -59 Q61 -69 62 -55 Q59 -62 54 -59" fill="#fff" opacity=".65"/>`;
+    ? `<path d="M27 -43 Q46 -38 55 -3 L50 -11 Q56 18 64 23 Q49 18 46 2 Q39 -27 27 -43" fill="#511f31" opacity=".36"/>
+    <path d="M44 -51 C70 -58 88 -18 84 1 Q81 -23 68 -33 L71 -26 Q59 -43 44 -51" fill="#ffebbf" opacity=".37"/>
+    <path d="M56 -45 Q76 -37 81 -12 Q72 -33 61 -35 L65 -35Z M82 4 Q79 17 71 19 Q75 17 76 9 L77 13Z" fill="#ffdfa3" opacity=".58"/>
+    <path d="M62 -19 Q73 5 63 15 Q67 10 62 2 L65 5Z M50 -27 Q57 -23 58 -9 L55 -14Z M70 23 Q58 24 53 13 Q56 27 70 23" fill="#5e2630" opacity=".36"/>
+    <path d="M47 19 Q55 30 64 26 M70 25 Q79 22 80 13" fill="none" stroke="#ffca87" opacity=".42" stroke-width="1.6"/>`
+    : `<path d="M28 -43 Q53 -81 65 -75 Q74 -64 68 -22 L70 -24 L66 -14Z" fill="#fff1cf"/>
+    <linearGradient id="ear${side}" x2="0" y2="1"><stop stop-color="#b74e53"/><stop offset=".6" stop-color="#ff9d87"/><stop offset="1" stop-color="#ffe4b3"/></linearGradient>
+    <path d="M35 -41 Q56 -75 63 -70 Q69 -64 65 -22" fill="url(#ear${side})"/>
+    <path d="M37 -43 Q54 -63 60 -64 Q56 -66 60 -68 Q55 -67 37 -43" fill="#fff6d9" opacity=".5"/>
+    <path d="M43 -42 Q50 -45 54 -37 L51 -49 Q59 -46 62 -37 L63 -45 Q67 -38 65 -30 L70 -33 L66 -20Z" fill="#fff2d4"/>
+    <path d="M47 -52 Q59 -48 59 -42 L55 -48 L50 -48Z" fill="#fff4d8" opacity=".76"/>`;
 
   const box: TBox = dog ? [
     19,
@@ -38,13 +43,13 @@ function ear({
   add(
       `${dog ? "Ink_" : "Base_"}Ear${side}`,
       box,
-      `<path d="${tip}" fill="url(#${dog ? "ink" : "base"})" stroke="${line}" stroke-width="3.1"/>`
+      `<path d="${tip}" fill="url(#${dog ? "ink" : "base"})"/>`
   );
   add(
       `Silk${side}`,
       box,
-      `<path d="${tip}" fill="url(#shade)" stroke="${line}" stroke-width="1.4"/>${cut}${hairs(`ear${side}`, tip, box, (_x, y) => {
-        return 1.2 + y * 0.012;
+      `<path d="${tip}" fill="url(#shade)" stroke="${line}" stroke-width="3"/>${cut}${hairs(`silk${side}`, tip, box, (x, y) => {
+        return dog ? 1.58 + y * 0.012 - (x - 68) * 0.009 : 2.17;
       })}`
   );
 }
@@ -69,31 +74,26 @@ export default function head(rig: IArt): void {
   }
 
   const shape = dog
-    ? "M-75 7 C-76 -35 -48 -58 -4 -58 C48 -59 73 -32 73 3 Q74 31 54 43 C27 61 -23 59 -53 46 Q-80 33 -75 7Z"
-    : "M-76 7 C-76 -35 -44 -57 -9 -56 L0 -62 L-1 -57 Q6 -60 12 -59 L8 -56 C50 -54 73 -33 76 6 L80 13 L76 13 Q80 21 86 24 L77 26 L82 31 L70 34 Q61 50 24 55 C-10 60 -53 55 -70 35 L-83 32 L-78 26 L-86 24 Q-78 17 -76 7Z";
+    ? "M-78 4 C-77 -31 -50 -57 -14 -58 Q-5 -63 6 -62 L2 -59 Q13 -62 23 -56 Q74 -49 77 5 L78 19 Q78 36 60 45 L62 45 Q49 58 12 60 C-30 63 -57 52 -67 41 L-64 41 Q-83 31 -78 4Z"
+    : "M-78 5 C-76 -38 -42 -57 -9 -57 Q-4 -62 3 -62 L1 -58 Q8 -61 16 -58 L12 -56 C55 -52 74 -27 78 5 Q79 15 85 20 L79 20 Q81 27 87 29 L77 32 L82 35 L69 38 Q58 58 7 60 Q-51 62 -69 38 L-82 35 L-78 31 L-87 29 Q-80 25 -79 20 L-85 20 Q-78 12 -78 5Z";
 
   const box: TBox = [
-    -90,
+    -91,
     -66,
-    180,
-    128
+    182,
+    131
   ];
 
-  add("Base_Head", box, `<path d="${shape}" stroke="${line}" stroke-width="3.6" fill="url(#base)"/>`);
+  // 描边单独留在光影层，切换深色或冷色毛发时保留轮廓本色。
+  add("Base_Head", box, `<path d="${shape}" fill="url(#base)"/>`);
   const fleece = hairs("cheekMask", shape, box, (x, y) => {
-    return Math.atan2(y + 31, x * 0.86);
+    return Math.atan2(y + 39, x * 0.81);
   });
-
-  const fur = `<path fill="#fff9dc" opacity=".42" d="M-65 -16 Q-57 -43 -22 -48 L-29 -43 L-17 -45 Q-36 -38 -44 -29 L-43 -34 Q-54 -31 -65 -16 M30 -44 Q50 -40 61 -22 L48 -32 L52 -26 Q44 -35 30 -44"/>
-    <path d="M-71 27 Q-64 32 -53 29 L-55 33 Q-27 32 -15 14 Q-2 -2 17 15 Q30 35 54 32 L49 28 L69 28 Q48 57 1 54 Q-48 55 -71 27" fill="url(#cream)"/>
-    <path d="M-54 38 Q-14 54 43 41 Q12 57 -32 49Z" fill="#fffaf0" opacity=".43"/>
-    <path d="M-58 -23 Q-51 -37 -36 -40 L-42 -35 L-36 -36 L-56 -20 L-49 -30Z M18 -49 Q23 -49 28 -41 L24 -42 L28 -36 Q20 -40 18 -49" fill="#fff8df" opacity=".47"/>
-    ${dog ? "<path d=\"M-14 7 Q-5 -8 -7 -28 L-4 -25 Q-3 -39 2 -51 Q7 -39 7 -31 L11 -33 L10 -21 Q10 -3 18 10Z\" fill=\"url(#cream)\"/>" : ""}`;
 
   const marks = {
     Stripes:
-      "M-14 -56 Q2 7 10 -58 Q1 -62 -14 -56 M-43 -46 Q-19 -6 -22 -53Z M20 -53 Q18 -10 40 -47Z M-72 6 Q-38 3 -69 16Z M-73 20 Q-35 15 -68 29Z M71 6 Q39 3 67 16Z M72 20 Q35 15 67 29Z",
-    Patch: "M-69 -9 Q-72 -24 -51 -40 Q-35 -52 -8 -54 Q-8 -28 -19 -11 C-30 11 -69 19 -69 -9 M7 -54 Q49 -53 63 -25 Q36 -1 17 -16 Q7 -23 7 -54",
+      "M-12 -55 Q-1 -47 10 -56 Q6 -23 1 -23 Q-3 -21 -6 -40 L-7 -37Z M-43 -45 Q-22 -9 -23 -53Z M21 -53 Q19 -13 42 -46Z M-74 5 Q-38 3 -73 17Z M-75 21 Q-35 11 -69 31Z M73 5 Q40 3 71 17Z M74 21 Q39 11 68 31Z",
+    Patch: "M-73 4 Q-72 -43 -8 -55 Q-6 -28 -17 -8 L-18 -12 Q-39 17 -73 14Z M8 -55 Q69 -45 72 15 Q44 12 30 1 L30 6 Q5 -12 8 -55",
     Spots:
       "M-56 -25 a15 12 -40 1 0 30 -6 a15 12 -40 1 0 -30 6 M13 -38 a9 8 0 1 0 18 0 a9 8 0 1 0 -18 0 M39 -23 a11 10 0 1 0 22 0 a11 10 0 1 0 -22 0 M-15 -38 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0"
   };
@@ -102,11 +102,27 @@ export default function head(rig: IArt): void {
     type,
     d
   ] of Object.entries(marks)) {
-
     add(`Ink_Forehead${type}`, box, `<path d="${d}" fill="url(#ink)"/>`);
   }
 
-  add("Sheen", box, `<path d="${shape}" fill="url(#shade)" stroke="${line}" stroke-width="1.55"/>${fur}${fleece}`);
+  // 鼻梁白斑和下颌随视线偏转，轮廓和鬓毛仍固定在头骨上。
+  const bridge = dog
+    ? "Q-9 -6 -9 -31 L-6 -26 Q-7 -48 1 -55 Q6 -48 7 -37 L10 -41 Q8 -11 16 8"
+    : "Q-1 -3 16 13";
+
+  add("Chin", [
+    -77,
+    dog ? -59 : -4,
+    154,
+    dog ? 121 : 66
+  ], `<path d="M-72 30 Q-60 35 -50 32 L-55 29 Q-29 31 -16 13 ${bridge} Q30 32 55 29 L50 32 Q62 35 72 30 Q55 58 1 59 Q-52 58 -72 30Z" fill="url(#cream)"/>`);
+
+  const fur = `<path fill="#fff7d5" opacity=".59" d="M-66 -15 Q-57 -41 -24 -50 L-31 -44 L-17 -47 Q-35 -40 -43 -29 L-41 -34 Q-54 -30 -66 -15 M29 -45 Q51 -40 62 -21 L48 -32 L52 -25 Q41 -37 29 -45"/>
+    <path d="M-58 -23 Q-51 -37 -36 -40 L-42 -35 L-36 -36 L-56 -20 L-49 -30Z M15 -51 Q21 -51 25 -42 L21 -45 L24 -39 Q18 -43 15 -51" fill="#fff8df" opacity=".55"/>
+    <path d="M-63 38 Q-46 53 -26 51 L-32 48 Q-11 56 8 51 Q28 53 46 45 Q18 63 -28 55 Q-53 50 -63 38" fill="#fffef5" opacity=".64"/>`;
+
+  add("Sheen", box, `<path d="${shape}" fill="url(#velvet)" stroke="${line}" stroke-width="3.2"/>
+    <path d="${shape}" transform="scale(.965 .948)" stroke-width="1.6" fill="none" stroke="url(#rim)"/>${fur}${fleece}`);
 
   for (const s of [
     -1,
@@ -119,7 +135,7 @@ export default function head(rig: IArt): void {
       6,
       38,
       34
-    ], "<path d=\"M62 11 Q75 15 79 23 L70 23 L78 29 L61 32 L66 28 L48 31\" fill=\"#fff8df\" opacity=\".55\"/>");
+    ], "<path d=\"M60 10 Q72 12 79 18 L73 18 L81 27 L73 26 L77 32 L57 36 L65 32 L48 29 Q62 29 68 25 L58 24 L69 21Z\" fill=\"#fff8df\" opacity=\".47\"/>");
   }
 
   if (dog) {

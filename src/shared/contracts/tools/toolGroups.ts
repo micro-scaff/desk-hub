@@ -1,6 +1,8 @@
-/** 统一维护侧边栏、托盘与设置页的工具分类和顺序。 */
 import type TToolId from "./TToolId";
 
+/**
+ * 统一维护侧边栏、托盘与设置页的工具分类和顺序。
+ */
 const toolGroups: {
   label: string;
   ids: TToolId[];
@@ -21,23 +23,16 @@ const toolGroups: {
       "batch-watermark",
       "stitch",
       "scan",
-      "signature"
+      "signature",
+      "images-pdf"
     ]
   },
   {
     "label": "文档处理",
     "ids": [
-      "word-pdf",
-      "word-images",
-      "ppt-images",
-      "pdf-images",
-      "images-pdf",
-      "pdf-merge",
-      "pdf-split",
-      "pdf-watermark",
-      "pdf-text",
-      "pdf-word",
-      "pdf-excel"
+      "word",
+      "ppt",
+      "pdf"
     ]
   },
   {
