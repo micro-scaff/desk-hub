@@ -499,7 +499,6 @@
   "bundledLibreOffice": "使用内置 LibreOffice，本地转换",
   "detectWindows": "截图时自动识别窗口",
   "detectWindowsHint": "高亮鼠标所在的窗口。单击选中窗口，拖动可自由框选。",
-  "autoSaveCaptureHint": "“截图完成”包括选区确定后点击关闭、按 Esc 或右键退出。",
   "captureCache": "截图历史缓存",
   "captureCacheSize": "已缓存 {{value1}} 张 · {{value2}} MiB",
   "captureCacheHint": "未保存为文件的截图会缓存在本机，包括关闭时的选区和刚生成的滚动长图。最多保留 24 张、128 MiB，超出后从最早的图片开始清理。",

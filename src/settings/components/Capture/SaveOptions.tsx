@@ -67,10 +67,6 @@ export default function SaveOptions(options: IOptions): React.JSX.Element {
           <span>
             {t("common:autoSave")}
           </span>
-
-          <small>
-            {t("common:autoSaveCaptureHint")}
-          </small>
         </span>
 
         <div

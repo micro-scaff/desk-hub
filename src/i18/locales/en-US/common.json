@@ -499,7 +499,6 @@
   "bundledLibreOffice": "Local conversion using bundled LibreOffice",
   "detectWindows": "Detect windows during capture",
   "detectWindowsHint": "Highlight the window under the pointer. Click to select it or drag to select an area.",
-  "autoSaveCaptureHint": "After capture includes closing a selection with ×, Esc or right-click.",
   "captureCache": "Screenshot cache",
   "captureCacheSize": "Cached images: {{value1}} · {{value2}} MiB",
   "captureCacheHint": "Unsaved captures stay on this device, including selections you close and newly stitched scrolling screenshots. The oldest are removed above 24 images or 128 MiB.",
