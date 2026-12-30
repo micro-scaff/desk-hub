@@ -54,183 +54,83 @@ async function temp(t) {
   return path;
 }
 
-test("截图只在未保存时缓存，已保存图片以引用恢复，可编辑副本不落盘", async t => {
+test("只持久化主动开启的成图，副本在重启后清除，历史无法读取或删除其他文件", async t => {
   const dir = await temp(t);
 
-  // 即使选择将自动保存的截图放入历史目录，清理缓存也不能误删它。
-  const path = await saveUnique(dir, png);
+  await writeFile(join(dir, "other.png"), png);
+  const a = new History(dir);
 
-  const history = new History(dir);
-
-  await history.open();
-  await history.add(png);
-  await history.add(png, path);
-  await history.add(png, undefined, "[]");
+  await a.open(7);
+  await a.add(png, false, 7);
+  await a.add(png, true, 7);
+  await a.add(png, true, 7, "[]");
   const [
     draft,
-    file,
-    cached
-  ] = history.list();
+    disk,
+    session
+  ] = a.list();
 
-  assert.equal(file.saved, true);
-  assert.equal(file.cached, false);
-  assert.equal(cached.saved, false);
-  assert.equal(cached.cached, true);
+  assert.equal(session.saved, false);
   assert.equal(draft.editable, true);
-  assert.equal(draft.cached, false);
-  assert.equal(history.file(file.id), path);
-  assert.equal(history.file(cached.id), undefined);
-  assert.equal(history.file(draft.id), undefined);
-  assert.equal(Object.hasOwn(file, "path"), false);
-  assert.deepEqual(await history.read(draft.id), {
-    png,
-    draft: "[]"
-  });
-  assert.deepEqual(history.stats(), {
-    count: 1,
-    bytes: png.length
-  });
-  const files = await readdir(dir);
+  const stored = await a.read(draft.id);
 
-  assert.equal(files.filter(name => {
-    return name.endsWith(".png");
-  }).length, 2);
-  const reopened = new History(dir);
-
-  await reopened.open();
-  assert.equal(reopened.list().length, 2);
-  assert.ok(reopened.list().some(item => {
-    return item.id === file.id;
-  }));
-  assert.deepEqual(await reopened.read(cached.id), {
+  assert.equal(stored.draft, "[]");
+  assert.deepEqual(await a.read(disk.id), {
     png,
     draft: undefined
   });
-  assert.deepEqual(await reopened.read(file.id), {
-    png,
-    draft: undefined
-  });
-  await assert.rejects(reopened.read(draft.id));
-  await assert.rejects(reopened.read("../other.png"));
-  await reopened.remove("cache");
-  assert.deepEqual(reopened.list(), [
-    file
+  const files2 = await readdir(dir);
+
+  assert.equal(files2.length, 2);
+  const b = new History(dir);
+
+  await b.open(7);
+  assert.deepEqual(b.list(), [
+    disk
   ]);
-  assert.deepEqual(reopened.stats(), {
-    count: 0,
-    bytes: 0
-  });
-  await assert.rejects(readFile(join(dir, cached.id)), /ENOENT/u);
-  await reopened.remove("all");
-  await reopened.open();
-  assert.deepEqual(reopened.list(), []);
-  assert.deepEqual(await readFile(path), png);
+  await assert.rejects(b.read("../other.png"));
+  await b.remove("other.png");
+  await b.remove("all");
+  assert.deepEqual(await readdir(dir), [
+    "other.png"
+  ]);
 });
 
-test("磁盘缓存、可编辑副本和已保存文件独立计数，旧版缓存不按天数清理", async t => {
+test("历史容量和有效期会同时约束磁盘文件", async t => {
   const dir = await temp(t);
 
   const history = new History(dir);
-
-  const path = await saveUnique(dir, png);
-
-  await history.add(png, path);
 
   for (let i = 0; i < 26; i++) {
     // eslint-disable-next-line no-await-in-loop -- 按实际截图的先后顺序提交。
-    await history.add(png);
-    // eslint-disable-next-line no-await-in-loop -- 交替提交图片和可编辑副本。
-    await history.add(png, undefined, "[]");
+    await history.add(png, true, 1);
   }
 
-  assert.equal(history.list().length, 49);
-  assert.equal(history.stats().count, 24);
-  const {
-    id
-  } = history.list().find(item => {
-    return item.cached;
-  });
+  const items = history.list();
 
-  const legacy = `1580000000000${ id.slice(13)}`;
+  assert.equal(items.length, 24);
+  const files24 = await readdir(dir);
 
-  await rename(join(dir, id), join(dir, legacy));
+  assert.equal(files24.length, 24);
+  const [
+    {
+      id
+    }
+  ] = items;
+
+  const expired = String(Date.now() - 86_401_000) + id.slice(13);
+
+  await rename(join(dir, id), join(dir, expired));
   const reopened = new History(dir);
 
-  await reopened.open();
-  assert.equal(reopened.list().length, 25);
-  assert.deepEqual(await reopened.read(legacy), {
-    png,
-    draft: undefined
-  });
-  await reopened.add(png);
-  await assert.rejects(readFile(join(dir, legacy)), /ENOENT/u);
-  assert.equal(reopened.stats().count, 24);
-  assert.deepEqual(await readFile(path), png);
+  await reopened.open(1);
+  assert.equal(reopened.list().length, 23);
+  const files23 = await readdir(dir);
+
+  assert.equal(files23.length, 23);
 });
 
-test("缓存超过 128 MiB 时从最旧项开始清理，不跳过中间的大图", async t => {
-  const dir = await temp(t);
-
-  const create = async (time, size) => {
-    const path = join(dir, `${time }-88ba2d8a-b66b-4d02-b6b0-78a20426bc45-16x27.png`);
-
-    await writeFile(path, png);
-    await truncate(path, size);
-
-    return path;
-  };
-
-  const large = 65 * 1024 * 1024;
-
-  const oldest = await create("1580000000000", png.length);
-
-  const second = await create("1590000000000", large);
-
-  const latest = await create("1600000000000", large);
-
-  const history = new History(dir);
-
-  await history.open();
-  assert.deepEqual(history.stats(), {
-    count: 1,
-    bytes: large
-  });
-  await assert.rejects(readFile(oldest), /ENOENT/u);
-  await assert.rejects(readFile(second), /ENOENT/u);
-  assert.ok(latest.endsWith(history.list()[0].id));
-});
-
-test("重复保存至同一路径仅保留最新引用，文件被替换或移动不读取错误图片", async t => {
-  const dir = await temp(t);
-
-  const history = new History(dir);
-
-  const path = await saveUnique(dir, png);
-
-  await assert.rejects(history.add(png, "../file.png"));
-  await history.add(png, path);
-  await history.add(png, path);
-  assert.equal(history.list().length, 1);
-  const [
-    item
-  ] = history.list();
-
-  const other = Buffer.from(png);
-
-  other[other.length - 1] ^= 1;
-  await writeFile(path, other);
-  await assert.rejects(history.read(item.id), /被修改/u);
-  const moved = join(dir, "moved.png");
-
-  await rename(path, moved);
-  await assert.rejects(history.read(item.id), /已移动/u);
-  await history.remove(item.id);
-  await history.open();
-  assert.deepEqual(history.list(), []);
-  assert.deepEqual(await readFile(moved), other);
-});
-
-test("缓存目录被替换成符号链接时禁止跨目录读、写和清理", {
+test("历史目录被替换成符号链接时禁止跨目录读、写和清理", {
   skip: process.platform === "win32"
 }, async t => {
   const root = await temp(t);
@@ -241,7 +141,7 @@ test("缓存目录被替换成符号链接时禁止跨目录读、写和清理",
 
   const history = new History(dir);
 
-  await history.add(png);
+  await history.add(png, true, 7);
   const [
     item
   ] = history.list();
@@ -249,49 +149,17 @@ test("缓存目录被替换成符号链接时禁止跨目录读、写和清理",
   await rename(dir, moved);
   await symlink(moved, dir, "dir");
   await assert.rejects(history.read(item.id));
-  await assert.rejects(history.add(png));
+  await assert.rejects(history.add(png, true, 7));
   await assert.rejects(history.remove("all"));
   assert.deepEqual(await readFile(join(moved, item.id)), png);
 });
 
-test("外部记录限额仅影响引用，清空历史和超额清理都保留已保存的图片", async t => {
+test("历史写入中断时原有历史仍可恢复，临时文件不残留", async t => {
   const dir = await temp(t);
 
   const history = new History(dir);
 
-  await history.add(png);
-  const paths = [];
-
-  for (let i = 0; i <= 100; i++) {
-    const path = join(dir, `截图-${i}.png`);
-
-    paths.push(path);
-    // eslint-disable-next-line no-await-in-loop -- 先生成实际文件，再登记其引用。
-    await writeFile(path, png);
-    // eslint-disable-next-line no-await-in-loop -- 历史操作按截图时间串行执行。
-    await history.add(png, path);
-  }
-
-  await history.open();
-  assert.equal(history.stats().count, 1);
-  assert.equal(history.list().length, 101);
-  assert.ok(history.list().every(item => {
-    return history.file(item.id) !== paths[0];
-  }));
-  await history.remove("all");
-  assert.deepEqual(await readFile(paths[0]), png);
-  assert.deepEqual(await readFile(paths.at(-1)), png);
-});
-
-test("历史写入中断时原有索引与缓存仍可恢复，临时文件不残留", async t => {
-  const dir = await temp(t);
-
-  const history = new History(dir);
-
-  const path = await saveUnique(dir, png);
-
-  await history.add(png, path);
-  await history.add(png);
+  await history.add(png, true, 7);
   const before = await readdir(dir);
 
   const snapshot = history.list();
@@ -304,12 +172,50 @@ test("历史写入中断时原有索引与缓存仍可恢复，临时文件不�
     t.mock.restoreAll();
     syncBuiltinESMExports();
   });
-  await assert.rejects(history.add(png), /重命名/u);
-  await assert.rejects(history.add(png, path), /重命名/u);
+  await assert.rejects(history.add(png, true, 7), /重命名/u);
   assert.deepEqual(history.list(), snapshot);
   assert.deepEqual(await readdir(dir), before);
-  await history.open();
+  await history.open(7);
   assert.deepEqual(new Set(history.list()), new Set(snapshot));
+});
+
+test("内存、历史文件和副本共用容量上限，移除历史不访问外部引用", async t => {
+  const dir = await temp(t);
+
+  const external = await saveUnique(dir, png);
+
+  const index = join(dir, "references.json");
+
+  await writeFile(index, JSON.stringify([
+    {
+      path: external
+    }
+  ]));
+  const history = new History(dir);
+
+  await history.add(png, true, 7);
+  const [
+    item
+  ] = history.list();
+
+  await truncate(join(dir, item.id), 100 * 1024 * 1024);
+  await history.open(7);
+  await history.add(png, false, 7);
+  await history.add(png, true, 7, "a".repeat(16 * 1024 * 1024));
+  const records = history.list();
+
+  assert.equal(records.length, 2);
+  assert.ok(records.every(entry => {
+    return !entry.saved;
+  }));
+  await assert.rejects(readFile(join(dir, item.id)), /ENOENT/u);
+  await history.remove("all");
+  assert.deepEqual(await readFile(external), png);
+  assert.deepEqual(JSON.parse(await readFile(index, "utf8")), [
+    {
+      path: external
+    }
+  ]);
 });
 
 test("本地时间命名，同秒并发保存跨年顺延，已保存的文件不被替换", async t => {
@@ -376,6 +282,49 @@ test("清理旧版临时图片跳过符号链接，不跟随重定向的目录",
   assert.deepEqual(await readFile(link), png);
 });
 
+test("从按需缓存版本恢复时默认仅本次运行，保留选窗、保存目录及自动保存规则", async t => {
+  const dir = await temp(t);
+
+  const current = {
+    directory: dir,
+    automatic: [
+      "capture"
+    ],
+    listary: true,
+    hideMainWindow: true,
+    keepDesktopPets: true,
+    detectWindows: false
+  };
+
+  await writeFile(join(dir, "output.json"), JSON.stringify(current));
+  config.open(dir);
+  assert.deepEqual(config.get(), {
+    ...current,
+    disk: false,
+    days: 7
+  });
+  config.update({
+    disk: true,
+    days: 90
+  });
+  config.open(dir);
+  assert.deepEqual(config.get(), {
+    ...current,
+    disk: true,
+    days: 90
+  });
+  assert.throws(() => {
+    config.update({
+      disk: "false"
+    });
+  });
+  assert.throws(() => {
+    config.update({
+      detectWindows: 0
+    });
+  });
+});
+
 test("使用默认目录可以启用自动保存，设置更新仍不允许通过参数替换本机目录", async t => {
   const dir = await temp(t);
 
@@ -392,7 +341,7 @@ test("使用默认目录可以启用自动保存，设置更新仍不允许通�
   ]);
   assert.throws(() => {
     config.update({
-      detectWindows: 0
+      days: 0
     });
   });
   config.selectDirectory(dir);
@@ -419,7 +368,7 @@ test("截图默认保留主窗口，开关独立持久化且只接受布尔值",
   });
   config.selectDirectory(dir);
   config.update({
-    detectWindows: false
+    days: 30
   });
   assert.throws(() => {
     config.update({
@@ -434,7 +383,7 @@ test("截图默认保留主窗口，开关独立持久化且只接受布尔值",
   config.open(dir);
   assert.equal(config.get().hideMainWindow, false);
   assert.equal(config.get().directory, dir);
-  assert.equal(config.get().detectWindows, false);
+  assert.equal(config.get().days, 30);
 });
 
 test("截图默认不保留桌面宠物，两个窗口开关独立持久化且拒绝非法值", async t => {
@@ -478,6 +427,8 @@ test("桌面宠物截图选项损坏时只恢复该选项的默认值", async t 
     automatic: [
       "capture"
     ],
+    disk: true,
+    days: 30,
     listary: true,
     hideMainWindow: true
   };
@@ -526,30 +477,31 @@ for (const [
         "pin",
         "extract"
       ],
+      disk: true,
+      days: 15,
       listary: true
     };
 
     await writeFile(file, JSON.stringify({
       ...settings,
-      disk: true,
-      days: 15,
       ...legacy
     }));
     config.open(dir);
     assert.deepEqual(config.get(), {
       ...settings,
-      hideMainWindow: false,
       detectWindows: true,
+      hideMainWindow: false,
       keepDesktopPets: false
     });
     config.update({
-      detectWindows: false
+      days: 30
     });
     assert.deepEqual(JSON.parse(await readFile(file, "utf8")), {
       ...settings,
+      detectWindows: true,
       hideMainWindow: false,
       keepDesktopPets: false,
-      detectWindows: false
+      days: 30
     });
   });
 }

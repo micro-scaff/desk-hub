@@ -20,12 +20,14 @@ const initial: TStored = {
   directory: "",
   automatic: [],
   detectWindows: true,
+  disk: false,
+  days: 7,
   listary: false
 };
 
 function parse(input: Partial<TStored>): TStored {
   const {
-    hideMainWindow, keepDesktopPets, automatic, detectWindows, listary
+    hideMainWindow, keepDesktopPets, automatic, detectWindows, disk, days, listary
   } = input;
 
   if (
@@ -43,7 +45,12 @@ function parse(input: Partial<TStored>): TStored {
       ].includes(item);
     }) ||
     typeof detectWindows !== "boolean" ||
-    typeof listary !== "boolean"
+    typeof disk !== "boolean" ||
+    typeof listary !== "boolean" ||
+    !Number.isSafeInteger(days) ||
+    !days ||
+    days < 1 ||
+    days > 365
   ) {
     throw new Error("请检查截屏与贴图设置。");
   }
@@ -54,6 +61,8 @@ function parse(input: Partial<TStored>): TStored {
     keepDesktopPets,
     automatic,
     detectWindows,
+    disk,
+    days,
     listary
   };
 }
@@ -74,7 +83,7 @@ function open(root: string): void {
       throw new TypeError("设置损坏");
     }
 
-    // 旧配置逐项补齐，保留已有的目录和自动保存设置。
+    // 旧配置逐项补齐，保留已有的目录、自动保存和历史设置。
     if (typeof saved.hideMainWindow !== "boolean") {
       saved.hideMainWindow = initial.hideMainWindow;
     }
@@ -85,6 +94,15 @@ function open(root: string): void {
 
     if (typeof saved.detectWindows !== "boolean") {
       saved.detectWindows = initial.detectWindows;
+    }
+
+    // 只使用按需缓存的版本不含历史开关和天数，保留其余本机偏好。
+    if (typeof saved.disk !== "boolean") {
+      saved.disk = initial.disk;
+    }
+
+    if (!Number.isSafeInteger(saved.days) || !saved.days || saved.days < 1 || saved.days > 365) {
+      saved.days = initial.days;
     }
 
     state.value = {

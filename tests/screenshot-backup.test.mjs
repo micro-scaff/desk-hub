@@ -21,7 +21,6 @@ import {
 import test from "node:test";
 
 import config from "@/modules/screenshot/main/output/config";
-import historyFiles from "@/modules/screenshot/main/output/historyFiles";
 
 const fake = `data:text/javascript,${encodeURIComponent(`
   export const handlers = {};
@@ -54,7 +53,7 @@ const {
 } = await import("@/shared/capture/utils/output/performOutput");
 
 const {
-  app, dialog, handlers, shell
+  app, dialog, handlers
 } = await import(fake);
 
 loader.deregister();
@@ -78,8 +77,7 @@ async function setup(t) {
   });
 
   const sender = {
-    id: 1,
-    send: t.mock.fn()
+    id: 1
   };
 
   const main = {
@@ -94,7 +92,6 @@ async function setup(t) {
   };
 
   dialog.showMessageBox = t.mock.fn();
-  shell.showItemInFolder = t.mock.fn();
 
   function restart() {
     register(() => {
@@ -109,7 +106,6 @@ async function setup(t) {
   return {
     root,
     restart,
-    sender,
     folder: join(root, "desk-hub"),
     history: join(root, "modules", "screenshot", "history"),
     output: (action, bytes = png) => {
@@ -127,9 +123,9 @@ async function setup(t) {
   };
 }
 
-test("关闭备份只交付选区画布，成功后以取消退出，不复制、记忆或替换主窗口", async t => {
+test("关闭备份只交付选区画布，默认仅保留在本次历史，不复制、记忆或替换主窗口", async t => {
   const {
-    output, invoke, restart, sender
+    output, invoke, restart, history
   } = await setup(t);
 
   const drawImage = t.mock.fn();
@@ -221,22 +217,14 @@ test("关闭备份只交付选区画布，成功后以取消退出，不复制�
   ]);
   assert.equal(cancel.mock.callCount(), 1);
   assert.deepEqual(cancel.mock.calls[0].arguments, []);
-  assert.deepEqual(sender.send.mock.calls[0].arguments, [
-    "output:changed"
-  ]);
-  restart();
-  assert.deepEqual(await invoke("cache-stats"), {
-    count: 1,
-    bytes: png.length
-  });
-  const [
-    item
-  ] = await invoke("history");
+  const items = await invoke("history");
 
-  assert.ok(item.cached && !item.saved);
-  const data = await invoke("read", item.id);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].saved, false);
+  const data = await invoke("read", items[0].id);
 
-  assert.deepEqual(data.png, png);
+  assert.deepEqual(Buffer.from(data.png), png);
+  await assert.rejects(readdir(history), /ENOENT/u);
   await assert.rejects(invoke("finish", "backup", png), /窗口/u);
   await assert.rejects(output("backup", Buffer.alloc(9)), /格式/u);
   assert.throws(() => {
@@ -244,18 +232,19 @@ test("关闭备份只交付选区画布，成功后以取消退出，不复制�
       sender: {
         id: 2
       }
-    }, "cache");
+    }, "all");
   }, /主窗口/u);
-  await invoke("remove", "cache");
+  restart();
   assert.deepEqual(await invoke("history"), []);
 });
 
-test("截图完成、另存、快存与滚动成图只引用一份原图，清空缓存和历史保留原文件", async t => {
+test("开启磁盘历史后，关闭、复制、快存和另存各写一次输出和历史，滚动成图仅自动保存", async t => {
   const {
     output, invoke, restart, folder, history
   } = await setup(t);
 
-  config.update({
+  await invoke("update", {
+    disk: true,
     automatic: [
       "capture",
       "copy"
@@ -265,6 +254,9 @@ test("截图完成、另存、快存与滚动成图只引用一份原图，清�
   await output("copy");
   await output("quick");
   await saveCaptured(png, true, new AbortController().signal);
+  const before = await invoke("history");
+
+  assert.equal(before.length, 3);
   const path = join(folder, "手动保存.png");
 
   dialog.showSaveDialog = () => {
@@ -274,6 +266,7 @@ test("截图完成、另存、快存与滚动成图只引用一份原图，清�
   };
 
   assert.equal(await output("saveAs"), false);
+  assert.deepEqual(await invoke("history"), before);
 
   dialog.showSaveDialog = () => {
     return {
@@ -286,29 +279,27 @@ test("截图完成、另存、快存与滚动成图只引用一份原图，清�
   restart();
   const items = await invoke("history");
 
-  assert.equal(items.length, 5);
+  assert.equal(items.length, 4);
   assert.ok(items.every(item => {
-    return item.saved && !item.cached;
+    return item.saved;
   }));
-  assert.deepEqual(await readdir(history), [
-    "references.json"
-  ]);
+  assert.deepEqual(new Set(await readdir(history)), new Set(items.map(item => {
+    return item.id;
+  })));
+  assert.deepEqual(await readFile(join(history, items[0].id)), png);
   const files = await readdir(folder);
 
   assert.equal(files.length, 5);
-  await invoke("reveal", items[0].id);
-  assert.equal(shell.showItemInFolder.mock.calls[0].arguments[0], path);
-  await invoke("remove", "cache");
-  assert.deepEqual(await invoke("history"), items);
   await invoke("remove", "all");
   assert.deepEqual(await invoke("history"), []);
+  assert.deepEqual(await readdir(history), []);
   assert.deepEqual(await readFile(path), png);
   assert.deepEqual(await readdir(folder), files);
 });
 
-test("仅开启复制时退出走缓存，自动保存失败也可恢复；快存回退另存后不缓存", async t => {
+test("仅开启复制时关闭不自动保存，自动保存失败和快存回退另存不影响内存历史", async t => {
   const {
-    root, output, invoke
+    root, output, invoke, restart, folder
   } = await setup(t);
 
   config.update({
@@ -317,6 +308,7 @@ test("仅开启复制时退出走缓存，自动保存失败也可恢复；快�
     ]
   });
   await output("backup");
+  await assert.rejects(readdir(folder), /ENOENT/u);
   config.selectDirectory(join(root, "已断开"));
   config.update({
     automatic: [
@@ -325,9 +317,12 @@ test("仅开启复制时退出走缓存，自动保存失败也可恢复；快�
   });
   await output("backup");
   assert.equal(dialog.showMessageBox.mock.callCount(), 1);
-  const stats = await invoke("cache-stats");
+  const before = await invoke("history");
 
-  assert.equal(stats.count, 2);
+  assert.equal(before.length, 2);
+  const data = await invoke("read", before[0].id);
+
+  assert.deepEqual(data.png, png);
 
   dialog.showSaveDialog = () => {
     return {
@@ -337,23 +332,33 @@ test("仅开启复制时退出走缓存，自动保存失败也可恢复；快�
   };
 
   await output("quick");
-  const [
-    item
-  ] = await invoke("history");
+  const after = await invoke("history");
 
-  assert.ok(item.saved);
-  assert.deepEqual(await invoke("cache-stats"), stats);
+  assert.equal(after.length, 3);
+  assert.ok(after.every(item => {
+    return !item.saved;
+  }));
+  restart();
+  assert.deepEqual(await invoke("history"), []);
+  assert.deepEqual(await readFile(join(root, "恢复.png")), png);
 });
 
-test("缓存也写入失败时关闭请求失败，恢复后可以重试且只归档一次", async t => {
+test("历史和自动保存均无法写入时关闭请求失败，恢复后可以重试且只归档一次", async t => {
   const {
-    output, invoke, history
+    root, output, invoke, history
   } = await setup(t);
 
   await invoke("update", {
-    automatic: []
+    disk: true
   });
-  await writeFile(history, "占用缓存目录");
+  await writeFile(history, "占用历史目录");
+  await assert.rejects(output("backup"), /备份/u);
+  config.selectDirectory(join(root, "已断开"));
+  await invoke("update", {
+    automatic: [
+      "capture"
+    ]
+  });
   await assert.rejects(output("backup"), /备份/u);
   assert.deepEqual(await invoke("history"), []);
   await rm(history);
@@ -363,29 +368,52 @@ test("缓存也写入失败时关闭请求失败，恢复后可以重试且只�
   assert.equal(items.length, 1);
 });
 
-test("旧缓存暂时无法清理时关闭备份仍然成功，下一次写入继续收回超额空间", async t => {
+test("自动保存成功时即使磁盘历史不可写也允许关闭，原图已独立保存", async t => {
   const {
-    output, invoke
+    output, invoke, history, folder
   } = await setup(t);
 
-  await Promise.all(Array.from({
-    length: 24
-  }, () => {
-    return output("backup");
-  }));
-  const blocked = t.mock.method(historyFiles, "removeCache", async () => {
-    throw new Error("旧文件被占用");
+  await invoke("update", {
+    disk: true,
+    automatic: [
+      "capture"
+    ]
   });
-
+  await writeFile(history, "占用历史目录");
   assert.equal(await output("backup"), true);
-  const before = await invoke("cache-stats");
-
-  assert.equal(before.count, 25);
-  assert.match(dialog.showMessageBox.mock.calls[0].arguments[0].detail, /已备份.*清理/u);
-  blocked.mock.restore();
-  assert.equal(await output("backup"), true);
-  const after = await invoke("cache-stats");
-
-  assert.equal(after.count, 24);
+  assert.deepEqual(await invoke("history"), []);
   assert.equal(dialog.showMessageBox.mock.callCount(), 1);
+  const files = await readdir(folder);
+
+  assert.equal(files.length, 1);
+  assert.deepEqual(await readFile(join(folder, files[0])), png);
+});
+
+test("关闭备份沿用历史保留天数，过期后只删除磁盘历史", async t => {
+  const {
+    output, invoke, history, restart, folder
+  } = await setup(t);
+
+  await invoke("update", {
+    disk: true,
+    days: 1,
+    automatic: [
+      "capture"
+    ]
+  });
+  await output("backup");
+  const [
+    item
+  ] = await invoke("history");
+
+  t.mock.method(Date, "now", () => {
+    return item.created + 86_400_001;
+  });
+  restart();
+  assert.deepEqual(await invoke("history"), []);
+  assert.deepEqual(await readdir(history), []);
+  const files = await readdir(folder);
+
+  assert.equal(files.length, 1);
+  assert.deepEqual(await readFile(join(folder, files[0])), png);
 });

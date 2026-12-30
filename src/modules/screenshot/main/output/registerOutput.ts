@@ -19,7 +19,6 @@ import webLink from "@/shared/contracts/capture/webLink";
 import config from "./config";
 import History from "./History";
 import pngSize from "./pngSize";
-import registerHistory from "./registerHistory";
 import hideForSave from "./hideForSave";
 import quickSave from "./quickSave";
 import archiveOutput from "./archiveOutput";
@@ -40,7 +39,7 @@ export default function registerOutput(main: () => BrowserWindow, overlay: (id: 
   cleanupLegacyOutbox(root);
   const history = new History(join(root, "history"));
 
-  let pending = history.open().catch(() => {
+  let pending = history.open(config.get().days).catch(() => {
     return undefined;
   });
 
@@ -65,40 +64,54 @@ export default function registerOutput(main: () => BrowserWindow, overlay: (id: 
     }
   }
 
-  function notify(): void {
-    const win = main();
-
-    if (!win.isDestroyed()) {
-      win.webContents.send("output:changed");
-    }
-  }
-
   registerDirectory(main, authorize);
-  registerHistory({
-    history,
-    run,
-    authorize,
-    notify
-  });
-  ipcMain.handle("output:update", ({
+  ipcMain.handle("output:update", async ({
     sender
   }, changes) => {
     authorize(sender);
-    config.update(changes);
+    const prefs = config.update(changes);
+
+    await run(() => {
+      return history.trim(prefs.days);
+    });
 
     return outputDirectory.settings();
   });
+  ipcMain.handle("output:history", ({
+    sender
+  }) => {
+    authorize(sender);
 
-  function archive(png: Uint8Array, action: string, draft?: string, captured = false, path?: string): Promise<void> {
     return run(async () => {
-      await archiveOutput(history, png, action, draft, captured, path);
-      notify();
+      await history.trim(config.get().days);
+
+      return history.list();
+    });
+  });
+  ipcMain.handle("output:read", ({
+    sender
+  }, id: string) => {
+    authorize(sender);
+
+    return run(() => {
+      return history.read(id);
+    });
+  });
+  ipcMain.handle("output:remove", ({
+    sender
+  }, id: string) => {
+    authorize(sender);
+
+    return run(() => {
+      return history.remove(id);
+    });
+  });
+
+  function archive(png: Uint8Array, action: string, draft?: string, captured = false): Promise<void> {
+    return run(() => {
+      return archiveOutput(history, png, action, draft, captured);
     });
   }
-
-  recordOutput.onScroll = (png, path) => {
-    return archive(png, "scroll", undefined, false, path);
-  };
 
   recordOutput.onPinned = (png, captured) => {
     void archive(png, "pin", undefined, captured).catch(() => {
@@ -165,21 +178,15 @@ export default function registerOutput(main: () => BrowserWindow, overlay: (id: 
       throw new Error("副本过大或内容无效。");
     }
 
-    let path: string | undefined;
-
-    function saved(file: string): void {
-      path = file;
-    }
-
-    if (action === "quick" && !(await quickSave(win, png, saved))) {
+    if (action === "quick" && !(await quickSave(win, png))) {
       return false;
     }
 
-    if (action === "saveAs" && !(await saveImageAs(win, png, "png", hideForSave, outputDirectory.ensure, saved))) {
+    if (action === "saveAs" && !(await saveImageAs(win, png, "png", hideForSave, outputDirectory.ensure))) {
       return false;
     }
 
-    await archive(png, action, action === "draft" ? draft : undefined, captured, path);
+    await archive(png, action, action === "draft" ? draft : undefined, captured);
 
     return true;
   });

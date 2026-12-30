@@ -9,6 +9,8 @@ interface IOutputSettings {
   directory: string;
   usingDefault: boolean;
   automatic: ("capture" | "copy" | "pin" | "extract")[];
+  disk: boolean;
+  days: number;
   detectWindows: boolean;
   listary: boolean;
 }

@@ -1,5 +1,4 @@
 import {
-  createHash,
   randomUUID
 } from "node:crypto";
 import {
@@ -10,14 +9,13 @@ import {
   unlink
 } from "node:fs/promises";
 import {
-  isAbsolute,
   join
 } from "node:path";
 
 import type IHistoryEntry from "./IHistoryEntry";
 import pngSize from "./pngSize";
 
-/** 写入和清理前确认缓存目录没有被替换为指向其他目录的链接。 */
+/** 写入和清理前确认历史目录没有被替换为指向其他目录的链接。 */
 async function check(dir: string): Promise<void> {
   const info = await lstat(dir);
 
@@ -26,8 +24,8 @@ async function check(dir: string): Promise<void> {
   }
 }
 
-/** 临时文件与目标位于同一目录，写入失败不能留下半张截图或覆盖之前的索引。 */
-async function write(dir: string, name: string, data: string | Uint8Array): Promise<void> {
+/** 临时文件与目标位于同一目录，写入失败不能留下半张截图。 */
+async function write(dir: string, name: string, data: Uint8Array): Promise<void> {
   await mkdir(dir, {
     recursive: true
   });
@@ -76,20 +74,14 @@ async function load(path: string, limit: number): Promise<Buffer> {
   }
 }
 
-function digest(png: Uint8Array): string {
-  return createHash("sha256").update(png).digest("hex");
-}
-
-function create(png: Uint8Array, path?: string, draft?: string): IHistoryEntry {
+function create(png: Uint8Array, disk: boolean, draft?: string): IHistoryEntry {
   const {
     width, height
   } = pngSize(png);
 
   const editable = draft !== undefined;
 
-  if (path !== undefined && (editable || !isAbsolute(path) || path.includes("\0"))) {
-    throw new Error("截图路径无效。");
-  }
+  const saved = disk && !editable;
 
   const created = Date.now();
 
@@ -99,29 +91,26 @@ function create(png: Uint8Array, path?: string, draft?: string): IHistoryEntry {
     width,
     height,
     editable,
-    saved: Boolean(path),
-    cached: !editable && !path,
+    saved,
     size: png.byteLength + (draft?.length ?? 0) * 2,
-    path,
-    digest: path ? digest(png) : undefined,
-    png: editable ? png : undefined,
+    png: saved ? undefined : png,
     draft
   };
 }
 
 async function read(dir: string, item: IHistoryEntry): Promise<Uint8Array> {
   try {
-    if (item.cached) {
+    if (item.saved) {
       await check(dir);
     }
 
-    const png = item.png ?? await load(item.path ?? join(dir, item.id), item.size);
+    const png = item.png ?? await load(join(dir, item.id), item.size);
 
     const {
       width, height
     } = pngSize(png);
 
-    if (item.width === width && item.height === height && (!item.saved || item.digest === digest(png))) {
+    if (item.width === width && item.height === height) {
       return png;
     }
   } catch {
@@ -144,12 +133,11 @@ async function removeCache(dir: string, id: string): Promise<void> {
 }
 
 /**
- * 集中处理历史文件的校验、原子写入及缓存删除。
+ * 集中处理历史文件的校验、原子写入及历史文件删除。
  */
 const historyFiles = {
   check,
   write,
-  load,
   create,
   read,
   removeCache

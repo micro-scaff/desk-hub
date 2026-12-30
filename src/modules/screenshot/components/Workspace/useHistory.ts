@@ -31,7 +31,6 @@ interface IResult {
   setIndex: (value: number) => void;
   open: () => Promise<void>;
   remove: () => Promise<void>;
-  reveal: () => Promise<void>;
 }
 
 /**
@@ -74,34 +73,21 @@ export default function useHistory(create: IProps["create"]): IResult {
   useEffect(() => {
     let active = true;
 
-    const {
-      output
-    } = window.deskHub;
+    void window.deskHub.output.history().then(records => {
+      if (!active) {
+        return;
+      }
 
-    function update(): void {
-      void output.history().then(records => {
-        if (!active) {
-          return;
-        }
-
-        setItems(records);
-        setClearing("");
-        setIndex(0);
-        setMessage(records.length > 0 ? "" : t("screenshot:emptyHistory"));
-      }).catch(error => {
-        if (active) {
-          setMessage(describeError(error));
-        }
-      });
-    }
-
-    const off = output.onChanged(update);
-
-    update();
+      setItems(records);
+      setMessage(records.length > 0 ? "" : t("screenshot:emptyHistory"));
+    }).catch(error => {
+      if (active) {
+        setMessage(describeError(error));
+      }
+    });
 
     return () => {
       active = false;
-      off();
     };
   }, []);
 
@@ -114,18 +100,24 @@ export default function useHistory(create: IProps["create"]): IResult {
 
     try {
       await window.deskHub.output.remove(clearing);
+      const next =
+        clearing === "all"
+          ? []
+          : items.filter(entry => {
+            return entry.id !== clearing;
+          });
+
+      setItems(next);
+      setClearing("");
+      setIndex(Math.max(0, Math.min(index, next.length - 1)));
+
+      if (next.length === 0) {
+        setMessage(t("screenshot:emptyHistory"));
+      }
     } catch (error) {
       setMessage(describeError(error));
     } finally {
       setBusy(false);
-    }
-  }
-
-  async function reveal(): Promise<void> {
-    try {
-      await window.deskHub.output.reveal(item.id);
-    } catch (error) {
-      setMessage(describeError(error));
     }
   }
 
@@ -156,7 +148,6 @@ export default function useHistory(create: IProps["create"]): IResult {
     setClearing,
     setIndex,
     open,
-    reveal,
     remove
   };
 }

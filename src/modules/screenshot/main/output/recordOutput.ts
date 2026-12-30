@@ -10,6 +10,4 @@ function recordOutput(png: Uint8Array, _action: "pin", captured = false): void {
 
 recordOutput.onPinned = undefined as ((png: Uint8Array, captured: boolean) => void) | undefined;
 
-recordOutput.onScroll = undefined as ((png: Uint8Array, path?: string) => Promise<void>) | undefined;
-
 export default recordOutput;

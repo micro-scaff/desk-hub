@@ -7,66 +7,64 @@ import config from "./config";
 import outputDirectory from "./outputDirectory";
 
 /**
- * 优先记录已落盘的文件，只有没有保存路径时才缓存成图。
- * @param history 本机历史。
- * @param png 选区合成图。
- * @param action 输出动作。
- * @param draft 仅供内存副本使用的标注数据。
+ * 独立执行历史记录和自动保存，仅当关闭备份没有留下任何副本时要求重试。
+ * @param history 截图历史。
+ * @param png 已合成的选区或可编辑副本的底图。
+ * @param action 本次输出操作。
+ * @param draft 仅保留在内存的可编辑标注。
  * @param captured 是否来自普通截图浮层。
- * @param saved 主进程已完成的快存、另存或滚动截图路径。
- * @returns 写入完成或提示已提交的信号。
+ * @returns 记录和保存后的完成信号。
  */
 export default async function archiveOutput(
     history: History,
     png: Uint8Array,
     action: string,
     draft?: string,
-    captured = false,
-    saved?: string
+    captured = false
 ): Promise<void> {
+  const prefs = config.get();
+
+  const recent = history.add(png, prefs.disk, prefs.days, draft);
+
   if (action === "draft") {
-    await history.add(png, undefined, draft);
+    await recent;
 
     return;
   }
 
-  const triggers: readonly string[] = config.get().automatic;
+  const triggers: readonly string[] = prefs.automatic;
 
-  const automatic = triggers.includes(action) || (captured && action !== "quick" && triggers.includes("capture"));
+  const automatic = triggers.includes(action) || (captured && action !== "quick" && action !== "saveAs" && triggers.includes("capture"));
 
-  let path = saved;
+  const [
+    record,
+    file
+  ] = await Promise.allSettled([
+    recent,
+    automatic ? outputDirectory.save(png) : undefined
+  ]);
 
-  let warning = "";
-
-  if (!path && automatic) {
-    try {
-      path = await outputDirectory.save(png);
-    } catch {
-      warning = "自动保存失败，已将图片保留在截图缓存中。请在设置中检查保存目录。";
-    }
+  if (action === "backup" && record.status === "rejected" && (file.status === "rejected" || !file.value)) {
+    throw new Error("未能备份截图，请检查磁盘空间。");
   }
 
-  try {
-    if (!(await history.add(png, path))) {
-      warning += "当前截图已备份，部分旧缓存暂时无法清理。下次启动或写入缓存时将重试。";
-    }
-  } catch {
-    if (!path && action === "backup") {
+  const errors = [];
 
-      // 没有其他副本时保留浮层，用户可重试、另存或主动放弃。
-      throw new Error("未能备份截图，请检查磁盘空间。");
-    }
-
-    warning = path
-      ? "图片已保存，但未能写入截图历史。"
-      : "无法保存截图历史，请检查保存目录与磁盘空间。";
+  if (record.status === "rejected") {
+    errors.push("无法写入截图历史，请检查磁盘空间。");
+  } else if (!record.value) {
+    errors.push("新截图已记录，部分旧历史暂时无法清理。");
   }
 
-  if (warning) {
+  if (file.status === "rejected") {
+    errors.push("自动保存失败，请在设置中重新选择截图目录。");
+  }
+
+  if (errors.length > 0) {
     void dialog.showMessageBox({
       type: "warning",
       message: "截图保存与历史记录",
-      detail: warning
+      detail: errors.join("\n")
     });
   }
 }

@@ -20,7 +20,6 @@ import imageSavePath from "./imageSavePath";
  * @param format 目标文件格式。
  * @param hideForSave 临时隐藏浮层的回调。
  * @param imageDirectory 默认目录提供方法。
- * @param onSaved 仅在写入成功后向主进程调用方提供路径。
  * @returns 是否完成保存。
  */
 export default async function saveImageAs(
@@ -28,8 +27,7 @@ export default async function saveImageAs(
     bytes: Uint8Array,
     format: "png" | "jpg",
     hideForSave?: (owner: BrowserWindow) => (() => void) | undefined,
-    imageDirectory?: () => Promise<string>,
-    onSaved?: (path: string) => void
+    imageDirectory?: () => Promise<string>
 ): Promise<boolean> {
   const options = {
     title: t("common:saveImage"),
@@ -59,7 +57,6 @@ export default async function saveImageAs(
   }
 
   await writeFile(result.filePath, bytes);
-  onSaved?.(result.filePath);
 
   return true;
 }

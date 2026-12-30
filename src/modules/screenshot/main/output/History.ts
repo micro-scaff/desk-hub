@@ -7,14 +7,8 @@ import historyIndex from "./historyIndex";
 
 const limit = 128 * 1024 * 1024;
 
-interface ICacheStats {
-  count: number;
-  bytes: number;
-}
-
 /**
- * 管理已保存文件的引用、磁盘缓存和仅本次会话可编辑的副本。
- * 读写由截图模块的主进程队列串行调度。
+ * 管理本次运行的截图和用户选择保留的历史副本，独立于图片保存目录。
  */
 export default class History {
   private readonly dir: string;
@@ -28,34 +22,14 @@ export default class History {
     this.dir = dir;
   }
 
-  private async trim(target: "cached" | "editable"): Promise<void> {
-    let size = 0;
-
-    let count = 0;
-
-    const excess = this.items.filter(item => {
-      if (item[target] === false) {
-        return false;
-      }
-
-      size += item.size;
-
-      return ++count > 24 || size > limit;
-    });
-
-    for (const item of excess.toReversed()) {
-      // eslint-disable-next-line no-await-in-loop -- 顺序清理，失败时从未删除的记录继续。
-      await this.remove(item.id);
-    }
-  }
-
   /**
-   * 恢复历史，超出限额时从最早的缓存开始清理。
+   * 启动时加载之前保留的截图，再清理过期记录。
+   * @param days 历史保留天数。
    * @returns 加载和清理完成信号。
    */
-  async open(): Promise<void> {
-    this.items = await historyIndex.open(this.dir);
-    await this.trim("cached");
+  async open(days: number): Promise<void> {
+    this.items = await historyIndex(this.dir);
+    await this.trim(days);
   }
 
   /**
@@ -63,7 +37,7 @@ export default class History {
    */
   list(): IHistoryItem[] {
     return this.items.map(({
-      id, created, width, height, saved, cached, editable
+      id, created, width, height, saved, editable
     }) => {
       return {
         id,
@@ -71,36 +45,9 @@ export default class History {
         width,
         height,
         saved,
-        cached,
         editable
       };
     });
-  }
-
-  /**
-   * @returns 本机缓存的图片数及总字节数，不含外部文件和副本。
-   */
-  stats(): ICacheStats {
-    const cached = this.items.filter(item => {
-      return item.cached;
-    });
-
-    return {
-      count: cached.length,
-      bytes: cached.reduce((sum, item) => {
-        return sum + item.size;
-      }, 0)
-    };
-  }
-
-  /**
-   * @param id 已保存的历史记录编号。
-   * @returns 供主进程定位文件的路径，缓存或失效编号返回空值。
-   */
-  file(id: string): string | undefined {
-    return this.items.find(item => {
-      return item.id === id && item.saved;
-    })?.path;
   }
 
   /**
@@ -123,67 +70,72 @@ export default class History {
   }
 
   /**
-   * 只清理缓存目录下的图片，外部文件只移除引用。
-   * @param id 单条编号、全部历史 all 或仅缓存 cache。
+   * 删除单张或全部历史，仅操作应用生成的独立副本。
+   * @param id 历史记录编号或 all。
    * @returns 清理完成信号。
    */
   async remove(id: string): Promise<void> {
-    const removed = new Set(this.items.filter(item => {
-      return id === "all" || id === item.id || (id === "cache" && item.cached);
-    }));
-
-    let referencesChanged = false;
-
-    for (const item of removed) {
-      referencesChanged ||= item.saved;
-
-      if (!item.cached) {
+    for (const item of this.items) {
+      if (id !== "all" && id !== item.id) {
         continue;
       }
 
-      // eslint-disable-next-line no-await-in-loop -- 仅在成功删除后同步移除对应的内存索引。
-      await historyFiles.removeCache(this.dir, item.id);
-      this.items.splice(this.items.indexOf(item), 1);
+      if (item.saved) {
+        // eslint-disable-next-line no-await-in-loop -- 文件删除成功后再同步更新索引。
+        await historyFiles.removeCache(this.dir, item.id);
+      }
+
+      this.items = this.items.filter(entry => {
+        return entry !== item;
+      });
     }
+  }
 
-    const keep = this.items.filter(item => {
-      return !removed.has(item);
-    });
+  /**
+   * 所有历史记录共用数量和容量上限，同时按保留天数过期。
+   * @param days 历史保留天数。
+   * @returns 清理完成信号。
+   */
+  async trim(days: number): Promise<void> {
+    const cutoff = Date.now() - days * 86_400_000;
 
-    if (referencesChanged) {
-      await historyIndex.save(this.dir, keep);
+    let size = 0;
+
+    let count = 0;
+
+    for (const item of this.items) {
+      if (item.created < cutoff || count >= 24 || size + item.size > limit) {
+        // eslint-disable-next-line no-await-in-loop -- 顺序删除并同步更新内存中的索引。
+        await this.remove(item.id);
+      } else {
+        count++;
+        size += item.size;
+      }
     }
-
-    this.items = keep;
   }
 
   /**
    * @param png 当前截图成图，副本则传入裁剪后的底图。
-   * @param path 已由主进程写入的图片路径，缺省时缓存成图。
+   * @param disk 是否在应用退出后保留成图。
+   * @param days 历史保留天数。
    * @param draft 可编辑标注，提供时仅在内存中保留。
    * @returns 是否完成限额清理。写入失败直接抛错，清理失败不影响本次备份。
    */
-  async add(png: Uint8Array, path?: string, draft?: string): Promise<boolean> {
-    const item = historyFiles.create(png, path, draft);
+  async add(png: Uint8Array, disk: boolean, days: number, draft?: string): Promise<boolean> {
+    const item = historyFiles.create(png, disk, draft);
 
     if (item.size > limit) {
       throw new Error("副本超过 128 MB，请缩小选区。");
     }
 
     if (item.saved) {
-      this.items = await historyIndex.record(this.dir, this.items, item);
-
-      return true;
-    }
-
-    if (item.cached) {
       await historyFiles.write(this.dir, item.id, png);
     }
 
     this.items.unshift(item);
 
     try {
-      await this.trim(item.cached ? "cached" : "editable");
+      await this.trim(days);
 
       return true;
     } catch {

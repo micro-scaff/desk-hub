@@ -1,7 +1,6 @@
 import {
   ChevronLeft,
   ChevronRight,
-  FolderOpen,
   Trash2
 } from "lucide-react";
 
@@ -24,7 +23,7 @@ interface IProps {
 }
 
 /**
- * 浏览本机历史，区分已保存的原文件、缓存和会话副本。
+ * 浏览本次运行及保留到本机的截图历史。
  * @param props 显示模式及关闭、打开回调。
  * @returns 截图历史面板。
  */
@@ -34,10 +33,8 @@ export default function HistoryPanel(props: IProps): React.JSX.Element {
   } = props;
 
   const {
-    busy, item, items, index, message, view, clearing, setClearing, setIndex, open, remove, reveal
+    busy, item, items, index, message, view, clearing, setClearing, setIndex, open, remove
   } = useHistory(create);
-
-  const source = item?.cached ? "screenshot:cachedImage" : (item?.saved ? "screenshot:savedLocally" : "screenshot:currentSessionOnly");
 
   return (
     <Modal
@@ -105,22 +102,8 @@ export default function HistoryPanel(props: IProps): React.JSX.Element {
               ))}
           </div>
 
-          <p className={styles.source}>
-            {`${item.width} × ${item.height} px · ${t(source)} · ${index + 1} / ${items.length}`}
-
-            {item.saved && (
-              <button
-                type="button"
-                className="btn"
-                disabled={busy || !view || Boolean(clearing)}
-                title={t("screenshot:showInFolder")}
-                aria-label={t("screenshot:showInFolder")}
-                onClick={() => {
-                  void reveal();
-                }}>
-                <FolderOpen size={16} />
-              </button>
-            )}
+          <p>
+            {`${item.width} × ${item.height} px · ${t((item.saved) ? "screenshot:savedLocally" : "screenshot:currentSessionOnly")} · ${index + 1} / ${items.length}`}
           </p>
 
           {clearing ? (
