@@ -26,17 +26,21 @@ export default async function extractWapt(archive: string, name: string, target:
     if (file.name !== name) {
       return;
     }
+
     if (found || file.compression !== 0) {
       throw new Error(`WAPT 安装文件条目异常：${name}`);
     }
 
     found = true;
+
     file.ondata = (error, data) => {
       if (error) {
         throw error;
       }
+
       writeFileSync(output, data);
     };
+
     file.start();
   });
 
@@ -46,7 +50,9 @@ export default async function extractWapt(archive: string, name: string, target:
     for await (const chunk of input) {
       zip.push(chunk);
     }
+
     zip.push(new Uint8Array(), true);
+
     if (!found) {
       throw new Error(`WAPT 缺少安装文件：${name}`);
     }

@@ -106,6 +106,7 @@ export default async function downloadOffice(installer: TInstaller, cache = reso
           force: true
         });
       }
+
       rmSync(temp, {
         force: true
       });

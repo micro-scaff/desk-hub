@@ -51,6 +51,7 @@ export default function officeRelease(platform: string, arch: string, win7 = fal
   ];
 
   if (win7) {
+
     // Win7 版本已退出 stable。归档不可用时，从 Tranquil IT 的 WAPT 包中提取同一份 MSI。
     const revision = arch === "ia32" ? "39_x86" : "40_x64";
 
