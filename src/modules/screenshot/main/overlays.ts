@@ -28,7 +28,11 @@ interface IOverlays {
   finish: (png?: Uint8Array, error?: Error) => void;
 }
 
-/** 每块屏幕独立保存原图，按发送方窗口编号向对应浮层分发。 */
+/**
+ * 取屏时并行创建浮层并按显示器编号匹配原图，全部就绪后一起显示，任一屏退出时统一清理。
+ * @param createWindow 为指定显示器提供截图窗口的工厂。
+ * @returns 显示、查询和关闭本轮浮层的操作。
+ */
 export function createOverlays(createWindow: (display: Display) => BrowserWindow): IOverlays {
   const frames = new Map<number, IFrame>();
 
@@ -73,7 +77,6 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
 
         frame.ready = true;
 
-        // 只在最后一屏就绪时查询光标位置，所有屏幕一起显示。
         for (const item of frames.values()) {
           if (!item.ready) {
             return;
@@ -101,7 +104,6 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
         }
       }
 
-      // 任一浮层完成、取消或异常退出时，同步清理其他屏幕的窗口和监听。
       function complete(png?: Uint8Array, error?: Error): void {
         if (finish !== complete) {
           return;
@@ -136,7 +138,6 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
       finish = complete;
       ipcMain.on("capture:ready", onReady);
 
-      // 窗口创建和采集并行进行，按显示器编号匹配，不能依赖异步返回的先后顺序。
       void screens.then(images => {
         if (finish !== complete) {
           return;

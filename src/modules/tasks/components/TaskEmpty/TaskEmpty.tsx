@@ -1,7 +1,3 @@
-import type {
-  JSX
-} from "react";
-
 import {
   SearchX
 } from "lucide-react";
@@ -18,9 +14,18 @@ interface IEmptyProps {
   clear: () => void;
 }
 
+/**
+ * 根据筛选和搜索状态提示列表为空的原因。
+ * @param props 当前筛选条件和清除操作。
+ * @param props.filter 所选待办状态。
+ * @param props.searching 是否输入了搜索词。
+ * @param props.otherMatches 其他筛选状态下匹配搜索词的待办数。
+ * @param props.clear 清除搜索或切换到全部匹配项。
+ * @returns 待办空状态或搜索提示。
+ */
 export default function TaskEmpty({
   filter, searching, otherMatches, clear
-}: IEmptyProps): JSX.Element {
+}: IEmptyProps): React.JSX.Element {
   if (searching) {
     return (
       <div className={styles.empty}>

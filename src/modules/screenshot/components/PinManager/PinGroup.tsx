@@ -1,9 +1,6 @@
 import {
   useState
 } from "react";
-import type {
-  JSX
-} from "react";
 
 import {
   ArrowDown,
@@ -27,9 +24,18 @@ interface IProps {
   manage: (action: TPinManage) => void;
 }
 
+/**
+ * 展示单个贴图分组，支持调整整组或其中一张贴图。
+ * @param props 分组内容和管理状态。
+ * @param props.group 分组名，空字符串代表未分组。
+ * @param props.items 属于该组的贴图摘要。
+ * @param props.manage 执行分组和单张贴图命令。
+ * @param props.solo 是否正在临时隔离显示选中的贴图。
+ * @returns 分组操作栏和贴图列表。
+ */
 export default function PinGroup({
   group, items, manage, solo
-}: IProps): JSX.Element {
+}: IProps): React.JSX.Element {
   const [
     name,
     setName

@@ -29,6 +29,10 @@ const limit = 96 * 1024 * 1024;
 
 const allowed = /^(?:(\d{13})_)?[\da-f-]{36}_([\w-]+)\.json$/;
 
+/**
+ * 从存档文件名中提取贴图组信息，无需读取图像数据。
+ * @returns 按保存时间倒序排列的分组摘要，目录尚未创建时为空列表。
+ */
 function list(): Promise<Array<{
   id: string;
   name: string;
@@ -61,7 +65,13 @@ function list(): Promise<Array<{
       });
 }
 
-/** 仅主动保存时写入成图和卡片，不包含裁剪前的原图或撤销数据。 */
+/**
+ * 执行分组存档操作，主动保存时仅写入成图和卡片，不包含裁剪前的原图或撤销数据。
+ * @param set 当前贴图及分组集合。
+ * @param action 用户发起的存档、恢复或删除命令。
+ * @param open 恢复分组时用于创建贴图窗口的异步函数。
+ * @returns 存档操作完成的信号。
+ */
 async function run(set: IPinSet, action: TPinManage, open: ReturnType<typeof openPin>): Promise<void> {
   if (action.kind === "archive") {
     const items = [
@@ -123,6 +133,9 @@ async function run(set: IPinSet, action: TPinManage, open: ReturnType<typeof ope
   await restorePins(join(folder(), info.id), action.kind === "forget", info.name, limit, set, open);
 }
 
+/**
+ * 列出本机保存的贴图分组，并处理用户发起的存档、恢复和删除操作。
+ */
 export default {
   list,
   run

@@ -67,9 +67,17 @@ export default function pose(input: IAvatarProps, time: number): Record<string, 
     case "feed": {
       const dip = motion.nod;
 
+      // 每轮啄三次，喙刚离开食碗时衔起一粒，合喙后吞下。
+      const cycle = time % 3.2;
+
+      const lift = cycle % 0.8;
+
+      const grain = cycle < 2.4 ? Math.min(1, lift / 0.05, Math.max(0, (0.31 - lift) / 0.2)) : 0;
+
       return {
         ...ambient,
         ParamFeed: 1,
+        ParamGrain: grain,
         ParamAngleY: 0.72 * dip,
         ParamHeadScale: 0.92,
         ParamHeadY: 139 * dip - 78 + input.stage * 2,
@@ -119,7 +127,9 @@ export default function pose(input: IAvatarProps, time: number): Record<string, 
 
       const tap = Math.sin(Math.PI * Math.min(1, phase / 0.53)) ** 2;
 
-      const ring = Math.max(0, phase - 0.25);
+      const ring = Math.max(0, phase - 0.22);
+
+      const chime = Math.sin(ring * Math.PI * 6) * (1 - ring / 0.78) ** 2;
 
       return {
         ...ambient,
@@ -127,11 +137,11 @@ export default function pose(input: IAvatarProps, time: number): Record<string, 
         ParamHeadX: -5 + 6 * tap,
         ParamHeadY: 14 - 5 * tap,
         ParamAngleZ: 8 - 7 * tap,
-        ParamAngleX: 0.68,
-        ParamEyeBallX: 0.8,
-        ParamEyeBallY: 0.72,
+        ParamAngleX: 0.48 + 0.08 * chime,
+        ParamEyeBallX: 0.76 + 0.23 * chime,
+        ParamEyeBallY: 0.89 - 0.15 * Math.abs(chime),
         ParamReach: tap,
-        ParamChime: Math.sin(ring * Math.PI * 6) * Math.max(0, 1 - ring / 0.75) ** 2,
+        ParamChime: chime,
         ParamMouthOpenY: 0.3 + 0.6 * tap
       };
     }

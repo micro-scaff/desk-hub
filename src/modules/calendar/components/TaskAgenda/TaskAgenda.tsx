@@ -21,6 +21,13 @@ interface IProps {
   due?: ITaskDay;
 }
 
+/**
+ * 展示当天到期的待办，支持查看描述和切换完成状态。
+ * @param props 待办操作和所选日期的数据。
+ * @param props.tasks 待办加载状态、重试入口及完成状态切换方法。
+ * @param props.due 所选日期的待办汇总和明细。
+ * @returns 日历侧栏中的当天待办区域。
+ */
 export default function TaskAgenda({
   tasks, due
 }: IProps): React.JSX.Element {

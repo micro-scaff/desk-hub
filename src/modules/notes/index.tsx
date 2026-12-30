@@ -17,6 +17,10 @@ import {
 import noteExcerpt from "./utils/noteExcerpt";
 import styles from "./notes.module.css";
 
+/**
+ * 显示便签列表，按正文搜索并管理桌面便签。
+ * @returns 便签管理页面。
+ */
 export default function Notes(): React.JSX.Element {
   const {
     items, message, ready, busy, run, retry
@@ -72,7 +76,6 @@ export default function Notes(): React.JSX.Element {
     busy,
     items
   ]);
-
   const create = (
     <button
       ref={createRef}

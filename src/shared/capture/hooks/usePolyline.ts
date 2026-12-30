@@ -9,6 +9,11 @@ import type {
   IShape
 } from "../utils/drawing";
 
+/**
+ * 在折线完成前暂存各顶点和指针位置。
+ * @param commit 提交最终折线的回调。
+ * @returns 折线草稿、光标位置及追加和结束绘制的操作。
+ */
 export default function usePolyline(commit: (mark: IShape) => void): {
   line?: IShape;
   cursor?: IPoint;

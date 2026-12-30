@@ -18,7 +18,12 @@ import webLink from "@/shared/contracts/capture/webLink";
 import isMarkdownImage from "../utils/isMarkdownImage";
 import markdownImages from "./markdownImages";
 
-/** 仅主窗口和已登记便签的顶层文档可操作 Markdown 图片及链接。 */
+/**
+ * 为获准的窗口注册 Markdown 图片和外部链接处理通道。
+ * @param main 应用主窗口。
+ * @param isNoteWindow 判断发起请求的网页是否属于已登记的便签窗口。
+ * @returns {void} 无返回值。
+ */
 export default function registerMarkdown(main: BrowserWindow, isNoteWindow: (sender: WebContents) => boolean): void {
   const root = join(app.getPath("userData"), "resources");
 

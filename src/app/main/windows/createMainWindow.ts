@@ -10,6 +10,11 @@ import webPreferences from "./webPreferences";
 
 const mac = process.platform === "darwin";
 
+/**
+ * 创建应用主窗口并处理关闭窗口和退出应用的区别。
+ * @param shouldHide 用户关闭主窗口时判断是否保留后台运行的函数。
+ * @returns 初始隐藏的主窗口。
+ */
 export default function createMainWindow(shouldHide: () => boolean): BrowserWindow {
   const main = new BrowserWindow({
     title: "DeskHub",

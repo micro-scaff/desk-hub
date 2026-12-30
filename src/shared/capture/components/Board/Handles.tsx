@@ -34,6 +34,17 @@ function points(path: IPoint[]): string {
       join(" ");
 }
 
+/**
+ * 按原图坐标显示标注控制点、框选轮廓和折线预览。
+ * @param props 画板上的辅助图形。
+ * @param props.objects 当前选中的标注。
+ * @param props.width 原图宽度。
+ * @param props.height 原图高度。
+ * @param props.outline 拖选过程中的边界点。
+ * @param props.line 尚未完成的折线。
+ * @param props.cursor 折线预览终点。
+ * @returns 覆盖在画板上的交互辅助层。
+ */
 export default function Handles({
   objects, width, height, outline, line, cursor
 }: IProps): JSX.Element {

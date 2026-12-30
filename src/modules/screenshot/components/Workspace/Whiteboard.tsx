@@ -3,12 +3,8 @@ import {
 } from "react";
 
 import t from "@/i18";
-import {
-  ColorField
-} from "@/shared/components";
-import {
-  describeError
-} from "@/shared/utils/image";
+import ColorField from "@/shared/components/ColorField/ColorField";
+import describeError from "@/shared/utils/image/describeError";
 import Modal from "@/shared/capture/components/OutputMenu/Modal";
 
 import type IProps from "./IPropsWhiteboard";
@@ -23,6 +19,14 @@ const presets = [
   return item.split("x").map(Number);
 });
 
+/**
+ * 按自定义尺寸和底色创建可标注的空白图片。
+ * @param props 白板面板的展示和交付方式。
+ * @param props.inline 是否在当前工作区内显示。
+ * @param props.close 退出白板配置。
+ * @param props.create 接收生成的 PNG 图片。
+ * @returns 支持透明背景的白板配置面板。
+ */
 export default function Whiteboard({
   inline, close, create
 }: IProps): React.JSX.Element {

@@ -8,6 +8,14 @@ import type TAnnotation from "./TAnnotation";
 import markBounds from "./markBounds";
 import translateMark from "./translateMark";
 
+/**
+ * 根据拖动手柄移动、旋转或等比缩放标注，也可单独调整控制点。
+ * @param mark 手势开始时的标注。
+ * @param start 按下指针时的原图坐标。
+ * @param p 指针当前的原图坐标。
+ * @param handle 旋转、缩放、采样手柄或点索引，省略时平移对象。
+ * @returns 变换后的标注副本，移动镜片时保留独立设置的取样中心。
+ */
 export default function transformMark(mark: TAnnotation, start: IPoint, p: IPoint, handle?: string): TAnnotation {
   if (!handle) {
     const moved = translateMark(mark, p.x - start.x, p.y - start.y);

@@ -4,7 +4,13 @@ import {
   getCanvasContext
 } from "@/shared/utils/image";
 
-/** 通过本地人像模型提取蒙版，在原图分辨率下合成透明人像。 */
+/**
+ * 用本地人像模型生成蒙版，保留原图中已有的透明区域。
+ * @param blob 待处理的原始照片。
+ * @param signal 换图或调整方向时用于中止后续处理的信号。
+ * @param turns 推理前顺时针旋转的直角数。
+ * @returns 按旋转后分辨率生成的透明人像画布。
+ */
 export default async function separatePortrait(blob: Blob, signal: AbortSignal, turns = 0): Promise<HTMLCanvasElement> {
   const photo = await decodeImage(blob, turns);
 

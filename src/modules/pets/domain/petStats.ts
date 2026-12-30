@@ -38,6 +38,12 @@ const petStats = {
   max,
   initial: petRules.initial,
   intervalMs: decay.intervalMinutes * 60_000,
+
+  /**
+   * 检查宠物的每项状态值是否均为允许范围内的整数。
+   * @param pet 待校验的宠物状态。
+   * @returns 所有状态是否完整且有效。
+   */
   valid: (pet: Partial<IPetStats>): boolean => {
     return fields.every(({
       key
@@ -47,6 +53,14 @@ const petStats = {
       return typeof value === "number" && Number.isSafeInteger(value) && value >= min && value <= max;
     });
   },
+
+  /**
+   * 按指定次数累计状态变化，并将每项数值限制在允许范围内。
+   * @param current 变化前的宠物档案。
+   * @param changes 单次操作对各项状态的增减量。
+   * @param times 累计次数，默认一次。
+   * @returns 保留原档案其他信息的新档案。
+   */
   change: (current: IPet, changes: IPetStats, times = 1): IPet => {
     const next = {
       ...current

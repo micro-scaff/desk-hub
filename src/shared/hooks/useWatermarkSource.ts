@@ -27,7 +27,11 @@ interface ISource {
   content: string | HTMLCanvasElement;
 }
 
-/** 文本和图片分开保留，切换水印类型时不用重新输入或选文件。 */
+/**
+ * 文本和图片分开保留，切换水印类型时不用重新输入或选文件。
+ * @param initial 编辑已有水印时使用的初始值。
+ * @returns 素材类型、文字与图片状态和更新方法。
+ */
 export default function useWatermarkSource(initial?: IWatermark): ISource {
   const content = initial?.content;
 

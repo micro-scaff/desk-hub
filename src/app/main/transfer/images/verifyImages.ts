@@ -10,6 +10,7 @@ import readResource from "./readResource";
  * @param files 预览时确定的目标图片。
  * @param keys 用户勾选的类别。
  * @param root 本机资源目录。
+ * @returns 所有选中图片都通过复核后完成的任务。
  */
 export default async function verifyImages(files: IImageFile[], keys: TTransferKey[], root: string): Promise<void> {
   for (const file of files) {

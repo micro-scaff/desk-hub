@@ -10,7 +10,13 @@ import type IScrollCapture from "@/shared/contracts/capture/IScrollCapture";
 
 import captureScroll from "./captureScroll";
 
-/** 主窗口发起滚动截图，只有本次会话中已就绪的浮层可以提交选区。 */
+/**
+ * 注册滚动截图启动和选区提交通道，限制发起窗口并校验选区尺寸。
+ * @param main 允许发起滚动截图的主窗口。
+ * @param open 为滚动采集创建控制条的窗口工厂。
+ * @param capture 共享截图服务提供的取屏与选区接口。
+ * @returns {void} 无返回值。
+ */
 export default function registerScroll(main: BrowserWindow, open: (bounds: Rectangle) => BrowserWindow, capture: IScrollCapture): void {
   ipcMain.handle("capture:scroll", event => {
     if (event.sender !== main.webContents) {

@@ -1,6 +1,10 @@
 const headerSize = 54;
 
-/** 只快速读取 overlayBitmap 产生的自顶向下 32 位 BMP，其他格式交回浏览器解码。 */
+/**
+ * 将取屏服务生成的自顶向下 32 位 BMP 直接写入画布。
+ * @param bytes 包含位图头和 BGRA 像素的截图数据。
+ * @returns 已填充的画布，格式不符或画布不可用时返回 undefined 以便浏览器解码。
+ */
 export default function bitmapCanvas(bytes: Uint8Array): HTMLCanvasElement | undefined {
   if (bytes.byteLength < headerSize) {
     return;

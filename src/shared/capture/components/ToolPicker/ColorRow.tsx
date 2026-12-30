@@ -18,7 +18,16 @@ interface IProps extends Pick<IToolPickerProps, "prefs" | "savePrefs" | "change"
   all?: boolean;
 }
 
-/** 拖动与键盘排序走相同逻辑，颜色的 Alpha 也会随色块一起移动。 */
+/**
+ * 拖动与键盘排序走相同逻辑，颜色的 Alpha 也会随色块一起移动。
+ * @param props 调色板及当前画笔。
+ * @param props.prefs 已保存的色板偏好。
+ * @param props.savePrefs 保存色板顺序的回调。
+ * @param props.change 修改当前画笔颜色的回调。
+ * @param props.ink 当前颜色和透明度。
+ * @param props.all 是否显示全部色块。
+ * @returns 支持选择与排序的色块行。
+ */
 export default function ColorRow({
   prefs, savePrefs, change, ink, all
 }: IProps): JSX.Element {

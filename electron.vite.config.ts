@@ -171,6 +171,9 @@ const config = defineConfig({
   }
 });
 
+/**
+ * 按构建模式配置主进程、预加载脚本和渲染页面，兼容版单独补齐运行时 API。
+ */
 export default defineConfig(({
   mode
 }) => {

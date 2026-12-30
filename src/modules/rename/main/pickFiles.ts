@@ -16,7 +16,11 @@ import type {
   IRenameFile
 } from "./files";
 
-/** 文件选择器返回的文件按名称自然排序，确保序号与列表中的顺序一致。 */
+/**
+ * 通过系统文件选择器选择文件，去重并按文件名自然排序。
+ * @param parent 所属的应用窗口。
+ * @returns 带身份标识的文件列表，取消或未选中文件时返回 undefined。
+ */
 export default async function pickFiles(parent: BrowserWindow): Promise<IRenameFile[] | undefined> {
   const result = await dialog.showOpenDialog(parent, {
     title: "选择要重命名的文件",

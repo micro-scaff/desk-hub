@@ -8,6 +8,11 @@ import readPreferences from "../utils/palette/readPreferences";
 import savePreferences from "../utils/palette/savePreferences";
 import type IPreferences from "../utils/palette/IPreferences";
 
+/**
+ * 加载绘图偏好并保存调色板与笔尖等设置。
+ * @param setNotice 偏好读写失败时展示提示的回调。
+ * @returns 当前偏好和局部更新函数。
+ */
 export default function useDrawingPreferences(setNotice: (message: string) => void): {
   prefs: IPreferences;
   savePrefs: (patch: Partial<IPreferences>) => void;

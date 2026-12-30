@@ -1,4 +1,6 @@
-/** 模拟系统时间、电源与浮层，验证同一条 IPC 操作不会影响新的气泡。 */
+/**
+ * 模拟系统时间、电源与浮层，验证同一条 IPC 操作不会影响新的气泡。
+ */
 import assert from "node:assert/strict";
 import {
   registerHooks

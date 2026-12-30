@@ -19,7 +19,13 @@ function restoreThumb(pin: IPin): void {
   pin.thumb = undefined;
 }
 
-/** 对内容的更改与临时缩略互斥，临时缩略不改变复制和存盘结果。 */
+/**
+ * 处理贴图内容、局部预览和单窗设置的更改，临时缩略不改变导出内容。
+ * @param set 同一应用中的贴图集合。
+ * @param pin 接收命令的贴图。
+ * @param action 编辑或预览操作及其参数。
+ * @returns 命令处理完成的信号。
+ */
 export default async function changePin(set: IPinSet, pin: IPin, action: TPinChange): Promise<void> {
   const {
     win, base

@@ -26,7 +26,20 @@ interface IProps {
   limit?: number;
 }
 
-/** 共享非模态浮层。在弹窗内挂载到最近的对话框，以保留原有焦点范围。 */
+/**
+ * 共享非模态浮层。在弹窗内挂载到最近的对话框，以保留原有焦点范围。
+ * @param props 浮层的定位、内容与关闭操作。
+ * @param props.anchor 触发按钮引用。
+ * @param props.id 浮层元素标识。
+ * @param props.label 浮层无障碍名称。
+ * @param props.children 面板内容。
+ * @param props.close 请求关闭的回调。
+ * @param props.className 附加样式类名。
+ * @param props.list 是否使用列表框语义。
+ * @param props.alignParent 是否以按钮的父级为对齐基准。
+ * @param props.limit 面板高度上限，单位为像素。
+ * @returns 挂载到最近对话框或页面根部的浮层。
+ */
 export default function FloatingPanel({
   anchor, id, label, children, close, className = "", list = false, alignParent = false, limit = 400
 }: IProps): React.JSX.Element {

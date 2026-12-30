@@ -2,9 +2,6 @@ import {
   useEffect,
   useState
 } from "react";
-import type {
-  JSX
-} from "react";
 
 import {
   ScanLine,
@@ -16,9 +13,7 @@ import t from "@/i18";
 import {
   FileArtwork
 } from "@/shared/components";
-import {
-  describeError
-} from "@/shared/utils/image";
+import describeError from "@/shared/utils/image/describeError";
 import page from "@/shared/capture/page.module.css";
 import {
   ClearBoard,
@@ -28,10 +23,16 @@ import {
 import type IProps from "./IPropsindex";
 import styles from "./scroll.module.css";
 
-/** 滚动截取完成后进入同一个标注编辑器，保留裁切、遮挡、水印与识别能力。 */
+/**
+ * 在滚动截图完成后打开长图标注编辑器，支持裁切、遮挡和文字识别。
+ * @param props 工具状态和识别入口。
+ * @param props.active 当前页面是否处于激活状态。
+ * @param props.onExtractText 将合成长图交给文字识别工具的回调。
+ * @returns 滚动采集与长图编辑页面。
+ */
 export default function ScrollCapture({
   active, onExtractText
-}: IProps): JSX.Element {
+}: IProps): React.JSX.Element {
   const [
     url,
     setUrl

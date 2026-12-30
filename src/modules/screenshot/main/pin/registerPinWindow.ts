@@ -17,6 +17,11 @@ import managePins from "./managePins";
 import updatePins from "./updatePins";
 import setWorkspace from "./pinWorkspace";
 
+/**
+ * 注册单个贴图窗口可用的状态读取、编辑、移动和关闭通道。
+ * @param set 按发送窗口编号查找贴图的集合。
+ * @returns {void} 无返回值。
+ */
 export default function registerPinWindow(set: IPinSet): void {
   const {
     pins

@@ -162,7 +162,7 @@ export default function head(kind: TKind, result: Record<string, IPart>, p: Reco
     alpha: (rabbit || hamster ? .92 : .32 * p.ParamMouthOpenY) * (1 - rest) * (1 - .7 * feed)
   };
   result.Treat = {
-    point: joint(muzzle, 0, 22 + 2 * chew, -6 + 5 * chew),
+    point: joint(muzzle, 0, 22 + 2 * chew + (p.ParamLowerFood ?? 0), -6 + 5 * chew),
     alpha: feed
   };
 

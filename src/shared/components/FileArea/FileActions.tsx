@@ -27,6 +27,18 @@ interface IActionProps {
   clear?: () => void;
 }
 
+/**
+ * 提供文件选择、剪贴板粘贴和清空确认操作。
+ * @param props 文件操作配置。
+ * @param props.action 选择文件按钮的文案。
+ * @param props.isDocument 是否使用文档类型图标。
+ * @param props.disabled 是否禁用操作。
+ * @param props.full 文件数量是否已达上限。
+ * @param props.browse 打开文件选择器的回调。
+ * @param props.paste 可选的粘贴操作。
+ * @param props.clear 确认后清空列表的回调。
+ * @returns 文件操作按钮或清空确认区。
+ */
 export default function FileActions({
   action, isDocument, disabled, full, browse, paste, clear
 }: IActionProps): JSX.Element {

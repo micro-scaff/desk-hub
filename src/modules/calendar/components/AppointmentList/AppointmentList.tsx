@@ -28,6 +28,14 @@ interface IListProps {
   open: (editor: IEditor) => void;
 }
 
+/**
+ * 显示所选日期的日程，并提供新增、编辑和删除入口。
+ * @param props 当前日期、当天记录和编辑入口。
+ * @param props.date 新建日程时使用的日期。
+ * @param props.items 当天的日程列表。
+ * @param props.open 打开指定操作的日程编辑器。
+ * @returns 日程列表或当天没有日程时的创建提示。
+ */
 export default function AppointmentList({
   date, items, open
 }: IListProps): ReactElement {

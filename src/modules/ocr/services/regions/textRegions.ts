@@ -3,8 +3,11 @@ import type {
 } from "sharp";
 
 /**
- * 从检测模型的得分图提取文字区域。搜索时会原地清零已访问的像素，
- * 调用方如果需要保留原始得分，应传入副本。
+ * 从检测模型的得分图提取文字区域，原地清零已访问的像素。
+ * @param scores 按行排列的文字得分，需要保留原始得分时传入副本。
+ * @param width 得分图宽度，单位为像素。
+ * @param height 得分图高度，单位为像素。
+ * @returns 可供分行和裁剪的文字框列表。
  */
 export default function textRegions(scores: Float32Array, width: number, height: number): Region[] {
   const regions: Region[] = [];

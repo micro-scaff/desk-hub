@@ -1,7 +1,12 @@
 import type TPinManage from "../../types/TPinManage";
 import type IPinSet from "./IPinSet";
 
-/** 管理入口只对集合中仍存在的窗口生效。空分组名专指未分组。 */
+/**
+ * 向现有贴图或分组应用管理命令，空分组名代表未分组。
+ * @param set 应用当前维护的窗口与分组。
+ * @param action 目标及对应的管理操作。
+ * @returns {void} 无返回值。
+ */
 export default function managePins(set: IPinSet, action: TPinManage): void {
   const list = [
     ...set.pins.values()

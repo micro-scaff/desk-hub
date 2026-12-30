@@ -4,6 +4,12 @@ import {
   ScanLine
 } from "lucide-react";
 
+/**
+ * 预览侧栏只显示图标或同时显示文字的布局。
+ * @param props 侧栏预览设置。
+ * @param props.labels 是否在图标旁显示工具名称。
+ * @returns 对应侧栏模式的示意图。
+ */
 export default function SidebarPreview({
   labels
 }: { labels: boolean }): React.JSX.Element {

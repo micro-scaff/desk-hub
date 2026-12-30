@@ -17,5 +17,13 @@ export interface ILayer {
  */
 export interface IArt {
   dog: boolean;
+
+  /**
+   * 按绘制顺序追加一层用于生成离线纹理的部件。
+   * @param id 图层标识。
+   * @param box 部件在局部坐标系中的边界。
+   * @param svg 该图层的 SVG 图形。
+   * @returns {void} 无返回值。
+   */
   add: (id: string, box: TBox, svg: string) => void;
 }

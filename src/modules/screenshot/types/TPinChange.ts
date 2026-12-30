@@ -4,6 +4,9 @@ import type {
 
 import type TPinBackground from "./TPinBackground";
 
+/**
+ * 单张贴图的内容或显示变更，按操作类型携带选区、尺寸或标注等参数。
+ */
 type TPinChange =
   | {
     kind: "crop" | "region";

@@ -12,6 +12,7 @@ import type {
  * @param event 画板上的右键事件。
  * @param polyline 当前折线工具。
  * @param output 请求关闭并备份正式选区的回调。
+ * @returns {void} 无返回值。
  */
 export default function cancelContext(event: MouseEvent, polyline: IToolPickerProps["polyline"], output: (action: TOutput) => Promise<void>): void {
   if (event.target instanceof Element && event.target.closest("dialog,input,textarea,select,[contenteditable],[role=toolbar],[data-capture-controls],[data-select],[data-color-field],[data-floating-panel]")) {

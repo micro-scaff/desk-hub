@@ -10,7 +10,13 @@ const maxPixels = 40_000_000;
 // 14 字节文件头和 40 字节信息头，原生取屏在像素前预留同样的空间。
 const headerSize = 54;
 
-/** 负高度的 32 位 BMP 按屏幕从上到下存储 BGRA，无需倒序和换色。 */
+/**
+ * 负高度的 32 位 BMP 按屏幕从上到下存储 BGRA，无需倒序和换色。
+ * @param bmp 预留 BMP 文件头空间的像素缓冲区。
+ * @param width 位图宽度。
+ * @param height 位图高度。
+ * @returns 写入文件头后的原缓冲区。
+ */
 function writeHeader(bmp: Buffer, width: number, height: number): Buffer {
   bmp.fill(0, 0, headerSize);
   bmp.write("BM");
@@ -26,7 +32,13 @@ function writeHeader(bmp: Buffer, width: number, height: number): Buffer {
   return bmp;
 }
 
-/** 分数缩放时逻辑尺寸取整可能有一像素偏差。只使用字节数能唯一确定的行宽。 */
+/**
+ * 分数缩放时逻辑尺寸取整可能有一像素偏差。只使用字节数能唯一确定的行宽。
+ * @param width 由逻辑宽度换算的预期像素宽度。
+ * @param height 由逻辑高度换算的预期像素高度。
+ * @param bytes 不含文件头的像素字节数。
+ * @returns 可唯一确定的位图尺寸，否则返回 undefined。
+ */
 function bitmapSize(width: number, height: number, bytes: number): Size | undefined {
   const pixels = bytes / 4;
 
@@ -61,7 +73,12 @@ function bitmapSize(width: number, height: number, bytes: number): Size | undefi
   return match;
 }
 
-/** 用于浮层预览和滚动续帧。macOS 和 Windows 的屏幕 BGRA 像素可以直接装入 32 位 BMP。 */
+/**
+ * 用于浮层预览和滚动续帧。macOS 和 Windows 的屏幕 BGRA 像素可以直接装入 32 位 BMP。
+ * @param thumbnail 系统返回的屏幕图像或原生像素缓冲区。
+ * @param display 提供逻辑尺寸与缩放比例的显示器。
+ * @returns 可直接解码的 BMP 数据，无法安全转换时返回 undefined。
+ */
 export default function overlayBitmap(thumbnail: NativeImage | Buffer, display: Display): Uint8Array | undefined {
   const {
     scaleFactor, size

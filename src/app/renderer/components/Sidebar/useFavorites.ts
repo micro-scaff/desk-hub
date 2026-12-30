@@ -16,7 +16,11 @@ interface IFavorites {
   dismissError: () => void;
 }
 
-/** 列表先响应点击。主进程将落盘结果广播给应用，写入失败则回到已保存的顺序。 */
+/**
+ * 列表先响应点击。主进程将落盘结果广播给应用，写入失败则回到已保存的顺序。
+ * @param saved 设置中已保存的收藏顺序。
+ * @returns 当前收藏列表、保存状态及编辑操作。
+ */
 export default function useFavorites(saved: TToolId[]): IFavorites {
   const [
     favorites,

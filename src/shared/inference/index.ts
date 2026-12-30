@@ -119,7 +119,13 @@ interface INormalization {
   std?: [number, number, number];
 }
 
-/** 把 Sharp 逐像素交错存储的 RGB 转为模型需要的「批次、通道、高、宽」布局。 */
+/**
+ * 把 Sharp 逐像素交错存储的 RGB 转为模型需要的「批次、通道、高、宽」布局。
+ * @param path 本地模型文件路径。
+ * @param image 包含尺寸和交错 RGB 字节的图像。
+ * @param normalization 模型所需的通道顺序、均值和标准差。
+ * @returns 模型首个输出张量的单精度浮点数据。
+ */
 export async function inferImage(path: string, image: IImageInput, normalization: INormalization): Promise<Float32Array> {
   const {
     session, Tensor

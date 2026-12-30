@@ -29,6 +29,14 @@ interface IProps {
   dragging: boolean;
 }
 
+/**
+ * 在截图浮层中处理刷新请求，已有标注时先提示用户。
+ * @param props 刷新操作的可用状态。
+ * @param props.selection 当前截图选区。
+ * @param props.hasMarks 画板上是否已有标注。
+ * @param props.dragging 用户是否正在拖动。
+ * @returns 刷新入口和确认提示，不可用时返回 null。
+ */
 export default function Refresh({
   selection, hasMarks, dragging
 }: IProps): React.JSX.Element | null {

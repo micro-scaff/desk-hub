@@ -1,5 +1,7 @@
 /* eslint-disable no-await-in-loop -- 同一窗口按顺序切换动作、采样截图和注入故障。 */
-/** 独立 Electron 主进程，使用临时配置目录，窗口无预加载脚本和主应用 IPC。 */
+/**
+ * 独立 Electron 主进程，使用临时配置目录，窗口无预加载脚本和主应用 IPC。
+ */
 import {
   app,
   BrowserWindow

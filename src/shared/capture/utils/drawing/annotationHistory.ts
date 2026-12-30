@@ -8,7 +8,12 @@ interface IHistory {
 
 type TAction = TAnnotation | TAnnotation[] | "clear" | "undo" | "redo";
 
-/** 不可变对象使各版本共享未改动的标注和图像资源，一次手势只提交一版。 */
+/**
+ * 按手势更新标注历史，版本之间共享未改动的标注与图片资源。
+ * @param state 当前标注、已保存的历史版本和重做栈。
+ * @param action 要追加的单个标注、替换后的完整列表或清空、撤销、重做命令。
+ * @returns 更新后的历史状态，内容没有变化时返回原状态。
+ */
 export default function annotationHistory(state: IHistory, action: TAction): IHistory {
   const {
     marks, past = [], redo

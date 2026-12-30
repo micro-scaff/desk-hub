@@ -37,6 +37,16 @@ interface IProps {
   notice: (text: string) => void;
 }
 
+/**
+ * 在原分辨率图片上标注，提交时核对贴图版本。
+ * @param props 编辑底图、版本和窗口操作。
+ * @param props.image 已解码的贴图原图。
+ * @param props.revision 开始编辑时的内容版本。
+ * @param props.initialTool 进入标注时选中的绘制工具。
+ * @param props.cancel 退出贴图编辑模式。
+ * @param props.notice 向贴图窗口报告操作结果。
+ * @returns 贴图标注画布与编辑工具。
+ */
 export default function PinEditor({
   image, revision, initialTool, cancel, notice
 }: IProps): JSX.Element {

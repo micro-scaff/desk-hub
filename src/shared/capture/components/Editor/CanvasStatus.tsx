@@ -47,6 +47,22 @@ for (const [
   }
 }
 
+/**
+ * 显示画布尺寸、选区信息和缩放控制。
+ * @param props 画布状态栏配置。
+ * @param props.board 原图、选区与选取操作。
+ * @param props.board.image 用于计算像素尺寸的图像。
+ * @param props.board.tool 当前标注工具。
+ * @param props.board.selection 当前裁剪框。
+ * @param props.board.select 选择完整图像的回调。
+ * @param props.view 当前比例和相邻缩放级别。
+ * @param props.view.smaller 缩小一步的目标比例。
+ * @param props.view.larger 放大一步的目标比例。
+ * @param props.view.scale 当前画布缩放比例。
+ * @param props.mode 当前缩放模式或数值。
+ * @param props.zoom 切换缩放方式的回调。
+ * @returns 画布底部的状态栏。
+ */
 export default function CanvasStatus({
   board: {
     image, tool, selection, select

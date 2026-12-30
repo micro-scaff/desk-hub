@@ -26,7 +26,17 @@ interface IProps {
   close: (mark?: IWatermark) => void;
 }
 
-/** 只在编辑期间向弹窗传入原图，避免在已带水印的预览上重复落印。 */
+/**
+ * 在原图上编辑水印，避免把已有预览中的水印重复绘制到导出图片。
+ * @param props 批量水印编辑器的状态与回调。
+ * @param props.active 当前工具是否位于前台。
+ * @param props.canvas 当前图片的预览画布，编辑时使用未加水印的原图。
+ * @param props.mark 当前批次共用的水印设置。
+ * @param props.editing 是否已进入编辑模式。
+ * @param props.open 打开水印编辑器。
+ * @param props.close 结束编辑，确认时接收新的水印设置。
+ * @returns 水印设置入口、样式摘要及编辑弹窗。
+ */
 export default function BatchOptions({
   active, canvas, mark, editing, open, close
 }: IProps): ReactElement {

@@ -26,7 +26,12 @@ interface IRequest extends IJob {
   bytes: Uint8Array;
 }
 
-/** 每个工具同时只执行一次推理。连续换图时只保留最后一个等待中的请求。 */
+/**
+ * 每个工具同时只执行一次推理。连续换图时只保留最后一个等待中的请求。
+ * @param channel 工具对应的图像处理通道。
+ * @param processImage 将图片字节交给模型处理的异步函数。
+ * @returns {void} 无返回值。
+ */
 function registerChannel(channel: string, processImage: (bytes: Uint8Array) => Promise<TResult>): void {
   let running = false;
 
@@ -71,6 +76,11 @@ function registerChannel(channel: string, processImage: (bytes: Uint8Array) => P
   });
 }
 
+/**
+ * 注册图像推理请求并按需启动模型工作进程。
+ * @param enabled 检查目标工具是否已启用的函数。
+ * @returns {void} 无返回值。
+ */
 export function registerVision(enabled: (tool: TVisionTool) => boolean): void {
   const modelDir = app.isPackaged
     ? join(process.resourcesPath, "models")

@@ -29,6 +29,15 @@ interface IProps {
 
 const padding = 16;
 
+/**
+ * 在可滚动的视口中展示画板并管理缩放位置。
+ * @param props 画板视口配置。
+ * @param props.board 图像及标注操作。
+ * @param props.long 是否按长图模式展示。
+ * @param props.active 编辑器是否在前台。
+ * @param props.copy 复制当前图像的回调。
+ * @returns 带缩放控制和状态栏的画布区域。
+ */
 export default function CanvasStage({
   board, long, active, copy
 }: IProps): JSX.Element {

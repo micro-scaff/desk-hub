@@ -10,6 +10,7 @@ import type {
  * @param ref 图片引用
  * @param zoom 是否使用原始像素
  * @param swapped 是否交换宽高
+ * @returns {void} 无返回值。
  */
 export default function usePreviewSize(ref: RefObject<HTMLImageElement | null>, zoom: boolean, swapped: boolean): void {
   useLayoutEffect(() => {

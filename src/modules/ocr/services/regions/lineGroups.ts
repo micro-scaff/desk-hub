@@ -34,7 +34,11 @@ function mergeOverlaps(row: Region[], vertical: boolean): Region[] {
   return merged;
 }
 
-/** 按识别方向分行排序，保留原图坐标供后续裁剪。 */
+/**
+ * 按阅读方向分行、排序并合并重叠文字框，整页竖排时从右向左分列。
+ * @param boxes 检测得到的文字区域。
+ * @returns 按阅读顺序排列的文字行，各框仍使用原图坐标。
+ */
 export default function lineGroups(boxes: Region[]): Region[][] {
   const rows: Region[][] = [];
 

@@ -9,6 +9,14 @@ import type {
 } from "../types";
 import signaturePixels from "./signaturePixels";
 
+/**
+ * 旋转并读取签名原图，去除纸底，按需裁掉笔迹外围的空白。
+ * @param file 包含手写签名的图片。
+ * @param options 笔迹阈值、墨色和裁边设置。
+ * @param signal 更换图片或参数后跳过旧任务的取消信号。
+ * @param turns 提取前顺时针旋转的直角数。
+ * @returns 去除纸底后的透明签名画布。
+ */
 export default async function filterDocument(
     file: Blob,
     options: IFilters,

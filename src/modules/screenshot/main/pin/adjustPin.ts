@@ -16,7 +16,13 @@ import {
   zoomLayout
 } from "./geometry";
 
-/** 滚轮围绕鼠标缩放，恢复初始比例时保留贴图所在屏幕。所有调整仅改变窗口。 */
+/**
+ * 调整贴图窗口的缩放、透明度或置顶状态，滚轮缩放以光标为中心。
+ * @param pin 待调整的贴图。
+ * @param action 要执行的窗口命令。
+ * @param delta 滚轮传入的缩放或透明度增量。
+ * @returns 调整后的贴图视图状态。
+ */
 export default function adjustPin(pin: IPin, action: TPinCommand, delta: number): IPinView {
   const {
     win, size

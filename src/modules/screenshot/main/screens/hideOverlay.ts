@@ -2,7 +2,12 @@ import type {
   BrowserWindow
 } from "electron";
 
-/** 刷新或销毁浮层前先移除可见内容，避免 macOS 将窗口底色一起淡出。 */
+/**
+ * 刷新或销毁浮层前先收起画面，避免 macOS 将窗口底色一起淡出。
+ * @param win 需要收起的截图浮层。
+ * @param action 刷新时保留窗口，结束时销毁窗口。
+ * @returns {void} 无返回值。
+ */
 export default function hideOverlay(win: BrowserWindow, action: "refresh" | "close"): void {
   try {
     if (process.platform === "darwin" && win.isVisible()) {

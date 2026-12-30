@@ -9,6 +9,13 @@ interface IProps {
   update: (value: string) => void;
 }
 
+/**
+ * 编辑印在证件正反面上的用途说明。
+ * @param props 用途水印的编辑状态。
+ * @param props.purpose 当前用途文字，留空时不加水印。
+ * @param props.update 接收修改后的用途文字。
+ * @returns 排版提示和用途输入框。
+ */
 export default function CardOptions({
   purpose, update
 }: IProps): ReactElement {

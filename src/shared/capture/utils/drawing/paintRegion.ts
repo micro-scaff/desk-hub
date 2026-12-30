@@ -4,7 +4,13 @@ import type {
 } from "../geometry";
 import isFreehand from "./isFreehand";
 
-/** 轨迹由同向矩形和圆帽构成单个路径，半透明笔迹自交处只合成一次。 */
+/**
+ * 建立矩形、椭圆或手绘区域的单一路径，避免半透明笔迹交叠处重复着色。
+ * @param context 用于构建路径的绘图上下文。
+ * @param mark 指定轮廓类型、轨迹和笔宽的标注。
+ * @param box 非手绘区域的边界矩形。
+ * @returns {void} 留下当前路径，供调用方填充或裁剪。
+ */
 export default function paintRegion(context: CanvasRenderingContext2D, mark: IShape, box: IRect): void {
   context.beginPath();
 

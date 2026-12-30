@@ -31,7 +31,19 @@ interface IPanel {
   undo?: () => void;
 }
 
-/** 原文和结果使用相同布局，结果只读，但可以选中部分内容复制。 */
+/**
+ * 原文和结果使用相同布局，结果只读，但可以选中部分内容复制。
+ * @param props 文本面板配置。
+ * @param props.title 面板标题。
+ * @param props.value 当前文本。
+ * @param props.placeholder 内容为空时的提示。
+ * @param props.disabled 是否禁用编辑操作。
+ * @param props.onChange 输入文本变更回调，省略时只读。
+ * @param props.onFiles 接收拖入文件的回调。
+ * @param props.clear 清空原文的回调。
+ * @param props.undo 撤销上次操作的回调。
+ * @returns 原文输入或只读结果面板。
+ */
 export default function TextPanel({
   title, value, placeholder, disabled, onChange, onFiles, clear, undo
 }: IPanel): JSX.Element {

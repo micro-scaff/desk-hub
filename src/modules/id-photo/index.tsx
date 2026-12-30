@@ -26,6 +26,12 @@ import {
 } from "./hooks";
 import styles from "./id-photo.module.css";
 
+/**
+ * 制作证件照并预览单张照片或六寸相纸排版。
+ * @param props 证件照工具的页面状态。
+ * @param props.active 当前页面是否可以导入照片。
+ * @returns 包含人像预览、换底、尺寸调整和保存操作的工作区。
+ */
 export default function Portrait({
   active
 }: { active: boolean }): ReactElement {

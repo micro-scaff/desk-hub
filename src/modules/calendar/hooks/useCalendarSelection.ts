@@ -22,6 +22,11 @@ interface ISelection {
   selectDate: (key: string) => void;
 }
 
+/**
+ * 协调月历选中日期与日程草稿，取消编辑时恢复先前浏览的日期。
+ * @param today 北京时间的当天日期，格式为 YYYY-MM-DD。
+ * @returns 选中日期、编辑器状态、焦点引用及日期和编辑操作。
+ */
 export default function useCalendarSelection(today: string): ISelection {
   const [
     pickedDate,

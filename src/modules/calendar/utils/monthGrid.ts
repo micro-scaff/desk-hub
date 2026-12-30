@@ -9,7 +9,13 @@ import type {
   ICalendarDay
 } from "../types";
 
-/** 用相邻月份的日期补齐首尾两周，每行从周一开始，到周日结束。 */
+/**
+ * 生成周一到周日排列的月历，用相邻月份的日期补齐首尾两周。
+ * @param year 公历年份。
+ * @param month 公历月份，范围为 1 至 12。
+ * @param network 可选的年度调休公告与月度参考数据。
+ * @returns 按日期排列、带农历和节假日信息的月历单元格。
+ */
 export default function monthGrid(year: number, month: number, network?: IHolidayMonth): ICalendarDay[] {
   const first = Solar.fromYmd(year, month, 1);
 

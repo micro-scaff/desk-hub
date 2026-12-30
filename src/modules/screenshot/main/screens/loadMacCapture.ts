@@ -18,7 +18,10 @@ interface IMacCapture {
 
 const state: { binding?: IMacCapture } = {};
 
-/** 仅在 macOS 14 及以上按需载入，兼容旧版系统和未打包原生模块的构建。 */
+/**
+ * 在 macOS 14 及以上按需加载原生取屏模块。
+ * @returns 原生取屏接口，系统不支持或模块缺失时返回 undefined。
+ */
 function loadMacCapture(): IMacCapture | undefined {
   if (process.platform !== "darwin" || typeof process.getSystemVersion !== "function") {
     return;
@@ -41,7 +44,10 @@ function loadMacCapture(): IMacCapture | undefined {
   } catch {}
 }
 
-/** 屏幕变更、唤醒时丢弃短时缓存，未使用截图时无需为此加载原生模块。 */
+/**
+ * 在显示器变化或系统唤醒后丢弃已加载模块的显示器缓存。
+ * @returns {void} 无返回值。
+ */
 loadMacCapture.invalidateDisplays = (): void => {
   state.binding?.invalidateDisplays?.();
 };

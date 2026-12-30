@@ -8,23 +8,9 @@ import type {
 import {
   parseTasks
 } from "../utils";
+import type IState from "./ITaskSnapshot";
+import type IStore from "./ITaskStore";
 
-interface IState {
-  items: ITask[];
-  busy: boolean;
-  message: string;
-  retry?: () => void;
-  save: (item: ITask) => Promise<boolean>;
-  remove: (item: ITask) => Promise<boolean>;
-}
-
-interface IStore {
-  subscribe: (notify: () => void) => () => void;
-  getSnapshot: () => IState;
-  getDisabledSnapshot: () => IState;
-}
-
-/** 同一渲染进程的日历和待办只订阅一份任务列表。 */
 function createStore(): IStore {
   function state(items: ITask[], busy: boolean, message = ""): IState {
     const source: IState = {
@@ -158,6 +144,11 @@ function createStore(): IStore {
     return !message;
   }
 
+  /**
+   * 订阅待办变更，首个订阅者触发存档读取和导入监听。
+   * @param notify 每次发布新快照时调用的通知函数。
+   * @returns 取消订阅的方法，最后一个订阅者离开时清除监听和缓存。
+   */
   function subscribe(notify: () => void): () => void {
     listeners.add(notify);
 
@@ -184,13 +175,26 @@ function createStore(): IStore {
 
   return {
     subscribe,
+
+    /**
+     * 读取最近一次发布的待办状态。
+     * @returns 当前快照，包含列表、读写状态和保存及删除操作。
+     */
     getSnapshot(): IState {
       return snapshot;
     },
+
+    /**
+     * 停用待办时供日历读取，无需订阅或访问存档。
+     * @returns 可重复使用的空闲快照，待办列表为空。
+     */
     getDisabledSnapshot(): IState {
       return disabled;
     }
   };
 }
 
+/**
+ * 待办页与日历共用的任务存储实例，负责订阅变更并协调读写顺序。
+ */
 export default createStore();

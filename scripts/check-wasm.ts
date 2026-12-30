@@ -11,6 +11,7 @@ import {
  * @param platform 报错时展示的目标平台。
  * @param win7 是否校验 Windows 7 专用版本。
  * @throws 缺少运行时文件时抛出。
+ * @returns {void} 无返回值。
  */
 export default function checkWasm(modules: string, platform: string, win7 = false): void {
   const files = win7 ? [

@@ -29,6 +29,17 @@ interface IPreviewProps {
   onToggleZoom?: () => void;
 }
 
+/**
+ * 按旋转方向和缩放模式预览本地图片。
+ * @param props 图片预览配置。
+ * @param props.source 待预览的图片文件数据。
+ * @param props.alt 图片替代文本。
+ * @param props.zoom 是否按原始像素显示。
+ * @param props.turns 顺时针旋转的四分之一圈数。
+ * @param props.background 可选的预览背景。
+ * @param props.onToggleZoom 切换缩放模式的回调。
+ * @returns 可缩放的图片预览区域。
+ */
 export default function ImagePreview({
   source, alt, zoom, turns = 0, background, onToggleZoom
 }: IPreviewProps): ReactElement {

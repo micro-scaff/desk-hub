@@ -35,6 +35,11 @@ function inactiveDate(): () => void {
   };
 }
 
+/**
+ * 按北京时间在整分钟和窗口重新聚焦时刷新日期。
+ * @param active 是否启用定时刷新和焦点监听。
+ * @returns 格式为 YYYY-MM-DD 的当天日期。
+ */
 export function useToday(active: boolean): string {
   return useSyncExternalStore(active ? subscribeToDate : inactiveDate, chinaToday);
 }

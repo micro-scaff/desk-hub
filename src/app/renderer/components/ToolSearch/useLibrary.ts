@@ -22,6 +22,12 @@ interface ILibrary {
   search: (value: string) => void;
 }
 
+/**
+ * 按当前分类和关键词筛选已启用的工具。
+ * @param visible 可见工具列表。
+ * @param favorites 用户保存的收藏顺序。
+ * @returns 分类、搜索条件、匹配结果及更新操作。
+ */
 export default function useLibrary(visible: TToolId[], favorites: TToolId[]): ILibrary {
   const [
     category,

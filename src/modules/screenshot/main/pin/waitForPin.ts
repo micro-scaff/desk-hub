@@ -6,7 +6,11 @@ import type {
   IpcMainEvent
 } from "electron";
 
-/** 不把窗口加载完毕当作图片可见。仅当这张图成功解码，才结束原来的框选。 */
+/**
+ * 等待贴图窗口确认内容解码成功，加载失败、关闭或超时时拒绝等待。
+ * @param win 负责解码内容并发送就绪通知的窗口。
+ * @returns 贴图可见内容就绪的信号。
+ */
 export default function waitForPin(win: BrowserWindow): Promise<void> {
   const contents = win.webContents;
 

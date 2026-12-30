@@ -7,13 +7,10 @@ import type {
 } from "../types";
 import type IAvatarProps from "../contracts/IAvatarProps";
 import careDuration from "../domain/careDuration";
-import petRules from "../domain/petRules";
 import animateRoute from "./animateRoute";
 import initialPosition from "./initialPosition";
 import type IRoamingController from "./IRoamingController";
-import planDestination from "./planDestination";
-import planQuiet from "./planQuiet";
-import planRun from "./planRun";
+import planRoaming from "./planRoaming";
 import roamDelay from "./roamDelay";
 import roamTransform from "./roamTransform";
 
@@ -22,14 +19,16 @@ import roamTransform from "./roamTransform";
  * @param element 负责位移的容器。
  * @param kind 宠物身份。
  * @param update 切换角色姿势与朝向。
- * @param mode 漫游方式，减少动态时只允许手动移动。
+ * @param initialMode 初始漫游方式，减少动态时只允许手动移动。
  * @returns 本次漫游的交互与释放接口。
  */
 export default function startRoaming(
     element: HTMLElement, kind: TPetKind,
     update: (motion: Pick<IAvatarProps, "pose" | "facing" | "paused" | "gait">) => void,
-    mode: "quiet" | "active" | "fixed" = "quiet"
+    initialMode: "quiet" | "active" | "fixed" = "quiet"
 ): IRoamingController {
+  let mode = initialMode;
+
   let position = initialPosition(kind, window.innerWidth, window.innerHeight);
 
   let facing: "left" | "right" = position.x < 0.5 ? "right" : "left";
@@ -59,25 +58,18 @@ export default function startRoaming(
     window.clearTimeout(departure);
     departure = undefined;
 
-    if (route) {
-      route.movement.onfinish = null;
-      route.movement.cancel();
-      route = undefined;
-    }
+    route?.cancel();
+    route = undefined;
   }
 
   function run(target?: IPoint): void {
-    const width = window.innerWidth - element.offsetWidth;
-
-    const height = window.innerHeight - element.offsetHeight;
-
-    const path = target ? planDestination(element, target, width, height) : automatic(width, height);
+    const path = planRoaming(element, kind, mode, position, anchor, target);
 
     if (target) {
       clearRoute();
     }
 
-    if (mode === "quiet" && path.end.x === position.x) {
+    if (!path) {
       wait();
 
       return;
@@ -86,8 +78,7 @@ export default function startRoaming(
     ({
       end: position, facing
     } = path);
-    path.duration /= petRules.roamingSpeed[kind];
-    route = animateRoute(element, path, width, height, Boolean(target));
+    route = animateRoute(element, path, Boolean(target));
 
     route.movement.onfinish = () => {
       element.style.transform = roamTransform(position);
@@ -95,12 +86,6 @@ export default function startRoaming(
       wait();
       sync();
     };
-  }
-
-  function automatic(width: number, height: number): ReturnType<typeof planRun> {
-    return mode === "quiet"
-      ? planQuiet(kind, position, width, element.offsetWidth, anchor)
-      : planRun(kind, position, width, height);
   }
 
   function sync(): void {
@@ -135,6 +120,23 @@ export default function startRoaming(
   sync();
 
   return {
+    setMode: next => {
+      if (mode === next) {
+        return;
+      }
+
+      position = route?.current() ?? position;
+      element.style.transform = roamTransform(position);
+      clearRoute();
+      anchor = position.x;
+      mode = next;
+
+      if (!dragging && mode === "quiet") {
+        wait(true);
+      }
+
+      sync();
+    },
     moveTo: target => {
       if (mode !== "active" || dragging || reaction || inside === "hold") {
         return;

@@ -1,7 +1,12 @@
 import type IPoint from "@/shared/utils/geometry/IPoint";
 import type IRect from "@/shared/utils/geometry/IRect";
 
-/** 根据两个对角点生成选区，支持向任意方向拖动。 */
+/**
+ * 用两个对角点生成矩形，兼容任意拖动方向。
+ * @param a 第一个对角点。
+ * @param b 与其相对的另一个顶点。
+ * @returns 以左上角为起点、宽高非负的矩形。
+ */
 export default function rectangle(a: IPoint, b: IPoint): IRect {
   return {
     x: Math.min(a.x, b.x),

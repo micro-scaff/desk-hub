@@ -1,4 +1,6 @@
-/** 模拟宠物模块的内存存档、窗口事件与显示器工作区。 */
+/**
+ * 模拟宠物模块的内存存档、窗口事件与显示器工作区。
+ */
 import {
   EventEmitter
 } from "node:events";
@@ -15,24 +17,47 @@ function events() {
   return new EventEmitter();
 }
 
+/**
+ * 模拟应用生命周期事件的独立事件源。
+ */
 const app = events();
 
+/**
+ * 记录桌面宠物窗口的 macOS 面板配置请求。
+ */
 const configureMacPanel = mock.fn();
 
+/**
+ * 模拟桌面右键监听，并为每次注册生成独立的取消监听函数。
+ */
 const watchRightClick = mock.fn(() => {
   return mock.fn();
 });
 
+/**
+ * 模拟系统休眠和唤醒等电源事件。
+ */
 const powerMonitor = events();
 
+/**
+ * 模拟显示器工作区查询及屏幕变更事件。
+ */
 const screen = events();
 
+/**
+ * 将测试指定的窗口边界作为匹配显示器的工作区。
+ * @param bounds 待匹配的窗口边界。
+ * @returns 使用给定工作区的模拟显示器。
+ */
 screen.getDisplayMatching = bounds => {
   return {
     workArea: bounds
   };
 };
 
+/**
+ * 记录桌面宠物注册的主进程请求处理器，供测试直接调用。
+ */
 const ipcMain = {
 
   /**
@@ -46,6 +71,9 @@ const ipcMain = {
   }
 };
 
+/**
+ * 桌面宠物测试使用的内存存档与写入故障标记。
+ */
 const data = {};
 
 /**

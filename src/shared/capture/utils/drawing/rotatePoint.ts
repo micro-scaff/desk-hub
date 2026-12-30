@@ -3,6 +3,13 @@ import type {
   IRect
 } from "../geometry";
 
+/**
+ * 将一个点绕指定矩形的中心旋转，供绘制和反向命中检测使用。
+ * @param p 待变换的点。
+ * @param box 确定旋转中心的矩形。
+ * @param degrees 顺时针旋转角度，负值表示逆时针。
+ * @returns 旋转后的坐标，角度为零时返回原点对象。
+ */
 export default function rotatePoint(p: IPoint, box: IRect, degrees = 0): IPoint {
   if (!degrees) {
     return p;

@@ -13,7 +13,12 @@ import type {
   TPinCommand
 } from "../types";
 
-/** 拖动使用全局坐标和按下时的抓取点，避免窗口移动后相对坐标变化造成来回抖动。 */
+/**
+ * 按全局指针位置和按下时的抓取点移动贴图，避免窗口位移导致拖动抖动。
+ * @param ref 接收拖动和滚轮事件的窗口根元素。
+ * @param run 执行贴图命令并接收可选的滚轮增量。
+ * @returns {void} 无返回值。
+ */
 export default function usePinGestures(ref: RefObject<HTMLDivElement | null>, run: (action: TPinCommand, delta?: number) => Promise<void>): void {
   useEffect(() => {
     const root = ref.current;

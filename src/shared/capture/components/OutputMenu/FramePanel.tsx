@@ -48,6 +48,15 @@ const controls = [
   ]
 ] as const;
 
+/**
+ * 预览截图选区添加外框后的效果与输出尺寸。
+ * @param props 外框预览配置。
+ * @param props.canvas 含标注的原画布。
+ * @param props.selection 待输出的选区。
+ * @param props.style 当前外框样式。
+ * @param props.change 更新外框样式的回调。
+ * @returns 外框预览与样式设置面板。
+ */
 export default function FramePanel({
   canvas, selection, style, change
 }: IProps): React.JSX.Element {

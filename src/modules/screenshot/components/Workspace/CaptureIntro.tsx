@@ -15,6 +15,15 @@ interface IProps {
   onSettings: () => void;
 }
 
+/**
+ * 在尚未载入图片时展示截图入口和当前全局快捷键。
+ * @param props 截图与快捷键设置入口。
+ * @param props.load 加载截图结果的回调。
+ * @param props.capturing 是否正在截图。
+ * @param props.hotkey 格式化后的截图快捷键。
+ * @param props.onSettings 打开快捷键设置。
+ * @returns 截图工作区的起始提示。
+ */
 export default function CaptureIntro({
   load, capturing, hotkey, onSettings
 }: IProps): React.JSX.Element {

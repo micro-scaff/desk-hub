@@ -38,6 +38,13 @@ interface IProps {
   disabled: boolean;
 }
 
+/**
+ * 为选中文本提供标题、加粗、列表和引用格式。
+ * @param props 格式化操作及工具栏状态。
+ * @param props.format 按前缀、后缀和空选区占位文字修改正文。
+ * @param props.disabled 是否禁止格式化。
+ * @returns Markdown 格式工具栏。
+ */
 export default function FormatButtons({
   format, disabled
 }: IProps): React.JSX.Element {

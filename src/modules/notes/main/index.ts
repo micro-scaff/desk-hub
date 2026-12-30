@@ -30,11 +30,11 @@ interface INoteWindows {
 
 /**
  * 每张便签只使用一个窗口，按发送窗口查找记录。
- * @param host 应用提供的窗口和通知。
- * @param host.main 主窗口。
- * @param host.create 创建便签窗口。
- * @param host.onEdited 每次聚焦编辑后的首次正文保存通知。
- * @returns 当前便签与窗口检查方法。
+ * @param props 应用提供的窗口及编辑通知。
+ * @param props.main 接收便签列表变更的主窗口。
+ * @param props.create 按置顶偏好创建独立便签窗口。
+ * @param props.onEdited 每次聚焦编辑后首次保存正文变更时的通知。
+ * @returns 判断指定便签是否打开、消息是否来自便签窗口的方法。
  */
 export function registerNotes({
   main, create, onEdited

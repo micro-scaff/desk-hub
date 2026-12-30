@@ -1,5 +1,8 @@
 import type TPinBackground from "./TPinBackground";
 
+/**
+ * 贴图管理面板使用的分组、窗口摘要、默认背景和本机存档清单。
+ */
 interface IPinPanel {
   groups: string[];
   solo: boolean;

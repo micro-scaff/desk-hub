@@ -21,7 +21,18 @@ interface ISegments<T extends string | number> {
   className?: string;
 }
 
-/** 短选项直接并排展示，保留单选组的 Tab 入口、方向键与 fieldset 禁用行为。 */
+/**
+ * 短选项直接并排展示，保留单选组的 Tab 入口、方向键与 fieldset 禁用行为。
+ * @param props 单选组配置。
+ * @param props.label 选项组名称。
+ * @param props.value 当前选中的值。
+ * @param props.options 按显示顺序排列的选项。
+ * @param props.onChange 提交新选项值的回调。
+ * @param props.hideLabel 是否在视觉上隐藏组名。
+ * @param props.disabled 是否禁用整组选项。
+ * @param props.className 附加样式类名。
+ * @returns 并排展示的单选按钮组。
+ */
 export default function Segments<const T extends string | number>({
   label, value, options, onChange, hideLabel, disabled, className
 }: ISegments<T>): JSX.Element {

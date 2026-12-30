@@ -10,7 +10,13 @@ import {
 import type IPinLayout from "./IPinLayout";
 import zoomLayout from "./zoomLayout";
 
-/** 框选贴图沿用选区中心。打开的文件和滚动长图居中，给桌面留出操作空间。 */
+/**
+ * 为新贴图计算工作区内的初始布局，框选贴图优先沿用原选区中心。
+ * @param size 贴图内容的原始尺寸。
+ * @param workArea 目标显示器的可用逻辑区域。
+ * @param anchor 原框选区域在桌面上的逻辑边界，省略时居中。
+ * @returns 窗口逻辑边界与实际缩放比例。
+ */
 export default function initialLayout(size: Size, workArea: Rectangle, anchor?: Rectangle): IPinLayout {
   const fit = Math.min(workArea.width / size.width, workArea.height / size.height);
 

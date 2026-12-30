@@ -1,4 +1,8 @@
-/** 兼容 Chromium 108。用同一套 sRGB 计算为系统主题和自选颜色配对前景色。 */
+/**
+ * 兼容 Chromium 108。用同一套 sRGB 计算为系统主题和自选颜色配对前景色。
+ * @param hex 带井号的六位十六进制颜色。
+ * @returns 依次排列的红、绿、蓝三个通道值。
+ */
 function channels(hex: string): number[] {
   return [
     1,
@@ -35,6 +39,12 @@ function mix(color: string, base: string, weight: number): string {
   return `#${rgb.join("")}`;
 }
 
+/**
+ * 根据主题色和明暗模式生成界面配色。
+ * @param accent 用户选择的强调色。
+ * @param dark 是否使用深色模式。
+ * @returns 页面使用的 CSS 变量名与色值映射。
+ */
 export default function palette(accent: string, dark: boolean): Record<string, string> {
   const white = "#ffffff";
 

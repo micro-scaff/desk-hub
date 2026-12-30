@@ -1,4 +1,6 @@
-/** 通过隔离的消息通道提供宠物档案、养成操作与桌面同步。 */
+/**
+ * 通过隔离的消息通道提供宠物档案、养成操作与桌面同步。
+ */
 import {
   ipcRenderer
 } from "electron";
@@ -23,7 +25,9 @@ interface IStatus {
 
 type TChange = (home: IPetHome, kind: TPetKind, action: TPetAction, reaction?: IPetReaction) => void;
 
-/** 庭院和桌面共用的受限操作。 */
+/**
+ * 庭院和桌面共用的受限操作。
+ */
 export const pets = {
   avatars: {
 
@@ -39,22 +43,56 @@ export const pets = {
   },
   reminders,
 
-  /** 保存单只宠物的桌面缩放百分比，成功后广播更新。 */
+  /**
+   * 保存单只宠物的桌面缩放百分比，成功后广播更新。
+   * @param kind 调整大小的宠物种类。
+   * @param percent 桌面显示比例，单位为百分比。
+   * @returns 缩放设置保存并广播后完成的任务。
+   */
   scale: (kind: TPetKind, percent: number): Promise<void> => {
     return ipcRenderer.invoke("pets:scale", kind, percent);
   },
+
+  /**
+   * 从桌面打开庭院并选中指定宠物。
+   * @param kind 当前漫游的宠物种类。
+   * @returns 主进程处理庭院切换请求后完成的任务。
+   */
   garden: (kind: TPetKind): Promise<void> => {
     return ipcRenderer.invoke("pets:garden", kind);
   },
+
+  /**
+   * 暂时隐藏桌面宠物或提前结束安静时段。
+   * @param quiet 是否开启半小时的安静时段。
+   * @returns 安静状态更新后完成的任务。
+   */
   quiet: (quiet: boolean): Promise<void> => {
     return ipcRenderer.invoke("pets:quiet", quiet);
   },
+
+  /**
+   * 通知主进程根据指针命中情况切换桌面层的鼠标穿透。
+   * @param hit 指针是否位于可交互区域。
+   * @returns {void} 无返回值。
+   */
   hit: (hit: boolean): void => {
     ipcRenderer.send("pets:hit", hit);
   },
+
+  /**
+   * 读取桌面宠物状态，并取出本次打开庭院时待选中的宠物。
+   * @returns 启动失败标记、安静截止时间和待选中的宠物。
+   */
   status: (): Promise<IStatus> => {
     return ipcRenderer.invoke("pets:status");
   },
+
+  /**
+   * 监听桌面宠物运行状态的变化。
+   * @param callback 通知页面重新读取状态的回调。
+   * @returns 注销本次监听的函数。
+   */
   onStatus: (callback: () => void): (() => void) => {
     const handler = (): void => {
       callback();

@@ -2,6 +2,10 @@ import type IPreferences from "./IPreferences";
 import parsePreferences from "./parsePreferences";
 import preferencesKey from "./preferencesKey";
 
+/**
+ * 读取并校验本地保存的调色板和画笔设置。
+ * @returns 可用的标注偏好，存储为空、损坏或不可访问时使用内置默认值。
+ */
 export default function readPreferences(): IPreferences {
   try {
     const json = localStorage.getItem(preferencesKey);

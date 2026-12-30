@@ -37,6 +37,13 @@ const sliders = [
   ]
 ] as const;
 
+/**
+ * 用滑块调整水印的尺寸、旋转和透明度。
+ * @param props 水印参数配置。
+ * @param props.values 当前各项参数值。
+ * @param props.setValues 提交参数变化的更新函数。
+ * @returns 水印样式调节控件。
+ */
 export default function WatermarkSliders({
   values, setValues
 }: ISliderProps): JSX.Element {

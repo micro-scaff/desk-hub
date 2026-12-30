@@ -1,4 +1,6 @@
-/** Excel 迁移文件的固定工作表、版本、字段。 */
+/**
+ * Excel 迁移文件的固定工作表、版本、字段。
+ */
 const format = {
   version: "2",
   chunkSize: 12_000,

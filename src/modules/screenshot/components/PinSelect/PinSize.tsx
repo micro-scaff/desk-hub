@@ -16,6 +16,14 @@ interface IProps {
   notice: (value: string) => void;
 }
 
+/**
+ * 调整贴图窗口的显示尺寸，允许锁定原图或选区比例。
+ * @param props 窗口状态与编辑反馈。
+ * @param props.state 贴图尺寸、局部预览及缩放状态。
+ * @param props.cancel 退出尺寸编辑。
+ * @param props.notice 显示尺寸校验或调整结果。
+ * @returns 尺寸输入及比例锁定面板。
+ */
 export default function PinSize({
   state, cancel, notice
 }: IProps): JSX.Element {

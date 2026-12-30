@@ -28,6 +28,10 @@ function picturesDirectory(): string {
   }
 }
 
+/**
+ * 解析当前生效的保存位置，保留用户是否选择跟随系统图片目录的信息。
+ * @returns 含实际目录和默认目录标记的截图设置。
+ */
 function settings(): IOutputSettings {
   const prefs = config.get();
 
@@ -38,7 +42,10 @@ function settings(): IOutputSettings {
   };
 }
 
-/** 只在打开或写入时创建默认目录。自定义路径可能位于暂时断开的外置盘上。 */
+/**
+ * 打开或写入前按需创建默认目录，自定义目录仅检查是否可用。
+ * @returns 已确认存在的保存目录路径。
+ */
 async function ensure(): Promise<string> {
   const {
     directory, usingDefault
@@ -63,12 +70,26 @@ async function ensure(): Promise<string> {
   return directory;
 }
 
+/**
+ * 统一解析、检查和打开截图保存目录，为快速保存提供目标路径。
+ */
 const outputDirectory = {
   settings,
   ensure,
+
+  /**
+   * 向当前保存目录写入截图，自动避开同名文件。
+   * @param png 需要保存的 PNG 数据。
+   * @returns 最终写入的文件路径。
+   */
   save: async (png: Uint8Array) => {
     return saveUnique(await ensure(), png);
   },
+
+  /**
+   * 检查保存位置并交给系统文件管理器打开。
+   * @returns 系统接受打开请求后的完成信号。
+   */
   open: async () => {
     const directory = await ensure();
 

@@ -13,7 +13,12 @@ interface ILayout {
   boxes: IRect[];
 }
 
-/** 竖向统一宽度，横向统一高度，网格使用等宽等高单元格且不裁切。 */
+/**
+ * 计算每张图片的等比放置区域，纵向统一宽度，横向统一高度，网格内居中。
+ * @param items 按拼接顺序提供的图片尺寸，已计入旋转。
+ * @param options 排列方式、缩放比例、间距和网格列数。
+ * @returns 最终画布尺寸及与输入图片一一对应的目标矩形。
+ */
 export default function layout(items: Pick<IAsset, "width" | "height">[], options: IMontage): ILayout {
   if (items.length === 0) {
     throw new Error("请先添加需要拼接的图片。");

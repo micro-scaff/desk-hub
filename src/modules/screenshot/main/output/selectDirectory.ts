@@ -7,6 +7,11 @@ import type {
 
 import config from "./config";
 
+/**
+ * 通过系统目录选择框更改截图保存位置。
+ * @param owner 承载目录选择对话框的窗口。
+ * @returns 是否已选择并保存新的目录。
+ */
 export default async function selectDirectory(owner: BrowserWindow): Promise<boolean> {
   const {
     canceled, filePaths

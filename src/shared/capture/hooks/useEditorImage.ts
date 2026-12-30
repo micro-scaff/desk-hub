@@ -24,7 +24,14 @@ interface IEditorImage {
   setSelection: (box?: IRect) => void;
 }
 
-/** 截图浮层等待用户框选，编辑器载入图片后默认选中整张图。 */
+/**
+ * 截图浮层等待用户框选，编辑器载入图片后默认选中整张图。
+ * @param props 编辑器图像来源与提示操作。
+ * @param props.source 要加载的图片来源。
+ * @param props.overlay 是否在全屏截图浮层中。
+ * @param props.setNotice 显示载入失败提示的回调。
+ * @returns 图像加载状态、选区及选取操作。
+ */
 export default function useEditorImage({
   source, overlay, setNotice
 }: IImageOptions): IEditorImage {

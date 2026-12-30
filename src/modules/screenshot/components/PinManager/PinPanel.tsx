@@ -2,9 +2,6 @@ import {
   useEffect,
   useState
 } from "react";
-import type {
-  JSX
-} from "react";
 
 import {
   Clipboard,
@@ -13,9 +10,7 @@ import {
 } from "lucide-react";
 
 import t from "@/i18";
-import {
-  describeError
-} from "@/shared/utils/image";
+import describeError from "@/shared/utils/image/describeError";
 
 import type IPinPanel from "../../types/IPinPanel";
 import type TPinManage from "../../types/TPinManage";
@@ -26,9 +21,15 @@ import PinBatch from "./PinBatch";
 import PinArchives from "./PinArchives";
 import styles from "./PinManager.module.css";
 
+/**
+ * 订阅贴图变化，集中管理分组、窗口和本地存档。
+ * @param props 面板操作。
+ * @param props.close 退出管理面板。
+ * @returns 当前贴图管理面板。
+ */
 export default function PinPanel({
   close
-}: { close: () => void }): JSX.Element {
+}: { close: () => void }): React.JSX.Element {
   const [
     data,
     setData

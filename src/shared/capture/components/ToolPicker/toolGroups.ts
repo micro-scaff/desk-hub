@@ -17,6 +17,9 @@ import {
   Type
 } from "lucide-react";
 
+/**
+ * 按界面顺序组织标注工具的分组、标识、中文名称与图标。
+ */
 const groups = [
   [
     "选择标注方式",

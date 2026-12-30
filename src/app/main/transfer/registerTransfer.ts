@@ -37,7 +37,12 @@ interface IHost extends ReturnType<typeof registerSettings> {
   refreshPets: () => void;
 }
 
-/** 注册迁移通道，校验通过并备份成功后才原子提交所选类别。 */
+/**
+ * 注册迁移通道，校验通过并备份成功后才原子提交所选类别。
+ * @param main 负责选择文件和确认导入的主窗口。
+ * @param host 提供设置、便签状态与导入后同步操作的宿主。
+ * @returns {void} 无返回值。
+ */
 export default function registerTransfer(main: BrowserWindow, host: IHost): void {
   let pending: Awaited<ReturnType<typeof prepareImport>> | undefined;
 

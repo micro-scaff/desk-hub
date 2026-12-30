@@ -10,28 +10,23 @@ import {
   isHex
 } from "@/theme/defaults";
 
+import colors from "./colors";
 import type IProps from "./IProps";
 import formatColor from "./formatColor";
 import parseColor from "./parseColor";
 import styles from "./ColorField.module.css";
 
-const colors = [
-  "#ffffff",
-  "#161620",
-  "#ea3d4e",
-  "#ff922b",
-  "#ffcf37",
-  "#2fb978",
-  "#0ca5b0",
-  "#3779ee",
-  "#8050c7",
-  "#e94c98"
-];
-
 function clamp(value: number): number {
   return Math.max(0, Math.min(1, value));
 }
 
+/**
+ * 通过色相、饱和度、明度或十六进制输入选择颜色。
+ * @param props 编辑中的颜色和确认操作。
+ * @param props.value 初始十六进制色值。
+ * @param props.apply 应用有效颜色的回调。
+ * @returns 含预设色块的颜色编辑器。
+ */
 export default function ColorEditor({
   value, apply
 }: IProps): React.JSX.Element {

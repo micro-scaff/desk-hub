@@ -1,4 +1,9 @@
-/** 画布资源耗尽时浏览器可能返回空值，在绘制前统一提示。 */
+/**
+ * 获取二维绘图上下文，浏览器无法分配资源时给出缩小图片的提示。
+ * @param canvas 需要绘制或读取像素的画布。
+ * @param options 传给浏览器的上下文配置，例如频繁读取像素的提示。
+ * @returns 可用于后续绘制的二维上下文。
+ */
 export default function getCanvasContext(canvas: HTMLCanvasElement, options?: CanvasRenderingContext2DSettings): CanvasRenderingContext2D {
   const context = canvas.getContext("2d", options);
 

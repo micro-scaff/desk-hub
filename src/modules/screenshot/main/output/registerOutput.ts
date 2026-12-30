@@ -28,9 +28,10 @@ import outputDirectory from "./outputDirectory";
 import registerDirectory from "./registerDirectory";
 
 /**
- * 注册截图输出、历史和目录操作，同一队列中只写入一次成图。
- * @param main 获取主窗口。
- * @param overlay 判断是否来自已就绪的普通截图浮层。
+ * 注册截图输出、历史和目录操作，通过队列串行处理成图归档。
+ * @param main 获取应用主窗口。
+ * @param overlay 根据发送方编号判断请求是否来自已就绪的普通截图浮层。
+ * @returns {void} 无返回值。
  */
 export default function registerOutput(main: () => BrowserWindow, overlay: (id: number) => boolean): void {
   const root = join(app.getPath("userData"), "modules", "screenshot");

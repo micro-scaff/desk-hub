@@ -16,7 +16,14 @@ interface IFocus {
   restore: () => void;
 }
 
-/** 关面板后再还原焦点。选工具则定位到新入口，未收藏工具对应「全部」。 */
+/**
+ * 关面板后再还原焦点。选工具则定位到新入口，未收藏工具对应「全部」。
+ * @param ref 侧栏容器引用。
+ * @param expanded 工具面板是否展开。
+ * @param page 当前页面。
+ * @param favorites 侧栏中可见的收藏工具。
+ * @returns 管理面板触发位置和焦点恢复的接口。
+ */
 export default function useSidebarFocus(
     ref: RefObject<HTMLElement | null>,
     expanded: boolean,

@@ -22,7 +22,12 @@ interface ICommitted {
   original?: string;
 }
 
-/** 即使预览复核后同名图片才出现，也不可覆盖其他操作已保存的内容。 */
+/**
+ * 即使预览复核后同名图片才出现，也不可覆盖其他操作已保存的内容。
+ * @param pending 已写入临时目录的图片路径。
+ * @param path 准备创建的资源路径。
+ * @returns {void} 无返回值。
+ */
 function createImage(pending: string, path: string): void {
   try {
     linkSync(pending, path);
@@ -35,7 +40,11 @@ function createImage(pending: string, path: string): void {
   }
 }
 
-/** 所有新文件及回滚副本准备好后才逐个原子替换。临时目录与目标同卷。 */
+/**
+ * 所有新文件及回滚副本准备好后才逐个原子替换。临时目录与目标同卷。
+ * @param files 本次需要同时提交的文件及其内容。
+ * @returns {void} 无返回值。
+ */
 export default function replaceFiles(files: ITransferFile[]): void {
   const folders: string[] = [];
 

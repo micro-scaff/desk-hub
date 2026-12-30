@@ -31,6 +31,16 @@ interface IDialogProps {
   onClose: (mark?: IWatermark) => void;
 }
 
+/**
+ * 在选区内预览和调整水印，确认后向调用方提交草稿。
+ * @param props 水印对话框配置。
+ * @param props.active 所属工具是否处于前台。
+ * @param props.canvas 包含现有标注的画布引用。
+ * @param props.bounds 添加水印的选区范围。
+ * @param props.initial 编辑已有水印时的初始值。
+ * @param props.onClose 关闭时接收可选水印结果的回调。
+ * @returns 水印编辑对话框。
+ */
 export default function WatermarkDialog({
   active, canvas, bounds, initial, onClose
 }: IDialogProps): JSX.Element {

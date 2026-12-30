@@ -9,7 +9,15 @@ import type {
 import paintRegion from "./paintRegion";
 import rotateCanvas from "./rotateCanvas";
 
-/** 特效只从当前标注下方采样。橡皮擦在裁剪路径中恢复底图，透明底不会变成白色。 */
+/**
+ * 在标注路径内应用马赛克、模糊、放大镜或橡皮擦效果。
+ * @param context 接收特效结果的绘图上下文。
+ * @param mark 包含工具、区域形状、旋转角和特效参数的标注。
+ * @param box 标注旋转前的边界矩形。
+ * @param source 已绘制下层标注的取样画布。
+ * @param base 橡皮擦使用的原始底图，省略时保留擦除后的透明区域。
+ * @returns {void} 仅更新特效覆盖范围内的画面。
+ */
 export default function paintEffect(
     context: CanvasRenderingContext2D,
     mark: IShape,

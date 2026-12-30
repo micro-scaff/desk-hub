@@ -17,7 +17,16 @@ interface IGalleryProps {
   hint: string;
 }
 
-/** 批量导入可多次追加，与单图工具的替换动作区分开。 */
+/**
+ * 批量导入可多次追加，与单图工具的替换动作区分开。
+ * @param props 多图导入与预览配置。
+ * @param props.queue 图片队列及编辑操作。
+ * @param props.canvas 可选的处理结果画布。
+ * @param props.disabled 是否禁用导入操作。
+ * @param props.busy 是否正在处理图片。
+ * @param props.hint 导入区域的说明文案。
+ * @returns 支持追加图片的列表与预览区。
+ */
 export default function Gallery({
   queue, canvas, disabled, busy, hint
 }: IGalleryProps): ReactElement {

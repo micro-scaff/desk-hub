@@ -2,7 +2,11 @@ import type {
   KeyboardEvent
 } from "react";
 
-/** 左右键在平铺的可用工具间循环，弹窗和属性控件保留自己的按键行为。 */
+/**
+ * 左右键在平铺的可用工具间循环，弹窗和属性控件保留自己的按键行为。
+ * @param event 标注工具栏收到的键盘事件。
+ * @returns {void} 无返回值。
+ */
 export default function navigateAnnotationBar(event: KeyboardEvent<HTMLDivElement>): void {
   const {
     target, currentTarget, key

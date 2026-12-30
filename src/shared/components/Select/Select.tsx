@@ -26,7 +26,17 @@ interface IProps {
   className?: string;
 }
 
-/** 焦点保留在触发按钮上，列表仅预览；回车或点击才应用。 */
+/**
+ * 在选择按钮上保留焦点，用户按回车或点击选项后才提交预览值。
+ * @param props 下拉选择配置。
+ * @param props.label 控件名称。
+ * @param props.value 当前选中的值。
+ * @param props.options 可供浏览的选项。
+ * @param props.onChange 确认选择后的回调。
+ * @param props.disabled 是否禁用选择器。
+ * @param props.className 附加样式类名。
+ * @returns 带浮动选项列表的选择按钮。
+ */
 export default function Select({
   label, value, options, onChange, disabled, className = ""
 }: IProps): React.JSX.Element {

@@ -1,4 +1,6 @@
-// 预设蓝底和页面初始选中值共用同一个色值，独立于应用主题色。
+/**
+ * 证件照初始底色与蓝底预设共用的色值，独立于应用主题色。
+ */
 const defaultColor = "#438EDB";
 
 export default defaultColor;

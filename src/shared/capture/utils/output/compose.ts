@@ -8,7 +8,14 @@ import type {
 } from "../geometry";
 import type frameStyle from "./frameStyle";
 
-/** 圆角只裁选区内容，边框、留白、阴影向外扩展。预览与导出使用同一个合成步骤。 */
+/**
+ * 按选区合成截图，圆角裁剪内容，边框、留白和阴影向外扩展。
+ * @param source 已绘制标注的原尺寸画布。
+ * @param box 待输出的原图选区。
+ * @param style 圆角、边框、留白和阴影设置。
+ * @param preview 预览图长边的最大像素数，省略时按原尺寸输出。
+ * @returns 合成后的画布及缩放前包含外边距的原图坐标范围。
+ */
 export default function compose(
     source: HTMLCanvasElement,
     box: IRect,

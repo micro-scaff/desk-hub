@@ -1,4 +1,6 @@
-/** 验证桌面只接收宠物、按钮和本次拖动的输入。 */
+/**
+ * 验证桌面只接收宠物、按钮和本次拖动的输入。
+ */
 import assert from "node:assert/strict";
 import test from "node:test";
 

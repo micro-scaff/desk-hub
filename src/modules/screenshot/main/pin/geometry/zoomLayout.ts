@@ -48,7 +48,15 @@ function limitScale(size: Size, workArea: Rectangle, requested: number): number 
   return clamp(requested, Math.min(minimum, maximum), maximum);
 }
 
-/** 围绕光标缩放；快捷键操作未指定位置时保持中心点不动。所有窗口坐标均为全局 DIP。 */
+/**
+ * 围绕光标缩放贴图，未提供光标时保持窗口中心不动。
+ * @param size 贴图原图的尺寸。
+ * @param current 窗口当前的全局逻辑边界。
+ * @param workArea 所属显示器的可用逻辑区域。
+ * @param scale 期望的显示比例。
+ * @param cursor 全局逻辑坐标中的缩放中心。
+ * @returns 限制在工作区内的窗口边界与缩放比例。
+ */
 export default function zoomLayout(size: Size, current: Rectangle, workArea: Rectangle, scale: number, cursor?: Point): IPinLayout {
   const previous = Math.min(current.width / size.width, current.height / size.height);
 

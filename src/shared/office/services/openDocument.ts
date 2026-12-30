@@ -5,7 +5,12 @@ import type {
   TOfficeSource
 } from "../types";
 
-/** 用预览和导出共用的解析器在工作线程中读取页数。 */
+/**
+ * 用预览和导出共用的解析器在工作线程中读取页数。
+ * @param file 待解析的 PDF 文件。
+ * @param signal 本次文档读取的取消信号。
+ * @returns 文档总页数。
+ */
 async function readPageCount(file: File, signal: AbortSignal): Promise<number> {
   const {
     default: withPdf
@@ -34,7 +39,13 @@ async function readPageCount(file: File, signal: AbortSignal): Promise<number> {
   }
 }
 
-/** 仅 Word 和 PPT 需要启动本地排版进程。 */
+/**
+ * 仅 Word 和 PPT 需要启动本地排版进程。
+ * @param source 待排版的 Office 文档。
+ * @param id 标识本次转换任务的编号。
+ * @param signal 本次转换的取消信号。
+ * @returns 供后续预览和导出的 PDF 文件与页数。
+ */
 async function convert(source: File, id: string, signal: AbortSignal): Promise<Pick<IOfficeItem, "file" | "pages">> {
   const {
     PDFDocument: PdfDocument

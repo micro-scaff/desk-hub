@@ -22,6 +22,12 @@ async function write(canvas: HTMLCanvasElement): Promise<boolean> {
   return window.deskHub.saveFile(await canvasPage(canvas, 210, 297), "身份证排版.pdf");
 }
 
+/**
+ * 将证件正反面排在同一张 A4 纸上，允许调整顺序和用途水印。
+ * @param props 证件排版工具的页面状态。
+ * @param props.active 当前页面是否接收粘贴的图片。
+ * @returns 正反面预览与 PDF 导出工作区。
+ */
 export default function IdLayout({
   active
 }: { active: boolean }): React.JSX.Element {

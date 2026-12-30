@@ -13,6 +13,13 @@ interface IMarks {
   due?: ITaskDay;
 }
 
+/**
+ * 在日期格内标出日程和到期待办的完成情况。
+ * @param props 当天的日程和待办信息。
+ * @param props.appointment 当天是否有日程。
+ * @param props.due 当天到期的待办及其完成数量。
+ * @returns 日程标记和待办计数，无事项时返回 null。
+ */
 export default function DayMarks({
   appointment, due
 }: IMarks): React.JSX.Element | null {

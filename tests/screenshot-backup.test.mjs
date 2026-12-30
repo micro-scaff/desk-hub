@@ -1,4 +1,6 @@
-/** 只替换系统窗口和保存对话框，选区交付、IPC 鉴权、归档与重启读取均使用实际实现。 */
+/**
+ * 只替换系统窗口和保存对话框，选区交付、IPC 鉴权、归档与重启读取均使用实际实现。
+ */
 import sharp from "sharp";
 
 import assert from "node:assert/strict";

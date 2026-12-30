@@ -44,6 +44,15 @@ function stop(child: ChildProcess): void {
   }
 }
 
+/**
+ * 运行独立的文档转换进程，在取消或超过三分钟时终止本次进程树。
+ * @param executable 内置 LibreOffice 可执行文件路径。
+ * @param args 传给转换程序的命令行参数。
+ * @param cwd 本次转换的工作目录。
+ * @param signal 用户取消或页面关闭时触发的信号。
+ * @param env 传给子进程的环境变量，默认继承当前进程。
+ * @returns {Promise<void>} 正常退出时完成，启动失败、取消、超时或异常退出时拒绝。
+ */
 export default function runOffice(executable: string, args: string[], cwd: string, signal: AbortSignal, env = process.env): Promise<void> {
   signal.throwIfAborted();
 

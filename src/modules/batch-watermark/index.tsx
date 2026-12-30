@@ -22,6 +22,12 @@ import BatchOptions from "./components/BatchOptions/BatchOptions";
 import archiveImages from "./utils/archiveImages";
 import markImage from "./utils/markImage";
 
+/**
+ * 预览单张图片的水印效果，并将同一套设置应用到整批图片。
+ * @param props 批量水印工具的页面状态。
+ * @param props.active 当前页面是否允许接收图片和编辑水印。
+ * @returns 带图片队列、单图保存和多图打包功能的工作区。
+ */
 export default function BatchWatermark({
   active
 }: { active: boolean }): React.JSX.Element {

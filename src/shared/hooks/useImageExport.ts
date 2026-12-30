@@ -21,7 +21,11 @@ interface IExport {
   save: () => Promise<void>;
 }
 
-/** 仅在本次预览及导出选项未变时提示保存成功。取消系统对话框不会留下成功状态。 */
+/**
+ * 仅在本次预览及导出选项未变时提示保存成功。取消系统对话框不会留下成功状态。
+ * @param write 执行保存并返回是否写入成功的函数。
+ * @returns 保存状态、错误信息和发起保存的函数。
+ */
 export default function useImageExport(write: () => Promise<boolean>): IExport {
   const [
     saving,

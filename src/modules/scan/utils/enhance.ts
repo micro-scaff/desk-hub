@@ -3,6 +3,12 @@ import lightMap from "./lightMap";
 import paperCast from "./paperCast";
 import sharpen from "./sharpen";
 
+/**
+ * 按纸底色和局部亮度校正阴影与色偏，再按需提高清晰度。
+ * @param image 原地处理的扫描图像。
+ * @param options 输出模式和增强强度，原色模式跳过处理。
+ * @returns {void} 直接修改图像，黑白模式保留灰度供后续插值。
+ */
 export default function enhance(image: ImageData, options: IScanOptions): void {
   const {
     shadow, white, clarity, mode

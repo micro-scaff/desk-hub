@@ -17,6 +17,14 @@ interface IProps {
   open: () => void;
 }
 
+/**
+ * 显示侧栏设置入口和可用更新标记。
+ * @param props 设置入口状态与操作。
+ * @param props.current 当前是否位于设置页。
+ * @param props.open 打开设置页的回调。
+ * @param props.update 是否有可用更新。
+ * @returns 侧栏底部的设置按钮。
+ */
 export default function SidebarFooter({
   current,
   open,

@@ -27,6 +27,16 @@ interface IResultProps {
   onChange: (text: string) => void;
 }
 
+/**
+ * 显示识别文字，重试前提示用户确认是否覆盖手动编辑。
+ * @param props 识别状态和编辑操作。
+ * @param props.edited 文字是否经过手动修改。
+ * @param props.text 当前识别结果或编辑内容。
+ * @param props.busy 是否正在识别图片。
+ * @param props.retry 重新识别当前图片的回调。
+ * @param props.onChange 接收编辑后的完整文字。
+ * @returns 识别结果编辑区及重试控件。
+ */
 export default function RecognitionResult({
   edited, text, busy, retry, onChange
 }: IResultProps): ReactElement {

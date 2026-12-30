@@ -1,6 +1,12 @@
 import getCanvasContext from "./getCanvasContext";
 
-/** 合成结果也受画布尺寸限制，避免拼成长图后导出空白文件。 */
+/**
+ * 校验宽高与像素总量后创建画布，避免超出浏览器限制导致导出空白。
+ * @param width 目标像素宽度。
+ * @param height 目标像素高度。
+ * @param background 可选的填充底色，省略时保留透明背景。
+ * @returns 按指定尺寸和底色创建的画布。
+ */
 export default function createSurface(width: number, height: number, background?: string): HTMLCanvasElement {
   if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || Math.min(width, height) < 1) {
     throw new Error("请填写有效的图片宽高。");

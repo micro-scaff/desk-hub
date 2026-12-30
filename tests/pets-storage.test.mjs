@@ -1,5 +1,7 @@
 /* eslint-disable no-await-in-loop -- 逐项读写工作簿，限制内存占用并按顺序验证存档。 */
-/** 通过真实文件系统和 Excel 编解码器验证宠物档案迁移，用户目录使用独立临时路径。 */
+/**
+ * 通过真实文件系统和 Excel 编解码器验证宠物档案迁移，用户目录使用独立临时路径。
+ */
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {

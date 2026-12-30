@@ -1,4 +1,11 @@
-/** 分块取亮度的 90 分位值，避免墨迹、单点高光改变整块的曝光估计。 */
+/**
+ * 按区域采样亮度的第 90 百分位数，减小墨迹和局部高光对曝光估计的影响。
+ * @param props 用于估算纸底亮度的图像。
+ * @param props.width 图像宽度，单位为像素。
+ * @param props.height 图像高度，单位为像素。
+ * @param props.data 逐行排列的 RGBA 像素。
+ * @returns 接收像素坐标并插值得到该处纸底亮度的函数。
+ */
 export default function lightMap({
   width, height, data
 }: ImageData): (x: number, y: number) => number {

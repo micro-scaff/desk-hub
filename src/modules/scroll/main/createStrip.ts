@@ -15,7 +15,13 @@ interface IStrip {
 
 const columns = 64;
 
-/** 只保存新增的图像条带。已截区域的灰度样本最多占 1 MiB，用于识别回滚。 */
+/**
+ * 用首帧建立长图，保存新增像素条带及用于识别回滚的灰度样本。
+ * @param first 整屏首帧的 PNG 数据。
+ * @param box 从各帧中裁出的原图像素范围。
+ * @param skip 匹配接缝时跳过的顶部遮挡行数。
+ * @returns 支持逐帧拼接和最终 PNG 编码的长图处理器。
+ */
 export default async function createStrip(first: Uint8Array, box: IRect, skip: number): Promise<IStrip> {
   const {
     default: sharp

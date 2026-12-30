@@ -44,7 +44,14 @@ function bounds(corners: TCorners): TCorners {
   ];
 }
 
-/** 从目标矩形的像素中心反投影到源四边形，双线性采样保留细线和文字边缘。 */
+/**
+ * 从目标像素中心反投影到原图四边形，用双线性插值保留细线和文字边缘。
+ * @param source 待裁剪的扫描图像。
+ * @param props 裁剪和透视校正参数。
+ * @param props.corners 纸张的归一化四角，空值表示保留整图。
+ * @param props.perspective 是否将四边形拉直，关闭时裁剪其外接矩形。
+ * @returns 校正后的像素数据，未指定四角时直接返回原图。
+ */
 export default function rectify(source: ImageData, {
   corners, perspective
 }: IScanOptions): ImageData {

@@ -32,6 +32,7 @@ import watchReaction from "../utils/watchReaction";
 import attachPetDrag from "./attachPetDrag";
 import startRoaming from "./startRoaming";
 import useHover from "./useHover";
+import watchRoamingMode from "./watchRoamingMode";
 import styles from "./desktop.module.css";
 
 interface IWalker {
@@ -81,34 +82,27 @@ export default function Walker({
       return;
     }
 
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const controller = startRoaming(element, kind, setMotion, "fixed");
 
-    let off: (() => void) | undefined;
+    controllerRef.current = controller;
+    const detach = attachPetDrag(element, controller);
 
-    const start = (): void => {
-      off?.();
-      controllerRef.current?.stop();
-      controllerRef.current = startRoaming(element, kind, setMotion, preference.matches ? "fixed" : mode);
-      const detach = attachPetDrag(element, controllerRef.current);
-
-      const unsubscribe = watchReaction(kind, (reaction, remaining) => {
-        controllerRef.current?.react(reaction.pose, remaining);
-      });
-
-      off = () => {
-        unsubscribe();
-        detach();
-      };
-    };
-
-    start();
-    preference.addEventListener("change", start);
+    const unsubscribe = watchReaction(kind, (reaction, remaining) => {
+      controller.react(reaction.pose, remaining);
+    });
 
     return () => {
-      preference.removeEventListener("change", start);
-      off?.();
-      controllerRef.current?.stop();
+      unsubscribe();
+      detach();
+      controller.stop();
+      controllerRef.current = undefined;
     };
+  }, [
+    kind
+  ]);
+
+  useLayoutEffect(() => {
+    return watchRoamingMode(controllerRef.current, mode);
   }, [
     mode,
     kind

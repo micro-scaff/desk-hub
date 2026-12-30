@@ -1,4 +1,6 @@
-/** 滚动截图默认关闭，已有用户及迁移文件中的显式开关仍然生效。 */
+/**
+ * 滚动截图默认关闭，已有用户及迁移文件中的显式开关仍然生效。
+ */
 import assert from "node:assert/strict";
 import test from "node:test";
 

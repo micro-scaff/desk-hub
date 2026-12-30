@@ -23,6 +23,12 @@ interface IPinActions {
   run: (command: TPinCommand, delta?: number) => Promise<void>;
 }
 
+/**
+ * 根据贴图类型和图片加载状态分派窗口与内容命令。
+ * @param state 来自主进程的最新贴图状态。
+ * @param decoded 当前版本的图片是否已解码。
+ * @returns 操作模式、状态提示及命令处理方法。
+ */
 export default function usePinCommands(state: IPinState | undefined, decoded: boolean): IPinActions {
   const {
     notice, setNotice

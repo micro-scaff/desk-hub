@@ -11,14 +11,17 @@ function wing(out: Record<string, IPart>, p: Record<string, number>, side: strin
 
   const reach = side === "R" ? p.ParamReach : 0;
 
-  const x = 130 + s * 47 + flight * (-5 - s * 25) - reach * 7;
+  const tuck = side === "R" ? p.ParamPlay - reach : 0;
+
+  // 收拢初级飞羽绕过铃身，仅在敲击时展开翼尖。
+  const x = 130 + s * 47 + flight * (-5 - s * 25) - reach * 7 - tuck * (15 + 57 * reach);
 
   const y = 147 + p.ParamJump + flight * 30 + reach * 7;
 
   // 起落时先屈腕再展开飞羽，翼根移动途中收紧翼展。
   const span = 1 - 0.4 * reach - 0.3 * stretch - 0.04 * flight - 0.18 * flight * (1 - flight);
 
-  const angle = (p.ParamWing ?? 0) - s * 7 * stretch + 41 * reach;
+  const angle = (p.ParamWing ?? 0) - s * 7 * stretch + 41 * reach - 17 * tuck;
 
   const pivot = joint(undefined, x, y, -s * angle, span);
 
@@ -116,6 +119,10 @@ export default function parts(p: Record<string, number>): Record<string, IPart> 
 
   const bell = joint(undefined, 207 + 6 * ring, 210 - 9 * Math.abs(ring), 10 + 27 * ring);
 
+  out.BellShadow = {
+    point: joint(undefined, 204 + 2 * ring, 238),
+    alpha: p.ParamPlay * (0.92 - 0.5 * Math.abs(ring))
+  };
   out.Bell = {
     point: bell,
     alpha: p.ParamPlay

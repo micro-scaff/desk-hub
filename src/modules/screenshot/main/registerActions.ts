@@ -34,8 +34,9 @@ interface IActions {
 }
 
 /**
- * 普通截图与滚动选区都只响应对应窗口的请求。
+ * 注册普通截图与滚动选区操作，只响应本轮对应窗口的请求。
  * @param actions 当前截图会话和可用的主进程操作。
+ * @returns {void} 无返回值。
  */
 export default function registerActions(actions: IActions): void {
   const {

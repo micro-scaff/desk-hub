@@ -8,7 +8,11 @@ import type {
 
 import loadMacCapture from "./loadMacCapture";
 
-/** 屏幕变更会让当前截图和预加载的空白浮层都失效。应用退出时清理监听。 */
+/**
+ * 监听显示器连接、缩放和旋转变化，并在系统唤醒时刷新原生缓存。
+ * @param cancel 屏幕布局失效时取消截图并重建待命窗口的回调。
+ * @returns 移除屏幕与电源事件监听的清理函数。
+ */
 export default function watchDisplays(cancel: () => void): () => void {
   function changed(): void {
     loadMacCapture.invalidateDisplays();

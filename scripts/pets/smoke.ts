@@ -1,4 +1,6 @@
-/** 执行 npm run pets:smoke -- [截图目录]，默认逐组检查所有宠物，PETS_PAIR 可指定从零开始的组号。 */
+/**
+ * 执行 npm run pets:smoke -- [截图目录]，默认逐组检查所有宠物，PETS_PAIR 可指定从零开始的组号。
+ */
 import electron from "electron";
 import {
   build

@@ -7,10 +7,7 @@ import {
 } from "lucide-react";
 
 import t from "@/i18";
-import type {
-  IImportPreview,
-  TTransferKey
-} from "@/shared/contracts/transfer";
+import type * as Transfer from "@/shared/contracts/transfer";
 import {
   describeError
 } from "@/shared/utils/image";
@@ -22,6 +19,12 @@ import ImageResources from "./ImageResources";
 import ImportPreview from "../ImportPreview/ImportPreview";
 import styles from "./DataTransfer.module.css";
 
+/**
+ * 管理 Excel 导出、导入预览与确认，离开设置时释放未提交的预览。
+ * @param props 迁移操作的可用状态。
+ * @param props.busy 其他设置是否正在保存。
+ * @returns 迁移操作区或导入预览。
+ */
 export default function DataTransfer({
   busy
 }: { busy: boolean }): React.JSX.Element {
@@ -32,7 +35,7 @@ export default function DataTransfer({
   const [
     preview,
     setPreview
-  ] = React.useState<IImportPreview | null>(null);
+  ] = React.useState<Transfer.IImportPreview | null>(null);
 
   const [
     pending,
@@ -102,7 +105,7 @@ export default function DataTransfer({
     }
   }
 
-  async function apply(keys: TTransferKey[]): Promise<void> {
+  async function apply(keys: Transfer.TTransferKey[]): Promise<void> {
     if (disabled || !preview || !tokenRef.current || keys.length === 0) {
       return;
     }

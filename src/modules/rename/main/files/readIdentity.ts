@@ -2,7 +2,11 @@ import {
   lstat
 } from "node:fs/promises";
 
-/** 不跟随链接，防止把选择之后被替换的文件当成原文件。 */
+/**
+ * 读取普通文件的身份标识，拒绝目录、符号链接和缺少文件编号的条目。
+ * @param path 用户选中的本地文件路径。
+ * @returns 由设备编号、文件编号及创建时间组成的标识。
+ */
 export default async function readIdentity(path: string): Promise<string> {
   const info = await lstat(path, {
     bigint: true

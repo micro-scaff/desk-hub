@@ -16,6 +16,16 @@ interface IProps {
   className?: string;
 }
 
+/**
+ * 展示当前颜色，并在用户确认选色后提交新值。
+ * @param props 颜色字段配置。
+ * @param props.value 当前十六进制色值。
+ * @param props.label 颜色控件名称。
+ * @param props.onChange 提交新色值的回调。
+ * @param props.disabled 是否禁用选色。
+ * @param props.className 附加样式类名。
+ * @returns 带选色面板的颜色控件。
+ */
 export default function ColorField({
   value, label, onChange, disabled, className = ""
 }: IProps): React.JSX.Element {

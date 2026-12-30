@@ -20,6 +20,14 @@ interface IClearProps {
   clear: () => void;
 }
 
+/**
+ * 在清空画板或长图前要求用户二次确认。
+ * @param props 清空操作配置。
+ * @param props.disabled 是否禁止清空。
+ * @param props.long 当前是否为长图编辑器。
+ * @param props.clear 确认后执行的清空操作。
+ * @returns 清空按钮或待确认的操作区域。
+ */
 export default function ClearBoard({
   disabled, long = false, clear
 }: IClearProps): JSX.Element {

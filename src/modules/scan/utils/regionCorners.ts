@@ -18,7 +18,13 @@ function append(hull: IPoint[], x: number, y: number): void {
   hull.push(tip);
 }
 
-/** 按列取上下边界，构造凸包，避免文字空洞、页边小缺口干扰角点。 */
+/**
+ * 由连通区域的上下边界构建凸包，逐步移除面积影响最小的拐点。
+ * @param indices 区域内像素在整幅图像中的一维索引。
+ * @param width 整幅图像的像素宽度。
+ * @param height 整幅图像的像素高度。
+ * @returns 按纸张方向排列的四角像素坐标，无法形成四边形时返回空值。
+ */
 export default function regionCorners(indices: Int32Array, width: number, height: number): TCorners | null {
   const top = new Int32Array(width).fill(height);
 

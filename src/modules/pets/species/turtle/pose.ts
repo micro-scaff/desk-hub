@@ -79,17 +79,21 @@ export default function pose(input: IAvatarProps, time: number): Record<string, 
 
       const chew = (1 + Math.cos(beat * 3 / 1.54)) * 0.5;
 
+      const lid = Math.min(1, Math.max(0, (0.92 - eat) * 7));
+
+      const open = lid * lid * (3 - 2 * lid);
+
       return {
         ...ambient,
         ParamFeed: 1,
         ParamHeadX: 8 + 5 * eat,
-        ParamHeadY: 7 + 34 * eat + 2 * input.stage,
+        ParamHeadY: 7 + 37 * eat + 1.6 * input.stage,
         ParamHeadScale: 0.87,
         ParamAngleY: 0.68 * eat,
         ParamAngleZ: 3 * eat,
         ParamEyeBallY: 0.98,
-        ParamEyeLOpen: 1 - eat ** 4,
-        ParamEyeROpen: 1 - eat ** 4,
+        ParamEyeLOpen: open,
+        ParamEyeROpen: open,
         ParamMouthOpenY: 0.1 + 0.65 * chew + 0.25 * eat,
         ParamBite: chew * eat
       };
@@ -111,19 +115,24 @@ export default function pose(input: IAvatarProps, time: number): Record<string, 
     case "play": {
       const t = time % 2;
 
-      const push = Math.sin(Math.min(1, t / 0.85) * Math.PI) ** 2;
+      // 下巴靠近球的左上沿时先蹭一下，球离开后收颈，目光继续跟随。
+      const push = Math.sin(Math.min(1, t / 0.83) * Math.PI) ** 2;
 
-      const roll = Math.sin(Math.max(0, (t - 0.42) * Math.PI / 1.58));
+      const kick = Math.min(1, Math.max(0, (t - 0.39) / 0.65));
+
+      const back = Math.max(0, (t - 1.04) / 0.96);
+
+      const roll = kick * (2 - kick) - back * back * (3 - 2 * back);
 
       return {
         ...ambient,
         ParamPlay: 1,
-        ParamBallX: Math.max(0, roll),
-        ParamBallY: Math.max(0, 1 - ((t - 0.65) / 0.22) ** 2),
+        ParamBallX: roll,
+        ParamBallY: Math.max(0, 1 - ((t - 0.64) / 0.18) ** 2),
         ParamHeadScale: 0.83,
-        ParamHeadX: -3 + 12 * push,
-        ParamHeadY: 11 + 26 * push,
-        ParamAngleZ: 7 + 13 * push,
+        ParamHeadX: -7 + 23 * push + 4 * roll,
+        ParamHeadY: 4 + (17 + 2 * input.stage) * push,
+        ParamAngleZ: 5 + 6 * push + 4 * roll,
         ParamAngleY: 0.64,
         ParamAngleX: 0.48 + 0.16 * push,
         ParamEyeBallX: 0.7 + 0.27 * roll,

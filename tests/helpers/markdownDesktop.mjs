@@ -59,6 +59,11 @@ const {
 
 loader.deregister();
 
+/**
+ * 建立临时资源目录并模拟主窗口与便签窗口的 Markdown 图片通信。
+ * @param t 负责注册清理操作的测试上下文。
+ * @returns 临时目录、两个窗口的消息端点和便签数据。
+ */
 async function setup(t) {
   const folder = await fs.mkdtemp(join(tmpdir(), "DeskHub 图片桥接-"));
 

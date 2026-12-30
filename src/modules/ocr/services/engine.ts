@@ -78,7 +78,12 @@ async function prepareImage(bytes: Uint8Array): Promise<IRawImage> {
       });
 }
 
-/** 在推理子进程中检测文字区域，逐框识别后按原图中的分行顺序拼接文本。 */
+/**
+ * 在推理子进程中检测文字区域并逐框识别，整页识别失败时再尝试反向阅读。
+ * @param bytes 待识别图片的编码数据。
+ * @param modelDir 存放检测模型、识别模型和字典的目录。
+ * @returns 按原图分行拼接的文字，未识别到文字时为空字符串。
+ */
 export async function processImage(bytes: Uint8Array, modelDir: string): Promise<string> {
   const image = await prepareImage(bytes);
 

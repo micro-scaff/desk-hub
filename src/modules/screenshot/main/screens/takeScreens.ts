@@ -1,4 +1,6 @@
-/** 普通截图默认保留桌面原貌，开启隐藏主窗时优先按窗口编号过滤。 */
+/**
+ * 普通截图默认保留桌面原貌，开启隐藏主窗时优先按窗口编号过滤。
+ */
 import {
   screen
 } from "electron";
@@ -33,7 +35,12 @@ interface IOptions {
   mark?: ReturnType<typeof captureTiming>;
 }
 
-/** 按主窗口所在屏幕的刷新率计算，系统未提供刷新率时按 60 Hz 计算。 */
+/**
+ * 按主窗口所在屏幕的刷新率计算，系统未提供刷新率时按 60 Hz 计算。
+ * @param main 用于定位显示器的主窗口。
+ * @param twoFrames 是否等待两个刷新周期。
+ * @returns 取屏前需要等待的毫秒数。
+ */
 function refreshDelay(main: BrowserWindow, twoFrames: boolean): number {
   const {
     displayFrequency
@@ -62,7 +69,12 @@ async function readDesktop({
   return screens;
 }
 
-/** macOS 后台主窗重新显示会前移，临时透明可以保持原层级。 */
+/**
+ * macOS 后台主窗重新显示会前移，临时透明可以保持原层级。
+ * @param options 当前截图会话的窗口和采集选项。
+ * @param wait 主窗口透明后等待桌面刷新的毫秒数。
+ * @returns 主窗口下方的屏幕画面列表。
+ */
 async function readBehindMain(options: IOptions, wait: number): Promise<IScreenImage[]> {
   const {
     main, signal
@@ -84,7 +96,15 @@ async function readBehindMain(options: IOptions, wait: number): Promise<IScreenI
   }
 }
 
-/** 只有实际收起的主窗口才由截图会话在结束时恢复。 */
+/**
+ * 只有实际收起的主窗口才由截图会话在结束时恢复。
+ * @param options 本次截图的窗口控制参数。
+ * @param options.main 需要暂时收起的主窗口。
+ * @param options.onHide 记录窗口已隐藏的回调。
+ * @param options.signal 截图会话的取消信号。
+ * @param wait 取屏前等待桌面刷新的毫秒数。
+ * @returns 完成主窗口隐藏和刷新等待的任务。
+ */
 async function hideMain({
   main, onHide, signal
 }: IOptions, wait: number): Promise<void> {

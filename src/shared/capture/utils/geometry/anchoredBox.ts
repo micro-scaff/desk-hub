@@ -1,6 +1,14 @@
 import type IRect from "@/shared/utils/geometry/IRect";
 
-/** 九宫格锚点按行编号 0–8，调整尺寸时保持指定点位置，越界交给输入框提示。 */
+/**
+ * 调整选区尺寸并保持指定九宫格锚点的位置。
+ * @param box 调整前的选区。
+ * @param width 目标像素宽度。
+ * @param height 目标像素高度。
+ * @param anchor 按行从左上到右下排列的锚点编号，范围为 0 到 8。
+ * @param image 原图的像素尺寸。
+ * @returns 调整后的矩形，尺寸不合法或越界时返回未定义。
+ */
 export default function anchoredBox(box: IRect, width:number, height:number, anchor:number, image: Pick<IRect, "width" | "height">): IRect | undefined {
   const x = box.x + Math.round((box.width - width) * (anchor % 3) / 2);
 

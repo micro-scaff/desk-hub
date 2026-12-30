@@ -1,4 +1,11 @@
-/** 估算室内偏黄或偏蓝的纸底色。只有大部分亮区色调一致时才采用，避免把章印当纸色。 */
+/**
+ * 从亮度较高的近中性色区域估算纸张偏色，降低彩色印章的干扰。
+ * @param props 用于分析纸底的图像。
+ * @param props.width 图像宽度，单位为像素。
+ * @param props.height 图像高度，单位为像素。
+ * @param props.data 按行排列的 RGBA 像素。
+ * @returns 红、蓝通道相对绿色的偏差比例，缺少一致偏色的通道取零。
+ */
 export default function paperCast({
   width, height, data
 }: ImageData): [number, number] {

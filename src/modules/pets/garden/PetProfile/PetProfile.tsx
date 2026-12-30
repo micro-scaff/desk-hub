@@ -1,4 +1,3 @@
-/** 显示宠物名字、陪伴时间和成长阶段，支持就地修改名字。 */
 import {
   useState
 } from "react";
@@ -36,7 +35,7 @@ interface IProfile {
 }
 
 /**
- * 名字以档案为准，保存失败时保留输入，便于重试。
+ * 展示宠物名字、陪伴时间和成长阶段。改名失败时保留输入，便于重试。
  * @param props 宠物信息与改名操作。
  * @param props.pet 当前宠物。
  * @param props.usage 当日使用及累计达标日期。

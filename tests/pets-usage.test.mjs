@@ -1,4 +1,6 @@
-/** 按本地日历自测计次、双条件成长、旧档兼容与 Excel 合并。 */
+/**
+ * 按本地日历自测计次、双条件成长、旧档兼容与 Excel 合并。
+ */
 import assert from "node:assert/strict";
 import {
   registerHooks

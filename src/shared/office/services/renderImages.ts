@@ -24,7 +24,14 @@ interface IStrip {
   heights: number[];
 }
 
-/** 先读页面比例，再按画布上限等宽拼接，避免同时持有多张超清页面。 */
+/**
+ * 先读页面比例，再按画布上限等宽拼接，避免同时持有多张超清页面。
+ * @param pdf 已打开的 PDF 文档。
+ * @param pages 按拼接顺序排列的页码。
+ * @param edge 目标页面的长边像素上限。
+ * @param signal 页面读取的取消信号。
+ * @returns 长图画布及每页分配的像素高度。
+ */
 async function prepareStrip(pdf: PDFDocumentProxy, pages: number[], edge: number, signal: AbortSignal): Promise<IStrip> {
   const ratios: number[] = [];
 
@@ -86,7 +93,7 @@ async function prepareStrip(pdf: PDFDocumentProxy, pages: number[], edge: number
  * @param options 图片格式、尺寸和布局。
  * @param task 进度回调和取消信号。
  * @param emit 接收每个输出文件的名称后缀与图片内容。
- * @returns 全部选页输出完成后结束。
+ * @returns {Promise<void>} 全部选页编码并交给输出回调后完成。
  */
 export default async function renderImages(pdf: PDFDocumentProxy, pages: number[], options: IOfficeOptions, task: IOfficeTask, emit: TEmit): Promise<void> {
   const {

@@ -3,7 +3,10 @@ import {
   useState
 } from "react";
 
-/** 与截止时间的分钟精度对齐，休眠后回到窗口时立即刷新。 */
+/**
+ * 按整分钟刷新待办列表的当前时间，设备休眠后在窗口聚焦时立即更新。
+ * @returns 供到期判断和相对时间显示使用的毫秒时间戳。
+ */
 export default function useTaskTime(): number {
   const [
     now,

@@ -18,7 +18,13 @@ interface IProps {
   alt: string;
 }
 
-/** 用户可编辑 Markdown 路径。只向主进程请求合法资源，禁止用原文作为 img 的 src。 */
+/**
+ * 仅为合法的本地资源路径加载图片，避免直接使用用户输入的地址。
+ * @param props Markdown 图片节点的信息。
+ * @param props.path 正文中记录的资源相对路径。
+ * @param props.alt 图片的替代文字。
+ * @returns 图片预览或无法显示时的提示。
+ */
 export default function MarkdownImage({
   path, alt
 }: IProps): React.JSX.Element {

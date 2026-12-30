@@ -23,7 +23,10 @@ interface INotes {
   run: (job: () => Promise<void>) => Promise<void>;
 }
 
-/** 编辑窗推送的数据优先，避免慢返回的初始快照覆盖最新输入。 */
+/**
+ * 订阅编辑窗口推送的便签变更，避免迟到的初始读取结果覆盖新内容。
+ * @returns 便签列表、加载及错误状态、重试方法和操作执行器。
+ */
 export default function useNotes(): INotes {
   const [
     items,

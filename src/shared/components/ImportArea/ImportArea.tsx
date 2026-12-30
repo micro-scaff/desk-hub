@@ -18,6 +18,16 @@ interface IImportAreaProps {
   children?: ReactNode;
 }
 
+/**
+ * 在工具处于前台时接收文件选择、拖放和粘贴输入。
+ * @param props 图片导入配置。
+ * @param props.active 当前工具是否处于前台。
+ * @param props.onInput 接收图片数据的回调。
+ * @param props.onError 展示导入失败原因的回调。
+ * @param props.hint 导入方式提示。
+ * @param props.children 导入区内的附加内容。
+ * @returns 图片导入区域。
+ */
 export default function ImportArea({
   active, onInput, onError, hint, children
 }: IImportAreaProps): React.JSX.Element {

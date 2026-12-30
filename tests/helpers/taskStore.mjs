@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 
 import taskStore from "@/modules/tasks/services/taskStore";
 
-/** 所有 IPC 由测试主动完成，能精确重现读写乱序和导入时页面重挂载。 */
+/**
+ * 所有 IPC 由测试主动完成，能精确重现读写乱序和导入时页面重挂载。
+ * @param t 负责在测试结束后恢复全局环境的测试上下文。
+ * @returns 受控的读写队列、订阅与模拟导入操作。
+ */
 export default function setup(t) {
   const reads = [];
 

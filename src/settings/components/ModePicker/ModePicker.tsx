@@ -67,7 +67,12 @@ interface ICardsProps<T> {
   options: readonly IOption<T>[];
 }
 
-/** 预览使用独立的明暗底色，窗口控件始终采用当前主题色。 */
+/**
+ * 预览使用独立的明暗底色，窗口控件始终采用当前主题色。
+ * @param props 外观预览配置。
+ * @param props.dark 是否展示深色外观。
+ * @returns 当前明暗模式的窗口示意图。
+ */
 function Preview({
   dark
 }: { dark: boolean }): React.JSX.Element {

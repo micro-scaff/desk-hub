@@ -4,6 +4,12 @@ import type {
 
 import type IPinBase from "./IPinBase";
 
+/**
+ * 校验贴图选区的整数边界和面积，越界或空选区会抛出错误。
+ * @param rect 原图像素坐标中的待校验选区。
+ * @param size 贴图底图的像素尺寸。
+ * @returns {void} 无返回值。
+ */
 export default function validatePinRect(rect: IRect, size: IPinBase["size"]): void {
   const {
     x, y, width, height

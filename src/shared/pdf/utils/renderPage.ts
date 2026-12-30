@@ -2,7 +2,13 @@ import type {
   PDFPageProxy
 } from "pdfjs-dist";
 
-/** 预览和 OCR 默认最多放大三倍，文档转图时可按指定的长边像素完整渲染。 */
+/**
+ * 按页面比例渲染 PDF，兼顾长边像素限制和最大放大倍数。
+ * @param page PDF.js 打开的源页面。
+ * @param edge 输出画布长边的最大像素数。
+ * @param maxScale 相对于原始视口的最大缩放倍数，默认最多放大三倍。
+ * @returns 完成渲染的单页画布。
+ */
 export default async function renderPage(page: PDFPageProxy, edge: number, maxScale = 3): Promise<HTMLCanvasElement> {
   const size = page.getViewport({
     scale: 1

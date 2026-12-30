@@ -1,10 +1,6 @@
-/** 主进程与各个渲染页面之间的隔离桥接入口。 */
 import {
   contextBridge,
   ipcRenderer
-} from "electron";
-import type {
-  IpcRendererEvent
 } from "electron";
 
 import calendarHolidays from "@/modules/calendar/preload";
@@ -30,44 +26,35 @@ import {
   rename
 } from "@/modules/rename/preload";
 import type {
-  ISettings,
-  TLoginItem,
-  TSettingsPatch
-} from "@/settings/schema";
-import type {
-  TToolId,
-  TPage
-} from "@/shared/contracts/tools";
-import type {
   TTransferKey
 } from "@/shared/contracts/transfer";
 import markdown from "@/shared/markdown/preload";
 
-import type {
-  IUpdateInfo
-} from "../main/updater";
 import transfer from "./transfer";
 import onAgendaOpen from "./onAgendaOpen";
 import output from "./output";
+import listen from "./listen";
+import system from "./system";
+import data from "./data";
 
-/** 只向页面传递消息内容，返回清理函数供组件卸载时移除同一个监听器。 */
-function listen<T>(channel: string, callback: (value: T) => void): () => void {
-  const handler = (_event: IpcRendererEvent, value: T): void => {
-    return callback(value);
-  };
-
-  ipcRenderer.on(channel, handler);
-
-  return () => {
-    ipcRenderer.removeListener(channel, handler);
-  };
-}
-
+/**
+ * 组合各工具与公共系统能力的受限接口，供隔离环境中的渲染页面使用。
+ */
 const deskHub = {
   homePresentation,
+
+  /**
+   * 通知主进程一次工具操作已成功完成，不传递用户处理的内容。
+   * @returns {void} 无返回值。
+   */
   toolCompleted: (): void => {
     ipcRenderer.send("tool:completed");
   },
+
+  /**
+   * 读取启动时根据系统偏好选定的语言。
+   * @returns 各个窗口共用的语言标识。
+   */
   language: (): Promise<"zh-CN" | "en-US"> => {
     return ipcRenderer.invoke("app:language");
   },
@@ -76,10 +63,22 @@ const deskHub = {
   markdown,
   office,
   output,
-  savePalette: (value:unknown):Promise<void> => {
+
+  /**
+   * 提交截图调色板及画笔设置供主进程校验和保存。
+   * @param value 待校验的绘图偏好。
+   * @returns 偏好保存成功后完成的任务。
+   */
+  savePalette: (value: unknown): Promise<void> => {
     return ipcRenderer.invoke("settings:palette", value);
   },
   transfer,
+
+  /**
+   * 监听数据迁移结果，供页面按需刷新本地状态。
+   * @param callback 接收已导入存档类别的回调。
+   * @returns 取消本次导入监听的函数。
+   */
   onImported: (callback: (keys: TTransferKey[]) => void) => {
     return listen("transfer:imported", callback);
   },
@@ -91,87 +90,35 @@ const deskHub = {
   rename,
   notes,
   pets,
+
+  /**
+   * 在主窗口与独立便签之间同步已保存的数据。
+   * @param callback 接收最新便签列表的回调。
+   * @returns 取消便签监听的函数。
+   */
   onNotes: (callback: (items: INote[]) => void) => {
     return listen("notes:changed", callback);
   },
+
+  /**
+   * 通过系统对话框将处理结果保存到本地。
+   * @param bytes 文件内容。
+   * @param name 含扩展名的建议文件名。
+   * @param mode 另存已产出的副本时传入 copy，避免重复记录工具操作。
+   * @returns 文件是否已写入，取消保存时返回 false。
+   */
   saveFile: (bytes: Uint8Array, name: string, mode?: "copy"): Promise<boolean> => {
     return ipcRenderer.invoke("file:export", bytes, name, mode);
   },
   mac: process.platform === "darwin",
   windows: process.platform === "win32",
-  fnPressed: (): boolean => {
-    return process.platform === "darwin" && ipcRenderer.sendSync("shortcut:fn") === true;
-  },
-  settings: (): Promise<ISettings> => {
-    return ipcRenderer.invoke("settings:read");
-  },
-  loginItem: (enabled?: boolean): Promise<TLoginItem> => {
-    return ipcRenderer.invoke("settings:login-item", enabled);
-  },
-
-  // 手动触发版本检查，返回当前版本与最新版本信息。
-  checkForUpdates: (): Promise<IUpdateInfo> => {
-    return ipcRenderer.invoke("update:check");
-  },
-  onUpdate: (callback: (info: IUpdateInfo) => void) => {
-    return listen("update:result", callback);
-  },
-  openRelease: (): Promise<void> => {
-    return ipcRenderer.invoke("update:open");
-  },
-  downloadUpdate: (version: string): Promise<void> => {
-    return ipcRenderer.invoke("update:download", version);
-  },
-  installUpdate: (version: string): Promise<void> => {
-    return ipcRenderer.invoke("update:install", version);
-  },
-  saveSettings: (prefs: TSettingsPatch): Promise<ISettings> => {
-    return ipcRenderer.invoke("settings:save", prefs);
-  },
-  saveFavorites: (favorites: TToolId[]): Promise<ISettings> => {
-    return ipcRenderer.invoke("settings:favorites", favorites);
-  },
-  onSettings: (callback: (prefs: ISettings) => void) => {
-    return listen("settings:changed", callback);
-  },
-  shortcutAvailable: (): Promise<boolean> => {
-    return ipcRenderer.invoke("shortcut:available");
-  },
-  navigationReady: (): void => {
-    ipcRenderer.send("navigation:ready");
-  },
-  onNavigate: (callback: (page: TPage) => void) => {
-    return listen("navigate", callback);
-  },
-  onExtract: (callback: (png: Uint8Array) => void) => {
-    return listen("extract", callback);
-  },
-  readData: (key: TToolId): Promise<unknown> => {
-    return ipcRenderer.invoke("data:read", key);
-  },
-  writeData: (key: TToolId, value: unknown): Promise<void> => {
-    return ipcRenderer.invoke("data:write", key, value);
-  },
-  saveImage: (bytes: Uint8Array, format: "png" | "jpg"): Promise<boolean> => {
-    return ipcRenderer.invoke("image:save", bytes, format);
-  },
-  copyImage: (bytes: Uint8Array): Promise<void> => {
-    return ipcRenderer.invoke("image:copy", bytes);
-  },
-  pasteImage: (): Promise<Uint8Array | null> => {
-    return ipcRenderer.invoke("image:paste");
-  },
-  copyText: (text: string): Promise<void> => {
-    return ipcRenderer.invoke("text:copy", text);
-  },
-  recognize: (bytes: Uint8Array): Promise<string> => {
-    return ipcRenderer.invoke("ocr:recognize", bytes);
-  },
-  cutout: (bytes: Uint8Array): Promise<Uint8Array> => {
-    return ipcRenderer.invoke("portrait:cutout", bytes);
-  }
+  ...system,
+  ...data
 };
 
 contextBridge.exposeInMainWorld("deskHub", deskHub);
 
+/**
+ * 预加载脚本向渲染页面开放的 DeskHub 接口类型。
+ */
 export type TDeskHub = typeof deskHub;

@@ -16,6 +16,13 @@ interface IProps {
   close: () => void;
 }
 
+/**
+ * 在当前工作区内或独立对话框中展示贴图管理器。
+ * @param props 管理器的显示方式和关闭操作。
+ * @param props.inline 是否嵌入当前工作区。
+ * @param props.close 关闭管理器并返回原页面。
+ * @returns 内嵌面板或挂载到页面的模态窗口。
+ */
 export default function PinManager({
   inline, close
 }: IProps): React.JSX.Element {

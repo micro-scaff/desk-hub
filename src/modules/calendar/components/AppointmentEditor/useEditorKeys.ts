@@ -7,7 +7,13 @@ import type {
   RefObject
 } from "react";
 
-/** 选择月历日期后焦点在表单外，保存与取消仍需作用在当前日程上。 */
+/**
+ * 让日程表单在焦点移到月历后仍可响应保存和取消快捷键。
+ * @param busy 是否正在保存，保存期间暂停快捷键。
+ * @param deleting 是否正在确认删除，此时禁用保存快捷键。
+ * @param cancel 按下 Escape 时触发的退出操作。
+ * @returns 用于提交表单和定位标题输入框的表单引用。
+ */
 export default function useEditorKeys(busy: boolean, deleting: boolean, cancel: () => void): RefObject<HTMLFormElement | null> {
   const ref = useRef<HTMLFormElement>(null);
 

@@ -22,6 +22,18 @@ interface IFiltersProps {
   setQuery: (query: string) => void;
 }
 
+/**
+ * 展示待办状态计数和搜索入口。
+ * @param props 当前筛选条件、记录数及变更操作。
+ * @param props.filter 选中的待办状态。
+ * @param props.query 搜索框中的关键词。
+ * @param props.searchRef 用于恢复焦点的搜索框引用。
+ * @param props.total 待办总数。
+ * @param props.done 已完成数量。
+ * @param props.setFilter 切换待办状态。
+ * @param props.setQuery 更新搜索词。
+ * @returns 状态筛选和搜索栏。
+ */
 export default function TaskFilters({
   filter, query, searchRef, total, done, setFilter, setQuery
 }: IFiltersProps): JSX.Element {

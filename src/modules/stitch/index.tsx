@@ -31,6 +31,12 @@ async function write(canvas: HTMLCanvasElement): Promise<boolean> {
   return window.deskHub.saveFile(await canvasBytes(canvas), "拼接长图.png");
 }
 
+/**
+ * 按队列顺序拼接多张图片，并预览拼接后的完整画面。
+ * @param props 拼图工具的页面状态。
+ * @param props.active 当前页面是否接收粘贴的图片。
+ * @returns 带排序、旋转、布局设置和 PNG 导出的拼图工作区。
+ */
 export default function Stitch({
   active
 }: { active: boolean }): React.JSX.Element {

@@ -19,6 +19,15 @@ interface IProps {
   setExpanded: (open: boolean) => void;
 }
 
+/**
+ * 展开或折叠待办描述，展开至编辑模式时聚焦输入框。
+ * @param props 描述内容和折叠状态。
+ * @param props.markdown 描述编辑器的内容与输入框引用。
+ * @param props.id 关联描述区域的元素编号。
+ * @param props.expanded 描述区域是否展开。
+ * @param props.setExpanded 更新展开状态。
+ * @returns 描述编辑区的切换按钮。
+ */
 export default function DescriptionToggle({
   markdown, id, expanded, setExpanded
 }: IProps): JSX.Element {

@@ -9,7 +9,14 @@ import type {
 import type ISnapshot from "./ISnapshot";
 import type planImport from "./planImport";
 
-/** 用户查看预览时，便签窗仍可能写入。仅检查本次勾选的存档，避免覆盖刚保存的内容。 */
+/**
+ * 用户查看预览时，便签窗仍可能写入。仅检查本次勾选的存档，避免覆盖刚保存的内容。
+ * @param plan 预览时生成的导入计划。
+ * @param keys 用户选择的存档类别。
+ * @param current 确认导入时重新读取的存档。
+ * @param isNoteOpen 判断指定便签是否仍在桌面打开的函数。
+ * @returns {void} 无返回值。
+ */
 export default function verifySelection(
     plan: ReturnType<typeof planImport>,
     keys: TTransferKey[],

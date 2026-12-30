@@ -1,4 +1,6 @@
-/** 验证前后台窗口与桌面浮层对截图采集时机的影响。 */
+/**
+ * 验证前后台窗口与桌面浮层对截图采集时机的影响。
+ */
 import assert from "node:assert/strict";
 import {
   getEventListeners

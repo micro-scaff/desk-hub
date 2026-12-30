@@ -16,6 +16,13 @@ interface IProps {
   manage: (action: TPinManage) => void;
 }
 
+/**
+ * 展示本机保存的贴图存档，提供恢复与删除操作。
+ * @param props 存档摘要和管理操作。
+ * @param props.items 可恢复的存档条目。
+ * @param props.manage 将存档操作提交到主进程。
+ * @returns 可展开的本地存档列表。
+ */
 export default function PinArchives({
   items, manage
 }: IProps): JSX.Element {

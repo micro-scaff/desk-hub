@@ -10,7 +10,13 @@ import {
   zoomLayout
 } from "./geometry";
 
-/** 旋转后窗口可能因为靠近屏幕边缘而移动。转回原方向时恢复原位和缩放。 */
+/**
+ * 在内容尺寸变化后重排贴图，反向旋转时尽量恢复原位置和比例。
+ * @param pin 需要重新布局的贴图。
+ * @param size 编辑后图片的像素尺寸。
+ * @param rotate 本次尺寸变化是否来自旋转。
+ * @returns {void} 无返回值。
+ */
 export default function layoutAfterEdit(pin: IPin, size: Size, rotate: boolean): void {
   const {
     win, turn

@@ -11,22 +11,22 @@ import {
 
 import t from "@/i18";
 
-import {
-  RenameConfirm,
-  RenameRules,
-  RenamePreview
-} from "./components";
-import {
-  useRename
-} from "./hooks";
+import * as RenameControls from "./components";
+import * as hooks from "./hooks";
 import styles from "./page.module.css";
 
+/**
+ * 组合文件选择、命名规则、批次预览和提交确认。
+ * @param props 重命名页面状态。
+ * @param props.active 页面是否处于前台。
+ * @returns 批量重命名页面。
+ */
 export default function Rename({
   active
 }: { active: boolean }): React.JSX.Element {
   const {
     batch, preview, reviewing, rule, busy, error, message, update, reset, run, review
-  } = useRename(active);
+  } = hooks.useRename(active);
 
   const refreshRef = React.useRef<HTMLButtonElement>(null);
 
@@ -105,14 +105,14 @@ export default function Rename({
         {t((batch?.canUndo) ? "rename:theLastRenameCanBeUndoneSelectingFiles" : "rename:filesAreSortedByNameAndRetainTheir")}
       </p>
 
-      <RenameRules
+      <RenameControls.RenameRules
         rule={rule}
         busy={busy}
         reset={reset}
         update={update} />
 
       {reviewing ? (
-        <RenameConfirm
+        <RenameControls.RenameConfirm
           undo={reviewing === "undo"}
           changed={changed}
           conflicts={conflicts}
@@ -165,7 +165,7 @@ export default function Rename({
         </div>
       ))}
 
-      <RenamePreview
+      <RenameControls.RenamePreview
         key={reviewing ?? "preview"}
         reviewing={reviewing}
         batch={batch}

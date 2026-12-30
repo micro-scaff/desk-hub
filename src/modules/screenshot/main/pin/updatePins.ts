@@ -1,7 +1,11 @@
 import type IPinSet from "./IPinSet";
 import pinState from "./pinState";
 
-/** Solo 只临时覆盖可见性，退出后恢复各窗口原来状态。 */
+/**
+ * 将贴图可见性与预览状态同步到窗口，退出隔离显示后恢复原有隐藏设置。
+ * @param set 包含当前选择和分组状态的贴图集合。
+ * @returns {void} 无返回值。
+ */
 export default function updatePins(set: IPinSet): void {
   if (
     set.solo &&

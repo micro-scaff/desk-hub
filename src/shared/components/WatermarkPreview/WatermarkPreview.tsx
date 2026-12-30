@@ -35,7 +35,15 @@ interface IPreviewProps {
   move: (next: IPoint) => void;
 }
 
-/** 预览只取已标注画布的选区，取消弹窗时不会修改原图或撤销历史。 */
+/**
+ * 预览只取已标注画布的选区，取消弹窗时不会修改原图或撤销历史。
+ * @param props 水印预览配置。
+ * @param props.canvas 待预览的原画布。
+ * @param props.bounds 水印对应的选区。
+ * @param props.draft 当前水印草稿。
+ * @param props.move 拖动水印时更新位置的回调。
+ * @returns 支持拖动定位的水印预览。
+ */
 export default function WatermarkPreview({
   canvas, bounds, draft, move
 }: IPreviewProps): JSX.Element {

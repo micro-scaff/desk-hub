@@ -2,7 +2,11 @@ import type {
   ITask
 } from "../types";
 
-/** 未完成优先，同组按截止时间排序，无截止时间保持用户原始顺序。 */
+/**
+ * 优先显示未完成的待办，同组按截止时间排列。
+ * @param items 待排序的待办记录。
+ * @returns 排序后的新列表，无截止时间的同组记录保持原顺序。
+ */
 export default function sortTasks(items: ITask[]): ITask[] {
   return items.toSorted((a, b) => {
     if (a.done !== b.done) {

@@ -1,4 +1,6 @@
-/** 使用真实文件、迁移通道和 Excel 备份验证选项提交及异步保护。 */
+/**
+ * 使用真实文件、迁移通道和 Excel 备份验证选项提交及异步保护。
+ */
 import assert from "node:assert/strict";
 import {
   EventEmitter

@@ -1,4 +1,10 @@
-/** 只允许光标、插入符一类局部变化。整行差异或分散在不同段落的差异不能忽略。 */
+/**
+ * 判断两个灰度区域的变化是否局限在光标或插入符大小的范围内。
+ * @param first 基准区域的灰度样本。
+ * @param next 待比较区域的灰度样本。
+ * @param columns 每行采样的列数。
+ * @returns 没有变化或变化足够集中时返回 true。
+ */
 export default function localChange(first: Uint8Array, next: Uint8Array, columns: number): boolean {
   let top = next.length;
 

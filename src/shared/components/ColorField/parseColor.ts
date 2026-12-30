@@ -1,4 +1,8 @@
-/** 将六位色值分解为色相、饱和度和明度，后两项取值为 0 到 1。 */
+/**
+ * 将六位色值分解为色相、饱和度和明度，后两项取值为 0 到 1。
+ * @param hex 带井号的六位十六进制颜色。
+ * @returns 依次包含色相角度、饱和度和明度的元组。
+ */
 export default function parseColor(hex: string): [number, number, number] {
   const [
     red,

@@ -1,5 +1,7 @@
 /* eslint-disable no-await-in-loop -- 逐项读写工作簿，限制内存占用并按顺序验证存档。 */
-/** 通过真实 XLSX 编解码验证迁移结构、无损往返和输入校验。 */
+/**
+ * 通过真实 XLSX 编解码验证迁移结构、无损往返和输入校验。
+ */
 import {
   zipSync,
   strToU8

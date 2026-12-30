@@ -7,9 +7,8 @@ import type {
   PointerEvent
 } from "react";
 
-import type {
-  IBoardControls
-} from "../types";
+import type IBoardControls from "../types/IBoardControls";
+import type IObjectGesture from "../types/IObjectGesture";
 import {
   imageBounds,
   toPoint
@@ -26,17 +25,17 @@ import selectionPath from "../utils/drawing/selectionPath";
 import transformMark from "../utils/drawing/transformMark";
 import watchPointerEnd from "../utils/drag/watchPointerEnd";
 
-interface IAction {
-  id: number;
-  board: HTMLDivElement;
-  unwatch: () => void;
-  start: IPoint;
-  targets: TAnnotation[];
-  handle?: string;
-  path: IPoint[];
-  extend: boolean;
-}
-
+/**
+ * 处理框选、套索和拖动变换，手势结束时提交标注。
+ * @param props 画板的对象操作配置。
+ * @param props.tool 当前选择工具。
+ * @param props.marks 全部标注。
+ * @param props.image 用于坐标换算的原图。
+ * @param props.objects 已选中的标注。
+ * @param props.choose 更新选中标识的回调。
+ * @param props.replace 提交变换后标注的回调。
+ * @returns 指针处理函数、选取轮廓与临时标注。
+ */
 export default function useObjectGesture({
   tool, marks, image, objects, choose, replace
 }: IBoardControls): {
@@ -45,7 +44,7 @@ export default function useObjectGesture({
   outline?: IPoint[];
   draft?: TAnnotation[];
 } {
-  const gestureRef = useRef<IAction | undefined>(undefined);
+  const gestureRef = useRef<IObjectGesture | undefined>(undefined);
 
   const [
     draft,

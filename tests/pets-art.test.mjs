@@ -5,7 +5,14 @@ import test from "node:test";
 
 import kinds from "@/shared/avatar/kinds";
 
-/** 逐格检查透明度，容忍毛尖的微弱半透明像素。 */
+/**
+ * 逐格检查透明度，容忍毛尖的微弱半透明像素。
+ * @param pixels 提取出的透明度通道字节。
+ * @param width 整幅图集的像素宽度。
+ * @param size 单个正方形画格的边长。
+ * @param start 当前画格在首行的起始偏移。
+ * @returns 有效像素占比与轮廓到画格边缘的最小距离。
+ */
 function measure(pixels, width, size, start) {
   let margin = size;
 

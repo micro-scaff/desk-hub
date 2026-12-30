@@ -4,9 +4,7 @@ import {
 } from "react";
 
 import useCollection from "@/shared/hooks/useCollection";
-import type {
-  IAsset
-} from "@/shared/utils/image";
+import type IAsset from "@/shared/utils/image/IAsset";
 
 import detectPaper from "../services/detectPaper";
 import scanDefaults from "../utils/scanDefaults";
@@ -31,7 +29,11 @@ interface IScanQueue {
   same: boolean;
 }
 
-/** 按图片 ID 保存裁剪和增强设置，重新排序不影响已选的四角。 */
+/**
+ * 按图片编号保存裁剪与增强设置，调整顺序后保留每页的四角。
+ * @param active 是否允许接收粘贴并依次识别纸张边界。
+ * @returns 扫描队列、各页设置、识别进度和页面编辑操作。
+ */
 export default function useScanQueue(active: boolean): IScanQueue {
   const queue = useCollection(active, 100);
 

@@ -50,7 +50,13 @@ async function saveOne(file: File, save: (bytes: Uint8Array) => Promise<string>,
   return path;
 }
 
-/** 逐张读取、保存，失败仅影响该图片，成功项按原顺序一次性插入正文。 */
+/**
+ * 按选择顺序逐张导入图片，单张失败时继续处理后面的文件。
+ * @param files 按插入顺序排列的图片文件。
+ * @param save 保存图片字节并返回资源相对路径的函数。
+ * @param signal 可选的取消信号，用于停止后续导入。
+ * @returns 可一次插入正文的图片标记，以及导入失败的原因汇总。
+ */
 export default async function importMarkdownImages(
     files: readonly File[],
     save: (bytes: Uint8Array) => Promise<string>,

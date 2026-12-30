@@ -3,7 +3,10 @@ import type {
 } from "../types";
 import isAppointment from "./isAppointment";
 
-/** 仅在尚无存档时返回空列表。存档损坏时中止读取，防止下次保存覆盖原数据。 */
+/**
+ * 读取并校验本机日程，记录损坏或编号重复时中止加载。
+ * @returns 已保存的日程列表，首次使用时返回空列表。
+ */
 export default async function readAppointments(): Promise<IAppointment[]> {
   const saved = await window.deskHub.readData("calendar");
 

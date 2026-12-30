@@ -27,6 +27,14 @@ interface IToolSettingsProps {
   onChange: (value: Pick<ISettings, "enabled">) => Promise<boolean>;
 }
 
+/**
+ * 按分类展示工具，支持搜索和切换启用状态。
+ * @param props 工具可用性配置。
+ * @param props.enabled 已启用的工具标识列表。
+ * @param props.busy 是否正在保存设置。
+ * @param props.onChange 提交工具启用状态变更的回调。
+ * @returns 工具管理面板。
+ */
 export default function ToolSettings({
   enabled, busy, onChange
 }: IToolSettingsProps): React.JSX.Element {

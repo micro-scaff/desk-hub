@@ -17,7 +17,14 @@ interface ITextActions {
   act: (action: "save" | "copy" | File) => Promise<void>;
 }
 
-/** 输入仅在内存中保存。导出 UTF-8 时加字节顺序标记，方便 Windows 软件判断编码。 */
+/**
+ * 输入仅在内存中保存。导出 UTF-8 时加字节顺序标记，方便 Windows 软件判断编码。
+ * @param title 用于导出命名的工具标题。
+ * @param output 处理后的结果文本。
+ * @param input 当前原文。
+ * @param setInput 更新输入文本的回调。
+ * @returns 文本导入、复制、导出和反馈状态。
+ */
 export default function useTextActions(title: string, output: string, input: string, setInput: (value: string) => void): ITextActions {
   const [
     message,

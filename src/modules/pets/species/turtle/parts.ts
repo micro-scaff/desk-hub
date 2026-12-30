@@ -133,7 +133,7 @@ export default function parts(p: Record<string, number>): Record<string, IPart> 
   const ballX = 203 + 25 * p.ParamBallX;
 
   out.Ball = {
-    point: joint(undefined, ballX, 218 - 12 * p.ParamBallY, 82 * p.ParamBallX),
+    point: joint(undefined, ballX, 218 - 7 * p.ParamBallY, 74 * p.ParamBallX),
     alpha: p.ParamPlay
   };
   out.BallShadow = {

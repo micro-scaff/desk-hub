@@ -3,7 +3,13 @@ import type IRect from "@/shared/utils/geometry/IRect";
 
 import rectangle from "./rectangle";
 
-/** 只移动手柄对应的边，拖过对边时重新确定左上角。 */
+/**
+ * 移动手柄对应的边，拖过对边时重新确定矩形左上角。
+ * @param box 调整前的矩形。
+ * @param direction 手柄方向，由表示上、下、左、右的 n、s、w、e 组合而成。
+ * @param point 手柄当前的原图坐标。
+ * @returns 移动对应边后的矩形。
+ */
 export default function resize(box: IRect, direction: string, point: IPoint): IRect {
   const {
     x, y, width, height

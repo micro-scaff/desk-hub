@@ -25,6 +25,9 @@ interface IProps {
 /**
  * 浏览本次运行及保留到本机的截图历史。
  * @param props 显示模式及关闭、打开回调。
+ * @param props.inline 是否在当前工作区内显示历史记录。
+ * @param props.close 退出历史面板。
+ * @param props.create 在编辑器中打开历史图片及随附的标注。
  * @returns 截图历史面板。
  */
 export default function HistoryPanel(props: IProps): React.JSX.Element {

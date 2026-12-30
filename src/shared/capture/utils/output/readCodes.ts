@@ -19,6 +19,11 @@ prepareZXingModule({
   }
 });
 
+/**
+ * 用本地条码解码器读取截图，过滤无效结果及空文本。
+ * @param bytes 待识别的图片文件字节。
+ * @returns 包含格式与文本的有效识别结果列表。
+ */
 export default async function readCodes(bytes: Uint8Array): Promise<ICodeResult[]> {
   const matches = await readBarcodes(bytes, {
     tryHarder: true,

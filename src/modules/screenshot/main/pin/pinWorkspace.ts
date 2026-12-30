@@ -9,7 +9,12 @@ import {
 import type IPin from "./IPin";
 import pinBounds from "./pinBounds";
 
-/** 为标注工具和缩放栏暂时留出空间，限制在当前显示器的工作区内。 */
+/**
+ * 进入编辑时为工具栏临时扩展窗口，退出时恢复贴图布局。
+ * @param pin 切换工作区的贴图。
+ * @param active 是否启用编辑工作区。
+ * @returns {void} 无返回值。
+ */
 export default function setWorkspace(pin: IPin, active: boolean): void {
   if (typeof active !== "boolean" || pin.busy || !pin.png || pin.thumb) {
     throw new Error("当前贴图无法切换标注状态。");

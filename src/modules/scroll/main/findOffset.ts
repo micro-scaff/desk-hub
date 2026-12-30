@@ -1,6 +1,13 @@
 import localChange from "./localChange";
 
-/** 保留原图行数，搜索第二帧相对第一帧的向下位移。接缝不唯一时等待下一帧。 */
+/**
+ * 保留原图行数，在相邻帧之间搜索唯一可靠的纵向接缝。
+ * @param previous 上次成功拼接的灰度样本。
+ * @param current 本次待拼接的灰度样本。
+ * @param skip 顶部需要跳过的遮挡行数。
+ * @param width 每行采样的灰度值数量。
+ * @returns 应追加的像素行数，接缝不可靠时返回 undefined。
+ */
 export default function findOffset(previous: Uint8Array, current: Uint8Array, skip: number, width = 64): number | undefined {
   const height = previous.length / width;
 

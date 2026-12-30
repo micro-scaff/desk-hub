@@ -10,6 +10,12 @@ import t from "@/i18";
 
 import styles from "../../Settings.module.css";
 
+/**
+ * 说明 Markdown 原图的迁移方式并提供本机资源目录入口。
+ * @param props 图片资源入口配置。
+ * @param props.disabled 是否暂时禁止打开目录。
+ * @returns 资源目录按钮和打开失败时的提示。
+ */
 export default function ImageResources({
   disabled
 }: { disabled: boolean }): React.JSX.Element {

@@ -3,7 +3,11 @@ import {
   getCanvasContext
 } from "@/shared/utils/image";
 
-/** 6 × 4 英寸相纸按 300 像素/英寸排版，预留四边和相邻照片间的裁剪空间。 */
+/**
+ * 按每英寸 300 像素在六寸相纸上平铺照片，预留边距和裁剪间隔。
+ * @param photo 已按目标尺寸裁好并合成底色的单张照片。
+ * @returns 带裁剪边框的 1800 × 1200 像素画布。
+ */
 export default function printSheet(photo: HTMLCanvasElement): HTMLCanvasElement {
   const {
     width, height

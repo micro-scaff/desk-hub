@@ -5,7 +5,11 @@ import {
   get
 } from "node:https";
 
-/** 在确认后固定到已检查的公网 IPv4 地址，忽略代理、凭据和重定向。 */
+/**
+ * 向已核验的公网 IPv4 地址请求 HTTPS 图片，限制响应类型和大小。
+ * @param url 用户确认下载的图片直链。
+ * @returns 下载的图片字节，供后续解码校验。
+ */
 export default async function downloadPin(url: URL): Promise<Uint8Array> {
   if (url.protocol !== "https:" || url.port || url.username || url.password || url.href.length > 4096) {
     throw new Error("请使用无账号、无自定义端口的 HTTPS 图片链接。");

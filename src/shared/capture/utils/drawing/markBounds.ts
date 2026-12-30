@@ -5,6 +5,11 @@ import type TAnnotation from "./TAnnotation";
 import textMetrics from "./textMetrics";
 import isFreehand from "./isFreehand";
 
+/**
+ * 计算尚未应用旋转的标注边界，文字计入内边距，手绘笔迹计入笔宽。
+ * @param mark 待测量的图形、文字、序号或水印。
+ * @returns 原图坐标系下的标注边界矩形。
+ */
 export default function markBounds(mark: TAnnotation): IRect {
   if (mark.tool === "watermark") {
     return mark.bounds;

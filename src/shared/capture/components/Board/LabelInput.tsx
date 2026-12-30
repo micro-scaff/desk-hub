@@ -19,6 +19,15 @@ interface IProps {
   finish: (value: string) => void;
 }
 
+/**
+ * 在文字标注的起点放置输入框，结束编辑时交还文本。
+ * @param props 文字编辑配置。
+ * @param props.label 待编辑的文字标注。
+ * @param props.image 用于换算显示位置的原图。
+ * @param props.overlay 是否处于截图浮层。
+ * @param props.finish 完成输入的回调。
+ * @returns 位于标注位置的文本输入框。
+ */
 export default function LabelInput({
   label, image, overlay, finish
 }: IProps): JSX.Element {

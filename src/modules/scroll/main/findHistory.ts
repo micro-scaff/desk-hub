@@ -1,6 +1,12 @@
 import localChange from "./localChange";
 
-/** 返回当前可见内容距离已拼接末尾的行数。片段只定位候选，必须复核整个可见区域。 */
+/**
+ * 在历史灰度样本中定位候选片段并复核整个可见区域，识别回滚。
+ * @param history 已拼接区域的逐行灰度样本。
+ * @param visible 当前帧未被遮挡的灰度样本。
+ * @param columns 每行灰度样本数。
+ * @returns 当前内容距已拼接末尾的像素行数，未匹配时返回 undefined。
+ */
 export default function findHistory(history: Buffer, visible: Buffer, columns: number): number | undefined {
   const end = history.length - visible.length;
 

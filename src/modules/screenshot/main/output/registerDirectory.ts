@@ -10,7 +10,12 @@ import config from "./config";
 import outputDirectory from "./outputDirectory";
 import selectDirectory from "./selectDirectory";
 
-/** 只允许主窗口操作保存位置，路径由系统提供或来自原生目录选择框。 */
+/**
+ * 注册截图保存位置的读取、更改和打开操作，仅允许主窗口调用。
+ * @param main 获取承载目录选择对话框的主窗口。
+ * @param authorize 校验请求来源，来源无效时抛出错误。
+ * @returns {void} 无返回值。
+ */
 export default function registerDirectory(main: () => BrowserWindow, authorize: (sender: WebContents) => void): void {
   ipcMain.handle("output:settings", ({
     sender

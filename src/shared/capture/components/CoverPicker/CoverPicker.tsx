@@ -23,7 +23,18 @@ import {
   validateSource
 } from "../../utils/drawing";
 
-/** 选好素材后直接在原图上拖框，可以连续遮挡多个区域。 */
+/**
+ * 选好素材后直接在原图上拖框，可以连续遮挡多个区域。
+ * @param props 遮挡素材与标注编辑状态。
+ * @param props.tool 当前使用的工具。
+ * @param props.setTool 切换遮挡工具的回调。
+ * @param props.setNotice 展示素材读取提示的回调。
+ * @param props.kind 当前编辑的标注种类。
+ * @param props.objects 选中的标注。
+ * @param props.marks 画板上的全部标注。
+ * @param props.replace 提交替换后标注列表的回调。
+ * @returns 遮挡素材选择与替换控件。
+ */
 export default function CoverPicker({
   tool, setTool, setNotice, kind, objects, marks, replace
 }: IToolPickerProps): JSX.Element {

@@ -1,4 +1,6 @@
-/** 通过真实 Excel 媒体和磁盘资源验证跨机图片恢复。 */
+/**
+ * 通过真实 Excel 媒体和磁盘资源验证跨机图片恢复。
+ */
 import sharp from "sharp";
 import {
   unzipSync,

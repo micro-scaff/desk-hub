@@ -15,7 +15,11 @@ import {
 import type IHistoryEntry from "./IHistoryEntry";
 import pngSize from "./pngSize";
 
-/** 写入和清理前确认历史目录没有被替换为指向其他目录的链接。 */
+/**
+ * 写入和清理前确认历史目录没有被替换为指向其他目录的链接。
+ * @param dir 待检查的历史目录。
+ * @returns 目录检查通过的信号，无效或无法访问时抛出错误。
+ */
 async function check(dir: string): Promise<void> {
   const info = await lstat(dir);
 
@@ -24,7 +28,13 @@ async function check(dir: string): Promise<void> {
   }
 }
 
-/** 临时文件与目标位于同一目录，写入失败不能留下半张截图。 */
+/**
+ * 先写入同目录的临时文件，再将完整截图移至历史记录路径。
+ * @param dir 存放历史副本的目录。
+ * @param name 由历史记录生成的目标文件名。
+ * @param data 完整的 PNG 数据。
+ * @returns 截图副本保存完成的信号。
+ */
 async function write(dir: string, name: string, data: Uint8Array): Promise<void> {
   await mkdir(dir, {
     recursive: true
@@ -51,7 +61,12 @@ async function write(dir: string, name: string, data: Uint8Array): Promise<void>
   }
 }
 
-/** 只读取有限大小的普通文件，防止链接跳转或文件被换成大文件。 */
+/**
+ * 只读取有限大小的普通文件，防止链接跳转或文件被换成大文件。
+ * @param path 历史记录文件路径。
+ * @param limit 允许读取的最大字节数。
+ * @returns 通过文件类型和大小检查的内容。
+ */
 async function load(path: string, limit: number): Promise<Buffer> {
   const info = await lstat(path);
 
@@ -74,6 +89,13 @@ async function load(path: string, limit: number): Promise<Buffer> {
   }
 }
 
+/**
+ * 生成历史记录及大小估算，可编辑副本即使启用磁盘历史也只保存在内存。
+ * @param png 需归档的成图或可编辑底图。
+ * @param disk 是否将普通成图保留到磁盘。
+ * @param draft 与底图配套的序列化标注。
+ * @returns 新记录的元数据及需要保留在内存的内容。
+ */
 function create(png: Uint8Array, disk: boolean, draft?: string): IHistoryEntry {
   const {
     width, height
@@ -98,6 +120,12 @@ function create(png: Uint8Array, disk: boolean, draft?: string): IHistoryEntry {
   };
 }
 
+/**
+ * 从内存或本地历史目录读取截图，按记录核对原始尺寸。
+ * @param dir 存储磁盘副本的历史目录。
+ * @param item 记录来源和预期尺寸的历史条目。
+ * @returns 校验通过的 PNG 数据。
+ */
 async function read(dir: string, item: IHistoryEntry): Promise<Uint8Array> {
   try {
     if (item.saved) {
@@ -121,6 +149,12 @@ async function read(dir: string, item: IHistoryEntry): Promise<Uint8Array> {
   throw new Error("截图文件已移动、被修改或无法访问，请检查文件后重试，或移除此记录。");
 }
 
+/**
+ * 删除指定历史副本，文件或目录已不存在时视为清理完成。
+ * @param dir 存放历史副本的目录。
+ * @param id 用作文件名的历史记录编号。
+ * @returns 副本清理完成的信号。
+ */
 async function removeCache(dir: string, id: string): Promise<void> {
   try {
     await check(dir);

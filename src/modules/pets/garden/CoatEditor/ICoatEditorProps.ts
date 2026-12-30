@@ -10,6 +10,12 @@ import type {
 interface ICoatEditorProps {
   kind: TPetKind;
   parameters: unknown;
+
+  /**
+   * 将编辑后的配色和花纹写回外观草稿。
+   * @param parameters 更新后的毛色参数。
+   * @returns {void} 无返回值。
+   */
   change: (parameters: ICoat) => void;
 }
 

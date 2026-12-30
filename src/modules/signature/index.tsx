@@ -26,15 +26,19 @@ import nextTurns from "@/shared/utils/image/nextTurns";
 import {
   canvasBytes
 } from "@/shared/utils/image";
-import type {
-  IImageInput
-} from "@/shared/utils/image";
+import type IImageInput from "@/shared/utils/image/IImageInput";
 
 import filterDocument from "./utils/filterDocument";
 import SignatureOptions from "./components/SignatureOptions/SignatureOptions";
 import styles from "./signature.module.css";
 import defaults from "./defaults";
 
+/**
+ * 从照片中分离签名，支持对照原图、调整笔迹并导出透明 PNG。
+ * @param props 签名提取页面的状态。
+ * @param props.active 页面当前是否可以接收原图。
+ * @returns 带原图对照和提取参数的签名工作区。
+ */
 export default function Signature({
   active
 }: { active: boolean }): ReactElement {

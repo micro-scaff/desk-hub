@@ -1,4 +1,6 @@
-/** 使用模拟时钟和窗口验证照顾提示到落盘的完整链路。 */
+/**
+ * 使用模拟时钟和窗口验证照顾提示到落盘的完整链路。
+ */
 import assert from "node:assert/strict";
 import {
   registerHooks

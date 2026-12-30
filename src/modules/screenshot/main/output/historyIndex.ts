@@ -11,7 +11,12 @@ import historyFiles from "./historyFiles";
 
 const pattern = /^(\d{13})-[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}-(\d{1,5})x(\d{1,5})\.png$/u;
 
-/** 沿用旧缓存文件名，自动保存的 14 位时间戳文件不会被当作缓存。 */
+/**
+ * 沿用旧缓存文件名，自动保存的 14 位时间戳文件不会被当作缓存。
+ * @param id 历史缓存文件名。
+ * @param size 文件字节数。
+ * @returns 解析出的历史条目，不符合缓存规则时返回 undefined。
+ */
 function entry(id: string, size: number): IHistoryEntry | undefined {
   const match = pattern.exec(id);
 

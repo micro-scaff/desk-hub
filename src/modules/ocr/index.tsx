@@ -33,6 +33,13 @@ interface IOcrProps {
   active: boolean;
 }
 
+/**
+ * 在图片预览旁展示可编辑的文字识别结果。
+ * @param props 页面输入与激活状态。
+ * @param props.incoming 从截图等工具转入的图片。
+ * @param props.active 当前页面是否接收图片导入。
+ * @returns 含图片导入、旋转和复制操作的识别页面。
+ */
 export default function Ocr({
   incoming, active
 }: IOcrProps): ReactElement {

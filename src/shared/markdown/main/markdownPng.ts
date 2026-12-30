@@ -11,7 +11,12 @@ const pngHeader = Buffer.from("89504e470d0a1a0a", "hex");
 
 const pngEnd = Buffer.from("0000000049454e44ae426082", "hex");
 
-/** 先筛选文件头，避免将 SVG 等其他格式交给解码器。 */
+/**
+ * 检查文件头、图片格式和尺寸后创建解码器。
+ * @param bytes 图片文件的原始内容。
+ * @param stored 是否读取仅允许 PNG 格式的已存资源。
+ * @returns 可用于转换或进一步校验的图片解码器。
+ */
 async function decode(bytes: Uint8Array, stored: boolean): Promise<Sharp> {
   const header = Buffer.from(bytes.subarray(0, 12));
 
@@ -42,6 +47,11 @@ async function decode(bytes: Uint8Array, stored: boolean): Promise<Sharp> {
   return image;
 }
 
+/**
+ * 按图片方向校正画面并转为 PNG，动态图片仅保留首帧。
+ * @param bytes 待导入的 PNG、JPEG 或 WebP 文件。
+ * @returns 符合存档大小限制的 PNG 数据。
+ */
 async function normalize(bytes: Uint8Array): Promise<Buffer> {
   if (!(bytes instanceof Uint8Array) || bytes.length === 0 || bytes.length > markdownImageLimit) {
     throw new Error("请选择 16 MB 以内的图片。");
@@ -67,6 +77,11 @@ async function normalize(bytes: Uint8Array): Promise<Buffer> {
   return png;
 }
 
+/**
+ * 检查存档图片的大小、文件结尾和像素解码结果。
+ * @param bytes 从存档读取的 PNG 数据。
+ * @returns {Promise<void>} 校验通过后完成，数据不合法时拒绝。
+ */
 async function verify(bytes: Uint8Array): Promise<void> {
   if (!(bytes instanceof Uint8Array) || bytes.length === 0 || bytes.length > maxBytes) {
     throw new Error("图片为空或超过 32 MB。");
@@ -83,6 +98,9 @@ async function verify(bytes: Uint8Array): Promise<void> {
   await image.resize(1, 1).raw().toBuffer();
 }
 
+/**
+ * Markdown 图片的 PNG 转换、完整性校验和存档大小限制。
+ */
 export default {
   maxBytes,
   normalize,

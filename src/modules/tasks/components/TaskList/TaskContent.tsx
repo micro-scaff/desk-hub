@@ -22,6 +22,16 @@ interface IProps {
   preview: () => void;
 }
 
+/**
+ * 显示单项待办的完成状态、标题和描述摘要。
+ * @param props 当前待办、交互状态及操作。
+ * @param props.item 要显示的待办。
+ * @param props.busy 是否正在读写任务列表。
+ * @param props.editing 当前待办是否正在编辑。
+ * @param props.toggle 切换完成状态。
+ * @param props.preview 打开描述预览。
+ * @returns 列表行中的待办正文。
+ */
 export default function TaskContent({
   item, busy, editing, toggle, preview
 }: IProps): JSX.Element {

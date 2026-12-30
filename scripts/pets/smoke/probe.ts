@@ -13,7 +13,9 @@ type TRecord = ReturnType<typeof recordDraws>;
 
 const records = new WeakMap<HTMLCanvasElement, TRecord>();
 
-/** 仅在测试页面记录真实绘制和资源释放，模拟设备限制和上下文故障。 */
+/**
+ * 仅在测试页面记录真实绘制和资源释放，模拟设备限制和上下文故障。
+ */
 const probe = {
   mode: "normal" as TMode,
   frames: 0,
@@ -27,9 +29,20 @@ const probe = {
   pendingFiles: 0,
   resources: new Map<object, TWebGl>(),
   barrier: Promise.resolve(),
+
+  /**
+   * 恢复测试中暂停的资源请求，未设置等待点时抛出错误。
+   * @returns {void} 无返回值。
+   */
   resume(): void {
     throw new Error("没有等待中的资源请求");
   },
+
+  /**
+   * 读取当前挂载的宠物画布绘制记录。
+   * @param kind 待检查的宠物种类。
+   * @returns 当前画布的采样记录，尚未绘制时返回 undefined。
+   */
   read(kind: IAvatarProps["kind"]): TRecord | undefined {
     const canvas = document.querySelector<HTMLCanvasElement>(`#${kind} canvas`);
 

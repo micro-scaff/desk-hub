@@ -62,6 +62,7 @@ export function executableInfo(file: string): IExecutableInfo {
  * @param arch 预期的处理器架构。
  * @param win7 是否要求兼容 Windows 7。
  * @throws 文件格式错误、架构不匹配或最低系统版本过高时抛出。
+ * @returns {void} 无返回值。
  */
 export function checkExecutable(file: string, arch: string, win7?: boolean): void {
   const info = executableInfo(file);
@@ -79,6 +80,7 @@ export function checkExecutable(file: string, arch: string, win7?: boolean): voi
  * 检查 Windows 实际解包目录，防止 npm 跳过可选依赖后生成无法启动的安装包。
  * @param context electron-builder 完成应用打包后的上下文。
  * @throws 缺少必要文件或发现不兼容的二进制文件时抛出。
+ * @returns {void} 无返回值。
  */
 export default function checkWindowsPackage(context: builder.AfterPackContext): void {
   if (context.electronPlatformName !== "win32") {

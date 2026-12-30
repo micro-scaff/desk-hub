@@ -21,6 +21,13 @@ interface IProps {
   id: string;
 }
 
+/**
+ * 在列表旁或展开的编辑区域中显示待办描述。
+ * @param props 描述编辑状态和区域标识。
+ * @param props.markdown Markdown 编辑器的内容与操作。
+ * @param props.id 用于关联展开按钮的区域编号。
+ * @returns 含布局切换按钮的描述编辑区。
+ */
 export default function TaskDescription({
   markdown, id
 }: IProps): JSX.Element {

@@ -2,7 +2,12 @@ import type {
   IRect
 } from "@/shared/utils/geometry";
 
-/** 只处理 overlayBitmap 生成的自顶向下 BGRA 位图，直接转出选区 RGB，省去整屏 PNG 编解码。 */
+/**
+ * 从自顶向下排列的 32 位 BGRA 截屏位图中直接提取选区。
+ * @param bytes 取屏服务生成的 BMP 数据。
+ * @param box 需要裁出的原图像素区域。
+ * @returns 逐行排列的选区 RGB 像素。
+ */
 export default function cropBitmap(bytes: Uint8Array, box: IRect): Buffer {
   const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 

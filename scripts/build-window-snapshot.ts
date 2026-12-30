@@ -124,6 +124,7 @@ function crossCompile(arch: TArchitecture, cwd: string): boolean {
  * @param arch 目标架构。
  * @param directory 主进程输出目录。
  * @throws 目标架构不受支持、编译失败或持续集成环境缺少编译器时抛出。
+ * @returns {void} 无返回值。
  */
 function buildWindowSnapshot(arch: string, directory: string): void {
   if (arch !== "ia32" && arch !== "x64") {

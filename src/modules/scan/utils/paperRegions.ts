@@ -1,7 +1,13 @@
 import type TCorners from "../types/TCorners";
 import regionCorners from "./regionCorners";
 
-/** 在不同照明阈值下独立搜索连通区域，避免把不相邻的桌面反光、杂物并入纸张。 */
+/**
+ * 在多个亮度阈值下查找连通区域，分离纸张和不相邻的桌面反光。
+ * @param values 按行存储的单通道纸张亮度值。
+ * @param width 采样图宽度，单位为像素。
+ * @param height 采样图高度，单位为像素。
+ * @returns 各候选区域在采样图上的四角像素坐标。
+ */
 export default function paperRegions(values: Uint8Array, width: number, height: number): TCorners[] {
   const histogram = new Uint32Array(256);
 

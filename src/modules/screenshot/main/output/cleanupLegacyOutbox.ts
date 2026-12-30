@@ -7,7 +7,11 @@ import {
   join
 } from "node:path";
 
-/** 清理旧版异常退出遗留的临时截图。跳过链接、子目录和用户文件。 */
+/**
+ * 清理旧版异常退出遗留的临时截图，跳过链接、子目录和其他文件。
+ * @param root 截图模块的本机数据目录。
+ * @returns {void} 无返回值。
+ */
 export default function cleanupLegacyOutbox(root: string): void {
   const directory = join(root, "outbox");
 

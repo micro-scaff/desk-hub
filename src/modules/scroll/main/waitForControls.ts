@@ -6,7 +6,12 @@ import type {
   IpcMainEvent
 } from "electron";
 
-/** 控制窗口已能响应完成或取消时才能开始连续取帧。 */
+/**
+ * 等待控制条注册进度和结束操作，避免开始采集后无法取消。
+ * @param win 负责发送就绪通知的控制条窗口。
+ * @param signal 当前滚动采集的取消信号。
+ * @returns 控制条就绪的信号，超时或取消时拒绝等待。
+ */
 export default function waitForControls(win: BrowserWindow, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(failed, 10_000);

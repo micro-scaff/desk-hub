@@ -28,7 +28,9 @@ interface IFieldsProps {
   onChange: (mark: IWatermark) => void;
 }
 
-/** 文档多用浅色纸张，初始采用灰色斜排水印以免遮住正文。 */
+/**
+ * 文档多用浅色纸张，初始采用灰色斜排水印以免遮住正文。
+ */
 const initial: IWatermark = {
   content: "",
   position: {

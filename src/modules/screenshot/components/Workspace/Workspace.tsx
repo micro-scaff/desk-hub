@@ -29,6 +29,15 @@ interface IProps {
   children?: React.ReactNode;
 }
 
+/**
+ * 在白板、截图历史和贴图管理入口之间切换，关闭面板后恢复焦点。
+ * @param props 工作区操作与布局。
+ * @param props.load 载入选中的图片及可选标注副本。
+ * @param props.disabled 是否暂停工作区操作。
+ * @param props.compact 是否使用紧凑布局。
+ * @param props.children 由外部传入的附加内容。
+ * @returns 工作区入口及当前打开的面板。
+ */
 export default function Workspace({
   load, disabled, compact, children
 }: IProps): React.JSX.Element {

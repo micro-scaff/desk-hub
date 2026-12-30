@@ -25,7 +25,11 @@ async function verify(file: IRenameFile): Promise<void> {
   }
 }
 
-/** 仅移除本次创建且标识未变的新入口。遇到外部抢占时宁可留下副本，也不覆盖其他文件。 */
+/**
+ * 逆序恢复原名，仅移除本批次创建且身份未变的新入口。
+ * @param changes 已成功建立新名称的文件和原名移除状态。
+ * @returns {Promise<void>} 回滚完成后结束，恢复失败时报告需手动检查的文件。
+ */
 async function rollback(changes: IChange[]): Promise<void> {
   const failed: string[] = [];
 

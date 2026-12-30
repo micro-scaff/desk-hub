@@ -7,7 +7,9 @@ import type {
 import format from "./format";
 import recordLabel from "./recordLabel";
 
-/** 校验每条记录的图片续行顺序及重复展示的编号、标题，续行不进入正文合并。 */
+/**
+ * 校验每条记录的图片续行顺序及重复展示的编号、标题，续行不进入正文合并。
+ */
 export default class ImageRows {
   private readonly sheet: ExcelJS.Worksheet;
 
@@ -23,11 +25,23 @@ export default class ImageRows {
 
   private total = 1;
 
+  /**
+   * 为指定类别的工作表创建图片续行校验器。
+   * @param sheet 待检查的工作表。
+   * @param key 该表对应的存档类别。
+   */
   constructor(sheet: ExcelJS.Worksheet, key: TTransferKey) {
     this.sheet = sheet;
     this.key = key;
   }
 
+  /**
+   * 切换到下一条业务记录并重置图片计数。
+   * @param serial 记录在工作表中的序号。
+   * @param firstRow 正文所在的行号。
+   * @param record 用于核对续行编号和标题的原始记录。
+   * @returns {void} 无返回值。
+   */
   start(serial: number, firstRow: number, record: Record<string, unknown>): void {
     this.serial = serial;
     this.firstRow = firstRow;
@@ -36,6 +50,11 @@ export default class ImageRows {
     this.total = 1;
   }
 
+  /**
+   * 核对图片续行的所属记录、序号及总数，发现不一致时抛出错误。
+   * @param row 当前续行在工作表中的行号。
+   * @returns {void} 无返回值。
+   */
   read(row: number): void {
     const {
       sheet
@@ -79,6 +98,10 @@ export default class ImageRows {
     this.total = total;
   }
 
+  /**
+   * 检查当前记录的图片续行是否完整，缺行时抛出错误。
+   * @returns {void} 无返回值。
+   */
   finish(): void {
     if (this.part !== this.total) {
       throw new Error(`${this.sheet.name}第 ${this.firstRow} 行的图片续行不完整。`);

@@ -1,7 +1,7 @@
 import type ICoat from "@/shared/avatar/types/ICoat";
 
 import markings from "../generation/markings";
-import strands from "../generation/strands";
+import drawStrands from "./drawStrands";
 
 type TPath = string | Path2D;
 type TFill = string | CanvasGradient;
@@ -52,7 +52,15 @@ export default class Painter {
     return path;
   }
 
-  /** 用等距色标沿指定方向渐变，坐标相对当前部件。 */
+  /**
+   * 用等距色标沿指定方向渐变，坐标相对当前部件。
+   * @param x 渐变起点横坐标。
+   * @param y 渐变起点纵坐标。
+   * @param endX 渐变终点横坐标。
+   * @param endY 渐变终点纵坐标。
+   * @param colors 从起点到终点排列的颜色。
+   * @returns 可用于填充或描边的线性渐变。
+   */
   wash(x: number, y: number, endX: number, endY: number, ...colors: string[]): CanvasGradient {
     const shade = this.ctx.createLinearGradient(x, y, endX, endY);
 
@@ -63,19 +71,31 @@ export default class Painter {
     return shade;
   }
 
-  /** 椭圆色块也可用渐变填充。 */
+  /**
+   * 在当前部件上填充椭圆。
+   * @param x 中心横坐标。
+   * @param y 中心纵坐标。
+   * @param rx 横向半径。
+   * @param ry 纵向半径。
+   * @param color 填充色或渐变。
+   * @returns {void} 无返回值。
+   */
   oval(x: number, y: number, rx: number, ry: number, color: TFill): void {
-    const {
-      ctx
-    } = this;
-
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-    ctx.fillStyle = color;
-    ctx.fill();
+    this.ctx.beginPath();
+    this.ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    this.ctx.fillStyle = color;
+    this.ctx.fill();
   }
 
-  /** 在部件表面叠加柔边的椭圆色晕。 */
+  /**
+   * 在部件表面叠加柔边的椭圆色晕。
+   * @param x 色晕中心横坐标。
+   * @param y 色晕中心纵坐标。
+   * @param rx 横向扩散半径。
+   * @param ry 纵向扩散半径。
+   * @param color 中心颜色。
+   * @returns {void} 无返回值。
+   */
   glow(x: number, y: number, rx: number, ry: number, color: string): void {
     const {
       ctx
@@ -93,14 +113,27 @@ export default class Painter {
     ctx.restore();
   }
 
-  /** 仅描画开放曲线，避免自动闭合。 */
+  /**
+   * 仅描画开放曲线，避免自动闭合。
+   * @param shape 待描画的路径。
+   * @param color 描边颜色或渐变。
+   * @param width 线条宽度。
+   * @returns {void} 无返回值。
+   */
   line(shape: TPath, color: TFill, width: number): void {
     this.ctx.strokeStyle = color;
     this.ctx.lineWidth = width;
     this.ctx.stroke(this.path(shape));
   }
 
-  /** 按轮廓填色，并可叠加轮廓线。 */
+  /**
+   * 按轮廓填色，并可叠加轮廓线。
+   * @param shape 部件轮廓。
+   * @param color 填充色或渐变。
+   * @param width 描边宽度，零表示不描边。
+   * @param stroke 轮廓线的颜色。
+   * @returns {void} 无返回值。
+   */
   paint(shape: TPath, color: TFill, width = 0, stroke = "#7c4430a8"): void {
     const path = this.path(shape);
 
@@ -112,7 +145,12 @@ export default class Painter {
     }
   }
 
-  /** 对指定局部轮廓应用裁切，完成后还原。 */
+  /**
+   * 对指定局部轮廓应用裁切，完成后还原。
+   * @param shape 裁切区域的边界路径。
+   * @param draw 在区域内执行的绘制操作。
+   * @returns {void} 无返回值。
+   */
   clip(shape: TPath, draw: () => void): void {
     this.ctx.save();
     this.ctx.clip(this.path(shape));
@@ -120,7 +158,16 @@ export default class Painter {
     this.ctx.restore();
   }
 
-  /** 固定毛流和花色共享坐标系，叠加稀疏短绒与光影。 */
+  /**
+   * 固定毛流和花色共享坐标系，叠加稀疏短绒与光影。
+   * @param shape 绒毛所在部件的轮廓。
+   * @param marks 花纹路径，空字符串表示无花纹。
+   * @param details 叠加部件细节的绘制函数。
+   * @param radius 生成短绒纹理的覆盖半径。
+   * @param base 毛发底色。
+   * @param edge 外轮廓描边色。
+   * @returns {void} 无返回值。
+   */
   fur(shape: TPath, marks: string, details: () => void, radius: number, base = this.coat.base, edge: TFill = "#6f3525dd"): void {
     const {
       ctx, coat
@@ -145,23 +192,7 @@ export default class Painter {
         this.line(path, "#ffbd974a", 1.2);
       }
 
-      if (coat.fluffy) {
-        for (const shade of [
-          0,
-          1
-        ]) {
-          const key = `fur-${radius}-${shade}`;
-
-          let grain = this.paths.get(key);
-
-          if (!grain) {
-            grain = strands(radius, shade);
-            this.paths.set(key, grain);
-          }
-
-          this.paint(grain, shade ? "#fffaeb38" : "#90432616");
-        }
-      }
+      drawStrands(this, this.paths, radius);
     });
   }
 }

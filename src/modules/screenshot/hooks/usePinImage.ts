@@ -10,7 +10,13 @@ import type {
 import type IPinState from "../types/IPinState";
 import samplePin from "../utils/pin/samplePin";
 
-/** 临时缩略只平移并遮挡窗口中的图片；导出用主进程保留的完整成图。 */
+/**
+ * 计算贴图在窗口中的显示范围，局部预览只改变图片位置和遮挡区域。
+ * @param ref 用于测量和定位的图片引用。
+ * @param state 主进程提供的窗口与局部预览信息。
+ * @param editing 是否正在标注图片。
+ * @returns 应用于图片元素的布局样式。
+ */
 export default function usePinImage(ref: RefObject<HTMLImageElement | null>, state?: IPinState, editing = false): CSSProperties {
   const [
     viewport,

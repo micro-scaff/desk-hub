@@ -40,7 +40,11 @@ interface IRename {
   run: (action: "pick" | "commit") => Promise<void>;
 }
 
-/** 编辑时延迟预览；进入核对后立即检查，只有本次核对返回的凭据可提交。 */
+/**
+ * 管理文件选择和命名规则，编辑时延迟预览，进入确认阶段时立即重新核对。
+ * @param active 重命名页面是否在前台，切换离开时使当前核对失效。
+ * @returns 文件批次、规则、核对状态和提交或撤销方法。
+ */
 export default function useRename(active: boolean): IRename {
   const [
     batch,

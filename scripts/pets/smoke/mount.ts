@@ -1,4 +1,6 @@
-/** 双宠复用同一对真实宿主，按实际时钟采样，不切换应用配置。 */
+/**
+ * 双宠复用同一对真实宿主，按实际时钟采样，不切换应用配置。
+ */
 import {
   createElement
 } from "react";
@@ -37,6 +39,11 @@ const failed = new Set<IAvatarProps["kind"]>();
 const gait = {
   period: 960,
   reads: 0,
+
+  /**
+   * 按真实时钟计算步态并记录渲染器的读取次数。
+   * @returns 以弧度表示的当前步态相位。
+   */
   phase(): number {
     gait.reads++;
 
@@ -56,6 +63,13 @@ Object.assign(window, {
   }
 });
 
+/**
+ * 将两个宠物分别挂载到庭院和桌面测试区域。
+ * @param pose 两个宿主共用的动作。
+ * @param facing 宠物朝向。
+ * @param draft 是否使用统一的外观草稿测试染色。
+ * @returns {void} 无返回值。
+ */
 function render(pose: IAvatarProps["pose"] = "idle", facing: IAvatarProps["facing"] = "right", draft = false): void {
   root.render(kinds.map((kind, index) => {
     const selection: IAvatarSelection | undefined = draft ? {
@@ -98,7 +112,9 @@ function render(pose: IAvatarProps["pose"] = "idle", facing: IAvatarProps["facin
   }));
 }
 
-/** 共用测试挂载节点、动作输入和就绪记录，供页面脚本检查。 */
+/**
+ * 共用测试挂载节点、动作输入和就绪记录，供页面脚本检查。
+ */
 const mount = {
   container,
   kinds,

@@ -28,6 +28,14 @@ interface IProps {
   editing?: boolean;
 }
 
+/**
+ * 提供立即截图与更多截图方式，倒计时期间允许取消。
+ * @param props 截图任务和按钮显示状态。
+ * @param props.load 发起截图并加载结果的回调。
+ * @param props.capturing 是否已有截图任务在执行。
+ * @param props.editing 是否在编辑现有图片时显示该入口。
+ * @returns 截图操作按钮和按需展开的设置表单。
+ */
 export default function CaptureOptions({
   load, capturing, editing = false
 }: IProps): React.JSX.Element {

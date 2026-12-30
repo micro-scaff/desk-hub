@@ -1,4 +1,6 @@
-/** 在模拟时间下检查跨工具提醒、休息判定和再次提示的边界。 */
+/**
+ * 在模拟时间下检查跨工具提醒、休息判定和再次提示的边界。
+ */
 import assert from "node:assert/strict";
 import test from "node:test";
 

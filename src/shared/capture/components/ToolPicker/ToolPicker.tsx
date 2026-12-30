@@ -24,6 +24,14 @@ interface IProps extends IToolPickerProps {
   allowCrop?: boolean;
 }
 
+/**
+ * 按当前编辑环境提供裁剪、标注和放大镜工具。
+ * @param props 工具状态与可见性配置。
+ * @param props.floating 工具栏是否浮动。
+ * @param props.showLens 是否显示放大镜。
+ * @param props.allowCrop 是否允许裁剪。
+ * @returns 标注工具选择区。
+ */
 export default function ToolPicker({
   floating, showLens, allowCrop = true, ...tools
 }: IProps): JSX.Element {

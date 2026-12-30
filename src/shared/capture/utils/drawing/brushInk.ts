@@ -5,6 +5,16 @@ import type {
 import type IInk from "./IInk";
 import type IPreferences from "../palette/IPreferences";
 
+/**
+ * 根据当前工具的画笔偏好生成样式，序号标注从最近一枚编号继续计数。
+ * @param tool 当前选中的绘图工具。
+ * @param prefs 包含各工具颜色和笔宽的标注偏好。
+ * @param marks 按提交顺序排列的已有标注。
+ * @param sequence 可选的重新编号设置，指定接续的标注和起始编号。
+ * @param sequence.after 重新编号前最后一枚序号标注的标识，首次编号时省略。
+ * @param sequence.start 新一组序号使用的起始数字。
+ * @returns 分离了颜色与透明度的笔触样式，含对应工具的默认值。
+ */
 export default function brushInk(tool: TDrawingTool, prefs: IPreferences, marks: TAnnotation[], sequence?: { after?: string;
 start: number; }): IInk {
   const brush = typeof tool === "string" ? prefs.brushes[tool] : undefined;

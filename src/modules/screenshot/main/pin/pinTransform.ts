@@ -7,7 +7,12 @@ import type IPinBase from "./IPinBase";
 
 type TChange = Exclude<TPinChange, { kind: "card" | "resize" | "thumb" | "solo" | "spaces" | "select" | "background" }>;
 
-/** 保存无滤镜底图；切换滤镜只合成输出，灰度和反色均保留 alpha。 */
+/**
+ * 分别保留无滤镜底图和应用灰度、反色后的显示图片，保留像素透明度。
+ * @param current 当前底图、尺寸和滤镜状态。
+ * @param action 要执行的图像编辑操作，省略时按已有状态合成。
+ * @returns 更新后的底图快照与合成 PNG。
+ */
 export default async function pinTransform(current: IPinBase, action?: TChange): Promise<{
   base: IPinBase;
   png: Uint8Array;

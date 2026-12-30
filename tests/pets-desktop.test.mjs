@@ -1,4 +1,6 @@
-/** 用内存存档与模拟窗口覆盖宠物浮层生命周期，不访问用户桌面。 */
+/**
+ * 用内存存档与模拟窗口覆盖宠物浮层生命周期，不访问用户桌面。
+ */
 import assert from "node:assert/strict";
 import {
   registerHooks

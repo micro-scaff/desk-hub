@@ -10,7 +10,10 @@ interface ISource {
   revision: number;
 }
 
-/** 窗口缩放或组操作不重复传送图像，只在编辑版本改变时读取 PNG。 */
+/**
+ * 订阅贴图窗口状态，只在内容版本变化时重新读取 PNG。
+ * @returns 最新窗口状态与对应版本的图片资源。
+ */
 export default function usePinState(): {
   state?: IPinState;
   source?: ISource;

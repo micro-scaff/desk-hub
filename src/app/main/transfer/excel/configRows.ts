@@ -6,8 +6,16 @@ interface IEntry {
   value: string;
 }
 
-/** 设置及宠物按 JSON Pointer 展开，数组和对象也保留节点，空容器不会丢失。 */
+/**
+ * 设置及宠物按 JSON Pointer 展开，数组和对象也保留节点，空容器不会丢失。
+ */
 const configRows = {
+
+  /**
+   * 按 JSON Pointer 路径展开设置或宠物存档。
+   * @param value 要写入工作表的存档内容。
+   * @returns 包含路径、类型和值的配置行。
+   */
   encode(value: unknown): IEntry[] {
     const rows: IEntry[] = [];
 
@@ -38,6 +46,12 @@ const configRows = {
 
     return rows;
   },
+
+  /**
+   * 根据配置行重建嵌套对象和数组，拒绝冲突的路径。
+   * @param rows 从工作表解析出的配置行。
+   * @returns 还原后的存档内容。
+   */
   decode(rows: Record<string, unknown>[]): unknown {
     const nodes = new Map<string, unknown>();
 

@@ -60,13 +60,27 @@ async function read(path: string): Promise<Uint8Array> {
   }
 }
 
-/** 通过系统对话框读写 Excel 迁移文件，取消操作不会写入数据。 */
+/**
+ * 通过系统对话框读写 Excel 迁移文件，取消操作不会写入数据。
+ */
 const transferFile = {
+
+  /**
+   * 收集存档引用的原图并生成迁移工作簿。
+   * @param snapshot 待导出的完整存档。
+   * @returns 包含原图的 XLSX 文件字节。
+   */
   async encode(snapshot: ISnapshot): Promise<Uint8Array> {
     const images = await collectImages(snapshot, join(app.getPath("userData"), "resources"));
 
     return encodeExcel(snapshot, images);
   },
+
+  /**
+   * 选择并解析 DeskHub 导出的工作簿。
+   * @param main 文件选择对话框的父窗口。
+   * @returns 文件名和解析后的存档，取消选择时返回 null。
+   */
   async pick(main: BrowserWindow): Promise<IFile | null> {
     const {
       canceled, filePaths
@@ -105,6 +119,13 @@ const transferFile = {
       });
     }
   },
+
+  /**
+   * 确认保存路径后读取最新存档并导出工作簿。
+   * @param main 保存对话框的父窗口。
+   * @param snapshot 在用户确认保存后读取存档的函数。
+   * @returns 成功写入时返回 true，用户取消时返回 false。
+   */
   async save(main: BrowserWindow, snapshot: () => ISnapshot): Promise<boolean> {
     const date = new Date();
 

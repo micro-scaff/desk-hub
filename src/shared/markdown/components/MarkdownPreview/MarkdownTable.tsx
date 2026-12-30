@@ -14,6 +14,13 @@ interface IProps {
   render: (tokens: Token[]) => ReactNode;
 }
 
+/**
+ * 按 Markdown 中的表头和列对齐方式渲染表格。
+ * @param props 表格数据与单元格渲染方法。
+ * @param props.table 词法分析得到的表格节点。
+ * @param props.render 将单元格内的词法节点转换为预览内容。
+ * @returns 保留列对齐方式的表格。
+ */
 export default function MarkdownTable({
   table, render
 }: IProps): React.JSX.Element {

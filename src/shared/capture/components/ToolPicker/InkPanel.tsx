@@ -29,6 +29,11 @@ import StyleFields from "./StyleFields";
 import TextFields from "./TextFields";
 import styles from "./InkPanel.module.css";
 
+/**
+ * 按当前工具和选中对象显示可编辑的标注属性。
+ * @param props 工具状态、画笔设置及面板是否浮动。
+ * @returns 标注属性面板，浮动模式无需展示属性时返回 null。
+ */
 export default function InkPanel(props: IToolPickerProps & { floating: boolean }): JSX.Element | null {
   const {
     tool, kind, ink, change, objects, duplicate, remove

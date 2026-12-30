@@ -86,4 +86,10 @@ export default function face(out: Record<string, IPart>, p: Record<string, numbe
     point: bill
   };
   out.BillGloss = out.Nose_Bill;
+  const bite = p.ParamGrain ?? 0;
+
+  out.Grain = {
+    point: joint(bill, 4 + 3 * bite, 18 + 11 * bite, -38 + 56 * bite, 0.55 + 0.55 * bite),
+    alpha: Math.min(1, 2 * bite)
+  };
 }

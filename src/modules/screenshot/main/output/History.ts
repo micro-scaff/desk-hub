@@ -16,6 +16,7 @@ export default class History {
   private items: IHistoryEntry[] = [];
 
   /**
+   * 指定管理截图副本的本地目录，历史数据在启动时另行加载。
    * @param dir 截图历史的本机专用目录。
    */
   constructor(dir: string) {
@@ -33,6 +34,7 @@ export default class History {
   }
 
   /**
+   * 为历史面板生成不含图片字节和标注内容的摘要。
    * @returns 按时间倒序排列的历史摘要。
    */
   list(): IHistoryItem[] {
@@ -51,6 +53,7 @@ export default class History {
   }
 
   /**
+   * 按编号读取仍有效的截图副本并校验图片。
    * @param id 历史记录编号。
    * @returns 经校验的 PNG 和可选的标注副本。
    */
@@ -115,6 +118,7 @@ export default class History {
   }
 
   /**
+   * 记录成图或可编辑副本，并按保留期限和存储限额清理旧记录。
    * @param png 当前截图成图，副本则传入裁剪后的底图。
    * @param disk 是否在应用退出后保留成图。
    * @param days 历史保留天数。

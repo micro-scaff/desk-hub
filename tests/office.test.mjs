@@ -1,4 +1,6 @@
-/** 检查日常办公工具注册、存档兼容性和桌面控件布局。 */
+/**
+ * 检查日常办公工具注册、存档兼容性和桌面控件布局。
+ */
 import assert from "node:assert/strict";
 import test from "node:test";
 

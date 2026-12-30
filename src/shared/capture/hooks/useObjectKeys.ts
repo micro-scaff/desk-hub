@@ -6,6 +6,22 @@ import type {
   IBoardControls
 } from "../types";
 
+/**
+ * 在画板活动时处理对象选择、复制、删除和折线编辑快捷键。
+ * @param props 画板的键盘操作配置。
+ * @param props.tool 当前工具。
+ * @param props.objects 选中的标注。
+ * @param props.marks 全部标注。
+ * @param props.choose 更新选择的回调。
+ * @param props.remove 删除选中项的回调。
+ * @param props.duplicate 复制选中项的回调。
+ * @param props.canvas 画布元素引用。
+ * @param props.setTool 切换工具的回调。
+ * @param props.overlay 是否处于截图浮层。
+ * @param line 是否正在绘制折线。
+ * @param finish 提交或放弃折线的回调。
+ * @returns {void} 无返回值。
+ */
 export default function useObjectKeys(
     {
       tool, objects, marks, choose, remove, duplicate, canvas, setTool, overlay

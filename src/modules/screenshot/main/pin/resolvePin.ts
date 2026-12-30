@@ -12,7 +12,11 @@ import parsePinColor from "../../utils/pin/parsePinColor";
 import clipboardPin from "./clipboardPin";
 import downloadPin from "./downloadPin";
 
-/** 本地文件和网页图片统一验证并转为无脚本的 PNG。 */
+/**
+ * 校验贴图来源，将图片转为 PNG 或整理成文本、文件和颜色卡片。
+ * @param input 来自剪贴板、拖放或页面的贴图内容。
+ * @returns 卡片或 PNG 字节，用户取消网络图片操作时返回 undefined。
+ */
 export default async function resolvePin(input: TPinSource): Promise<IPinCard | Uint8Array | undefined> {
   let source = input.kind === "clipboard" ? await clipboardPin() : input;
 

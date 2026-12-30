@@ -10,12 +10,12 @@ function working(status: "班" | "休" | "" | undefined, date: Date): boolean {
 }
 
 /**
- * 比较实际工作日而非相邻周末的显示标记，数据差异记录日志以便核查。
+ * 逐日比对本地历法与在线来源的工作日安排，记录需要核查的差异。
  * @param root 用户数据目录。
  * @param year 查询年份。
  * @param month 查询月份。
  * @param network 在线年度公告及月度参考。
- * @returns 比对结束。
+ * @returns {Promise<void>} 月度比对和差异记录完成后结束。
  */
 export default async function compareHoliday(root: string, year: number, month: number, network: IHolidayMonth): Promise<void> {
   const count = new Date(Date.UTC(year, month, 0)).getUTCDate();

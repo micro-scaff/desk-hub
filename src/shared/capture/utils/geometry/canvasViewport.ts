@@ -2,7 +2,13 @@ import type IRect from "@/shared/utils/geometry/IRect";
 
 type TSize = Pick<IRect, "width" | "height">;
 
-/** 只缩放预览的 CSS 尺寸，标注和导出始终使用原图坐标。 */
+/**
+ * 计算图片预览的 CSS 尺寸，标注与导出仍使用原图坐标。
+ * @param image 图片原始像素尺寸。
+ * @param space 预览区可用的宽度和高度。
+ * @param mode 适应宽度、完整显示或指定的缩放倍数。
+ * @returns 显示尺寸、当前比例以及可用的相邻缩放档位。
+ */
 export default function canvasViewport(image: TSize, space: TSize, mode: "width" | "all" | number): TSize & {
   scale: number;
   smaller?: number;

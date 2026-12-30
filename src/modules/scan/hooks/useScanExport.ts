@@ -22,6 +22,15 @@ interface IScanExport extends ReturnType<typeof useImageExport> {
   cancel: () => void;
 }
 
+/**
+ * 根据各页保存的扫描设置依次导出，导出期间锁定编辑并支持取消。
+ * @param props 本次导出的扫描队列与页面参数。
+ * @param props.queue 决定导出顺序的图片队列。
+ * @param props.template 尚未单独调整的页面采用的设置。
+ * @param props.pages 按图片编号保存的各页设置。
+ * @param lock 导出开始时锁定队列，结束时解锁。
+ * @returns 输出格式、进度、保存状态及取消操作。
+ */
 export default function useScanExport(
     {
       queue, template, pages

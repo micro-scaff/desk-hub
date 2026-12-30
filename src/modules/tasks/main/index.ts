@@ -14,7 +14,12 @@ import type {
   ITask
 } from "../types";
 
-/** 应用常驻期间提醒到期项目。休眠恢复后补发经过的截止时间，避免启动时重复通知旧任务。 */
+/**
+ * 按截止时间推送待办通知，休眠恢复后补发应用运行期间到期的提醒。
+ * @param open 点击到期通知时打开待办页面的回调。
+ * @param enabled 判断当前是否允许提醒。
+ * @returns 保存或导入待办后用于刷新提醒列表的函数。
+ */
 export function registerReminders(open: () => void, enabled: () => boolean): (value: unknown) => void {
   let tasks: ITask[] = [];
 

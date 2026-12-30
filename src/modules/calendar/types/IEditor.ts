@@ -1,6 +1,8 @@
 import type IAppointment from "./IAppointment";
 
-/** 操作类型只用于控制编辑流程，保存时仅写入日程本身。 */
+/**
+ * 日程编辑草稿，记录操作类型、目标日程和初始预览状态。
+ */
 interface IEditor {
   action: "create" | "edit" | "delete";
   item: IAppointment;

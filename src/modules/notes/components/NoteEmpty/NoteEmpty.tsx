@@ -18,6 +18,14 @@ interface IEmptyProps {
   children: ReactNode;
 }
 
+/**
+ * 区分尚无便签和搜索未命中两种空状态。
+ * @param props 搜索状态和可用操作。
+ * @param props.searching 是否正在按关键词筛选。
+ * @param props.clear 清除当前搜索条件。
+ * @param props.children 尚无便签时显示的创建入口。
+ * @returns 便签空状态提示。
+ */
 export default function NoteEmpty({
   searching, clear, children
 }: IEmptyProps): JSX.Element {

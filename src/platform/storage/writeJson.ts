@@ -28,6 +28,7 @@ function temporary(path: string): string {
  * 在目标目录排他创建临时文件，完整写入后替换 JSON 存档。
  * @param path 目标存档路径。
  * @param value 可序列化为 JSON 的内容。
+ * @returns JSON 存档替换完成的任务。
  */
 async function writeJson(path: string, value: unknown): Promise<void> {
   const content = JSON.stringify(value);
@@ -61,6 +62,7 @@ async function writeJson(path: string, value: unknown): Promise<void> {
  * @param path 目标存档路径。
  * @param value 可序列化为 JSON 的内容。
  * @param space 每层 JSON 的缩进空格数，默认紧凑输出。
+ * @returns {void} 无返回值。
  */
 writeJson.sync = (path: string, value: unknown, space?: number): void => {
   const content = JSON.stringify(value, null, space);

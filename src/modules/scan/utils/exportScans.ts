@@ -17,7 +17,12 @@ interface IExportScans {
   signal: AbortSignal;
 }
 
-/** 扫描页保持原比例，横向的纸张使用横向 A4。 */
+/**
+ * 扫描页保持原比例，横向的纸张使用横向 A4。
+ * @param pdf 接收扫描页的目标 PDF。
+ * @param bytes 当前扫描页的图片字节。
+ * @returns 图片嵌入并绘制到新页面后完成的任务。
+ */
 async function addPage(pdf: PdfDocument, bytes: Uint8Array): Promise<void> {
   const {
     PageSizes
@@ -51,7 +56,15 @@ async function addPage(pdf: PdfDocument, bytes: Uint8Array): Promise<void> {
   });
 }
 
-/** 单页直接保存，多页按用户排序生成独立图片的 ZIP 或一份 PDF。 */
+/**
+ * 按队列顺序逐页编码，单页图片直接保存，多页图片打包为 ZIP。
+ * @param props 文档页数、输出方式和渲染任务。
+ * @param props.count 待导出的总页数。
+ * @param props.format 每页图片的格式或整份文档的 PDF 格式。
+ * @param props.render 按从零开始的页索引生成一次性画布，编码后会释放。
+ * @param props.signal 在渲染和编码过程中检查的取消信号。
+ * @returns 所选格式的单张图片、图片压缩包或 PDF 字节。
+ */
 export default async function exportScans({
   count, format, render, signal
 }: IExportScans): Promise<Uint8Array> {

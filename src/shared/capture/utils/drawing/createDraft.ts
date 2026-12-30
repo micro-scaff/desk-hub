@@ -10,7 +10,14 @@ interface IDraft {
   dispose: () => void;
 }
 
-/** 为复杂特效和半透明笔迹完整重画缩小的预览。原图仅在提交时更新。 */
+/**
+ * 创建拖动期间的预览层，按显示尺寸缩小绘制，提交前保留原图像素。
+ * @param source 包含已提交标注的原尺寸画布。
+ * @param layer 承载当前手势预览的临时画布。
+ * @param rect 画布在页面中的显示矩形。
+ * @param base 橡皮擦预览时用于恢复像素的原始底图。
+ * @returns 绘制当前草稿与释放预览层的操作。
+ */
 export default function createDraft(source: HTMLCanvasElement, layer: HTMLCanvasElement, rect: DOMRect, base?: CanvasImageSource): IDraft {
   const {
     width, height

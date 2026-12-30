@@ -10,6 +10,13 @@ interface IProps {
   error?: boolean;
 }
 
+/**
+ * 向用户反馈数据导入或导出的结果。
+ * @param props 迁移结果。
+ * @param props.text 要展示的反馈文案。
+ * @param props.error 是否按错误提示展示。
+ * @returns 迁移结果提示区域。
+ */
 export default function TransferNotice({
   text, error
 }: IProps): React.JSX.Element {

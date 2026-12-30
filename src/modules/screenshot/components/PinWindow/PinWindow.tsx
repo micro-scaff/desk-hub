@@ -29,6 +29,10 @@ interface IDecoded {
   revision: number;
 }
 
+/**
+ * 协调独立贴图窗口的内容解码、手势与编辑模式。
+ * @returns 图片或卡片贴图及其交互控件。
+ */
 export default function PinWindow(): JSX.Element {
   const rootRef = useRef<HTMLDivElement>(null);
 

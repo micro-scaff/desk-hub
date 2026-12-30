@@ -7,7 +7,12 @@ interface ISearchShortcut {
   keys: string;
 }
 
-/** 截图优先使用已注册的系统快捷键。必要时为窗口内搜索加上 Shift。 */
+/**
+ * 截图优先使用已注册的系统快捷键。必要时为窗口内搜索加上 Shift。
+ * @param open 打开工具搜索面板的回调。
+ * @param shift 是否需要额外按下 Shift 键。
+ * @returns 当前搜索快捷键的展示信息。
+ */
 export default function useSearchShortcut(open: () => void, shift: boolean): ISearchShortcut {
   const {
     mac

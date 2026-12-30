@@ -48,6 +48,8 @@ const steps = [
 /**
  * 按方向移动贴图或分组。
  * @param props 目标分组及贴图操作。
+ * @param props.group 指定移动的分组，省略时移动当前选中的贴图。
+ * @param props.manage 提交所选方向对应的桌面位移。
  * @returns 位置调整按钮。
  */
 export default function PinMove(props: IProps): JSX.Element {

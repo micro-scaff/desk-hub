@@ -50,7 +50,12 @@ export default function officeRelease(platform: string, arch: string, win7 = fal
     `${archive}/${system}/${cpu}/LibreOffice_${full}_${suffix}`
   ];
 
-  if (!win7) {
+  if (win7) {
+    // Win7 版本已退出 stable。归档不可用时，从 Tranquil IT 的 WAPT 包中提取同一份 MSI。
+    const revision = arch === "ia32" ? "39_x86" : "40_x64";
+
+    urls.push(`https://wapt.tranquil.it/store/en/wapt/tis-libreoffice-still_${version}-${revision}_windows_6.1_PROD.wapt`);
+  } else {
     urls.unshift(`https://download.documentfoundation.org/libreoffice/stable/${version}/${system}/${cpu}/${name}`);
   }
 

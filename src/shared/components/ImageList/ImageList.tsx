@@ -22,6 +22,15 @@ interface IListProps {
   preview?: boolean;
 }
 
+/**
+ * 按处理顺序列出图片并提供选择、排序和移除入口。
+ * @param props 图片列表配置。
+ * @param props.queue 图片队列及相关操作。
+ * @param props.label 按索引生成条目序号的函数。
+ * @param props.rotatable 是否允许逐张旋转。
+ * @param props.preview 是否显示当前预览项的选中状态。
+ * @returns 可调整顺序的图片列表。
+ */
 export default function ImageList({
   queue, label, rotatable, preview = false
 }: IListProps): ReactElement {

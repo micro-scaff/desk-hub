@@ -14,7 +14,15 @@ import {
   zoomLayout
 } from "./geometry";
 
-/** 宽高是窗口逻辑单位。解锁比例仅拉伸视图，不对原始像素重采样。 */
+/**
+ * 按逻辑尺寸调整窗口，解除比例锁定时仅拉伸视图。
+ * @param pin 待调整的贴图。
+ * @param width 期望的窗口逻辑宽度。
+ * @param height 期望的窗口逻辑高度。
+ * @param lock 是否保持图片或局部区域的原始比例。
+ * @param region 用于确定显示比例的原图像素区域。
+ * @returns {void} 无返回值。
+ */
 export default function resizePin(pin: IPin, width: number, height: number, lock = true, region?: IRect): void {
   const {
     win

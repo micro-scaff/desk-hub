@@ -96,6 +96,19 @@ function treats({
     <ellipse rx="47" ry="8.5" stroke="#593638" stroke-width="2.6" fill="#fff8de"/>
     <ellipse rx="41" ry="5.8" fill="#8a4928"/>${grain}
     <path d="M0 25 Q-15 16 -6 13 Q-3 12 0 16 Q3 12 6 13 Q15 16 0 25 M-35 8l6 4" stroke="white" stroke-width="2.3" fill="white"/>`);
+  add("Grain", [
+    -8,
+    -6,
+    16,
+    12
+  ], `<path d="M-5 0 Q-4 -6 6 -1 Q-2 7 -5 0" fill="#ffce62" stroke="#953e24" stroke-width="1.6"/>
+    <path d="M-3 -1 L1 -2" stroke="#fff9bc" stroke-width="1.6"/>`);
+  add("BellShadow", [
+    -24,
+    -6,
+    48,
+    12
+  ], "<ellipse rx=\"22\" ry=\"5\" fill=\"url(#shadow)\"/>");
   add("Bell", [
     -25,
     -36,

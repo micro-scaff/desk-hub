@@ -4,7 +4,12 @@ import type {
 import type TAnnotation from "../drawing/TAnnotation";
 import markBounds from "../drawing/markBounds";
 
-/** 在选区和旋转标注各自的两条轴上投影，排除与选区完全分离的标注。 */
+/**
+ * 沿选区与旋转标注各自的坐标轴比较投影，排除完全位于选区外的标注。
+ * @param mark 要检查的标注，按需计入旋转角和笔宽。
+ * @param box 可编辑副本保留的原图选区。
+ * @returns 标注外框与选区存在重叠时为真。
+ */
 export default function overlaps(mark: TAnnotation, box: IRect): boolean {
   const bounds = markBounds(mark);
 

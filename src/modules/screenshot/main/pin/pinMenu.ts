@@ -13,7 +13,12 @@ import type IPin from "./IPin";
 import type IPinSet from "./IPinSet";
 import updatePins from "./updatePins";
 
-/** 右键菜单也适用于极小的贴图，避免被窗口裁切。 */
+/**
+ * 显示原生贴图菜单，避免小窗口裁掉操作项。
+ * @param pin 打开菜单的贴图。
+ * @param set 菜单操作可访问的贴图集合。
+ * @returns {void} 无返回值。
+ */
 export default function pinMenu(pin: IPin, set: IPinSet): void {
   const {
     win, card

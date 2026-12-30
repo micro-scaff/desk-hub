@@ -1,4 +1,6 @@
-/** 汇总宠物养成、桌面显示与进程通信所需的类型。 */
+/**
+ * 汇总宠物养成、桌面显示与进程通信所需的类型。
+ */
 export type { default as IPet } from "./IPet";
 export type { default as IPetHome } from "./IPetHome";
 export type { default as IPetReaction } from "./IPetReaction";

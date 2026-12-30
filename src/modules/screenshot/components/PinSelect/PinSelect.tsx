@@ -13,9 +13,7 @@ import {
 } from "lucide-react";
 
 import t from "@/i18";
-import {
-  clamp
-} from "@/shared/utils/geometry";
+import clamp from "@/shared/utils/geometry/clamp";
 import type {
   IRect,
   IPoint
@@ -32,6 +30,15 @@ interface IProps {
   notice: (value: string) => void;
 }
 
+/**
+ * 将贴图上的指针位置换算为原图像素，用于裁切、局部预览或取色。
+ * @param props 选区用途、图片和反馈操作。
+ * @param props.mode 本次选区用于裁切、区域显示还是取色。
+ * @param props.image 已解码的贴图原图。
+ * @param props.cancel 结束当前选择模式。
+ * @param props.notice 显示取色结果或选区错误。
+ * @returns 覆盖在贴图上的交互选区。
+ */
 export default function PinSelect({
   mode, image, cancel, notice
 }: IProps): JSX.Element {

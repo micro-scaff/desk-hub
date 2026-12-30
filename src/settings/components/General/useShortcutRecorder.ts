@@ -26,7 +26,15 @@ interface IRecorder {
   toggle: () => void;
 }
 
-/** 录制区独占按键，避免触发窗口内的工具搜索和其他快捷键。 */
+/**
+ * 录制区独占按键，避免触发窗口内的工具搜索和其他快捷键。
+ * @param props 录制条件及校验回调。
+ * @param props.refresh 是否录制浮层刷新快捷键。
+ * @param props.busy 设置是否正在保存。
+ * @param props.validate 返回冲突或格式错误提示的校验函数。
+ * @param props.accept 接受有效按键组合的回调。
+ * @returns 录制状态、错误提示和录制事件处理函数。
+ */
 export default function useShortcutRecorder({
   refresh, busy, validate, accept
 }: IOptions): IRecorder {

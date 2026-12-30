@@ -153,7 +153,11 @@ function render(token: MarkedToken, key: number): ReactNode {
   }
 }
 
-/** 只使用词法分析，白名单以外的标签一律作为普通文字由 React 转义。 */
+/**
+ * 将 Markdown 词法节点映射为支持的 React 元素，未知标签保留为普通文本。
+ * @param text 待预览的 Markdown 原文。
+ * @returns 预览节点，解析异常时返回包含原文的预格式化文本。
+ */
 export default function renderMarkdown(text: string): ReactNode {
   try {
     return nodes(Lexer.lex(text, {

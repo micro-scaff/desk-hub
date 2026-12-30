@@ -5,7 +5,10 @@ import {
 
 import t from "@/i18";
 
-/** 用户确认后再打开 macOS 屏幕录制设置。 */
+/**
+ * 提示用户授予录屏权限，确认后打开 macOS 屏幕录制设置。
+ * @returns 权限提示处理完成的信号。
+ */
 export default async function requestPermission(): Promise<void> {
   const result = await dialog.showMessageBox({
     type: "info",

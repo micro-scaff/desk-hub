@@ -1,4 +1,6 @@
-/** 检查卡通角色的参数、图案复现和姿态过渡。 */
+/**
+ * 检查卡通角色的参数、图案复现和姿态过渡。
+ */
 import assert from "node:assert/strict";
 import test from "node:test";
 

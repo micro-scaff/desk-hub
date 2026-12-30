@@ -34,7 +34,11 @@ function safeStem(name: string): string {
   return stem;
 }
 
-/** 导出前一并校验各文件页码，避免写到一半才发现越界。去重同时考虑大小写和清理后的文件名。 */
+/**
+ * 导出前统一校验页码范围，并按清理后的文件名忽略大小写处理重名。
+ * @param items 按导出顺序排列的文档和各自的页码范围。
+ * @returns 每个源文档对应的文件名主干及按输入顺序展开的页码。
+ */
 export default function exportPlan(items: IOfficeItem[]): IPlan[] {
   if (items.length === 0) {
     throw new Error("请先添加文档。");

@@ -35,6 +35,15 @@ interface IScreenshotProps {
   onExtractText?: (image: Blob) => void;
 }
 
+/**
+ * 组合截图入口、工作区与标注编辑器，并可将成图转交文字识别。
+ * @param props 工具激活状态与跨工具操作。
+ * @param props.active 截图工具是否为当前页面。
+ * @param props.shortcut 设置中登记的全局截图快捷键。
+ * @param props.onSettings 打开截图相关设置。
+ * @param props.onExtractText 将成图交给文字识别工具，未提供时隐藏对应操作。
+ * @returns 截图工具页面。
+ */
 export default function Screenshot({
   active, shortcut, onSettings, onExtractText
 }: IScreenshotProps): JSX.Element {

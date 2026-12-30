@@ -2,7 +2,16 @@ import type {
   IRect
 } from "@/shared/utils/geometry";
 
-/** 以最深的颜色通道分离纸白，保留彩墨。阈值附近做软过渡，减少笔画锯齿。 */
+/**
+ * 按最暗颜色通道分离笔迹，在阈值附近平滑过渡透明度并保留原图的透明区域。
+ * @param props 待提取笔迹的图像。
+ * @param props.width 图像宽度，单位为像素。
+ * @param props.height 图像高度，单位为像素。
+ * @param props.data 原地更新透明度和墨色的 RGBA 像素缓冲区。
+ * @param threshold 高于或等于该亮度的像素视为纸底。
+ * @param ink 替换笔迹的十六进制颜色，空字符串表示保留原色。
+ * @returns 包含全部可见笔迹并预留少量边距的裁剪矩形。
+ */
 export default function signaturePixels({
   width, height, data
 }: ImageData, threshold: number, ink: string): IRect {

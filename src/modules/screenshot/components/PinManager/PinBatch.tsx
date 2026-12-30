@@ -21,6 +21,13 @@ interface IProps {
   manage: (action: TPinManage) => void;
 }
 
+/**
+ * 针对已选贴图提供批量管理，关闭时核对选中的窗口编号。
+ * @param props 贴图清单及管理入口。
+ * @param props.data 包含选中状态和分组的管理面板快照。
+ * @param props.manage 执行批量操作或更改选择。
+ * @returns 贴图批量操作区。
+ */
 export default function PinBatch({
   data, manage
 }: IProps): JSX.Element {

@@ -31,12 +31,23 @@ async function directory(path: string, create: boolean): Promise<void> {
   }
 }
 
-/** 逐级检查，避免跟随被替换为符号链接的资源目录或图片目录。 */
+/**
+ * 逐级检查资源目录和图片目录，拒绝跟随符号链接。
+ * @param root 应用的本地资源根目录。
+ * @param create 是否创建缺失的目录。
+ * @param folder 图片所在的子目录，读取旧存档时可指定 imges。
+ * @returns {Promise<void>} 两级目录均通过检查后完成。
+ */
 async function checkDirectories(root: string, create: boolean, folder: "images" | "imges" = "images"): Promise<void> {
   await directory(root, create);
   await directory(join(root, folder), create);
 }
 
+/**
+ * 检查资源目录和图片子目录，按需创建缺失的目录。
+ * @param root 应用的本地资源根目录。
+ * @returns 可用于保存正文图片的目录绝对路径。
+ */
 async function ensureImages(root: string): Promise<string> {
   try {
     await checkDirectories(root, true);
@@ -65,6 +76,12 @@ async function writeNew(path: string, png: Buffer): Promise<void> {
   }
 }
 
+/**
+ * 将正文图片转换为 PNG 并排他写入，文件名冲突时按秒顺延。
+ * @param root 应用的本地资源根目录。
+ * @param bytes 待转换的图片原始字节。
+ * @returns 可插入正文的图片相对路径。
+ */
 async function save(root: string, bytes: Uint8Array): Promise<string> {
   const png = await markdownPng.normalize(bytes);
 
@@ -94,6 +111,12 @@ async function save(root: string, bytes: Uint8Array): Promise<string> {
   }
 }
 
+/**
+ * 核对本地文件身份和 PNG 内容后读取正文图片。
+ * @param root 应用的本地资源根目录。
+ * @param path 正文中的图片相对路径。
+ * @returns 通过校验的 PNG 字节。
+ */
 async function read(root: string, path: string): Promise<Uint8Array> {
   if (!isMarkdownImage(path)) {
     throw new Error("图片路径无效。");
@@ -137,6 +160,9 @@ async function read(root: string, path: string): Promise<Uint8Array> {
   }
 }
 
+/**
+ * 正文图片的资源目录管理、排他保存和读取校验操作。
+ */
 export default {
   ensureImages,
   save,

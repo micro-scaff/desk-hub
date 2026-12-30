@@ -1,4 +1,10 @@
-/** 面板不进入页面布局，空间不足时向上展开，并让内容在面板内滚动。 */
+/**
+ * 面板不进入页面布局，空间不足时向上展开，并让内容在面板内滚动。
+ * @param anchor 触发浮层的按钮。
+ * @param panel 待定位的浮层元素。
+ * @param alignParent 是否相对按钮的父元素对齐。
+ * @returns {void} 无返回值。
+ */
 export default function positionPanel(anchor: HTMLElement, panel: HTMLElement, alignParent: boolean): void {
   const rect = (alignParent ? anchor.parentElement ?? anchor : anchor).getBoundingClientRect();
 

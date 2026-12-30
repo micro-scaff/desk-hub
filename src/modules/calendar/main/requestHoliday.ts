@@ -8,7 +8,7 @@ const maxBytes = 1_000_000;
  * 下载固定节假日服务的数据，兼容 Node 16，并限制响应大小及总耗时。
  * @param url 服务内部构建的 HTTPS 地址。
  * @param createRequest HTTPS 请求方法，可在测试中模拟传输异常。
- * @returns 响应正文，HTTP 404 表示暂未提供数据。
+ * @returns 响应正文，服务器返回 HTTP 404 时返回 null。
  */
 export default function requestHoliday(url: string, createRequest = get): Promise<string | null> {
   return new Promise((resolve, reject) => {

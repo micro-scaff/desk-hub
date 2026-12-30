@@ -10,7 +10,10 @@ import t from "@/i18";
 
 import styles from "./ScrollBar.module.css";
 
-/** 控制条不占用目标应用的滚轮事件，用户可在原窗口中自由滚动。 */
+/**
+ * 显示实时拼接进度与完成、取消操作，将滚轮输入留给目标应用。
+ * @returns 滚动截图期间的独立控制条。
+ */
 export default function ScrollBar(): JSX.Element {
   const [
     status,

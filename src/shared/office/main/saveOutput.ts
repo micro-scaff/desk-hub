@@ -47,7 +47,13 @@ function outputName(name: string, bytes: Uint8Array): string {
   return prefix + shorten(name.slice(0, -extension.length)) + extension;
 }
 
-/** 只允许在用户选中的目录内新建文件，排他写入也能避免符号链接和重名竞争。 */
+/**
+ * 在用户选择的目录内独占创建导出文件，遇到重名时追加递增序号。
+ * @param folder 本次批量导出的目标目录。
+ * @param name 带受支持扩展名的文件名。
+ * @param bytes 待写入的导出内容。
+ * @returns {Promise<void>} 文件写入成功后完成，无法写入时拒绝。
+ */
 async function saveOutput(folder: string, name: string, bytes: Uint8Array): Promise<void> {
   const file = outputName(name, bytes);
 
@@ -71,6 +77,12 @@ async function saveOutput(folder: string, name: string, bytes: Uint8Array): Prom
   }
 }
 
+/**
+ * 为另存为对话框和批量导出校验文件内容，并生成适合本地文件系统的名称。
+ * @param name 包含扩展名的建议文件名。
+ * @param bytes 用于校验导出大小的文件内容。
+ * @returns 规避保留名称并按字节数截短的文件名。
+ */
 saveOutput.nameFor = outputName;
 
 export default saveOutput;

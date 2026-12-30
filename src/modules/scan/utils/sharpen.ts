@@ -1,4 +1,12 @@
-/** 用一行缓冲保留未锐化的邻域，按亮度差增强细节而不单独放大色差。 */
+/**
+ * 依据像素与邻域的亮度差锐化细节，用一行缓冲保留原始亮度。
+ * @param props 要增强细节的扫描图像。
+ * @param props.width 图像宽度，单位为像素。
+ * @param props.height 图像高度，单位为像素。
+ * @param props.data 原地写入锐化结果的 RGBA 像素缓冲区。
+ * @param strength 清晰度百分比。
+ * @returns {void} 直接更新图像内部像素的颜色通道。
+ */
 export default function sharpen({
   width, height, data
 }: ImageData, strength: number): void {

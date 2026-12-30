@@ -1,3 +1,7 @@
+import type {
+  IPoint
+} from "@/shared/utils/geometry";
+
 import type IAvatarProps from "../contracts/IAvatarProps";
 import type planRun from "./planRun";
 import roamTransform from "./roamTransform";
@@ -6,22 +10,32 @@ interface IRoute {
   directed: boolean;
   movement: Animation;
   gait: NonNullable<IAvatarProps["gait"]>;
+  current: () => IPoint;
+  cancel: () => void;
 }
 
-/**
- * 按实际路程分配关键帧时间。路线时钟每前进 0.6 个画布宽走完一轮，
- * 形象按自身步幅换算足部相位，暂停、丢帧后也能对准落脚点。
- * @param element 负责移动的宠物容器。
- * @param path 规划的路线和预计耗时。
- * @param width 可移动宽度。
- * @param height 可移动高度。
- * @param directed 右键指定的路线到达前忽略指针悬停。
- * @returns 合成器位移动画及渲染器共用的步态时钟。
- */
-export default function animateRoute(element: HTMLElement, path: ReturnType<typeof planRun>, width: number, height: number, directed = false): IRoute {
+interface IMetrics {
+  width: number;
+  height: number;
+  offsets: number[];
+  frames: Keyframe[];
+  duration: number;
+  period: number;
+}
+
+interface ISegment {
+  index: number;
+  fraction: number;
+}
+
+function measure(element: HTMLElement, path: ReturnType<typeof planRun>): IMetrics {
+  const width = window.innerWidth - element.offsetWidth;
+
+  const height = window.innerHeight - element.offsetHeight;
+
   let distance = 0;
 
-  const offsets = path.points.map((point, index) => {
+  const lengths = path.points.map((point, index) => {
     const last = path.points[index - 1];
 
     if (last) {
@@ -31,32 +45,137 @@ export default function animateRoute(element: HTMLElement, path: ReturnType<type
     return distance;
   });
 
-  const cycles = distance / Math.max(1, element.offsetWidth * 0.6);
+  const offsets = lengths.map((value, index) => {
+    return distance ? value / distance : index / (lengths.length - 1);
+  });
 
-  // 在超宽屏上限制最高步频，避免短时间内跨过太多支撑相。
-  const duration = Math.max(path.duration, cycles * 320);
-
-  const period = cycles > 0 ? duration / cycles : duration;
-
-  const movement = element.animate(path.points.map((point, index) => {
+  const frames = path.points.map((point, index) => {
     return {
       transform: roamTransform(point),
-      offset: distance && path.points.length > 2 ? offsets[index] / distance : null
+      offset: path.points.length > 2 ? offsets[index] : null
     };
-  }), {
+  });
+
+  const cycles = distance / Math.max(1, element.offsetWidth * 0.6);
+
+  const duration = Math.max(path.duration, cycles * 320);
+
+  return {
+    width,
+    height,
+    offsets,
+    frames,
     duration,
+    period: cycles > 0 ? duration / cycles : duration
+  };
+}
+
+/**
+ * 按实际路程分配关键帧时间。尺寸改变时保持当前路段、落脚相位和暂停状态。
+ * @param element 负责移动的宠物容器。
+ * @param path 规划的路线和预计耗时。
+ * @param directed 右键指定的路线到达前忽略指针悬停。
+ * @returns 合成器位移动画及渲染器共用的步态时钟。
+ */
+export default function animateRoute(element: HTMLElement, path: ReturnType<typeof planRun>, directed = false): IRoute {
+  let metrics = measure(element, path);
+
+  const movement = element.animate(metrics.frames, {
+    duration: metrics.duration,
     easing: "linear",
     fill: "forwards"
   });
+
+  let shift = 0;
+
+  const phase = (): number => {
+    return shift + Number(movement.currentTime ?? 0) * 2 * Math.PI / metrics.period;
+  };
+
+  function segment(): ISegment {
+    const {
+      offsets, duration
+    } = metrics;
+
+    const progress = Math.min(1, Math.max(0, Number(movement.currentTime ?? 0) / duration));
+
+    let index = 1;
+
+    while (index < offsets.length - 1 && offsets[index] < progress) {
+      index++;
+    }
+
+    const length = offsets[index] - offsets[index - 1];
+
+    return {
+      index,
+      fraction: length ? (progress - offsets[index - 1]) / length : 0
+    };
+  }
+
+  // 重新按弧长分配关键帧。宽高比改变时不能直接沿用旧的时间百分比。
+  function resize(): void {
+    const next = measure(element, path);
+
+    if (metrics.width === next.width && metrics.height === next.height && metrics.period === next.period && metrics.duration === next.duration) {
+      return;
+    }
+
+    const {
+      index, fraction
+    } = segment();
+
+    const from = next.offsets[index - 1];
+
+    const time = (from + (next.offsets[index] - from) * fraction) * next.duration;
+
+    const effect = movement.effect as KeyframeEffect;
+
+    shift = phase() - time * 2 * Math.PI / next.period;
+    metrics = next;
+    effect.setKeyframes(next.frames);
+    effect.updateTiming({
+      duration: next.duration
+    });
+    movement.currentTime = time;
+  }
+
+  const observer = new window.ResizeObserver(resize);
+
+  observer.observe(element);
+
+  if (element.parentElement) {
+    observer.observe(element.parentElement);
+  }
 
   return {
     directed,
     movement,
     gait: {
-      period,
-      phase: () => {
-        return Number(movement.currentTime ?? 0) * 2 * Math.PI / period;
-      }
+      initialPeriod: metrics.period,
+      get period() {
+        return metrics.period;
+      },
+      phase
+    },
+    current() {
+      const {
+        index, fraction
+      } = segment();
+
+      const from = path.points[index - 1];
+
+      const to = path.points[index];
+
+      return {
+        x: from.x + fraction * (to.x - from.x),
+        y: from.y + fraction * (to.y - from.y)
+      };
+    },
+    cancel() {
+      observer.disconnect();
+      movement.onfinish = null;
+      movement.cancel();
     }
   };
 }

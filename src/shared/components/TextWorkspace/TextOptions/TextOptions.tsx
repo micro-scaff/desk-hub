@@ -20,6 +20,17 @@ interface IOptions {
   onChange: (selected: Set<string>) => void;
 }
 
+/**
+ * 展示文本处理规则并应用互斥约束，支持恢复默认选择。
+ * @param props 规则选择配置。
+ * @param props.options 规则标识与展示文案的映射。
+ * @param props.selected 当前选中的规则。
+ * @param props.defaults 默认勾选的规则标识。
+ * @param props.disabled 是否禁止更改选项。
+ * @param props.exclusive 只能择一的规则标识。
+ * @param props.onChange 提交新选择集合的回调。
+ * @returns 文本处理选项区。
+ */
 export default function TextOptions({
   options, selected, defaults, disabled, exclusive, onChange
 }: IOptions): JSX.Element {

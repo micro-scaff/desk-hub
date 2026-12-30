@@ -21,7 +21,17 @@ import showOverlays from "./showOverlays";
 import loadMacCapture from "./loadMacCapture";
 import macScreens from "./macScreens";
 
-/** 原生取屏可能只过滤了主窗。回退时临时透明，避免改变原有层级。 */
+/**
+ * 原生取屏可能只过滤了主窗。回退时临时透明，避免改变原有层级。
+ * @param visible 当前可见的截图浮层。
+ * @param restoreOverlays 取屏后恢复各浮层的回调。
+ * @param main 本次需要临时隐藏的主窗口。
+ * @param id 待刷新的显示器编号。
+ * @param signal 刷新任务的取消信号。
+ * @param detect 是否收集自动选窗信息。
+ * @param getPetWindow 获取桌面宠物浮层的可选回调。
+ * @returns 目标显示器的新画面，未取得时返回 undefined。
+ */
 async function fallback(
     visible: BrowserWindow[],
     restoreOverlays: () => Promise<void>,

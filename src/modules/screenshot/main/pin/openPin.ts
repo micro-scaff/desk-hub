@@ -26,7 +26,12 @@ interface IOpen {
   restore?: (pin: IPin) => void;
 }
 
-/** 等内容解码及窗口准备就绪才显示。原截图仍由创建者控制。 */
+/**
+ * 创建贴图打开流程，等内容解码和窗口就绪后再显示贴图。
+ * @param set 登记新窗口及其状态的贴图集合。
+ * @param create 按初始逻辑边界创建贴图窗口的工厂。
+ * @returns 按内容与布局打开贴图的异步函数，来源失效时不创建贴图。
+ */
 export default function openPin(set: IPinSet, create: (bounds: Rectangle) => BrowserWindow) {
   return async function open({
     data, box, displayId, valid, restore

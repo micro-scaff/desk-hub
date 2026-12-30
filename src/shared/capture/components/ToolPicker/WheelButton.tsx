@@ -11,6 +11,12 @@ interface IProps extends ComponentProps<"button"> {
   onStep: (direction: number) => void;
 }
 
+/**
+ * 为普通按钮增加滚轮步进操作。
+ * @param props 按钮属性及滚轮回调。
+ * @param props.onStep 按滚轮方向调整数值的回调。
+ * @returns 支持滚轮操作的按钮。
+ */
 export default function WheelButton({
   onStep, ...props
 }: IProps): JSX.Element {

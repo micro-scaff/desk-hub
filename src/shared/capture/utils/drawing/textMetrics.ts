@@ -11,6 +11,11 @@ interface IMetrics {
   height: number;
 }
 
+/**
+ * 测量多行文字标注，按当前缩放比例计入行高、内边距和描边。
+ * @param mark 包含文字内容和排版设置的标注。
+ * @returns 绘制所需的字体、逐行内容、行高、边距和整体宽高。
+ */
 export default function textMetrics(mark: IShape): IMetrics {
   const scale = mark.scale ?? 1;
 

@@ -1,14 +1,23 @@
+import {
+  zipSync
+} from "fflate";
+
 import assert from "node:assert/strict";
+import childProcess from "node:child_process";
 import {
   createHash
 } from "node:crypto";
 import {
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync
 } from "node:fs";
+import {
+  syncBuiltinESMExports
+} from "node:module";
 import {
   tmpdir
 } from "node:os";
@@ -53,12 +62,26 @@ test("Mac、Windows 双架构和 Win7 分别选择带固定摘要和源码地址
   assert.match(releases[2].name, /Win_x86\.msi$/);
   assert.match(releases[3].name, /25\.2\..*Win_x86-64\.msi$/);
   assert.match(releases[4].name, /25\.2\..*Win_x86\.msi$/);
+  for (const item of releases.slice(0, 3)) {
+    assert.match(item.urls[0], /^https:\/\/download\.documentfoundation\.org\/libreoffice\/stable\//);
+    assert.match(item.urls[1], /^https:\/\/downloadarchive\.documentfoundation\.org\/libreoffice\/old\//);
+  }
+
+  const archive = "https://downloadarchive.documentfoundation.org/libreoffice/old/25.2.7.2/win";
+
+  const mirror = "https://wapt.tranquil.it/store/en/wapt/tis-libreoffice-still_25.2.7";
+
+  assert.deepEqual(releases[3].urls, [
+    `${archive}/x86_64/LibreOffice_25.2.7.2_Win_x86-64.msi`,
+    `${mirror}-40_x64_windows_6.1_PROD.wapt`
+  ]);
+  assert.deepEqual(releases[4].urls, [
+    `${archive}/x86/LibreOffice_25.2.7.2_Win_x86.msi`,
+    `${mirror}-39_x86_windows_6.1_PROD.wapt`
+  ]);
   assert.equal(new Set(releases.map(item => {
     assert.match(item.hash, /^[a-f0-9]{64}$/);
     assert.ok(item.source.endsWith(`/${item.full}/src/`));
-    assert.ok(item.urls.every(url => {
-      return (/^https:\/\/download(?:archive)?\.documentfoundation\.org\//).test(url);
-    }));
 
     return item.hash;
   })).size, releases.length);
@@ -66,6 +89,78 @@ test("Mac、Windows 双架构和 Win7 分别选择带固定摘要和源码地址
   assert.throws(() => {
     officeRelease("win32", "arm64", false);
   }, /没有匹配/);
+});
+
+function mockDownload(t, download) {
+  const curl = t.mock.method(childProcess, "execFileSync", (command, args) => {
+    const target = args[args.indexOf("--output") + 1];
+
+    download(args.at(-1), target);
+  });
+
+  syncBuiltinESMExports();
+  t.after(() => {
+    curl.mock.restore();
+    syncBuiltinESMExports();
+  });
+}
+
+test("Win7 归档返回 500 时仅提取备用包中的目标 MSI，校验成功后复用缓存", async t => {
+  const cache = temporary(t);
+
+  const release = officeRelease("win32", "ia32", true);
+
+  const msi = Buffer.alloc(150_000, 42);
+
+  release.hash = createHash("sha256").update(msi).digest("hex");
+  const requests = [];
+
+  mockDownload(t, (url, target) => {
+    requests.push(url);
+    if (url === release.urls[0]) {
+      writeFileSync(target, "partial");
+      throw new Error("HTTP 500");
+    }
+    writeFileSync(target, zipSync({
+      "setup.py": Buffer.from("ignore"),
+      [release.name]: msi,
+      "WAPT/control": Buffer.from("ignore")
+    }, {
+      level: 0
+    }));
+  });
+
+  const path = await downloadOffice(release, cache);
+
+  assert.deepEqual(readFileSync(path), msi);
+  assert.equal(await downloadOffice(release, cache), path);
+  assert.deepEqual(requests, release.urls);
+  assert.deepEqual(readdirSync(cache), [ release.name ]);
+});
+
+test("Win7 官方和备用源均未通过 MSI 校验时拒绝打包并清除临时文件", async t => {
+  const cache = temporary(t);
+
+  const release = officeRelease("win32", "x64", true);
+
+  mockDownload(t, (url, target) => {
+    writeFileSync(target, url === release.urls[0] ? "bad" : zipSync({
+      [release.name]: Buffer.from("changed")
+    }, {
+      level: 0
+    }));
+  });
+
+  await assert.rejects(downloadOffice(release, cache), error => {
+    assert.ok(error instanceof AggregateError);
+    assert.equal(error.errors.length, 2);
+    for (const cause of error.errors) {
+      assert.match(cause.message, /校验失败/);
+    }
+
+    return true;
+  });
+  assert.deepEqual(readdirSync(cache), []);
 });
 
 test("构建缓存命中后仍校验引擎摘要，意外被替换时中断打包", async t => {

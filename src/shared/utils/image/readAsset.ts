@@ -2,7 +2,11 @@ import validateSource from "./validateSource";
 import type IImageInput from "./IImageInput";
 import type IAsset from "./IAsset";
 
-/** 先确认每张原图都可解码，再把整组文件交给编辑区。 */
+/**
+ * 校验原图格式、解码能力和分辨率，读取尺寸后立即释放位图。
+ * @param input 待加入队列的图片内容、名称和方向。
+ * @returns 保留输入信息并附加独立编号和原始像素尺寸的队列条目。
+ */
 export default async function readAsset(input: IImageInput): Promise<IAsset> {
   validateSource(input.blob);
   const bitmap = await createImageBitmap(input.blob).catch(() => {

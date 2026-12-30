@@ -17,7 +17,7 @@ import {
  * @param a4 是否使用 A4 纸张。
  * @param turns 顺时针旋转的直角数。
  * @param signal 当前转换任务的取消信号。
- * @returns 当前页完成后结束。
+ * @returns {Promise<void>} 图片嵌入并绘制到新增的 PDF 页面后完成。
  */
 export default async function addImage(pdf: PDFDocument, file: File, a4: boolean, turns = 0, signal?: AbortSignal): Promise<void> {
   signal?.throwIfAborted();

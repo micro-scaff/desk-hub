@@ -8,7 +8,12 @@ import {
   inferImage
 } from "@/shared/inference";
 
-/** 在推理子进程中生成与原图尺寸一致的灰度蒙版，交给页面合成底色。 */
+/**
+ * 在推理子进程中按模型要求缩放人像，再将前景蒙版还原到原图尺寸。
+ * @param bytes 待分割的人像图片字节。
+ * @param modelDir 存放 MODNet 模型的本地目录。
+ * @returns 灰度 PNG 蒙版的字节，亮度越高表示前景越不透明。
+ */
 export async function processImage(bytes: Uint8Array, modelDir: string): Promise<Uint8Array> {
   const source = sharp(bytes);
 

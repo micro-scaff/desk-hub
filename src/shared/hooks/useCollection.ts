@@ -31,7 +31,12 @@ interface ICollection {
   clear: () => void;
 }
 
-/** 在整个导入批次通过校验后再追加，失败时保留当前队列和选中位置。 */
+/**
+ * 在整个导入批次通过校验后再追加，失败时保留当前队列和选中位置。
+ * @param active 当前工具是否接收图片输入。
+ * @param limit 队列允许的最大图片数量。
+ * @returns 图片队列、选中位置、导入状态和列表操作。
+ */
 export default function useCollection(active: boolean, limit: number): ICollection {
   const [
     items,

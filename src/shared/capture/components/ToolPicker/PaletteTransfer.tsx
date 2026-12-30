@@ -14,6 +14,13 @@ import type {
 import parsePalette from "../../utils/palette/parsePalette";
 import styles from "./PaletteDialog.module.css";
 
+/**
+ * 通过文件导入或导出当前调色板。
+ * @param props 调色板数据及更新操作。
+ * @param props.prefs 当前色板名称与颜色列表。
+ * @param props.savePrefs 保存导入色板的回调。
+ * @returns 调色板文件操作区域。
+ */
 export default function PaletteTransfer({
   prefs, savePrefs
 }: IToolPickerProps): JSX.Element {

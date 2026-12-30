@@ -32,6 +32,15 @@ interface IPreviewProps {
   active: boolean;
 }
 
+/**
+ * 按需渲染当前文档的单页预览，支持跳页和切换缩放模式。
+ * @param props 预览文档及页面可见状态。
+ * @param props.item 队列中当前选中的文档。
+ * @param props.item.file 原始 PDF 或由办公文档排版生成的 PDF 文件。
+ * @param props.item.pages 可预览的总页数。
+ * @param props.active 页面是否可见，隐藏时暂停渲染。
+ * @returns 当前页的预览画布与翻页、缩放控件。
+ */
 export default function Preview({
   item: {
     file, pages

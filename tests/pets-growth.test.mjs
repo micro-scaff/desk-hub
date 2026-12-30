@@ -1,4 +1,6 @@
-/** 验证各宠物独立存档、成长门槛、离线消耗与互动边界。 */
+/**
+ * 验证各宠物独立存档、成长门槛、离线消耗与互动边界。
+ */
 import assert from "node:assert/strict";
 import test from "node:test";
 

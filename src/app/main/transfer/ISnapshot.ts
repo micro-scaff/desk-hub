@@ -14,6 +14,9 @@ import type {
   ISettings
 } from "@/settings/schema";
 
+/**
+ * 一次数据迁移所需的应用设置、待办、日程、便签和宠物存档快照。
+ */
 interface ISnapshot {
   settings: ISettings;
   tasks: ITask[];

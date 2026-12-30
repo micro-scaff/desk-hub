@@ -12,6 +12,15 @@ import type {
 } from "../../types";
 import NumberField from "./NumberField";
 
+/**
+ * 按标注种类展示文字样式并支持修改所选对象。
+ * @param props 文字标注配置。
+ * @param props.kind 正在编辑的标注种类。
+ * @param props.ink 当前画笔样式。
+ * @param props.change 更新文字样式的回调。
+ * @param props.objects 选中的标注列表。
+ * @returns 字号等文本属性控件。
+ */
 export default function TextFields({
   kind, ink, change, objects
 }: IToolPickerProps): JSX.Element {

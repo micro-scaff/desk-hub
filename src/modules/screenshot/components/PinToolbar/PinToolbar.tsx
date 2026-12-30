@@ -59,6 +59,14 @@ const brushes = [
   ]
 ] as const;
 
+/**
+ * 在贴图上提供窗口操作与常用标注工具。
+ * @param props 当前贴图与操作入口。
+ * @param props.state 用于决定按钮可用性的贴图状态。
+ * @param props.run 执行贴图命令。
+ * @param props.draw 以指定绘制工具进入标注模式。
+ * @returns 贴图悬浮工具栏。
+ */
 export default function PinToolbar({
   state, run, draw
 }: IProps): JSX.Element {

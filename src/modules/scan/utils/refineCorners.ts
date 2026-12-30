@@ -14,7 +14,15 @@ function median(values: number[]): number {
   return values[Math.floor(values.length / 2)];
 }
 
-/** 沿候选边寻找最明显的亮度突变，用中位数剔除文字和相邻杂物，再拟合直线。 */
+/**
+ * 沿候选边寻找最明显的亮度突变，用中位数剔除文字和相邻杂物，再拟合直线。
+ * @param a 边线的起点。
+ * @param b 边线的终点。
+ * @param tone 用于搜索边缘的亮度数据。
+ * @param width 图像宽度。
+ * @param height 图像高度。
+ * @returns 基于有效边缘采样点拟合的直线。
+ */
 function fit(a: IPoint, b: IPoint, tone: Uint8Array, width: number, height: number): ILine {
   const dx = b.x - a.x;
 
@@ -136,6 +144,14 @@ function intersect(first: ILine, second: ILine): IPoint {
   };
 }
 
+/**
+ * 根据纸张内外的亮度变化拟合四条边，用相邻边的交点修正角点。
+ * @param corners 候选纸张区域的四角像素坐标。
+ * @param tone 按行排列的纸张亮度值。
+ * @param width 亮度图的像素宽度。
+ * @param height 亮度图的像素高度。
+ * @returns 保持原排列顺序的四个交点，坐标单位为像素。
+ */
 export default function refineCorners(corners: TCorners, tone: Uint8Array, width: number, height: number): TCorners {
   const edges = corners.map((point, index) => {
     return fit(point, corners[(index + 1) % 4], tone, width, height);

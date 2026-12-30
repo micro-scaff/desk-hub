@@ -1,4 +1,6 @@
-/** 检查共用外观的集成边界、参数校验及旧档迁移。 */
+/**
+ * 检查共用外观的集成边界、参数校验及旧档迁移。
+ */
 import ts from "typescript";
 
 import assert from "node:assert/strict";

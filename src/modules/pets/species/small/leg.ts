@@ -30,6 +30,8 @@ export default function leg(kind: TKind, id: string, result: Record<string, IPar
 
   const tiny = hamster || chin;
 
+  const compact = hamster || pig;
+
   const {
     ParamRun: run, ParamRest: rest, ParamFeed: feed, ParamStretch: stretch
   } = p;
@@ -58,22 +60,22 @@ export default function leg(kind: TKind, id: string, result: Record<string, IPar
 
   const pos = center + side * seated;
 
-  const ground = near ? 228 : 220;
+  const ground = near ? 228 : (compact ? 223 : 220);
 
   const hands = chin ? 192 : 202;
 
   const sitY = fore ? (tiny ? hands : 228) : 226;
 
-  const planted = (fore ? 164 : 68) + side * 6;
+  const planted = (fore ? 164 : 68) + side * (compact ? 9 : 6) + (compact && !fore ? 7 : 0);
 
-  const reach = (fore ? 172 : 56) + side * 15;
+  const reach = (fore ? 172 : 56) + side * 15 + (compact && !fore ? 13 : 0);
 
   const curled = fore ? 145 + side * 38 + 8 * p.ParamRoll : 114 + side * 45 - 5 * p.ParamRoll;
 
   const [
     handX,
     handY
-  ] = mouth(side * (pig ? 19 : 16), 44);
+  ] = mouth(side * (pig ? 19 : 16), 44 + (p.ParamLowerFood ?? 0));
 
   // 触球时把落点换回小宠的局部坐标，抵消起跳高度。
   const tapY = 229 - anatomy[kind].ball * p.ParamBallY - p.ParamJump;
@@ -90,11 +92,16 @@ export default function leg(kind: TKind, id: string, result: Record<string, IPar
 
   const socket = center + side * (fore ? (tiny ? 31 : 25) : (tiny ? 39 : 47));
 
-  const shoulder = (fore ? 150 : 71) + side * 6 + .12 * travel;
+  const shoulder = (fore ? 150 + 11 * stretch : 71) + side * 6 + (compact ? .33 : .12) * travel;
 
   const hipX = socket * sit + shoulder * active + (fore ? 131 : 109) * rest;
 
-  const hipY = (fore ? 177 : 189) + p.ParamBob + (fore ? -12 : -17) * run + (fore ? 9 : -28) * stretch + (fore ? 22 : 11) * rest;
+  const high = (fore ? 165 : 172) * run + (fore ? 186 : 161) * stretch;
+
+  // 短足的后膝收在腹下，抬脚时髋骨也稍微上提。
+  const low = (fore ? 190 : 193) * run + (fore ? 191 : 185) * stretch - .23 * lift * active;
+
+  const hipY = (fore ? 177 : 189) * sit + p.ParamBob + (compact ? low : high) + (fore ? 199 : 200) * rest;
 
   const limb: IPart = {
     columns: 4,
@@ -106,9 +113,11 @@ export default function leg(kind: TKind, id: string, result: Record<string, IPar
 
       const step = fore ? -(8 + .45 * lift) * bow * (1 - t) : (9 + lift * .3) * bow * (1 - t) + 3 * Math.sin(2 * Math.PI * t);
 
-      const curve = active * step + side * bow * (fore ? 4 : 3) * (1 - active);
+      const curve = active * step * (compact ? .44 : 1) + side * bow * (fore ? 4 : 3) * (1 - active);
 
-      const width = (fore ? (tiny ? .8 : .96) : 1.02) * (1 + .06 * p.ParamGrow - active * .24 * t);
+      const taper = compact && !fore ? .22 : 0;
+
+      const width = (fore ? (tiny ? .8 : .96) : 1.02) * (1 + .06 * p.ParamGrow - active * (taper + .21 * t));
 
       const anchor = fore ? -2 * active : 0;
 
@@ -141,6 +150,16 @@ export default function leg(kind: TKind, id: string, result: Record<string, IPar
       return foot(x * (1 + (bunny && !fore ? .15 : 0) * active), y + (13 - y) * (.09 * pressure + .12 * active));
     }
   };
+
+  // 远侧脚在回摆时藏到腹部后面，支撑时仍保持足底位置。
+  if (!near) {
+    result[`Paws_FootFront${id}`] = {
+      ...paw,
+      alpha: 1 - active
+    };
+    result[`PawLightFront${id}`] = result[`Paws_FootFront${id}`];
+    paw.alpha = active;
+  }
 
   result[`Paws_Foot${id}`] = paw;
   result[`PawLight${id}`] = paw;

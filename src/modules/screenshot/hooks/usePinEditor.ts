@@ -25,7 +25,19 @@ interface IOptions {
   notice: (text: string) => void;
 }
 
-/** 复制、保存只读当前画布。完成和旋转先将原分辨率标注记入贴图撤销历史。 */
+/**
+ * 复制和保存只读取当前画布，完成或旋转前将标注写入贴图撤销历史。
+ * @param props 当前标注状态与编辑回调。
+ * @param props.canvas 原分辨率标注画布的引用。
+ * @param props.revision 本次编辑对应的贴图版本。
+ * @param props.changed 是否有需要提交的标注改动。
+ * @param props.pending 是否还有未结束的折线。
+ * @param props.undo 撤销上一步标注。
+ * @param props.redo 重做已撤销的标注。
+ * @param props.close 退出当前编辑模式。
+ * @param props.notice 显示操作结果或错误提示。
+ * @returns 命令执行状态和编辑动作处理函数。
+ */
 export default function usePinEditor({
   canvas, revision, changed, pending, undo, redo, close, notice
 }: IOptions): {

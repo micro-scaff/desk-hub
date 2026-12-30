@@ -2,7 +2,9 @@ import type {
   TToolId
 } from "@/shared/contracts/tools";
 
-/** ToolSearch 的组件参数。 */
+/**
+ * 收藏操作的结果提示和撤销时需要恢复的原始顺序。
+ */
 interface IFeedback {
   message: string;
   previous?: TToolId[];

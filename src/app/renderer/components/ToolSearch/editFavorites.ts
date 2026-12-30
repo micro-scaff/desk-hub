@@ -2,7 +2,14 @@ import type {
   TToolId
 } from "@/shared/contracts/tools";
 
-/** 使用完整收藏顺序。排序只交换两个可见位置，保留中间被停用的工具。 */
+/**
+ * 使用完整收藏顺序。排序只交换两个可见位置，保留中间被停用的工具。
+ * @param favorites 修改前的完整收藏列表。
+ * @param visible 当前启用的工具。
+ * @param id 本次操作的工具标识。
+ * @param step 移动方向，零表示切换收藏状态。
+ * @returns 调整后的完整收藏顺序。
+ */
 export default function editFavorites(
     favorites: TToolId[],
     visible: TToolId[],

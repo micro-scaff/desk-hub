@@ -9,7 +9,9 @@ import type TPinBackground from "../../types/TPinBackground";
 import type IPinCard from "../../types/IPinCard";
 import type IPinBase from "./IPinBase";
 
-/** 图像内容、临时预览与窗口布局相互独立。 */
+/**
+ * 主进程维护的单张贴图，分别保存内容历史、预览状态与窗口布局。
+ */
 interface IPin extends IPinView {
   win: BrowserWindow;
   size: Size;

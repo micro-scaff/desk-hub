@@ -1,5 +1,8 @@
 import type TPinBackground from "./TPinBackground";
 
+/**
+ * 管理面板可提交的单窗、批量、分组和存档操作及各自的目标参数。
+ */
 type TPinManage =
   | {
     kind: "create" | "dissolve" | "archive";

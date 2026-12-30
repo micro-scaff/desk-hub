@@ -27,6 +27,12 @@ interface ICheck {
   gender?: string;
 }
 
+/**
+ * 按顺序校验居民身份证号码的格式、出生日期和校验码。
+ * @param value 待校验的 18 位号码。
+ * @param today 北京时间的当天日期，用于排除未来出生日期。
+ * @returns 首个校验错误，或通过校验后提取的出生日期和性别。
+ */
 export default function checkId(value: string, today: string): ICheck {
   if (!(/^[1-9]\d{16}[0-9X]$/iu).test(value)) {
     return {

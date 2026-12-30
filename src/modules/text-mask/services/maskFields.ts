@@ -36,7 +36,12 @@ const labels = new Set([
   "部门"
 ]);
 
-/** 先处理长号码和邮箱，避免同一字段中的数字再次被局部匹配。 */
+/**
+ * 按字段类型遮盖敏感信息，区分相邻的分组手机号和银行卡号。
+ * @param input 待脱敏的原始文本。
+ * @param options 启用的字段类型及是否完全隐藏匹配内容。
+ * @returns 保留原排版的脱敏文本及替换次数。
+ */
 export default function maskFields(input: string, options: ReadonlySet<string>): ITextResult {
   let output = input;
 

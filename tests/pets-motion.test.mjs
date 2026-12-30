@@ -1,4 +1,6 @@
-/** 检查卡通宠物的步态、落脚以及动作之间的衔接。 */
+/**
+ * 检查卡通宠物的步态、落脚以及动作之间的衔接。
+ */
 import assert from "node:assert/strict";
 import test from "node:test";
 

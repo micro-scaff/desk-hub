@@ -14,7 +14,12 @@ interface IMatch {
   key: string;
 }
 
-/** 先收集命中位置再统一排序。相同起点优先保留完整匹配，防止把身份证前六位再次提取为邮编。 */
+/**
+ * 按原文位置提取所选字段，重叠命中时优先保留起点更早或同起点更长的值。
+ * @param input 待检索的原始文本。
+ * @param options 需要提取的字段类型及是否自动去重。
+ * @returns 每行一个字段的文本及实际提取条数。
+ */
 export default function extractFields(input: string, options: ReadonlySet<string>): ITextResult {
   const matches: IMatch[] = [];
 

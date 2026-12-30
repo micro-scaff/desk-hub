@@ -1,4 +1,8 @@
-/** 规整到 #rrggbbaa，避免把普通单词或任意 CSS 作为颜色。 */
+/**
+ * 解析支持的十六进制或 RGB 颜色，避免将普通文字当成色值。
+ * @param text 可能包含颜色值的文字。
+ * @returns 统一的 #rrggbbaa 色值，格式不匹配时返回 undefined。
+ */
 export default function parsePinColor(text: string): string | undefined {
   const value = text.trim().toLowerCase();
 

@@ -1,5 +1,10 @@
 import validateImage from "@/platform/images/validateImage";
 
+/**
+ * 从 PNG 文件头读取图片尺寸，同时检查格式、边长和总像素数。
+ * @param png 待校验的完整图片数据。
+ * @returns 原图的像素宽高。
+ */
 export default function pngSize(png: Uint8Array): {
   width: number;
   height: number;

@@ -24,6 +24,15 @@ interface IProps {
   setHeight: (value:string) => void;
 }
 
+/**
+ * 允许手动输入固定选区的像素尺寸或套用常用预设。
+ * @param props 尺寸草稿及其更新方法。
+ * @param props.width 宽度输入框中的原始文字。
+ * @param props.height 高度输入框中的原始文字。
+ * @param props.setWidth 更新宽度草稿。
+ * @param props.setHeight 更新高度草稿。
+ * @returns 尺寸预设按钮和宽高输入框。
+ */
 export default function FixedSize({
   width, height, setWidth, setHeight
 }: IProps): React.JSX.Element {

@@ -15,6 +15,14 @@ const keys: Record<string, TPinCommand> = {
   Digit1: "actual"
 };
 
+/**
+ * 将贴图窗口的快捷键映射到当前模式允许的命令。
+ * @param run 执行匹配的窗口或图像命令。
+ * @param mode 当前贴图的交互模式。
+ * @param text 贴图卡片的文本，用于跳过图片专属命令。
+ * @param setMode 退出当前交互模式。
+ * @returns {void} 无返回值。
+ */
 export default function usePinKeys(run: (action: TPinCommand) => Promise<void>, mode: string | undefined, text: string | undefined, setMode: (value: undefined) => void): void {
   const {
     pin

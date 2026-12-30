@@ -1,6 +1,12 @@
 import canvasBytes from "./canvasBytes";
 
-/** 按毫米指定 PDF 纸张大小，打印选择实际大小时不会使用 PNG 默认的分辨率。 */
+/**
+ * 按指定的物理尺寸创建单页 PDF，便于按实际大小打印。
+ * @param canvas 排版完成的画布，编码为 JPEG 后铺满页面。
+ * @param widthMm 页面宽度，单位为毫米。
+ * @param heightMm 页面高度，单位为毫米。
+ * @returns 按毫米尺寸换算纸张大小的 PDF 字节。
+ */
 export default async function canvasPage(canvas: HTMLCanvasElement, widthMm: number, heightMm: number): Promise<Uint8Array> {
   const {
     PDFDocument: PdfDocument

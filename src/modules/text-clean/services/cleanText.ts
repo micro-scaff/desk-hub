@@ -1,7 +1,12 @@
 import t from "@/i18";
 import type ITextResult from "@/shared/utils/text/ITextResult";
 
-/** 先统一换行符，再处理行内空白，去重时保留首次出现的顺序。 */
+/**
+ * 统一换行符并按选项清理字符和空行，去重时保留首次出现的顺序。
+ * @param input 待清理的多行原文。
+ * @param options 启用的字符转换、空白处理、去重和合并规则。
+ * @returns 清理后的文本及内容变化摘要。
+ */
 export default function cleanText(input: string, options: ReadonlySet<string>): ITextResult {
   let lines = input.split(/\r\n?|\n/).map(line => {
     let text = line;

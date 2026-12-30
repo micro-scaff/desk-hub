@@ -6,7 +6,13 @@ import type {
   RefObject
 } from "react";
 
-/** 非模态对话框允许直接点击左侧栏。遮罩阻挡对画布的操作。 */
+/**
+ * 非模态对话框允许直接点击左侧栏。遮罩阻挡对画布的操作。
+ * @param close 请求关闭面板的回调。
+ * @param category 当前工具分类。
+ * @param query 当前搜索词。
+ * @returns 用于挂载工具库对话框的引用。
+ */
 export default function useToolDialog(
     close: () => void,
     category: string,

@@ -7,7 +7,12 @@ import {
 } from "../utils";
 import isAppointment from "./isAppointment";
 
-/** 基于原列表生成新列表，写入成功后再交给页面更新，失败时保留原数据。 */
+/**
+ * 按操作类型核对日程编号并保存新列表，失败时保留原列表。
+ * @param appointments 编辑前的日程列表。
+ * @param editor 包含新增、修改或删除操作及目标日程的草稿。
+ * @returns 成功写入后的完整日程列表。
+ */
 export default async function saveAppointment(appointments: IAppointment[], editor: IEditor): Promise<IAppointment[]> {
   const {
     action, item

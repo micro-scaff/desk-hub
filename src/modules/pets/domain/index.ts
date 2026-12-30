@@ -1,4 +1,6 @@
-/** 统一提供宠物存档、时间结算、成长进度与互动规则。 */
+/**
+ * 统一提供宠物存档、时间结算、成长进度与互动规则。
+ */
 export { default as parseHome } from "./parseHome";
 export { default as createPet } from "./createPet";
 export { default as adoptedPets } from "./adoptedPets";

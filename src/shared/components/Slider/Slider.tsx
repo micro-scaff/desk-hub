@@ -14,7 +14,14 @@ interface IProps {
   onChange: ChangeEventHandler<HTMLInputElement>;
 }
 
-/** 用真实取值范围计算轨道填充，保留方向键与表单语义。 */
+/**
+ * 用真实取值范围计算轨道填充，保留方向键与表单语义。
+ * @param props 原生滑块属性和取值范围。
+ * @param props.min 允许的最小值。
+ * @param props.max 允许的最大值。
+ * @param props.value 当前数值。
+ * @returns 按当前比例填充轨道的滑块。
+ */
 export default function Slider({
   min, max, value, ...props
 }: IProps): React.JSX.Element {

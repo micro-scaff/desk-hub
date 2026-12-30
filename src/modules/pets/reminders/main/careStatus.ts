@@ -86,4 +86,7 @@ class CareStatus {
   }
 }
 
+/**
+ * 主进程共享的宠物照顾状态，供桌面动作与提醒结算使用。
+ */
 export default new CareStatus();

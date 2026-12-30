@@ -20,7 +20,14 @@ interface IMarkdown {
   disabled: boolean;
 }
 
-/** 编辑、预览和读图过程中始终复用同一份原文和选区。 */
+/**
+ * 在编辑、预览、格式化和插入图片时共享正文及输入选区。
+ * @param initial 首次打开时使用的 Markdown 原文。
+ * @param previewFirst 是否默认显示预览。
+ * @param disabled 是否禁止编辑和导入图片。
+ * @param onChange 每次修改后接收完整原文的可选回调。
+ * @returns 正文、编辑模式、输入框引用和格式化及图片导入操作。
+ */
 export default function useMarkdown(initial: string, previewFirst: boolean, disabled: boolean, onChange?: (value: string) => void): IMarkdown {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 

@@ -1,4 +1,6 @@
-/** 使用随包图集验证实际提交给 PixiJS 的交错顶点，无需创建图形上下文。 */
+/**
+ * 使用随包图集验证实际提交给 PixiJS 的交错顶点，无需创建图形上下文。
+ */
 import sharp from "sharp";
 
 import assert from "node:assert/strict";

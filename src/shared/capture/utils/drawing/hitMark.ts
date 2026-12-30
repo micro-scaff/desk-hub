@@ -20,7 +20,13 @@ function distance(p: IPoint, a: IPoint, b: IPoint): number {
   return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
 }
 
-/** 在对象局部坐标中判断命中，细笔画保留几像素的点击余量。 */
+/**
+ * 将指针还原到标注的局部坐标，再按笔迹、椭圆或矩形范围检测命中。
+ * @param mark 待检查的图形或水印。
+ * @param point 指针在原图上的位置。
+ * @param margin 给细线和小图形额外保留的点击余量，单位为像素。
+ * @returns 指针落入标注命中范围时为真。
+ */
 export default function hitMark(mark: TAnnotation, point: IPoint, margin = 0): boolean {
   const box = markBounds(mark);
 

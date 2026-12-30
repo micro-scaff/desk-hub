@@ -28,6 +28,12 @@ import ScanOptions from "./components/ScanOptions/ScanOptions";
 import ScanPreview from "./components/ScanPreview/ScanPreview";
 import styles from "./scan.module.css";
 
+/**
+ * 组织多页文档的边界识别、扫描增强、排序和导出。
+ * @param props 扫描工具的页面状态。
+ * @param props.active 当前页面是否接收图片并识别纸张边界。
+ * @returns 包含扫描预览、逐页设置和批量导出的工作区。
+ */
 export default function ScanTool({
   active
 }: { active: boolean }): ReactElement {

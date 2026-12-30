@@ -23,7 +23,10 @@ const mark = {
   ]
 };
 
-/** 检查传给原生 Canvas 的绘制次序，截图内容本身不写入测试文件。 */
+/**
+ * 检查传给原生 Canvas 的绘制次序，截图内容本身不写入测试文件。
+ * @returns 模拟画布上下文与按时间顺序保存的调用记录。
+ */
 function recorder() {
   const calls = [];
 

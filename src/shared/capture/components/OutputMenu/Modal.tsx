@@ -24,6 +24,15 @@ interface IProps {
   children: ReactNode;
 }
 
+/**
+ * 在输出菜单中以内嵌区域或模态对话框承载操作内容。
+ * @param props 容器配置。
+ * @param props.inline 是否嵌入现有面板。
+ * @param props.title 面板标题。
+ * @param props.close 请求关闭的回调。
+ * @param props.children 当前操作的内容。
+ * @returns 带标题和关闭按钮的内容容器。
+ */
 export default function Modal({
   inline, title, close, children
 }: IProps): React.JSX.Element {

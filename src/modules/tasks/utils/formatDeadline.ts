@@ -2,7 +2,11 @@ import i18next from "i18next";
 
 import t from "@/i18";
 
-/** 按本地年月日计算天数差，避免夏令时切换导致一天不足或超过 24 小时。 */
+/**
+ * 按本地年月日换算连续日序号，避免夏令时切换影响天数差。
+ * @param date 要转换的本地时刻。
+ * @returns 以 1970 年 1 月 1 日为零点的日序号。
+ */
 function calendarDay(date: Date): number {
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
 }
@@ -11,7 +15,7 @@ function calendarDay(date: Date): number {
  * 使用当前语言显示相对日期或具体日期，时间沿用本地 24 小时制。
  * @param due 已保存的截止时间。
  * @param now 当前时间戳，单位为毫秒。
- * @returns 本地化的截止日期和时分。
+ * @returns 本地化的截止日期和时分，未设截止时间时返回空字符串。
  */
 export default function formatDeadline(due: string, now: number): string {
   if (!due) {

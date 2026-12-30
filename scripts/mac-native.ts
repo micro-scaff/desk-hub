@@ -10,7 +10,10 @@ import {
   resolve
 } from "node:path";
 
-/** 开发和正式构建共用 Node-API。Windows 构建无需 Apple SDK。 */
+/**
+ * 为 macOS 开发和打包流程准备原生扩展，其他平台跳过编译。
+ * @returns 负责构建原生模块的 Vite 插件。
+ */
 export default function macNative(): Plugin {
   let enabled = false;
 

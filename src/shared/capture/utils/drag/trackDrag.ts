@@ -32,7 +32,21 @@ interface ITracking {
   cancel: () => void;
 }
 
-/** 采样与显示分开。移动期间每个屏幕刷新周期最多绘制一次，松手时同步处理最后一个坐标。 */
+/**
+ * 逐次采集拖动坐标，每帧最多绘制一次预览，松手时立即处理末点。
+ * @param props 当前手势的初始信息、坐标范围和预览提交回调。
+ * @param props.action 按下指针时确定的选区或绘图手势。
+ * @param props.ratio 选区锁定的宽高比，省略时自由调整。
+ * @param props.rect 画布在视口中的矩形，或每次采样时读取矩形的方法。
+ * @param props.bounds 原图的像素边界。
+ * @param props.previewSelection 显示尚未提交的选区。
+ * @param props.previewMark 显示当前的标注草稿。
+ * @param props.select 提交最终选区。
+ * @param props.commit 提交已完成的标注。
+ * @param props.recoverSelection 手势中断或松手坐标异常时是否采用最后一次有效选区。
+ * @param clock 安排和取消预览重绘的动画帧接口，默认使用当前窗口。
+ * @returns 接收指针更新、处理中断和取消待绘帧的操作。
+ */
 export default function trackDrag({
   action, ratio, rect, bounds, previewSelection, previewMark, select, commit, recoverSelection
 }: IDragOptions, clock: Pick<Window, "requestAnimationFrame" | "cancelAnimationFrame"> = window): ITracking {

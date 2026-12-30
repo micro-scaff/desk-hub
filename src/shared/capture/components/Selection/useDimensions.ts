@@ -33,7 +33,16 @@ interface IState {
   lock?: number;
 }
 
-/** 面板内使用草稿，只有“应用”才提交裁剪框和比例。 */
+/**
+ * 面板内使用草稿，只有“应用”才提交裁剪框和比例。
+ * @param props 选区尺寸编辑参数。
+ * @param props.box 当前裁剪框。
+ * @param props.width 原图宽度。
+ * @param props.height 原图高度。
+ * @param props.scales 横纵方向的像素换算比例。
+ * @param props.ratio 当前锁定的宽高比。
+ * @returns 尺寸草稿、锚点、目标选区及编辑操作。
+ */
 export default function useDimensions({
   box, width, height, scales, ratio
 }: IOptions): IState {

@@ -3,7 +3,14 @@ import paperRegions from "./paperRegions";
 import refineCorners from "./refineCorners";
 import validCorners from "./validCorners";
 
-/** 用较暗的通道抑制高饱和度的桌面、印章和其他彩色物体。 */
+/**
+ * 用较暗的通道抑制高饱和度的桌面、印章和其他彩色物体。
+ * @param image 待分析的图像像素。
+ * @param image.width 图像宽度。
+ * @param image.height 图像高度。
+ * @param image.data 按 RGBA 顺序排列的像素数据。
+ * @returns 每个像素的纸张亮度值。
+ */
 function paperTone({
   width, height, data
 }: ImageData): Uint8Array {
@@ -32,7 +39,14 @@ function paperTone({
   return smooth;
 }
 
-/** 沿四边比较纸内与纸外，任意一边缺乏足够的明暗证据就放弃裁剪。 */
+/**
+ * 沿四边比较纸内与纸外，任意一边缺乏足够的明暗证据就放弃裁剪。
+ * @param corners 待评估的四个纸张角点。
+ * @param tone 图像的纸张亮度数据。
+ * @param width 图像宽度。
+ * @param height 图像高度。
+ * @returns 由四边亮度差计算的候选区域得分。
+ */
 function score(corners: TCorners, tone: Uint8Array, width: number, height: number): number {
   const gap = Math.max(2, Math.min(width, height) * 0.012);
 
@@ -112,6 +126,11 @@ function score(corners: TCorners, tone: Uint8Array, width: number, height: numbe
   return Math.sqrt(coverage) * support * (0.8 + 0.2 * contrast / votes);
 }
 
+/**
+ * 比较候选区域四边的明暗差异和面积，选取最可信的纸张轮廓。
+ * @param image 用于边界检测的原图或缩略图。
+ * @returns 顺时针排列的归一化四角，证据不足时返回空值。
+ */
 export default function findPaper(image: ImageData): TCorners | null {
   const {
     width, height

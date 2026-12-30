@@ -96,7 +96,15 @@ async function readPdf(path: string): Promise<Buffer> {
   return pdf;
 }
 
-/** 每次使用独立配置和固定文件名，避免干扰桌面实例，也不会把用户文件名作为命令行参数。 */
+/**
+ * 校验 Word 或 PPT 文件，在独立临时目录和配置下调用内置引擎排版。
+ * @param executable 内置 LibreOffice 可执行文件路径。
+ * @param name 原始文档名，用于校验扩展名和确定转换方式。
+ * @param bytes 原始文档内容。
+ * @param signal 中止写入与转换的取消信号。
+ * @param cache macOS 字体缓存目录，省略时使用本次临时目录。
+ * @returns 已校验文件头与大小的 PDF 字节。
+ */
 export default async function convertOffice(executable: string, name: string, bytes: Uint8Array, signal: AbortSignal, cache?: string): Promise<Uint8Array> {
   signal.throwIfAborted();
   const extension = validate(name, bytes);

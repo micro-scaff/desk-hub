@@ -26,7 +26,14 @@ import unaligned from "./unaligned";
 
 const frameInterval = 100;
 
-/** 首帧来自干净的截图浮层原图。控制条优先避开选区，仅拼接后续帧下方的新内容。 */
+/**
+ * 从框选时的首帧开始连续采样，在已有长图下方追加对齐的新内容。
+ * @param initial 包含目标显示器信息的首帧原图。
+ * @param box 要拼接的原图像素选区。
+ * @param open 按桌面逻辑边界创建控制条的窗口工厂。
+ * @param cancel 整轮截图的外部取消信号。
+ * @returns 完成或超时时返回已拼接的 PNG，取消时返回 undefined。
+ */
 export default async function captureScroll(initial: IScreenImage, box: Rectangle, open: (bounds: Rectangle) => BrowserWindow, cancel: AbortSignal): Promise<Uint8Array | undefined> {
   const {
     display, bytes

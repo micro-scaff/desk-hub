@@ -1,4 +1,8 @@
-/** 列表只处理开头一小段，打开文档时再解析全文和读取图片。 */
+/**
+ * 截取 Markdown 正文开头并简化格式标记，供列表快速显示。
+ * @param text 完整的 Markdown 原文。
+ * @returns 合并空白并带图片占位符的摘要，无有效内容时返回查看提示。
+ */
 export default function markdownSummary(text: string): string {
   const value = text.trimStart().slice(0, 360).
       replaceAll(/!\[[^\]\n]*\]\([^\n)]*\)/g, "〔图片〕").

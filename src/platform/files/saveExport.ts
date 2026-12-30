@@ -104,6 +104,7 @@ async function write(path: string, bytes: Uint8Array): Promise<void> {
  * 在目标目录中完整写入再提交，保留旧文件权限，拒绝同时覆盖同一目标。
  * @param path 用户在保存对话框中确认的目标路径。
  * @param bytes 待保存的二进制内容。
+ * @returns 文件写入并替换成功后完成的任务。
  */
 export default async function saveExport(path: string, bytes: Uint8Array): Promise<void> {
   const key = process.platform === "win32" ? path.toLowerCase() : path;

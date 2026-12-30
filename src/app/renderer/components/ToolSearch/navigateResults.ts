@@ -2,7 +2,13 @@ import type {
   KeyboardEvent as KeyEvent
 } from "react";
 
-/** 根据实际换行位置导航，兼容分类末尾的单个工具和单列收藏列表。 */
+/**
+ * 根据实际换行位置导航，兼容分类末尾的单个工具和单列收藏列表。
+ * @param items 按界面顺序排列的可聚焦项。
+ * @param current 当前获得焦点的元素。
+ * @param key 用于移动焦点的按键。
+ * @returns 应聚焦的目标元素，无法移动时返回 undefined。
+ */
 function nextItem(items: HTMLElement[], current: HTMLElement | null, key: string): HTMLElement | undefined {
   if (key === "Home" || key === "End") {
     return key === "Home" ? items.at(0) : items.at(-1);
@@ -46,7 +52,11 @@ function nextItem(items: HTMLElement[], current: HTMLElement | null, key: string
   return next[rows[start].indexOf(current)] ?? next[0];
 }
 
-/** 工具名和星标均可独立操作，浏览时保持在同一类按钮上。 */
+/**
+ * 工具名和星标均可独立操作，浏览时保持在同一类按钮上。
+ * @param event 工具搜索结果区域收到的键盘事件。
+ * @returns {void} 无返回值。
+ */
 export default function navigateResults(event: KeyEvent<HTMLDialogElement>): void {
   const {
     target, currentTarget, key

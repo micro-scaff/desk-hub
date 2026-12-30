@@ -88,7 +88,12 @@ function parseSettings(input: unknown, mac: boolean): ISettings {
   return prefs;
 }
 
-/** 存档读取可回退默认值，用户主动保存或导入时须明确拒绝无效或冲突的按键。 */
+/**
+ * 存档读取可回退默认值，用户主动保存或导入时须明确拒绝无效或冲突的按键。
+ * @param input 待校验的设置数据。
+ * @param mac 是否使用 macOS 的快捷键规则。
+ * @returns 截图与刷新组合是否有效且互不冲突。
+ */
 parseSettings.validShortcuts = (input: Partial<ISettings> | undefined, mac: boolean): boolean => {
   const capture = normalizeShortcut(input?.shortcut, mac);
 

@@ -3,8 +3,14 @@ import type {
   IPoint
 } from "@/shared/utils/geometry";
 
-/** 锁定比例拖角时以对角点为锚，拖边时以对侧边的中点为锚。
- * 在原图坐标中先约束尺寸，最后只取整一次，避免连续拖拽积累误差。
+/**
+ * 按固定宽高比约束选区，拖角时锚定对角，拖边时锚定对侧边中点。
+ * @param box 新建选区的起点或调整前的矩形。
+ * @param point 当前指针的原图坐标。
+ * @param image 限制选区范围的原图边界。
+ * @param ratio 选区宽度与高度的比值。
+ * @param direction 当前拖动的边或角，省略时从起点新建选区。
+ * @returns 限制在图像内并按像素取整的选区矩形。
  */
 export default function fitAspect(box: IRect | IPoint, point: IPoint, image: IRect, ratio: number, direction?: string): IRect {
   const horizontal = !direction || (/[we]/).test(direction);

@@ -50,7 +50,11 @@ interface IPortrait {
   output: ReturnType<typeof useImageExport>;
 }
 
-/** 仅在原图或换底开关变化时提取人像，调整尺寸和构图直接使用缓存的透明画布。 */
+/**
+ * 缓存解码或抠图结果，调整底色、尺寸和构图时只重绘输出画布。
+ * @param color 首次打开页面时选中的背景色。
+ * @returns 证件照设置、导入与旋转操作、预览状态和导出操作。
+ */
 export function usePortrait(color: string): IPortrait {
   const [
     input,

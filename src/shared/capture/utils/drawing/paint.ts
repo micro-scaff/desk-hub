@@ -11,7 +11,14 @@ import paintEffect from "./paintEffect";
 import paintRegion from "./paintRegion";
 import rotateCanvas from "./rotateCanvas";
 
-/** 预览、撤销后的回放与最终导出均按原图坐标绘制。 */
+/**
+ * 按原图坐标绘制一条标注，供预览、历史回放和导出共用。
+ * @param context 承载标注的二维绘图上下文。
+ * @param shape 当前图形或水印及其旋转和样式设置。
+ * @param source 特效取样使用的已合成画布，默认使用目标画布。
+ * @param base 橡皮擦用于恢复原始像素的底图。
+ * @returns {void} 绘制完成后恢复调用前的画布状态。
+ */
 export default function paint(context: CanvasRenderingContext2D, shape: TAnnotation, source = context.canvas, base?: CanvasImageSource): void {
   const box = markBounds(shape);
 

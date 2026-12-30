@@ -12,7 +12,12 @@ import type {
   IRect
 } from "../geometry";
 
-/** 仅本次运行中显式保存的副本，按选区原点平移标注，图片水印与遮挡另存为本地图像数据。 */
+/**
+ * 将与选区相交的标注平移至副本坐标系，同一画布的图片内容只保存一次。
+ * @param marks 按绘制顺序排列的原图标注。
+ * @param box 要保存的原图选区。
+ * @returns 包含标注和嵌入图片的副本 JSON 文本。
+ */
 function pack(marks: TAnnotation[], box: IRect): string {
   const layers = marks.
       filter(mark => {
@@ -48,6 +53,11 @@ function pack(marks: TAnnotation[], box: IRect): string {
   });
 }
 
+/**
+ * 校验可编辑副本并按编号还原共享的图片水印与遮挡素材。
+ * @param text 保存标注时生成的副本 JSON 文本。
+ * @returns 已恢复图片画布且保留绘制顺序的标注列表。
+ */
 async function unpack(text: string): Promise<TAnnotation[]> {
   const sources: {
     url: string;
@@ -132,6 +142,9 @@ async function unpack(text: string): Promise<TAnnotation[]> {
   return result;
 }
 
+/**
+ * 在截图可编辑副本与标注列表之间转换，同时保存和还原水印、遮挡图片等画布资源。
+ */
 export default {
   pack,
   unpack

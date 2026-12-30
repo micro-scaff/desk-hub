@@ -7,7 +7,12 @@ import type {
 } from "../../types";
 import type IRenameFile from "./IRenameFile";
 
-/** 主进程统一解析规则，替换采用字面量匹配，扩展名始终从原文件取得。 */
+/**
+ * 按字面量替换、前后缀及序号规则生成新名称，保留原扩展名。
+ * @param files 按预览顺序排列的源文件。
+ * @param rule 用户编辑的名称和编号规则。
+ * @returns 与源文件一一对应的新文件名。
+ */
 export default function buildNames(files: IRenameFile[], rule: IRenameRule): string[] {
   const {
     base, prefix, suffix, numbered, start, digits, find, replacement

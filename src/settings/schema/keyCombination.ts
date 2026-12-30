@@ -35,7 +35,13 @@ const names: Record<string, string> = {
 
 type TKey = Pick<KeyboardEvent, "code" | "key" | "metaKey" | "ctrlKey" | "shiftKey" | "altKey">;
 
-/** 优先使用物理键，避免输入法、Shift 和 Option 改变主键。 */
+/**
+ * 优先使用物理键，避免输入法、Shift 和 Option 改变主键。
+ * @param event 本次录制的按键事件。
+ * @param mac 是否采用 macOS 的修饰键名称。
+ * @param fn 原生模块检测到的 Fn 按下状态。
+ * @returns 规范化的快捷键，不支持的组合返回 undefined。
+ */
 export default function keyCombination(event: TKey, mac: boolean, fn: boolean): string | undefined {
   const code = event.code && event.code !== "Unidentified" ? event.code : event.key.replace(/^[a-z]$/u, letter => {
     return letter.toUpperCase();

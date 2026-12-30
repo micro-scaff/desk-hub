@@ -1,3 +1,6 @@
+/**
+ * 跨截图会话保存的调色板、常用笔尖和各类画笔样式。
+ */
 interface IPreferences {
   name: string;
   colors: string[];

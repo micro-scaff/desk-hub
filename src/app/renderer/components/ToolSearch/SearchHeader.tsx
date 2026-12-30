@@ -15,6 +15,16 @@ interface IProps {
   close: () => void;
 }
 
+/**
+ * 展示工具搜索框，并在没有关键词时提示唤起快捷键。
+ * @param props 搜索栏状态和操作。
+ * @param props.shortcut 唤起工具库的快捷键文案。
+ * @param props.query 当前搜索词。
+ * @param props.manage 是否仅搜索已收藏的工具。
+ * @param props.setQuery 更新搜索词的回调。
+ * @param props.close 关闭工具库的回调。
+ * @returns 工具库顶部的搜索栏。
+ */
 export default function SearchHeader({
   shortcut, query, manage, setQuery, close
 }: IProps): React.JSX.Element {

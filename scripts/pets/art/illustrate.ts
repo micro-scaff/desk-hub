@@ -23,8 +23,10 @@ export default function illustrate(kind: IAvatarProps["kind"], rig: IArt): void 
     case "dog": {
       body(rig);
       head(rig);
-      face(rig);
+
+      // 碗沿遮住下巴，舌尖和口鼻在碗沿上方，舔食时才能碰到粮粒。
       toys(rig);
+      face(rig);
 
       break;
     }

@@ -1,4 +1,6 @@
-/** 检查宠物跑动边界、转向及连续互动时的动画生命周期。 */
+/**
+ * 检查宠物跑动边界、转向及连续互动时的动画生命周期。
+ */
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -6,6 +8,8 @@ import initialPosition from "@/modules/pets/desktop/initialPosition";
 import planQuiet from "@/modules/pets/desktop/planQuiet";
 import planRun from "@/modules/pets/desktop/planRun";
 import startRoaming from "@/modules/pets/desktop/startRoaming";
+import watchRoamingMode from "@/modules/pets/desktop/watchRoamingMode";
+import stride from "@/modules/pets/species/small/stride";
 import kinds from "@/shared/avatar/kinds";
 
 test("各物种初始位置错开、安静模式沿本行往返，狭窄工作区内也不越界", () => {
@@ -107,11 +111,34 @@ function fixture(t) {
       clearTimeout
     }
   });
+  const observers = new Set();
+
+  class Observer {
+    constructor(callback) {
+      this.onResize = callback;
+    }
+
+    observe() {
+      observers.add(this.onResize);
+    }
+
+    disconnect() {
+      observers.delete(this.onResize);
+    }
+  }
+  Object.assign(window, {
+    ResizeObserver: Observer
+  });
   t.after(() => {
     delete globalThis.window;
   });
   const movement = {
     playState: "running",
+    currentTime: 0,
+    effect: {
+      setKeyframes: t.mock.fn(),
+      updateTiming: t.mock.fn()
+    },
 
     /**
      * 模拟暂停当前位移动画。
@@ -142,9 +169,236 @@ function fixture(t) {
 
   return {
     element,
+    observers,
     movement
   };
 }
+
+test("切换模式和系统减少动态保留拖放位置、在途位置与剩余照顾反馈", t => {
+  const {
+    element, movement, observers
+  } = fixture(t);
+
+  const preference = Object.assign(new EventTarget(), {
+    matches: false
+  });
+
+  Object.assign(window, {
+    matchMedia: () => {
+      return preference;
+    }
+  });
+  t.mock.method(performance, "now", () => {
+    return 0;
+  });
+  t.mock.method(Math, "random", () => {
+    return 0.5;
+  });
+
+  const update = t.mock.fn();
+
+  const controller = startRoaming(element, "rabbit", update, "fixed");
+
+  controller.drag({
+    x: 0.25,
+    y: 0.75
+  });
+  controller.drop();
+  const start = element.style.transform;
+
+  controller.setMode("quiet");
+  assert.equal(element.style.transform, start);
+  const release = watchRoamingMode(controller, "active");
+
+  const [
+    frames,
+    timing
+  ] = element.animate.mock.calls[0].arguments;
+
+  assert.equal(frames[0].transform, start);
+  movement.currentTime = timing.duration * frames[6].offset;
+  controller.react("play", 1000);
+  t.mock.timers.tick(400);
+  preference.matches = true;
+  preference.dispatchEvent(new Event("change"));
+  assert.equal(observers.size, 0);
+  assert.equal(element.style.transform, frames[6].transform);
+  assert.equal(update.mock.calls.at(-1).arguments[0].pose, "play");
+  t.mock.timers.tick(600);
+  assert.equal(update.mock.calls.at(-1).arguments[0].pose, "idle");
+  preference.matches = false;
+  preference.dispatchEvent(new Event("change"));
+  assert.equal(element.animate.mock.calls[1].arguments[0][0].transform, frames[6].transform);
+  release();
+  controller.stop();
+  assert.equal(observers.size, 0);
+});
+
+test("跑动暂停后调整桌宠大小与工作区比例，当前位置和步态相位不跳变", t => {
+  const {
+    element, movement, observers
+  } = fixture(t);
+
+  const update = t.mock.fn();
+
+  const controller = startRoaming(element, "turtle", update, "active");
+
+  const [
+    frames,
+    timing
+  ] = element.animate.mock.calls[0].arguments;
+
+  const [
+    {
+      gait
+    }
+  ] = update.mock.calls.at(-1).arguments;
+
+  movement.currentTime = frames[4].offset * timing.duration;
+  const phase = gait.phase();
+
+  const {
+    period
+  } = gait;
+
+  controller.hover(true);
+  Object.assign(window, {
+    innerHeight: 600
+  });
+  element.offsetWidth = 260;
+  element.offsetHeight = 260;
+
+  for (const resize of observers) {
+    resize();
+  }
+
+  const [
+    next
+  ] = movement.effect.setKeyframes.mock.calls[0].arguments;
+
+  const [
+    {
+      duration
+    }
+  ] = movement.effect.updateTiming.mock.calls[0].arguments;
+
+  assert.ok(Math.abs(movement.currentTime - duration * next[4].offset) < 1e-6);
+  assert.equal(movement.playState, "paused");
+  assert.ok(Math.abs(gait.phase() - phase) < 1e-6);
+  assert.ok(gait.period > period);
+  controller.hover(false);
+  assert.equal(movement.playState, "running");
+  movement.currentTime += gait.period;
+  assert.ok(Math.abs(gait.phase() - phase - 2 * Math.PI) < 1e-6);
+  controller.drag({
+    x: 0.5,
+    y: 0.5
+  });
+  assert.equal(observers.size, 0);
+  controller.stop();
+});
+
+test("右键直线路线中途改变显示大小，每走新画幅的六成仍对应一整步", t => {
+  const {
+    element, movement, observers
+  } = fixture(t);
+
+  const update = t.mock.fn();
+
+  const controller = startRoaming(element, "cat", update, "active");
+
+  element.getBoundingClientRect = () => {
+    return {
+      left: 0,
+      top: 0
+    };
+  };
+
+  controller.moveTo({
+    x: 1440,
+    y: 0
+  });
+  const [
+    {
+      gait
+    }
+  ] = update.mock.calls.at(-1).arguments;
+
+  movement.currentTime = 2000;
+  const phase = gait.phase();
+
+  element.offsetWidth = 240;
+  element.offsetHeight = 240;
+
+  for (const resize of observers) {
+    resize();
+  }
+
+  const [
+    {
+      duration
+    }
+  ] = movement.effect.updateTiming.mock.calls[0].arguments;
+
+  // 水平路程为 1440 - 240 像素，前进 144 像素对应一个完整步态周期。
+  movement.currentTime += duration * 144 / 1200;
+  assert.ok(Math.abs(gait.phase() - phase - 2 * Math.PI) < 1e-6);
+  controller.stop();
+});
+
+test("短足宠物在快速行走中放大，四脚继续原来的支撑和回摆", t => {
+  const {
+    element, movement, observers
+  } = fixture(t);
+
+  const update = t.mock.fn();
+
+  const controller = startRoaming(element, "hamster", update, "active");
+
+  element.getBoundingClientRect = () => {
+    return {
+      left: 0,
+      top: 0
+    };
+  };
+
+  controller.moveTo({
+    x: 1440,
+    y: 0
+  });
+  const [
+    {
+      gait
+    }
+  ] = update.mock.calls.at(-1).arguments;
+
+  movement.currentTime = 1370;
+  const input = {
+    kind: "hamster",
+    gait
+  };
+
+  const before = stride(input, 0);
+
+  element.offsetWidth = 320;
+  element.offsetHeight = 320;
+
+  for (const resize of observers) {
+    resize();
+  }
+
+  assert.ok(gait.period > gait.initialPeriod);
+  const after = stride(input, 0);
+
+  for (const [
+    key,
+    value
+  ] of Object.entries(before)) {
+    assert.ok(Math.abs(value - after[key]) < 1e-6, key);
+  }
+
+  controller.stop();
+});
 
 test("连续互动暂停同一段动画，从原处恢复，回家后取消下一次出发", t => {
   const {

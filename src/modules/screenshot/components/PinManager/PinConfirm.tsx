@@ -16,7 +16,15 @@ interface IProps {
   apply: () => void;
 }
 
-/** 原按钮切换为取消，连续点击或重复按回车不会误执行破坏性操作。 */
+/**
+ * 将原操作按钮切换为取消，避免连续点击或按回车误确认。
+ * @param props 提示文案和确认动作。
+ * @param props.label 发起操作的按钮文字。
+ * @param props.message 确认前展示的操作说明。
+ * @param props.confirm 最终确认按钮的文字。
+ * @param props.apply 确认后执行的操作。
+ * @returns 带二次确认的操作控件。
+ */
 export default function PinConfirm({
   label, message, confirm, apply
 }: IProps): React.JSX.Element {

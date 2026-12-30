@@ -5,6 +5,7 @@ type TWebGl = WebGLRenderingContext | WebGL2RenderingContext;
  * @param gl 宿主画布使用的 WebGL 上下文。
  * @param resources 仍存活的资源及其所属上下文。
  * @param failProgram 是否模拟程序创建失败。
+ * @returns {void} 无返回值。
  */
 export default function track(gl: TWebGl, resources: Map<object, TWebGl>, failProgram: () => boolean): void {
   function watch<T extends object, A extends number[]>(type: string, create: (...args: A) => T | null, release: (resource: T | null) => void): void {

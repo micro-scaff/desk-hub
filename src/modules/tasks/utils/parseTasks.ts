@@ -2,7 +2,11 @@ import type {
   ITask
 } from "../types";
 
-/** 缺失存档视为首次使用，结构错误时保留原文件并阻止继续保存。 */
+/**
+ * 校验待办存档，结构损坏时中止读取以防后续覆盖。
+ * @param value 从本机或迁移文件读取的待办数据。
+ * @returns 校验通过的待办列表，缺少存档时返回空列表。
+ */
 export default function parseTasks(value: unknown): ITask[] {
   if (value === null) {
     return [];

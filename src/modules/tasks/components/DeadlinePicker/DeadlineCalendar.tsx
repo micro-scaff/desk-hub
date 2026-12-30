@@ -1,11 +1,4 @@
-import {
-  useLayoutEffect,
-  useRef
-} from "react";
-import type {
-  JSX,
-  KeyboardEvent
-} from "react";
+import * as React from "react";
 
 import {
   ChevronLeft,
@@ -49,13 +42,21 @@ function allowed(day: string): boolean {
   return day >= "0001-01-01" && day <= "9999-12-31";
 }
 
+/**
+ * 选择待办截止日期，支持按键移动和切换月份。
+ * @param props 所选日期、当前时刻及日期变更操作。
+ * @param props.value 当前选中的 YYYY-MM-DD 日期。
+ * @param props.now 用于标记本地今天的毫秒时间戳。
+ * @param props.change 选中日期后接收新日期的回调。
+ * @returns 带月份导航的日期网格。
+ */
 export default function DeadlineCalendar({
   value, now, change
-}: IProps): JSX.Element {
-  const selectedRef = useRef<HTMLButtonElement>(null);
+}: IProps): React.JSX.Element {
+  const selectedRef = React.useRef<HTMLButtonElement>(null);
 
   // 展开即定位到当前日期，随后只在按方向键翻页时跟随选中项。
-  const movingRef = useRef(true);
+  const movingRef = React.useRef(true);
 
   const month = value.slice(0, 7);
 
@@ -71,7 +72,7 @@ export default function DeadlineCalendar({
     return offsetDay(first, index - leading);
   });
 
-  useLayoutEffect(() => {
+  React.useLayoutEffect(() => {
     if (!movingRef.current) {
       return;
     }
@@ -82,7 +83,7 @@ export default function DeadlineCalendar({
     value
   ]);
 
-  function move(event: KeyboardEvent<HTMLButtonElement>): void {
+  function move(event: React.KeyboardEvent<HTMLButtonElement>): void {
     if (event.altKey || event.ctrlKey || event.metaKey) {
       return;
     }

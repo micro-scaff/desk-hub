@@ -25,8 +25,17 @@ function bindings(): IMacFn {
 
 const ids = new Map<string, number>();
 
-/** Electron 不识别 Fn，绝不将带 Fn 的快捷键交给它解析为普通按键。 */
+/**
+ * 统一管理全局截图快捷键，含 Fn 的组合由 macOS 原生模块处理。
+ */
 const captureShortcut = {
+
+  /**
+   * 按组合键选择原生模块或 Electron 注册截图快捷键。
+   * @param key 规范化后的快捷键组合。
+   * @param capture 按键命中时发起截图的回调。
+   * @returns 快捷键是否成功注册。
+   */
   register(key: string, capture: () => Promise<void>): boolean {
     if (!key.startsWith("Fn+")) {
       return globalShortcut.register(key, capture);
@@ -46,6 +55,12 @@ const captureShortcut = {
 
     return true;
   },
+
+  /**
+   * 通过对应的注册渠道释放指定截图快捷键。
+   * @param key 要注销的快捷键组合。
+   * @returns {void} 无返回值。
+   */
   unregister(key: string): void {
     const id = ids.get(key);
 
@@ -56,6 +71,11 @@ const captureShortcut = {
       globalShortcut.unregister(key);
     }
   },
+
+  /**
+   * 在应用退出前注销原生 Fn 组合与 Electron 全局快捷键。
+   * @returns {void} 无返回值。
+   */
   unregisterAll(): void {
     for (const key of ids.keys()) {
       captureShortcut.unregister(key);
@@ -63,6 +83,11 @@ const captureShortcut = {
 
     globalShortcut.unregisterAll();
   },
+
+  /**
+   * 向原生模块查询 Fn 键状态。
+   * @returns Fn 是否按下，无法读取时返回 false。
+   */
   fnPressed(): boolean {
     try {
       return bindings().fnPressed();

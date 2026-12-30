@@ -10,7 +10,11 @@ import type {
 
 import type ISettings from "./ISettings";
 
-/** 每次生成独立副本，解析本地设置时不会改写公共默认值。 */
+/**
+ * 每次生成独立副本，解析本地设置时不会改写公共默认值。
+ * @param mac 是否按 macOS 规则设置默认值。
+ * @returns 一份独立的应用默认设置。
+ */
 function defaultSettings(mac: boolean): ISettings {
   return {
     appearance: {
@@ -34,7 +38,11 @@ function defaultSettings(mac: boolean): ISettings {
   };
 }
 
-/** 旧版可能已用 F5 唤起全局截图，保留该快捷键，避免刷新被全局注册抢占。 */
+/**
+ * 旧版可能已用 F5 唤起全局截图，保留该快捷键，避免刷新被全局注册抢占。
+ * @param shortcut 已配置的全局截图快捷键。
+ * @returns 避开截图快捷键的默认刷新按键。
+ */
 defaultSettings.refreshShortcut = (shortcut?: string): string => {
   return shortcut === "F5" ? "F6" : "F5";
 };

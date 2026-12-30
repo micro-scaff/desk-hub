@@ -13,6 +13,12 @@ import webLink from "@/shared/contracts/capture/webLink";
 import type ICodeResult from "../../utils/output/ICodeResult";
 import styles from "./OutputMenu.module.css";
 
+/**
+ * 识别当前画布中的条码和二维码并列出可操作的结果。
+ * @param props 识码输入。
+ * @param props.source 待识别的选区画布。
+ * @returns 识别结果列表或处理提示。
+ */
 export default function CodeResults({
   source
 }: { source: HTMLCanvasElement }): React.JSX.Element {

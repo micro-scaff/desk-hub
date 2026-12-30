@@ -1,5 +1,12 @@
 import type TAnnotation from "./TAnnotation";
 
+/**
+ * 按相同位移平移标注点列、放大镜取样中心或水印范围。
+ * @param mark 要平移的原始标注。
+ * @param dx 原图上的水平像素位移。
+ * @param dy 原图上的垂直像素位移。
+ * @returns 平移后的标注副本。
+ */
 export default function translateMark(mark: TAnnotation, dx: number, dy: number): TAnnotation {
   if (mark.tool === "watermark") {
     return {

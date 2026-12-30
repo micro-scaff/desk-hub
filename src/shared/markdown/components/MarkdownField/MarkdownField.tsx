@@ -1,8 +1,7 @@
 import i18next from "i18next";
 import {
   ImagePlus,
-  UploadCloud,
-  X
+  UploadCloud
 } from "lucide-react";
 
 import t from "@/i18";
@@ -10,8 +9,8 @@ import t from "@/i18";
 import type useMarkdown from "../../hooks/useMarkdown";
 import MarkdownPreview from "../MarkdownPreview/MarkdownPreview";
 import FormatButtons from "./FormatButtons";
+import ImageNotice from "./ImageNotice";
 import styles from "./MarkdownField.module.css";
-import notice from "./ImageNotice.module.css";
 
 interface IFieldProps extends ReturnType<typeof useMarkdown> {
   label: string;
@@ -20,6 +19,24 @@ interface IFieldProps extends ReturnType<typeof useMarkdown> {
   action?: React.ReactNode;
 }
 
+/**
+ * 编辑和预览 Markdown 正文，支持插入图片和设置选区格式。
+ * @param props 正文内容、编辑状态及工具栏设置。
+ * @param props.text 当前 Markdown 原文。
+ * @param props.setText 更新正文内容。
+ * @param props.preview 是否显示预览。
+ * @param props.setPreview 切换编辑与预览模式。
+ * @param props.textareaRef 正文输入框引用。
+ * @param props.pickerRef 图片选择框引用。
+ * @param props.images 图片导入状态及粘贴、拖放和文件选择操作。
+ * @param props.format 为当前选区应用 Markdown 格式。
+ * @param props.disabled 是否禁止编辑及切换模式。
+ * @param props.label 字段名称及无障碍标签。
+ * @param props.placeholder 正文为空时的输入提示。
+ * @param props.compact 是否省略标题和部分按钮文字。
+ * @param props.action 工具栏末尾的可选操作。
+ * @returns 含图片导入状态和预览的正文编辑区。
+ */
 export default function MarkdownField({
   text, setText, preview, setPreview, textareaRef, pickerRef, images, format, disabled, label, placeholder, compact, action
 }: IFieldProps): React.JSX.Element {
@@ -170,28 +187,11 @@ export default function MarkdownField({
       </div>
 
       {error && (
-        <small
-          className={notice.message}
-          data-compact={compact}
-          role="alert">
-          <span title={error}>
-            {error}
-          </span>
-
-          <button
-            type="button"
-            aria-label={t("common:dismissImageError")}
-            onClick={() => {
-              images.dismiss();
-              const target = preview ? textareaRef.current?.parentElement?.querySelector("article") : textareaRef.current;
-
-              target?.focus();
-            }}>
-            <X
-              size={14}
-              aria-hidden />
-          </button>
-        </small>
+        <ImageNotice
+          images={images}
+          preview={preview}
+          textareaRef={textareaRef}
+          compact={compact} />
       )}
     </div>
   );

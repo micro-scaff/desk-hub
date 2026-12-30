@@ -29,7 +29,14 @@ interface IImages {
   onDrop: DragEventHandler<HTMLDivElement>;
 }
 
-/** 同一编辑器只接收一个导入批次。卸载后停止读取后续图片，不把旧结果插入新的文档。 */
+/**
+ * 管理编辑器的图片导入批次，在组件卸载后停止读取和插入。
+ * @param props 图片插入目标及交互状态。
+ * @param props.textareaRef 接收图片标记的正文输入框引用。
+ * @param props.onInsert 将成功导入的图片标记插入正文。
+ * @param props.disabled 是否暂停接收新图片。
+ * @returns 导入和拖动状态、错误提示以及文件选择、粘贴和拖放处理方法。
+ */
 export default function useMarkdownImages({
   textareaRef, onInsert, disabled
 }: IOptions): IImages {

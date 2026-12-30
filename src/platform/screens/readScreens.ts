@@ -11,7 +11,13 @@ import combineSignals from "./combineSignals";
 import type IScreenImage from "./IScreenImage";
 import overlayBitmap from "./overlayBitmap";
 
-/** 按物理像素尺寸读取各屏幕原图，并用显示器编号匹配采集结果。 */
+/**
+ * 按物理像素尺寸读取各屏幕原图，并用显示器编号匹配采集结果。
+ * @param signal 当前采集任务的取消信号。
+ * @param displayId 指定屏幕的编号，省略时读取全部屏幕。
+ * @param preview 是否优先使用快速预览位图。
+ * @returns 按显示器匹配的图像和屏幕信息。
+ */
 async function collectScreens(signal: AbortSignal, displayId?: number, preview = false): Promise<IScreenImage[]> {
   const all = screen.getAllDisplays();
 
@@ -78,7 +84,13 @@ async function collectScreens(signal: AbortSignal, displayId?: number, preview =
   }));
 }
 
-/** 屏幕采集最多等待 15 秒，退出应用或显示器变化时提前结束。 */
+/**
+ * 屏幕采集最多等待 15 秒，退出应用或显示器变化时提前结束。
+ * @param cancel 外部请求取消本次采集的信号。
+ * @param displayId 目标显示器编号，省略时读取全部显示器。
+ * @param preview 是否优先使用适合快速预览的位图。
+ * @returns 与目标显示器逐一对应的屏幕图像。
+ */
 export default async function readScreens(cancel: AbortSignal, displayId?: number, preview = false): Promise<IScreenImage[]> {
   cancel.throwIfAborted();
   const controller = new AbortController();

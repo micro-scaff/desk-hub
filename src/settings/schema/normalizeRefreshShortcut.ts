@@ -12,7 +12,12 @@ const reserved = new Set([
   ...shortcutKeys.媒体
 ]);
 
-/** 刷新在浮层内匹配键盘事件，不能依赖主窗口的原生 Fn 检测。 */
+/**
+ * 刷新在浮层内匹配键盘事件，不能依赖主窗口的原生 Fn 检测。
+ * @param input 待解析的刷新快捷键。
+ * @param mac 是否按 macOS 规则识别修饰键。
+ * @returns 浮层能匹配的组合，不支持时返回 undefined。
+ */
 export default function normalizeRefreshShortcut(input: unknown, mac: boolean): string | undefined {
   const shortcut = normalizeShortcut(input, mac);
 

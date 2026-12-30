@@ -23,6 +23,17 @@ interface IProps {
   settings: () => void;
 }
 
+/**
+ * 在工具库中列出分类、工具数量和设置入口。
+ * @param props 分类导航配置。
+ * @param props.groups 按工具类别分组的列表。
+ * @param props.visible 可见工具总数。
+ * @param props.saved 可见收藏数量。
+ * @param props.category 当前选中的分类。
+ * @param props.choose 切换分类的回调。
+ * @param props.settings 打开工具设置的回调。
+ * @returns 工具库分类导航。
+ */
 export default function Categories({
   groups, visible, saved, category, choose, settings
 }: IProps): React.JSX.Element {

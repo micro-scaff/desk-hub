@@ -16,7 +16,13 @@ interface ILinkProps {
   children: ReactNode;
 }
 
-/** 展示实际地址，用户确认后才交给默认浏览器。 */
+/**
+ * 展示实际网页地址，用户确认后交由默认浏览器打开。
+ * @param props 链接目标及可见内容。
+ * @param props.href Markdown 中的链接地址。
+ * @param props.children 链接文字及其行内格式。
+ * @returns 带确认操作的链接，地址无效时仅返回链接内容。
+ */
 export default function MarkdownLink({
   href, children
 }: ILinkProps): ReactNode {

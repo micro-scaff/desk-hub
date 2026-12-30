@@ -82,22 +82,36 @@ export default function pose(input: IAvatarProps, time: number): Record<string, 
 
       const swallow = Math.max(0, (0.78 - m.nod) / 0.21);
 
+      // 先看向下一口，鼻尖随后移到碗里相邻的粮粒上，吞咽时回正。
+      const sweep = Math.PI * time / 1.6;
+
+      const search = Math.cos(sweep) * (1 - swallow);
+
       // 舔到食物时合眼，抬头吞咽后再睁开。
       const open = Math.max(0, 1 - 1.6 * m.lick - 1.25 * swallow);
 
       return {
         ParamFeed: 1,
         ParamHeadY: -5 + 54 * m.nod + input.stage * 2.5,
-        ParamHeadX: -2,
+        ParamHeadX: -2 + 5 * search,
         ParamHeadScale: 0.91,
+        ParamAngleX: 0.2 * search,
         ParamAngleY: 0.82 * m.nod,
+        ParamAngleZ: -2 * search,
         ParamPitch: 4 * m.nod,
         ParamBreath: swallow,
+
+        // 两只前掌分落碗的两侧，后脚收进腹下。
+        ParamStepFL: -34,
+        ParamStepFR: 41,
+        ParamStepHL: 15,
+        ParamStepHR: -9,
         ParamMouthOpenY: (dog ? 0.95 : 0.75) * m.lick,
         ParamTongue: m.lick,
         ParamSmile: 0.5,
         ParamEarL: 0.34 * m.lick - 0.3 * swallow,
         ParamEarR: 0.29 * m.lick - (dog ? 0.23 : 0) * swallow,
+        ParamEyeBallX: 0.72 * Math.cos(sweep + 0.32),
         ParamEyeBallY: 0.75,
         ParamEyeLOpen: open,
         ParamEyeROpen: open,
@@ -109,7 +123,8 @@ export default function pose(input: IAvatarProps, time: number): Record<string, 
 
       const jump = time % 1;
 
-      const reach = Math.sin(Math.PI * Math.min(1, Math.max(0, (jump - 0.16) / 0.52))) ** 2;
+      // 伸爪后短暂停在触球位置，腕部稍迟回收，低帧率下也能看到接触。
+      const reach = 1 - Math.cos(Math.PI * Math.min(1, Math.max(0, (jump - 0.16) / 0.52))) ** 4;
 
       // 球在伸爪顶点折返，落地后沿第二段抛物线弹回。
       const ball = (jump + 0.58) % 1;
@@ -128,9 +143,9 @@ export default function pose(input: IAvatarProps, time: number): Record<string, 
         ParamAngleZ: 5 * Math.sin(beat),
         ParamHeadScale: 0.94,
         ParamBob: 9 * m.crouch,
-        ParamStepFR: 39 * reach,
+        ParamStepFR: (dog ? 39 : 40) * reach,
         ParamLiftFR: 39 * reach,
-        ParamTiltFR: 47 * reach,
+        ParamTiltFR: (47 + 9 * Math.sin(beat - 2.64)) * reach,
         ParamLiftFL: 8 * m.hop,
         ParamLiftHL: 5 * m.hop,
         ParamLiftHR: 4 * m.hop,
@@ -140,7 +155,7 @@ export default function pose(input: IAvatarProps, time: number): Record<string, 
         ParamTiltHR: 18 * m.hop,
         ParamEyeBallX: 0.96 - 0.17 * height,
         ParamEyeBallY: 0.91 - 0.86 * height,
-        ParamBallX: 0.58 + 0.42 * Math.sin(ball * Math.PI),
+        ParamBallX: 0.58 + 0.42 * Math.sin(ball * Math.PI) ** 2,
         ParamBallY: height * (dog ? 0.85 : 0.81),
         ParamSmile: 1,
         ParamEarL: -(dog ? 0.69 : 0.35) * m.hop + 0.32 * m.crouch,

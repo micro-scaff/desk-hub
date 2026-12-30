@@ -1,4 +1,6 @@
-/** 核对 Pixi 网格收到的关节参数及其与桌面位移时钟的配合。 */
+/**
+ * 核对 Pixi 网格收到的关节参数及其与桌面位移时钟的配合。
+ */
 import assert from "node:assert/strict";
 import test from "node:test";
 

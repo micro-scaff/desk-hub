@@ -2,6 +2,12 @@ import type IShape from "./IShape";
 import textMetrics from "./textMetrics";
 import markBounds from "./markBounds";
 
+/**
+ * 绘制多行文字或序号圆标，根据圆标底色选择数字颜色。
+ * @param context 已设置当前笔触样式的绘图上下文。
+ * @param shape 带起点、字号和文字或编号的标注。
+ * @returns {void} 将文字、背景或序号绘制到当前画布。
+ */
 export default function paintLabel(context: CanvasRenderingContext2D, shape: IShape): void {
   const [
     {

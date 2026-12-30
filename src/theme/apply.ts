@@ -30,6 +30,11 @@ function updatePalette(): void {
 
 system.addEventListener("change", updatePalette);
 
+/**
+ * 将主题模式、侧栏显示方式和主题配色应用到当前页面。
+ * @param appearance 要生效的应用外观设置。
+ * @returns {void} 无返回值。
+ */
 export function applyTheme(appearance: typeof defaultAppearance): void {
   const root = document.documentElement;
 

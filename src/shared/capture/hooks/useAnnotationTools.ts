@@ -17,6 +17,16 @@ import useDrawingPreferences from "./useDrawingPreferences";
 
 type TInput = Pick<IToolPickerProps, "marks" | "replace" | "commit" | "setNotice">;
 
+/**
+ * 协调工具切换、样式变更与选中标注的编辑。
+ * @param props 标注数据及提交操作。
+ * @param props.marks 当前所有标注。
+ * @param props.replace 替换整组标注的回调。
+ * @param props.commit 追加单个标注的回调。
+ * @param props.setNotice 显示操作提示的回调。
+ * @param initialTool 初始绘制工具，默认用于选择裁剪范围。
+ * @returns 工具栏与画板共用的状态和操作。
+ */
 export default function useAnnotationTools(
     {
       marks, replace, commit, setNotice

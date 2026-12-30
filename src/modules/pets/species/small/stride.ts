@@ -15,8 +15,8 @@ export default function stride(input: IAvatarProps, time: number): Record<string
 
   const strideLength = hop ? (rabbit ? .82 : .69) : (input.kind === "hamster" ? .34 : .42);
 
-  // 快速横穿桌面时增大短腿的步幅，让一轮至少持续约 0.21 秒，避免低帧率下看不清抬脚。
-  const scale = route ? Math.max(strideLength, Math.min(.66, 210 / route.period)) : strideLength;
+  // 以出发速度选取约 0.21 秒以上的短足步幅。缩放途中仅改变步频，避免切换支撑脚。
+  const scale = route ? Math.max(strideLength, Math.min(.66, 210 / (route.initialPeriod ?? route.period))) : strideLength;
 
   const cycle = route ? route.phase() / (2 * Math.PI * scale) : time / (hop ? .62 : .355);
 
@@ -36,7 +36,7 @@ export default function stride(input: IAvatarProps, time: number): Record<string
     ParamBob: land * 5 + beat * (hop ? 3 : 1.8),
     ParamPitch: hop ? 8 * beat : 2 * Math.sin(angle),
     ParamHeadX: Math.sin(angle) * 1.1,
-    ParamHeadY: land * 5 + (hop ? 4 : 2) * beat,
+    ParamHeadY: hop ? land * 5 + 4 * beat : 12 + 2 * beat,
     ParamAngleZ: (hop ? 6 : 2) * beat,
     ParamAngleX: .96,
     ParamEyeBallX: .67,

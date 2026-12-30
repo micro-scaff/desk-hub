@@ -19,6 +19,13 @@ interface IProps {
   notice: (value: string) => void;
 }
 
+/**
+ * 按卡片类型展示并编辑文本或颜色贴图。
+ * @param props 卡片内容与操作反馈。
+ * @param props.card 当前贴图的类型和文字值。
+ * @param props.notice 显示操作结果或错误提示。
+ * @returns 可直接编辑的贴图卡片。
+ */
 export default function PinCard({
   card, notice
 }: IProps): JSX.Element {

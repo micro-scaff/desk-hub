@@ -28,7 +28,12 @@ interface IPlan {
   take: (ticket: string) => IChange;
 }
 
-/** 只允许提交本批次最后一次核对的名称。取消或较新的预览会使迟到的结果也失效。 */
+/**
+ * 为本批次维护一次性提交凭据，取消或再次预览后使旧结果失效。
+ * @param files 按预览顺序排列的源文件及其身份标识。
+ * @param previous 上次提交前对应的文件名，缺省时不允许撤销。
+ * @returns 生成预览、取消核对和凭据校验后取出计划的方法。
+ */
 export default function createRenamePlan(files: IRenameFile[], previous?: string[]): IPlan {
   let version = 0;
 

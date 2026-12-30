@@ -8,7 +8,10 @@ interface IEditorNotice {
   setNotice: (message: string) => void;
 }
 
-/** 统一管理编辑器的短提示，切换图片或提示内容时清理旧定时器。 */
+/**
+ * 统一管理编辑器的短提示，切换图片或提示内容时清理旧定时器。
+ * @returns 当前提示内容及更新方法。
+ */
 export default function useEditorNotice(): IEditorNotice {
   const [
     notice,

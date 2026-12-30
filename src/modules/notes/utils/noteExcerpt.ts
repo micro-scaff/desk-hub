@@ -1,6 +1,11 @@
 import markdownSummary from "@/shared/markdown/utils/markdownSummary";
 
-/** 默认只显示摘要，搜索仍覆盖原文全文，包括长便签末尾和图片文件名。 */
+/**
+ * 提取便签摘要，关键词落在开头摘要以外时改为截取命中位置附近的正文。
+ * @param text 完整的便签 Markdown 原文。
+ * @param keyword 已去除首尾空白并转为小写的搜索词。
+ * @returns 用于列表的摘要，搜索未命中时返回空字符串。
+ */
 export default function noteExcerpt(text: string, keyword: string): string {
   if (!text.trim()) {
     return keyword ? "" : "空白便签";

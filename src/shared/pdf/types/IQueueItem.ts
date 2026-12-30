@@ -1,4 +1,6 @@
-/** 独立编号允许把同一份文件连续插入多次，排序和移除时也能区分它们。 */
+/**
+ * 图片或 PDF 在导出队列中的独立条目，保留文件、总页数和手动旋转信息。
+ */
 interface IQueueItem {
   turns?: number;
   pageTurns?: Record<number, number>;

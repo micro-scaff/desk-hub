@@ -23,7 +23,11 @@ interface IPool {
   waitForActivation: (id: number) => Promise<void> | undefined;
 }
 
-/** 只预加载空白浮层。每个窗口只参加一次截图，不在空闲时读取屏幕或保留上次的画面。 */
+/**
+ * 预加载一次性空白浮层，待命时不取屏，也不保留上次的画面。
+ * @param create 按屏幕逻辑边界创建隐藏窗口的工厂。
+ * @returns 按显示器准备、领取和释放浮层的窗口池。
+ */
 export default function overlayPool(create: (bounds: Rectangle) => BrowserWindow): IPool {
   const idle = new Map<number, ISlot>();
 

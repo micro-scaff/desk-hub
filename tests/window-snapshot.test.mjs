@@ -1,4 +1,6 @@
-/** 所有窗口和图像均为合成数据，不调用系统桌面枚举接口。 */
+/**
+ * 所有窗口和图像均为合成数据，不调用系统桌面枚举接口。
+ */
 import assert from "node:assert/strict";
 import {
   registerHooks

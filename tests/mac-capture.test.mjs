@@ -1,4 +1,6 @@
-/** 只使用合成 BGRA 像素，原生与 Electron 两条取屏路径都不接触测试机桌面。 */
+/**
+ * 只使用合成 BGRA 像素，原生与 Electron 两条取屏路径都不接触测试机桌面。
+ */
 import assert from "node:assert/strict";
 import {
   registerHooks

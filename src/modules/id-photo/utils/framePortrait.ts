@@ -8,7 +8,12 @@ import type {
 } from "../types";
 import printSheet from "./printSheet";
 
-/** 先等比填充目标画幅，再以画幅百分比平移人像。可向外移动以调整头顶留白。 */
+/**
+ * 将人像等比缩放并按画幅百分比平移，保留原始人像供后续换底。
+ * @param source 已按用户选择完成抠图或保留背景的人像画布。
+ * @param settings 照片尺寸、底色、缩放、偏移和导出格式。
+ * @returns 单张证件照画布，选择 PDF 时返回排好版的六寸相纸画布。
+ */
 export default function framePortrait(source: HTMLCanvasElement, settings: IPortraitSettings): HTMLCanvasElement {
   const {
     size, color, scale, x, y, format

@@ -19,6 +19,16 @@ interface IProps {
   onSettings: () => void;
 }
 
+/**
+ * 在编辑期间提供重新截图、打开文件、粘贴与清空画布等入口。
+ * @param props 编辑器状态与图片导入操作。
+ * @param props.state 当前底图和加载、粘贴、清空操作。
+ * @param props.active 截图工具是否处于前台。
+ * @param props.openImage 打开本地图片选择器。
+ * @param props.hotkey 当前全局截图快捷键的显示文字。
+ * @param props.onSettings 打开快捷键设置。
+ * @returns 图片来源和快捷键操作栏。
+ */
 export default function SourceActions({
   state, active, openImage, hotkey, onSettings
 }: IProps): React.JSX.Element {

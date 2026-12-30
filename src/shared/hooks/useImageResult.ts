@@ -16,7 +16,11 @@ interface IResult {
   busy: boolean;
 }
 
-/** 合并连续的滑块调整。换图或参数变化后，旧画布和迟到的计算结果都不能用于导出。 */
+/**
+ * 合并连续的滑块调整。换图或参数变化后，旧画布和迟到的计算结果都不能用于导出。
+ * @param render 根据当前输入生成结果画布的函数。
+ * @returns 最新画布、处理中状态和失败原因。
+ */
 export default function useImageResult(render?: TRender): IResult {
   const [
     result,

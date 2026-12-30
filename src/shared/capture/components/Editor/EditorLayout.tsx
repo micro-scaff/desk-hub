@@ -35,6 +35,19 @@ interface IProps {
   output: (action: TOutput) => Promise<void>;
 }
 
+/**
+ * 根据截图场景安排画板、标注工具栏和输出操作的位置。
+ * @param props 编辑器布局配置。
+ * @param props.active 编辑器是否在前台。
+ * @param props.long 是否编辑长图。
+ * @param props.overlay 是否在全屏浮层中显示。
+ * @param props.board 可用的画板状态和操作。
+ * @param props.toolbar 标注工具栏配置。
+ * @param props.controls 附加控制区域。
+ * @param props.actions 输出操作按钮。
+ * @param props.output 执行指定输出操作的回调。
+ * @returns 适配窗口或全屏浮层的编辑器布局。
+ */
 export default function EditorLayout({
   active,
   long,

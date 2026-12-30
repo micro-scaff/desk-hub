@@ -29,7 +29,11 @@ interface IPinHost {
   finish: () => void;
 }
 
-/** 原截屏与用户直接粘贴分开验证。仅主窗口可查询和管理其他贴图。 */
+/**
+ * 注册截图转贴图、剪贴板贴图和跨窗口管理操作，分别校验来源。
+ * @param host 应用提供的窗口工厂、截图帧查询与会话结束回调。
+ * @returns {void} 无返回值。
+ */
 export default function registerPins(host: IPinHost): void {
   const set: IPinSet = {
     pins: new Map(),

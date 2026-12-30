@@ -1,4 +1,6 @@
-/** 统一提供主进程窗口工厂与页面导航。 */
+/**
+ * 统一提供主进程窗口工厂与页面导航。
+ */
 export { default as createMainWindow } from "./createMainWindow";
 export { default as createNavigation } from "./createNavigation";
 export { default as createOverlay } from "./createOverlay";

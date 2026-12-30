@@ -10,8 +10,9 @@ import loadHolidayMonth from "./loadHolidayMonth";
 import calendarLog from "./calendarLog";
 
 /**
- * 注册主窗口专用的节假日读取接口，传输日期参数而非任意网址或路径。
- * @param main 主窗口。
+ * 注册仅供主窗口按年月查询节假日的消息处理器。
+ * @param main 获准发起查询的应用主窗口。
+ * @returns {void} 无返回值。
  */
 export default function registerCalendar(main: BrowserWindow): void {
   const root = app.getPath("userData");

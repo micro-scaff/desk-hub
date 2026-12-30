@@ -38,7 +38,10 @@ interface IPlan {
   reset: () => void;
 }
 
-/** 仅记忆本次运行最后确认的选区坐标，不保存画面。取消、保存失败不会覆盖记录。 */
+/**
+ * 协调延时、预设尺寸和区域复用，只记忆当前运行中最后确认的选区坐标。
+ * @returns 管理倒计时、初始选区与重复截图记录的操作。
+ */
 export default function capturePlan(): IPlan {
   let last: IScrollRegion | undefined;
 

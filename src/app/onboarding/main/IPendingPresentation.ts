@@ -12,6 +12,12 @@ import type {
 interface IPendingPresentation {
   content: IHomePresentation;
   blockCapture: boolean;
+
+  /**
+   * 按当前展示的规则确认结果，写入失败时保留本轮内容供重试。
+   * @param outcome 用户完成、跳过或关闭本轮展示的结果。
+   * @returns {void} 无返回值。
+   */
   complete: (outcome: THomeOutcome) => void;
 }
 

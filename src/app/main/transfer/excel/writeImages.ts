@@ -9,6 +9,7 @@ import type IImagePlacement from "./IImagePlacement";
  * @param book 目标工作簿。
  * @param images 已去重的本地原图。
  * @param placements 数据行及图片续行的精确位置。
+ * @returns {void} 无返回值。
  */
 export default function writeImages(book: ExcelJS.Workbook, images: ITransferImage[], placements: IImagePlacement[]): void {
   const resources = new Map(images.map(image => {

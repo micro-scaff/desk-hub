@@ -25,6 +25,11 @@ const modes = [
   "自定义"
 ];
 
+/**
+ * 编辑选区尺寸、宽高比例和固定锚点。
+ * @param props 当前选区、图像边界、缩放比例及确认和关闭回调。
+ * @returns 选区尺寸编辑对话框。
+ */
 export default function SizeDialog(props: IProps): React.JSX.Element {
   const {
     ratio, setRatio

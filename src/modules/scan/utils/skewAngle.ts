@@ -1,4 +1,12 @@
-/** 对文字的上边缘做水平投影，行间对比度最大的候选角度为纠偏量。 */
+/**
+ * 比较文字上边缘的水平投影，估计使文字行恢复水平所需的旋转量。
+ * @param props 待纠偏的图像。
+ * @param props.data 逐行排列的 RGBA 像素。
+ * @param props.width 手动转向前的像素宽度。
+ * @param props.height 手动转向前的像素高度。
+ * @param turns 手动顺时针旋转的直角数，用于确定文字行方向。
+ * @returns 纠偏角度，以度为单位，缺少明显文字行时返回零。
+ */
 export default function skewAngle({
   data, width: sourceWidth, height: sourceHeight
 }: ImageData, turns = 0): number {

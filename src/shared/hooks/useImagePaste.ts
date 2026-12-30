@@ -16,6 +16,13 @@ interface IImagePaste {
   cancel: () => void;
 }
 
+/**
+ * 在工具处于前台时接收剪贴板图片，忽略已失效的异步读取结果。
+ * @param active 当前工具是否接收粘贴。
+ * @param onInput 接收图片输入的回调。
+ * @param onError 展示剪贴板读取错误的回调。
+ * @returns 主动粘贴和取消当前读取的操作。
+ */
 export function useImagePaste(
     active: boolean,
     onInput: (input: IImageInput) => void,

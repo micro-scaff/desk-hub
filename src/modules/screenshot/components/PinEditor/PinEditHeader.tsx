@@ -16,6 +16,12 @@ import t from "@/i18";
 import type usePinEditor from "../../hooks/usePinEditor";
 import styles from "./PinEditor.module.css";
 
+/**
+ * 为贴图标注提供旋转、复制、保存和退出操作。
+ * @param props 编辑命令入口。
+ * @param props.perform 执行用户选择的编辑动作。
+ * @returns 标注窗口顶部的操作栏。
+ */
 export default function PinEditHeader({
   perform
 }: Pick<ReturnType<typeof usePinEditor>, "perform">): JSX.Element {

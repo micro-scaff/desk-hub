@@ -8,7 +8,12 @@ import {
 import saveImageAs from "./saveImageAs";
 import validateImage from "./validateImage";
 
-/** 剪贴板和文件写入都由主进程执行，保存对话框归属于发起请求的窗口。 */
+/**
+ * 剪贴板和文件写入都由主进程执行，保存对话框归属于发起请求的窗口。
+ * @param hideForSave 在保存期间隐藏指定窗口并返回恢复方法的回调。
+ * @param imageDirectory 查询当前图片保存目录的函数。
+ * @returns {void} 无返回值。
+ */
 export default function registerImageIo(
     hideForSave?: (owner: BrowserWindow) => (() => void) | undefined,
     imageDirectory?: () => Promise<string>

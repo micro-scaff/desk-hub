@@ -98,6 +98,9 @@ const singleExport = {
   }
 };
 
+/**
+ * 组合 React 代码规范与项目的模块依赖、导出数量检查规则。
+ */
 export default [
   ...REACT,
   {

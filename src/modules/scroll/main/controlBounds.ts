@@ -3,7 +3,12 @@ import type {
   Rectangle
 } from "electron";
 
-/** 浮窗使用逻辑坐标，框选使用原图像素。优先避开选区，无法移开时仅跳过顶部被遮住的行。 */
+/**
+ * 将像素选区换算到桌面坐标，优先把控制条放在选区外。
+ * @param display 选区所在显示器及其可用区域。
+ * @param box 在屏幕原图中框选的像素区域。
+ * @returns 控制条的逻辑边界及拼接时需跳过的顶部像素行数。
+ */
 export default function controlBounds(display: Display, box: Rectangle): {
   position: Rectangle;
   skip: number;

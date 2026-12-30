@@ -30,7 +30,13 @@ interface IMerge<T> {
   changed: string[];
 }
 
-/** 按编号合并，原有条目保留位置，新增条目按文件顺序放在前面。 */
+/**
+ * 按编号合并，原有条目保留位置，新增条目按文件顺序放在前面。
+ * @param local 本机已有记录。
+ * @param incoming 按工作表顺序读取的记录。
+ * @param optionalText 导入值缺失时沿用本机内容的可选文本字段。
+ * @returns 合并结果、新增与更新数量以及受影响的记录标识。
+ */
 function merge<T extends { id: string }>(local: T[], incoming: T[], optionalText?: keyof T): IMerge<T> {
   const existing = new Map(local.map(item => {
     return [

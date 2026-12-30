@@ -1,4 +1,6 @@
-/** 使用实际截图调度与保存逻辑，模拟取屏及窗口，覆盖完成、取消和失败交付。 */
+/**
+ * 使用实际截图调度与保存逻辑，模拟取屏及窗口，覆盖完成、取消和失败交付。
+ */
 import sharp from "sharp";
 
 import assert from "node:assert/strict";

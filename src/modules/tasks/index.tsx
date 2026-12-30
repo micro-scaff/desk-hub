@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import t from "@/i18";
+import type ITask from "@/shared/contracts/tasks/ITask";
 
 import {
   TaskEmpty,
@@ -24,9 +25,6 @@ import {
 import {
   sortTasks
 } from "./utils";
-import type {
-  ITask
-} from "./types";
 import styles from "./tasks.module.css";
 
 const dateLabel = new Intl.DateTimeFormat(i18next.language ?? "zh-CN", {
@@ -35,6 +33,10 @@ const dateLabel = new Intl.DateTimeFormat(i18next.language ?? "zh-CN", {
   weekday: "long"
 });
 
+/**
+ * 按状态和关键词筛选待办，支持快速新增、编辑和删除。
+ * @returns 待办事项页面。
+ */
 export default function Tasks(): React.JSX.Element {
   const [
     filter,

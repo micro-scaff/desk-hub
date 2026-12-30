@@ -37,6 +37,20 @@ interface IToolbarProps extends IToolPickerProps {
   onWatermark: () => void;
 }
 
+/**
+ * 组合标注工具、属性编辑和历史操作，并向浮层反馈实际高度。
+ * @param props 工具栏状态与操作。
+ * @param props.actions 附加操作区。
+ * @param props.position 浮动工具栏的定位样式。
+ * @param props.onHeight 高度变化时的通知回调。
+ * @param props.showLens 是否显示放大镜。
+ * @param props.undo 撤销最近编辑的回调。
+ * @param props.redo 恢复已撤销编辑的回调。
+ * @param props.clear 清除标注的回调。
+ * @param props.disabled 是否禁用工具栏操作。
+ * @param props.onWatermark 打开水印编辑器的回调。
+ * @returns 标注编辑工具栏。
+ */
 export default function Toolbar({
   actions,
   position,

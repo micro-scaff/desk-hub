@@ -12,6 +12,12 @@ interface IEditorProps {
   overlay?: boolean;
   long?: boolean;
   controls?: React.ReactNode;
+
+  /**
+   * 将编辑后的选区交给应用提取文字。
+   * @param image 待识别的图像数据。
+   * @returns {void} 无返回值。
+   */
   onExtractText?: (image: Blob) => void;
 }
 

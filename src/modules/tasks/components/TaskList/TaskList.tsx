@@ -1,9 +1,6 @@
 import {
   useState
 } from "react";
-import type {
-  JSX
-} from "react";
 
 import {
   Clock3,
@@ -53,9 +50,21 @@ function trackFocus(row: HTMLLIElement | null): (() => void) | undefined {
   };
 }
 
+/**
+ * 展示筛选后的待办、截止状态和操作入口。
+ * @param props 待办列表、编辑状态及操作。
+ * @param props.items 按显示顺序排列的待办。
+ * @param props.now 用于判断过期的当前毫秒时间戳。
+ * @param props.busy 是否正在读写待办。
+ * @param props.editing 当前编辑的待办编号。
+ * @param props.edit 打开待办编辑或预览。
+ * @param props.toggle 切换完成状态。
+ * @param props.remove 确认删除后移除待办。
+ * @returns 待办条目列表。
+ */
 export default function TaskList({
   items, now, busy, editing, edit, toggle, remove
-}: IListProps): JSX.Element {
+}: IListProps): React.JSX.Element {
   const [
     removing,
     setRemoving

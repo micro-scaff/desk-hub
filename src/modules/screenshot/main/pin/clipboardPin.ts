@@ -44,7 +44,10 @@ function filePath(): string | undefined {
   }
 }
 
-/** 文件路径只能来自系统剪贴板的文件格式。普通文字绝不解释为本地路径或命令。 */
+/**
+ * 读取系统剪贴板中的文件、图像或文本，只有文件格式提供的内容才作为路径解析。
+ * @returns 可进一步解析为图片或卡片的贴图来源。
+ */
 export default async function clipboardPin(): Promise<Exclude<TPinSource, { kind: "clipboard" }>> {
   const path = filePath();
 

@@ -57,9 +57,9 @@ export default function pose(input: IAvatarProps, time: number): Record<string, 
       };
     }
     case "feed": {
-      const bite = (1 - Math.cos(angle * 2.62)) / 2;
-
       const swallow = 1 - Math.min(1, Math.max(0, (m.nod - .57) / .21));
+
+      const bite = (1 - Math.cos(angle * 2.62)) / 2 * (1 - swallow);
 
       const open = Math.min(1, 1.45 * (1 - swallow));
 
@@ -73,6 +73,7 @@ export default function pose(input: IAvatarProps, time: number): Record<string, 
         ParamEyeROpen: open,
         ParamMouthOpenY: bite * .84,
         ParamChew: bite,
+        ParamLowerFood: 16 * swallow,
         ParamPuff: (hamster ? .7 : .24) * (1 - swallow) + .27 * bite,
         ParamEarL: .2 * bite,
         ParamEarR: .24 * swallow,
@@ -145,14 +146,14 @@ export default function pose(input: IAvatarProps, time: number): Record<string, 
       return {
         ...base,
         ParamStretch: 1,
-        ParamStepFL: 28 * reach,
-        ParamStepFR: 21 * reach,
-        ParamHeadX: 10 * reach,
-        ParamHeadY: 26 * reach,
+        ParamStepFL: 36 * reach,
+        ParamStepFR: 32 * reach,
+        ParamHeadX: 7 * reach,
+        ParamHeadY: 13 * reach,
         ParamAngleX: .55,
         ParamAngleY: .37,
         ParamAngleZ: 3 + 5 * reach,
-        ParamPitch: 9 + 10 * reach,
+        ParamPitch: (hamster || pig ? 3 : 9) + (hamster || pig ? 6 : 9) * reach,
         ParamMouthOpenY: reach,
         ParamEyeLOpen: 0,
         ParamEyeROpen: 0,

@@ -10,7 +10,7 @@ import {
  * 将下载失败和来源差异记录到用户数据目录，日志写入失败时静默降级。
  * @param root 应用用户数据根目录。
  * @param message 已整理的日志信息。
- * @returns 写入完成。
+ * @returns {Promise<void>} 日志写入尝试结束后完成，目录不可写也不影响日历加载。
  */
 export default async function calendarLog(root: string, message: string): Promise<void> {
   try {

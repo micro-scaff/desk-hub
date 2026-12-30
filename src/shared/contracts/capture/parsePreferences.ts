@@ -5,6 +5,11 @@ function widthValid(value: unknown): boolean {
   return typeof value === "number" && value >= 0.5 && value <= 80;
 }
 
+/**
+ * 校验绘图偏好，拒绝格式错误的色板、笔尖和画笔配置。
+ * @param input 从存档或页面收到的偏好数据。
+ * @returns 通过校验的完整绘图偏好。
+ */
 export default function parsePreferences(input: unknown): IPreferences {
   const palette = parsePalette(input);
 

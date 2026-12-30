@@ -1,6 +1,12 @@
 const cache: { context?: CanvasRenderingContext2D | null } = {};
 
-/** 仅取一个原图像素，不读贴图的棋盘格、工具条或窗口透明度。 */
+/**
+ * 按视口坐标采样一个原图像素，不读取背景、工具栏或窗口透明度。
+ * @param image 当前显示且已解码的原图。
+ * @param left 采样点相对视口左侧的横坐标。
+ * @param top 采样点相对视口顶部的纵坐标。
+ * @returns 带透明度的十六进制颜色，越界或画布不可用时返回 undefined。
+ */
 export default function samplePin(image: HTMLImageElement, left: number, top: number): string | undefined {
   const bounds = image.getBoundingClientRect();
 

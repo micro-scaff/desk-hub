@@ -41,6 +41,11 @@ interface IBoardProps extends IBoardControls {
   onSelectionPreview?: (box?: IRect) => void;
 }
 
+/**
+ * 在原图上组合选区、标注绘制和对象编辑交互。
+ * @param props 图像、画布引用及编辑操作。
+ * @returns 可进行选区和标注操作的画板。
+ */
 export default function Board(props: IBoardProps): JSX.Element {
   const {
     image, canvas, overlay, tool, marks, objects, commit, copy, replace, polyline: poly, onSelectionPreview

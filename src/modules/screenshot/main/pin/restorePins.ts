@@ -85,6 +85,16 @@ function layout(pin: IPin, entry: IEntry): void {
   }
 }
 
+/**
+ * 删除指定存档或按新分组恢复其中的贴图，失败时回收本次创建的窗口。
+ * @param file 已确定的本机存档路径。
+ * @param forget 是否仅删除存档。
+ * @param name 恢复分组时使用的原名称。
+ * @param limit 允许读取的最大字节数。
+ * @param set 接收恢复结果的贴图集合。
+ * @param open 逐张创建贴图并应用存档布局的异步函数。
+ * @returns 存档删除或整组恢复完成的信号。
+ */
 export default async function restorePins(file: string, forget: boolean, name: string, limit: number, set: IPinSet, open: ReturnType<typeof openPin>): Promise<void> {
   if (forget) {
     await unlink(file);

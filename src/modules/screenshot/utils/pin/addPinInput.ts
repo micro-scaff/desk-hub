@@ -9,7 +9,12 @@ import {
 
 import parsePinColor from "./parsePinColor";
 
-/** 优先使用浏览器已经提供的文件字节，网页地址必须另经主进程确认。 */
+/**
+ * 从拖放或粘贴事件添加贴图，优先使用已有文件字节，网页地址交主进程确认。
+ * @param event 提供文件、图像或文字的拖放或剪贴板事件。
+ * @param notice 向用户报告导入结果或问题的回调。
+ * @returns 事件内容处理完成的信号。
+ */
 export default async function addPinInput(event: DragEvent | ReactClipboardEvent | ClipboardEvent, notice: (message: string) => void): Promise<void> {
   if (event.target instanceof Element && event.target.closest("textarea,input")) {
     return;

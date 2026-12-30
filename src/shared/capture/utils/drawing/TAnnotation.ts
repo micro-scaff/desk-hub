@@ -7,7 +7,9 @@ import type {
 } from "../geometry";
 import type IShape from "./IShape";
 
-/** 已提交的水印固定在当时的选区内，之后移动裁剪框不会改变标注。 */
+/**
+ * 可提交到历史记录的图形或水印。水印保留提交时的选区，后续调整裁剪框不会改变其位置。
+ */
 type TAnnotation =
   | IShape
   | {

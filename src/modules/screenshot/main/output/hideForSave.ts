@@ -4,7 +4,11 @@ import {
 
 import config from "./config";
 
-/** 对话框脱离原窗口后再隐藏浮层，取消也恢复原先可见的窗口。 */
+/**
+ * 在 Windows 兼容保存模式下暂时收起可见的截图窗口，避免遮挡保存对话框。
+ * @param owner 发起另存为操作的浮层或贴图窗口。
+ * @returns 恢复原窗口和焦点的回调，无需收起时返回 undefined。
+ */
 export default function hideForSave(owner: BrowserWindow): (() => void) | undefined {
   if (process.platform !== "win32" || !config.get().listary) {
     return;

@@ -5,7 +5,11 @@ import {
 import loadWindow from "./loadWindow";
 import webPreferences from "./webPreferences";
 
-/** 按目标显示器的完整边界创建隐藏浮层，画布就绪后再统一显示。 */
+/**
+ * 按目标显示器的完整边界创建隐藏浮层，画布就绪后再统一显示。
+ * @param bounds 目标显示器在桌面上的逻辑边界。
+ * @returns 等待画布就绪的截图浮层。
+ */
 export default function createOverlay(bounds: Electron.Rectangle): BrowserWindow {
   const overlay = new BrowserWindow({
     ...bounds,

@@ -13,6 +13,15 @@ import {
 import WheelButton from "./WheelButton";
 import styles from "./InkPanel.module.css";
 
+/**
+ * 选择或调整常用笔尖粗细并保存预设。
+ * @param props 笔尖预设与画笔配置。
+ * @param props.prefs 当前绘图偏好。
+ * @param props.savePrefs 保存笔尖预设的回调。
+ * @param props.change 修改画笔粗细的回调。
+ * @param props.ink 当前画笔样式。
+ * @returns 笔尖粗细选择控件。
+ */
 export default function Nibs({
   prefs, savePrefs, change, ink
 }: IToolPickerProps): JSX.Element {

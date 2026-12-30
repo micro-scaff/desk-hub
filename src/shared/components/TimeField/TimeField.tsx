@@ -115,7 +115,15 @@ function TimePart({
   );
 }
 
-/** 时间始终以 HH:mm 回传，点击数字后可直接输入，或使用上下键逐步调整。 */
+/**
+ * 时间始终以 HH:mm 回传，点击数字后可直接输入，或使用上下键逐步调整。
+ * @param props 时间输入配置。
+ * @param props.value 当前时分文本。
+ * @param props.onChange 提交新时间的回调。
+ * @param props.disabled 是否禁用输入。
+ * @param props.label 时间控件的名称。
+ * @returns 可独立调整小时和分钟的时间输入框。
+ */
 export default function TimeField({
   value, onChange, disabled, label = "时间"
 }: IProps): JSX.Element {

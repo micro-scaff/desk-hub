@@ -6,7 +6,13 @@ import type {
 } from "../geometry";
 import type IWatermark from "./IWatermark";
 
-/** 预览和导出共用同一套原图坐标。图片保留透明通道，文字用固定字号测量后等比缩放。 */
+/**
+ * 预览和导出共用同一套原图坐标。图片保留透明通道，文字用固定字号测量后等比缩放。
+ * @param context 目标画布的绘图上下文。
+ * @param box 放置水印的选区边界。
+ * @param mark 水印内容、相对位置和样式。
+ * @returns {void} 无返回值。
+ */
 export default function paintWatermark(context: CanvasRenderingContext2D, box: IRect, mark: IWatermark): void {
   const {
     content, angle, size, opacity, position, tiled

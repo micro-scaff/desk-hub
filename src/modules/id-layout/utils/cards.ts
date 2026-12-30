@@ -6,7 +6,13 @@ import type {
   IAsset
 } from "@/shared/utils/image";
 
-/** 在 300 像素/英寸的 A4 页面上，预留两个 85.6 × 54 毫米的位置。 */
+/**
+ * 按每英寸 300 像素生成 A4 页面，正反面各预留 85.6 × 54 毫米的区域。
+ * @param items 按正面、背面排列的证件图片，竖图会先自动转向。
+ * @param purpose 叠加在每一面的用途说明，空白时跳过。
+ * @param signal 在解码后检查排版任务是否已取消。
+ * @returns 可按实际尺寸打印的整页画布。
+ */
 export default async function cards(items: IAsset[], purpose: string, signal: AbortSignal): Promise<HTMLCanvasElement> {
   const units = 300 / 25.4;
 

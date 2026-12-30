@@ -1,4 +1,6 @@
-/** 手动选键和主进程校验使用同一份 Electron 主键列表。 */
+/**
+ * 手动选键和主进程校验使用同一份 Electron 主键列表。
+ */
 const shortcutKeys = {
   功能键: Array.from({
     length: 24

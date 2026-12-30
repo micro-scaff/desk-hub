@@ -16,7 +16,11 @@ function isCalendarDate(value: unknown): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-/** 读取和提交时都要校验存档结构，新增和修改的标题限制在保存时检查。 */
+/**
+ * 检查日程记录的字段类型、日期范围和时间格式，兼容旧版标题。
+ * @param value 待校验的日程记录。
+ * @returns 记录是否符合日程存档格式。
+ */
 export default function isAppointment(value: unknown): value is IAppointment {
   if (!value || typeof value !== "object") {
     return false;

@@ -9,7 +9,11 @@ import {
   join
 } from "node:path";
 
-/** 只检查本次构建随附的可执行文件，不搜索 PATH、系统应用目录或用户配置。 */
+/**
+ * 检查应用资源目录中随包提供的 LibreOffice 可执行文件。
+ * @param resources 当前构建的资源根目录。
+ * @returns 可执行文件的路径，文件缺失或不可执行时返回未定义。
+ */
 async function findOffice(resources: string): Promise<string | undefined> {
   const engine = findOffice.bundled(resources);
 
@@ -24,6 +28,11 @@ async function findOffice(resources: string): Promise<string | undefined> {
   }
 }
 
+/**
+ * 按当前平台拼出随包提供的排版引擎路径。
+ * @param resources 应用资源根目录。
+ * @returns 内置 LibreOffice 的预期入口路径，不检查文件是否存在。
+ */
 findOffice.bundled = (resources: string): string => {
   return join(resources, "office", process.platform === "win32" ? "program/soffice.com" : "LibreOffice.app/Contents/MacOS/soffice");
 };

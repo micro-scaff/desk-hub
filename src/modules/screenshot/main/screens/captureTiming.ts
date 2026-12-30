@@ -1,7 +1,8 @@
 type TStage = "native" | "fallback" | "electron" | "captured" | "dispatch" | "painted" | "shown";
 
 /**
- * 本地诊断只记录从倒计时结束起的累计毫秒数，不记录画面、窗口标题或选区。
+ * 记录倒计时结束后各截图阶段的累计耗时，不记录画面、窗口标题或选区。
+ * @returns 阶段计时回调，未启用本地诊断时返回 undefined。
  */
 export default function captureTiming(): ((stage: TStage) => void) | undefined {
   if (process.env.DESKHUB_CAPTURE_TIMING !== "1") {

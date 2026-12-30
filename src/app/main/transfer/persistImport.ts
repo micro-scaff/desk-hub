@@ -19,6 +19,7 @@ import replaceFiles from "./replaceFiles";
  * @param keys 本次选择的类别。
  * @param backup 导入前的完整 Excel 备份。
  * @param root 用户数据目录。
+ * @returns {void} 无返回值。
  */
 export default function persistImport(plan: Awaited<ReturnType<typeof prepareImport>>, keys: TTransferKey[], backup: Uint8Array, root: string): void {
   const files: ITransferFile[] = keys.map(key => {

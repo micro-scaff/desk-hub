@@ -21,6 +21,8 @@ export default function parts(kind: TKind, p: Record<string, number>): Record<st
 
   const pig = kind === "guinea-pig";
 
+  const compact = pig || kind === "hamster";
+
   const {
     ParamRun: run, ParamStretch: stretch, ParamRest: rest, ParamBreath: breath, ParamGrow: grow
   } = p;
@@ -31,15 +33,18 @@ export default function parts(kind: TKind, p: Record<string, number>): Record<st
 
   const height = pig ? 187 : 182;
 
-  const hip = joint(root, center + (110 - center) * active - 10 * rest, height - 11 * active + 17 * rest + p.ParamBob, p.ParamPitch);
+  // 仓鼠与豚鼠腹部贴近地面，伸展时背部保持低平。
+  const back = compact ? (pig ? 4 : 0) * active + 2 * stretch : 11 * active;
 
-  const width = 1 + breath * .022 + grow * .06 + (pig ? .11 : .24) * active + .12 * rest;
+  const hip = joint(root, center + (110 - center) * active - 10 * rest, height - back + 17 * rest + p.ParamBob, p.ParamPitch);
+
+  const width = 1 + breath * .022 + grow * .06 + (compact ? .11 : .24) * active + .12 * rest;
 
   const fur: IPart = {
     rows: 7,
     columns: 7,
     point(x, y) {
-      const arch = active * Math.max(0, 1 - (x / 45) ** 2) * Math.max(0, y) * .16;
+      const arch = active * Math.max(0, 1 - (x / 45) ** 2) * Math.max(0, y) * (compact ? .08 : .16);
 
       return hip(x * width, y * (1 - .32 * rest - .17 * active + .014 * breath) - 2 * grow - arch);
     }

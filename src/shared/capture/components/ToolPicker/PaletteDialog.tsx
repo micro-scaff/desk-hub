@@ -32,6 +32,11 @@ interface IProps extends IToolPickerProps {
   close: () => void;
 }
 
+/**
+ * 集中编辑调色板和当前画笔的颜色。
+ * @param props 绘图偏好、画笔样式和关闭操作。
+ * @returns 调色板编辑对话框。
+ */
 export default function PaletteDialog(props: IProps): JSX.Element {
   const {
     prefs, savePrefs, ink, change, close

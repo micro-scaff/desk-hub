@@ -14,6 +14,14 @@ import settings from "../../Settings.module.css";
 import type IOptions from "./IOptions";
 import styles from "./Capture.module.css";
 
+/**
+ * 展示截图保存目录并提供选择、打开和恢复默认目录的操作。
+ * @param props 保存目录设置。
+ * @param props.prefs 当前截图输出偏好。
+ * @param props.busy 是否正在更新设置。
+ * @param props.run 执行目录操作并同步结果的回调。
+ * @returns 保存目录设置区域。
+ */
 export default function SaveDirectory({
   prefs, busy, run
 }: IOptions): React.JSX.Element {

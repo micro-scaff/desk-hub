@@ -6,7 +6,11 @@ function pad(value: number): string {
   return String(value).padStart(2, "0");
 }
 
-/** 与待办列表一样，用本地日期和时间显示截止时刻，包括旧版仅含日期的存档。 */
+/**
+ * 按本地截止日期汇总待办，忽略未设置或无效的截止时间。
+ * @param tasks 日历可见的待办记录。
+ * @returns 以日期为键的完成数量和未完成数量，以及按完成状态和截止时刻排序的事项。
+ */
 export default function groupTasks(tasks: readonly ITask[]): Map<string, ITaskDay> {
   const days = new Map<string, ITaskDay>();
 

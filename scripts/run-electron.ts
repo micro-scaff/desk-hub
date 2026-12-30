@@ -1,4 +1,6 @@
-/** macOS 程序坞使用应用包的名称和图标，Electron 内部的 app.name 只影响应用自身。 */
+/**
+ * macOS 程序坞使用应用包的名称和图标，Electron 内部的 app.name 只影响应用自身。
+ */
 import vite from "electron-vite/package.json" with { type: "json" };
 import type {
   OutputInfo

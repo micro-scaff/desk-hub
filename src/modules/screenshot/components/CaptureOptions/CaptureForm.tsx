@@ -24,6 +24,13 @@ const modes = [
   "上次区域"
 ];
 
+/**
+ * 配置自由框选、固定尺寸或重复上次区域，并校验延时时间。
+ * @param props 表单操作。
+ * @param props.cancel 关闭表单并放弃本次选择。
+ * @param props.start 接收已校验的选项并启动截图。
+ * @returns 截图方式与延时设置表单。
+ */
 export default function CaptureForm({
   cancel, start
 }: IProps): React.JSX.Element {

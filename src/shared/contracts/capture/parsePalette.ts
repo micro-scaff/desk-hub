@@ -1,5 +1,10 @@
 import type IPreferences from "./IPreferences";
 
+/**
+ * 校验调色板名称与颜色，并统一颜色格式和透明度。
+ * @param input 导入或存储的调色板数据。
+ * @returns 去除首尾空白的名称和去重后的八位十六进制色值列表。
+ */
 export default function parsePalette(input: unknown): Pick<IPreferences, "name" | "colors"> {
   const {
     name, colors

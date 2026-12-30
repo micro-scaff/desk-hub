@@ -20,6 +20,14 @@ interface IProps {
   notice: (value: string) => void;
 }
 
+/**
+ * 同步十六进制颜色值与各通道输入，支持调整透明度。
+ * @param props 当前颜色与编辑操作。
+ * @param props.value 包含透明度的十六进制颜色。
+ * @param props.update 提交校验后的新颜色。
+ * @param props.notice 显示格式错误或操作结果。
+ * @returns 带颜色预览的通道编辑区。
+ */
 export default function PinColor({
   value, update, notice
 }: IProps): JSX.Element {

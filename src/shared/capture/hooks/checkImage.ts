@@ -1,3 +1,8 @@
+/**
+ * 解码图片并检查像素总量和单边尺寸是否适合画板。
+ * @param url 待载入的图片地址。
+ * @returns 通过尺寸检查的图片元素。
+ */
 export default async function checkImage(url: string): Promise<HTMLImageElement> {
   const image = new Image();
 

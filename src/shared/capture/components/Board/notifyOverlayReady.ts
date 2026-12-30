@@ -1,4 +1,7 @@
-/** macOS 透明浮层已提前入场。画布绘制后等一次渲染机会，避免露出空白底色。 */
+/**
+ * macOS 透明浮层已提前入场。画布绘制后等一次渲染机会，避免露出空白底色。
+ * @returns 取消延迟通知的函数，已同步通知时返回 undefined。
+ */
 export default function notifyOverlayReady(): (() => void) | undefined {
   const {
     ready
