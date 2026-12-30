@@ -14,7 +14,7 @@ import styles from "./ModePicker.module.css";
 const modes = [
   {
     id: "system",
-    name: "跟随系统",
+    name: "common:systemTheme",
     preview: (
       <>
         <Preview dark={false} />
@@ -24,12 +24,12 @@ const modes = [
   },
   {
     id: "light",
-    name: "浅色",
+    name: "common:lightTheme",
     preview: <Preview dark={false} />
   },
   {
     id: "dark",
-    name: "深色",
+    name: "common:darkTheme",
     preview: <Preview dark />
   }
 ] as const;
@@ -37,12 +37,12 @@ const modes = [
 const sidebars = [
   {
     id: "icons",
-    name: "仅图标",
+    name: "common:iconsOnly",
     preview: <SidebarPreview labels={false} />
   },
   {
     id: "labels",
-    name: "图标 + 名称",
+    name: "common:iconsAndLabels",
     preview: <SidebarPreview labels />
   }
 ] as const;
@@ -140,7 +140,7 @@ function Cards<T extends string>({
               </span>
 
               <span className={styles.name}>
-                {name}
+                {t(name)}
 
                 {mode === id && (
                   <Check
@@ -157,9 +157,16 @@ function Cards<T extends string>({
   );
 }
 
-export default function ModePicker({
-  appearance, busy, onChange
-}: IModePickerProps): React.JSX.Element {
+/**
+ * 选择应用明暗模式和侧边栏显示方式。
+ * @param props 当前外观、保存状态及变更回调。
+ * @returns 显示模式选择控件。
+ */
+export default function ModePicker(props: IModePickerProps): React.JSX.Element {
+  const {
+    appearance, busy, onChange
+  } = props;
+
   return (
     <>
       <Cards

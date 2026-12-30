@@ -56,7 +56,7 @@ test("停用工具时暂时隐藏它，再次启用时恢复原顺序，空收�
   });
 });
 
-test("所有工具都有独立的图标，可同时收藏图片水印和 PDF 水印", () => {
+test("所有已注册工具均有独立的导航图标", () => {
   const symbols = toolIds.map(id => {
     return icons[id];
   });

@@ -5,6 +5,8 @@ import type {
   KeyboardEvent
 } from "react";
 
+import t from "@/i18";
+
 import keyCombination from "../../schema/keyCombination";
 
 const modifier = /^(?:Shift|Control|Alt|AltGraph|Meta|Fn)$/;
@@ -72,7 +74,7 @@ export default function useShortcutRecorder({
 
     const next = keyCombination(event, mac, fn);
 
-    const invalid = next ? validate(next) : "暂不支持该组合，请尝试其他按键或手动设置";
+    const invalid = next ? validate(next) : t("common:shortcutRetry");
 
     if (!next || invalid) {
       setError(invalid);

@@ -34,6 +34,10 @@ export default function validateSettings(input: unknown): NonNullable<IImportSna
     delete snapshot.favorites;
   }
 
+  if (!Object.hasOwn(settings, "autoCheckUpdates")) {
+    delete snapshot.autoCheckUpdates;
+  }
+
   if (!Object.hasOwn(settings, "refreshShortcut")) {
     delete snapshot.refreshShortcut;
   }

@@ -3,6 +3,8 @@ import test from "node:test";
 
 import groupTasks from "@/modules/calendar/utils/groupTasks";
 import formatDeadline from "@/modules/tasks/utils/formatDeadline";
+import localDeadline from "@/modules/tasks/utils/localDeadline";
+import quickDeadline from "@/modules/tasks/utils/quickDeadline";
 
 function task(id, due, done = false) {
   return Object.freeze({
@@ -116,6 +118,34 @@ test("夏令时回拨后时钟显示较早的待办可能实际更晚到期", t 
   assert.equal(day.items[0].task.id, "first");
   assert.equal(day.items[0].time, "01:45");
   assert.equal(day.items[1].time, "01:10");
+});
+
+test("回拨时的快捷提醒按实际经过时间计算，重复时段再次编辑保留当地时分", t => {
+  timezone(t, "America/New_York");
+  const now = Date.parse("2026-11-01T01:55:42-04:00");
+
+  const due = quickDeadline("15 分钟后", now);
+
+  assert.equal(due, "2026-11-01T01:10-05:00");
+  assert.equal(Date.parse(due), Date.parse("2026-11-01T06:10Z"));
+  assert.equal(Date.parse(quickDeadline("1 小时后", now)), Date.parse("2026-11-01T06:55Z"));
+  assert.equal(quickDeadline("明天 09:00", now), "2026-11-02T09:00");
+  assert.equal(formatDeadline(due, now), "今天 01:10");
+  assert.equal(localDeadline(new Date(due)), due);
+  assert.equal(localDeadline(new Date(due), "2026-11-01T01:25"), "2026-11-01T01:25-05:00");
+  assert.equal(localDeadline(new Date(due), "2026-11-01T00:25"), "2026-11-01T00:25");
+  assert.equal(localDeadline(new Date(due), "2026-11-02T01:25"), "2026-11-02T01:25");
+});
+
+test("夏令时前进和回拨半小时都保留正确的本地分钟", t => {
+  timezone(t, "Australia/Lord_Howe");
+  const now = Date.parse("2026-04-05T01:55:32+11:00");
+
+  const due = quickDeadline("15 分钟后", now);
+
+  assert.equal(due, "2026-04-05T01:40+10:30");
+  assert.equal(Date.parse(due), Date.parse("2026-04-04T15:10Z"));
+  assert.equal(quickDeadline("15 分钟后", Date.parse("2026-10-04T01:55+10:30")), "2026-10-04T02:40");
 });
 
 test("修改日期、切换完成状态或删除待办后，重新汇总不会残留旧日期与计数", () => {

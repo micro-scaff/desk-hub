@@ -8,9 +8,6 @@ import {
   PdfWorkspace
 } from "@/shared/pdf/components";
 import {
-  loadPdf
-} from "@/shared/pdf/services";
-import {
   fileName,
   pageNumbers
 } from "@/shared/pdf/utils";
@@ -24,6 +21,9 @@ import type {
 import {
   usePdfOperation
 } from "../hooks";
+import {
+  loadPdf
+} from "../services";
 import type {
   IPdfPage
 } from "../types";

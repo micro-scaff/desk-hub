@@ -43,7 +43,7 @@ interface IWalker {
 /**
  * 每只宠物独立协调漫游、悬停与气泡，菜单采用工作区坐标。
  * @param props 当前角色。
- * @param props.kind 猫狗身份。
+ * @param props.kind 物种标识。
  * @param props.pet 个人偏好和外观。
  * @param props.stage 实际成长阶段。
  * @returns 带有提醒和可选互动菜单的桌面角色。

@@ -1,4 +1,5 @@
 export { default as canvasBytes } from "./canvasBytes";
+export { default as encodeTemporaryCanvas } from "./encodeTemporaryCanvas";
 export { default as decodeImage } from "./decodeImage";
 export { default as describeError } from "./describeError";
 export { default as getCanvasContext } from "./getCanvasContext";

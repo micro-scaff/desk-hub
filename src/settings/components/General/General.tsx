@@ -40,7 +40,7 @@ export default function General({
   onChange
 }: IGeneralProps): React.JSX.Element {
   const trayLabel = t("common:keepInAfterClosingTheWindow", {
-    value1: (window.deskHub.mac ? "菜单栏" : "系统托盘")
+    value1: t(window.deskHub.mac ? "common:menuBar" : "common:systemTray")
   });
 
   return (

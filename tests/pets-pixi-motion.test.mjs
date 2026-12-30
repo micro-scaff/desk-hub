@@ -4,6 +4,7 @@ import test from "node:test";
 
 import previewPoses from "@/modules/pets/animation/previewPoses";
 import actor from "@/modules/pets/pixi/motion/actor";
+import kinds from "@/shared/avatar/kinds";
 
 const cat = {
   kind: "cat",
@@ -33,10 +34,12 @@ function sample(pose, seconds, pet = cat) {
 }
 
 test("七种动作都有动态姿态，减少动态后各年龄采用可复现的静态帧", () => {
-  for (const pet of [
-    cat,
-    dog
-  ]) {
+  for (const kind of kinds) {
+    const pet = {
+      ...cat,
+      kind
+    };
+
     for (const pose of previewPoses) {
       const {
         advance
@@ -300,4 +303,102 @@ test("玩耍中断时小球停在末帧位置淡出", () => {
   assert.equal(fade.ParamBallX, hit.ParamBallX);
   assert.equal(fade.ParamBallY, hit.ParamBallY);
   assert.equal(advance(cat, 0.2).ParamPlay, 0);
+});
+
+test("短步始终有脚落地，跳步有腾空段，龟爬每次只抬一只脚", () => {
+  for (const kind of [
+    "rabbit",
+    "chinchilla",
+    "hamster",
+    "guinea-pig",
+    "turtle"
+  ]) {
+    const airborne = kind === "rabbit" || kind === "chinchilla";
+
+    const raised = new Set();
+
+    for (let i = 0; i < 120; i++) {
+      const frame = sample("run", i / 60, {
+        ...cat,
+        kind
+      });
+
+      const lifted = [
+        "FL",
+        "FR",
+        "HL",
+        "HR"
+      ].filter(id => {
+        return frame[`ParamLift${id}`] > 0.01;
+      });
+
+      raised.add(lifted.length);
+
+      if (frame.ParamJump < -10) {
+        assert.equal(lifted.length, 4);
+      }
+    }
+
+    assert.equal(raised.has(4), airborne, kind);
+    const maximum = airborne ? 4 : 2;
+
+    assert.equal(Math.max(...raised), kind === "turtle" ? 1 : maximum, kind);
+  }
+});
+
+test("鹦鹉拍翼跟随路线，悬停时保持翼尖和尾羽的位置", () => {
+  let phase = 0;
+
+  const flight = {
+    ...cat,
+    kind: "parrot",
+    pose: "run",
+    gait: {
+      period: 920,
+      phase: () => {
+        return phase;
+      }
+    }
+  };
+
+  const driver = actor();
+
+  const up = driver.advance(flight, 0);
+
+  const fixed = driver.advance(flight, 1);
+
+  assert.equal(up.ParamWing, fixed.ParamWing);
+  assert.equal(up.ParamJump, fixed.ParamJump);
+  phase = Math.PI / 1.36;
+  assert.deepEqual(driver.advance({
+    ...flight,
+    paused: true
+  }, 0.25), fixed);
+
+  const down = driver.advance(flight, 0.05);
+
+  assert.ok(up.ParamWing > down.ParamWing + 100);
+  assert.notEqual(up.ParamTail, down.ParamTail);
+});
+
+test("仓鼠进食鼓腮，豚鼠玩耍跳起扭身，小龟睡觉时缩头闭眼", () => {
+  const hamster = {
+    ...cat,
+    kind: "hamster"
+  };
+
+  assert.ok(sample("feed", 0.15, hamster).ParamPuff > sample("feed", 2.45, hamster).ParamPuff);
+  const pig = sample("play", 0.42, {
+    ...cat,
+    kind: "guinea-pig"
+  });
+
+  assert.ok(pig.ParamJump < -20 && pig.ParamAngleZ > 7);
+  const turtle = sample("rest", 2, {
+    ...cat,
+    kind: "turtle"
+  });
+
+  assert.ok(turtle.ParamHeadScale < 0.6 && turtle.ParamHeadY > 60);
+  assert.equal(turtle.ParamEyeLOpen + turtle.ParamEyeROpen, 0);
 });

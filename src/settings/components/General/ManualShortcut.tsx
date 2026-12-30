@@ -16,9 +16,16 @@ import shortcutModifiers from "../../schema/shortcutModifiers";
 import needsConfirmation from "./needsConfirmation";
 import styles from "./ManualShortcut.module.css";
 
-export default function ManualShortcut({
-  label, refresh, validate, value, change, saved, busy, save, close
-}: IProps): React.JSX.Element {
+/**
+ * 手动组合快捷键并提示按键冲突。
+ * @param props 快捷键草稿、校验方法、保存状态及编辑操作。
+ * @returns 快捷键编辑面板。
+ */
+export default function ManualShortcut(props: IProps): React.JSX.Element {
+  const {
+    label, refresh, validate, value, change, saved, busy, save, close
+  } = props;
+
   const ref = useRef<HTMLDivElement>(null);
 
   const {
@@ -168,7 +175,7 @@ export default function ManualShortcut({
                 size={15}
                 aria-hidden />
 
-              {error || "此快捷键会在所有应用中触发截图，可能影响正常输入。"}
+              {error || t("common:globalShortcutWarning")}
             </span>
           )}
         </div>

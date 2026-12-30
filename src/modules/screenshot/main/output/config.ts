@@ -1,14 +1,11 @@
 import {
-  readFileSync,
-  mkdirSync,
-  writeFileSync,
-  renameSync
+  readFileSync
 } from "node:fs";
 import {
-  join,
-  dirname
+  join
 } from "node:path";
 
+import writeJson from "@/platform/storage/writeJson";
 import type IOutputSettings from "@/shared/contracts/capture/IOutputSettings";
 
 // 空目录代表跟随本机的系统图片目录，不把自动解析的绝对路径写入配置。
@@ -115,13 +112,7 @@ function open(root: string): void {
 }
 
 function save(next: TStored): TStored {
-  mkdirSync(dirname(state.path), {
-    recursive: true
-  });
-  writeFileSync(`${state.path}.tmp`, JSON.stringify(next), {
-    mode: 0o600
-  });
-  renameSync(`${state.path}.tmp`, state.path);
+  writeJson.sync(state.path, next);
   state.value = next;
 
   return state.value;

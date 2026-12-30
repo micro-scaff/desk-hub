@@ -42,5 +42,12 @@
   "useOnePagePerPhotoAndCaptureAll": "每张照片放一页纸，尽量拍全四角。多张可合并为 PDF。",
   "pageDocumentEnhancement": "第 {{value1}} 页 · 文稿增强",
   "documentEnhancement": "文稿增强",
-  "pageOrder": "页面顺序 · {{value1}}"
+  "pageOrder": "页面顺序 · {{value1}}",
+  "enhancedColor": "彩色增强",
+  "originalColor": "原色扫描",
+  "enhancedGray": "增强灰度",
+  "mono": "纯黑白",
+  "shadows": "去阴影",
+  "white": "背景提白",
+  "clarity": "清晰度"
 }

@@ -19,6 +19,7 @@ import {
   formatDeadline,
   quickDeadline
 } from "../../utils";
+import localDeadline from "../../utils/localDeadline";
 import DeadlinePanel from "./DeadlinePanel";
 import styles from "./DeadlinePicker.module.css";
 
@@ -35,15 +36,22 @@ function initialDeadline(value: string): string {
   const date = new Date(value);
 
   if (date.getFullYear() >= 1 && date.getFullYear() <= 9999) {
-    return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+    return localDeadline(date);
   }
 
   return quickDeadline("1 小时后", Date.now());
 }
 
-export default function DeadlinePicker({
-  value, now, disabled, change, onOpen
-}: IPickerProps): JSX.Element {
+/**
+ * 选择、清除或修改待办截止时间。
+ * @param props 原截止时间、编辑状态和变更回调。
+ * @returns 截止时间选择器。
+ */
+export default function DeadlinePicker(props: IPickerProps): JSX.Element {
+  const {
+    value, now, disabled, change, onOpen
+  } = props;
+
   const id = useId();
 
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -73,7 +81,7 @@ export default function DeadlinePicker({
 
   function update(next: string): void {
     changedRef.current = true;
-    setCustom(next);
+    setCustom(custom && custom.length > 16 ? localDeadline(new Date(custom), next) : next);
   }
 
   function choose(due: string): void {

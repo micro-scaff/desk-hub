@@ -30,12 +30,9 @@ export default function recordDraws(canvas: HTMLCanvasElement, target: TTarget, 
   };
 
   // 每轮同步提交计一帧，独立统计 drawElements 次数以验证网格合批。
-  const draw = target.webgl ? target.context.drawElements.bind(target.context) : target.context.clearRect.bind(target.context);
-
   let pending = false;
 
-  function submit(...args: Parameters<TWebGl["drawElements"]>): void {
-    draw(...args);
+  function submit(): void {
     record.draws++;
 
     if (record.draws === 1) {
@@ -52,10 +49,22 @@ export default function recordDraws(canvas: HTMLCanvasElement, target: TTarget, 
     }
   }
 
+  function observe<T extends(...args: never[]) => void>(draw: T): T {
+    return new Proxy(draw, {
+      apply(method, receiver, args) {
+        Reflect.apply(method, receiver, args);
+        submit();
+      }
+    });
+  }
+
   if (target.webgl) {
-    target.context.drawElements = submit;
+    target.context.drawElements = observe(target.context.drawElements);
   } else {
-    target.context.clearRect = submit;
+
+    // 旧画笔每帧清空画布，分层光栅化直接提交像素。
+    target.context.clearRect = observe(target.context.clearRect);
+    target.context.putImageData = observe(target.context.putImageData);
   }
 
   return record;

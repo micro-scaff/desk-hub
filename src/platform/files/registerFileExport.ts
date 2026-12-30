@@ -5,14 +5,13 @@ import {
 } from "electron";
 
 import {
-  writeFile
-} from "node:fs/promises";
-import {
   extname
 } from "node:path";
 
 import t from "@/i18";
 import imageSavePath from "@/platform/images/imageSavePath";
+
+import saveExport from "./saveExport";
 
 const imageFormats = new Set([
   "png",
@@ -75,7 +74,7 @@ export default function registerFileExport(imageDirectory?: () => Promise<string
       return false;
     }
 
-    await writeFile(filePath, bytes);
+    await saveExport(filePath, bytes);
 
     if (mode !== "copy") {
       onExported?.();

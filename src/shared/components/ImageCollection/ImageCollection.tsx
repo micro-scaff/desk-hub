@@ -30,9 +30,16 @@ interface IProps {
   children: ReactNode;
 }
 
-export default function ImageCollection({
-  job, title, panel, format, ready, hint, empty, list, children
-}: IProps): ReactElement {
+/**
+ * 在同一页面预览多张图片并调整处理参数和导出顺序。
+ * @param props 图片队列、预览、输出格式与可选的自定义面板。
+ * @returns 图片集合工作区。
+ */
+export default function ImageCollection(props: IProps): ReactElement {
+  const {
+    job, title, panel, format, ready, hint, empty, list, children
+  } = props;
+
   const {
     queue, result, output
   } = job;
@@ -102,7 +109,7 @@ export default function ImageCollection({
               {...list} />
           ) : (
             <p>
-              {empty ?? "添加后可在这里调整顺序"}
+              {empty ?? t("common:reorderAfterAdding")}
             </p>
           )}
         </ImageOptions>

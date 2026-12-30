@@ -1,8 +1,11 @@
-function pad(value: number): string {
-  return String(value).padStart(2, "0");
-}
+import localDeadline from "./localDeadline";
 
-/** 短时提醒按实际经过的分钟推算，明早固定为本地日历的次日九点。 */
+/**
+ * 短时提醒按实际经过的分钟推算，明早固定为本地日历的次日九点。
+ * @param preset 快捷时间选项。
+ * @param now 当前时间戳，单位为毫秒。
+ * @returns 分钟精度的截止时间。
+ */
 export default function quickDeadline(preset: "15 分钟后" | "1 小时后" | "明天 09:00", now: number): string {
   const date = new Date(now);
 
@@ -13,7 +16,5 @@ export default function quickDeadline(preset: "15 分钟后" | "1 小时后" | "
     date.setTime(now + (preset === "15 分钟后" ? 15 : 60) * 60_000);
   }
 
-  const year = String(date.getFullYear()).padStart(4, "0");
-
-  return `${year}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return localDeadline(date);
 }

@@ -5,7 +5,8 @@ import {
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import {
-  registerHooks
+  registerHooks,
+  syncBuiltinESMExports
 } from "node:module";
 import {
   tmpdir
@@ -16,6 +17,7 @@ import {
 import test from "node:test";
 
 import imageFileName from "@/shared/utils/imageFileName";
+import saveExport from "@/platform/files/saveExport";
 
 // 仅替换 Electron 和画布渲染，使用真实文件系统、导出逻辑和 ZIP 编解码。
 const fake = `data:text/javascript,${encodeURIComponent(`
@@ -34,7 +36,7 @@ const fake = `data:text/javascript,${encodeURIComponent(`
     }
   };
   export default function markImage(item) {
-    return { toBlob(callback) { callback(item.blob); } };
+    return item.canvas ?? { toBlob(callback) { callback(item.blob); } };
   }
 `)}`;
 
@@ -186,6 +188,30 @@ test("水印 ZIP 内同名图片按输入顺序逐秒命名，跨年无覆盖，
   assert.equal(Buffer.concat(Object.values(files)).toString(), "abc");
 });
 
+test("批量水印编码失败也释放临时画布，后续图片不再处理", async t => {
+  const canvas = {
+    width: 1024,
+    toBlob(done) {
+      done(null);
+    }
+  };
+
+  const pending = {
+    toBlob: t.mock.fn()
+  };
+
+  await assert.rejects(archiveImages([
+    {
+      canvas
+    },
+    {
+      canvas: pending
+    }
+  ], {}), /图片编码失败/);
+  assert.equal(canvas.width, 0);
+  assert.equal(pending.toBlob.mock.callCount(), 0);
+});
+
 test("写入成功才通知一次独立导出，取消、失败与已有结果的副本不计次", async t => {
   const root = await fs.mkdtemp(join(tmpdir(), "DeskHub 导出-"));
 
@@ -210,6 +236,64 @@ test("写入成功才通知一次独立导出，取消、失败与已有结果�
   assert.equal(await handlers["file:export"]({}, bytes, "结果.zip"), true);
   assert.equal(done.mock.callCount(), 1);
   assert.deepEqual(await fs.readFile(dialog.filePath), Buffer.from(bytes));
+});
+
+test("覆盖导出写入中断时保留原文，成功时保留权限，临时文件随操作结束清理", async t => {
+  const root = await fs.mkdtemp(join(tmpdir(), "DeskHub 另存-"));
+
+  const target = join(root, "原文.txt");
+
+  t.after(() => {
+    return fs.rm(root, {
+      recursive: true,
+      force: true
+    });
+  });
+  await fs.writeFile(target, "原内容", {
+    mode: 0o600
+  });
+  const {
+    open
+  } = fs;
+
+  t.mock.method(fs, "open", async (...args) => {
+    const file = await open(...args);
+
+    const write = file.writeFile.bind(file);
+
+    file.writeFile = async () => {
+      await write("只写了一部分");
+
+      throw new Error("模拟磁盘空间不足");
+    };
+
+    return file;
+  });
+  syncBuiltinESMExports();
+
+  try {
+    await assert.rejects(saveExport(target, bytes), /磁盘空间不足/);
+  } finally {
+    t.mock.restoreAll();
+    syncBuiltinESMExports();
+  }
+
+  assert.equal(await fs.readFile(target, "utf8"), "原内容");
+  const saving = saveExport(target, bytes);
+
+  await assert.rejects(saveExport(target, Buffer.from("并发覆盖")), /正在保存中/);
+  await saving;
+  assert.deepEqual(await fs.readFile(target), Buffer.from(bytes));
+
+  if (process.platform !== "win32") {
+    const info = await fs.stat(target);
+
+    assert.equal(info.mode & 0o777, 0o600);
+  }
+
+  assert.deepEqual(await fs.readdir(root), [
+    "原文.txt"
+  ]);
 });
 
 test("批量转换仅在全部文件写入且明确结束后通知一次，空批次、失败和中止均不通知", async t => {

@@ -1,15 +1,7 @@
 import t from "@/i18";
 import {
-  documentActions
-} from "@/shared/contracts/tools";
-import useDocumentMode from "@/shared/hooks/useDocumentMode";
-import {
   OfficeConverter
 } from "@/shared/office/components";
-import {
-  imageOutput,
-  pdfOutput
-} from "@/shared/office/services";
 
 /**
  * 预览 PPT 幻灯片并导出 PDF 或图片。
@@ -19,33 +11,16 @@ import {
  */
 export default function Ppt({
   active
-}: {
-  active: boolean;
-}): React.JSX.Element {
-  const [
-    mode,
-    setMode
-  ] = useDocumentMode("ppt");
-
+}: { active: boolean }): React.JSX.Element {
   return (
     <OfficeConverter
       active={active}
+      tool="ppt"
       source="PPT"
-      title={t("tools:ppt")}
       hint={t("ppt:hint")}
-      label={t("ppt:outputFormat")}
-      modes={documentActions.ppt}
-      formats={{
-        pdf: {
-          label: t("ppt:toPdf"),
-          output: pdfOutput
-        },
-        images: {
-          label: t("ppt:toImages"),
-          output: imageOutput
-        }
-      }}
-      value={mode}
-      onChange={setMode} />
+      modes={[
+        "images",
+        "pdf"
+      ]} />
   );
 }

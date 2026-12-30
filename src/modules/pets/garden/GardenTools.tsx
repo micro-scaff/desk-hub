@@ -130,7 +130,7 @@ export default function GardenTools(props:IProps): JSX.Element {
             close();
           }
         }}>
-        {panel === "look" && (
+        {panel === "look" && pet && (
           <AvatarEditor
             key={kind}
             kind={kind}

@@ -47,33 +47,33 @@ export default function pinMenu(pin: IPin, set: IPinSet): void {
   const editing = card
     ? []
     : [
-      item("标注图片…", "annotate"),
-      item("裁剪…", "crop"),
-      item("左转 90°", "left"),
-      item("右转 90°", "right"),
-      item("水平镜像", "horizontal"),
-      item("垂直镜像", "vertical"),
-      item("灰度", "gray", pin.base?.gray),
-      item("反色", "invert", pin.base?.invert),
-      item("取色并创建卡片", "pick"),
-      item("撤销编辑", "undo"),
-      item("还原原图", "original")
+      item(t("screenshot:annotatePin"), "annotate"),
+      item(t("screenshot:cropPin"), "crop"),
+      item(t("screenshot:pinLeft"), "left"),
+      item(t("screenshot:pinRight"), "right"),
+      item(t("screenshot:flipHorizontal"), "horizontal"),
+      item(t("screenshot:flipVertical"), "vertical"),
+      item(t("screenshot:grayscalePin"), "gray", pin.base?.gray),
+      item(t("screenshot:invertPin"), "invert", pin.base?.invert),
+      item(t("screenshot:pickCard"), "pick"),
+      item(t("screenshot:undoPinEdit"), "undo"),
+      item(t("screenshot:originalPin"), "original")
     ];
 
   Menu.buildFromTemplate([
-    item("始终置顶  T", "toggle", pin.pinned),
+    item(t("screenshot:topPin"), "toggle", pin.pinned),
     ...(process.platform === "darwin" ? [
-      item("所有桌面", "spaces", pin.spaces)
+      item(t("screenshot:pinSpaces"), "spaces", pin.spaces)
     ] : []),
     {
-      label: "尺寸与缩略",
+      label: t("screenshot:pinSizeMenu"),
       submenu: [
-        item("输入尺寸或比例…", "size"),
-        item("还原大小和透明度  0", "reset"),
-        item("原图大小  1", "actual"),
-        item(pin.thumb ? "还原缩略图" : "快速缩略  160", "thumb"),
+        item(t("screenshot:pinResize"), "size"),
+        item(t("screenshot:pinReset"), "reset"),
+        item(t("screenshot:pinActual"), "actual"),
+        item(t(pin.thumb ? "screenshot:pinRestoreThumb" : "screenshot:pinThumb"), "thumb"),
         ...(card ? [] : [
-          item("框选局部缩略…", "region")
+          item(t("screenshot:pinRegion"), "region")
         ])
       ]
     },
@@ -81,38 +81,38 @@ export default function pinMenu(pin: IPin, set: IPinSet): void {
       ? []
       : [
         {
-          label: "编辑图片",
+          label: t("screenshot:pinEditMenu"),
           submenu: editing
         },
         {
           label: t("screenshot:transparentAreaBackground"),
           submenu: [
-            background("跟随全局"),
-            background("浅色棋盘格", "light"),
-            background("深色棋盘格", "dark"),
-            background("透明可拖动", "glass"),
-            background("透明穿透", "pass")
+            background(t("screenshot:pinFollow")),
+            background(t("screenshot:lightCheckerboard"), "light"),
+            background(t("screenshot:darkCheckerboard"), "dark"),
+            background(t("screenshot:transparentAndDraggable"), "glass"),
+            background(t("screenshot:transparentClickThrough"), "pass")
           ]
         }
       ]),
     {
       type: "separator"
     },
-    item("选中此贴图", "select", pin.selected),
-    item(set.solo ? "退出 Solo" : "仅显示选中贴图", "solo", set.solo),
+    item(t("screenshot:selectThisPin"), "select", pin.selected),
+    item(t(set.solo ? "screenshot:endSolo" : "screenshot:selectedOnly"), "solo", set.solo),
     {
       type: "separator"
     },
-    item("从剪贴板新建", "paste"),
-    item(card ? "复制内容" : "复制图片", "copy"),
+    item(t("screenshot:pinClipboard"), "paste"),
+    item(t(card ? "common:copyContent" : "common:copyImage"), "copy"),
     ...(card ? [] : [
-      item("另存为…", "save")
+      item(t("screenshot:pinSaveAs"), "save")
     ]),
     {
-      label: "滚轮缩放 · Shift + 滚轮调透明度",
+      label: t("screenshot:pinScrollHint"),
       enabled: false
     },
-    item("关闭贴图  Esc", "close")
+    item(t("screenshot:closeThisPin"), "close")
   ]).popup({
     window: win
   });

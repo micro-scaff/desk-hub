@@ -35,5 +35,10 @@
   "stickyNotes": "Sticky Notes",
   "notes": "{{value1}} {{value2}} notes",
   "searchNotes": "Search notes",
-  "loadingNotes": "Loading notes…"
+  "loadingNotes": "Loading notes…",
+  "yellow": "Pale yellow",
+  "mint": "Mint",
+  "blue": "Sky blue",
+  "violet": "Lavender",
+  "pink": "Light pink"
 }

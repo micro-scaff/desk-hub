@@ -7,10 +7,9 @@ import type {
 } from "react";
 
 import type IAvatarProps from "@/shared/avatar/IAvatarProps";
-import poseFrame from "@/shared/avatar/poseFrame";
 
 interface ICanvasSession {
-  paint: (props: IAvatarProps, motion: ReturnType<typeof poseFrame>, size: number) => void;
+  paint: (props: IAvatarProps, delta: number, size: number) => void;
 }
 
 type TMount = (canvas: HTMLCanvasElement) => ICanvasSession;
@@ -54,8 +53,6 @@ export default function useAvatarCanvas(props: IAvatarProps, mount: TMount): Ref
 
     let previous = 0;
 
-    let elapsed = 0;
-
     let failed = false;
 
     let size = 0;
@@ -63,8 +60,6 @@ export default function useAvatarCanvas(props: IAvatarProps, mount: TMount): Ref
     let ready: IAvatarProps | undefined;
 
     let slowFrames = 0;
-
-    let state: ReturnType<typeof poseFrame> | undefined;
 
     let session: ICanvasSession;
 
@@ -108,16 +103,11 @@ export default function useAvatarCanvas(props: IAvatarProps, mount: TMount): Ref
       const delta = previous && !still ? Math.min(0.1, (now - previous) / 1000) : 0;
 
       previous = now;
-      elapsed += delta;
 
       try {
         const before = performance.now();
 
-        // 悬停保留路线相位，减少动态时则直接取当前动作的首帧。
-        const phase = input.reduced ? 0 : input.gait?.phase();
-
-        state = poseFrame(input.pose, input.reduced ? 0 : elapsed, still ? undefined : state, delta || 0.04, phase, input.petting, input.gait?.period);
-        session.paint(input, state, size);
+        session.paint(input, delta, size);
         slowFrames = Math.min(20, Math.max(0, slowFrames + (performance.now() - before > 25 ? 2 : -1)));
 
         if (!ready || ready.parameters !== input.parameters || ready.kind !== input.kind

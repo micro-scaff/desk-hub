@@ -149,6 +149,61 @@ test("拒绝对选取之后被调换的文件执行重命名", async context => 
   assert.equal(await fs.readFile(files[0].path, "utf8"), "另一份文件");
 });
 
+test("批次中名称不变的文件也要复核身份，丢失时不提交其余变更", async context => {
+  const files = await prepare(context);
+
+  const plan = createRenamePlan(files);
+
+  const names = [
+    originals[0],
+    targets[1]
+  ];
+
+  await fs.unlink(files[0].path);
+  const result = await plan.preview({
+    ...rules,
+    prefix: "",
+    suffix: "",
+    find: "原件B",
+    replacement: "副本B",
+    numbered: false
+  }, true);
+
+  assert.equal(result.ticket, undefined);
+  assert.match(result.rows[0].issue, /原文件已移动/u);
+  await assert.rejects(commitNames(files, names), /原文件已移动/u);
+  assert.equal(await fs.readFile(files[1].path, "utf8"), originals[1]);
+});
+
+test("允许撤销到本批次的隐藏原名，普通命名仍禁止新增隐藏文件", async context => {
+  const files = await prepare(context);
+
+  const hidden = ".原件A.txt";
+
+  const path = join(files[0].path, "..", hidden);
+
+  await fs.rename(files[0].path, path);
+  files[0].path = path;
+  const next = await commitNames(files, targets);
+
+  const names = [
+    hidden,
+    originals[1]
+  ];
+
+  await assert.rejects(commitNames(next, names), /隐藏文件/u);
+  const plan = createRenamePlan(next, names);
+
+  const review = await plan.preview("undo", true);
+
+  assert.ok(review.ticket);
+  const change = plan.take(review.ticket);
+
+  const restored = await commitNames(next, change.names, change.previous === undefined);
+
+  assert.deepEqual(restored, files);
+});
+
 test("第二个文件被占用时，第一项可恢复原名并移除临时入口", async context => {
   const files = await prepare(context);
 

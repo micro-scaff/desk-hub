@@ -1,8 +1,11 @@
 /** 首次使用时初始化猫狗档案，已有存档需完整通过校验后才能结算。 */
+import kinds from "@/shared/avatar/kinds";
+
 import type {
   IPet,
   IPetHome
 } from "../types";
+import createPet from "./createPet";
 import parseUsage from "./parseUsage";
 import petStats from "./petStats";
 import petRules from "./petRules";
@@ -46,40 +49,25 @@ function validPet(input: unknown): input is IPet {
 }
 
 /**
- * 解析两只宠物的存档，缺失文件时使用独立的新档案，格式异常时中止以保护原数据。
+ * 解析宠物存档，缺失文件时使用独立的新档案，格式异常时中止以保护原数据。
  * @param input 读取的本地数据，文件不存在时为 null。
  * @param now 当前时间戳，单位为毫秒。
- * @returns 结算到当前时间的猫狗档案。
+ * @returns 结算到当前时间的已领养宠物档案。
  */
 export default function parseHome(input: unknown, now: number): IPetHome {
   if (input === null) {
-    const initial = {
-      createdAt: now,
-      updatedAt: now,
-      xp: 0,
-      roaming: false
-    };
-
     return {
       usage: {
         days: []
       },
-      cat: {
-        ...initial,
-        name: "奶糖",
-        ...petStats.initial.cat
-      },
-      dog: {
-        ...initial,
-        name: "布丁",
-        ...petStats.initial.dog
-      }
+      cat: createPet("cat", now),
+      dog: createPet("dog", now)
     };
   }
 
-  const home = input as Partial<IPetHome>;
+  const home = input as IPetHome;
 
-  if (!home || !validPet(home.cat) || !validPet(home.dog)) {
+  if (!home || typeof home !== "object" || Array.isArray(home)) {
     throw new Error("宠物数据格式有误，请检查本地存档。");
   }
 
@@ -110,10 +98,24 @@ export default function parseHome(input: unknown, now: number): IPetHome {
     } : current;
   }
 
-  return {
+  const result = {
     ...home,
-    usage: parseUsage(home.usage),
-    cat: migrate(home.cat),
-    dog: migrate(home.dog)
+    usage: parseUsage(home.usage)
   };
+
+  for (const kind of kinds) {
+    const pet = home[kind];
+
+    if (pet === undefined && kind !== "cat" && kind !== "dog") {
+      continue;
+    }
+
+    if (!validPet(pet)) {
+      throw new Error("宠物数据格式有误，请检查本地存档。");
+    }
+
+    result[kind] = migrate(pet);
+  }
+
+  return result;
 }

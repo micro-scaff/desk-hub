@@ -2,13 +2,22 @@ import type {
   JSX
 } from "react";
 
+import t from "@/i18";
 import {
   Segments
 } from "@/shared/components";
+import type {
+  TToolId
+} from "@/shared/contracts/tools";
+import useDocumentMode from "@/shared/hooks/useDocumentMode";
 
 import {
   useOfficeJob
 } from "../../hooks";
+import {
+  imageOutput,
+  pdfOutput
+} from "../../services";
 import type {
   IOfficeOutput,
   TOfficeSource
@@ -16,63 +25,55 @@ import type {
 import OfficeWorkspace from "../OfficeWorkspace/OfficeWorkspace";
 import styles from "./OfficeConverter.module.css";
 
-interface IConverterProps<T extends string> {
+interface IConverterProps {
   active: boolean;
+  tool: TToolId;
   source: Exclude<TOfficeSource, "PDF">;
-  title: string;
   hint: string;
-  label: string;
-  modes: readonly T[];
-  formats: Record<T, {
-    label: string;
-    output: IOfficeOutput;
-  }>;
-  value: T;
-  onChange: (mode: T) => void;
+  modes: readonly IOfficeOutput["kind"][];
 }
 
 /**
- * 在同一个文档队列上切换输出格式，保留排版结果、预览页和各文档的页码范围。
- * @param props 工具状态、可选格式和当前导出方式。
+ * 使用同一个文档队列切换输出格式，保留排版结果、预览页和页码范围。
+ * @param props 工具编号、源格式及按默认优先级排列的导出格式。
  * @returns 带导出格式切换控件的文档工作区。
  */
-export default function OfficeConverter<T extends string>(props: IConverterProps<T>): JSX.Element {
+export default function OfficeConverter(props: IConverterProps): JSX.Element {
   const {
-    active, source, title, hint, label, modes, formats, value, onChange
+    active, tool, source, hint, modes
   } = props;
 
-  const {
-    output
-  } = formats[value];
+  const [
+    mode,
+    setMode
+  ] = useDocumentMode(tool, modes);
 
-  const job = useOfficeJob(source, output);
+  const job = useOfficeJob(source, mode === "pdf" ? pdfOutput : imageOutput);
 
-  const options = modes.map(mode => {
+  const options = modes.map(value => {
     return {
-      value: mode,
-      label: formats[mode].label
+      value,
+      label: t(value === "pdf" ? "common:toPdf" : "common:toImages")
     };
   });
 
   return (
     <OfficeWorkspace
       active={active}
-      source={source}
-      title={title}
+      title={t(`tools:${tool}`)}
       hint={hint}
       job={job}
-      images={output.kind === "images"}
       headerExtra={(
         <Segments
           className={styles.formats}
-          label={label}
+          label={t("common:outputFormat")}
           hideLabel
           disabled={job.busy}
           options={options}
-          value={value}
+          value={mode}
           onChange={next => {
             job.reset();
-            onChange(next);
+            setMode(next);
           }} />
       )} />
   );

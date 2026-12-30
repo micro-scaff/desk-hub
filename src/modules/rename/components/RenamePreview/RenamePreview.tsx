@@ -23,9 +23,16 @@ interface IPreviewProps {
   reviewing?: "apply" | "undo";
 }
 
-export default function RenamePreview({
-  batch, rows, reviewing
-}: IPreviewProps): JSX.Element {
+/**
+ * 预览文件更名或撤销结果并展示冲突。
+ * @param props 当前批次、预计文件名和确认阶段。
+ * @returns 文件名对照列表。
+ */
+export default function RenamePreview(props: IPreviewProps): JSX.Element {
+  const {
+    batch, rows, reviewing
+  } = props;
+
   if (!batch) {
     return (
       <div className={styles.empty}>
@@ -74,7 +81,7 @@ export default function RenamePreview({
 
             const changed = row && row.next !== name;
 
-            if (reviewing && row && !changed) {
+            if (reviewing && row && !changed && !row.issue) {
               return null;
             }
 

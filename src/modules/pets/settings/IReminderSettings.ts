@@ -1,5 +1,5 @@
 /**
- * 两只宠物共用的提醒开关与标题隐私设置。
+ * 所有宠物共用的提醒开关与标题隐私设置。
  */
 interface IReminderSettings {
   tasks: boolean;

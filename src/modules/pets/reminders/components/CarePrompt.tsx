@@ -47,7 +47,7 @@ const prompts = {
 export default function CarePrompt({
   card, choose
 }: IProps): JSX.Element {
-  const name = card.name || t(card.kind === "cat" ? "pets:cat" : "pets:dog");
+  const name = card.name || t(`pets:${card.kind}`);
 
   const prompt = card.care ? prompts[card.care] : undefined;
 

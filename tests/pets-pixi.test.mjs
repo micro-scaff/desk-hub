@@ -11,6 +11,7 @@ import poses from "@/modules/pets/animation/previewPoses";
 import actor from "@/modules/pets/pixi/motion/actor";
 import createRig from "@/modules/pets/pixi/rig/createRig";
 import schema from "@/shared/avatar/config";
+import kinds from "@/shared/avatar/kinds";
 
 function layer(rig, id) {
   const range = rig.ranges.find(item => {
@@ -84,11 +85,23 @@ function checkMesh(rig, atlas) {
   assert.equal(8 * cursor, vertices.length);
 }
 
-for (const kind of [
-  "cat",
-  "dog"
-]) {
-  const dir = `src/modules/pets/assets/pixi/${kind}`;
+for (const kind of kinds) {
+  const companion = kind === "cat" || kind === "dog";
+
+  const bird = kind === "parrot";
+
+  const turtle = kind === "turtle";
+
+  const dish = {
+    cat: "Bowl",
+    dog: "Bowl",
+    parrot: "Seeds",
+    turtle: "Lettuce"
+  }[kind] ?? "Treat";
+
+  const toy = bird ? "Bell" : "Ball";
+
+  const dir = `src/modules/pets/assets/${kind}`;
 
   const atlas = JSON.parse(readFileSync(`${dir}/atlas.json`, "utf8"));
 
@@ -125,6 +138,9 @@ for (const kind of [
 
     rig.update(idle, coat, false);
     checkMesh(rig, atlas);
+    const fallback = await sharp(`${dir}/fallback.webp`).metadata();
+
+    assert.ok(fallback.hasAlpha && fallback.width === atlas.size / 2 && fallback.height === atlas.size / 2);
   });
 
   test(`${kind} 在创建网格前拒绝错误物种、空清单以及越界和重复的图层`, () => {
@@ -205,8 +221,8 @@ for (const kind of [
           pose
       );
       assert.notDeepEqual(rig.vertices, start, pose);
-      assert.equal(layer(rig, "Bowl")[7] > 0, pose === "feed");
-      assert.equal(layer(rig, "Ball")[7] > 0, pose === "play");
+      assert.equal(layer(rig, dish)[7] > 0, pose === "feed");
+      assert.equal(layer(rig, toy)[7] > 0, pose === "play");
     }
 
     let last = Infinity;
@@ -234,157 +250,164 @@ for (const kind of [
     }
   });
 
-  test(`${kind} 左右漫游时四只脚掌的着地顶点均抵消路线位移`, () => {
-    const rig = createRig(kind, atlas);
+  if (!bird) {
+    test(`${kind} 左右漫游时四只脚掌的着地顶点均抵消路线位移`, () => {
+      const rig = createRig(kind, atlas);
 
-    function checkGround(left, period) {
-      let turns = 0;
+      function checkGround(left, period) {
+        let turns = 0;
 
-      const gait = {
-        period,
-        phase: () => {
-          return turns * 2 * Math.PI;
+        const gait = {
+          period,
+          phase: () => {
+            return turns * 2 * Math.PI;
+          }
+        };
+
+        const running = {
+          ...input,
+          pose: "run",
+          gait
+        };
+
+        const {
+          advance
+        } = actor();
+
+        const ground = {};
+
+        for (let i = 0; i <= 72; i++) {
+          turns = i / 72;
+          const frame = advance(running, 0.04);
+
+          rig.update(frame, coat, left);
+          const x = {};
+
+          for (const id of [
+            "FL",
+            "FR",
+            "HL",
+            "HR"
+          ]) {
+            const foot = layer(rig, `Paws_Foot${id}`);
+
+            // 龟足为连续弯曲网格，最末一行是接地脚趾。
+            const horizontal = foot[turtle ? foot.length - 8 : 0];
+
+            x[id] = horizontal;
+
+            if (frame[`ParamLift${id}`] > 0) {
+              ground[id] = undefined;
+            } else {
+              const world = horizontal + (left ? -1 : 1) * turns * 256 * 0.6;
+
+              ground[id] ??= world;
+              assert.ok(Math.abs(world - ground[id]) < 0.0001, id);
+            }
+          }
+
+          assert.ok(Math.abs(x.FL - x.HL) > 29 && Math.abs(x.FR - x.HR) > 29);
         }
-      };
+      }
 
-      const running = {
-        ...input,
-        pose: "run",
-        gait
-      };
+      for (const period of [
+        390,
+        660,
+        940
+      ]) {
+        checkGround(false, period);
+        checkGround(true, period);
+      }
+    });
+
+  }
+
+  if (companion) {
+    test(`${kind} 伸展时后脚踩稳，双前爪前伸，胸口和头向地面压低`, () => {
+      const rig = createRig(kind, atlas);
 
       const {
         advance
       } = actor();
 
-      const ground = {};
+      const props = {
+        ...input,
+        pose: "stretch"
+      };
 
-      for (let i = 0; i <= 72; i++) {
-        turns = i / 72;
-        const frame = advance(running, 0.04);
-
-        rig.update(frame, coat, left);
-        const x = {};
-
-        for (const id of [
+      const snapshot = delta => {
+        rig.update(advance(props, delta), coat, false);
+        const feet = [
           "FL",
           "FR",
           "HL",
           "HR"
-        ]) {
-          const [
-            horizontal
-          ] = layer(rig, `Paws_Foot${id}`);
-
-          x[id] = horizontal;
-
-          if (frame[`ParamLift${id}`] > 0) {
-            ground[id] = undefined;
-          } else {
-            const world = horizontal + (left ? -1 : 1) * turns * 256 * 0.6;
-
-            ground[id] ??= world;
-            assert.ok(Math.abs(world - ground[id]) < 0.0001, id);
-          }
-        }
-
-        assert.ok(Math.abs(x.FL - x.HL) > 29 && Math.abs(x.FR - x.HR) > 29);
-      }
-    }
-
-    for (const period of [
-      390,
-      660,
-      940
-    ]) {
-      checkGround(false, period);
-      checkGround(true, period);
-    }
-  });
-
-  test(`${kind} 伸展时后脚踩稳，双前爪前伸，胸口和头向地面压低`, () => {
-    const rig = createRig(kind, atlas);
-
-    const {
-      advance
-    } = actor();
-
-    const props = {
-      ...input,
-      pose: "stretch"
-    };
-
-    const snapshot = delta => {
-      rig.update(advance(props, delta), coat, false);
-      const feet = [
-        "FL",
-        "FR",
-        "HL",
-        "HR"
-      ].map(id => {
-        return [
-          ...layer(rig, `Paws_Foot${id}`)
-        ];
-      });
-
-      return {
-        feet,
-        head: layer(rig, "Nose_Button")[1],
-        chest: layer(rig, "Chest_Bib")[1]
-      };
-    };
-
-    const begin = snapshot(0);
-
-    const low = snapshot(1.5);
-
-    assert.deepEqual(low.feet.slice(2), begin.feet.slice(2));
-    assert.ok(low.feet[0][0] > begin.feet[0][0] + 20 && low.feet[1][0] > begin.feet[1][0] + 20);
-    assert.ok(low.head > begin.head + 20 && low.chest > begin.chest);
-  });
-
-  test(`${kind} 腾空时宠物和小球的投影留在地面，落地时投影加深`, () => {
-    const rig = createRig(kind, atlas);
-
-    const play = {
-      ...input,
-      pose: "play"
-    };
-
-    const animation = actor();
-
-    function shadows(delta) {
-      rig.update(animation.advance(play, delta), coat, false);
-
-      return [
-        "Shadow",
-        "BallShadow"
-      ].map(id => {
-        const vertices = layer(rig, id);
+        ].map(id => {
+          return [
+            ...layer(rig, `Paws_Foot${id}`)
+          ];
+        });
 
         return {
-          opacity: vertices[7],
-          center: (vertices[1] + vertices[17]) / 2
+          feet,
+          head: layer(rig, "Nose_Button")[1],
+          chest: layer(rig, "Chest_Bib")[1]
         };
-      });
-    }
+      };
 
-    animation.advance(play, 0);
-    const air = shadows(0.42);
+      const begin = snapshot(0);
 
-    const ground = shadows(0.5);
+      const low = snapshot(1.5);
 
-    for (const [
-      index,
-      shadow
-    ] of air.entries()) {
-      assert.ok(shadow.opacity > 0 && shadow.opacity < ground[index].opacity);
-      assert.ok(Math.abs(ground[index].center - shadow.center) < 1);
-    }
+      assert.deepEqual(low.feet.slice(2), begin.feet.slice(2));
+      assert.ok(low.feet[0][0] > begin.feet[0][0] + 20 && low.feet[1][0] > begin.feet[1][0] + 20);
+      assert.ok(low.head > begin.head + 20 && low.chest > begin.chest);
+    });
 
-    rig.update(idle, coat, false);
-    assert.equal(layer(rig, "BallShadow")[7], 0);
-  });
+    test(`${kind} 腾空时宠物和小球的投影留在地面，落地时投影加深`, () => {
+      const rig = createRig(kind, atlas);
+
+      const play = {
+        ...input,
+        pose: "play"
+      };
+
+      const animation = actor();
+
+      function shadows(delta) {
+        rig.update(animation.advance(play, delta), coat, false);
+
+        return [
+          "Shadow",
+          "BallShadow"
+        ].map(id => {
+          const vertices = layer(rig, id);
+
+          return {
+            opacity: vertices[7],
+            center: (vertices[1] + vertices[17]) / 2
+          };
+        });
+      }
+
+      animation.advance(play, 0);
+      const air = shadows(0.42);
+
+      const ground = shadows(0.5);
+
+      for (const [
+        index,
+        shadow
+      ] of air.entries()) {
+        assert.ok(shadow.opacity > 0 && shadow.opacity < ground[index].opacity);
+        assert.ok(Math.abs(ground[index].center - shadow.center) < 1);
+      }
+
+      rig.update(idle, coat, false);
+      assert.equal(layer(rig, "BallShadow")[7], 0);
+    });
+
+  }
 
   test(`${kind} 的分区染色只更新目标图层，关闭局部颜色后沿用底毛`, () => {
     const rig = createRig(kind, atlas);
@@ -404,6 +427,10 @@ for (const kind of [
       "paws",
       "tip"
     ]) {
+      if ((key === "nose" && turtle) || (key === "tip" && (kind === "hamster" || kind === "guinea-pig"))) {
+        continue;
+      }
+
       rig.update(
           idle,
           {
@@ -438,7 +465,7 @@ for (const kind of [
         },
         false
     );
-    const paw = new Float32Array(layer(rig, "Paws_FootFL"));
+    const paw = new Float32Array(layer(rig, bird ? "Paws_ToesL" : "Paws_FootFL"));
 
     rig.update(
         idle,
@@ -448,11 +475,18 @@ for (const kind of [
         },
         false
     );
-    assert.deepEqual(layer(rig, "Paws_FootFL"), paw);
+    assert.deepEqual(layer(rig, bird ? "Paws_ToesL" : "Paws_FootFL"), paw);
   });
 
   test(`${kind} 按种子复现局部斑点，深浅、纯色和蓬松开关独立生效`, () => {
     const rig = createRig(kind, atlas);
+
+    const prefix = {
+      cat: "Ink_Forehead",
+      dog: "Ink_Forehead",
+      parrot: "Ink_Cap",
+      turtle: "Ink_Dome"
+    }[kind] ?? "Ink_";
 
     const spots = {
       ...coat,
@@ -462,12 +496,12 @@ for (const kind of [
     };
 
     rig.update(idle, spots, false);
-    const mark = new Float32Array(layer(rig, "Ink_ForeheadSpots"));
+    const mark = new Float32Array(layer(rig, `${prefix}Spots`));
 
     const snapshot = new Float32Array(rig.vertices);
 
     assert.ok(Math.abs(mark[7] - 0.32) < 1e-5);
-    assert.equal(layer(rig, "Ink_ForeheadStripes")[7], 0);
+    assert.equal(layer(rig, `${prefix}Stripes`)[7], 0);
     rig.update(
         idle,
         {
@@ -476,7 +510,7 @@ for (const kind of [
         },
         false
     );
-    assert.notDeepEqual(layer(rig, "Ink_ForeheadSpots"), mark);
+    assert.notDeepEqual(layer(rig, `${prefix}Spots`), mark);
     rig.update(
         idle,
         {
@@ -485,7 +519,7 @@ for (const kind of [
         },
         false
     );
-    assert.equal(layer(rig, "Ink_ForeheadSpots")[7], 0);
+    assert.equal(layer(rig, `${prefix}Spots`)[7], 0);
     rig.update(
         idle,
         {
@@ -494,7 +528,13 @@ for (const kind of [
         },
         false
     );
-    assert.notDeepEqual(rig.vertices, snapshot);
+
+    if (turtle) {
+      assert.deepEqual(rig.vertices, snapshot);
+    } else {
+      assert.notDeepEqual(rig.vertices, snapshot);
+    }
+
     rig.update(idle, structuredClone(spots), false);
     assert.deepEqual(rig.vertices, snapshot);
   });

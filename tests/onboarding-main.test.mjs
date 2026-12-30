@@ -315,14 +315,14 @@ test("原子保存失败保留当前内容，解除写入故障后可用同一�
 
   const content = await api.get("startup");
 
-  fs.mkdirSync(`${file}.tmp`);
+  fs.mkdirSync(file);
   await assert.rejects(api.complete(content.id, "skipped"));
+  fs.rmdirSync(file);
   assert.equal(fs.existsSync(file), false);
   assert.equal(presenting(), true);
   const current = await api.get("home");
 
   assert.equal(current.id, content.id);
-  fs.rmdirSync(`${file}.tmp`);
   await api.complete(content.id, "skipped");
   assert.equal(presenting(), false);
   assert.equal(await api.get("home"), null);

@@ -1,77 +1,194 @@
-/** 在同一个养成页面内切换猫咪和狗狗，展示各自的桌面状态。 */
+import {
+  useEffect,
+  useRef,
+  useState
+} from "react";
 import type {
   JSX
 } from "react";
 
+import {
+  ChevronDown,
+  ChevronLeft,
+  X
+} from "lucide-react";
+
 import t from "@/i18";
+import kinds from "@/shared/avatar/kinds";
 
 import type {
   IPetHome,
   TPetKind
 } from "../../types";
+import {
+  adoptedPets
+} from "../../domain";
 import AvatarHost from "../../integration/AvatarHost";
+import PetList from "./PetList";
+import MeetPet from "./MeetPet";
 import styles from "./PetSwitcher.module.css";
 
 interface ISwitcher {
   home: IPetHome;
   kind: TPetKind;
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  busy: boolean;
+  error: string;
   select: (kind: TPetKind) => void;
+  adopt: (kind: TPetKind) => Promise<boolean>;
 }
 
-const kinds = [
-  "cat",
-  "dog"
-] as const;
-
 /**
- * 使用宠物头像作为切换入口，绿点表示正在桌面漫游。
- * @param props 档案与切换操作。
- * @param props.home 两只宠物的档案。
- * @param props.kind 正在查看的宠物。
- * @param props.select 切换当前宠物。
- * @returns 标明当前选择的按钮组。
+ * 用静态形象浏览全部物种，未领养的宠物可以先试播动作再加入庭院。
+ * @param props 当前宠物、家庭快照和领养操作。
+ * @returns 当前头像按钮与可键盘操作的图鉴对话框。
  */
-export default function PetSwitcher({
-  home, kind, select
-}: ISwitcher): JSX.Element {
+export default function PetSwitcher(props: ISwitcher): JSX.Element {
+  const {
+    home, kind, open, setOpen, busy, select, adopt, error
+  } = props;
+
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  const [
+    meet,
+    setMeet
+  ] = useState<TPetKind>();
+
+  const lastRef = useRef<TPetKind>(kind);
+
+  const current = home[kind];
+
+  const count = adoptedPets(home).length;
+
+  const choose = (id: TPetKind): void => {
+    select(id);
+    dialogRef.current?.close();
+  };
+
+  useEffect(() => {
+    if (open) {
+      const dialog = dialogRef.current;
+
+      dialog?.showModal();
+      const target = meet ? "header button" : `button[data-kind="${lastRef.current}"]`;
+
+      dialog?.querySelector<HTMLButtonElement>(target)?.focus();
+    } else {
+      dialogRef.current?.close();
+    }
+  }, [
+    meet,
+    open
+  ]);
+
   return (
-    <div
-      className={styles.switcher}
-      role="group"
-      aria-label={t("pets:choosePet")}>
-      {kinds.map(id => {
-        const pet = home[id];
+    <>
+      <button
+        type="button"
+        className={styles.trigger}
+        aria-haspopup="dialog"
+        aria-label={t("pets:chooseCurrent", {
+          name: current?.name ?? t(`pets:${kind}`)
+        })}
+        onClick={() => {
+          lastRef.current = kind;
+          setOpen(true);
+        }}>
+        <AvatarHost
+          image="avatar"
+          kind={kind}
+          selection={current?.avatar}
+          stage={0}
+          scene="garden"
+          pose="idle" />
 
-        const title = pet.roaming ? t("pets:isRoamingTheDesktop", {
-          value1: String(pet.name)
-        }) : pet.name;
+        <span>
+          {t("pets:choosePet")}
+        </span>
 
-        return (
-          <button
-            key={id}
-            type="button"
-            title={title}
-            aria-pressed={kind === id}
-            data-roaming={pet.roaming}
-            onClick={() => {
-              select(id);
-            }}>
-            <span
-              className={styles.avatar}
-              data-kind={id}>
-              <AvatarHost
-                kind={id}
-                selection={pet.avatar}
-                stage={0}
-                scene="garden"
-                pose="idle"
-                paused />
+        <ChevronDown size={16} />
+      </button>
+
+      <dialog
+        ref={dialogRef}
+        className={styles.dialog}
+        aria-label={t("pets:catalog")}
+        onCancel={event => {
+          if (!(busy || meet)) {
+            return;
+          }
+
+          event.preventDefault();
+
+          if (!busy) {
+            setMeet(undefined);
+          }
+        }}
+        onClose={() => {
+          setOpen(false);
+          setMeet(undefined);
+        }}>
+        <header>
+          {meet && (
+            <button
+              type="button"
+              disabled={busy}
+              aria-label={t("pets:backToCatalog")}
+              onClick={() => {
+                setMeet(undefined);
+              }}>
+              <ChevronLeft size={20} />
+            </button>
+          )}
+
+          <h2>
+            {t(meet ? "pets:meet" : "pets:catalog")}
+          </h2>
+
+          {!meet && (
+            <span>
+              {t("pets:adoptedCount", {
+                amount: count,
+                total: kinds.length
+              })}
             </span>
+          )}
 
-            {t((id === "cat") ? "pets:cat" : "pets:dog")}
+          <button
+            type="button"
+            aria-label={t("pets:closeCatalog")}
+            disabled={busy}
+            onClick={() => {
+              dialogRef.current?.close();
+            }}>
+            <X size={19} />
           </button>
-        );
-      })}
-    </div>
+        </header>
+
+        {open && (meet ? (
+          <MeetPet
+            kind={meet}
+            busy={busy}
+            error={error}
+            confirm={async () => {
+              if (await adopt(meet)) {
+                choose(meet);
+              }
+            }} />
+        ) : (
+          <PetList
+            home={home}
+            kind={kind}
+            busy={busy}
+            choose={choose}
+            meet={id => {
+              lastRef.current = id;
+              setMeet(id);
+            }} />
+        ))}
+      </dialog>
+    </>
   );
 }

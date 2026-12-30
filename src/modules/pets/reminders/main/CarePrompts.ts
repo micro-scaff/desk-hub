@@ -1,4 +1,5 @@
 import {
+  adoptedPets,
   careLimits,
   petStats,
   settlePet
@@ -54,7 +55,13 @@ export default class CarePrompts {
     }
 
     if (current?.mode === "care") {
-      const pet = settlePet(home[current.kind], Date.now());
+      const saved = home[current.kind];
+
+      if (!saved) {
+        return;
+      }
+
+      const pet = settlePet(saved, Date.now());
 
       if (pet.roaming && !careStatus.current(current.kind) && pet.name === current.name
         && (!current.care || !careLimits(pet, current.care))) {
@@ -74,15 +81,15 @@ export default class CarePrompts {
 
     const choices: IChoice[] = [];
 
-    for (const kind of [
-      "cat",
-      "dog"
-    ] as const) {
-      if (!home[kind].roaming || careStatus.current(kind)) {
+    for (const [
+      kind,
+      saved
+    ] of adoptedPets(home)) {
+      if (!saved.roaming || careStatus.current(kind)) {
         continue;
       }
 
-      const pet = settlePet(home[kind], Date.now());
+      const pet = settlePet(saved, Date.now());
 
       for (const {
         key: field, action: care

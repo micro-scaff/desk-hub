@@ -25,17 +25,17 @@ import {
 } from "../../utils";
 import styles from "./StickyWindow.module.css";
 
-const colors = [
-  "浅黄",
-  "薄荷绿",
-  "天蓝",
-  "淡紫",
-  "浅粉"
-];
+/**
+ * 编辑桌面便签并自动保存内容和显示偏好。
+ * @param props 当前窗口关联的初始便签。
+ * @param props.initial 当前窗口关联的便签记录。
+ * @returns 可编辑和预览的便签窗口内容。
+ */
+export default function StickyEditor(props: {initial: INote}): React.JSX.Element {
+  const {
+    initial
+  } = props;
 
-export default function StickyEditor({
-  initial
-}: {initial: INote}): React.JSX.Element {
   const [
     note,
     setNote
@@ -94,7 +94,7 @@ export default function StickyEditor({
     <div
       className={styles.sheet}
       style={{
-        background: tones[note.tone]
+        background: tones[note.tone].color
       }}>
       <header className={styles.header}>
         <StickyNote
@@ -158,14 +158,16 @@ export default function StickyEditor({
           </>
         ) : (
           <>
-            {tones.map((color, index) => {
+            {tones.map(({
+              color, label
+            }, index) => {
               return (
                 <button
                   key={color}
                   className={styles.tone}
-                  title={colors[index]}
+                  title={t(label)}
                   aria-label={t("notes:paperColor", {
-                    value1: String(colors[index])
+                    value1: t(label)
                   })}
                   aria-pressed={note.tone === index}
                   onClick={() => {

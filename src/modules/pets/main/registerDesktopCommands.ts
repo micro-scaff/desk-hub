@@ -5,6 +5,9 @@ import type {
   BrowserWindow
 } from "electron";
 
+import kinds from "@/shared/avatar/kinds";
+
+import careStatus from "../reminders/main/careStatus";
 import type {
   TPetKind
 } from "../types";
@@ -52,7 +55,7 @@ export default function registerDesktopCommands(
   ipcMain.handle("pets:garden", ({
     sender
   }, kind: TPetKind) => {
-    if (!(sender === desktop.window?.webContents && (kind === "dog" || kind === "cat"))) {
+    if (sender !== desktop.window?.webContents || !kinds.includes(kind) || !careStatus.roaming(kind)) {
       return;
     }
 

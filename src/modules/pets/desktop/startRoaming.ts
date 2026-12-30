@@ -7,7 +7,9 @@ import type {
 } from "../types";
 import type IAvatarProps from "../contracts/IAvatarProps";
 import careDuration from "../domain/careDuration";
+import petRules from "../domain/petRules";
 import animateRoute from "./animateRoute";
+import initialPosition from "./initialPosition";
 import type IRoamingController from "./IRoamingController";
 import planDestination from "./planDestination";
 import planQuiet from "./planQuiet";
@@ -28,12 +30,9 @@ export default function startRoaming(
     update: (motion: Pick<IAvatarProps, "pose" | "facing" | "paused" | "gait">) => void,
     mode: "quiet" | "active" | "fixed" = "quiet"
 ): IRoamingController {
-  let position = {
-    x: kind === "cat" ? 0 : 1,
-    y: 1
-  };
+  let position = initialPosition(kind, window.innerWidth, window.innerHeight);
 
-  let facing: "left" | "right" = kind === "cat" ? "right" : "left";
+  let facing: "left" | "right" = position.x < 0.5 ? "right" : "left";
 
   let route: ReturnType<typeof animateRoute> | undefined;
 
@@ -87,6 +86,7 @@ export default function startRoaming(
     ({
       end: position, facing
     } = path);
+    path.duration /= petRules.roamingSpeed[kind];
     route = animateRoute(element, path, width, height, Boolean(target));
 
     route.movement.onfinish = () => {

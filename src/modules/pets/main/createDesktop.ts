@@ -37,7 +37,7 @@ export default function createDesktop(main: BrowserWindow, host: IPetWindowHost,
 
   let cursor: ReturnType<typeof watchCursor> | undefined;
 
-  let passive = false;
+  const passiveCaptures = new Set<AbortSignal>();
 
   const visibility = createDesktopVisibility(() => {
     return ready ? current : undefined;
@@ -64,7 +64,7 @@ export default function createDesktop(main: BrowserWindow, host: IPetWindowHost,
   }
 
   /**
-   * 两只宠物全部收起或工具关闭时释放渲染进程。
+   * 宠物全部收起或工具关闭时释放渲染进程。
    * @returns {void} 无返回值。
    */
   function close(): void {
@@ -88,7 +88,7 @@ export default function createDesktop(main: BrowserWindow, host: IPetWindowHost,
     const win = createPet(workArea(), host);
 
     current = win;
-    cursor = watchCursor(win, passive);
+    cursor = watchCursor(win, passiveCaptures.size > 0);
     const contents = win.webContents;
 
     function abort(): void {
@@ -156,15 +156,17 @@ export default function createDesktop(main: BrowserWindow, host: IPetWindowHost,
    * @returns 是否隐藏了可见窗口，供采集流程判断是否需要等待合成器刷新。
    */
   function prepareForCapture(signal: AbortSignal, keepVisible: boolean): boolean {
-    if (signal.aborted) {
+    if (signal.aborted || passiveCaptures.has(signal)) {
       return false;
     }
 
     if (keepVisible) {
-      passive = true;
+
+      // 上一轮截图可能仍在退出，不能提前恢复点击和右键定位。
+      passiveCaptures.add(signal);
       signal.addEventListener("abort", () => {
-        passive = false;
-        cursor?.setPassive(false);
+        passiveCaptures.delete(signal);
+        cursor?.setPassive(passiveCaptures.size > 0);
       }, {
         once: true
       });

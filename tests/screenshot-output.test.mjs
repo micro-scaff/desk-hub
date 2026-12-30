@@ -282,6 +282,46 @@ test("清理旧版临时图片跳过符号链接，不跟随重定向的目录",
   assert.deepEqual(await readFile(link), png);
 });
 
+test("截图设置写入失败时不更新内存或旧配置，重试不覆盖同名临时文件", async t => {
+  const dir = await temp(t);
+
+  const pending = join(dir, "output.json.tmp");
+
+  await writeFile(pending, "保留原文");
+  config.open(dir);
+  config.update({
+    days: 14
+  });
+  const failure = t.mock.method(fs, "renameSync", () => {
+    throw new Error("模拟替换失败");
+  });
+
+  syncBuiltinESMExports();
+
+  try {
+    assert.throws(() => {
+      config.update({
+        days: 30
+      });
+    }, /模拟替换失败/);
+  } finally {
+    failure.mock.restore();
+    syncBuiltinESMExports();
+  }
+
+  assert.equal(config.get().days, 14);
+  config.open(dir);
+  assert.equal(config.get().days, 14);
+  config.update({
+    days: 30
+  });
+  assert.equal(config.get().days, 30);
+  assert.equal(await readFile(pending, "utf8"), "保留原文");
+  const files = await readdir(dir);
+
+  assert.equal(files.length, 2);
+});
+
 test("从按需缓存版本恢复时默认仅本次运行，保留选窗、保存目录及自动保存规则", async t => {
   const dir = await temp(t);
 

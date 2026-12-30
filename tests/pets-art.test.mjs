@@ -3,6 +3,8 @@ import sharp from "sharp";
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import kinds from "@/shared/avatar/kinds";
+
 /** 逐格检查透明度，容忍毛尖的微弱半透明像素。 */
 function measure(pixels, width, size, start) {
   let margin = size;
@@ -51,11 +53,26 @@ async function check(file, columns = 1, minimum = 480) {
   }
 }
 
-test("卡通 2D 预览图留出透明边距，避免毛发或脚爪裁切", async () => {
-  await Promise.all([
-    check("2D/cat.png"),
-    check("2D/dog.png")
-  ]);
+test("八种宠物全身预览保留透明边距，头像允许切近但必须保留透明区域", async () => {
+  await Promise.all(kinds.map(async kind => {
+    await check(`${kind}/preview.png`);
+
+    const icon = sharp(`src/modules/pets/assets/${kind}/avatar.png`);
+
+    const {
+      width, height, hasAlpha
+    } = await icon.metadata();
+
+    assert.ok(hasAlpha && height === 256 && width === height, kind);
+
+    const alpha = await icon.extractChannel("alpha").raw().toBuffer();
+
+    const {
+      area
+    } = measure(alpha, width, height, 0);
+
+    assert.ok(area > 0.5 && area < 0.93, kind);
+  }));
 });
 
 test("庭院的照顾图标保留三个独立透明区域", async () => {

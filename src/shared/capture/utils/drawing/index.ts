@@ -5,8 +5,5 @@ export { default as annotationHistory } from "./annotationHistory";
 export { default as paint } from "./paint";
 export { default as paintCommitted } from "./paintCommitted";
 export { default as createDraft } from "./createDraft";
-export { default as paintCover } from "./paintCover";
-export { default as cropImage } from "./cropImage";
 export { validateSource } from "@/shared/utils/image";
 export { paintWatermark } from "@/shared/utils/watermark";
-export type { IWatermark } from "@/shared/utils/watermark";

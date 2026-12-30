@@ -25,9 +25,16 @@ import needsConfirmation from "./needsConfirmation";
 import ManualShortcut from "./ManualShortcut";
 import styles from "./General.module.css";
 
-export default function Shortcut({
-  shortcut, other, refresh = false, screenshot, busy, save
-}: IProps): React.JSX.Element {
+/**
+ * 录制或手动设置截图和刷新快捷键。
+ * @param props 当前快捷键、冲突检测所需的另一快捷键和保存操作。
+ * @returns 带校验提示的快捷键设置行。
+ */
+export default function Shortcut(props: IProps): React.JSX.Element {
+  const {
+    shortcut, other, refresh = false, screenshot, busy, save
+  } = props;
+
   const hintId = useId();
 
   const manualRef = useRef<HTMLButtonElement>(null);
@@ -41,9 +48,9 @@ export default function Shortcut({
     mac
   } = window.deskHub;
 
-  const label = refresh ? "刷新截图快捷键" : "截图快捷键";
+  const label = t(refresh ? "common:refreshCaptureKey" : "common:captureKey");
 
-  const restore = refresh ? "恢复默认刷新截图快捷键" : "恢复默认快捷键";
+  const restore = t(refresh ? "common:resetRefreshKey" : "common:resetCaptureKey");
 
   const standard = defaultSettings(mac)[refresh ? "refreshShortcut" : "shortcut"];
 
@@ -51,20 +58,18 @@ export default function Shortcut({
     return shortcutLabel(key, mac);
   });
 
-  const tip = refresh
-    ? "仅在普通截图浮层中生效"
-    : (mac ? "支持 Fn + 1 等组合，可直接录制或手动设置" : "点击快捷键录制，也可手动设置");
+  const tip = t(refresh ? "common:refreshHint" : (mac ? "common:macKeyHint" : "common:keyHint"));
 
   function validate(value: string): string {
     if (value === other) {
-      return refresh ? "已用于唤起截图，请更换组合或先修改截图快捷键" : "已用于刷新截图，请更换组合或先修改刷新截图快捷键";
+      return t(refresh ? "common:takenByCapture" : "common:takenByRefresh");
     }
 
     if (refresh) {
-      return normalizeRefreshShortcut(value, mac) ? "" : "此组合与截图操作冲突或不受支持，请更换按键";
+      return normalizeRefreshShortcut(value, mac) ? "" : t("common:unsupportedRefresh");
     }
 
-    return normalizeShortcut(value, mac) ? "" : "Fn 仅支持字母、数字行和常用标点键。";
+    return normalizeShortcut(value, mac) ? "" : t("common:fnKeys");
   }
 
   const recorder = useShortcutRecorder({

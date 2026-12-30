@@ -70,6 +70,8 @@ export default function useOfficeJob(source: TOfficeSource, output: IOfficeOutpu
   }
 
   return {
+    source,
+    images: output.kind === "images",
     items,
     current: items[selected],
     ...task,

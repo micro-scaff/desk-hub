@@ -13,7 +13,9 @@ import overlayBitmap from "./overlayBitmap";
 
 /** 按物理像素尺寸读取各屏幕原图，并用显示器编号匹配采集结果。 */
 async function collectScreens(signal: AbortSignal, displayId?: number, preview = false): Promise<IScreenImage[]> {
-  const displays = screen.getAllDisplays().filter(display => {
+  const all = screen.getAllDisplays();
+
+  const displays = all.filter(display => {
     return displayId === undefined || display.id === displayId;
   });
 
@@ -51,8 +53,9 @@ async function collectScreens(signal: AbortSignal, displayId?: number, preview =
     // 系统采集无法中断，编码前再次检查任务是否已取消，丢弃迟到的画面。
     signal.throwIfAborted();
 
+    // 只有实际单屏且采集源缺少编号时才按位置匹配，避免刷新或续帧时误取其他屏幕。
     const source =
-        displays.length === 1 && sources.length === 1
+        all.length === 1 && sources.length === 1 && !sources[0].display_id
           ? sources[0]
           : sources.find(s => {
             return s.display_id === String(display.id);

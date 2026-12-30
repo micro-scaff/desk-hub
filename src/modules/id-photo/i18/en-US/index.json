@@ -24,5 +24,11 @@
   "selectAWellLitFrontFacingPortraitOf": "Select a well-lit front-facing portrait of one person with a clear outline",
   "idPhotoPreview": "ID photo preview",
   "processingLocally": "Processing locally…",
-  "replaceTheImageOrAdjustSettings": "Replace the image or adjust settings"
+  "replaceTheImageOrAdjustSettings": "Replace the image or adjust settings",
+  "blueBackground": "Blue",
+  "whiteBackground": "White",
+  "redBackground": "Red",
+  "zoom": "Zoom",
+  "horizontal": "Horizontal",
+  "vertical": "Vertical"
 }

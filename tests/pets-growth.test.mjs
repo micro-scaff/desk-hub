@@ -1,12 +1,16 @@
-/** 验证猫狗独立存档、成长门槛、离线消耗与互动边界。 */
+/** 验证各宠物独立存档、成长门槛、离线消耗与互动边界。 */
 import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  adoptedPets,
   careLimits,
   carePet,
+  createPet,
   getGrowth,
+  mergeHome,
   parseHome,
+  settleHome,
   settlePet,
   validName
 } from "@/modules/pets/domain";
@@ -39,6 +43,65 @@ test("初次照顾猫咪后，狗狗仍保留独立的名称、经验与桌面�
   assert.equal(carePet(saved.cat, "toggle", now).roaming, false);
   assert.deepEqual(saved.dog, parseHome(null, now).dog);
   assert.equal(home.cat.xp, 0);
+});
+
+test("领养前不扣状态，旧档合并保留新宠物，重复导入按各自成长值取高", () => {
+  const old = parseHome(null, now);
+
+  const created = now + 8 * quarter;
+
+  const home = {
+    ...old,
+    rabbit: createPet("rabbit", created),
+    turtle: createPet("turtle", now)
+  };
+
+  const next = settleHome(home, created + quarter);
+
+  assert.equal(next.rabbit.fullness, home.rabbit.fullness - 1);
+  assert.equal(next.turtle.fullness, home.turtle.fullness - 9);
+  assert.deepEqual(adoptedPets(next).map(([
+    kind
+  ]) => {
+    return kind;
+  }), [
+    "cat",
+    "dog",
+    "rabbit",
+    "turtle"
+  ]);
+  assert.deepEqual(mergeHome(home, old, now), home);
+  const imported = {
+    ...old,
+    rabbit: createPet("rabbit", now),
+    parrot: createPet("parrot", now)
+  };
+
+  imported.rabbit.name = "雪球";
+  home.rabbit.xp = 42;
+  const merged = mergeHome(home, imported, created);
+
+  assert.equal(merged.rabbit.xp, 42);
+  assert.equal(merged.rabbit.name, "雪球");
+  assert.deepEqual(merged.parrot, imported.parrot);
+  assert.deepEqual(merged.turtle, home.turtle);
+  assert.deepEqual(mergeHome(merged, imported, created), merged);
+
+  for (const hamster of [
+    null,
+    {},
+    {
+      ...home.rabbit,
+      xp: -1
+    }
+  ]) {
+    assert.throws(() => {
+      return parseHome({
+        ...old,
+        hamster
+      }, now);
+    }, /格式有误/u);
+  }
 });
 
 test("连续读取和改名不会丢失不足一刻钟的时间，时钟回拨不重复扣减", () => {

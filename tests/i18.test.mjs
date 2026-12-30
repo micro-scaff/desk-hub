@@ -18,6 +18,8 @@ import resolveLanguage from "@/i18/resolveLanguage";
 import t from "@/i18";
 import resources from "@/i18/resources";
 import updateResources from "@/i18/updateResources";
+import transferLabel from "@/settings/components/ImportPreview/transferLabel";
+import formatDeadline from "@/modules/tasks/utils/formatDeadline";
 import taskFilterLabel from "@/modules/tasks/utils/taskFilterLabel";
 import cleanText from "@/modules/text-clean/services/cleanText";
 
@@ -87,6 +89,9 @@ test("切换语言后公共与模块翻译生效，用户插值保留原文", as
     await initialize("ja-JP");
     assert.equal(t("common:save"), "Save");
     assert.equal(t("tools:calendar"), "Calendar");
+    assert.equal(transferLabel("calendar"), "Events");
+    assert.equal(transferLabel("settings"), "Settings");
+    assert.equal(formatDeadline("2026-12-31T09:00", Date.parse("2026-12-30T09:00")), "Tomorrow 09:00");
     assert.equal(t("calendar:yearSelector"), "Year");
     assert.equal(taskFilterLabel("全部"), "All");
     assert.equal(taskFilterLabel("待完成"), "Pending");
@@ -103,6 +108,8 @@ test("切换语言后公共与模块翻译生效，用户插值保留原文", as
     await initialize("zh-Hant-TW");
     assert.equal(t("common:save"), "保存");
     assert.equal(t("calendar:yearSelector"), "年份");
+    assert.equal(transferLabel("calendar"), "日程");
+    assert.equal(transferLabel("settings"), "设置");
   } finally {
     await initialize("zh-CN");
   }

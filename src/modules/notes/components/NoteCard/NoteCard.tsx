@@ -31,9 +31,16 @@ interface ICardProps {
   remove: () => void;
 }
 
-export default function NoteCard({
-  item, text, keyword, busy, open, remove
-}: ICardProps): JSX.Element {
+/**
+ * 在便签列表显示匹配搜索词的正文摘要。
+ * @param props 便签、摘要、搜索词与打开及删除操作。
+ * @returns 带删除确认操作的便签卡片。
+ */
+export default function NoteCard(props: ICardProps): JSX.Element {
+  const {
+    item, text, keyword, busy, open, remove
+  } = props;
+
   const [
     confirming,
     setConfirming
@@ -54,7 +61,7 @@ export default function NoteCard({
     <article
       className={styles.card}
       style={{
-        background: tones[item.tone]
+        background: tones[item.tone].color
       }}>
       <button
         className={styles.paper}

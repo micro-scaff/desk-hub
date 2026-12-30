@@ -14,7 +14,7 @@ import type {
   TPetKind
 } from "../../types";
 import {
-  settlePet
+  settleHome
 } from "../../domain";
 
 interface IHomeView {
@@ -137,11 +137,7 @@ export default function usePetHome(active: boolean): IHomeView {
   }
 
   return {
-    home: home && {
-      ...home,
-      cat: settlePet(home.cat, now),
-      dog: settlePet(home.dog, now)
-    },
+    home: home && settleHome(home, now),
     now,
     busy,
     error: message,

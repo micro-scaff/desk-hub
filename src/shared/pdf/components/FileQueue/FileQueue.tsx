@@ -8,9 +8,6 @@ import DocumentFiles from "@/shared/office/components/DocumentFiles/DocumentFile
 import {
   FileArea
 } from "@/shared/components";
-import {
-  useImagePaste
-} from "@/shared/hooks/useImagePaste";
 
 import type {
   TPdfJob
@@ -35,51 +32,28 @@ export default function FileQueue(props: IQueueProps): JSX.Element {
     active, job, children
   } = props;
 
-  const {
-    items, add, busy, update, setError
-  } = job;
-
-  const documents = job.input === "images" ? undefined : job.documents;
-
-  const merging = job.input === "pdfs";
-
-  const current = items.find(item => {
-    return item.id === documents?.current?.id;
-  }) ?? items[0];
-
-  function select(id: string): void {
-    documents?.select(items.findIndex(item => {
-      return item.id === id;
-    }));
-  }
-
-  const images = job.input === "images";
-
-  const {
-    paste
-  } = useImagePaste(active && images && !busy, ({
-    blob, name
-  }) => {
-    void add([
-      new File([
-        blob
-      ], name, {
-        type: blob.type
-      })
-    ]);
-  }, setError);
-
   if (job.input === "pdf") {
     return (
       <DocumentFiles
         job={job.documents}
         active={active}
-        source="PDF"
         ready>
         {children}
       </DocumentFiles>
     );
   }
+
+  const {
+    items, add, busy, update
+  } = job;
+
+  const images = job.input === "images";
+
+  const documents = images ? undefined : job.documents;
+
+  const current = images ? undefined : items.find(item => {
+    return item.id === documents?.current?.id;
+  }) ?? items[0];
 
   const hint = t(images ? "common:supportsPNGJPGAndWebP" : "common:addAtLeastTwoPDFsReorderingIsSupported");
 
@@ -88,7 +62,7 @@ export default function FileQueue(props: IQueueProps): JSX.Element {
       documentType={images ? undefined : "PDF"}
       disabled={busy || !active}
       onFiles={add}
-      paste={images ? paste : undefined}
+      paste={images ? job.paste : undefined}
       multiple
       hint={hint}
       clear={items.length > 1 ? () => {
@@ -98,15 +72,14 @@ export default function FileQueue(props: IQueueProps): JSX.Element {
         <>
           <ol
             className={styles.list}
-            data-merging={merging}>
+            data-merging={!images}>
             {items.map((item, index) => {
               return (
                 <FileRow
                   key={item.id}
-                  select={merging ? select : undefined}
-                  active={merging && item === current}
+                  select={documents?.select}
+                  active={item === current}
                   index={index}
-                  images={images}
                   items={items}
                   busy={busy}
                   update={update} />
@@ -114,7 +87,7 @@ export default function FileQueue(props: IQueueProps): JSX.Element {
             })}
           </ol>
 
-          {merging && (
+          {current && !images && (
             <PagePreview
               key={current.id}
               active={active}

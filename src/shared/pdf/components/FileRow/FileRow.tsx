@@ -22,19 +22,27 @@ import styles from "./FileRow.module.css";
 interface IRowProps {
   items: IQueueItem[];
   index: number;
-  images: boolean;
-  select?: (id: string) => void;
+  select?: (index: number) => void;
   active: boolean;
   busy: boolean;
   update: (items: IQueueItem[]) => void;
 }
 
-export default function FileRow({
-  items, index, images, busy, update, select, active
-}: IRowProps): JSX.Element {
+/**
+ * 显示可重排的图片或 PDF，合并时允许点选文档预览。
+ * @param props 队列、当前行和操作回调。
+ * @returns 文件列表行。
+ */
+export default function FileRow(props: IRowProps): JSX.Element {
+  const {
+    items, index, busy, update, select, active
+  } = props;
+
   const {
     file, pages, turns = 0, id
   } = items[index];
+
+  const images = !select;
 
   const rotated = Object.keys(items[index].pageTurns ?? {}).length;
 
@@ -74,7 +82,7 @@ export default function FileRow({
             disabled={busy}
             title={file.name}
             onClick={() => {
-              select(id);
+              select(index);
             }}>
             <strong>
               {file.name}

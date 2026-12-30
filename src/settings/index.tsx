@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import t from "@/i18";
+import toolDrafts from "@/shared/utils/toolDrafts";
 
 import {
   Appearance,
@@ -88,6 +89,16 @@ export default function Preferences(props: IPreferencesProps): React.JSX.Element
       return false;
     }
 
+    const draft = changes.enabled && toolDrafts.disabledBy(changes.enabled);
+
+    if (draft) {
+      setError(t("common:draftBeforeDisabling", {
+        tool: t(`tools:${draft}`)
+      }));
+
+      return false;
+    }
+
     setStatus("saving");
     setError("");
 
@@ -102,12 +113,6 @@ export default function Preferences(props: IPreferencesProps): React.JSX.Element
 
       return false;
     }
-  }
-
-  function updateAppearance(value: Partial<ISettings["appearance"]>): Promise<boolean> {
-    return save({
-      appearance: value
-    });
   }
 
   return (
@@ -151,7 +156,11 @@ export default function Preferences(props: IPreferencesProps): React.JSX.Element
             <Appearance
               appearance={prefs.appearance}
               busy={busy}
-              onChange={updateAppearance} />
+              onChange={appearance => {
+                return save({
+                  appearance
+                });
+              }} />
           )}
 
           {section === "general" && (

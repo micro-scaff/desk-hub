@@ -2,20 +2,7 @@ import {
   Activity
 } from "react";
 
-import {
-  FileImage,
-  FileText,
-  FileSpreadsheet,
-  ScanText,
-  Combine,
-  Scissors,
-  Stamp
-} from "lucide-react";
-
 import t from "@/i18";
-import {
-  documentActions
-} from "@/shared/contracts/tools";
 import useDocumentMode from "@/shared/hooks/useDocumentMode";
 import {
   useOfficeJob
@@ -24,67 +11,18 @@ import {
   imageOutput
 } from "@/shared/office/services";
 
-import PdfImages from "./images";
-import PdfWord from "./word";
-import PdfExcel from "./excel";
-import PdfText from "./text";
-import PdfMerge from "./merge";
-import PdfSplit from "./split";
-import PdfWatermark from "./watermark";
+import groups from "./operations";
 import styles from "./index.module.css";
 
-interface IProps {
-  active: boolean;
-}
+const operations = groups.flatMap(group => {
+  return [
+    ...group.actions
+  ];
+});
 
-const operations = {
-  images: {
-    icon: FileImage,
-    label: "pdf:images",
-    page: PdfImages
-  },
-  word: {
-    icon: FileText,
-    label: "pdf:word",
-    page: PdfWord
-  },
-  excel: {
-    icon: FileSpreadsheet,
-    label: "pdf:excel",
-    page: PdfExcel
-  },
-  text: {
-    icon: ScanText,
-    label: "pdf:text",
-    page: PdfText
-  },
-  merge: {
-    icon: Combine,
-    label: "pdf:merge",
-    page: PdfMerge
-  },
-  split: {
-    icon: Scissors,
-    label: "pdf:split",
-    page: PdfSplit
-  },
-  watermark: {
-    icon: Stamp,
-    label: "pdf:watermark",
-    page: PdfWatermark
-  }
-};
-
-const groups = [
-  {
-    label: "pdf:convert",
-    actions: documentActions.pdf.slice(0, 4)
-  },
-  {
-    label: "pdf:organize",
-    actions: documentActions.pdf.slice(4)
-  }
-];
+const modes = operations.map(operation => {
+  return operation.id;
+});
 
 /**
  * 在共享的 PDF 队列上切换转换和页面处理操作，后台面板保留编辑状态并暂停预览。
@@ -94,11 +32,11 @@ const groups = [
  */
 export default function Pdf({
   active
-}: IProps): React.JSX.Element {
+}: { active: boolean }): React.JSX.Element {
   const [
     mode,
     setMode
-  ] = useDocumentMode("pdf");
+  ] = useDocumentMode("pdf", modes);
 
   const documents = useOfficeJob("PDF", imageOutput);
 
@@ -121,10 +59,10 @@ export default function Pdf({
                 {t(group.label)}
               </h3>
 
-              {group.actions.map(id => {
+              {group.actions.map(action => {
                 const {
-                  icon: Icon, label
-                } = operations[id];
+                  id, icon: Icon, label
+                } = action;
 
                 return (
                   <button
@@ -153,10 +91,10 @@ export default function Pdf({
         })}
       </nav>
 
-      {documentActions.pdf.map(id => {
+      {operations.map(operation => {
         const {
-          page: Page
-        } = operations[id];
+          id, page: Page
+        } = operation;
 
         return (
           <Activity

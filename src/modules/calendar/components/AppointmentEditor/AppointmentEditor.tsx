@@ -7,14 +7,12 @@ import type {
 } from "react";
 
 import t from "@/i18";
+import useToolDraft from "@/shared/hooks/useToolDraft";
 import MarkdownField from "@/shared/markdown/components/MarkdownField/MarkdownField";
 import useMarkdown from "@/shared/markdown/hooks/useMarkdown";
 
 import AppointmentFields from "../AppointmentFields/AppointmentFields";
-import type {
-  IAppointment,
-  IEditor
-} from "../../types";
+import type IEditorProps from "./IEditorProps";
 import {
   titleLimit
 } from "../../utils";
@@ -22,22 +20,16 @@ import DiscardChanges from "./DiscardChanges";
 import useEditorKeys from "./useEditorKeys";
 import styles from "./AppointmentEditor.module.css";
 
-interface IEditorProps {
-  editor: IEditor;
-  saving: boolean;
-  cancel: () => void;
-  save: (item: IAppointment) => Promise<void>;
-}
+/**
+ * 管理日程草稿，提交前校验并保护未保存内容。
+ * @param props 编辑动作、初始日程、保存状态和提交及取消操作。
+ * @returns 日程编辑或删除确认表单。
+ */
+export default function AppointmentEditor(props: IEditorProps): ReactElement {
+  const {
+    editor, saving, save, cancel
+  } = props;
 
-const headings = {
-  create: "新建日程",
-  edit: "编辑日程",
-  delete: "删除日程"
-};
-
-export default function AppointmentEditor({
-  editor, saving, save, cancel
-}: IEditorProps): ReactElement {
   const [
     draft,
     setDraft
@@ -73,6 +65,8 @@ export default function AppointmentEditor({
   const time = allDay ? "" : draft.time;
 
   const dirty = !deleting && (draft.title !== item.title || draft.date !== item.date || time !== item.time || markdown.text !== (item.subtitle ?? ""));
+
+  useToolDraft("calendar", dirty || busy);
 
   const tooLong = !deleting && title.length > titleLimit;
 
@@ -118,7 +112,7 @@ export default function AppointmentEditor({
       aria-labelledby="appointment-title"
       onSubmit={submit}>
       <h2 id="appointment-title">
-        {headings[action]}
+        {t(deleting ? "calendar:deleteEvent" : (action === "edit" ? "calendar:editEvent" : "calendar:newEvent"))}
       </h2>
 
       {deleting ? (
@@ -128,7 +122,7 @@ export default function AppointmentEditor({
           </time>
 
           <p>
-            {draft.title || "无标题日程"}
+            {draft.title || t("calendar:untitled")}
           </p>
 
           <span>
@@ -148,7 +142,7 @@ export default function AppointmentEditor({
           <MarkdownField
             {...markdown}
             label={t("calendar:subtitle")}
-            placeholder={"记录日程详情、会议纪要或待办清单…\n可粘贴或拖入图片"} />
+            placeholder={t("calendar:eventPlaceholder")} />
         </>
       )}
 

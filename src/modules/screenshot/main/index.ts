@@ -104,6 +104,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
         main,
         mark,
         detectWindows: prefs.detectWindows && !run && !options.repeat && options.size === undefined,
+        getPetWindow: host.getPetWindow,
         overlayHidden: host.prepareForCapture?.(signal, prefs.keepDesktopPets),
         onHide: () => {
           wasFocused = main.isFocused();

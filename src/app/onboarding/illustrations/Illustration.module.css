@@ -14,8 +14,8 @@
 
 .scene[data-garden="true"] {
   background:
-    url("../../../modules/pets/assets/2D/cat.png") calc(50% - 82px) 80% / 152px no-repeat,
-    url("../../../modules/pets/assets/2D/dog.png") calc(50% + 82px) 80% / 152px no-repeat,
+    url("../../../modules/pets/assets/cat/preview.png") calc(50% - 82px) 80% / 152px no-repeat,
+    url("../../../modules/pets/assets/dog/preview.png") calc(50% + 82px) 80% / 152px no-repeat,
     url("../../../modules/pets/assets/garden/garden.webp") center / cover no-repeat var(--accent-faint);
 }
 

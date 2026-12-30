@@ -11,6 +11,7 @@ import type {
   IPetHome
 } from "../types";
 import {
+  adoptedPets,
   getGrowth
 } from "../domain";
 import Walker from "./Walker";
@@ -71,19 +72,18 @@ export default function PetDesktop(): JSX.Element {
 
   return (
     <div className={styles.desktop}>
-      {home?.cat.roaming && (
-        <Walker
-          kind="cat"
-          stage={getGrowth(home.cat, home.usage).stage}
-          pet={home.cat} />
-      )}
-
-      {home?.dog.roaming && (
-        <Walker
-          kind="dog"
-          stage={getGrowth(home.dog, home.usage).stage}
-          pet={home.dog} />
-      )}
+      {home && adoptedPets(home).map(([
+        kind,
+        pet
+      ]) => {
+        return pet.roaming && (
+          <Walker
+            key={kind}
+            kind={kind}
+            stage={getGrowth(pet, home.usage).stage}
+            pet={pet} />
+        );
+      })}
     </div>
   );
 }

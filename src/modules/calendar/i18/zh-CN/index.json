@@ -68,5 +68,7 @@
   "yearSelector": "年份",
   "monthSelector": "月份",
   "yearValue": "{{value1}}年",
-  "monthValue": "{{value1}} 月"
+  "monthValue": "{{value1}} 月",
+  "untitled": "无标题日程",
+  "eventPlaceholder": "记录日程详情、会议纪要或待办清单…\n可粘贴或拖入图片"
 }

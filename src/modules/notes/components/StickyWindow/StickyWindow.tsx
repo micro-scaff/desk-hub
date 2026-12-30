@@ -17,6 +17,10 @@ import type {
 import StickyEditor from "./StickyEditor";
 import styles from "./StickyWindow.module.css";
 
+/**
+ * 读取当前窗口关联的便签，失败时允许重试。
+ * @returns 便签编辑器或加载提示。
+ */
 export default function StickyWindow(): JSX.Element {
   const [
     note,
@@ -63,7 +67,7 @@ export default function StickyWindow(): JSX.Element {
   return (
     <div className={styles.loading}>
       <p role="status">
-        {message || "读取中…"}
+        {message || t("common:reading")}
       </p>
 
       {message && (

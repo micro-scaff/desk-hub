@@ -21,9 +21,7 @@ export default function PdfImages({
     <OfficeWorkspace
       active={active}
       title={t("pdf:imagesTitle")}
-      source="PDF"
       job={documents}
-      images
       hint={t("pdf:pageSelectionHint")} />
   );
 }

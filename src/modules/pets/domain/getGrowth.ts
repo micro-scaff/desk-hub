@@ -19,7 +19,7 @@ interface IGrowth {
 /**
  * 计算当前阶段进度，成年后保留满格的进度条。
  * @param pet 当前宠物及旧版成年资格。
- * @param usage 猫狗共享的使用记录。
+ * @param usage 所有宠物共享的使用记录。
  * @returns 阶段编号、显示名称、本阶段经验与本阶段所需经验。
  */
 export default function getGrowth(pet: IPet, usage: IPetUsage): IGrowth {

@@ -2,13 +2,19 @@ import {
   extname
 } from "node:path";
 
-/** 同时排除 Windows 设备名、路径分隔符和不同平台容易产生歧义的末尾字符。 */
-export default function checkName(name: string, original: string): string | undefined {
+/**
+ * 排除设备名、路径分隔符和容易产生歧义的末尾字符。
+ * @param name 本次目标名称。
+ * @param original 当前文件名。
+ * @param restoring 是否在恢复主进程记录的原名。
+ * @returns 不允许的名称对应的原因。
+ */
+export default function checkName(name: string, original: string, restoring = false): string | undefined {
   if (!name.trim() || extname(name) !== extname(original) || name === extname(original)) {
     return "文件名不能为空";
   }
 
-  if (name.startsWith(".") && !original.startsWith(".")) {
+  if (!restoring && name.startsWith(".") && !original.startsWith(".")) {
     return "不能改为隐藏文件";
   }
 

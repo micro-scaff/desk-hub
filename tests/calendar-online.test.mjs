@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import {
+  mkdir,
   mkdtemp,
   readFile,
-  rm
+  rm,
+  writeFile
 } from "node:fs/promises";
 import {
   tmpdir
@@ -212,6 +214,15 @@ test("年度公告处理跨年且优先，网页参考仅作估算，本地已�
 test("年度请求合并、缓存持久化，离线读取和网络异常均保留数据并写资源日志", async t => {
   const root = await temp(t);
 
+  const directory = join(root, "resources", "calendar");
+
+  const pending = join(directory, "2028.json.tmp");
+
+  await mkdir(directory, {
+    recursive: true
+  });
+  await writeFile(pending, "保留原缓存");
+
   let calls = 0;
 
   const store = HolidayStore(root, async () => {
@@ -230,6 +241,7 @@ test("年度请求合并、缓存持久化，离线读取和网络异常均保�
 
   assert.deepEqual(first, second);
   assert.equal(calls, 1);
+  assert.equal(await readFile(pending, "utf8"), "保留原缓存");
   const stored = await store.read(2028);
 
   assert.equal(stored.days["2028-01-01"], "休");

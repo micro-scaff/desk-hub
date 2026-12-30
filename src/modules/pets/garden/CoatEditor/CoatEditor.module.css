@@ -61,3 +61,16 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+
+.colors {
+  display: inline-flex;
+  margin-left: 4px;
+}
+
+.colors i {
+  margin-left: -4px;
+  border: 1px solid var(--control-border);
+  border-radius: 50%;
+  width: 13px;
+  height: 13px;
+}

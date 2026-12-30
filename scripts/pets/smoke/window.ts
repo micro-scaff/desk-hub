@@ -87,7 +87,7 @@ app.whenReady().then(async () => {
     ]) {
       let area = 0;
 
-      let gray = 0;
+      let blue = 0;
 
       let margin = size;
 
@@ -103,26 +103,30 @@ app.whenReady().then(async () => {
         }
 
         area += Number(rgba[offset + 3] > 24);
-        gray += Number(rgba[offset + 3] > 224 && rgba[offset + 2] - rgba[offset] > 10);
+        blue += Number(rgba[offset + 3] > 224 && rgba[offset + 2] - rgba[offset] > 45);
       }
 
       assert.ok(area > 0.1 * size * size && area < 0.85 * size * size, `${name} 第 ${side + 1} 格内容缺失或窗口不透明`);
       assert.ok(margin >= 2, `${name} 第 ${side + 1} 格角色或道具贴边`);
 
-      // 灰色草稿主毛色偏蓝，慢加载时只绘制一帧，截图就是实际首帧。
+      // 灰蓝色草稿与默认配色区分开，慢加载时只绘制一帧，截图就是实际首帧。
       if ([
         "slowAtlas",
         "reduced",
         "restore"
       ].includes(name)) {
-        assert.ok(gray > area * 0.15, `${name} 第 ${side + 1} 格未使用灰色草稿`);
+        assert.ok(blue > area * 0.15, `${name} 第 ${side + 1} 格未使用灰蓝色草稿`);
       }
     }
 
     return png;
   }
 
-  await win.loadFile(page);
+  await win.loadFile(page, {
+    query: {
+      pair: process.env.PETS_PAIR ?? "0"
+    }
+  });
   const sheets: sharp.OverlayOptions[] = [];
 
   const start = performance.now();

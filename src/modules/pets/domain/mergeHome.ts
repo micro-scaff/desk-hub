@@ -2,6 +2,7 @@ import type {
   IPet,
   IPetHome
 } from "../types";
+import adoptedPets from "./adoptedPets";
 import localDate from "./localDate";
 import parseUsage from "./parseUsage";
 
@@ -43,10 +44,8 @@ export default function mergeHome(local: IPetHome | null, incoming: IPetHome | n
       incoming.usage.pending?.date === date ? incoming.usage.pending.count : 0
   );
 
-  return {
+  const merged = {
     ...incoming,
-    cat: mergePet(local.cat, incoming.cat),
-    dog: mergePet(local.dog, incoming.dog),
     usage: parseUsage({
       days: [
         ...local.usage.days,
@@ -58,4 +57,16 @@ export default function mergeHome(local: IPetHome | null, incoming: IPetHome | n
       } : undefined
     })
   };
+
+  // 从旧版备份恢复猫狗时，保留本地后来领养的物种及其进度。
+  for (const [
+    kind,
+    pet
+  ] of adoptedPets(local)) {
+    const other = incoming[kind];
+
+    merged[kind] = other ? mergePet(pet, other) : pet;
+  }
+
+  return merged;
 }

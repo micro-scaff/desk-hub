@@ -40,9 +40,16 @@ export default function Pets({
   } = usePetHome(active);
 
   const [
-    kind,
-    setKind
+    selected,
+    setSelected
   ] = useState<TPetKind>("cat");
+
+  const [
+    catalog,
+    setCatalog
+  ] = useState(false);
+
+  const kind = home?.[selected] === undefined ? "cat" : selected;
 
   const pet = home?.[kind];
 
@@ -61,7 +68,7 @@ export default function Pets({
             kind={kind}
             active={active}
             busy={busy}
-            select={setKind}
+            select={setSelected}
             interact={action => {
               void update(kind, action);
             }} />
@@ -69,9 +76,18 @@ export default function Pets({
 
         {home && (
           <PetSwitcher
+            open={active && catalog}
+            setOpen={setCatalog}
             home={home}
+            busy={busy}
+            error={error}
+            adopt={async id => {
+              const saved = await update(id, "adopt");
+
+              return saved?.[id] !== undefined;
+            }}
             kind={kind}
-            select={setKind} />
+            select={setSelected} />
         )}
       </header>
 
@@ -96,7 +112,7 @@ export default function Pets({
         <>
           <PetGarden
             key={kind}
-            active={active}
+            active={active && !catalog}
             stage={growth.stage}
             pet={pet}
             kind={kind}

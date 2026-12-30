@@ -39,7 +39,7 @@ interface IGarden {
 /**
  * 轻触宠物会显示爱心，照顾动作由档案写入成功后触发。
  * @param props 当前庭院与互动信息。
- * @param props.kind 选中的猫咪或狗狗。
+ * @param props.kind 选中的宠物。
  * @param props.pet 包含名字、成长值和漫游状态的档案。
  * @param props.stage 当前成长阶段。
  * @param props.active 是否正在浏览庭院。

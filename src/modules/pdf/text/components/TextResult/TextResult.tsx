@@ -47,14 +47,14 @@ export default function TextResult(props: IResultProps): JSX.Element {
 
       if (copy) {
         await window.deskHub.copyText(text);
-        task.progress(t("pdf:copied"));
+        task.progress(t("common:copied"));
       } else {
         const bytes = new TextEncoder().encode(text);
 
         const name = current.file.name.replace(/\.pdf$/i, "");
 
         if (await window.deskHub.saveFile(bytes, `${name}.txt`, "copy")) {
-          task.progress(t("pdf:saved"));
+          task.progress(t("common:saved"));
         }
       }
     });

@@ -1,3 +1,4 @@
+import swatches from "./swatches";
 import type IAvatarProps from "../IAvatarProps";
 import type ICoat from "../types/ICoat";
 
@@ -30,11 +31,19 @@ const palettes = [
 
 /**
  * 按身份生成可独立编辑的初始款式，图案算法与种子随参数一起保存。
- * @param kind 猫或狗。
+ * @param kind 物种标识。
  * @param index 预设索引。
  * @returns 第一版外观参数。
  */
-export default function preset(kind: IAvatarProps["kind"], index = kind === "cat" ? 3 : 1): ICoat {
+export default function preset(kind: IAvatarProps["kind"], index = kind === "cat" ? 3 : (kind === "dog" ? 1 : 0)): ICoat {
+  if (kind !== "cat" && kind !== "dog") {
+    const variants = swatches[kind];
+
+    return {
+      ...(variants[index] ?? variants[0])
+    };
+  }
+
   const [
     base,
     ink,

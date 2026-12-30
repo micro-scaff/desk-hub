@@ -2,7 +2,7 @@ import t from "@/i18";
 import type ITextResult from "@/shared/utils/text/ITextResult";
 import fieldPatterns from "@/shared/utils/text/fieldPatterns";
 
-const card = /(?<!\d)(?:\d{13,19}|\d{4}(?:[ -]\d{4}){2,3}[ -]\d{1,4})(?!\d)/gu;
+const card = /(?<!\d)(?:\d{13,19}|\d{4}(?:[ -]\d{4}){2}[ -]\d{1,4}(?:[ -]\d{1,3})?)(?!\d)/gu;
 
 // 匹配带标签的姓名，以及独立行、顿号名单和表格中单独出现的姓名。
 const names = /((?:姓名|联系人|收件人|申请人|签名)[：:\t ]*|(?:^|(?<=[，、,;；\t])) *)([\p{Script=Han}·]{2,8})(?=$|[\s,，。；;、])/gmu;
@@ -66,16 +66,26 @@ export default function maskFields(input: string, options: ReadonlySet<string>):
     });
   }
 
-  if (options.has("card")) {
-    output = output.replaceAll(card, value => {
+  function maskCards(text: string): string {
+    return options.has("card") ? text.replaceAll(card, value => {
       return hide(value, 4, 4);
-    });
+    }) : text;
   }
 
-  if (options.has("phone")) {
-    output = output.replaceAll(fieldPatterns.phone, value => {
-      return hide(value, 3, 4);
-    });
+  if (options.has("card") || options.has("phone")) {
+
+    // 分组手机号的两段四位数字可能被拼到相邻银行卡中，先按完整手机号划分匹配范围。
+    let start = 0;
+
+    let result = "";
+
+    for (const match of output.matchAll(fieldPatterns.phone)) {
+      result += maskCards(output.slice(start, match.index));
+      result += options.has("phone") ? hide(match[0], 3, 4) : match[0];
+      start = match.index + match[0].length;
+    }
+
+    output = result + maskCards(output.slice(start));
   }
 
   if (options.has("name")) {

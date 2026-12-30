@@ -3,15 +3,9 @@ import type {
 } from "electron";
 
 import watchRightClick from "@/platform/pointer/watchRightClick";
+import kinds from "@/shared/avatar/kinds";
 
 import careStatus from "../reminders/main/careStatus";
-import type {
-  IPet
-} from "../types";
-
-function enabled(pet: IPet): boolean {
-  return Boolean(pet.roaming && pet.roamingMode === "active" && pet.rightClickMove);
-}
 
 /**
  * 只在可见且至少一只宠物已启用活泼定位时观察右键，过滤其他屏幕和系统保留区域。
@@ -34,7 +28,13 @@ export default function watchDestination(win: BrowserWindow): (active?: boolean)
       home
     } = careStatus;
 
-    if (!active || !home || (!enabled(home.cat) && !enabled(home.dog))) {
+    const enabled = active && home && kinds.some(kind => {
+      const pet = home[kind];
+
+      return pet?.roaming && pet.roamingMode === "active" && pet.rightClickMove;
+    });
+
+    if (!enabled) {
       stop();
 
       return;

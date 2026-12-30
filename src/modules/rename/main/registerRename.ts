@@ -141,7 +141,7 @@ export default function registerRename(onCommitted?: () => void): void {
         return;
       }
 
-      const batch = update(sender, await commitNames(files, names), previous);
+      const batch = update(sender, await commitNames(files, names, previous === undefined), previous);
 
       onCommitted?.();
 

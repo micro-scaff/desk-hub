@@ -57,8 +57,7 @@ async function reduced(): Promise<void> {
   await sleep(250);
   const before = probe.frames;
 
-  ready.cat = 0;
-  ready.dog = 0;
+  ready.clear();
   render("idle", "right", true);
   await waitFor(() => {
     return both(true);
@@ -67,45 +66,45 @@ async function reduced(): Promise<void> {
   assert(probe.frames === before + 2, "减少动态时每只宠物应只绘制一次新草稿");
 }
 
-async function lose(restore: boolean): Promise<void> {
+async function lose(restore: boolean, target: IAvatarProps["kind"], other: IAvatarProps["kind"]): Promise<void> {
   preference.matches = false;
   preference.dispatchEvent(new Event("change"));
   await sleep(200);
-  const gl = context("cat");
+  const gl = context(target);
 
   const extension = gl.getExtension("WEBGL_lose_context");
 
   assert(extension, "设备不支持上下文丢失模拟");
   extension.loseContext();
   await sleep(150);
-  assert(hostState("cat", true), "上下文丢失时应保留尺寸并等待恢复");
-  const dog = probe.read("dog");
+  assert(hostState(target, true), "上下文丢失时应保留尺寸并等待恢复");
+  const companion = probe.read(other);
 
-  assert(dog?.webgl, "另一只宠物没有使用 WebGL");
-  const dogFrames = dog.frames;
+  assert(companion?.webgl, "另一只宠物没有使用 WebGL");
+  const last = companion.frames;
 
   if (restore) {
-    const cat = probe.read("cat");
+    const original = probe.read(target);
 
-    assert(cat?.webgl, "上下文丢失时没有保留宠物画布");
+    assert(original?.webgl, "上下文丢失时没有保留宠物画布");
     const {
       frames
-    } = cat;
+    } = original;
 
     extension.restoreContext();
     await waitFor(() => {
-      return both(true) && (probe.read("cat")?.frames ?? 0) > frames;
+      return both(true) && (probe.read(target)?.frames ?? 0) > frames;
     }, "恢复上下文后未继续绘制");
     assert(probe.canvasAttempts === 0, "成功恢复上下文时触发了降级");
   } else {
     await waitFor(() => {
-      const cat = probe.read("cat");
+      const fallbackRecord = probe.read(target);
 
-      return cat?.webgl === false && cat.frames > 0 && hostState("cat", false);
+      return fallbackRecord?.webgl === false && fallbackRecord.frames > 0 && hostState(target, false);
     }, "上下文恢复超时后未使用二维画布", 5000);
-    const current = probe.read("dog");
+    const current = probe.read(other);
 
-    assert(current?.webgl && current.frames > dogFrames, "故障干扰了另一只宠物");
+    assert(current?.webgl && current.frames > last, "故障干扰了另一只宠物");
   }
 }
 
@@ -128,9 +127,14 @@ const exercise: TExercise = async (...args) => {
 
         break;
       }
-      case "restore":
+      case "restore": {
+        await lose(true, kinds[0], kinds[1]);
+        await lose(true, kinds[1], kinds[0]);
+
+        break;
+      }
       case "timeout": {
-        await lose(action === "restore");
+        await lose(false, kinds[0], kinds[1]);
 
         break;
       }
@@ -145,14 +149,14 @@ const exercise: TExercise = async (...args) => {
     return {
       frames: probe.frames,
       resources: probe.resources.size,
-      ready
+      ready: Object.fromEntries(ready)
     };
   } catch (error) {
     console.error(action, error instanceof Error ? error.message : String(error), JSON.stringify({
       gl: probe.glAttempts,
       fallback: probe.canvasAttempts,
       frames: probe.frames,
-      ready,
+      ready: Object.fromEntries(ready),
       failed: [
         ...failed
       ]

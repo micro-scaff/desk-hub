@@ -10,6 +10,7 @@ import {
   readData,
   writeData
 } from "@/platform/storage";
+import kinds from "@/shared/avatar/kinds";
 
 import type {
   IPetHome,
@@ -18,6 +19,7 @@ import type {
   TPetKind
 } from "../types";
 import {
+  hasRoaming,
   parseHome
 } from "../domain";
 import {
@@ -74,7 +76,9 @@ export function registerPets(main: BrowserWindow, host: IPetWindowHost): IPetSer
    * @returns {void} 无返回值。
    */
   function save(home: IPetHome, kind: TPetKind, action: TPetAction, reaction?: IPetReaction): void {
-    const opening = !desktop.window && !commands.blocked() && (home.cat.roaming || home.dog.roaming);
+    const roaming = hasRoaming(home);
+
+    const opening = !desktop.window && !commands.blocked() && roaming;
 
     if (opening) {
       desktop.open();
@@ -92,7 +96,7 @@ export function registerPets(main: BrowserWindow, host: IPetWindowHost): IPetSer
 
     markCare(home, reaction);
 
-    if (!home.cat.roaming && !home.dog.roaming) {
+    if (!roaming) {
       desktop.close();
     }
 
@@ -128,7 +132,7 @@ export function registerPets(main: BrowserWindow, host: IPetWindowHost): IPetSer
 
       markCare(home);
 
-      if (home.cat.roaming || home.dog.roaming) {
+      if (hasRoaming(home)) {
         desktop.open();
       }
     } catch (error) {
@@ -165,7 +169,9 @@ export function registerPets(main: BrowserWindow, host: IPetWindowHost): IPetSer
     window: current,
     interacting: desktop.interacting,
     recordUse: createUsageRecorder(active, home => {
-      save(home, "cat", "usage");
+
+      // 共享进度没有单独的归属，沿用旧版广播协议中的首个物种。
+      save(home, kinds[0], "usage");
     }),
     refresh: () => {
       if (!enabled) {

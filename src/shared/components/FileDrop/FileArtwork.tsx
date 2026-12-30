@@ -2,9 +2,15 @@ import type {
   JSX
 } from "react";
 
+/**
+ * 绘制文件导入区的图标。
+ * @param props 图标参数。
+ * @param props.kind 图片、文档或滚动截图。
+ * @returns 导入类型对应的插图。
+ */
 export default function FileArtwork({
   kind
-}: { kind: "image" | "pdf" | "scroll" }): JSX.Element {
+}: { kind: "image" | "document" | "scroll" }): JSX.Element {
   const image = kind === "image";
 
   return (

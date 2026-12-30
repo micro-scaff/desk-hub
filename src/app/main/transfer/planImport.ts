@@ -12,6 +12,9 @@ import {
   defaultSettings,
   normalizeShortcut
 } from "@/settings/schema";
+import {
+  toolIds
+} from "@/shared/contracts/tools";
 import normalizeRefreshShortcut from "@/settings/schema/normalizeRefreshShortcut";
 import type {
   IImportPreview
@@ -171,6 +174,9 @@ export default function planImport(base: ISnapshot, file: IImportSnapshot, name:
       token: randomUUID(),
       name,
       items,
+      disabledTools: toolIds.filter(id => {
+        return base.settings.enabled[id] && settings.enabled[id] === false;
+      }),
       shortcutKept: Boolean(file.settings) && (!shortcut || (incomingSettings.refreshShortcut !== undefined && !refresh))
     },
     base,

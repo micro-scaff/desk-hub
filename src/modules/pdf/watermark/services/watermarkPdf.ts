@@ -18,13 +18,20 @@ import type {
   IWatermark
 } from "@/shared/utils/watermark";
 import type {
-  IRunContext
-} from "@/shared/pdf/types";
+  IOfficeTask
+} from "@/shared/office/types";
 
 import visiblePageBox from "../utils/visiblePageBox";
 
-/** 只将水印绘制为透明图层。文档原有的文字、图片和矢量内容均保留。 */
-export default async function watermarkPdf(pdf: PDFDocument, pages: number[], mark: IWatermark, task: IRunContext): Promise<Uint8Array> {
+/**
+ * 将水印叠加到透明图层，保留原有的文字、图片和矢量内容。
+ * @param pdf 待处理的文档。
+ * @param pages 要添加水印的页码。
+ * @param mark 水印内容和样式。
+ * @param task 进度和取消信号。
+ * @returns 带水印的 PDF 数据。
+ */
+export default async function watermarkPdf(pdf: PDFDocument, pages: number[], mark: IWatermark, task: IOfficeTask): Promise<Uint8Array> {
   const layers = new Map<string, PDFImage>();
 
   for (const [

@@ -14,7 +14,7 @@ import {
   setImmediate
 } from "node:timers/promises";
 
-import tableLayout from "@/modules/pdf/excel/utils/tableLayout";
+import tableLayout from "@/modules/pdf/office/utils/tableLayout";
 import {
   exportOffice,
   imageOutput,
@@ -23,7 +23,7 @@ import {
 } from "@/shared/office/services";
 import {
   readSelection
-} from "@/shared/pdf/services";
+} from "@/modules/pdf/services";
 import previewPage from "@/shared/pdf/utils/previewPage";
 
 const fake = `data:text/javascript,${encodeURIComponent(`
@@ -48,7 +48,7 @@ const {
 
 const {
   default: readPages
-} = await import("@/shared/pdf/services/readPages");
+} = await import("@/modules/pdf/services/readPages");
 
 loader.deregister();
 

@@ -3,13 +3,17 @@ import type {
   TTransferKey
 } from "@/shared/contracts/transfer";
 
-/** 返回数据迁移类别在当前语言下的显示名称。 */
+/**
+ * 读取迁移预览中各分类的本地化名称。
+ * @param key 数据类别。
+ * @returns 当前语言下的分类名称。
+ */
 export default function transferLabel(key: TTransferKey): string {
   const keys: Record<TTransferKey, string> = {
     tasks: "tools:tasks",
-    calendar: "common:calendarEvents",
+    calendar: "calendar:events",
     notes: "tools:notes",
-    settings: "common:applicationSettings",
+    settings: "common:settings",
     pets: "tools:pets"
   };
 

@@ -51,9 +51,15 @@ async function rollback(changes: IChange[]): Promise<void> {
   }
 }
 
-/** 同目录硬链接以排他方式创建新名称，全部成功后才移除原名称。任何冲突均不会替换已有目标。 */
-export default async function commitNames(files: IRenameFile[], names: string[]): Promise<IRenameFile[]> {
-  const rows = await inspectNames(files, names);
+/**
+ * 同目录硬链接以排他方式创建新名称，全部成功后才移除原名称。
+ * @param files 待处理的文件。
+ * @param names 核对通过的目标名。
+ * @param restoring 是否正在恢复主进程记录的原名。
+ * @returns 更名后的文件及身份标识。
+ */
+export default async function commitNames(files: IRenameFile[], names: string[], restoring = false): Promise<IRenameFile[]> {
+  const rows = await inspectNames(files, names, restoring);
 
   const conflict = rows.find(row => {
     return row.issue;

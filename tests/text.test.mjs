@@ -65,6 +65,22 @@ test("脱敏支持名单、带标签姓名、号码和邮箱，并保留原来�
   assert.equal(maskFields("13812345678", options).output, "***********");
 });
 
+test("相邻的分组手机号和银行卡各自脱敏，全部隐藏时不漏出号码片段", () => {
+  const options = new Set(maskOptions.defaults);
+
+  const phone = "138 1234 5678";
+
+  const card = "6222 1234 5678 9012";
+
+  const input = `${phone} ${card} ${phone}\n${card} ${card}`;
+
+  assert.equal(maskFields(input, options).output, "138******5678 6222***********9012 138******5678\n6222***********9012 6222***********9012");
+  options.add("all");
+  assert.doesNotMatch(maskFields(input, options).output, /\d/u);
+  options.delete("phone");
+  assert.equal(maskFields(`${phone} ${card}`, options).output, `${phone} ${"*".repeat(card.length)}`);
+});
+
 test("批量校验保留原始行号，异常行默认隐藏号码，不展示推断信息", () => {
   const input = "\n11010519491231002x\n110101200002290019\n错误";
 

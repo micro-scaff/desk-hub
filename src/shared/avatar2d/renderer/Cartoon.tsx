@@ -3,6 +3,7 @@ import type {
 } from "react";
 
 import type IAvatarProps from "@/shared/avatar/IAvatarProps";
+import poseFrame from "@/shared/avatar/poseFrame";
 import schema from "@/shared/avatar/config";
 
 import useAvatarCanvas from "../useAvatarCanvas";
@@ -17,12 +18,16 @@ const create: Parameters<typeof useAvatarCanvas>[1] = canvas => {
     throw new Error("无法创建二维画布");
   }
 
+  let state: ReturnType<typeof poseFrame> | undefined;
+
+  let elapsed = 0;
+
   let painter: Painter | undefined;
 
   let last: IAvatarProps | undefined;
 
   return {
-    paint: (input, motion, size) => {
+    paint: (input, delta, size) => {
       if (!painter || !last || last.parameters !== input.parameters || last.kind !== input.kind) {
         const coat = input.parameters ?? schema.defaults(input.kind);
 
@@ -39,7 +44,11 @@ const create: Parameters<typeof useAvatarCanvas>[1] = canvas => {
         canvas.height = size;
       }
 
-      drawPet(painter, input, motion, size);
+      elapsed += delta;
+      const phase = input.reduced ? 0 : input.gait?.phase();
+
+      state = poseFrame(input.pose, input.reduced ? 0 : elapsed, input.paused || input.reduced ? undefined : state, delta || 0.04, phase, input.petting, input.gait?.period);
+      drawPet(painter, input, state, size);
     }
   };
 };

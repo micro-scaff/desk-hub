@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import {
   format
 } from "prettier";
@@ -10,17 +11,16 @@ import {
   join
 } from "node:path";
 
+import portrait from "@/modules/pets/species/portrait";
+import kinds from "@/shared/avatar/kinds";
 import actor from "@/modules/pets/pixi/motion/actor";
 import createRig from "@/modules/pets/pixi/rig/createRig";
 import preset from "@/shared/avatar/config/preset";
 import type IAvatarProps from "@/shared/avatar/IAvatarProps";
 
 import atlas from "./atlas.ts";
-import body from "./body.ts";
-import face from "./face.ts";
-import head from "./head.ts";
+import illustrate from "./illustrate.ts";
 import preview from "./preview.ts";
-import toys from "./toys.ts";
 import type {
   IArt,
   ILayer
@@ -34,7 +34,7 @@ const assets = "src/modules/pets/assets";
  * @returns 在纹理、清单和静态图全部写入后完成。
  */
 async function generate(kind: IAvatarProps["kind"]): Promise<void> {
-  const folder = join(assets, "pixi", kind);
+  const folder = join(assets, kind);
 
   const layers: ILayer[] = [];
 
@@ -49,10 +49,7 @@ async function generate(kind: IAvatarProps["kind"]): Promise<void> {
     }
   };
 
-  body(rig);
-  head(rig);
-  face(rig);
-  toys(rig);
+  illustrate(kind, rig);
   const colors = preset(kind);
 
   const texture = await atlas(layers, colors);
@@ -82,8 +79,41 @@ async function generate(kind: IAvatarProps["kind"]): Promise<void> {
     parser: "json",
     printWidth: 120
   }));
-  writeFileSync(join(assets, "2D", `${kind}.png`), await preview(batch, texture.png));
+
+  // 为无显卡加速的设备单独打包低分辨率图集，主纹理解码失败时仍可动画。
+  await sharp(texture.png).resize(1024).webp({
+    lossless: true
+  }).toFile(join(folder, "fallback.webp"));
+
+  const png = await preview(batch, texture.png);
+
+  writeFileSync(join(folder, "preview.png"), png);
+  const {
+    x, y, width
+  } = portrait[kind];
+
+  await sharp(png).extract({
+    left: (x - width / 2) * 3,
+    top: (y - width / 2) * 3,
+    width: width * 3,
+    height: width * 3
+  }).resize(256).png().toFile(join(folder, "avatar.png"));
 }
 
-await generate("cat");
-await generate("dog");
+const requested = process.argv.slice(2);
+
+for (const id of requested) {
+  if (kinds.every(kind => {
+    return kind !== id;
+  })) {
+    throw new Error(`未知宠物 ${id}，可选物种为 ${kinds.join("、")}`);
+  }
+}
+
+// 串行生成，避免同时持有多份大尺寸图集。
+for (const kind of kinds) {
+  if (requested.length === 0 || requested.includes(kind)) {
+    // eslint-disable-next-line no-await-in-loop -- 逐个释放图集及预览缓冲区。
+    await generate(kind);
+  }
+}

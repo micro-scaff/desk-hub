@@ -26,13 +26,13 @@ const fields = {
 
 /**
  * 提醒开关即时保存。庭院也提供当前气泡的等价操作，支持键盘访问。
- * @param props 猫咪当前状态。
- * @param props.catRoaming 桌面是否可见猫咪。
+ * @param props 桌面当前状态。
+ * @param props.roaming 桌面是否可见宠物。
  * @returns 提醒偏好和当前可用性。
  */
 export default function ReminderSettings({
-  catRoaming
-}: { catRoaming: boolean }): JSX.Element {
+  roaming
+}: { roaming: boolean }): JSX.Element {
   const api = window.deskHub.pets.reminders;
 
   const ruleId = useId();
@@ -166,9 +166,9 @@ export default function ReminderSettings({
         {t("pets:breakDetail")}
       </p>
 
-      {available ? options?.rest && !catRoaming && (
+      {available ? options?.rest && !roaming && (
         <p role="status">
-          {t("pets:waitingForCat")}
+          {t("pets:waitingForPet")}
         </p>
       ) : (
         <p role="status">

@@ -6,7 +6,7 @@ type TCheck = "reduced" | "restore" | "timeout" | "slowLoad" | "slowAtlas" | "we
 interface ISample {
   frames: number;
   resources: number;
-  ready: Record<IAvatarProps["kind"], number>;
+  ready: Partial<Record<IAvatarProps["kind"], number>>;
 }
 
 /**

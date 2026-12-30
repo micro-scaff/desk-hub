@@ -1,4 +1,4 @@
-/** 执行 npm run pets:smoke -- [截图目录]，只启动打包后的独立测试页。 */
+/** 执行 npm run pets:smoke -- [截图目录]，默认逐组检查所有宠物，PETS_PAIR 可指定从零开始的组号。 */
 import electron from "electron";
 import {
   build
@@ -20,19 +20,23 @@ import {
   resolve
 } from "node:path";
 
+import kinds from "../../src/shared/avatar/kinds.ts";
+
+const selected = process.env.PETS_PAIR;
+
+const count = kinds.length / 2;
+
+if (selected !== undefined && (!(/^\d+$/u).test(selected) || Number(selected) >= count)) {
+  throw new RangeError(`PETS_PAIR 必须为 0 至 ${count - 1} 的组号`);
+}
+
 const output = process.argv[2] ? resolve(process.argv[2]) : mkdtempSync(join(tmpdir(), "pets-review-"));
 
 const root = resolve(import.meta.dirname, "smoke");
 
 const temp = mkdtempSync(join(tmpdir(), "pets-electron-"));
 
-const profile = join(temp, "profile");
-
 try {
-  mkdirSync(profile);
-  mkdirSync(output, {
-    recursive: true
-  });
   await build({
     root,
     configFile: false,
@@ -66,16 +70,36 @@ try {
     throw new TypeError("请使用 Node.js 启动宠物渲染测试");
   }
 
-  execFileSync(electron, [
-    `--user-data-dir=${profile}`,
-    join(root, "window.ts"),
-    join(temp, "page/index.html"),
-    output
-  ], {
-    env,
-    timeout: 120_000,
-    stdio: "inherit"
-  });
+  for (let pair = 0; pair < count; pair++) {
+    if (selected !== undefined && Number(selected) !== pair) {
+      continue;
+    }
+
+    const name = kinds.slice(pair * 2, pair * 2 + 2).join("-");
+
+    const profile = join(temp, name);
+
+    const folder = selected === undefined ? join(output, name) : output;
+
+    mkdirSync(profile);
+    mkdirSync(folder, {
+      recursive: true
+    });
+    console.info(`检查双宠 PETS_PAIR=${pair}，${name}`);
+    execFileSync(electron, [
+      `--user-data-dir=${profile}`,
+      join(root, "window.ts"),
+      join(temp, "page/index.html"),
+      folder
+    ], {
+      env: {
+        ...env,
+        PETS_PAIR: String(pair)
+      },
+      timeout: 120_000,
+      stdio: "inherit"
+    });
+  }
 } finally {
   rmSync(temp, {
     force: true,

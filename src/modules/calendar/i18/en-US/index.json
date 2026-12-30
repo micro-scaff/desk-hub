@@ -68,5 +68,7 @@
   "yearSelector": "Year",
   "monthSelector": "Month",
   "yearValue": "{{value1}}",
-  "monthValue": "Month {{value1}}"
+  "monthValue": "Month {{value1}}",
+  "untitled": "Untitled event",
+  "eventPlaceholder": "Enter details, meeting notes or a checklist…\nPaste or drop images here."
 }

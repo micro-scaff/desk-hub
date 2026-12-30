@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import t from "@/i18";
+import useToolDraft from "@/shared/hooks/useToolDraft";
 import useMarkdown from "@/shared/markdown/hooks/useMarkdown";
 
 import type {
@@ -36,9 +37,16 @@ interface IFormProps {
   save: (item: ITask) => Promise<void>;
 }
 
-export default function TaskForm({
-  item, preview = false, now, busy, cancel, save
-}: IFormProps): JSX.Element {
+/**
+ * 保留新建或编辑中的待办内容，校验后提交。
+ * @param props 原事项、当前时间、预览状态以及保存与取消操作。
+ * @returns 待办编辑表单。
+ */
+export default function TaskForm(props: IFormProps): JSX.Element {
+  const {
+    item, preview = false, now, busy, cancel, save
+  } = props;
+
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [
@@ -63,6 +71,10 @@ export default function TaskForm({
 
   const markdown = useMarkdown(item?.description ?? "", preview, busy || discard);
 
+  const dirty = title !== (item?.title ?? "") || due !== (item?.due ?? "") || markdown.text !== (item?.description ?? "");
+
+  useToolDraft("tasks", dirty || markdown.images.busy);
+
   const disabled = markdown.disabled || !title.trim();
 
   const descriptionId = item ? "task-edit-description" : "task-new-description";
@@ -71,9 +83,7 @@ export default function TaskForm({
     if (!item) {
       setExpanded(false);
       inputRef.current?.focus();
-    } else if (title === item.title && due === item.due && markdown.text === (item.description ?? "")) {
-      cancel?.();
-    } else {
+    } else if (dirty) {
       setDiscard(!discard);
 
       if (discard) {
@@ -83,6 +93,8 @@ export default function TaskForm({
           target.current?.focus();
         });
       }
+    } else {
+      cancel?.();
     }
   }
 

@@ -12,6 +12,9 @@ import type {
   IPetHome,
   TPetKind
 } from "../types";
+import {
+  hasRoaming
+} from "../domain";
 import DesktopSize from "./DesktopSize";
 import ReminderSettings from "./ReminderSettings";
 import styles from "./PetSettings.module.css";
@@ -31,12 +34,16 @@ interface IProps {
  * @param props 档案、桌面状态和设置操作。
  * @returns 陪伴设置对话框内容。
  */
-export default function PetSettings(props: IProps): JSX.Element {
+export default function PetSettings(props: IProps): JSX.Element | null {
   const {
     kind, home, busy, failed, until, interact, close
   } = props;
 
   const pet = home[kind];
+
+  if (!pet) {
+    return null;
+  }
 
   return (
     <>
@@ -94,7 +101,7 @@ export default function PetSettings(props: IProps): JSX.Element {
         kind={kind}
         pet={pet} />
 
-      <ReminderSettings catRoaming={home.cat.roaming && !failed && !until} />
+      <ReminderSettings roaming={hasRoaming(home) && !failed && !until} />
 
       <button
         type="button"

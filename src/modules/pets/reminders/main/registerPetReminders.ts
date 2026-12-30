@@ -58,7 +58,11 @@ export default function registerPetReminders(host: IReminderHost): IService {
 
     const win = host.desktop();
 
-    const active = enabled.pets && Boolean(win) && (careStatus.cat || careStatus.dog);
+    const free = careStatus.companion(true);
+
+    const companion = free ?? careStatus.companion(false);
+
+    const active = enabled.pets && Boolean(win) && Boolean(companion);
 
     if (!enabled.pets || !options.rest) {
       idle.clock.reset();
@@ -71,10 +75,6 @@ export default function registerPetReminders(host: IReminderHost): IService {
 
     const now = Date.now();
 
-    if (current && careStatus[current.kind] === false && current.mode === "agenda") {
-      queue.decide(current.items, now, false);
-    }
-
     const due = queue.poll(available, now, active);
 
     const sleeping = idle.sleeping();
@@ -85,7 +85,7 @@ export default function registerPetReminders(host: IReminderHost): IService {
 
     careStatus.settle(visible && options.care, host.care);
 
-    if (!visible) {
+    if (!visible || !companion) {
       prompts.pause();
       display();
 
@@ -94,12 +94,12 @@ export default function registerPetReminders(host: IReminderHost): IService {
 
     if (due.length > 0) {
       prompts.pause();
-      const previous = current?.mode === "agenda" && careStatus[current.kind] === true ? current : undefined;
+      const previous = current?.mode === "agenda" && careStatus.roaming(current.kind) ? current : undefined;
 
       display({
         token: previous?.token ?? ++sequence,
         mode: "agenda",
-        kind: previous?.kind ?? (careStatus.cat ? "cat" : "dog"),
+        kind: previous?.kind ?? companion,
         later: true,
         items: options.showTitle ? due : due.map(item => {
           return {
@@ -112,15 +112,15 @@ export default function registerPetReminders(host: IReminderHost): IService {
       return;
     }
 
-    if (careStatus.cat && options.rest && current?.mode === "accepted") {
+    if (current?.mode === "accepted" && options.rest && careStatus.roaming(current.kind)) {
       return;
     }
 
-    if (careStatus.cat && current?.mode === "rest" && idle.clock.due) {
+    if (current?.mode === "rest" && idle.clock.due && careStatus.roaming(current.kind) && !careStatus.current(current.kind)) {
       return;
     }
 
-    if (!ready || !careStatus.cat || careStatus.current("cat")) {
+    if (!ready || !free) {
       const card = options.care ? prompts.poll(current, sequence + 1) : undefined;
 
       if (card && card !== current) {
@@ -136,7 +136,7 @@ export default function registerPetReminders(host: IReminderHost): IService {
     display({
       token: ++sequence,
       mode: "rest",
-      kind: "cat",
+      kind: free,
       later: idle.clock.later,
       items: []
     });

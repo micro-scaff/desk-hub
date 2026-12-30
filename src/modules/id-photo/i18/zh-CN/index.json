@@ -24,5 +24,11 @@
   "selectAWellLitFrontFacingPortraitOf": "选择光线均匀、轮廓清晰的单人正面照",
   "idPhotoPreview": "证件照效果",
   "processingLocally": "正在本地处理…",
-  "replaceTheImageOrAdjustSettings": "请更换图片或调整设置"
+  "replaceTheImageOrAdjustSettings": "请更换图片或调整设置",
+  "blueBackground": "蓝底",
+  "whiteBackground": "白底",
+  "redBackground": "红底",
+  "zoom": "缩放",
+  "horizontal": "水平",
+  "vertical": "垂直"
 }

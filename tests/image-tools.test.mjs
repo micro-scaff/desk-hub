@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import cards from "@/modules/id-layout/utils/cards";
-import scanPixels from "@/modules/scan/utils/scanPixels";
+import scanDefaults from "@/modules/scan/utils/scanDefaults";
 import skewAngle from "@/modules/scan/utils/skewAngle";
 import signaturePixels from "@/modules/signature/utils/signaturePixels";
 import layout from "@/modules/stitch/utils/layout";
@@ -85,16 +85,92 @@ function paper(width, height, shade = 255) {
   };
 }
 
-test("扫描增强提亮灰色纸张，黑白模式保留深色笔迹与透明空白", () => {
-  const frame = paper(160, 100, 170);
+test("扫描增强提亮灰色纸张，黑白模式保留深色笔迹与透明空白", async t => {
+  const frame = paper(160, 100, 150);
 
-  frame.data.fill(0, 0, 3);
+  const reply = Promise.withResolvers();
+
+  let receive;
+
+  t.after(() => {
+    delete globalThis.addEventListener;
+    delete globalThis.postMessage;
+    delete globalThis.createImageBitmap;
+    delete globalThis.OffscreenCanvas;
+  });
+  Object.assign(globalThis, {
+    addEventListener(type, listener) {
+      assert.equal(type, "message");
+      receive = listener;
+    },
+    postMessage: reply.resolve,
+    async createImageBitmap(image) {
+      return {
+        ...image,
+        close: t.mock.fn()
+      };
+    },
+    OffscreenCanvas: class {
+      fillStyle;
+
+      pixels;
+
+      constructor(width, height) {
+        this.width = width;
+        this.height = height;
+      }
+
+      getContext() {
+        return this;
+      }
+
+      fillRect(x, y, width, height) {
+        assert.equal(this.fillStyle, "#fff");
+        this.pixels = paper(width, height);
+      }
+
+      drawImage({
+        data
+      }) {
+
+        // 样本只含全透明和不透明像素，透明处保留画布底色。
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] === 255) {
+            this.pixels.data.set(data.subarray(i, i + 4), i);
+          }
+        }
+      }
+
+      getImageData() {
+        return this.pixels;
+      }
+    }
+  });
+  await import("@/modules/scan/workers/scanWorker");
+  frame.data.fill(40, 0, 3);
   frame.data.fill(0, 4, 8);
-  scanPixels(frame, 100, true);
-  assert.equal(frame.data[0], 0);
-  assert.equal(frame.data[4], 255);
-  assert.equal(frame.data[7], 255);
-  assert.equal(frame.data.at(-2), 255);
+  receive({
+    data: {
+      file: frame,
+      edge: frame.width,
+      options: {
+        ...scanDefaults,
+        auto: false,
+        mode: "mono",
+        clarity: 0
+      }
+    }
+  });
+
+  const {
+    error, result
+  } = await reply.promise;
+
+  assert.equal(error, undefined);
+  assert.deepEqual(result.data.subarray(0, 4), Uint8ClampedArray.of(0, 0, 0, 255));
+  assert.ok(result.data.subarray(4).every(value => {
+    return value === 255;
+  }));
 });
 
 test("倾斜的行向相反方向旋转，横放的扫描件也能估计倾角", () => {

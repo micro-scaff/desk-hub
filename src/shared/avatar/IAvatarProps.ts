@@ -1,8 +1,10 @@
+import type kinds from "./kinds";
+
 /**
  * 形象渲染输入。外层负责尺寸与路线，角色在正方形内以底部中心为锚点。
  */
 interface IAvatarProps {
-  kind: "cat" | "dog";
+  kind: typeof kinds[number];
   stage: 0 | 1 | 2;
   pose: "idle" | "run" | "pet" | "stretch" | "feed" | "play" | "rest";
   petting?: boolean;

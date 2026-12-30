@@ -20,7 +20,7 @@ import {
  * @param actions 应用提供的跨工具回调。
  * @returns 主进程截图服务。
  */
-export default function registerCaptureTools(main: BrowserWindow, actions: Pick<ICaptureHost, "canExtract" | "onExtractText" | "prepareForCapture" | "onCaptured">): ReturnType<typeof registerCapture> {
+export default function registerCaptureTools(main: BrowserWindow, actions: Pick<ICaptureHost, "canExtract" | "onExtractText" | "prepareForCapture" | "getPetWindow" | "onCaptured">): ReturnType<typeof registerCapture> {
   const service = registerCapture({
     ...actions,
     createOverlay,

@@ -144,6 +144,7 @@ function initializeApp(): void {
     });
     const captureService = registerCaptureTools(main, {
       prepareForCapture: pets.prepareForCapture,
+      getPetWindow: pets.window,
       onCaptured: pets.recordUse,
       canExtract: () => {
         return settings.getSettings().enabled.ocr;

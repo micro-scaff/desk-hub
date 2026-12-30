@@ -11,11 +11,15 @@ import AvatarHost from "@/modules/pets/integration/AvatarHost";
 import type IAvatarSelection from "@/modules/pets/contracts/IAvatarSelection";
 import type IAvatarProps from "@/shared/avatar/IAvatarProps";
 import schema from "@/shared/avatar/config";
+import species from "@/shared/avatar/kinds";
 
-const kinds: IAvatarProps["kind"][] = [
-  "cat",
-  "dog"
-];
+const offset = 2 * Number(new URLSearchParams(location.search).get("pair"));
+
+const kinds = species.slice(offset, offset + 2);
+
+if (kinds.length !== 2) {
+  throw new Error("测试页需要两个有效物种");
+}
 
 const container = document.querySelector("#root");
 
@@ -25,14 +29,11 @@ if (!container) {
 
 const root = createRoot(container);
 
-const ready = {
-  cat: 0,
-  dog: 0
-};
+const ready = new Map<IAvatarProps["kind"], number>();
 
 const failed = new Set<IAvatarProps["kind"]>();
 
-// 猫使用预览时钟，狗模拟桌面上较慢的散步路线。
+// 第一只使用预览时钟，第二只模拟桌面上较慢的散步路线。
 const gait = {
   period: 960,
   reads: 0,
@@ -56,13 +57,20 @@ Object.assign(window, {
 });
 
 function render(pose: IAvatarProps["pose"] = "idle", facing: IAvatarProps["facing"] = "right", draft = false): void {
-  root.render(kinds.map(kind => {
+  root.render(kinds.map((kind, index) => {
     const selection: IAvatarSelection | undefined = draft ? {
       active: "procedural2d",
       configs: {
         procedural2d: {
           version: schema.version,
-          parameters: schema.defaults(kind, 2)
+
+          // 不同物种的预设颜色不同。使用相同的灰蓝色草稿，方便从截图验证染色。
+          parameters: {
+            ...schema.defaults(kind, 2),
+            base: "#85a8e2",
+            ink: "#506cab",
+            tip: "#638cca"
+          }
         }
       }
     } : undefined;
@@ -75,12 +83,12 @@ function render(pose: IAvatarProps["pose"] = "idle", facing: IAvatarProps["facin
       pose,
       facing,
       selection,
-      scene: kind === "cat" ? "garden" : "desktop",
+      scene: index === 0 ? "garden" : "desktop",
       stage: draft ? 2 : (pose === "run" ? 1 : 0),
-      gait: pose === "run" && kind === "dog" ? gait : undefined,
+      gait: pose === "run" && index === 1 ? gait : undefined,
       preview: true,
       onReady: () => {
-        ready[kind]++;
+        ready.set(kind, (ready.get(kind) ?? 0) + 1);
       },
       onError: message => {
         failed.add(kind);

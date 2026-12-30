@@ -42,5 +42,12 @@
   "useOnePagePerPhotoAndCaptureAll": "Use one page per photo and capture all four corners. Multiple images can be combined into a PDF.",
   "pageDocumentEnhancement": "Page {{value1}} · Document enhancement",
   "documentEnhancement": "Document enhancement",
-  "pageOrder": "Page order · {{value1}}"
+  "pageOrder": "Page order · {{value1}}",
+  "enhancedColor": "Enhanced color",
+  "originalColor": "Original colors",
+  "enhancedGray": "Enhanced grayscale",
+  "mono": "Black and white",
+  "shadows": "Remove shadows",
+  "white": "Whiten background",
+  "clarity": "Clarity"
 }

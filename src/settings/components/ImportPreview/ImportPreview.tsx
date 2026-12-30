@@ -6,36 +6,25 @@ import {
 } from "lucide-react";
 
 import t from "@/i18";
-import type {
-  TTransferKey
-} from "@/shared/contracts/transfer";
 
+import useImportSelection from "./useImportSelection";
 import ImportRow from "./ImportRow";
 import type IPreviewProps from "./IPreviewProps";
 import styles from "./ImportPreview.module.css";
 
-export default function ImportPreview({
-  file, applying, apply, cancel
-}: IPreviewProps): React.JSX.Element {
-  const changes = file.items.filter(item => {
-    return item.total > 0 && item.added + item.updated + (item.images ?? 0) > 0;
-  }).map(item => {
-    return item.key;
-  });
+/**
+ * 展示待迁移数据，在确认时检查本次导入是否会丢失草稿。
+ * @param props 文件预览、提交状态与操作。
+ * @returns 数据选择表和确认按钮。
+ */
+export default function ImportPreview(props: IPreviewProps): React.JSX.Element {
+  const {
+    file, applying, cancel
+  } = props;
 
-  const [
-    selected,
-    setSelected
-  ] = React.useState(changes);
-
-  function toggle(key: TTransferKey): void {
-    setSelected(selected.includes(key) ? selected.filter(id => {
-      return key !== id;
-    }) : [
-      ...selected,
-      key
-    ]);
-  }
+  const {
+    changes, selected, warning, toggle, confirm
+  } = useImportSelection(props);
 
   return (
     <section
@@ -102,6 +91,12 @@ export default function ImportPreview({
         </table>
 
         <div className={styles.notes}>
+          {warning && (
+            <p role="alert">
+              {warning}
+            </p>
+          )}
+
           {changes.length === 0 ? (
             <p>
               {t("common:noDataToAddOrUpdate")}
@@ -156,9 +151,7 @@ export default function ImportPreview({
             <button
               className="btn primary"
               disabled={applying || selected.length === 0}
-              onClick={() => {
-                return apply(selected);
-              }}>
+              onClick={confirm}>
               {t("common:confirmImport")}
             </button>
           )}

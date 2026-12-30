@@ -3,7 +3,7 @@ import type IPetStats from "./IPetStats";
 import type IAvatarSelection from "../contracts/IAvatarSelection";
 
 /**
- * 猫狗各自保存养成进度、桌面偏好和形象。
+ * 每只宠物独立保存养成进度、桌面偏好和形象。
  */
 interface IPet extends IPetStats {
   avatar?: IAvatarSelection;

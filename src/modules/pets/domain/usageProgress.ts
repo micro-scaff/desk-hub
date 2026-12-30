@@ -18,7 +18,7 @@ interface IProgress {
 /**
  * 显示今日有效使用、累计折算陪伴时数，以及进入下一阶段还需要什么。
  * @param pet 当前宠物。
- * @param usage 两只宠物共享的使用进度。
+ * @param usage 所有宠物共享的使用进度。
  * @param now 当前本地时间戳。
  * @returns 成长阶段、今日次数、累计折算时数与升级提示。
  */

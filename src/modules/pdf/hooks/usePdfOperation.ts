@@ -6,8 +6,10 @@ import type {
   IPdfOptions,
   IQueueItem
 } from "@/shared/pdf/types";
-import rotatePages from "@/shared/pdf/utils/rotatePages";
 
+import {
+  rotatePages
+} from "../utils";
 import useDocumentState from "./useDocumentState";
 
 interface IEdits extends IPdfOptions {

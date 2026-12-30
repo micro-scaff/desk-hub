@@ -2,7 +2,7 @@
 
 ## 项目结构与模块边界
 
-- 一个工具一个目录，统一入口为 `src/modules/<工具 ID>/index.tsx`，默认导出页面组件。目前 28 个工具对应 28 个目录，新增工具时保持一一对应。
+- 一个工具一个目录，统一入口为 `src/modules/<工具 ID>/index.tsx`，默认导出页面组件。工具清单以 `src/shared/contracts/tools/toolGroups.ts` 为准，由 `tests/tool-modules.test.mjs` 检查目录和入口是否一一对应。
 - 工具专属组件、样式、方法、Hooks、类型、配置和资源就近维护。按需创建 `components/`、`hooks/`、`services/`、`utils/`、`types/`、`constants/`、`assets/`、`workers/` 等目录，专属主进程逻辑放在 `main/`，IPC 桥接放在 `preload.ts`。
 - 有实际跨模块复用的能力才提取到 `src/shared/`。工具各自维护业务规则和处理策略，公共代码通过参数或回调复用。
 - `src/platform/` 负责文件、存储、取屏、快捷键等系统能力。`src/app/` 负责应用启动、窗口装配、工具注册和跨工具联动。`src/settings/` 和 `src/theme/` 分别负责全局设置与主题。

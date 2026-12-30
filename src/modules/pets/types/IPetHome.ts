@@ -2,11 +2,12 @@
 import type IReminderSettings from "../settings/IReminderSettings";
 import type IPet from "./IPet";
 import type IPetUsage from "./IPetUsage";
+import type TPetKind from "./TPetKind";
 
 /**
- * 两只宠物的独立档案与共享的日常使用进度。
+ * 猫狗仍沿用原有固定键，其他物种仅在首次领养后加入，共享日常使用进度。
  */
-interface IPetHome {
+interface IPetHome extends Partial<Record<TPetKind, IPet>> {
   usage: IPetUsage;
   reminders?: IReminderSettings;
   cat: IPet;

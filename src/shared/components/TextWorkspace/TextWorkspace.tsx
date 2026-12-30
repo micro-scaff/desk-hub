@@ -73,7 +73,7 @@ export default function TextWorkspace(props: IProps): JSX.Element {
 
     return {
       ...result,
-      resultPlaceholder: input ? (result.emptyHint ?? "当前规则下没有结果") : t("common:resultsAppearHereAsYouEnterText")
+      resultPlaceholder: input ? (result.emptyHint ?? t("common:noTextResults")) : t("common:resultsAppearHereAsYouEnterText")
     };
   }, [
     t,
@@ -156,7 +156,7 @@ export default function TextWorkspace(props: IProps): JSX.Element {
         <TextPanel
           title={t("common:originalText")}
           value={input}
-          placeholder={placeholder ?? "输入、粘贴文字或拖入文本文件"}
+          placeholder={placeholder ?? t("common:typeOrDropText")}
           disabled={busy}
           onFiles={importFiles}
           onChange={update}

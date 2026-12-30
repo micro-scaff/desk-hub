@@ -10,14 +10,20 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import mergeFiles from "@/modules/pdf/merge/services/mergeFiles";
+import {
+  loadPdf
+} from "@/modules/pdf/services";
 import splitFile from "@/modules/pdf/split/services/splitFile";
+import {
+  rotatePages
+} from "@/modules/pdf/utils";
 import visiblePageBox from "@/modules/pdf/watermark/utils/visiblePageBox";
 import {
-  queueItems,
-  loadPdf
-} from "@/shared/pdf/services";
-import rotatePages from "@/shared/pdf/utils/rotatePages";
+  openDocument
+} from "@/shared/office/services";
 import pageNumbers from "@/shared/pdf/utils/pageNumbers";
+
+import "./helpers/pdfDocuments.mjs";
 
 const task = {
   signal: new AbortController().signal,
@@ -84,11 +90,7 @@ async function angles(bytes) {
 }
 
 test("PDF 旋转按源页叠加且复位保留原始角度，文件本身不变", async () => {
-  const [
-    source
-  ] = await queueItems([
-    await sample()
-  ], false);
+  const source = await openDocument(await sample(), "PDF", task.signal);
 
   const changed = rotatePages(source, pageNumbers("1-2,2", 3), -1);
 
@@ -118,11 +120,7 @@ test("PDF 旋转按源页叠加且复位保留原始角度，文件本身不变"
 });
 
 test("拆分按指定顺序或逐页压缩，旋转均使用原页码", async () => {
-  const [
-    source
-  ] = await queueItems([
-    await sample()
-  ], false);
+  const source = await openDocument(await sample(), "PDF", task.signal);
 
   const item = rotatePages(source, [
     3
@@ -149,13 +147,9 @@ test("拆分按指定顺序或逐页压缩，旋转均使用原页码", async ()
 test("重复导入同一 PDF 后分别整份和单页旋转，重排后独立导出", async () => {
   const file = await sample();
 
-  const [
-    a,
-    b
-  ] = await queueItems([
-    file,
-    file
-  ], false);
+  const a = await openDocument(file, "PDF", task.signal);
+
+  const b = await openDocument(file, "PDF", task.signal);
 
   const first = rotatePages(a, pageNumbers("", a.pages), 1);
 

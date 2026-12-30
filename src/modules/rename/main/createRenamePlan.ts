@@ -55,7 +55,7 @@ export default function createRenamePlan(files: IRenameFile[], previous?: string
         throw new Error("没有可撤销的操作。");
       }
 
-      const rows = await inspectNames(files, names);
+      const rows = await inspectNames(files, names, rule === "undo");
 
       const valid = reviewing && request === version && rows.every(row => {
         return !row.issue;

@@ -16,14 +16,21 @@ import modes from "./modes";
 import styles from "./ScanOptions.module.css";
 
 const sliders = {
-  shadow: "去阴影",
-  white: "背景提白",
-  clarity: "清晰度"
+  shadow: "scan:shadows",
+  white: "scan:white",
+  clarity: "scan:clarity"
 };
 
-export default function ScanOptions({
-  scans, preview
-}: IScanProps): React.ReactElement {
+/**
+ * 调整当前页的扫描增强、裁边和纠偏参数。
+ * @param props 扫描队列及触发预览的回调。
+ * @returns 扫描参数面板。
+ */
+export default function ScanOptions(props: IScanProps): React.ReactElement {
+  const {
+    scans, preview
+  } = props;
+
   const {
     page, update, copy, queue, reset, same
   } = scans;
@@ -53,7 +60,14 @@ export default function ScanOptions({
         <Select
           label={t("scan:outputMode")}
           value={options.mode}
-          options={modes}
+          options={modes.map(({
+            value, label
+          }) => {
+            return {
+              value,
+              label: t(label)
+            };
+          })}
           onChange={value => {
             change({
               mode: value as IScanOptions["mode"]
@@ -64,7 +78,7 @@ export default function ScanOptions({
       {options.mode !== "original" && (Object.keys(sliders) as (keyof typeof sliders)[]).map(key => {
         return (
           <label key={key}>
-            {`${sliders[key]} · ${options[key]}%`}
+            {`${t(sliders[key])} · ${options[key]}%`}
 
             <Slider
               min={0}

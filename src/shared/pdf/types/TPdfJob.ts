@@ -5,7 +5,6 @@ import type {
 
 import type IPdfOptions from "./IPdfOptions";
 import type IQueueItem from "./IQueueItem";
-import type TPdfInput from "./TPdfInput";
 
 interface IQueue extends IDocumentTask {
   items: IQueueItem[];
@@ -18,8 +17,9 @@ interface IQueue extends IDocumentTask {
  */
 type TPdfJob = IQueue & ({
   input: "images";
+  paste: () => Promise<void>;
 } | {
-  input: Exclude<TPdfInput, "images">;
+  input: "pdf" | "pdfs";
   documents: IOfficeJob;
   options: IPdfOptions;
   rotate: (id: string, pages: number[], step: number) => void;

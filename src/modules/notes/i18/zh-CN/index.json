@@ -35,5 +35,10 @@
   "stickyNotes": "桌面便签",
   "notes": "{{value1}} {{value2}} 张",
   "searchNotes": "搜索便签",
-  "loadingNotes": "正在加载便签…"
+  "loadingNotes": "正在加载便签…",
+  "yellow": "浅黄",
+  "mint": "薄荷绿",
+  "blue": "天蓝",
+  "violet": "淡紫",
+  "pink": "浅粉"
 }

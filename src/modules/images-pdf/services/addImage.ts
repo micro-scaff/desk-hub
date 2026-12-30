@@ -6,17 +6,33 @@ import type {
 } from "pdf-lib";
 
 import {
-  canvasBytes,
+  encodeTemporaryCanvas,
   decodeImage
 } from "@/shared/utils/image";
 
-export default async function addImage(pdf: PDFDocument, file: File, a4: boolean, turns = 0): Promise<void> {
+/**
+ * 按当前方向将图片居中添加为一页，并及时回收中间像素数据。
+ * @param pdf 目标 PDF。
+ * @param file 原始图片。
+ * @param a4 是否使用 A4 纸张。
+ * @param turns 顺时针旋转的直角数。
+ * @param signal 当前转换任务的取消信号。
+ * @returns 当前页完成后结束。
+ */
+export default async function addImage(pdf: PDFDocument, file: File, a4: boolean, turns = 0, signal?: AbortSignal): Promise<void> {
+  signal?.throwIfAborted();
   const canvas = await decodeImage(file, turns);
 
   // 浏览器解码时已处理照片方向。PNG 透明层保留，照片使用 JPEG 控制文件体积。
-  const image = file.type === "image/jpeg"
-    ? await pdf.embedJpg(await canvasBytes(canvas, "jpg"))
-    : await pdf.embedPng(await canvasBytes(canvas));
+  const jpg = file.type === "image/jpeg" || file.type === "image/jpg";
+
+  const bytes = await encodeTemporaryCanvas(canvas, jpg ? "jpg" : "png", signal);
+
+  const image = jpg ? await pdf.embedJpg(bytes) : await pdf.embedPng(bytes);
+
+  // pdf-lib 默认等到保存才嵌入，逐页完成可提前释放 PNG 解码后的颜色与透明度数据。
+  await image.embed();
+  signal?.throwIfAborted();
 
   const {
     width, height

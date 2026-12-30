@@ -48,6 +48,10 @@ function validateSettings(raw?: ISettings): ISettings {
     throw new Error("迁移文件 工具收藏列表无效。");
   }
 
+  if (raw.autoCheckUpdates !== undefined && typeof raw.autoCheckUpdates !== "boolean") {
+    throw new Error("迁移文件 自动检查更新设置无效。");
+  }
+
   const parsed = parseSettings(raw, mac);
 
   if (raw.appearance.sidebarMode !== undefined && raw.appearance.sidebarMode !== parsed.appearance.sidebarMode) {

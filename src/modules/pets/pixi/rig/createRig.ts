@@ -25,9 +25,7 @@ interface IRig {
  * @returns 合并后的网格和当前角色的姿态更新方法。
  */
 export default function createRig(kind: IAvatarProps["kind"], atlas: unknown): IRig {
-  const dog = kind === "dog";
-
-  const model = parts(dog, {}, {});
+  const model = parts(kind, {}, {});
 
   const manifest = layers(atlas, kind, model);
 
@@ -96,7 +94,7 @@ export default function createRig(kind: IAvatarProps["kind"], atlas: unknown): I
         style = palette(kind, schema.valid(coat) ? coat : schema.defaults(kind), ids);
       }
 
-      const state = parts(dog, motion, style.parameters);
+      const state = parts(kind, motion, style.parameters);
 
       const {
         colors

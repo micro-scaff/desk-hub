@@ -54,5 +54,10 @@
   "processingTasks": "Processing tasks…",
   "reload": "Reload",
   "pending": "Pending",
-  "completed": "Completed"
+  "completed": "Completed",
+  "yesterday": "Yesterday",
+  "tomorrow": "Tomorrow",
+  "afterQuarterHour": "In 15 min",
+  "afterHour": "In 1 hour",
+  "tomorrowMorning": "Tomorrow 09:00"
 }

@@ -4,12 +4,14 @@ import assert from "node:assert/strict";
 import {
   EventEmitter
 } from "node:events";
-import {
+import fs, {
   mkdtemp,
+  readFile,
   rm
 } from "node:fs/promises";
 import {
-  registerHooks
+  registerHooks,
+  syncBuiltinESMExports
 } from "node:module";
 import {
   tmpdir
@@ -431,6 +433,38 @@ test("剪贴板卡片、贴图编辑、缩略与用户主动保存组均按窗�
   let panel = await send(main, "panel");
 
   assert.equal(panel.archives.length, 0);
+
+  // 模拟其他写入先占用了临时文件名，本次保存不能误删对方的文件。
+  const {
+    open
+  } = fs;
+
+  let occupied;
+
+  const conflict = t.mock.method(fs, "open", async (path, flags, mode) => {
+    occupied = path;
+    await fs.writeFile(path, "其他写入", {
+      flag: "wx"
+    });
+
+    return open(path, flags, mode);
+  });
+
+  syncBuiltinESMExports();
+
+  try {
+    await assert.rejects(manage({
+      kind: "archive",
+      group: "项目参考"
+    }), {
+      code: "EEXIST"
+    });
+  } finally {
+    conflict.mock.restore();
+    syncBuiltinESMExports();
+  }
+
+  assert.equal(await readFile(occupied, "utf8"), "其他写入");
   await manage({
     kind: "archive",
     group: "项目参考"

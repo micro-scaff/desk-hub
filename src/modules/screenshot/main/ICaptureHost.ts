@@ -14,6 +14,9 @@ interface ICaptureHost {
    * @returns 是否有可见浮层被隐藏。
    */
   prepareForCapture?(signal: AbortSignal, keepDesktopPets: boolean): boolean;
+
+  /** 获取需要从自动选窗候选中排除的透明桌宠层。 */
+  getPetWindow?(): BrowserWindow | undefined;
   onCaptured?(): void;
   createOverlay(bounds: Rectangle): BrowserWindow;
   createPin(bounds: Rectangle): BrowserWindow;

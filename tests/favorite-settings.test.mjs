@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
-import {
-  mkdirSync,
+import fs, {
   mkdtempSync,
+  readFileSync,
+  readdirSync,
   rmSync,
   writeFileSync
 } from "node:fs";
 import {
-  registerHooks
+  registerHooks,
+  syncBuiltinESMExports
 } from "node:module";
 import {
   tmpdir
@@ -128,12 +130,33 @@ test("收藏成功后持久化并通知主窗口，普通设置的旧数据不�
   assert.equal(saved.closeToTray, false);
   assert.deepEqual(saved.favorites, favorites);
   assert.deepEqual(register().getSettings(), saved);
-  mkdirSync(join(root, "settings.json.tmp"));
+  const pending = join(root, "settings.json.tmp");
+
+  writeFileSync(pending, "保留旧临时文件");
+  handlers["settings:save"]({}, {
+    closeToTray: saved.closeToTray
+  });
+  assert.equal(readFileSync(pending, "utf8"), "保留旧临时文件");
+  t.mock.method(fs, "renameSync", () => {
+    throw new Error("模拟替换失败");
+  });
+  syncBuiltinESMExports();
+  t.after(() => {
+    t.mock.restoreAll();
+    syncBuiltinESMExports();
+  });
   assert.throws(() => {
     service.saveFavorites({
       sender
     }, []);
-  });
+  }, /模拟替换失败/);
   assert.deepEqual(service.getSettings(), saved);
   assert.equal(sender.send.mock.calls.length, 1);
+  const persisted = readFileSync(join(root, "settings.json"), "utf8");
+
+  assert.deepEqual(JSON.parse(persisted), saved);
+  assert.deepEqual(new Set(readdirSync(root)), new Set([
+    "settings.json",
+    "settings.json.tmp"
+  ]));
 });

@@ -54,6 +54,10 @@ const {
   default: takeScreens
 } = await import("@/modules/screenshot/main/screens/takeScreens");
 
+const {
+  default: readScreens
+} = await import("@/platform/screens/readScreens");
+
 loader.deregister();
 const {
   screen, desktopCapturer, events, main
@@ -135,6 +139,39 @@ test("主窗隐藏时快捷键同步发起取屏，普通截图跳过 PNG 编码
 
   assert.equal(image.mime, "image/bmp");
   assert.equal(image.bytes.toString("ascii", 0, 2), "BM");
+});
+
+test("多屏单独刷新和滚动续帧不能把唯一返回的其他屏幕当作目标屏", async t => {
+  const {
+    options, thumbnail
+  } = fixture();
+
+  t.mock.method(screen, "getAllDisplays", () => {
+    return [
+      screen.display,
+      {
+        ...screen.display,
+        id: 2
+      }
+    ];
+  });
+
+  desktopCapturer.getSources = async () => {
+    return [
+      {
+        display_id: "1",
+        thumbnail
+      }
+    ];
+  };
+
+  await assert.rejects(readScreens(options.signal, 2, true), /无法获取显示器画面/u);
+  await assert.rejects(readScreens(options.signal, 2), /无法获取显示器画面/u);
+  const [
+    matched
+  ] = await readScreens(options.signal, 1);
+
+  assert.equal(matched.display.id, 1);
 });
 
 test("Electron 22 的连续取屏在每帧结束后解除取消监听", async t => {
@@ -381,6 +418,39 @@ test("macOS 隐藏主窗口时取消滚动截图仍恢复不透明度，且不�
   assert.equal(options.main.opacity, 0.9);
   assert.ok(!events.includes("取屏"));
 });
+
+for (const scroll of [
+  false,
+  true
+]) {
+  test(`macOS ${scroll ? "滚动" : "后台"}截图等待合成时取消，立即恢复主窗且异步清理不会覆盖后续透明度`, async t => {
+    t.mock.property(process, "platform", "darwin");
+    const {
+      options
+    } = fixture();
+
+    const controller = new AbortController();
+
+    const pending = takeScreens({
+      ...options,
+      hideMainWindow: true,
+      scroll,
+      signal: controller.signal
+    });
+
+    assert.equal(options.main.opacity, 0);
+    controller.abort();
+    const restored = options.main.opacity;
+
+    options.main.setOpacity(0.6);
+    await assert.rejects(pending, {
+      name: "AbortError"
+    });
+    assert.equal(restored, 0.9);
+    assert.equal(options.main.opacity, 0.6);
+    assert.ok(!events.includes("取屏"));
+  });
+}
 
 test("Windows 后台截图收起桌面浮层后等待一帧，主窗口保持隐藏", async t => {
   t.mock.property(process, "platform", "win32");

@@ -37,7 +37,7 @@ function both(webgl: boolean): boolean {
   return kinds.every(kind => {
     const record = probe.read(kind);
 
-    return ready[kind] > 0 && record?.webgl === webgl && record.frames > 0 && hostState(kind, false);
+    return ready.has(kind) && record?.webgl === webgl && record.frames > 0 && hostState(kind, false);
   });
 }
 

@@ -1,6 +1,6 @@
 import type IAvatarProps from "@/shared/avatar/IAvatarProps";
 
-import pose from "./pose";
+import models from "../../species/models";
 
 type TFrame = Record<string, number>;
 
@@ -134,7 +134,8 @@ export default function actor(): IActor {
         ParamLiftHR: 0,
         ParamBallX: 0,
         ParamBallY: 0,
-        ...pose(input, time)
+        ParamHeadY: 0,
+        ...models[input.kind].pose(input, time)
       };
 
       const pressed = Number(input.petting || input.pose === "pet");

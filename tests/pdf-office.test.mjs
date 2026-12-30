@@ -7,13 +7,13 @@ import {
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import writeExcel from "@/modules/pdf/excel/services/writeExcel";
-import tableLayout from "@/modules/pdf/excel/utils/tableLayout";
-import writeWord from "@/modules/pdf/word/services/writeWord";
+import writeExcel from "@/modules/pdf/office/services/writeExcel";
+import tableLayout from "@/modules/pdf/office/utils/tableLayout";
+import writeWord from "@/modules/pdf/office/services/writeWord";
 import {
   normalizeText,
   textRows
-} from "@/shared/pdf/utils";
+} from "@/modules/pdf/utils";
 
 const pages = [
   {

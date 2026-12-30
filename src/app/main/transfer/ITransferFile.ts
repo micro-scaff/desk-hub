@@ -2,6 +2,9 @@
 interface ITransferFile {
   path: string;
   content: string | Uint8Array;
+
+  /** 仅允许创建新资源，目标已存在时中止本批提交。 */
+  exclusive?: boolean;
 }
 
 export type { ITransferFile as default };

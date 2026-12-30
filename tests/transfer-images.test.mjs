@@ -273,6 +273,36 @@ test("同名异图不覆盖本机图片，所有正文同步引用新路径，�
   }));
 });
 
+test("导入冲突重命名只改 Markdown 图片目标，保留同名正文、普通链接、远程图和代码", async t => {
+  const root = setup(t);
+
+  const data = withImages();
+
+  const original = `${path} [链接](${path})\r\n![远程](https://example.org/${path})\r\n\`![代码](${path})\`\r\n`;
+
+  data.notes[0].text = `${original}![${path}](<${path}> "图片")`;
+  data.calendar[0].subtitle = `![图][${path}]\n\n[${path}]: ${path}`;
+  data.images = [
+    {
+      path,
+      data: red,
+      keys: [
+        "tasks",
+        "calendar",
+        "notes"
+      ]
+    }
+  ];
+  write(root, path, blue);
+  const plan = await prepareImport(snapshot(), data, "同名.xlsx", true, root);
+
+  const next = plan.images[0].path;
+
+  assert.notEqual(next, path);
+  assert.equal(plan.next.notes[0].text, `${original}![${path}](<${next}> "图片")`);
+  assert.equal(plan.next.calendar[0].subtitle, `![图][${path}]\n\n[${path}]: ${next}`);
+});
+
 test("正文相同但本机缺图时仍可勾选补图，涉及已打开的便签时阻止提交", async t => {
   const root = setup(t);
 
@@ -336,6 +366,30 @@ test("导入兼容旧 imges 图片，缺失原图继续保留引用", async t =>
 
   assert.equal(file.tasks[0].description, data.tasks[0].description);
   assert.deepEqual(file.images, images);
+});
+
+test("提交时同名图片已出现则回滚存档并保留新出现的原图", t => {
+  const root = setup(t);
+
+  const record = join(root, "tasks.json");
+
+  fs.writeFileSync(record, "原记录");
+  write(root, path, blue);
+  assert.throws(() => {
+    replaceFiles([
+      {
+        path: record,
+        content: "新记录"
+      },
+      {
+        path: join(root, path),
+        content: red,
+        exclusive: true
+      }
+    ]);
+  }, /原有数据已保留/);
+  assert.equal(fs.readFileSync(record, "utf8"), "原记录");
+  assert.deepEqual(fs.readFileSync(join(root, path)), Buffer.from(blue));
 });
 
 test("图片资源写入失败时撤销已恢复的新图及数据文件", async t => {

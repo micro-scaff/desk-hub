@@ -1,7 +1,6 @@
 import groupLabel from "@/i18/groupLabel";
 import resources from "@/i18/resources";
 
-import documentActions from "./documentActions";
 import toolGroups from "./toolGroups";
 import toolNames from "./toolNames";
 import type TToolId from "./TToolId";
@@ -77,8 +76,9 @@ export default function filterTools(query: string, visible?: TToolId[]): typeof 
           return false;
         }
 
-        if (Object.hasOwn(documentActions, filter)) {
-          return id === filter;
+        // 单独搜索 PDF 时定位文档工具，图片转 PDF 可通过完整名称查找。
+        if (filter === "pdf") {
+          return id === "pdf";
         }
 
         const terms = [

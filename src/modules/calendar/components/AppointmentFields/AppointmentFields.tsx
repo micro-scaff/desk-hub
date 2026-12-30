@@ -7,7 +7,9 @@ import {
 } from "lucide-react";
 
 import t from "@/i18";
-import TimeField from "@/shared/components/TimeField/TimeField";
+import {
+  TimeField
+} from "@/shared/components";
 
 import {
   titleLimit
@@ -26,9 +28,16 @@ interface IFieldsProps {
   saving: boolean;
 }
 
-export default function AppointmentFields({
-  draft, setDraft, allDay, setAllDay, date, saving
-}: IFieldsProps): ReactElement {
+/**
+ * 编辑日程标题、日期和时间。
+ * @param props 日程草稿、全天状态及字段更新操作。
+ * @returns 日程基础字段。
+ */
+export default function AppointmentFields(props: IFieldsProps): ReactElement {
+  const {
+    draft, setDraft, allDay, setAllDay, date, saving
+  } = props;
+
   return (
     <fieldset
       className={styles.fields}

@@ -4,7 +4,7 @@ import mount from "./mount";
 import probe from "./probe";
 
 const {
-  kinds, root, ready, failed, preference, render
+  kinds, root, ready, failed, preference, render, gait
 } = mount;
 
 const {
@@ -36,8 +36,7 @@ export default async function fallback(mode: Exclude<typeof probe.mode, "normal"
     return;
   }
 
-  ready.cat = 0;
-  ready.dog = 0;
+  ready.clear();
   failed.clear();
   probe.mode = mode;
   const attempts = probe.glAttempts;
@@ -62,7 +61,7 @@ export default async function fallback(mode: Exclude<typeof probe.mode, "normal"
         return probe.pendingAtlases === 2;
       }, "未请求两只宠物的本地图集");
       await sleep(200);
-      assert(!ready.cat && !ready.dog && probe.frames === before, "图集解码前错误报告首帧成功");
+      assert(ready.size === 0 && probe.frames === before, "图集解码前错误报告首帧成功");
       assert(kinds.every(kind => {
         return hostState(kind, true);
       }), "等待图集时应保留尺寸和加载状态");
@@ -78,11 +77,11 @@ export default async function fallback(mode: Exclude<typeof probe.mode, "normal"
     }
     case "slowLoad": {
       await waitFor(() => {
-        return probe.pendingFiles === 2 && probe.read("cat")?.webgl === true;
+        return probe.pendingFiles === 2 && probe.read(kinds[0])?.webgl === true;
       }, "未请求图集元数据或未创建宠物上下文");
       const calls = probe.canvasAttempts;
 
-      const gl = context("cat");
+      const gl = context(kinds[0]);
 
       const extension = gl.getExtension("WEBGL_lose_context");
 
@@ -150,6 +149,20 @@ export default async function fallback(mode: Exclude<typeof probe.mode, "normal"
       assert(mode !== "initError" || probe.failedPrograms >= 2, "没有模拟着色器初始化失败");
       assert(mode !== "missingAtlas" || probe.missingAtlases === 2, "没有模拟图集解码失败");
       assert(mode !== "brokenModel" || probe.brokenFiles === 2, "没有模拟两个图集的元数据损坏");
+
+      if (mode === "noWebGL") {
+        const idle = kinds.map(kind => {
+          return probe.read(kind)?.frames ?? 0;
+        });
+
+        gait.reads = 0;
+        render("run", "left");
+        await waitFor(() => {
+          return both(false) && gait.reads > 0 && kinds.every((kind, index) => {
+            return (probe.read(kind)?.frames ?? 0) >= idle[index] + 2;
+          });
+        }, "降级后没有同步桌面步态或未能持续绘制");
+      }
     }
   }
 }

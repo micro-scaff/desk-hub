@@ -27,9 +27,16 @@ interface IAppearanceProps {
   onChange: (value: Partial<ISettings["appearance"]>) => Promise<boolean>;
 }
 
-export default function Appearance({
-  appearance, busy, onChange
-}: IAppearanceProps): React.JSX.Element {
+/**
+ * 选择明暗模式、侧边栏样式和主题色。
+ * @param props 外观偏好、保存状态和变更回调。
+ * @returns 外观设置分区。
+ */
+export default function Appearance(props: IAppearanceProps): React.JSX.Element {
+  const {
+    appearance, busy, onChange
+  } = props;
+
   const errorId = useId();
 
   const [
@@ -106,8 +113,8 @@ export default function Appearance({
               return (
                 <button
                   key={name}
-                  title={name}
-                  aria-label={name}
+                  title={t(name)}
+                  aria-label={t(name)}
                   aria-pressed={color === appearance.primaryColor}
                   aria-disabled={busy}
                   onClick={() => {

@@ -11,11 +11,14 @@ import test from "node:test";
 import mergeFiles from "@/modules/pdf/merge/services/mergeFiles";
 import splitFile from "@/modules/pdf/split/services/splitFile";
 import {
-  queueItems
-} from "@/shared/pdf/services";
+  importDocuments,
+  openDocument
+} from "@/shared/office/services";
 import {
   pageNumbers
 } from "@/shared/pdf/utils";
+
+import "./helpers/pdfDocuments.mjs";
 
 const task = {
   signal: new AbortController().signal,
@@ -83,11 +86,17 @@ test("PDF 合并保留每份文件的原始页顺序、比例和重复插入的�
     600
   ]);
 
-  const items = await queueItems([
+  const items = [];
+
+  const error = await importDocuments([
     second,
     first,
     second
-  ], false);
+  ], "PDF", task, item => {
+    items.push(item);
+  });
+
+  assert.equal(error, "");
 
   const result = await mergeFiles(items, task);
 
@@ -103,15 +112,13 @@ test("PDF 合并保留每份文件的原始页顺序、比例和重复插入的�
 });
 
 test("PDF 拆分既可逐页导出 ZIP，也可指定页码合成新 PDF", async () => {
-  const items = await queueItems([
-    await source([
-      300,
-      400,
-      500
-    ])
-  ], false);
+  const item = await openDocument(await source([
+    300,
+    400,
+    500
+  ]), "PDF", task.signal);
 
-  const archive = await splitFile(items[0], "3,1", true, task);
+  const archive = await splitFile(item, "3,1", true, task);
 
   assert.equal(archive.name, "原件-拆分.zip");
 
@@ -125,7 +132,7 @@ test("PDF 拆分既可逐页导出 ZIP，也可指定页码合成新 PDF", async
     500
   ]);
 
-  const result = await splitFile(items[0], "3,1", false, task);
+  const result = await splitFile(item, "3,1", false, task);
 
   assert.equal(result.name, "原件-拆分.pdf");
 
@@ -144,19 +151,13 @@ test("损坏文件、非 PDF 文件以及用户主动取消均中止转换", asy
     ""
   ], "other.csv");
 
-  await assert.rejects(queueItems([
-    broken
-  ], false), /无法打开/);
-  await assert.rejects(queueItems([
-    wrong
-  ], false), /请选择 PDF/);
-  const items = await queueItems([
-    await source([
-      433
-    ])
-  ], false);
+  await assert.rejects(openDocument(broken, "PDF", task.signal), /无法打开/);
+  await assert.rejects(openDocument(wrong, "PDF", task.signal), /请选择 PDF/);
+  const item = await openDocument(await source([
+    433
+  ]), "PDF", task.signal);
 
-  await assert.rejects(splitFile(items[0], "", true, {
+  await assert.rejects(splitFile(item, "", true, {
     ...task,
     signal: AbortSignal.abort()
   }), {
@@ -182,11 +183,17 @@ test("取消 PDF 导入后不读取当前文件之后的文档", async t => {
     arrayBuffer: load
   };
 
-  await assert.rejects(queueItems([
+  const accept = t.mock.fn();
+
+  await assert.rejects(importDocuments([
     first,
     first
-  ], false, controller.signal), {
+  ], "PDF", {
+    ...task,
+    signal: controller.signal
+  }, accept), {
     name: "AbortError"
   });
   assert.equal(load.mock.callCount(), 1);
+  assert.equal(accept.mock.callCount(), 0);
 });

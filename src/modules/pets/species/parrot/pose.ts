@@ -1,0 +1,156 @@
+import type IAvatarProps from "@/shared/avatar/IAvatarProps";
+import poseFrame from "@/shared/avatar/poseFrame";
+
+/**
+ * 鸟喙逐粒啄食、飞行跟随路线，玩耍时抬翅轻敲铃铛。
+ * @param input 宿主的朝向、行为与行进时钟。
+ * @param time 当前行为的有效秒数。
+ * @returns 对应姿态的局部关节与道具参数。
+ */
+export default function pose(input: IAvatarProps, time: number): Record<string, number> {
+  const beat = time * 2 * Math.PI;
+
+  const motion = poseFrame(input.pose, time);
+
+  const breath = Math.sin(beat / 2.34);
+
+  const ambient = {
+    ParamBreath: breath,
+    ParamEyeLOpen: motion.open,
+    ParamEyeROpen: motion.open,
+    ParamTail: Math.sin(beat / 2.74) * 0.45,
+    ParamHeadY: -breath * 1.7,
+    ParamPlume: Math.sin(beat / 3.1) * 0.29
+  };
+
+  switch (input.pose) {
+    case "run": {
+      const route = input.paused || input.reduced ? undefined : input.gait;
+
+      const phase = route ? route.phase() * 1.36 : beat / 0.56;
+
+      const power = Math.cos(phase);
+
+      return {
+        ...ambient,
+        ParamRun: 1,
+        ParamJump: -33 - 7 * Math.sin(phase - 0.35),
+        ParamPitch: 9 + 3 * Math.cos(phase - 0.8),
+        ParamHeadX: 28 + 1.5 * power,
+        ParamHeadY: 35 + 3 * Math.sin(phase - 0.86),
+        ParamHeadScale: 0.79,
+        ParamAngleX: 0.84,
+        ParamAngleZ: -4 + 2 * power,
+        ParamEyeBallX: 0.68,
+        ParamTail: Math.sin(phase - 1.24) * 0.72,
+        ParamWing: 90 + 66 * power,
+        ParamFan: Math.sin(phase - 0.63),
+        ParamPlume: -0.67 + 0.22 * power
+      };
+    }
+    case "pet": {
+      const rub = motion.nuzzle;
+
+      return {
+        ...ambient,
+        ParamHeadX: rub * 8,
+        ParamHeadY: 10 + rub * 4,
+        ParamAngleY: -0.28,
+        ParamAngleX: rub * 0.52,
+        ParamAngleZ: -7 + 10 * rub,
+        ParamPlume: rub * 0.9,
+        ParamMouthOpenY: 0.43 + 0.36 * rub,
+        ParamWing: 9 - 5 * rub,
+        ParamSmile: 1
+      };
+    }
+    case "feed": {
+      const dip = motion.nod;
+
+      return {
+        ...ambient,
+        ParamFeed: 1,
+        ParamAngleY: 0.72 * dip,
+        ParamHeadScale: 0.92,
+        ParamHeadY: 139 * dip - 78 + input.stage * 2,
+        ParamHeadX: 5 * Math.sin(beat / 3.2),
+        ParamPitch: 4 * dip,
+        ParamPlume: 0.75 * motion.lick,
+        ParamEyeBallY: 0.95,
+        ParamMouthOpenY: 0.95 * motion.lick,
+        ParamEyeLOpen: 1 - motion.lick,
+        ParamEyeROpen: 1 - motion.lick
+      };
+    }
+    case "rest": {
+      const slow = Math.sin(beat / 4.2);
+
+      return {
+        ...ambient,
+        ParamRest: 1,
+        ParamTail: 0.17 * slow,
+        ParamAngleZ: -21 + slow * 2,
+        ParamAngleX: -0.57,
+        ParamAngleY: 0.53,
+        ParamHeadX: -11,
+        ParamHeadY: 46 + slow * 2,
+        ParamHeadScale: 0.94,
+        ParamPlume: -0.92,
+        ParamWing: -3
+      };
+    }
+    case "stretch": {
+      const open = (1 - Math.cos(beat / 3)) * 0.5;
+
+      return {
+        ...ambient,
+        ParamStretch: 1,
+        ParamHeadY: 4 - open * 5,
+        ParamAngleZ: 12 * open,
+        ParamAngleY: -0.41 * open,
+        ParamWing: 16 + 92 * open,
+        ParamFan: 0.58 * open,
+        ParamTail: open,
+        ParamMouthOpenY: 0.87 * open
+      };
+    }
+    case "play": {
+      const phase = time % 1;
+
+      const tap = Math.sin(Math.PI * Math.min(1, phase / 0.53)) ** 2;
+
+      const ring = Math.max(0, phase - 0.25);
+
+      return {
+        ...ambient,
+        ParamPlay: 1,
+        ParamHeadX: -5 + 6 * tap,
+        ParamHeadY: 14 - 5 * tap,
+        ParamAngleZ: 8 - 7 * tap,
+        ParamAngleX: 0.68,
+        ParamEyeBallX: 0.8,
+        ParamEyeBallY: 0.72,
+        ParamReach: tap,
+        ParamChime: Math.sin(ring * Math.PI * 6) * Math.max(0, 1 - ring / 0.75) ** 2,
+        ParamMouthOpenY: 0.3 + 0.6 * tap
+      };
+    }
+    default: {
+      const turn = poseFrame("idle", Math.max(0, time - 0.19)).gaze;
+
+      const chirp = Math.max(0, 1 - ((time % 9 - 4.8) / 0.55) ** 2);
+
+      return {
+        ...ambient,
+        ParamAngleZ: 14 * turn + 1.7 * breath,
+        ParamAngleX: 0.65 * turn,
+        ParamHeadX: 6 * turn,
+        ParamHeadY: -1.6 * breath + Math.abs(turn) * 4 - 2 * chirp,
+        ParamEyeBallX: motion.gaze,
+        ParamEyeBallY: -0.33 * motion.gaze,
+        ParamPlume: ambient.ParamPlume + 0.62 * chirp - 0.33 * Math.abs(turn),
+        ParamMouthOpenY: chirp * (0.55 + 0.44 * Math.cos(beat * 2.7))
+      };
+    }
+  }
+}

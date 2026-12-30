@@ -211,3 +211,17 @@ test("写入中断会恢复已替换的文件和上次备份，移除本轮新�
     });
   }
 });
+
+test("导入预览只列出本次应用设置时会被停用的工具", () => {
+  const settings = defaultSettings(false);
+
+  settings.enabled.calendar = false;
+  const result = planImport(base, {
+    ...file,
+    settings
+  }, "settings.xlsx", false);
+
+  assert.deepEqual(result.preview.disabledTools, [
+    "calendar"
+  ]);
+});

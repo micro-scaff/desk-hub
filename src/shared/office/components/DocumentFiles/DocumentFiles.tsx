@@ -15,15 +15,13 @@ import {
 } from "@/shared/components";
 
 import type {
-  IOfficeJob,
-  TOfficeSource
+  IOfficeJob
 } from "../../types";
 import Preview from "../Preview/Preview";
 import styles from "./DocumentFiles.module.css";
 
 interface IFilesProps {
   job: IOfficeJob;
-  source: TOfficeSource;
   ready: boolean;
   active: boolean;
   children?: ReactNode;
@@ -39,22 +37,20 @@ const formats = {
  * 按源格式选择文件，切换当前预览的文档。
  * @param props 文档任务、源格式和页面可用状态。
  * @param props.job 文件队列和操作。
- * @param props.source 输入类型。
  * @param props.ready 是否可以开始导入。
  * @param props.active 当前页面是否处于前台。
  * @param props.children 当前操作的定制预览，缺省为通用文档预览。
  * @returns 多文件导入和预览区域。
  */
 export default function DocumentFiles({
-  job, source, ready, active, children
+  job, ready, active, children
 }: IFilesProps): JSX.Element {
   const {
-    add, items, current, remove, select, busy
+    source, add, items, current, remove, select, busy
   } = job;
 
   return (
     <FileArea
-      multiple
       documentType={source}
       disabled={!active || busy || !ready}
       onFiles={add}

@@ -19,7 +19,7 @@ import {
 } from "node:path";
 
 import convertOffice from "@/shared/office/main/convertOffice";
-import writeWord from "@/modules/pdf/word/services/writeWord";
+import writeWord from "@/modules/pdf/office/services/writeWord";
 
 const text = "DeskHub 文档测试";
 
@@ -118,7 +118,6 @@ if (import.meta.main) {
   ].map(number => {
     return {
       number,
-      scanned: false,
       rows: [
         [
           text

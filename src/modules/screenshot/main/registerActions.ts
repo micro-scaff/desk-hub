@@ -21,7 +21,7 @@ import type {
 } from "./overlays";
 
 interface IActions {
-  host: Pick<ICaptureHost, "getMainWindow" | "canExtract" | "onExtractText">;
+  host: Pick<ICaptureHost, "getMainWindow" | "getPetWindow" | "canExtract" | "onExtractText">;
   overlays: ReturnType<typeof createOverlays>;
   waitForActivation: (id: number) => Promise<void> | undefined;
   capture: (options?: ICaptureOptions) => Promise<Uint8Array | undefined>;
@@ -45,7 +45,7 @@ export default function registerActions(actions: IActions): void {
   // 刷新沿用本轮截图启动时的主窗口隐藏设置。
   const refresh = refreshOverlay(overlays, () => {
     return session.hideMainWindow ? host.getMainWindow() : undefined;
-  });
+  }, host.getPetWindow);
 
   registerOutput(host.getMainWindow, id => {
     return !session.scroll && overlays.frame(id)?.ready === true;

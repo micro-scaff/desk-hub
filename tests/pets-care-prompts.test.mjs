@@ -173,6 +173,29 @@ test("只推荐可执行的操作，喂食过期扣一次成长值，不影响�
   assert.equal(advance(1).care, "feed");
 });
 
+test("只显示仓鼠时，照顾提示、单独结算与动作反馈均归属仓鼠", t => {
+  const {
+    advance, choose, reaction, update
+  } = fixture(t, {
+    roaming: false
+  });
+
+  const home = update("hamster", "adopt");
+
+  update("hamster", "toggle");
+  assert.equal(advance(0), undefined);
+  const tip = advance(45_000);
+
+  assert.equal(tip.kind, "hamster");
+  assert.equal(tip.care, "feed");
+  assert.equal(tip.name, home.hamster.name);
+  choose("care");
+  assert.equal(data.pets.hamster.xp, 8);
+  assert.deepEqual(data.pets.cat, home.cat);
+  assert.equal(reaction("hamster").pose, "feed");
+  assert.equal(reaction("cat"), undefined);
+});
+
 test("点气泡喂食同步奖励和计时，旧令牌及伪造扣分不能再次结算", t => {
   const {
     advance, choose, reaction, update

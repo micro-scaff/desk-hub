@@ -1,5 +1,9 @@
 /** 统一提供宠物存档、时间结算、成长进度与互动规则。 */
 export { default as parseHome } from "./parseHome";
+export { default as createPet } from "./createPet";
+export { default as adoptedPets } from "./adoptedPets";
+export { default as settleHome } from "./settleHome";
+export { default as hasRoaming } from "./hasRoaming";
 export { default as settlePet } from "./settlePet";
 export { default as isCareAction } from "./isCareAction";
 export { default as careDuration } from "./careDuration";

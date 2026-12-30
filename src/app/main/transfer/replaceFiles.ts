@@ -1,6 +1,8 @@
 import {
+  constants,
   copyFileSync,
   existsSync,
+  linkSync,
   mkdirSync,
   mkdtempSync,
   renameSync,
@@ -20,6 +22,19 @@ interface ICommitted {
   original?: string;
 }
 
+/** 即使预览复核后同名图片才出现，也不可覆盖其他操作已保存的内容。 */
+function createImage(pending: string, path: string): void {
+  try {
+    linkSync(pending, path);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "EEXIST") {
+      throw error;
+    }
+
+    copyFileSync(pending, path, constants.COPYFILE_EXCL);
+  }
+}
+
 /** 所有新文件及回滚副本准备好后才逐个原子替换。临时目录与目标同卷。 */
 export default function replaceFiles(files: ITransferFile[]): void {
   const folders: string[] = [];
@@ -30,7 +45,7 @@ export default function replaceFiles(files: ITransferFile[]): void {
 
   try {
     const staged = files.map(({
-      path, content
+      path, content, exclusive
     }) => {
       const dir = dirname(path);
 
@@ -43,7 +58,7 @@ export default function replaceFiles(files: ITransferFile[]): void {
       folders.push(folder);
       const pending = join(folder, "pending");
 
-      const original = existsSync(path) ? join(folder, "original") : undefined;
+      const original = !exclusive && existsSync(path) ? join(folder, "original") : undefined;
 
       writeFileSync(pending, content, {
         mode: 0o600
@@ -55,13 +70,19 @@ export default function replaceFiles(files: ITransferFile[]): void {
 
       return {
         path,
+        exclusive,
         original,
         pending
       };
     });
 
     for (const file of staged) {
-      renameSync(file.pending, file.path);
+      if (file.exclusive) {
+        createImage(file.pending, file.path);
+      } else {
+        renameSync(file.pending, file.path);
+      }
+
       committed.push(file);
     }
   } catch (error) {

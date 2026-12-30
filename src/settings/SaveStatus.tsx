@@ -3,12 +3,14 @@ import {
   CircleCheck
 } from "lucide-react";
 
+import t from "@/i18";
+
 import styles from "./SettingsLayout.module.css";
 
 const captions = {
-  idle: "更改自动保存",
-  saving: "正在保存…",
-  saved: "已保存"
+  idle: "common:autoSaveChanges",
+  saving: "common:savingChanges",
+  saved: "common:saved"
 };
 
 /**
@@ -48,7 +50,7 @@ visible: boolean; }): React.JSX.Element | null {
           aria-hidden />
       )}
 
-      {captions[status]}
+      {t(captions[status])}
     </p>
   ) : null;
 }

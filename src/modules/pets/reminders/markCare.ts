@@ -5,8 +5,8 @@ import type {
 import careStatus from "./main/careStatus";
 
 /**
- * 档案落盘后更新提示依据，保留另一只宠物尚未结束的反馈。
- * @param home 当前猫狗档案。
+ * 档案落盘后更新提示依据，保留其他宠物尚未结束的反馈。
+ * @param home 当前家庭档案。
  * @param reaction 本次照顾产生的展示信息。
  * @returns {void} 无返回值。
  */

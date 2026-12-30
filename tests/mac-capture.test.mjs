@@ -13,10 +13,11 @@ const fake =
   export const powerMonitor = new EventEmitter();
   export const screen = Object.assign(new EventEmitter(), {
     getAllDisplays: () => [
-      {id: 21, size: {width: 2, height: 1}, scaleFactor: 2},
+      {id: 21, size: {width: 2, height: 1}, bounds: {x: 0, y: 0, width: 2, height: 1}, scaleFactor: 2},
       {id: 22, size: {width: 3, height: 2}, scaleFactor: 1}
     ],
-    getDisplayMatching: () => ({displayFrequency: 120})
+    getDisplayMatching: () => ({displayFrequency: 120}),
+    getCursorScreenPoint: () => ({x: 0, y: 0})
   });
   export const systemPreferences = {getMediaAccessStatus: () => "granted"};
   export const desktopCapturer = {
@@ -33,6 +34,12 @@ const fake =
     }
   };
   export const binding = {};
+  export function readWindowBounds() {
+    const rows = [1008, 0, 0, 2, 1, 1009, 0, 0, 1, 1];
+    const data = Buffer.alloc(rows.length * 8);
+    rows.forEach((value, i) => data.writeDoubleLE(value, i * 8));
+    return data;
+  }
   export default function loadMacCapture() { return binding; }
   loadMacCapture.invalidateDisplays = () => binding.invalidateDisplays?.();
   export async function setTimeout(ms, _, {signal} = {}) {
@@ -60,6 +67,12 @@ const fake =
 
 const loader = registerHooks({
   resolve(id, context, next) {
+    if (id === "./readWindowBounds" && context.parentURL?.endsWith("/windowSnapshot.ts")) {
+      return {
+        url: `data:text/javascript,${encodeURIComponent(`export {readWindowBounds as default} from ${JSON.stringify(fake)};`)}`,
+        shortCircuit: true
+      };
+    }
 
     // 只替换窗口动画等待，保留 readScreens 的超时和取消逻辑。
     const timer = id === "node:timers/promises" && (/\/(?:takeScreens|refreshOverlay|showOverlays)\.ts$/u).test(context.parentURL);
@@ -394,7 +407,7 @@ test("滚动截图让出桌面，始终用 Electron 采集 PNG", async t => {
   }
 });
 
-function refreshFixture(t, hideMainWindow = false) {
+function refreshFixture(t, hideMainWindow = false, getPetWindow = undefined) {
   const {
     controller, options
   } = fixture(t);
@@ -413,7 +426,10 @@ function refreshFixture(t, hideMainWindow = false) {
     displayId: retina.id
   };
 
+  const finish = t.mock.fn();
+
   const refresh = refreshOverlay({
+    finish,
     frame: () => {
       return frame;
     },
@@ -422,14 +438,70 @@ function refreshFixture(t, hideMainWindow = false) {
     }
   }, hideMainWindow ? () => {
     return options.main;
-  } : undefined);
+  } : undefined, getPetWindow);
 
   return {
     refresh,
+    finish,
     frame,
     options,
     controller
   };
+}
+
+for (const fallback of [
+  false,
+  true
+]) {
+  test(`${fallback ? "回退" : "原生"}取屏保留桌宠像素时，首帧和 F5 自动选窗都跳过透明宠物层`, async t => {
+    const pet = makeWindow(8);
+
+    const getPetWindow = () => {
+      return pet;
+    };
+
+    const {
+      refresh, options
+    } = refreshFixture(t, false, getPetWindow);
+
+    if (fallback) {
+      binding.capture.mock.mockImplementation(async () => {
+        return undefined;
+      });
+    }
+
+    const [
+      first
+    ] = await takeScreens({
+      ...options,
+      getPetWindow,
+      detectWindows: true
+    });
+
+    const next = await refresh(2, options.signal, true);
+
+    const expected = [
+      {
+        x: 0,
+        y: 0,
+        width: 2,
+        height: 2
+      }
+    ];
+
+    assert.deepEqual(first.windows, expected);
+    assert.deepEqual(next.windows, expected);
+    assert.equal(pet.isVisible(), true);
+    assert.deepEqual(binding.capture.mock.calls.map(call => {
+      return call.arguments[0];
+    }), [
+      [],
+      [
+        1002,
+        1003
+      ]
+    ]);
+  });
 }
 
 test("F5 只重采目标屏，仅排除可见的截图浮层，全程不隐藏窗口", async t => {
@@ -575,6 +647,26 @@ test("F5 原生取屏不可用时只收起和恢复可见的截图浮层", async
     "show 3",
     "focus 2"
   ]);
+});
+
+test("F5 回退后浮层无法重新显示时结束本轮截图，同时恢复主窗", async t => {
+  const {
+    refresh, controller, frame, options, finish
+  } = refreshFixture(t, true);
+
+  binding.capture.mock.mockImplementation(async () => {
+    return undefined;
+  });
+
+  frame.window.showInactive = () => {
+    throw new Error("浮层显示失败");
+  };
+
+  await assert.rejects(refresh(2, controller.signal), /浮层显示失败/u);
+  assert.equal(options.main.opacity, 0.9);
+  assert.equal(finish.mock.callCount(), 1);
+  assert.equal(finish.mock.calls[0].arguments[0], undefined);
+  assert.match(finish.mock.calls[0].arguments[1].message, /浮层显示失败/u);
 });
 
 test("开启隐藏后，原生首帧成功但 F5 回退时临时清除主窗并还原不透明度", async t => {

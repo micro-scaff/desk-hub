@@ -48,7 +48,7 @@ export default function registerDecisions({
     }
 
     if (card.mode === "care" && card.care) {
-      const visible = host.enabled().pets && host.desktop()?.isVisible() && careStatus[card.kind] === true;
+      const visible = host.enabled().pets && host.desktop()?.isVisible() && careStatus.roaming(card.kind);
 
       if (visible && card.care === "feed" && action === "dismiss") {
         careStatus.missed(card.kind);

@@ -1,5 +1,5 @@
 import {
-  canvasBytes
+  encodeTemporaryCanvas
 } from "@/shared/utils/image";
 import imageFileName from "@/shared/utils/imageFileName";
 import type {
@@ -11,6 +11,12 @@ import type {
 
 import markImage from "./markImage";
 
+/**
+ * 逐张渲染水印并按队列顺序打包。
+ * @param items 原始图片队列。
+ * @param mark 应用到所有图片的水印设置。
+ * @returns 含全部 PNG 图片的 ZIP 字节。
+ */
 export default async function archiveImages(items: IAsset[], mark: IWatermark): Promise<Uint8Array> {
   const {
     zipSync
@@ -29,9 +35,8 @@ export default async function archiveImages(items: IAsset[], mark: IWatermark): 
     const canvas = await markImage(item, mark);
 
     // eslint-disable-next-line no-await-in-loop -- 只有编码完成才能回收这一张画布。
-    const bytes = await canvasBytes(canvas);
+    const bytes = await encodeTemporaryCanvas(canvas);
 
-    canvas.width = 0;
     total += bytes.byteLength;
 
     if (total > 120 * 1024 * 1024) {

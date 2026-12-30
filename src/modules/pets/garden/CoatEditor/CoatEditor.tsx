@@ -9,6 +9,8 @@ import {
 import schema from "@/shared/avatar/config";
 
 import type ICoatEditorProps from "./ICoatEditorProps";
+import Presets from "./Presets";
+import region from "./region";
 import styles from "./CoatEditor.module.css";
 
 const fields = [
@@ -26,9 +28,9 @@ const areas = [
 ] as const;
 
 /**
- * 在独立草稿上调整猫狗花色，随机时仅修改种子，保留自选颜色。
+ * 在独立草稿上调整宠物外观，随机时仅修改种子，保留自选颜色。
  * @param props 编辑器会话。
- * @param props.kind 当前猫狗身份。
+ * @param props.kind 当前物种。
  * @param props.parameters 当前草稿。
  * @param props.change 更新草稿参数。
  * @returns 配色与花纹面板。
@@ -47,32 +49,19 @@ export default function CoatEditor({
 
   return (
     <div className={styles.form}>
-      <div className={styles.grid}>
-        {[
-          "cream",
-          "tea",
-          "mist",
-          "ginger"
-        ].map((name, index) => {
-          return (
-            <button
-              key={name}
-              className="btn"
-              type="button"
-              onClick={() => {
-                change(schema.defaults(kind, index));
-              }}>
-              {t(`pets:avatarArt_${name}`)}
-            </button>
-          );
-        })}
-      </div>
+      <Presets
+        kind={kind}
+        change={change} />
 
       <div className={styles.grid}>
         {fields.map(key => {
+          if (kind === "turtle" && key === "nose") {
+            return null;
+          }
+
           return (
             <label key={key}>
-              {t(`pets:avatarArt_${key}`)}
+              {region(kind, key)}
 
               <input
                 type="color"
@@ -87,7 +76,11 @@ export default function CoatEditor({
         })}
 
         {areas.map(key => {
-          const name = t(`pets:avatarArt_${key}`);
+          if (key === "tip" && (kind === "hamster" || kind === "guinea-pig")) {
+            return null;
+          }
+
+          const name = region(kind, key);
 
           return (
             <div key={key}>
@@ -178,18 +171,20 @@ export default function CoatEditor({
         </>
       )}
 
-      <label className={styles.row}>
-        {t("pets:avatarArt_fluffy")}
+      {kind !== "turtle" && (
+        <label className={styles.row}>
+          {region(kind, "fluffy")}
 
-        <input
-          type="checkbox"
-          checked={coat.fluffy}
-          onChange={event => {
-            apply({
-              fluffy: event.target.checked
-            });
-          }} />
-      </label>
+          <input
+            type="checkbox"
+            checked={coat.fluffy}
+            onChange={event => {
+              apply({
+                fluffy: event.target.checked
+              });
+            }} />
+        </label>
+      )}
     </div>
   );
 }

@@ -12,7 +12,7 @@ type TOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
  */
 interface IImportSnapshot extends Partial<Omit<ISnapshot, "settings">> {
   images?: ITransferImage[];
-  settings?: TOptional<Omit<ISettings, "appearance">, "favorites" | "refreshShortcut"> & {
+  settings?: TOptional<Omit<ISettings, "appearance">, "autoCheckUpdates" | "favorites" | "refreshShortcut"> & {
     appearance: TOptional<ISettings["appearance"], "sidebarMode">;
   };
 }

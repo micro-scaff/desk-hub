@@ -1,7 +1,6 @@
 /* eslint-disable no-await-in-loop -- 逐项读写工作簿，限制内存占用并按顺序验证存档。 */
 import assert from "node:assert/strict";
 import {
-  mkdirSync,
   mkdtempSync,
   rmSync,
   writeFileSync
@@ -153,15 +152,23 @@ test("只为截图注册全局键，刷新键保存后同步给浮层，冲突�
   assert.equal(register.mock.callCount(), attempts);
   assert.equal(send.mock.callCount(), 1);
 
-  // 占用临时文件路径，使新快捷键已注册，但写入新设置失败。
-  mkdirSync(join(root, "settings.json.tmp"));
+  // 暂时让用户目录指向普通文件，使新快捷键已注册，但写入新设置失败。
+  const {
+    getPath
+  } = app;
+
+  app.getPath = () => {
+    return join(root, "settings.json");
+  };
+
   assert.throws(() => {
     save("F2", "F5");
-  });
+  }, /ENOTDIR|EEXIST/u);
   assert.equal(service.getSettings().refreshShortcut, "Alt+Shift+R");
   assert.throws(() => {
     save("Control+Shift+P");
-  });
+  }, /ENOTDIR|EEXIST/u);
+  app.getPath = getPath;
   assert.equal(register.mock.calls.at(-1).arguments[0], "Control+Shift+P");
   check("F2");
   assert.equal(changed.mock.callCount(), 3);

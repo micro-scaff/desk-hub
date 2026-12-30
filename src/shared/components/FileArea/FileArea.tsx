@@ -36,9 +36,18 @@ interface IAreaProps {
   children?: ReactNode;
 }
 
-export default function FileArea({
-  documentType, multiple, disabled, full, hint, onFiles, paste, clear, children
-}: IAreaProps): JSX.Element {
+/**
+ * 处理图片和文档的选择、拖放及追加。文档工具始终支持多选。
+ * @param props 文件类型、选择限制和文件处理回调。
+ * @returns 文件导入区和已有文件的操作按钮。
+ */
+export default function FileArea(props: IAreaProps): JSX.Element {
+  const {
+    documentType, disabled, full, hint, onFiles, paste, clear, children
+  } = props;
+
+  const multiple = Boolean(documentType || props.multiple);
+
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [
@@ -50,17 +59,13 @@ export default function FileArea({
 
   const blocked = disabled || Boolean(full);
 
-  const single = documentType ? t("common:dropDocument", {
-    kind: documentType
-  }) : t("common:dropImage");
+  const title = documentType
+    ? (documentType === "PDF" ? t("common:dropPdfs") : t("common:dropDocuments", {
+      kind: documentType
+    }))
+    : t(multiple ? "common:dropOneOrMoreImages" : "common:dropImage");
 
-  const documents = documentType ? (documentType === "PDF" ? t("common:dropPdfs") : t("common:dropDocuments", {
-    kind: documentType
-  })) : single;
-
-  const title = multiple ? (documentType ? documents : t("common:dropOneOrMoreImages")) : single;
-
-  const action = t(multiple ? "common:addMore" : (documentType ? "common:replaceFile" : "common:replaceImage"));
+  const action = t(multiple ? "common:addMore" : "common:replaceImage");
 
   const reason = t(full ? "common:imageLimitReached" : "common:cannotAddFiles");
 

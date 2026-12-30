@@ -2,9 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  composite,
+  framePortrait,
   separatePortrait
 } from "@/modules/id-photo/utils";
+import {
+  canvasBytes
+} from "@/shared/utils/image";
 
 // 用单行 RGBA 数据替代图片编解码，保留实际的蒙版处理、画布操作与格式选择。
 function canvas(formats) {
@@ -129,9 +132,20 @@ test("蒙版不会恢复原图的透明区域，换底和导出保留原始人�
 
   assert.deepEqual(Buffer.from(portrait.data), pixels);
   assert.equal(close.mock.callCount(), 2);
-  const png = await composite(portrait, "#0000FF", "png");
+  const settings = {
+    size: "original",
+    x: 0,
+    y: 0,
+    scale: 100,
+    color: "#0000FF"
+  };
 
-  const jpg = await composite(portrait, "#FFFFFF", "jpg");
+  const png = await canvasBytes(framePortrait(portrait, settings), "png");
+
+  const jpg = await canvasBytes(framePortrait(portrait, {
+    ...settings,
+    color: "#FFFFFF"
+  }), "jpg");
 
   assert.deepEqual(Buffer.from(png), rgba("ff0000ff 80007fff 0000ffff 0000ffff 4000bfff"));
   assert.deepEqual(Buffer.from(jpg), rgba("ff0000ff ff7f7fff ffffffff ffffffff ffbfbfff"));

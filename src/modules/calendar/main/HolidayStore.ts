@@ -1,12 +1,11 @@
 import {
-  mkdir,
-  readFile,
-  rename,
-  writeFile
+  readFile
 } from "node:fs/promises";
 import {
   join
 } from "node:path";
+
+import writeJson from "@/platform/storage/writeJson";
 
 import holidayRefresh from "../data/holidayRefresh";
 import type IHolidayPlan from "../types/IHolidayPlan";
@@ -117,14 +116,10 @@ export default function HolidayStore(root: string, request = requestHoliday): {
       try {
         const file = join(directory, `${year}.json`);
 
-        await mkdir(directory, {
-          recursive: true
-        });
-        await writeFile(`${file}.tmp`, JSON.stringify({
+        await writeJson(file, {
           data,
           checked
-        }), "utf8");
-        await rename(`${file}.tmp`, file);
+        });
       } catch (error) {
         await calendarLog(root, `${year} 年节假日缓存写入失败：${String(error)}`);
       }

@@ -6,8 +6,10 @@ import {
 import test from "node:test";
 
 import {
+  createPet,
   parseHome
 } from "@/modules/pets/domain";
+import markCare from "@/modules/pets/reminders/markCare";
 
 import {
   app,
@@ -135,8 +137,22 @@ test("双宠物只提示一次，截图后事务优先，隐藏标题，延后�
   assert.equal(first.items[0].title, "");
   service.tick();
   assert.equal(pet.webContents.send.mock.callCount(), 1);
+  data.pets.cat.roaming = false;
+  data.pets.dog.roaming = false;
+  data.pets.turtle = {
+    ...createPet("turtle", now),
+    roaming: true
+  };
+  markCare(data.pets);
+  service.tick();
+  assert.equal(card().kind, "turtle");
+  assert.notEqual(card().token, first.token);
+  assert.deepEqual(card().items, first.items);
+  decide("dismiss", first.token);
+  assert.equal(card().mode, "agenda");
   decide("later");
   assert.equal(card().mode, "rest");
+  assert.equal(card().kind, "turtle");
   decide("dismiss", first.token);
   assert.equal(card().mode, "rest");
   decide("later");

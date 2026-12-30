@@ -2,22 +2,32 @@ import {
   zipSync
 } from "fflate";
 
-import {
-  loadPdf
-} from "@/shared/pdf/services";
 import type {
   IFileResult,
-  IQueueItem,
-  IRunContext
+  IQueueItem
 } from "@/shared/pdf/types";
+import type {
+  IOfficeTask
+} from "@/shared/office/types";
 import {
   fileName,
   pageNumbers,
   copyPages
 } from "@/shared/pdf/utils";
 
-/** 指定页可合成一份新文件，也可逐页生成 PDF、一次保存 ZIP。 */
-export default async function splitFile(item: IQueueItem, range: string, individual: boolean, task: IRunContext): Promise<IFileResult> {
+import {
+  loadPdf
+} from "../../services";
+
+/**
+ * 将指定页合成一份新文件，或逐页拆分并打包。
+ * @param item 当前文档。
+ * @param range 指定页码及顺序。
+ * @param individual 是否按页输出。
+ * @param task 进度和取消信号。
+ * @returns 选页 PDF 或压缩包。
+ */
+export default async function splitFile(item: IQueueItem, range: string, individual: boolean, task: IOfficeTask): Promise<IFileResult> {
   const pages = pageNumbers(range, item.pages);
 
   const source = await loadPdf(item.file, item.pageTurns);

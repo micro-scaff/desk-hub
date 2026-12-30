@@ -119,3 +119,21 @@ test("旧 Excel 未提供收藏时保留本机顺序，含收藏的备份能改�
     });
   }, /本机数据已变化/);
 });
+
+test("导入只覆盖明确提供的自动更新偏好，拒绝非布尔值", async () => {
+  const local = snapshot([]);
+
+  local.settings.autoCheckUpdates = false;
+  const incoming = snapshot([]);
+
+  delete incoming.settings.autoCheckUpdates;
+  const old = await decodeExcel(await encodeExcel(incoming));
+
+  assert.equal(planImport(local, old, "旧版.xlsx", true).next.settings.autoCheckUpdates, false);
+  incoming.settings.autoCheckUpdates = true;
+  const current = await decodeExcel(await encodeExcel(incoming));
+
+  assert.equal(planImport(local, current, "当前.xlsx", true).next.settings.autoCheckUpdates, true);
+  incoming.settings.autoCheckUpdates = "false";
+  await assert.rejects(decodeExcel(await encodeExcel(incoming)), /自动检查更新设置无效/);
+});

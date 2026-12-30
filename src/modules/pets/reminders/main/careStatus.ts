@@ -1,3 +1,5 @@
+import kinds from "@/shared/avatar/kinds";
+
 import policy from "../domain/policy";
 import type IReminderHost from "./IReminderHost";
 import type {
@@ -38,7 +40,7 @@ class CareStatus {
       kind,
       deadline
     ] of this.deadlines) {
-      if (!enabled || !this.home?.[kind].roaming) {
+      if (!enabled || !this.roaming(kind)) {
         this.deadlines.delete(kind);
       } else if (performance.now() >= deadline) {
         this.deadlines.delete(kind);
@@ -52,14 +54,31 @@ class CareStatus {
     }
   }
 
-  get cat(): boolean {
-    return Boolean(this.home?.cat.roaming);
+  /**
+   * 检查当前档案中的漫游开关，未领养的宠物不接收气泡。
+   * @param kind 要检查的物种。
+   * @returns 是否正在桌面漫游。
+   */
+  roaming(kind: TPetKind): boolean {
+    return Boolean(this.home?.[kind]?.roaming);
   }
 
-  get dog(): boolean {
-    return Boolean(this.home?.dog.roaming);
+  /**
+   * 优先选择可接收提醒的空闲宠物。事务可在所有宠物均忙碌时继续提醒。
+   * @param free 是否仅允许没有进行照顾动作的宠物。
+   * @returns 匹配的物种标识，无可用宠物时返回空。
+   */
+  companion(free: boolean): TPetKind | undefined {
+    return kinds.find(kind => {
+      return this.roaming(kind) && (!free || !this.current(kind));
+    });
   }
 
+  /**
+   * 查找当前仍有效的动作。
+   * @param kind 物种标识。
+   * @returns 未过期的动作反馈。
+   */
   current(kind: TPetKind): IPetReaction | undefined {
     const reaction = this.reactions.get(kind);
 

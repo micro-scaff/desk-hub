@@ -3,7 +3,7 @@ import type {
 } from "pdf-lib";
 
 import {
-  canvasBytes
+  encodeTemporaryCanvas
 } from "@/shared/utils/image";
 
 import type {
@@ -79,17 +79,9 @@ export default async function exportScans({
     // eslint-disable-next-line no-await-in-loop -- 仅保留当前页的全尺寸画布。
     const canvas = await render(index);
 
-    let bytes: Uint8Array;
+    // eslint-disable-next-line no-await-in-loop -- 逐页编码并及时回收画布。
+    const bytes = await encodeTemporaryCanvas(canvas, format === "png" ? "png" : "jpg", signal);
 
-    try {
-      signal.throwIfAborted();
-      // eslint-disable-next-line no-await-in-loop -- 编码完成后再释放画布。
-      bytes = await canvasBytes(canvas, format === "png" ? "png" : "jpg");
-    } finally {
-      canvas.width = 0;
-    }
-
-    signal.throwIfAborted();
     total += bytes.byteLength;
 
     if (total > 120 * 1024 * 1024) {

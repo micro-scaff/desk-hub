@@ -16,30 +16,40 @@ import settings from "../../Settings.module.css";
 function describe(state?: TLoginItem): string {
   switch (state) {
     case "development": {
-      return "安装打包后的 DeskHub 即可设置开机启动";
+      return t("common:loginDevelopment");
     }
     case "unsupported": {
-      return "当前系统不支持开机启动";
+      return t("common:loginUnsupported");
     }
     case "approval": {
-      return "请在「系统设置 → 通用 → 登录项与扩展」中允许 DeskHub 启动";
+      return t("common:loginApproval");
     }
     case "blocked": {
-      return "Windows 已禁用 DeskHub，请检查任务管理器中的启动应用";
+      return t("common:loginBlocked");
     }
     case "enabled":
     case "disabled": {
-      return `登录系统后常驻${window.deskHub.mac ? "菜单栏" : "系统托盘"}，不打开主窗口`;
+      return t("common:loginBackground", {
+        location: t(window.deskHub.mac ? "common:menuBar" : "common:systemTray")
+      });
     }
     default: {
-      return "正在读取系统登录项…";
+      return t("common:loginLoading");
     }
   }
 }
 
-export default function LoginItem({
-  busy
-}: { busy: boolean }): React.JSX.Element {
+/**
+ * 读取系统登录项并提交开机启动偏好。
+ * @param props 全局设置是否正在保存。
+ * @param props.busy 是否正在保存设置。
+ * @returns 登录项开关和当前系统提示。
+ */
+export default function LoginItem(props: { busy: boolean }): React.JSX.Element {
+  const {
+    busy
+  } = props;
+
   const hintId = useId();
 
   const [

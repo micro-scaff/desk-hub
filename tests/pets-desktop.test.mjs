@@ -5,6 +5,8 @@ import {
 } from "node:module";
 import test from "node:test";
 
+import kinds from "@/shared/avatar/kinds";
+
 import petAvatar from "./helpers/petAvatar.mjs";
 import configureMacPanel, {
   app,
@@ -192,6 +194,82 @@ for (const [
   });
 }
 
+test("领养仅限主窗口，未领养物种不能操作，重复领养保留独立的成长与偏好", t => {
+  const {
+    service, windows, update, event, openGarden
+  } = fixture(t);
+
+  service.setEnabled(true);
+  const old = ipcMain["pets:read"](event);
+
+  const avatar = petAvatar("parrot", {
+    seed: 53
+  });
+
+  for (const kind of [
+    "usage",
+    "__proto__",
+    "horse",
+    null
+  ]) {
+    assert.throws(() => {
+      return update(kind, "adopt");
+    });
+  }
+
+  assert.throws(() => {
+    return ipcMain["pets:avatar"](event, "parrot", avatar);
+  }, /领养/u);
+  assert.throws(() => {
+    return ipcMain["pets:scale"](event, "parrot", 120);
+  }, /领养/u);
+
+  for (const kind of kinds.slice(2)) {
+    assert.equal(old[kind], undefined);
+    assert.throws(() => {
+      return update(kind, "toggle");
+    }, /领养/u);
+    const pet = update(kind, "adopt")[kind];
+
+    assert.equal(pet.xp, 0);
+    assert.equal(pet.roaming, false);
+    assert.ok(pet.name.length > 0);
+  }
+
+  assert.equal(windows.length, 0);
+  assert.deepEqual(data.pets.usage, old.usage);
+  ipcMain["pets:avatar"](event, "parrot", avatar);
+  ipcMain["pets:scale"](event, "parrot", 120);
+  ipcMain["pets:update"](event, "parrot", "rename", "小绿");
+  update("parrot", "play");
+  const saved = update("parrot", "toggle").parrot;
+
+  assert.equal(saved.xp, 12);
+  assert.equal(saved.name, "小绿");
+  assert.equal(saved.desktopScale, 120);
+  assert.deepEqual(saved.avatar, avatar);
+  assert.deepEqual(update("parrot", "adopt").parrot, saved);
+  assert.deepEqual(data.pets.cat, old.cat);
+  assert.equal(data.pets.rabbit.xp, 0);
+  assert.equal(windows.length, 1);
+  const layer = {
+    sender: windows[0].webContents
+  };
+
+  assert.throws(() => {
+    return ipcMain["pets:update"](layer, "rabbit", "adopt");
+  });
+  ipcMain["pets:garden"](layer, "rabbit");
+  assert.equal(openGarden.mock.callCount(), 0);
+  ipcMain["pets:garden"](layer, "parrot");
+  assert.equal(ipcMain["pets:status"](event).selected, "parrot");
+  update("turtle", "toggle");
+  update("parrot", "toggle");
+  assert.equal(service.window(), windows[0]);
+  update("turtle", "toggle");
+  assert.equal(windows[0].closed, true);
+});
+
 test("猫狗共用一个桌面窗口，截图期间保持隐藏，切换显示器时重算工作区", t => {
   const {
     service, windows, main, update, event
@@ -373,6 +451,44 @@ test("保留桌宠时暂停鼠标命中和右键定位，锁屏仍能收起，�
   assert.equal(watchRightClick.mock.callCount(), 2);
   assert.ok(service.interacting());
   assert.equal(win.setIgnoreMouseEvents.mock.calls.at(-1).arguments[0], false);
+  update("rabbit", "adopt");
+  update("rabbit", "toggle");
+  update("rabbit", "active");
+  update("rabbit", "rightClickMove");
+  update("cat", "toggle");
+  t.mock.timers.tick(80);
+  assert.equal(watchRightClick.mock.callCount(), 2);
+  assert.equal(watchRightClick.mock.calls[1].result.mock.callCount(), 0);
+  update("rabbit", "quiet");
+  t.mock.timers.tick(80);
+  assert.equal(watchRightClick.mock.calls[1].result.mock.callCount(), 1);
+});
+
+test("保留宠物的截图重叠时，最后一轮退出后才恢复鼠标交互", t => {
+  const {
+    service, windows, update
+  } = fixture(t);
+
+  service.setEnabled(true);
+  update("cat", "toggle");
+  const [
+    win
+  ] = windows;
+
+  win.webContents.ipc.emit("pets:ready", {}, true);
+  win.webContents.ipc.emit("pets:hit", {}, true);
+
+  const first = new AbortController();
+
+  const second = new AbortController();
+
+  service.prepareForCapture(first.signal, true);
+  service.prepareForCapture(second.signal, true);
+  first.abort();
+  assert.equal(service.interacting(), false);
+  assert.equal(win.setIgnoreMouseEvents.mock.calls.at(-1).arguments[0], true);
+  second.abort();
+  assert.equal(service.interacting(), true);
 });
 
 test("Electron 22 的桌面宠物在主文档重载期间隐藏，重新就绪后才显示", t => {

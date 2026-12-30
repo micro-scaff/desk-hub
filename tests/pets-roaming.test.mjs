@@ -2,9 +2,38 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import initialPosition from "@/modules/pets/desktop/initialPosition";
 import planQuiet from "@/modules/pets/desktop/planQuiet";
 import planRun from "@/modules/pets/desktop/planRun";
 import startRoaming from "@/modules/pets/desktop/startRoaming";
+import kinds from "@/shared/avatar/kinds";
+
+test("各物种初始位置错开、安静模式沿本行往返，狭窄工作区内也不越界", () => {
+  for (const width of [
+    320,
+    800,
+    1440,
+    1920
+  ]) {
+    const positions = new Set();
+
+    for (const kind of kinds) {
+      const start = initialPosition(kind, width, 768);
+
+      positions.add(JSON.stringify(start));
+      assert.ok(start.x >= 0 && start.x <= 1 && start.y >= 0 && start.y <= 1);
+      const {
+        end
+      } = planQuiet(kind, start, width - 138, 138);
+
+      assert.ok(end.x >= 0 && end.x <= 1);
+      assert.equal(end.y, start.y);
+      assert.deepEqual(planQuiet(kind, end, width - 138, 138).end, start);
+    }
+
+    assert.equal(positions.size, kinds.length);
+  }
+});
 
 test("桌面猫狗往返时终点上下错开，跑动保持在工作区内并轮换四角", t => {
   let now = 0;
@@ -372,6 +401,46 @@ test("步态按路线弧长分配时间，经过 0.6 个身位恰好完成一个
   movement.onfinish();
   assert.equal(update.mock.calls.at(-1).arguments[0].gait, undefined);
   controller.stop();
+});
+
+test("乌龟慢行、兔子快跳，所有物种的路线时钟都与实际位移同步", t => {
+  const {
+    element, movement
+  } = fixture(t);
+
+  const update = t.mock.fn();
+
+  t.mock.method(Math, "random", () => {
+    return 0.5;
+  });
+  const periods = {};
+
+  for (const kind of kinds) {
+    const controller = startRoaming(element, kind, update);
+
+    t.mock.timers.tick(61_000);
+    const [
+      {
+        gait
+      }
+    ] = update.mock.calls.at(-1).arguments;
+
+    periods[kind] = gait.period;
+    const [
+      ,
+      {
+        duration
+      }
+    ] = element.animate.mock.calls.at(-1).arguments;
+
+    // 随机数为 0.5 时走 1.2 个画幅，完整路线恰好两个周期。
+    movement.currentTime = duration;
+    assert.ok(Math.abs(gait.phase() - 4 * Math.PI) < 1e-8);
+    controller.stop();
+  }
+
+  assert.ok(periods.turtle > periods.cat * 2);
+  assert.ok(periods.rabbit < periods.cat);
 });
 
 test("散步的落脚节奏随宠物尺寸变化，长大后同样距离迈步更少", t => {

@@ -21,8 +21,10 @@ import {
 import planImport from "@/app/main/transfer/planImport";
 import replaceFiles from "@/app/main/transfer/replaceFiles";
 import {
+  createPet,
   parseHome
 } from "@/modules/pets/domain";
+import kinds from "@/shared/avatar/kinds";
 import {
   defaultSettings
 } from "@/settings/schema";
@@ -187,6 +189,22 @@ test("双向跨平台 Excel 迁移保留宠物状态、偏好和卡通外观，�
     base: "#abcdef"
   });
   home.dog.energy = 23;
+
+  for (const [
+    index,
+    kind
+  ] of kinds.slice(2).entries()) {
+    home[kind] = {
+      ...createPet(kind, 123 + index),
+      avatar: petAvatar(kind, {
+        seed: 976 + index
+      }),
+      xp: 15 + index,
+      desktopScale: 120 + index,
+      roaming: index % 2 === 0
+    };
+  }
+
   home.usage.days = [
     "2026-09-10"
   ];

@@ -12,15 +12,13 @@ import {
   PdfWorkspace
 } from "@/shared/pdf/components";
 import {
-  usePdfJob
-} from "@/shared/pdf/hooks";
-import {
   buildPdf
 } from "@/shared/pdf/services";
 import {
   fileName
 } from "@/shared/pdf/utils";
 
+import useImageQueue from "./hooks/useImageQueue";
 import addImage from "./services/addImage";
 
 /**
@@ -43,7 +41,7 @@ export default function ImagesPdf({
     }
   ];
 
-  const job = usePdfJob("images");
+  const job = useImageQueue(active);
 
   const [
     a4,
@@ -58,8 +56,8 @@ export default function ImagesPdf({
       hint={t("images-pdf:eachImageOccupiesOnePageUseTheArrows")}
       action={t("images-pdf:createPDF")}
       convert={async task => {
-        const bytes = await buildPdf(job.items, task, (pdf, file, item) => {
-          return addImage(pdf, file, a4, item.turns);
+        const bytes = await buildPdf(job.items, task, (pdf, item) => {
+          return addImage(pdf, item.file, a4, item.turns, task.signal);
         });
 
         return {

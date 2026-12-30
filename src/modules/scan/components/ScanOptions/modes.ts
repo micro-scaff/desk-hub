@@ -1,19 +1,22 @@
+/**
+ * 扫描处理模式及其界面翻译键。
+ */
 const modes = [
   {
     value: "color",
-    label: "彩色增强"
+    label: "scan:enhancedColor"
   },
   {
     value: "original",
-    label: "原色扫描"
+    label: "scan:originalColor"
   },
   {
     value: "gray",
-    label: "增强灰度"
+    label: "scan:enhancedGray"
   },
   {
     value: "mono",
-    label: "纯黑白"
+    label: "scan:mono"
   }
 ];
 

@@ -54,5 +54,10 @@
   "processingTasks": "正在处理待办…",
   "reload": "重新加载",
   "pending": "待完成",
-  "completed": "已完成"
+  "completed": "已完成",
+  "yesterday": "昨天",
+  "tomorrow": "明天",
+  "afterQuarterHour": "15 分钟后",
+  "afterHour": "1 小时后",
+  "tomorrowMorning": "明天 09:00"
 }

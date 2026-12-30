@@ -22,7 +22,7 @@ import {
 } from "@/settings/schema";
 import controlBounds from "@/modules/scroll/main/controlBounds";
 
-test("工具只属于一个分组，设置升级时保留旧开关并启用新增入口", () => {
+test("工具只属于一个分组，未配置的开关使用默认值", () => {
   assert.equal(toolGroups.length, 6);
   assert.equal(toolIds.length, 22);
   assert.equal(toolGroups[2].label, "文档处理");

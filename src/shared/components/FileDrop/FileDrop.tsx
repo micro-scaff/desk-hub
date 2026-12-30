@@ -25,9 +25,16 @@ interface IDropProps {
   paste?: () => void;
 }
 
-export default function FileDrop({
-  title, hint, disabled, primary, documentType, browse, paste
-}: IDropProps): JSX.Element {
+/**
+ * 在导入区展示文件要求与选择操作。
+ * @param props 提示内容、文件类型和选择回调。
+ * @returns 文件导入提示和操作按钮。
+ */
+export default function FileDrop(props: IDropProps): JSX.Element {
+  const {
+    title, hint, disabled, primary, documentType, browse, paste
+  } = props;
+
   const hintId = useId();
 
   const {
@@ -36,7 +43,7 @@ export default function FileDrop({
 
   const shortcut = mac ? "⌘ V" : "Ctrl V";
 
-  const kind = documentType ? "pdf" : "image";
+  const kind = documentType ? "document" : "image";
 
   return (
     <div

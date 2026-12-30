@@ -13,6 +13,7 @@ import {
 import readScreens from "@/platform/screens/readScreens";
 import type IScreenImage from "@/platform/screens/IScreenImage";
 
+import clearMain from "./clearMain";
 import withWindows from "./withWindows";
 import needsPermission from "./needsPermission";
 import loadMacCapture from "./loadMacCapture";
@@ -23,6 +24,7 @@ interface IOptions {
   main: BrowserWindow;
   hideMainWindow?: boolean;
   detectWindows?: boolean;
+  getPetWindow?: () => BrowserWindow | undefined;
   onHide?: () => void;
   overlayHidden?: boolean;
   tray: boolean;
@@ -44,12 +46,12 @@ function refreshDelay(main: BrowserWindow, twoFrames: boolean): number {
 }
 
 async function readDesktop({
-  signal, scroll, mark, main, hideMainWindow, detectWindows
+  signal, scroll, mark, main, hideMainWindow, detectWindows, getPetWindow
 }: IOptions): Promise<IScreenImage[]> {
   mark?.("electron");
   const screens = await withWindows(detectWindows, hideMainWindow ? [
     main
-  ] : [], signal, readScreens(signal, undefined, !scroll));
+  ] : [], signal, readScreens(signal, undefined, !scroll), getPetWindow);
 
   signal.throwIfAborted();
 
@@ -66,30 +68,17 @@ async function readBehindMain(options: IOptions, wait: number): Promise<IScreenI
     main, signal
   } = options;
 
-  const opacity = main.getOpacity();
-
-  function restore(): void {
-    if (!main.isDestroyed()) {
-      main.setOpacity(opacity);
-    }
-  }
+  const restore = clearMain(main, signal);
 
   try {
-    main.setOpacity(0);
     await delay(wait, undefined, {
       signal
     });
-    const images = await readDesktop(options);
 
     // 等整轮截图结束后再恢复，避免主窗在浮层显示前闪现。
-    signal.throwIfAborted();
-    signal.addEventListener("abort", restore, {
-      once: true
-    });
-
-    return images;
+    return await readDesktop(options);
   } catch (error) {
-    restore();
+    restore?.();
 
     throw error;
   }
@@ -99,27 +88,21 @@ async function readBehindMain(options: IOptions, wait: number): Promise<IScreenI
 async function hideMain({
   main, onHide, signal
 }: IOptions, wait: number): Promise<void> {
-  const mac = process.platform === "darwin";
 
-  const opacity = mac ? main.getOpacity() : undefined;
+  // 让 macOS 的淡出动画从完全透明开始，避免首帧出现残影。
+  const restore = process.platform === "darwin" ? clearMain(main, signal) : undefined;
 
   try {
-
-    // 让 macOS 的淡出动画从完全透明开始，避免首帧出现残影。
-    if (mac) {
-      main.setOpacity(0);
-    }
-
     onHide?.();
     main.hide();
     await delay(wait, undefined, {
       signal
     });
   } finally {
-    if (opacity !== undefined && !main.isDestroyed()) {
-      main.setOpacity(opacity);
-    }
+    restore?.();
   }
+
+  signal.throwIfAborted();
 
   if (main.isVisible()) {
     throw new Error("主窗口未能隐藏，请重试。");
@@ -157,7 +140,7 @@ export default async function takeScreens(options: IOptions): Promise<IScreenIma
       main
     ] : [];
 
-    const images = await withWindows(options.detectWindows, exclude, signal, macScreens(binding, signal, exclude));
+    const images = await withWindows(options.detectWindows, exclude, signal, macScreens(binding, signal, exclude), options.getPetWindow);
 
     signal.throwIfAborted();
 

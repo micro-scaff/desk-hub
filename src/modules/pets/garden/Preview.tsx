@@ -21,6 +21,7 @@ import {
   petRules
 } from "../domain";
 import AvatarHost from "../integration/AvatarHost";
+import poseLabel from "./poseLabel";
 import styles from "./Dialog.module.css";
 
 interface IPreview {
@@ -136,7 +137,7 @@ message: string;}>();
           options={previewPoses.map(value => {
             return {
               value,
-              label: t(value === "pet" ? "pets:petting" : `pets:${value}`)
+              label: poseLabel(kind, value)
             };
           })}
           onChange={value => {

@@ -7,7 +7,9 @@ import {
 } from "lucide-react";
 
 import t from "@/i18";
-import TimeField from "@/shared/components/TimeField/TimeField";
+import {
+  TimeField
+} from "@/shared/components";
 
 import {
   formatDeadline,
@@ -26,14 +28,30 @@ interface IPanelProps {
 }
 
 const shortcuts = [
-  "15 分钟后",
-  "1 小时后",
-  "明天 09:00"
+  [
+    "15 分钟后",
+    "tasks:afterQuarterHour"
+  ],
+  [
+    "1 小时后",
+    "tasks:afterHour"
+  ],
+  [
+    "明天 09:00",
+    "tasks:tomorrowMorning"
+  ]
 ] as const;
 
-export default function DeadlinePanel({
-  id, custom, now, update, choose, close
-}: IPanelProps): JSX.Element {
+/**
+ * 组合日期、时分和相对时间快捷选项。
+ * @param props 时间草稿、当前时间和选择操作。
+ * @returns 截止时间设置面板。
+ */
+export default function DeadlinePanel(props: IPanelProps): JSX.Element {
+  const {
+    id, custom, now, update, choose, close
+  } = props;
+
   return (
     <div
       id={id}
@@ -63,15 +81,18 @@ export default function DeadlinePanel({
           }} />
 
         <div className={styles.shortcuts}>
-          {shortcuts.map(label => {
+          {shortcuts.map(([
+            preset,
+            label
+          ]) => {
             return (
               <button
                 type="button"
-                key={label}
+                key={t(label)}
                 onClick={() => {
-                  choose(quickDeadline(label, Date.now()));
+                  choose(quickDeadline(preset, Date.now()));
                 }}>
-                {label}
+                {t(label)}
               </button>
             );
           })}

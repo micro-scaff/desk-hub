@@ -23,6 +23,10 @@ async function checkTarget(file: IRenameFile, name: string): Promise<string | un
     return "原文件已移动或不可读";
   }
 
+  if (name === basename(file.path)) {
+    return;
+  }
+
   try {
     await lstat(join(dirname(file.path), name));
 
@@ -34,8 +38,14 @@ async function checkTarget(file: IRenameFile, name: string): Promise<string | un
   }
 }
 
-/** 批内按目录检查重名，同时排除已有文件和悬空链接。执行前会再次检查。 */
-export default async function inspectNames(files: IRenameFile[], names: string[]): Promise<IRenameRow[]> {
+/**
+ * 批内按目录检查重名，同时排除已有文件和悬空链接。执行前会再次检查。
+ * @param files 原始文件列表。
+ * @param names 顺序对应的目标名称。
+ * @param restoring 是否正在恢复主进程记录的原名。
+ * @returns 每个文件的名称及错误原因。
+ */
+export default async function inspectNames(files: IRenameFile[], names: string[], restoring = false): Promise<IRenameRow[]> {
   if (files.length !== names.length) {
     throw new Error("文件列表已变更，请重新选择。");
   }
@@ -59,11 +69,12 @@ export default async function inspectNames(files: IRenameFile[], names: string[]
 
     if (original === next) {
       return {
-        next
+        next,
+        issue: await checkTarget(file, next)
       };
     }
 
-    const problem = checkName(next, original);
+    const problem = checkName(next, original, restoring);
 
     const duplicate = (counts.get(keys[index]) ?? 0) > 1;
 

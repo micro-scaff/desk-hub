@@ -9,22 +9,29 @@ import type {
 } from "react";
 
 import t from "@/i18";
-import Fallback from "@/shared/avatar2d";
+import Fallback, {
+  Layered,
+  thumbnail
+} from "@/shared/avatar2d";
 import schema from "@/shared/avatar/config";
 
-import cat from "../assets/2D/cat.png";
-import dog from "../assets/2D/dog.png";
+import images from "./images";
+import mesh from "./mesh";
+import StaticAvatar from "./StaticAvatar";
 import PixiAvatar from "../pixi/PixiAvatar";
 import resolveConfig from "./resolveConfig";
 import type IAvatarProps from "../contracts/IAvatarProps";
 import type IAvatarSelection from "../contracts/IAvatarSelection";
 import styles from "./AvatarHost.module.css";
 
-type TProps = IAvatarProps & { selection?: IAvatarSelection };
+interface IProps extends IAvatarProps {
+  selection?: IAvatarSelection;
+  image?: "avatar" | "preview";
+}
 
 function View({
   selection, ...props
-}: TProps): JSX.Element {
+}: IProps): JSX.Element {
   const {
     kind, onReady, onError
   } = props;
@@ -90,6 +97,8 @@ function View({
     onError
   ]);
 
+  const Backup = kind === "cat" || kind === "dog" ? Fallback : Layered;
+
   const input = {
     ...props,
     parameters,
@@ -114,8 +123,9 @@ function View({
       )}
 
       {!message && engine === "fallback" && (
-        <Fallback
+        <Backup
           {...input}
+          load={mesh}
           onError={() => {
             return setEngine("image");
           }} />
@@ -126,7 +136,7 @@ function View({
           alt=""
           title={message}
           data-left={props.facing === "left"}
-          src={kind === "cat" ? cat : dog} />
+          src={images(kind, "preview")} />
       )}
     </span>
   );
@@ -137,7 +147,18 @@ function View({
  * @param props 旧版外观配置与当前动作意图。
  * @returns 一个活动渲染器或静态兜底图。
  */
-export default function AvatarHost(props: TProps): JSX.Element {
+export default function AvatarHost(props: IProps): JSX.Element {
+  if (props.image) {
+    return (
+      <StaticAvatar
+        key={props.kind}
+        selection={props.selection}
+        kind={props.kind}
+        image={props.image}
+        render={thumbnail} />
+    );
+  }
+
   return (
     <View
       key={props.kind}

@@ -34,7 +34,8 @@ export default function persistImport(plan: Awaited<ReturnType<typeof prepareImp
     })) {
       files.push({
         path: join(root, "resources", image.path),
-        content: image.data
+        content: image.data,
+        exclusive: true
       });
     }
   }

@@ -6,10 +6,10 @@ import t from "@/i18";
 import {
   PdfWorkspace
 } from "@/shared/pdf/components";
+
 import {
   readSelection
-} from "@/shared/pdf/services";
-
+} from "../services";
 import type {
   IPdfPage
 } from "../types";
@@ -50,7 +50,7 @@ export default function PdfText({
       job={job}
       title={t("pdf:textTitle")}
       hint={t("pdf:pagesWithoutATextLayerUseLocalOCR")}
-      action={t("pdf:extractText")}
+      action={t("common:extractText")}
       icon={<ScanText />}
       sidebar={false}
       ocr

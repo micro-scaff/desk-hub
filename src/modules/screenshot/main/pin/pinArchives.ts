@@ -7,15 +7,13 @@ import {
   randomUUID
 } from "node:crypto";
 import {
-  mkdir,
-  readdir,
-  rename,
-  unlink,
-  writeFile
+  readdir
 } from "node:fs/promises";
 import {
   join
 } from "node:path";
+
+import writeJson from "@/platform/storage/writeJson";
 
 import type TPinManage from "../../types/TPinManage";
 import type IPinSet from "./IPinSet";
@@ -103,24 +101,7 @@ async function run(set: IPinSet, action: TPinManage, open: ReturnType<typeof ope
 
     const path = join(folder(), `${Date.now()}_${randomUUID()}_${Buffer.from(action.group).toString("base64url")}.json`);
 
-    await mkdir(folder(), {
-      recursive: true
-    });
-    const file = `${path}.tmp`;
-
-    try {
-      await writeFile(file, JSON.stringify(entries), {
-        mode: 0o600,
-        flag: "wx"
-      });
-      await rename(file, path);
-    } catch (error) {
-      await unlink(file).catch(() => {
-        return undefined;
-      });
-
-      throw error;
-    }
+    await writeJson(path, entries);
 
     return;
   }

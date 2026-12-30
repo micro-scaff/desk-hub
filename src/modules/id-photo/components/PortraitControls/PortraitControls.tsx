@@ -32,15 +32,15 @@ interface IProps extends IControls {
 
 const colors = [
   [
-    "蓝底",
+    "id-photo:blueBackground",
     defaultColor
   ],
   [
-    "白底",
+    "id-photo:whiteBackground",
     "#FFFFFF"
   ],
   [
-    "红底",
+    "id-photo:redBackground",
     "#D7292E"
   ]
 ] as const;
@@ -127,7 +127,7 @@ export default function PortraitControls({
                     {selected === hex && <Check size={18} />}
                   </span>
 
-                  {name}
+                  {t(name)}
                 </button>
               );
             })}

@@ -18,7 +18,7 @@ interface IHandle {
   release: () => void;
 }
 
-const resources = import.meta.glob<string>("../../assets/pixi/*/{atlas.json,texture.png}", {
+const resources = import.meta.glob<string>("../../assets/*/{atlas.json,texture.png}", {
   query: "?url&no-inline",
   import: "default",
   eager: true
@@ -64,7 +64,7 @@ async function decode(url: string, signal: AbortSignal): Promise<HTMLImageElemen
 }
 
 async function load(kind: TKind, signal: AbortSignal): Promise<IAssets> {
-  const dir = `../../assets/pixi/${kind}/`;
+  const dir = `../../assets/${kind}/`;
 
   const json = resources[`${dir}atlas.json`];
 
@@ -90,7 +90,7 @@ async function load(kind: TKind, signal: AbortSignal): Promise<IAssets> {
 
 /**
  * 同物种视图共享图集请求与解码结果，最后一个视图离开时取消未完成的加载。
- * @param kind 猫或狗。
+ * @param kind 物种标识。
  * @returns 离线资源加载结果和当前视图的释放方法。
  */
 export default function acquire(kind: TKind): IHandle {

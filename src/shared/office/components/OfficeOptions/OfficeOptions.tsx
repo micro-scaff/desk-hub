@@ -15,7 +15,6 @@ import type {
 import styles from "./OfficeOptions.module.css";
 
 interface IOptionsProps {
-  images: boolean;
   hint: string;
   detail?: string;
   job: IOfficeJob;
@@ -39,7 +38,7 @@ const formats = [
  */
 export default function OfficeOptions(props: IOptionsProps): JSX.Element {
   const {
-    images, hint, detail, job
+    hint, detail, job
   } = props;
 
   const sizes = [
@@ -80,7 +79,7 @@ export default function OfficeOptions(props: IOptionsProps): JSX.Element {
   ];
 
   const {
-    options, busy, items, current, range, edit
+    images, options, busy, items, current, range, edit
   } = job;
 
   return (

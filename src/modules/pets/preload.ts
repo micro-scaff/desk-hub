@@ -68,7 +68,7 @@ export const pets = {
   },
 
   /**
-   * 读取两只宠物当前的成长状态。
+   * 读取所有已领养宠物当前的成长状态。
    * @returns 结算到当前时间的完整档案。
    */
   read: (): Promise<IPetHome> => {
@@ -86,7 +86,7 @@ export const pets = {
 
   /**
    * 请求主进程应用单次互动。
-   * @param kind 猫咪或小狗。
+   * @param kind 物种标识。
    * @param action 本次养成操作。
    * @param name 改名时提供的新名称。
    * @returns 写入成功后的完整档案。
