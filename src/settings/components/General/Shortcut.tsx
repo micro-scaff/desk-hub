@@ -73,7 +73,6 @@ export default function Shortcut(props: IProps): React.JSX.Element {
   }
 
   const recorder = useShortcutRecorder({
-    refresh,
     busy,
     validate,
     accept: next => {

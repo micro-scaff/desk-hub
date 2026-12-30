@@ -30,9 +30,43 @@ test("数字行 Fn+2、普通 2、功能键 F2 和小键盘 2 各自独立", () 
   assert.equal(keyCombination(digit, true, false), "2");
   assert.equal(keyCombination(functionKey, true, false), "F2");
   assert.equal(keyCombination(numpad, true, false), "num2");
-  assert.equal(keyCombination(functionKey, true, true), undefined);
+  assert.equal(keyCombination(functionKey, true, true), "F2");
   assert.equal(keyCombination(numpad, true, true), undefined);
   assert.equal(keyCombination(digit, false, true), undefined);
+});
+
+test("Mac 录制 F1～F24 时忽略切换功能键行的 Fn，保留其他修饰键", () => {
+  const readFn = () => {
+    assert.fail("功能键不应查询原生 Fn 状态");
+  };
+
+  for (let index = 1; index <= 24; index++) {
+    const key = `F${index}`;
+
+    assert.equal(keyCombination(press(key, key), true, true), key);
+    assert.equal(keyCombination(press(key, key), true, readFn), key);
+    assert.equal(keyCombination(press("Unidentified", key), true, readFn), key);
+    assert.equal(keyCombination(press("", key, {
+      metaKey: true,
+      ctrlKey: true,
+      altKey: true,
+      shiftKey: true
+    }), true, readFn), `Command+Control+Alt+Shift+${key}`);
+    assert.equal(normalizeShortcut(`Fn+${key}`, true), undefined);
+  }
+});
+
+test("Mac 在数字行仍按物理键录制 Fn+0～9", () => {
+  for (let index = 0; index <= 9; index++) {
+    const digit = press(`Digit${index}`, String(index));
+
+    assert.equal(keyCombination(digit, true, () => {
+      return true;
+    }), `Fn+${index}`);
+    assert.equal(keyCombination(digit, true, () => {
+      return false;
+    }), String(index));
+  }
 });
 
 test("Mac 根据物理键录制 Fn 组合，修饰键顺序固定", () => {
