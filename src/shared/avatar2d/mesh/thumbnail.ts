@@ -15,7 +15,7 @@ interface ICrop {
  * @param crop 可选的面部取景范围。
  * @returns 可直接显示的静态图片地址。
  */
-export default async function thumbnail(source: Parameters<typeof prepare>[0], input: IAvatarProps, crop?: ICrop): Promise<string> {
+export default async function thumbnail<K extends string>(source: Parameters<typeof prepare<K>>[0], input: IAvatarProps<K>, crop?: ICrop): Promise<string> {
   const session = await prepare(source);
 
   const canvas = document.createElement("canvas");

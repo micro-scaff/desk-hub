@@ -8,11 +8,11 @@ import type {
 
 import type IAvatarProps from "@/shared/avatar/IAvatarProps";
 
-interface ICanvasSession {
-  paint: (props: IAvatarProps, delta: number, size: number) => void;
+interface ICanvasSession<K extends string> {
+  paint: (props: IAvatarProps<K>, delta: number, size: number) => void;
 }
 
-type TMount = (canvas: HTMLCanvasElement) => ICanvasSession;
+type TMount<K extends string> = (canvas: HTMLCanvasElement) => ICanvasSession<K>;
 
 /**
  * 管理卡通画布的尺寸、时钟和可见性。暂停时仅响应显式更新。
@@ -20,7 +20,7 @@ type TMount = (canvas: HTMLCanvasElement) => ICanvasSession;
  * @param mount 初始化卡通绘制会话的方法。
  * @returns 供渲染组件挂载的画布引用。
  */
-export default function useAvatarCanvas(props: IAvatarProps, mount: TMount): RefObject<HTMLCanvasElement | null> {
+export default function useAvatarCanvas<K extends string>(props: IAvatarProps<K>, mount: TMount<K>): RefObject<HTMLCanvasElement | null> {
   const ref = useRef<HTMLCanvasElement>(null);
 
   const latestRef = useRef(props);
@@ -57,11 +57,11 @@ export default function useAvatarCanvas(props: IAvatarProps, mount: TMount): Ref
 
     let size = 0;
 
-    let ready: IAvatarProps | undefined;
+    let ready: IAvatarProps<K> | undefined;
 
     let slowFrames = 0;
 
-    let session: ICanvasSession;
+    let session: ICanvasSession<K>;
 
     const fail = (message: string): void => {
       if (failed) {

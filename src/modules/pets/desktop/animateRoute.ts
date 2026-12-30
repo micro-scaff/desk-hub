@@ -75,9 +75,10 @@ function measure(element: HTMLElement, path: ReturnType<typeof planRun>): IMetri
  * @param element 负责移动的宠物容器。
  * @param path 规划的路线和预计耗时。
  * @param directed 右键指定的路线到达前忽略指针悬停。
+ * @param initialPhase 改道时承接上一段路线的步态相位，单位为弧度。
  * @returns 合成器位移动画及渲染器共用的步态时钟。
  */
-export default function animateRoute(element: HTMLElement, path: ReturnType<typeof planRun>, directed = false): IRoute {
+export default function animateRoute(element: HTMLElement, path: ReturnType<typeof planRun>, directed = false, initialPhase = 0): IRoute {
   let metrics = measure(element, path);
 
   const movement = element.animate(metrics.frames, {
@@ -86,7 +87,7 @@ export default function animateRoute(element: HTMLElement, path: ReturnType<type
     fill: "forwards"
   });
 
-  let shift = 0;
+  let shift = initialPhase;
 
   const phase = (): number => {
     return shift + Number(movement.currentTime ?? 0) * 2 * Math.PI / metrics.period;

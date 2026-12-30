@@ -1,7 +1,7 @@
 /**
  * 在桌面可用范围内规划一段弧形跑动，坐标均表示去掉角色尺寸后可移动距离的比例。
  */
-import kinds from "@/shared/avatar/kinds";
+import kinds from "@/modules/pets/species/kinds";
 import type {
   IPoint
 } from "@/shared/utils/geometry";

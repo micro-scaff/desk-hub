@@ -6,18 +6,21 @@ import type {
   JSX
 } from "react";
 
-import type IAvatarProps from "@/shared/avatar/IAvatarProps";
+import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
 
 import type start from "./runtime/start";
 
-type TProps = IAvatarProps & { loading: () => void };
+interface IProps extends IAvatarProps {
+  grouped?: boolean;
+  loading: () => void;
+}
 
 /**
  * 延迟导入 PixiJS 与离线图集，换色和切换动作时复用现有上下文。
  * @param props 宿主提供的输入及加载状态通知。
  * @returns 透明模型表面。
  */
-export default function PixiAvatar(props: TProps): JSX.Element {
+export default function PixiAvatar(props: IProps): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const latestRef = useRef(props);
@@ -73,7 +76,8 @@ export default function PixiAvatar(props: TProps): JSX.Element {
                 () => {
                   return latestRef.current.loading();
                 },
-                fail
+                fail,
+                latestRef.current.grouped
             );
           }
         }).

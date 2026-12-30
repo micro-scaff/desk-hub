@@ -1,103 +1,55 @@
-import sharp from "sharp";
 import {
-  format
-} from "prettier";
-
+  createHash
+} from "node:crypto";
 import {
+  existsSync,
   mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
   writeFileSync
 } from "node:fs";
 import {
   join
 } from "node:path";
 
-import portrait from "@/modules/pets/species/portrait";
-import kinds from "@/shared/avatar/kinds";
-import actor from "@/modules/pets/pixi/motion/actor";
-import createRig from "@/modules/pets/pixi/rig/createRig";
-import preset from "@/shared/avatar/config/preset";
-import type IAvatarProps from "@/shared/avatar/IAvatarProps";
+import sources from "./sources.ts";
 
-import atlas from "./atlas.ts";
-import illustrate from "./illustrate.ts";
-import preview from "./preview.ts";
-import type {
-  IArt,
-  ILayer
-} from "./types.ts";
+// 先开始记录依赖，再加载所有参与制图的业务代码。
+const fingerprint = sources();
 
-const assets = "src/modules/pets/assets";
+const {
+  default: kinds
+} = await import("@/modules/pets/species/kinds");
 
-/**
- * 按遮挡顺序组合原画，再使用应用的网格生成静态预览。
- * @param kind 需要生成离线资源的宠物物种。
- * @returns 在纹理、清单和静态图全部写入后完成。
- */
-async function generate(kind: IAvatarProps["kind"]): Promise<void> {
-  const folder = join(assets, kind);
+const {
+  default: catalog
+} = await import("@/modules/pets/species/catalog");
 
-  const layers: ILayer[] = [];
+const {
+  default: render
+} = await import("./render.ts");
 
-  const rig: IArt = {
-    dog: kind === "dog",
-    add(id, box, svg) {
-      layers.push({
-        id,
-        box,
-        svg
-      });
-    }
-  };
+const assets = ".cache/pets";
 
-  illustrate(kind, rig);
-  const colors = preset(kind);
+const files = [
+  "atlas.json",
+  "texture.png",
+  "fallback.webp",
+  "preview.png",
+  "avatar.png"
+];
 
-  const texture = await atlas(layers, colors);
+function digest(folder: string, key: string): string {
+  const hash = createHash("sha256").update(key);
 
-  const manifest = {
-    kind,
-    size: 2048,
-    layers: texture.layers
-  };
+  for (const name of files) {
+    hash.update(readFileSync(join(folder, name)));
+  }
 
-  const batch = createRig(kind, manifest);
-
-  const still = actor().advance({
-    kind,
-    pose: "idle",
-    stage: 0,
-    scene: "desktop",
-    reduced: true
-  }, 0);
-
-  batch.update(still, colors, false);
-  mkdirSync(folder, {
-    recursive: true
-  });
-  writeFileSync(join(folder, "texture.png"), texture.png);
-  writeFileSync(join(folder, "atlas.json"), await format(JSON.stringify(manifest), {
-    parser: "json",
-    printWidth: 120
-  }));
-
-  // 为无显卡加速的设备单独打包低分辨率图集，主纹理解码失败时仍可动画。
-  await sharp(texture.png).resize(1024).webp({
-    lossless: true
-  }).toFile(join(folder, "fallback.webp"));
-
-  const png = await preview(batch, texture.png);
-
-  writeFileSync(join(folder, "preview.png"), png);
-  const {
-    x, y, width
-  } = portrait[kind];
-
-  await sharp(png).extract({
-    left: (x - width / 2) * 3,
-    top: (y - width / 2) * 3,
-    width: width * 3,
-    height: width * 3
-  }).resize(256).png().toFile(join(folder, "avatar.png"));
+  return hash.digest("hex");
 }
 
 const requested = process.argv.slice(2);
@@ -110,10 +62,77 @@ for (const id of requested) {
   }
 }
 
-// 串行生成，避免同时持有多份大尺寸图集。
-for (const kind of kinds) {
-  if (requested.length === 0 || requested.includes(kind)) {
+mkdirSync(assets, {
+  recursive: true
+});
+
+// 分支切换或下架宠物后，不让 Vite 把旧图集带进安装包。只清理由本脚本写过标记的资源。
+if (requested.length === 0) {
+  const entries = readdirSync(assets, {
+    withFileTypes: true
+  });
+
+  for (const entry of entries) {
+    const stamp = join(assets, `${entry.name}.sha256`);
+
+    if (!entry.isDirectory() || Object.hasOwn(catalog, entry.name) || !existsSync(stamp)) {
+      continue;
+    }
+
+    for (const file of files) {
+      rmSync(join(assets, entry.name, file), {
+        force: true
+      });
+    }
+
+    rmSync(stamp);
+  }
+}
+
+const queue = kinds.filter(kind => {
+  return requested.length === 0 || requested.includes(kind);
+}).map(kind => {
+  return {
+    kind,
+    key: fingerprint(kind, catalog)
+  };
+});
+
+// 先为载入的源码计算指纹，再串行制图，避免同时持有多份大尺寸图集。
+for (const {
+  kind, key
+} of queue) {
+  const folder = join(assets, kind);
+
+  const stamp = join(assets, `${kind}.sha256`);
+
+  if (requested.length === 0 && existsSync(stamp) && files.every(name => {
+    return existsSync(join(folder, name));
+  }) && digest(folder, key) === readFileSync(stamp, "utf8")) {
+    continue;
+  }
+
+  const temp = mkdtempSync(".cache/pet-art-");
+
+  try {
+    console.info(`生成宠物资源 ${kind}`);
     // eslint-disable-next-line no-await-in-loop -- 逐个释放图集及预览缓冲区。
-    await generate(kind);
+    await render(kind, temp);
+    writeFileSync(join(temp, "stamp"), digest(temp, key));
+    mkdirSync(folder, {
+      recursive: true
+    });
+
+    // 所有文件生成成功后才替换旧资源，最后写入校验值。
+    for (const name of files) {
+      renameSync(join(temp, name), join(folder, name));
+    }
+
+    renameSync(join(temp, "stamp"), stamp);
+  } finally {
+    rmSync(temp, {
+      recursive: true,
+      force: true
+    });
   }
 }

@@ -13,18 +13,18 @@ import type IAvatarProps from "@/shared/avatar/IAvatarProps";
 import useAvatarCanvas from "../useAvatarCanvas";
 import prepare from "./prepare";
 
-type TProps = IAvatarProps & {
-  load: (kind: IAvatarProps["kind"]) => Promise<Parameters<typeof prepare>[0]>;
+type TProps<K extends string> = IAvatarProps<K> & {
+  load: (kind: K) => Promise<Parameters<typeof prepare<K>>[0]>;
 };
 
-type TSession = Awaited<ReturnType<typeof prepare>>;
+type TSession<K extends string> = Awaited<ReturnType<typeof prepare<K>>>;
 
-function Surface(props: TProps & { session: TSession }): JSX.Element {
+function Surface<K extends string>(props: TProps<K> & { session: TSession<K> }): JSX.Element {
   const {
     session
   } = props;
 
-  const mount = useMemo((): Parameters<typeof useAvatarCanvas>[1] => {
+  const mount = useMemo((): Parameters<typeof useAvatarCanvas<K>>[1] => {
     return canvas => {
       return {
         paint(input, delta, size) {
@@ -50,7 +50,7 @@ function Surface(props: TProps & { session: TSession }): JSX.Element {
  * @param props 当前视图输入及资源获取函数。
  * @returns 解码完成后挂载的唯一绘制表面。
  */
-export default function Layered(props: TProps): JSX.Element | null {
+export default function Layered<K extends string>(props: TProps<K>): JSX.Element | null {
   const {
     kind, load, onError
   } = props;
@@ -60,7 +60,7 @@ export default function Layered(props: TProps): JSX.Element | null {
   const [
     session,
     setSession
-  ] = useState<TSession>();
+  ] = useState<TSession<K>>();
 
   useEffect(() => {
     errorRef.current = onError;

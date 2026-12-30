@@ -1,6 +1,6 @@
 import sharp from "sharp";
 
-import type createRig from "@/modules/pets/pixi/rig/createRig";
+import type createRig from "@/modules/pets/model/rig/createRig";
 import raster from "@/shared/avatar2d/mesh/raster";
 
 /**

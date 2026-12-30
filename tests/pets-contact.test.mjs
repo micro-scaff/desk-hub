@@ -1,103 +1,13 @@
-import sharp from "sharp";
-
 import assert from "node:assert/strict";
-import {
-  readFileSync
-} from "node:fs";
 import test from "node:test";
 
-import actor from "@/modules/pets/pixi/motion/actor";
-import createRig from "@/modules/pets/pixi/rig/createRig";
-import schema from "@/shared/avatar/config";
-import raster from "@/shared/avatar2d/mesh/raster";
-
-/**
- * 从实际打包纹理单独投影图层，以透明度判断接触，避免空白边框也算作命中。
- * @param kind 要检查的物种。
- * @returns 控制姿态、图层取样和查询绘制次序的方法。
- */
-async function inspect(kind) {
-  const folder = `src/modules/pets/assets/${kind}`;
-
-  const manifest = JSON.parse(readFileSync(`${folder}/atlas.json`, "utf8"));
-
-  const rig = createRig(kind, manifest);
-
-  const coat = schema.defaults(kind);
-
-  const data = await sharp(`${folder}/texture.png`).ensureAlpha().raw().toBuffer();
-
-  const draw = raster(rig, {
-    data,
-    width: manifest.size,
-    height: manifest.size
-  });
-
-  const pixels = new Uint8ClampedArray(256 * 256 * 4);
-
-  const layers = new Map(rig.ranges.map(range => {
-    return [
-      range.id,
-      range
-    ];
-  }));
-
-  return {
-    layers,
-    sample(stage, pose, time) {
-      const driver = actor();
-
-      const input = {
-        kind,
-        pose,
-        stage,
-        scene: "garden"
-      };
-
-      driver.advance(input, 0);
-      rig.update(driver.advance(input, time), coat, false);
-    },
-    mask(...names) {
-      for (const id of names) {
-        assert.ok(layers.has(id), id);
-      }
-
-      const source = rig.vertices;
-
-      const original = [
-        ...source
-      ];
-
-      for (const {
-        id, offset, count
-      } of rig.ranges) {
-        if (!names.includes(id)) {
-          for (let i = offset; i < offset + count; i++) {
-            source[i * 8 + 7] = 0;
-          }
-        }
-      }
-
-      draw(pixels, 256);
-      source.set(original);
-      const visible = new Set();
-
-      for (let i = 3; i < pixels.length; i += 4) {
-        if (pixels[i] >= 96) {
-          visible.add((i - 3) / 4);
-        }
-      }
-
-      return visible;
-    }
-  };
-}
+import inspect from "./helpers/inspectPet.mjs";
 
 for (const kind of [
   "cat",
   "dog"
 ]) {
-  test(`${kind} 舌尖越过碗沿接触食物，吞咽时收回；低帧率下也能看清前爪拨球`, async () => {
+  test(`${kind} 舌尖越过碗沿接触食物，吞咽时收回；起跳时能接到各自的玩具`, async () => {
     const {
       sample, mask, layers
     } = await inspect(kind);
@@ -131,12 +41,12 @@ for (const kind of [
         0.37,
         0.42,
         0.47,
-        0.8
+        1.92
       ]) {
         sample(stage, "play", time);
-        const overlap = mask("Paws_FootFR", "PawLightFR").intersection(mask("Ball"));
+        const overlap = kind === "cat" ? mask("Paws_FootFrontFR", "PawLightFrontFR").intersection(mask("Ball")) : mask("Mouth").intersection(mask("Disc"));
 
-        assert.equal(overlap.size > 0, time < 0.8, `${kind} ${stage} ${time}`);
+        assert.equal(overlap.size > 0, time < 1.92, `${kind} ${stage} ${time}`);
       }
     }
   });
@@ -248,6 +158,81 @@ for (const kind of [
         id
       ] of hands.entries()) {
         assert.ok(height(id) - nose > bite[i] + 9, `${kind} ${stage} ${id}`);
+      }
+    }
+  });
+}
+
+test("狗狗衔飞盘时边缘贴嘴，落地摆头不遮眼，进食抬头能看见嘴边的犬粮", async () => {
+  const {
+    sample, mask
+  } = await inspect("dog");
+
+  for (const stage of [
+    0,
+    1,
+    2
+  ]) {
+    for (let frame = 0;frame < 48;frame++) {
+      const time = frame / 24;
+
+      sample(stage, "play", time);
+      const disc = mask("Disc");
+
+      assert.ok(disc.isDisjointFrom(mask("Eyes_IrisL", "Eyes_IrisR")));
+
+      if (time >= .42 && time <= 1.43) {
+        assert.ok(!disc.isDisjointFrom(mask("Mouth")));
+      }
+    }
+
+    sample(stage, "feed", .4);
+    assert.ok(!mask("Kibble").isDisjointFrom(mask("Mouth")));
+    sample(stage, "feed", 2.45);
+    assert.equal(mask("Kibble").size, 0);
+  }
+});
+
+for (const kind of [
+  "hedgehog",
+  "capybara"
+]) {
+  test(`${kind} 食物到嘴后收回，互动道具跟随口鼻或头顶，休息时收拢`, async () => {
+    const {
+      sample, mask
+    } = await inspect(kind);
+
+    for (const stage of [
+      0,
+      1,
+      2
+    ]) {
+      sample(stage, "feed", 0);
+      assert.ok(!mask("Mouth").isDisjointFrom(mask("Treat")));
+      sample(stage, "feed", 2.45);
+      assert.equal(mask("Mouth").size, 0);
+      const contact = new Set();
+
+      const hedgehog = kind === "hedgehog";
+
+      for(let frame = 0;frame < 24;frame++) {
+        sample(stage, "play", frame / 24);
+        const prop = mask(hedgehog ? "Chestnut" : "Yuzu");
+
+        assert.ok(prop.isDisjointFrom(mask("Eyes_IrisL", "Eyes_IrisR")));
+        contact.add(!prop.isDisjointFrom(mask(hedgehog ? "Chest_Snout" : "Base_Head")));
+      }
+
+      assert.ok(contact.has(true));
+      assert.equal(contact.has(false), hedgehog);
+      sample(stage, "rest", 1.1);
+      assert.equal(mask("Eyes_IrisL", "Eyes_IrisR").size, 0);
+
+      if(hedgehog) {
+        assert.equal(mask("Paws_FootFL", "Paws_FootHL").size, 0);
+        assert.ok(mask("Base_Quills").size > mask("Base_Head").size * 2);
+      }else {
+        assert.equal(mask("Tub", "Foam", "Yuzu").size, 0);
       }
     }
   });

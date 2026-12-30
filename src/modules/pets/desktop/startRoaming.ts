@@ -2,10 +2,9 @@ import type {
   IPoint
 } from "@/shared/utils/geometry";
 
-import type {
-  TPetKind
-} from "../types";
+import type TPetKind from "../types/TPetKind";
 import type IAvatarProps from "../contracts/IAvatarProps";
+import catalog from "../species/catalog";
 import careDuration from "../domain/careDuration";
 import animateRoute from "./animateRoute";
 import initialPosition from "./initialPosition";
@@ -65,6 +64,8 @@ export default function startRoaming(
   function run(target?: IPoint): void {
     const path = planRoaming(element, kind, mode, position, anchor, target);
 
+    const initialPhase = target && catalog[kind].motion.keepPhase ? route?.gait.phase() : undefined;
+
     if (target) {
       clearRoute();
     }
@@ -78,7 +79,7 @@ export default function startRoaming(
     ({
       end: position, facing
     } = path);
-    route = animateRoute(element, path, Boolean(target));
+    route = animateRoute(element, path, Boolean(target), initialPhase);
 
     route.movement.onfinish = () => {
       element.style.transform = roamTransform(position);

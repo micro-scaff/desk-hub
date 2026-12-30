@@ -5,8 +5,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import previewPoses from "@/modules/pets/animation/previewPoses";
-import actor from "@/modules/pets/pixi/motion/actor";
-import kinds from "@/shared/avatar/kinds";
+import actor from "@/modules/pets/animation/actor";
+import kinds from "@/modules/pets/species/kinds";
 
 const cat = {
   kind: "cat",
@@ -83,6 +83,67 @@ test("七种动作都有动态姿态，减少动态后各年龄采用可复现�
       }
     }
   }
+});
+
+for (const pose of [
+  "run",
+  "feed",
+  "play"
+]) {
+  test(`${pose} 所有物种的头、口、躯干和四肢轨迹各不相同`, () => {
+    const paths = new Map();
+
+    for (const kind of kinds) {
+
+      // 忽略外观和道具。只换食物、玩具或模型大小时仍应能识别出重复动作。
+      const frames = Array.from({
+        length: 24
+      }, (_value, index) => {
+        const p = sample(pose, index / 12, {
+          ...cat,
+          kind
+        });
+
+        return [
+          p.ParamHeadX,
+          p.ParamHeadY,
+          p.ParamAngleZ,
+          p.ParamMouthOpenY,
+          p.ParamTongue,
+          p.ParamBob,
+          p.ParamJump,
+          p.ParamLiftFL,
+          p.ParamStepFR,
+          p.ParamWing
+        ].map(value => {
+          return Math.round((value ?? 0) * 10);
+        });
+      });
+
+      const path = JSON.stringify(frames);
+
+      assert.ok(!paths.has(path), `${kind} 与 ${paths.get(path)} 的关节动作相同`);
+      paths.set(path, kind);
+    }
+  });
+}
+
+test("同屏进食时狗狗抬头偏向两侧嚼粮，蜜袋鼯比猫咪多舔一口，鹦鹉已经再次俯冲啄食", () => {
+  const left = sample("feed", .4, dog);
+
+  const right = sample("feed", 1.2, dog);
+
+  assert.ok(left.ParamHeadX - right.ParamHeadX > 15);
+  assert.ok(left.ParamHeadY < sample("feed", .4).ParamHeadY - 8);
+  assert.equal(sample("feed", .4).ParamTongue, 0);
+  assert.equal(sample("feed", .4, {
+    ...cat,
+    kind: "sugar-glider"
+  }).ParamTongue, 1);
+  assert.ok(sample("feed", .55, {
+    ...cat,
+    kind: "parrot"
+  }).ParamMouthOpenY > .9);
 });
 
 function checkRoute(pet, period) {

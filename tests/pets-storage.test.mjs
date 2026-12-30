@@ -26,7 +26,7 @@ import {
   createPet,
   parseHome
 } from "@/modules/pets/domain";
-import kinds from "@/shared/avatar/kinds";
+import kinds from "@/modules/pets/species/kinds";
 import {
   defaultSettings
 } from "@/settings/schema";

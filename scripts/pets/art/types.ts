@@ -16,7 +16,6 @@ export interface ILayer {
  * 按物种绘制部件，按添加顺序确定各图层的遮挡关系。
  */
 export interface IArt {
-  dog: boolean;
 
   /**
    * 按绘制顺序追加一层用于生成离线纹理的部件。

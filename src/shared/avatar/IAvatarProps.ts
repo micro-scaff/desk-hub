@@ -1,10 +1,9 @@
-import type kinds from "./kinds";
-
 /**
  * 形象渲染输入。外层负责尺寸与路线，角色在正方形内以底部中心为锚点。
+ * @typeParam K 宿主指定的形象标识类型。
  */
-interface IAvatarProps {
-  kind: typeof kinds[number];
+interface IAvatarProps<K extends string = string> {
+  kind: K;
   stage: 0 | 1 | 2;
   pose: "idle" | "run" | "pet" | "stretch" | "feed" | "play" | "rest";
   petting?: boolean;

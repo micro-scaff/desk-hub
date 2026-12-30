@@ -6,15 +6,15 @@ import {
 } from "node:fs";
 import test from "node:test";
 
-import actor from "@/modules/pets/pixi/motion/actor";
-import createRig from "@/modules/pets/pixi/rig/createRig";
-import schema from "@/shared/avatar/config";
-import kinds from "@/shared/avatar/kinds";
+import actor from "@/modules/pets/animation/actor";
+import createRig from "@/modules/pets/model/rig/createRig";
+import schema from "@/modules/pets/species/config";
+import kinds from "@/modules/pets/species/kinds";
 import raster from "@/shared/avatar2d/mesh/raster";
 
 for (const kind of kinds) {
   test(`${kind} 轻量图集与全身预览轮廓吻合，四种配色可辨认且切换无残影`, async () => {
-    const folder = `src/modules/pets/assets/${kind}`;
+    const folder = `.cache/pets/${kind}`;
 
     const manifest = JSON.parse(readFileSync(`${folder}/atlas.json`, "utf8"));
 

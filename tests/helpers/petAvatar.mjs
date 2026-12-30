@@ -1,4 +1,4 @@
-import config from "@/shared/avatar/config";
+import config from "@/modules/pets/species/config";
 
 /**
  * 生成独立的卡通外观存档，供保存、迁移和导出测试使用。

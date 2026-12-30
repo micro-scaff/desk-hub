@@ -2,15 +2,15 @@ import type IAvatarProps from "@/shared/avatar/IAvatarProps";
 
 import raster from "./raster";
 
-interface ISource {
+interface ISource<K extends string> {
   texture: string;
   vertices: Float32Array;
   indices: Uint16Array;
-  advance: (input: IAvatarProps, delta: number) => void;
+  advance: (input: IAvatarProps<K>, delta: number) => void;
 }
 
-interface ISession {
-  paint: (canvas: HTMLCanvasElement, input: IAvatarProps, delta: number, size: number) => void;
+interface ISession<K extends string> {
+  paint: (canvas: HTMLCanvasElement, input: IAvatarProps<K>, delta: number, size: number) => void;
 }
 
 /**
@@ -18,7 +18,7 @@ interface ISession {
  * @param source 由宿主提供的图集和动作驱动。
  * @returns 可绑定至任意二维画布的独立绘制会话。
  */
-export default async function prepare(source: ISource): Promise<ISession> {
+export default async function prepare<K extends string>(source: ISource<K>): Promise<ISession<K>> {
   const image = new Image();
 
   image.src = source.texture;

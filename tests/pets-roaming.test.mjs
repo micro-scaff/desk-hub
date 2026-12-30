@@ -9,8 +9,8 @@ import planQuiet from "@/modules/pets/desktop/planQuiet";
 import planRun from "@/modules/pets/desktop/planRun";
 import startRoaming from "@/modules/pets/desktop/startRoaming";
 import watchRoamingMode from "@/modules/pets/desktop/watchRoamingMode";
-import stride from "@/modules/pets/species/small/stride";
-import kinds from "@/shared/avatar/kinds";
+import models from "@/modules/pets/model/models";
+import kinds from "@/modules/pets/species/kinds";
 
 test("各物种初始位置错开、安静模式沿本行往返，狭窄工作区内也不越界", () => {
   for (const width of [
@@ -298,6 +298,55 @@ test("跑动暂停后调整桌宠大小与工作区比例，当前位置和步�
   controller.stop();
 });
 
+test("小蛇连续右键改道时从当前显示位置接续蛇身波形，转向后仍按新路线推进", t => {
+  const {
+    element, movement
+  } = fixture(t);
+
+  const update = t.mock.fn();
+
+  const controller = startRoaming(element, "snake", update, "active");
+
+  let left = 0;
+
+  element.getBoundingClientRect = () => {
+    return {
+      left,
+      top: 381
+    };
+  };
+
+  movement.cancel.mock.mockImplementation(() => {
+    movement.currentTime = null;
+    left = 0;
+  });
+  controller.moveTo({
+    x: 1440,
+    y: 450
+  });
+  movement.currentTime = element.animate.mock.calls.at(-1).arguments[1].duration / 2;
+  left = 651;
+  const phase = update.mock.calls.at(-1).arguments[0].gait.phase();
+
+  controller.moveTo({
+    x: 0,
+    y: 450
+  });
+  const [
+    {
+      gait, facing
+    }
+  ] = update.mock.calls.at(-1).arguments;
+
+  assert.equal(element.animate.mock.calls.at(-1).arguments[0][0].transform, "translate(calc(50vw - 50%), calc(50vh - 50%))");
+  assert.equal(facing, "left");
+  assert.ok(phase > 0);
+  assert.equal(gait.phase(), phase);
+  movement.currentTime = gait.period / 4;
+  assert.ok(Math.abs(gait.phase() - phase - Math.PI / 2) < 1e-9);
+  controller.stop();
+});
+
 test("右键直线路线中途改变显示大小，每走新画幅的六成仍对应一整步", t => {
   const {
     element, movement, observers
@@ -375,10 +424,13 @@ test("短足宠物在快速行走中放大，四脚继续原来的支撑和回�
   movement.currentTime = 1370;
   const input = {
     kind: "hamster",
+    pose: "run",
+    stage: 0,
+    scene: "desktop",
     gait
   };
 
-  const before = stride(input, 0);
+  const before = models[input.kind].pose(input, 0);
 
   element.offsetWidth = 320;
   element.offsetHeight = 320;
@@ -388,7 +440,10 @@ test("短足宠物在快速行走中放大，四脚继续原来的支撑和回�
   }
 
   assert.ok(gait.period > gait.initialPeriod);
-  const after = stride(input, 0);
+  const after = models[input.kind].pose(input, 0);
+
+  assert.equal(before.ParamRun, 1);
+  assert.ok(Number.isFinite(before.ParamStepFL));
 
   for (const [
     key,

@@ -3,8 +3,9 @@ import type {
 } from "react";
 
 import t from "@/i18";
-import schema from "@/shared/avatar/config";
+import schema from "@/modules/pets/species/config";
 
+import catalog from "../../species/catalog";
 import type ICoatEditorProps from "./ICoatEditorProps";
 import styles from "./CoatEditor.module.css";
 
@@ -36,7 +37,7 @@ export default function Presets({
       {names.map((name, index) => {
         const preset = schema.defaults(kind, index);
 
-        const label = kind === "cat" || kind === "dog" ? `avatarArt_${name}` : `palette_${kind}_${index}`;
+        const label = catalog[kind].skeleton === "companion" ? `avatarArt_${name}` : `palette_${kind}_${index}`;
 
         return (
           <button

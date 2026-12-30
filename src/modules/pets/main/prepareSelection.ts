@@ -1,4 +1,4 @@
-import config from "@/shared/avatar/config";
+import config from "@/modules/pets/species/config";
 
 import type IAvatarSelection from "../contracts/IAvatarSelection";
 import resolveConfig from "../integration/resolveConfig";

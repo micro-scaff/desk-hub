@@ -10,10 +10,11 @@ import {
 import test from "node:test";
 
 import poses from "@/modules/pets/animation/previewPoses";
-import actor from "@/modules/pets/pixi/motion/actor";
-import createRig from "@/modules/pets/pixi/rig/createRig";
-import schema from "@/shared/avatar/config";
-import kinds from "@/shared/avatar/kinds";
+import actor from "@/modules/pets/animation/actor";
+import createRig from "@/modules/pets/model/rig/createRig";
+import schema from "@/modules/pets/species/config";
+import catalog from "@/modules/pets/species/catalog";
+import kinds from "@/modules/pets/species/kinds";
 
 function layer(rig, id) {
   const range = rig.ranges.find(item => {
@@ -88,22 +89,48 @@ function checkMesh(rig, atlas) {
 }
 
 for (const kind of kinds) {
-  const companion = kind === "cat" || kind === "dog";
+  const {
+    anatomy, skeleton, motion, regions
+  } = catalog[kind];
 
-  const bird = kind === "parrot";
+  const companion = skeleton === "companion";
 
-  const turtle = kind === "turtle";
+  const bird = skeleton === "parrot";
+
+  const turtle = skeleton === "turtle";
+
+  const biped = skeleton === "waddle";
 
   const dish = {
     cat: "Bowl",
     dog: "Bowl",
     parrot: "Seeds",
     turtle: "Lettuce"
-  }[kind] ?? "Treat";
+  }[motion.feed] ?? "Treat";
 
-  const toy = bird ? "Bell" : "Ball";
+  const toy = {
+    cat: "Ball",
+    dog: "Disc",
+    rabbit: "WillowRing",
+    hamster: "Wheel",
+    "guinea-pig": "Daisy",
+    chinchilla: "SandBath",
+    parrot: "Bell",
+    turtle: "Ball",
+    hedgehog: "Chestnut",
+    ferret: "Bag",
+    squirrel: "PineCone",
+    "sugar-glider": "Star",
+    duck: "Bubble",
+    chick: "Butterfly",
+    fox: "Leaf",
+    "red-panda": "Plush",
+    capybara: "Tub",
+    penguin: "Snowball",
+    snake: "Pinwheel"
+  }[motion.play];
 
-  const dir = `src/modules/pets/assets/${kind}`;
+  const dir = `.cache/pets/${kind}`;
 
   const atlas = JSON.parse(readFileSync(`${dir}/atlas.json`, "utf8"));
 
@@ -252,8 +279,8 @@ for (const kind of kinds) {
     }
   });
 
-  if (!bird) {
-    test(`${kind} 左右漫游时四只脚掌的着地顶点均抵消路线位移`, () => {
+  if (!bird && skeleton !== "snake") {
+    test(`${kind} 左右漫游时每只脚掌的着地顶点均抵消路线位移`, () => {
       const rig = createRig(kind, atlas);
 
       function checkGround(left, period) {
@@ -278,6 +305,16 @@ for (const kind of kinds) {
 
         const ground = {};
 
+        const feet = biped ? [
+          "L",
+          "R"
+        ] : [
+          "FL",
+          "FR",
+          "HL",
+          "HR"
+        ];
+
         for (let i = 0; i <= 72; i++) {
           turns = i / 72;
           const frame = advance(running, 0.04);
@@ -285,16 +322,11 @@ for (const kind of kinds) {
           rig.update(frame, coat, left);
           const x = {};
 
-          for (const id of [
-            "FL",
-            "FR",
-            "HL",
-            "HR"
-          ]) {
+          for (const id of feet) {
             const foot = layer(rig, `Paws_Foot${id}`);
 
-            // 龟足为连续弯曲网格，最末一行是接地脚趾。
-            const horizontal = foot[turtle ? foot.length - 8 : 0];
+            // 龟足和鸟类脚掌采用连续弯曲网格，最末一行是接地脚趾。
+            const horizontal = foot[turtle || biped ? foot.length - 8 : 0];
 
             x[id] = horizontal;
 
@@ -308,7 +340,9 @@ for (const kind of kinds) {
             }
           }
 
-          assert.ok(Math.abs(x.FL - x.HL) > 29 && Math.abs(x.FR - x.HR) > 29);
+          if (!biped) {
+            assert.ok(Math.abs(x.FL - x.HL) > 29 && Math.abs(x.FR - x.HR) > 29);
+          }
         }
       }
 
@@ -366,7 +400,7 @@ for (const kind of kinds) {
       assert.ok(low.head > begin.head + 20 && low.chest > begin.chest);
     });
 
-    test(`${kind} 腾空时宠物和小球的投影留在地面，落地时投影加深`, () => {
+    test(`${kind} 腾空时宠物和玩具的投影留在地面，落地时投影加深`, () => {
       const rig = createRig(kind, atlas);
 
       const play = {
@@ -429,7 +463,7 @@ for (const kind of kinds) {
       "paws",
       "tip"
     ]) {
-      if ((key === "nose" && turtle) || (key === "tip" && (kind === "hamster" || kind === "guinea-pig"))) {
+      if (regions[key] === false) {
         continue;
       }
 
@@ -467,7 +501,12 @@ for (const kind of kinds) {
         },
         false
     );
-    const paw = new Float32Array(layer(rig, bird ? "Paws_ToesL" : "Paws_FootFL"));
+    const foot = {
+      snake: "Paws_Scutes",
+      parrot: "Paws_ToesL"
+    }[anatomy] ?? (biped ? "Paws_FootL" : "Paws_FootFL");
+
+    const paw = new Float32Array(layer(rig, foot));
 
     rig.update(
         idle,
@@ -477,7 +516,7 @@ for (const kind of kinds) {
         },
         false
     );
-    assert.deepEqual(layer(rig, bird ? "Paws_ToesL" : "Paws_FootFL"), paw);
+    assert.deepEqual(layer(rig, foot), paw);
   });
 
   test(`${kind} 按种子复现局部斑点，深浅、纯色和蓬松开关独立生效`, () => {
@@ -488,7 +527,7 @@ for (const kind of kinds) {
       dog: "Ink_Forehead",
       parrot: "Ink_Cap",
       turtle: "Ink_Dome"
-    }[kind] ?? "Ink_";
+    }[anatomy] ?? "Ink_";
 
     const spots = {
       ...coat,

@@ -140,6 +140,7 @@ export default function Walker({
         width: Math.round(petRules.stages[stage].desktopSizePx * (pet.desktopScale ?? 100) / 100)
       }}>
       <AvatarHost
+        grouped
         scene="desktop"
         selection={pet.avatar}
         kind={kind}

@@ -1,4 +1,4 @@
-import kinds from "@/shared/avatar/kinds";
+import kinds from "@/modules/pets/species/kinds";
 
 import policy from "../domain/policy";
 import type IReminderHost from "./IReminderHost";

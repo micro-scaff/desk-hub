@@ -1,4 +1,4 @@
-import type IAvatarProps from "@/shared/avatar/IAvatarProps";
+import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
 
 type TKind = IAvatarProps["kind"];
 
@@ -18,13 +18,20 @@ interface IHandle {
   release: () => void;
 }
 
-const resources = import.meta.glob<string>("../../assets/*/{atlas.json,texture.png}", {
+const resources = import.meta.glob<string>("./*/{atlas.json,texture.png}", {
+  base: "../../../../../.cache/pets",
   query: "?url&no-inline",
   import: "default",
   eager: true
 });
 
 const cache = new Map<TKind, IEntry>();
+
+// 一张解码图集占 16 MiB。桌面恢复时分批解码，避免系统同时丢弃多个待上传的图像。
+const slots = {
+  free: 3,
+  queue: [] as (() => void)[]
+};
 
 async function metadata(url: string, signal: AbortSignal): Promise<unknown> {
   const response = await fetch(url, {
@@ -39,6 +46,14 @@ async function metadata(url: string, signal: AbortSignal): Promise<unknown> {
 }
 
 async function decode(url: string, signal: AbortSignal): Promise<HTMLImageElement> {
+  if (slots.free) {
+    slots.free--;
+  } else {
+    await new Promise<void>(resolve => {
+      slots.queue.push(resolve);
+    });
+  }
+
   const texture = new Image();
 
   const cancel = (): void => {
@@ -50,6 +65,7 @@ async function decode(url: string, signal: AbortSignal): Promise<HTMLImageElemen
   });
 
   try {
+    signal.throwIfAborted();
     texture.src = url;
     await texture.decode();
 
@@ -60,11 +76,18 @@ async function decode(url: string, signal: AbortSignal): Promise<HTMLImageElemen
     return texture;
   } finally {
     signal.removeEventListener("abort", cancel);
+    const next = slots.queue.shift();
+
+    if (next) {
+      next();
+    } else {
+      slots.free++;
+    }
   }
 }
 
 async function load(kind: TKind, signal: AbortSignal): Promise<IAssets> {
-  const dir = `../../assets/${kind}/`;
+  const dir = `./${kind}/`;
 
   const json = resources[`${dir}atlas.json`];
 

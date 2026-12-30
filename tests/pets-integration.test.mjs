@@ -19,7 +19,7 @@ import parseHome from "@/modules/pets/domain/parseHome";
 import petStats from "@/modules/pets/domain/petStats";
 import resolveConfig from "@/modules/pets/integration/resolveConfig";
 import prepareSelection from "@/modules/pets/main/prepareSelection";
-import schema from "@/shared/avatar/config";
+import schema from "@/modules/pets/species/config";
 
 import petAvatar from "./helpers/petAvatar.mjs";
 

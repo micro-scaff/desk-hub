@@ -3,6 +3,35 @@ import type {
   TBox
 } from "../types.ts";
 
+/**
+ * 各肢的鳞片、趾甲和阴影共享腿部网格，远侧增加明暗对比。
+ * @param rig 当前图集。
+ * @param id 前后脚编号。
+ * @returns {void} 无返回值。
+ */
+function limb(rig: IArt, id: string): void {
+  const {
+    add
+  } = rig;
+
+  const box: TBox = [
+    -26,
+    -16,
+    56,
+    80
+  ];
+
+  const shape = "M-19 0 C-15 -16 15 -17 19 -1 Q21 10 17 24 L21 33 Q29 53 16 54 Q9 59 2 56 Q-8 60 -17 54 Q-27 48 -20 32 Q-15 22 -19 0Z";
+
+  add(`Paws_Foot${id}`, box, `<path d="${shape}" fill="url(#paws)"/>`);
+  add(`FootDetails${id}`, box, `<path d="${shape}" fill="url(#shade)" stroke="#533f2e" stroke-width="3.2"/>
+    <path d="M-19 21 Q-6 28 15 18 Q11 26 -2 25 Q-15 27 -19 21" fill="#315d38" opacity=".34"/>
+    <path d="M-15 31 Q-11 24 -4 31 L-5 36 L-12 37Z M-1 30 L4 27 L11 31 L6 36 L-1 36Z M-7 40 L0 37 L5 40 L3 45 L-5 44Z" fill="#487549" opacity=".49"/>
+    <path d="M-17 35 Q-21 42 -16 45 M-3 31l2 -1 M10 39l3 -1" stroke="#fffedb" stroke-width="2.3" fill="none" opacity=".72"/>
+    <path d="M-16 54 Q-16 45 -10 46 Q-6 49 -6 56 Q-10 58 -16 54 M-2 56 Q0 43 6 48 Q10 51 9 57 Q3 60 -2 56 M12 55 Q13 42 19 46 Q23 48 21 54 Q17 57 12 55" stroke="#704735" stroke-width="1.7" fill="#fff0c4"/>
+    ${id.endsWith("R") ? `<path d="${shape}" fill="#392939" opacity=".23"/>` : ""}`);
+}
+
 // 每片甲盾的轮廓与相邻盾片共享边界，中间的拱面更大。
 const cells = [
   "M-87 4 Q-86 -34 -64 -52 L-49 -29 L-59 6Z",
@@ -55,6 +84,8 @@ export default function shell(rig: IArt): void {
     72
   ];
 
+  limb(rig, "HR");
+  limb(rig, "FR");
   add("Belly_Plastron", lower, `<path d="${belly}" fill="url(#belly)"/>`);
   add("PlastronLight", lower, `<path d="${belly}" fill="url(#shade)" stroke="#603d31" stroke-width="3.3"/>
     <path d="M-78 23 Q-18 55 72 21 Q65 31 54 39 Q-44 62 -78 23" fill="#925339" opacity=".27"/>
@@ -86,6 +117,10 @@ export default function shell(rig: IArt): void {
     <path d="M-80 -17 Q-57 -83 -1 -86 Q34 -86 55 -63" stroke="url(#rim)" stroke-width="3.2" fill="none"/>
     <ellipse cx="-39" cy="-67" rx="11" ry="4.2" transform="rotate(-34 -39 -67)" fill="#fffadc" opacity=".8"/>
     <circle cx="-52" cy="-55" r="3.1" fill="#f5ffd3"/>`);
+
+  // 近侧腿根位于腹甲前、甲缘后，动作中不会越过甲壳边缘。
+  limb(rig, "HL");
+  limb(rig, "FL");
   add("Belly_Rim", lower, `<path d="${band}" fill="url(#belly)"/>`);
   add("RimShine", lower, `<path d="${band}" fill="url(#shade)" stroke="#624432" stroke-width="3"/>
     <path d="M-91 7 Q-36 41 89 6" fill="none" stroke="#fffdda" stroke-width="3"/>

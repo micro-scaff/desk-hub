@@ -4,14 +4,15 @@ import type {
 } from "./types.ts";
 
 /**
- * 为鸟和龟绘制圆眼、瞳仁与眼睑，底色独立供外观编辑器染色。
+ * 绘制圆眼、瞳仁与眼睑，底色独立供外观编辑器染色。
  * @param rig 当前宠物图集。
  * @param rig.add 按顺序添加图层。
+ * @param outline 深色眼罩上衬托闭眼轮廓的底线。
  * @returns {void} 无返回值。
  */
 export default function eyes({
   add
-}: IArt): void {
+}: IArt, outline = ""): void {
   const box: TBox = [
     -22,
     -24,
@@ -35,6 +36,6 @@ export default function eyes({
     <circle cx="6.6" cy="5.7" r="2.3" fill="#fffce6"/>
     <circle cx="-3.6" cy="11" r="1.4" fill="#fff8cd"/><circle cx=".8" cy="12" r=".93" fill="#fff8cd"/>
     <path d="M-8 11 Q0 18 8 11 Q0 20 -8 11" fill="#fffcdc" opacity=".7"/>`);
-    add(`Closed${side}`, box, "<path d=\"M-14 5 Q0 -8 14 5\" stroke=\"#4e2c32\" stroke-width=\"3.9\" fill=\"none\"/>");
+    add(`Closed${side}`, box, `${outline}<path d="M-14 5 Q0 -8 14 5" stroke="#4e2c32" stroke-width="3.9" fill="none"/>`);
   }
 }

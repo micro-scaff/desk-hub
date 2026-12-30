@@ -13,8 +13,9 @@ import Fallback, {
   Layered,
   thumbnail
 } from "@/shared/avatar2d";
-import schema from "@/shared/avatar/config";
+import schema from "@/modules/pets/species/config";
 
+import catalog from "../species/catalog";
 import images from "./images";
 import mesh from "./mesh";
 import StaticAvatar from "./StaticAvatar";
@@ -25,12 +26,13 @@ import type IAvatarSelection from "../contracts/IAvatarSelection";
 import styles from "./AvatarHost.module.css";
 
 interface IProps extends IAvatarProps {
+  grouped?: boolean;
   selection?: IAvatarSelection;
   image?: "avatar" | "preview";
 }
 
 function View({
-  selection, ...props
+  grouped, selection, ...props
 }: IProps): JSX.Element {
   const {
     kind, onReady, onError
@@ -48,7 +50,7 @@ function View({
   const [
     engine,
     setEngine
-  ] = useState<"pixi" | "fallback" | "image">("pixi");
+  ] = useState<"pixi" | "fallback" | "legacy" | "image">("pixi");
 
   const [
     loading,
@@ -97,8 +99,6 @@ function View({
     onError
   ]);
 
-  const Backup = kind === "cat" || kind === "dog" ? Fallback : Layered;
-
   const input = {
     ...props,
     parameters,
@@ -112,6 +112,7 @@ function View({
       aria-busy={!message && loading}>
       {!message && engine === "pixi" && (
         <PixiAvatar
+          grouped={grouped}
           {...input}
           loading={() => {
             return setLoading(true);
@@ -123,9 +124,18 @@ function View({
       )}
 
       {!message && engine === "fallback" && (
-        <Backup
+        <Layered
           {...input}
           load={mesh}
+          onError={() => {
+            setEngine(catalog[kind].skeleton === "companion" ? "legacy" : "image");
+          }} />
+      )}
+
+      {!message && engine === "legacy" && (
+        <Fallback
+          {...input}
+          kind={catalog[kind].anatomy}
           onError={() => {
             return setEngine("image");
           }} />

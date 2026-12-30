@@ -1,8 +1,8 @@
-import type kinds from "@/shared/avatar/kinds";
+import type catalog from "../species/catalog";
 
 /**
- * 物种清单同时约束养成档案的键与形象输入，改名不改变身份。
+ * 由统一目录推导宠物 ID，改名和调整动作模板不会改变存档键。
  */
-type TPetKind = typeof kinds[number];
+type TPetKind = keyof typeof catalog;
 
 export type { TPetKind as default };

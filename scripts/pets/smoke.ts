@@ -22,11 +22,13 @@ import {
   resolve
 } from "node:path";
 
-import kinds from "../../src/shared/avatar/kinds.ts";
+import kinds from "@/modules/pets/species/kinds";
+
+import petArt from "./petArt.ts";
 
 const selected = process.env.PETS_PAIR;
 
-const count = kinds.length / 2;
+const count = Math.ceil(kinds.length / 2);
 
 if (selected !== undefined && (!(/^\d+$/u).test(selected) || Number(selected) >= count)) {
   throw new RangeError(`PETS_PAIR 必须为 0 至 ${count - 1} 的组号`);
@@ -44,6 +46,9 @@ try {
     configFile: false,
     base: "./",
     publicDir: false,
+    plugins: [
+      petArt()
+    ],
     cacheDir: join(temp, "cache"),
     resolve: {
       alias: {
@@ -77,7 +82,7 @@ try {
       continue;
     }
 
-    const name = kinds.slice(pair * 2, pair * 2 + 2).join("-");
+    const name = `${kinds[pair * 2]}-${kinds[(pair * 2 + 1) % kinds.length]}`;
 
     const profile = join(temp, name);
 

@@ -1,4 +1,4 @@
-import type IAvatarProps from "@/shared/avatar/IAvatarProps";
+import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
 
 import mount from "./mount";
 import recordDraws from "./recordDraws";

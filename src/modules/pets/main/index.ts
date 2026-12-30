@@ -12,7 +12,7 @@ import {
   readData,
   writeData
 } from "@/platform/storage";
-import kinds from "@/shared/avatar/kinds";
+import kinds from "@/modules/pets/species/kinds";
 
 import type {
   IPetHome,

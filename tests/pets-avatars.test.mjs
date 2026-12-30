@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import preset from "@/shared/avatar/config/preset";
+import preset from "@/modules/pets/species/preset";
 import valid from "@/shared/avatar/config/valid";
 import markings from "@/shared/avatar2d/generation/markings";
 import poseFrame from "@/shared/avatar/poseFrame";

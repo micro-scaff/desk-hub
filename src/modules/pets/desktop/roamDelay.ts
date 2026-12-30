@@ -1,4 +1,4 @@
-import kinds from "@/shared/avatar/kinds";
+import kinds from "@/modules/pets/species/kinds";
 
 import type {
   IPet,
@@ -21,5 +21,6 @@ export default function roamDelay(kind: TPetKind, mode: IPet["roamingMode"], fir
 
   const slot = Math.floor(order / 2) + order % 2 * Math.ceil(kinds.length / 2);
 
-  return 30_000 + (first ? slot * 4000 + Math.random() * 3000 : Math.random() * 30_000);
+  // 所有首发时段均分半分钟，新增物种不会让最后一只越等越久。
+  return 30_000 + (first ? (slot + Math.random() * .8) / kinds.length : Math.random()) * 30_000;
 }

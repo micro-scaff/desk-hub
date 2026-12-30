@@ -4,7 +4,7 @@ import type {
 
 import type IAvatarProps from "@/shared/avatar/IAvatarProps";
 import poseFrame from "@/shared/avatar/poseFrame";
-import schema from "@/shared/avatar/config";
+import valid from "@/shared/avatar/config/valid";
 
 import useAvatarCanvas from "../useAvatarCanvas";
 import Painter from "./Painter";
@@ -29,9 +29,9 @@ const create: Parameters<typeof useAvatarCanvas>[1] = canvas => {
   return {
     paint: (input, delta, size) => {
       if (!painter || !last || last.parameters !== input.parameters || last.kind !== input.kind) {
-        const coat = input.parameters ?? schema.defaults(input.kind);
+        const coat = input.parameters;
 
-        if (!schema.valid(coat)) {
+        if (!valid(coat)) {
           throw new Error("外观参数无效");
         }
 

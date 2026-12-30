@@ -2,7 +2,8 @@ import type {
   TPetKind
 } from "../types";
 
-const resources = import.meta.glob<string>("../assets/*/{avatar,preview}.png", {
+const resources = import.meta.glob<string>("./*/{avatar,preview}.png", {
+  base: "../../../../.cache/pets",
   query: "?url&no-inline",
   import: "default",
   eager: true
@@ -15,5 +16,5 @@ const resources = import.meta.glob<string>("../assets/*/{avatar,preview}.png", {
  * @returns 离线图片地址。
  */
 export default function images(kind: TPetKind, type: "avatar" | "preview"): string {
-  return resources[`../assets/${kind}/${type}.png`];
+  return resources[`./${kind}/${type}.png`];
 }

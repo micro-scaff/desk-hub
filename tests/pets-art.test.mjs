@@ -1,9 +1,116 @@
 import sharp from "sharp";
 
 import assert from "node:assert/strict";
+import {
+  readFileSync
+} from "node:fs";
 import test from "node:test";
 
-import kinds from "@/shared/avatar/kinds";
+import catalog from "@/modules/pets/species/catalog";
+import preset from "@/modules/pets/species/preset";
+import petRules from "@/modules/pets/domain/petRules";
+import valid from "@/shared/avatar/config/valid";
+import kinds from "@/modules/pets/species/kinds";
+
+test("图鉴顺序、默认档案、动作节奏与头像范围均由同一份定义提供", () => {
+  assert.deepEqual(kinds, Object.keys(catalog));
+
+  for (const id of kinds) {
+    assert.match(id, /^[a-z]+(?:-[a-z]+)*$/u);
+    const pet = catalog[id];
+
+    const {
+      x, y, width
+    } = pet.portrait;
+
+    const {
+      stride, period, tempo, transitionRate = 1, rates = {}
+    } = pet.motion;
+
+    assert.ok(petRules.names[id].trim(), id);
+
+    const values = Object.values(petRules.initial[id]);
+
+    for (const value of values) {
+      assert.ok(Number.isSafeInteger(value) && value >= petRules.stats.min && value <= petRules.stats.max, id);
+    }
+
+    assert.ok([
+      petRules.roamingSpeed[id],
+      stride,
+      period,
+      tempo,
+      transitionRate,
+      ...Object.values(rates)
+    ].every(value => {
+      return Number.isFinite(value) && value > 0;
+    }), id);
+    assert.ok(width > 0 && Math.min(x, y, 256 - x, 256 - y) >= width / 2, id);
+    const coat = preset(id);
+
+    assert.deepEqual(coat, pet.palette[pet.defaultPalette]);
+    assert.notEqual(coat, pet.palette[pet.defaultPalette]);
+  }
+});
+
+test("每种宠物都有四套独立可保存的配色和中英双语动作名称", () => {
+  for (const kind of kinds) {
+    const palettes = Array.from({
+      length: 4
+    }, (_value, i) => {
+      const colors = preset(kind, i);
+
+      assert.ok(valid(colors), `${kind} 配色 ${i}`);
+
+      return JSON.stringify(colors);
+    });
+
+    assert.equal(new Set(palettes).size, 4, kind);
+  }
+
+  for (const language of [
+    "zh-CN",
+    "en-US"
+  ]) {
+    const labels = JSON.parse(readFileSync(`src/modules/pets/i18/${language}/index.json`, "utf8"));
+
+    for (const kind of kinds) {
+      const pet = catalog[kind];
+
+      const keys = [
+        kind
+      ];
+
+      if (kind !== "cat" && kind !== "dog") {
+        keys.push(`intro_${kind}`);
+      }
+
+      if (pet.skeleton !== "companion") {
+        keys.push(...pet.palette.map((_color, i) => {
+          return `palette_${kind}_${i}`;
+        }));
+      }
+
+      for (const name of Object.values(pet.regions)) {
+        if (name) {
+          keys.push(`avatarArt_${name}`);
+        }
+      }
+
+      for (const key of keys) {
+        assert.ok(labels[key]?.trim(), `${language} ${key}`);
+      }
+
+      for (const action of [
+        "move",
+        "meal",
+        "game"
+      ]) {
+        assert.ok(labels[`${action}_${kind}`]?.trim(), `${language} ${kind} ${action}`);
+      }
+    }
+  }
+});
 
 /**
  * 逐格检查透明度，容忍毛尖的微弱半透明像素。
@@ -38,7 +145,7 @@ function measure(pixels, width, size, start) {
 }
 
 async function check(file, columns = 1, minimum = 480) {
-  const input = sharp(`src/modules/pets/assets/${file}`);
+  const input = sharp(file);
 
   const {
     width, height, hasAlpha
@@ -60,11 +167,11 @@ async function check(file, columns = 1, minimum = 480) {
   }
 }
 
-test("八种宠物全身预览保留透明边距，头像允许切近但必须保留透明区域", async () => {
+test("所有宠物全身预览保留透明边距，头像允许切近但必须保留透明区域", async () => {
   await Promise.all(kinds.map(async kind => {
-    await check(`${kind}/preview.png`);
+    await check(`.cache/pets/${kind}/preview.png`);
 
-    const icon = sharp(`src/modules/pets/assets/${kind}/avatar.png`);
+    const icon = sharp(`.cache/pets/${kind}/avatar.png`);
 
     const {
       width, height, hasAlpha
@@ -83,5 +190,5 @@ test("八种宠物全身预览保留透明边距，头像允许切近但必须�
 });
 
 test("庭院的照顾图标保留三个独立透明区域", async () => {
-  await check("garden/care.webp", 3, 46);
+  await check("src/modules/pets/assets/garden/care.webp", 3, 46);
 });

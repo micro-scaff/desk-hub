@@ -3,7 +3,7 @@ import type {
 } from "electron";
 
 import watchRightClick from "@/platform/pointer/watchRightClick";
-import kinds from "@/shared/avatar/kinds";
+import kinds from "@/modules/pets/species/kinds";
 
 import careStatus from "../reminders/main/careStatus";
 

@@ -1,11 +1,11 @@
-import type TKind from "@/modules/pets/species/small/TKind";
+import type TKind from "@/modules/pets/model/TKind";
 
 import eyes from "../eyes.ts";
 import type {
   IArt
 } from "../types.ts";
 
-const snouts: Record<TKind, string> = {
+const snouts: Record<TKind<"small">, string> = {
   rabbit: "M-21 18 C-21 9 -10 4 0 6 C16 3 25 14 20 23 Q12 31 0 26 Q-12 31 -19 24Z",
   hamster: "M-25 20 Q-24 6 0 7 Q24 6 25 20 Q23 30 12 28 Q1 32 -10 28 Q-25 30 -25 20",
   "guinea-pig": "M-28 20 Q-27 4 0 4 Q28 3 28 21 Q24 33 7 30 Q0 36 -8 30 Q-25 34 -28 20",
@@ -14,24 +14,24 @@ const snouts: Record<TKind, string> = {
 
 /**
  * 绘制小宠颊红、口鼻、门牙和根部独立的细须。
- * @param kind 小宠物种。
+ * @param anatomy 造型模板。
  * @param rig 原画图层收集器。
  * @returns {void} 无返回值。
  */
-export default function face(kind: TKind, rig: IArt): void {
+export default function face(anatomy: TKind<"small">, rig: IArt): void {
   const {
     add
   } = rig;
 
-  const bunny = kind === "rabbit";
+  const bunny = anatomy === "rabbit";
 
-  const pig = kind === "guinea-pig";
+  const pig = anatomy === "guinea-pig";
 
-  const chin = kind === "chinchilla";
+  const chin = anatomy === "chinchilla";
 
   const nose = pig ? "M-9 9 Q-4 4 8 8 Q11 11 1 16 Q-8 16 -9 9" : "M-6 10 Q-8 6 -1 6 Q8 5 6 10 Q-1 18 -6 10";
 
-  const snout = snouts[kind];
+  const snout = snouts[anatomy];
 
   for (const side of [
     "L",

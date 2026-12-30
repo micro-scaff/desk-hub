@@ -1,33 +1,15 @@
-import type IAvatarProps from "@/shared/avatar/IAvatarProps";
+import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
 
-import actor from "../motion/actor";
+import actor from "../../animation/actor";
 import type createRenderer from "../renderer/createRenderer";
-import createRig from "../rig/createRig";
+import createRig from "../../model/rig/createRig";
 import acquire from "./acquire";
+import surface from "./surface";
 import schedule from "./schedule";
 
 interface IView {
   refresh: () => void;
   dispose: () => void;
-}
-
-function context(canvas: HTMLCanvasElement): WebGLRenderingContext {
-  const options: WebGLContextAttributes = {
-    alpha: true,
-    premultipliedAlpha: true,
-    antialias: false,
-    depth: false,
-    stencil: true,
-    powerPreference: "low-power"
-  };
-
-  const gl = canvas.getContext("webgl2", options) ?? canvas.getContext("webgl", options);
-
-  if (!gl) {
-    throw new Error("WebGL 不可用");
-  }
-
-  return gl;
 }
 
 /**
@@ -36,10 +18,13 @@ function context(canvas: HTMLCanvasElement): WebGLRenderingContext {
  * @param read 获取本帧输入及最新外观草稿。
  * @param loading 通知宿主等待上下文恢复。
  * @param fail 清理当前会话后请求宿主降级。
+ * @param grouped 是否共享桌面渲染器。
  * @returns 当前会话的刷新和释放方法。
  */
-export default function start(canvas: HTMLCanvasElement, read: () => IAvatarProps, loading: () => void, fail: () => void): IView {
-  const gl = context(canvas);
+export default function start(canvas: HTMLCanvasElement, read: () => IAvatarProps, loading: () => void, fail: () => void, grouped = false): IView {
+  const {
+    gl, present, clear, release
+  } = surface(canvas, grouped);
 
   const {
     kind
@@ -86,17 +71,12 @@ export default function start(canvas: HTMLCanvasElement, read: () => IAvatarProp
     disposed = true;
     window.clearTimeout(timeout);
     window.clearTimeout(restoreTimeout);
-    canvas.removeEventListener("webglcontextlost", lost);
-    canvas.removeEventListener("webglcontextrestored", init);
+    gl.canvas.removeEventListener("webglcontextlost", lost);
+    gl.canvas.removeEventListener("webglcontextrestored", init);
     stop();
     assets.release();
 
-    // 网格已同步释放，给窗口合成器留出时间提交末帧，并避开 React 开发模式下的立即复用。
-    window.setTimeout(() => {
-      if (!canvas.isConnected && !gl.isContextLost()) {
-        gl.getExtension("WEBGL_lose_context")?.loseContext();
-      }
-    }, 50);
+    release();
   }
 
   function fallback(): void {
@@ -110,6 +90,7 @@ export default function start(canvas: HTMLCanvasElement, read: () => IAvatarProp
 
   function lost(event: Event): void {
     event.preventDefault();
+    clear();
     stop();
     loading();
     window.clearTimeout(restoreTimeout);
@@ -144,14 +125,19 @@ export default function start(canvas: HTMLCanvasElement, read: () => IAvatarProp
     timeout = undefined;
     let ready: IAvatarProps | undefined;
 
-    loop = schedule(canvas, read, (input, delta) => {
+    loop = schedule(canvas, read, (input, delta, size) => {
       if (gl.isContextLost()) {
         return false;
       }
 
       try {
         rig.update(character.advance(input, delta), input.parameters, input.facing === "left");
-        pipeline.draw();
+
+        pipeline.draw(gl.canvas === canvas ? size : gl.canvas.width);
+
+        if (!gl.isContextLost()) {
+          present();
+        }
 
         if (!gl.isContextLost() && (!ready || ready.parameters !== input.parameters || (input.preview && ready.onReady !== input.onReady))) {
           ready = input;
@@ -186,8 +172,8 @@ export default function start(canvas: HTMLCanvasElement, read: () => IAvatarProp
     });
   }
 
-  canvas.addEventListener("webglcontextlost", lost);
-  canvas.addEventListener("webglcontextrestored", init);
+  gl.canvas.addEventListener("webglcontextlost", lost);
+  gl.canvas.addEventListener("webglcontextrestored", init);
   init();
 
   return {

@@ -21,6 +21,7 @@ import {
 } from "node:module";
 
 import macNative from "./scripts/mac-native";
+import petArt from "./scripts/pets/petArt";
 
 // 主进程、预加载和渲染进程共用这份映射，与 tsconfig.json 的 paths 保持一致。
 const alias = [
@@ -144,6 +145,7 @@ const config = defineConfig({
       alias
     },
     plugins: [
+      petArt(),
       react(),
       {
         name: "dev-react-refresh",

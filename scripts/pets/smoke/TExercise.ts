@@ -1,4 +1,4 @@
-import type IAvatarProps from "@/shared/avatar/IAvatarProps";
+import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
 
 type TCheck = "reduced" | "restore" | "timeout" | "slowLoad" | "slowAtlas" | "webgl1" | "initError" | "missingAtlas"
   | "brokenModel" | "noWebGL" | "noCanvas" | "release";

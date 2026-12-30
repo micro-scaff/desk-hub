@@ -6,11 +6,11 @@ import type {
   JSX
 } from "react";
 
-import schema from "@/shared/avatar/config";
+import schema from "@/modules/pets/species/config";
 
 import type IAvatarSelection from "../contracts/IAvatarSelection";
 import type IAvatarProps from "../contracts/IAvatarProps";
-import portrait from "../species/portrait";
+import catalog from "../species/catalog";
 import mesh from "./mesh";
 import images from "./images";
 import resolveConfig from "./resolveConfig";
@@ -19,7 +19,7 @@ interface IProps {
   image: "avatar" | "preview";
   kind: IAvatarProps["kind"];
   selection?: IAvatarSelection;
-  render: (source: Awaited<ReturnType<typeof mesh>>, props: IAvatarProps, crop?: typeof portrait[IAvatarProps["kind"]]) => Promise<string>;
+  render: (source: Awaited<ReturnType<typeof mesh>>, props: IAvatarProps, crop?: typeof catalog[IAvatarProps["kind"]]["portrait"]) => Promise<string>;
 }
 
 interface IThumbnail {
@@ -74,7 +74,7 @@ export default function StaticAvatar(props: IProps): JSX.Element {
         scene: "garden",
         reduced: true,
         parameters
-      }, image === "avatar" ? portrait[kind] : undefined);
+      }, image === "avatar" ? catalog[kind].portrait : undefined);
 
       if (active) {
         const result = {

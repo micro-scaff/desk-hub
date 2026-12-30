@@ -1,14 +1,36 @@
 import config from "../../../../conf/pets.json" with { type: "json" };
+import catalog from "../species/catalog";
+import kinds from "../species/kinds";
+import type TPetKind from "../types/TPetKind";
 
 const {
   actions, stages
 } = config;
+
+// 保留原配置中的按 ID 覆盖能力，未指定时采用宠物自身的默认值。
+function byKind<T>(read: (kind: TPetKind) => T, overrides: Partial<Record<TPetKind, T>>): Record<TPetKind, T> {
+  return Object.fromEntries(kinds.map(kind => {
+    return [
+      kind,
+      overrides[kind] ?? read(kind)
+    ];
+  })) as Record<TPetKind, T>;
+}
 
 /**
  * 养成结算、日常使用、档案校验和进度界面共用的配置。
  */
 const petRules = {
   ...config,
+  names: byKind(kind => {
+    return catalog[kind].name;
+  }, config.names),
+  initial: byKind(kind => {
+    return catalog[kind].initial;
+  }, config.initial),
+  roamingSpeed: byKind(kind => {
+    return catalog[kind].speed;
+  }, config.roamingSpeed),
   growing: stages[1].minXp,
   adult: stages[2].minXp,
   activeDays: stages[2].minActiveDays,

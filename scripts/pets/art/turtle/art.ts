@@ -1,10 +1,10 @@
+import shadow from "../shadow.ts";
 import type {
   IArt,
   TBox
 } from "../types.ts";
 import head from "./head.ts";
 import shell from "./shell.ts";
-import limb from "./limb.ts";
 
 function leaves({
   add
@@ -28,12 +28,7 @@ function leaves({
 function ball({
   add
 }: IArt): void {
-  add("BallShadow", [
-    -24,
-    -6,
-    48,
-    12
-  ], "<ellipse rx=\"22\" ry=\"5\" fill=\"url(#shadow)\"/>");
+  shadow(add, "BallShadow", 22, 5, 2);
   add("Ball", [
     -22,
     -22,
@@ -55,12 +50,7 @@ export default function art(rig: IArt): void {
     add
   } = rig;
 
-  add("Shadow", [
-    -113,
-    -15,
-    226,
-    30
-  ], "<ellipse rx=\"111\" ry=\"13\" fill=\"url(#shadow)\"/>");
+  shadow(add, "Shadow", 111, 13, 2, 2);
   const tail = "M3 -9 Q-20 -6 -36 -14 Q-32 6 -4 10Z";
 
   const box: TBox = [
@@ -73,13 +63,6 @@ export default function art(rig: IArt): void {
   add("Base_Tail", box, `<path d="${tail}" fill="url(#base)"/>`);
   add("TailLine", box, `<path d="${tail}" stroke="#51402e" stroke-width="3" fill="url(#shade)"/>`);
 
-  for (const foot of [
-    "HR",
-    "FR"
-  ]) {
-    limb(rig, foot);
-  }
-
   shell(rig);
   add("Opening", [
     -53,
@@ -87,13 +70,6 @@ export default function art(rig: IArt): void {
     106,
     62
   ], "<ellipse rx=\"49\" ry=\"27\" cy=\"0\" fill=\"#4b392e\" stroke=\"#a7774d\" stroke-width=\"2.4\"/>");
-
-  for (const foot of [
-    "HL",
-    "FL"
-  ]) {
-    limb(rig, foot);
-  }
 
   head(rig);
   leaves(rig);

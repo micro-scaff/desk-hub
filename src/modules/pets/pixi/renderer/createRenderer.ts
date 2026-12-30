@@ -1,20 +1,20 @@
 import {
-  Container,
-  WebGLRenderer
+  Container
 } from "pixi.js";
 
 // 使用 Pixi 提供的静态同步函数，遵循应用对动态代码执行的限制。
 import "pixi.js/unsafe-eval";
 
+import device from "./device";
 import createMesh from "./createMesh";
 
 interface IRenderer {
-  draw: () => void;
+  draw: (size: number) => void;
   dispose: () => void;
 }
 
 /**
- * 在宿主提供的透明窗口上初始化独立的 Pixi 网格渲染器。
+ * 在宿主提供的透明窗口上初始化独立的 Pixi 网格。
  * @param gl 宿主已探测且负责恢复的 WebGL 上下文。
  * @param texture 供同一物种的视图共享的本地图集。
  * @param vertices 由动作控制器原位更新的顶点。
@@ -36,9 +36,6 @@ export default async function createRenderer(
   }
 
   gl.deleteProgram(probe);
-  const canvas = gl.canvas as HTMLCanvasElement;
-
-  const renderer = new WebGLRenderer();
 
   const stage = new Container();
 
@@ -49,7 +46,13 @@ export default async function createRenderer(
   const buffer = mesh.geometry.getBuffer("aPosition");
 
   stage.addChild(mesh);
-  let program: WebGLProgram | undefined;
+  const {
+    shared, release
+  } = device(gl);
+
+  const {
+    renderer
+  } = shared;
 
   let disposed = false;
 
@@ -72,37 +75,16 @@ export default async function createRenderer(
     });
     geometry.destroy(true);
 
-    // Pixi 默认依靠丢失上下文回收程序。此处仅释放当前会话，保留宿主的恢复控制权。
-    if (program) {
-      gl.deleteProgram(program);
-    }
-
-    if (renderer.context) {
-      renderer.context.extensions.loseContext = undefined;
-    }
-
-    renderer.destroy();
+    release();
   };
 
   try {
-    await renderer.init({
-      canvas,
-
-      // Pixi 的类型只标注了 WebGL 2，运行时会根据传入的上下文识别两个版本。
-      context: gl as WebGL2RenderingContext,
-      width: canvas.width,
-      height: canvas.height,
-      resolution: 1,
-      backgroundAlpha: 0,
-      skipExtensionImports: true,
-      gcActive: false
-    });
-
-    // 资源按视图释放，静态姿态无需另起定时回收任务。
-    renderer.scheduler.destroy();
-    ({
+    await shared.ready;
+    const {
       program
-    } = renderer.shader._getProgramData(shader.glProgram));
+    } = renderer.shader._getProgramData(shader.glProgram);
+
+    shared.programs.add(program);
     renderer.texture.bind(mesh.texture, 0);
 
     // 限制小头像的采样范围，防止相邻部件在高层级纹理中混色。
@@ -123,13 +105,13 @@ export default async function createRenderer(
 
   let first = true;
 
-  const draw = (): void => {
+  const draw = (size: number): void => {
     if (disposed) {
       return;
     }
 
-    if (renderer.width !== canvas.width || renderer.height !== canvas.height) {
-      renderer.resize(canvas.width, canvas.height);
+    if (renderer.width !== size || renderer.height !== size) {
+      renderer.resize(size, size);
     }
 
     buffer.update();

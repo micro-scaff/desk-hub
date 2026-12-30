@@ -11,13 +11,18 @@ import {
 
 import AvatarHost from "@/modules/pets/integration/AvatarHost";
 import type IAvatarSelection from "@/modules/pets/contracts/IAvatarSelection";
-import type IAvatarProps from "@/shared/avatar/IAvatarProps";
-import schema from "@/shared/avatar/config";
-import species from "@/shared/avatar/kinds";
+import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
+import schema from "@/modules/pets/species/config";
+import species from "@/modules/pets/species/kinds";
 
 const offset = 2 * Number(new URLSearchParams(location.search).get("pair"));
 
+// 奇数个物种时，最后一只与第一只配对，仍然验证双宠并行和分别释放。
 const kinds = species.slice(offset, offset + 2);
+
+if (kinds.length === 1) {
+  kinds.push(species[0]);
+}
 
 if (kinds.length !== 2) {
   throw new Error("测试页需要两个有效物种");

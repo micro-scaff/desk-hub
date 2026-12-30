@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import t from "@/i18";
-import kinds from "@/shared/avatar/kinds";
+import kinds from "@/modules/pets/species/kinds";
 
 import type {
   IPetHome,

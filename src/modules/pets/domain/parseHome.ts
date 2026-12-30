@@ -1,7 +1,7 @@
 /**
  * 首次使用时初始化猫狗档案，已有存档需完整通过校验后才能结算。
  */
-import kinds from "@/shared/avatar/kinds";
+import kinds from "@/modules/pets/species/kinds";
 
 import type {
   IPet,

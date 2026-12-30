@@ -3,7 +3,7 @@ import {
 } from "react";
 
 import t from "@/i18";
-import schema from "@/shared/avatar/config";
+import schema from "@/modules/pets/species/config";
 
 import type {
   TPetKind

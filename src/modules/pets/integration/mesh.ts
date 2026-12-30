@@ -1,4 +1,4 @@
-import type IAvatarProps from "@/shared/avatar/IAvatarProps";
+import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
 
 interface IMesh {
   texture: string;
@@ -8,11 +8,13 @@ interface IMesh {
 }
 
 // 备用清单编入独立模块。即使主渲染器取不到外部 JSON 也能打开静态头像和降级动画。
-const manifests = import.meta.glob("../assets/*/atlas.json", {
+const manifests = import.meta.glob("./*/atlas.json", {
+  base: "../../../../.cache/pets",
   import: "default"
 });
 
-const textures = import.meta.glob<string>("../assets/*/fallback.webp", {
+const textures = import.meta.glob<string>("./*/fallback.webp", {
+  base: "../../../../.cache/pets",
   query: "?url&no-inline",
   import: "default",
   eager: true
@@ -24,7 +26,7 @@ const textures = import.meta.glob<string>("../assets/*/fallback.webp", {
  * @returns 轻量图集、网格缓冲区和独立动作时钟。
  */
 export default async function mesh(kind: IAvatarProps["kind"]): Promise<IMesh> {
-  const path = `../assets/${kind}/`;
+  const path = `./${kind}/`;
 
   const [
     atlas,
@@ -36,8 +38,8 @@ export default async function mesh(kind: IAvatarProps["kind"]): Promise<IMesh> {
     }
   ] = await Promise.all([
     manifests[`${path}atlas.json`](),
-    import("../pixi/rig/createRig"),
-    import("../pixi/motion/actor")
+    import("../model/rig/createRig"),
+    import("../animation/actor")
   ]);
 
   const rig = createRig(kind, atlas);

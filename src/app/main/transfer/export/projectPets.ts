@@ -1,7 +1,7 @@
 import type {
   IPetHome
 } from "@/modules/pets/types";
-import kinds from "@/shared/avatar/kinds";
+import kinds from "@/modules/pets/species/kinds";
 
 import pickFields from "./pickFields";
 import projectAvatar from "./projectAvatar";

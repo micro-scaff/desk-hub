@@ -7,7 +7,7 @@ import {
 } from "node:module";
 import test from "node:test";
 
-import kinds from "@/shared/avatar/kinds";
+import kinds from "@/modules/pets/species/kinds";
 
 import petAvatar from "./helpers/petAvatar.mjs";
 import configureMacPanel, {

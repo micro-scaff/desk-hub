@@ -6,11 +6,11 @@ import t from "@/i18";
 import {
   Select
 } from "@/shared/components";
-import schema from "@/shared/avatar/config";
+import schema from "@/modules/pets/species/config";
 
 import type ICoatEditorProps from "./ICoatEditorProps";
 import Presets from "./Presets";
-import region from "./region";
+import catalog from "../../species/catalog";
 import styles from "./CoatEditor.module.css";
 
 const fields = [
@@ -40,6 +40,14 @@ export default function CoatEditor({
 }: ICoatEditorProps): JSX.Element {
   const coat = schema.valid(parameters) ? parameters : schema.defaults(kind);
 
+  const {
+    regions
+  } = catalog[kind];
+
+  const region = (key: keyof typeof regions): string => {
+    return t(`pets:avatarArt_${regions[key] ?? key}`);
+  };
+
   const apply = (patch: Partial<typeof coat>): void => {
     change({
       ...coat,
@@ -55,13 +63,13 @@ export default function CoatEditor({
 
       <div className={styles.grid}>
         {fields.map(key => {
-          if (kind === "turtle" && key === "nose") {
+          if (regions[key] === false) {
             return null;
           }
 
           return (
             <label key={key}>
-              {region(kind, key)}
+              {region(key)}
 
               <input
                 type="color"
@@ -76,11 +84,11 @@ export default function CoatEditor({
         })}
 
         {areas.map(key => {
-          if (key === "tip" && (kind === "hamster" || kind === "guinea-pig")) {
+          if (regions[key] === false) {
             return null;
           }
 
-          const name = region(kind, key);
+          const name = region(key);
 
           return (
             <div key={key}>
@@ -171,9 +179,9 @@ export default function CoatEditor({
         </>
       )}
 
-      {kind !== "turtle" && (
+      {regions.fluffy !== false && (
         <label className={styles.row}>
-          {region(kind, "fluffy")}
+          {region("fluffy")}
 
           <input
             type="checkbox"

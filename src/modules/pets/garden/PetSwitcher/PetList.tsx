@@ -8,8 +8,9 @@ import {
 } from "lucide-react";
 
 import t from "@/i18";
-import kinds from "@/shared/avatar/kinds";
+import kinds from "@/modules/pets/species/kinds";
 
+import catalog from "../../species/catalog";
 import type {
   IPetHome,
   TPetKind
@@ -18,7 +19,33 @@ import {
   getGrowth
 } from "../../domain";
 import AvatarHost from "../../integration/AvatarHost";
-import styles from "./PetSwitcher.module.css";
+import styles from "./PetList.module.css";
+
+function navigate(event: React.KeyboardEvent<HTMLDivElement>): void {
+  const grid = event.currentTarget;
+
+  const entries = [
+    ...grid.querySelectorAll("button")
+  ];
+
+  const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+
+  const index = entries.indexOf(document.activeElement as HTMLButtonElement);
+
+  const positions: Record<string, number> = {
+    Home: 0,
+    End: entries.length - 1,
+    ArrowLeft: index - 1,
+    ArrowRight: index + 1,
+    ArrowUp: index - columns,
+    ArrowDown: index + columns
+  };
+
+  if (index !== -1 && Object.hasOwn(positions, event.key)) {
+    event.preventDefault();
+    entries[positions[event.key]]?.focus();
+  }
+}
 
 interface IProps {
   home: IPetHome;
@@ -42,7 +69,10 @@ export default function PetList({
   home, kind, busy, choose, meet
 }: IProps): JSX.Element {
   return (
-    <div className={styles.grid}>
+    <div
+      data-collection=""
+      className={styles.grid}
+      onKeyDown={navigate}>
       {kinds.map(id => {
         const pet = home[id];
 
@@ -54,6 +84,7 @@ export default function PetList({
             key={id}
             disabled={busy}
             data-kind={id}
+            data-theme={catalog[id].theme}
             className={styles.card}
             aria-pressed={kind === id}
             onClick={() => {

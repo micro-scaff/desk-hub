@@ -1,4 +1,4 @@
-import type IAvatarProps from "@/shared/avatar/IAvatarProps";
+import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
 
 import assert from "./assert";
 import checks from "./checks";

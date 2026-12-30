@@ -26,36 +26,9 @@
     "displaySeconds": 10,
     "snoozeMinutes": 10
   },
-  "names": {
-    "cat": "奶糖",
-    "dog": "布丁",
-    "rabbit": "糯米",
-    "hamster": "豆豆",
-    "guinea-pig": "芋圆",
-    "chinchilla": "云朵",
-    "parrot": "青柠",
-    "turtle": "慢慢"
-  },
-  "roamingSpeed": {
-    "cat": 1,
-    "dog": 1,
-    "rabbit": 1.12,
-    "hamster": 1.08,
-    "guinea-pig": 0.8,
-    "chinchilla": 1.04,
-    "parrot": 1.18,
-    "turtle": 0.38
-  },
-  "initial": {
-    "cat": { "fullness": 68, "mood": 82, "energy": 74 },
-    "dog": { "fullness": 74, "mood": 76, "energy": 66 },
-    "rabbit": { "fullness": 72, "mood": 78, "energy": 82 },
-    "hamster": { "fullness": 65, "mood": 84, "energy": 80 },
-    "guinea-pig": { "fullness": 70, "mood": 80, "energy": 76 },
-    "chinchilla": { "fullness": 74, "mood": 86, "energy": 78 },
-    "parrot": { "fullness": 72, "mood": 88, "energy": 80 },
-    "turtle": { "fullness": 76, "mood": 76, "energy": 68 }
-  },
+  "names": {},
+  "roamingSpeed": {},
+  "initial": {},
   "stats": {
     "min": 0,
     "max": 100,
