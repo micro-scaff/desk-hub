@@ -33,17 +33,25 @@ type TSection = ComponentProps<typeof SettingsNav>["section"];
 interface IPreferencesProps {
   prefs: ISettings;
   onBack?: () => void;
+  onReplayGuide: () => void;
   release?: ComponentProps<typeof About>["release"];
   initialSection?: "general" | "tools";
 }
 
-export default function Preferences({
-  prefs, onBack, initialSection, release
-}: IPreferencesProps): React.JSX.Element {
+/**
+ * 组合设置分区和应用层提供的导航操作。
+ * @param props 当前设置、初始分区、更新信息及导航与引导回调。
+ * @returns 设置页面。
+ */
+export default function Preferences(props: IPreferencesProps): React.JSX.Element {
+  const {
+    prefs, onBack, onReplayGuide, initialSection, release
+  } = props;
+
   const [
     section,
     setSection
-  ] = useState<TSection>(onBack ? initialSection ?? "appearance" : "tools");
+  ] = useState<TSection>(initialSection ?? (onBack ? "appearance" : "tools"));
 
   const [
     error,
@@ -162,6 +170,7 @@ export default function Preferences({
           {section === "about" && (
             <About
               release={release}
+              onReplayGuide={onReplayGuide}
               autoCheck={prefs.autoCheckUpdates}
               busy={busy}
               save={save} />

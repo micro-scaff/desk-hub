@@ -6,6 +6,7 @@ import {
 } from "electron";
 
 import prepareLanguage from "@/i18/main";
+import registerHomePresentation from "@/app/onboarding/main";
 import registerCalendar from "@/modules/calendar/main";
 import {
   registerPets
@@ -106,6 +107,7 @@ function initializeApp(): void {
       return settings.getSettings().closeToTray;
     });
     main.webContents.ipc.handle("settings:favorites", settings.saveFavorites);
+    const presenting = registerHomePresentation(main, import.meta.env.DEV);
 
     setAutoCheck = registerUpdater(main, settings.getSettings().autoCheckUpdates);
     registerCalendar(main);
@@ -161,7 +163,7 @@ function initializeApp(): void {
     });
 
     async function capture(fromTray = false): Promise<void> {
-      if (!settings.getSettings().enabled.screenshot) {
+      if (!settings.getSettings().enabled.screenshot || presenting()) {
         return;
       }
 

@@ -6,7 +6,9 @@ import type {
   TToolId
 } from "@/shared/contracts/tools";
 
-/** Sidebar 的组件参数。 */
+/**
+ * 侧栏所需的工具配置、导航、引导重播和面板控制参数。
+ */
 interface ISidebarProps {
   visible: TToolId[];
   prefs: ISettings;
@@ -14,6 +16,7 @@ interface ISidebarProps {
   update: boolean;
   page: TPage;
   navigate: (page: TPage, section?: "tools") => void;
+  onReplay: () => void;
   expanded: boolean;
   setExpanded: (expanded: boolean) => void;
 }

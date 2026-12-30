@@ -11,20 +11,21 @@ import {
 } from "lucide-react";
 
 import t from "@/i18";
+import GuideDialog from "@/app/onboarding/renderer/GuideDialog";
+import useHomePresentation from "@/app/onboarding/renderer/useHomePresentation";
 import type {
   IUpdateInfo
 } from "@/app/main/updater";
 import type {
   ISettings
 } from "@/settings/schema";
-import type {
-  TPage
-} from "@/shared/contracts/tools";
 
+import useImportedVersions from "../../hooks/useImportedVersions";
 import {
   renderTool
 } from "../../../registry/tools";
 import Sidebar from "../Sidebar/Sidebar";
+import useMainShortcuts from "../../hooks/useMainShortcuts";
 import {
   useToolNavigation
 } from "../../hooks/useToolNavigation";
@@ -42,9 +43,17 @@ const loading = (
   </div>
 );
 
-export default function App({
-  prefs
-}: { prefs: ISettings }): React.JSX.Element {
+/**
+ * 装配主窗口导航、工具页面和首页展示。
+ * @param props 主窗口参数。
+ * @param props.prefs 当前应用设置。
+ * @returns 主窗口内容。
+ */
+export default function App(props: { prefs: ISettings }): React.JSX.Element {
+  const {
+    prefs
+  } = props;
+
   const {
     page, settings, backTarget, opened, visible, image, navigate, extract, expanded, setExpanded
   } = useToolNavigation(prefs.enabled);
@@ -58,50 +67,21 @@ export default function App({
     return window.deskHub.onUpdate(setRelease);
   }, []);
 
-  const [
-    versions,
-    setVersions
-  ] = useState<Partial<Record<TPage, number>>>({});
+  const versions = useImportedVersions();
 
-  useEffect(() => {
+  const guide = useHomePresentation(page === visible.at(0));
 
-    // 只重新加载导入的工具，其他已打开页面的预览与编辑状态保持不变。
-    return window.deskHub.onImported(keys => {
-      setVersions(previous => {
-        const next = {
-          ...previous
-        };
+  const shortcuts = useMainShortcuts(prefs);
 
-        for (const key of keys) {
-          next[key] = (next[key] ?? 0) + 1;
-        }
+  function replayGuide(): void {
+    guide.request("replay");
+  }
 
-        return next;
-      });
-    });
-  }, []);
+  function openGeneral(): void {
+    navigate("settings", "general");
+  }
 
-  const [
-    warning,
-    setWarning
-  ] = useState("");
-
-  useEffect(() => {
-    let current = true;
-
-    void window.deskHub.shortcutAvailable().then(available => {
-      if (current) {
-        setWarning(available ? "" : "截图快捷键已被占用");
-      }
-    });
-
-    return () => {
-      current = false;
-    };
-  }, [
-    prefs.enabled.screenshot,
-    prefs.shortcut
-  ]);
+  const warning = guide.failed || (shortcuts.warning && page !== "settings");
 
   return (
     <div
@@ -112,9 +92,8 @@ export default function App({
         prefs={prefs}
         expanded={expanded}
         setExpanded={setExpanded}
-        alternateSearch={
-          prefs.enabled.screenshot && prefs.shortcut === (window.deskHub.mac ? "Command+K" : "Control+K")
-        }
+        alternateSearch={shortcuts.alternateSearch}
+        onReplay={replayGuide}
         visible={visible}
         page={page}
         navigate={navigate} />
@@ -139,9 +118,7 @@ export default function App({
                       active: page === id,
                       tasksEnabled: prefs.enabled.tasks,
                       shortcut: prefs.shortcut,
-                      onSettings: () => {
-                        return navigate("settings", "general");
-                      },
+                      onSettings: openGeneral,
                       onExtractText: prefs.enabled.ocr ? extract : undefined,
                       incoming: image
                     })}
@@ -157,6 +134,7 @@ export default function App({
               initialSection={settings?.section}
               release={release}
               prefs={prefs}
+              onReplayGuide={replayGuide}
               onBack={
                 backTarget
                   ? () => {
@@ -168,26 +146,38 @@ export default function App({
         )}
       </main>
 
-      {warning && page !== "settings" && (
+      {guide.content && (
+        <GuideDialog
+          content={guide.content}
+          prefs={prefs}
+          available={shortcuts.available}
+          alternateSearch={shortcuts.alternateSearch}
+          onDismiss={guide.dismiss}
+          onSettings={openGeneral} />
+      )}
+
+      {warning && !guide.content && (
         <div
           className={styles.warning}
           inert={expanded}
           role="alert">
           <CircleAlert size={17} />
-          {warning}
+          {t(guide.failed ? "onboarding:loadFailed" : "common:shortcutIsInUseOrUnsupportedChooseAnother")}
 
           <button
             onClick={() => {
-              navigate("settings", "general");
+              if (guide.failed) {
+                guide.request(guide.failed);
+              } else {
+                openGeneral();
+              }
             }}>
-            {t("common:openSettings")}
+            {t(guide.failed ? "onboarding:retry" : "common:openSettings")}
           </button>
 
           <button
             aria-label={t("common:dismissNotice")}
-            onClick={() => {
-              return setWarning("");
-            }}>
+            onClick={(guide.failed ? guide : shortcuts).dismiss}>
             <X size={16} />
           </button>
         </div>

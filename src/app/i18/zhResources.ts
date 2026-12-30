@@ -2,6 +2,8 @@ import idCheckMessages from "../../modules/id-check/i18/zh-CN/index.json" with {
 import textMaskMessages from "../../modules/text-mask/i18/zh-CN/index.json" with { type: "json" };
 import textExtractMessages from "../../modules/text-extract/i18/zh-CN/index.json" with { type: "json" };
 import textCleanMessages from "../../modules/text-clean/i18/zh-CN/index.json" with { type: "json" };
+import onboarding from "../../i18/locales/zh-CN/onboarding.json" with { type: "json" };
+import guideKeys from "../../i18/locales/zh-CN/guideKeys.json" with { type: "json" };
 import menuMessages from "../../i18/locales/zh-CN/menu.json" with { type: "json" };
 import commonMessages from "../../i18/locales/zh-CN/common.json" with { type: "json" };
 import toolsMessages from "../../i18/locales/zh-CN/tools.json" with { type: "json" };
@@ -36,6 +38,8 @@ const zhResources = {
   "text-mask": textMaskMessages,
   "text-extract": textExtractMessages,
   "text-clean": textCleanMessages,
+  onboarding,
+  guideKeys,
   "menu": menuMessages,
   "common": commonMessages,
   "tools": toolsMessages,

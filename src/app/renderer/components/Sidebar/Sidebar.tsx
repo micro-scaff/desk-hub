@@ -25,16 +25,17 @@ import useSidebarFocus from "./useSidebarFocus";
 import styles from "./Sidebar.module.css";
 import tooltip from "./Tooltip.module.css";
 
-export default function Sidebar({
-  visible,
-  prefs,
-  page,
-  navigate,
-  alternateSearch,
-  update,
-  expanded,
-  setExpanded
-}: ISidebarProps): React.JSX.Element {
+/**
+ * 组合首页入口、工具搜索、收藏和设置导航。
+ * @param props 侧栏配置和交互回调。
+ * @returns 主窗口侧栏。
+ */
+export default function Sidebar(props: ISidebarProps): React.JSX.Element {
+  const {
+    visible, prefs, page, navigate, onReplay,
+    alternateSearch, update, expanded, setExpanded
+  } = props;
+
   const ref = useRef<HTMLElement>(null);
 
   const {
@@ -70,9 +71,11 @@ export default function Sidebar({
       aria-label={t("common:toolNavigation")}
       data-expanded={expanded}
       data-mac={window.deskHub.mac}>
-      <Brand onHome={home ? () => {
-        return navigate(home);
-      } : undefined} />
+      <Brand
+        home={home}
+        page={page}
+        navigate={navigate}
+        onReplay={onReplay} />
 
       <button
         type="button"

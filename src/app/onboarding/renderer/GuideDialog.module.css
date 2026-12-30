@@ -1,0 +1,140 @@
+.dialog {
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  width: min(678px, calc(100vw - 40px));
+  height: min(550px, calc(100vh - 48px));
+  overflow: hidden;
+  color: var(--text);
+  -webkit-app-region: no-drag;
+}
+
+.dialog[data-error="true"] {
+  height: min(598px, calc(100vh - 48px));
+}
+
+.reader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.header,
+.footer,
+.error {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.header {
+  padding: 14px 18px 10px 28px;
+  font-weight: 600;
+}
+
+.header > svg {
+  color: var(--accent-text);
+}
+
+.header span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.header button,
+.skip,
+.error button {
+  display: grid;
+  padding: 0 10px;
+  border-radius: var(--control-radius);
+  min-height: 36px;
+  color: var(--muted);
+  place-items: center;
+}
+
+.header button {
+  margin-left: auto;
+  padding: 0;
+  width: 36px;
+}
+
+.footer {
+  justify-content: flex-end;
+  position: relative;
+  padding: 16px 28px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.skip {
+  margin-right: auto;
+  margin-left: -10px;
+}
+
+.progress {
+  display: flex;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 7px;
+}
+
+.progress span {
+  border-radius: 6px;
+  background: var(--control-border);
+  width: 7px;
+  height: 7px;
+}
+
+.progress [data-current="true"] {
+  background: var(--accent-text);
+  width: 20px;
+}
+
+.progress span:only-child {
+  display: none;
+}
+
+.error {
+  margin: 0 28px 12px;
+  padding: 0 8px 0 12px;
+  border-radius: var(--control-radius);
+  background: var(--bg);
+  font-size: 13px;
+  color: var(--danger);
+}
+
+.error button {
+  margin-left: auto;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--accent-text);
+}
+
+.footer button:last-child {
+  min-width: 96px;
+}
+
+.header button:hover:enabled,
+.skip:hover:enabled,
+.error button:hover:enabled {
+  background: var(--hover);
+  color: var(--text);
+}
+
+@media (width <= 620px) {
+  .progress {
+    display: none;
+  }
+}

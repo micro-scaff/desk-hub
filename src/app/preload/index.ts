@@ -8,6 +8,7 @@ import type {
 } from "electron";
 
 import calendarHolidays from "@/modules/calendar/preload";
+import homePresentation from "@/app/onboarding/preload";
 import type {
   INote
 } from "@/modules/notes/types";
@@ -63,6 +64,7 @@ function listen<T>(channel: string, callback: (value: T) => void): () => void {
 }
 
 const deskHub = {
+  homePresentation,
   toolCompleted: (): void => {
     ipcRenderer.send("tool:completed");
   },
