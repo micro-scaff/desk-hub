@@ -9,13 +9,18 @@ function eye({
 
   const x = s * (dog ? 29 : 31);
 
+  const far = !dog && s > 0;
+
   bone(parent, "Face", [
-    "ParamAngleX"
+    "ParamAngleX",
+    ...far ? [
+      "ParamRun"
+    ] : []
   ], p => {
     return {
-      x: x - s * 4 * Math.abs(p.ParamAngleX),
+      x: x - s * 4 * Math.abs(p.ParamAngleX) - (far ? 6 * p.ParamRun : 0),
       y: 0,
-      scale: 1 - 0.12 * Math.max(0, p.ParamAngleX * s)
+      scale: 1 - 0.12 * Math.max(0, p.ParamAngleX * s) - (far ? 0.09 * p.ParamRun : 0)
     };
   });
   const opts = {
@@ -275,11 +280,12 @@ export default function face(rig) {
             parent,
             params: [
               "ParamAngleX",
-              "ParamBreath"
+              "ParamBreath",
+              "ParamRun"
             ],
             warp: (x, y, p) => {
               return [
-                s * x * (1 - 0.16 * p.ParamAngleX * s),
+                s * x * (1 - 0.16 * p.ParamAngleX * s - (s > 0 ? 0.19 : 0.07) * p.ParamRun),
                 y + 0.04 * (x - 38) * p.ParamBreath
               ];
             }

@@ -84,7 +84,7 @@
 
 ### 外观与动画
 
-庭院、头像、桌面和编辑预览统一由 [AvatarHost](integration/AvatarHost.tsx) 选择渲染器。每个实例优先加载 Live2D，加载中显示默认 PNG。WebGL 不可用、初始化失败或上下文恢复超时时改用 Canvas 2D，仍失败则保留 PNG。两套动画不会同时运行。
+庭院、头像、桌面和编辑预览统一由 [AvatarHost](integration/AvatarHost.tsx) 选择渲染器。加载期间保留透明画布，首帧直接显示当前外观。WebGL 不可用、初始化失败或上下文恢复超时时改用 Canvas 2D。仅当两种渲染器都失败或外观配置无效时才显示默认 PNG。两套动画不会同时运行。
 
 外观沿用 `avatar.configs.procedural2d`，缺少配置时使用物种预设。`avatar.active` 固定为 `procedural2d`，仅用于兼容旧档和 Excel。渲染器选择只在当前实例生效。
 
@@ -94,7 +94,8 @@
 | [花色编辑器](garden/CoatEditor/CoatEditor.tsx) · [草稿](integration/useAvatarDraft.ts) · [版本校验](integration/resolveConfig.ts)         | 管理预设、局部配色、斑纹和保存                         |
 | [共用外观规则](../../shared/avatar/config/index.ts) · [姿态](../../shared/avatar/poseFrame.ts) · [步态](../../shared/avatar/walkCycle.ts) | 提供可独立校验的外观参数和四足节律                     |
 | [LiveAvatar](live2d/LiveAvatar.tsx) · [运行时](live2d/runtime/)                                                                           | 延迟加载、资源复用、上下文恢复、帧率调节和释放         |
-| [外观](live2d/appearance/palette.ts) · [动作](live2d/motion/actor.ts) · [绘制](live2d/renderer/createRenderer.ts)                         | 绑定染色区、驱动骨骼和表情、合并网格绘制               |
+| [框架](live2d/framework/open.ts) · [模型](live2d/model/PetModel.ts)                                                                       | 管理窗口内的框架生命周期，按实例加载动作、表情和物理   |
+| [外观](live2d/appearance/palette.ts) · [动作](live2d/motion/actor.ts) · [绘制](live2d/renderer/createRenderer.ts)                         | 绑定染色区、同步步态，选择官方或兼容绘制路径           |
 | [Canvas 2D](../../shared/avatar2d/index.ts)                                                                                               | 独立封装二维绘制、生成和帧循环，通过同一份输入接管显示 |
 
 ### 提醒系统
@@ -114,14 +115,15 @@
 
 - [庭院背景](assets/garden/garden.webp)和[照顾图标](assets/garden/care.webp)由庭院组件使用。
 - [猫咪](assets/live2d/cat/)和[狗狗](assets/live2d/dog/)各自包含模型清单、MOC3、纹理图集、七个动作、表情和物理配置。修改[分层原画或动作](../../../scripts/pets/live2d/)后，在仓库根目录执行 `node --import ./tests/register.mjs scripts/pets/live2d/generate.mjs`，会同时重建两套模型和[默认 PNG](assets/2D/)。
-- [Mochi2D](https://github.com/waifucave/Mochi2D) 是非官方的 MIT 开源实现。根目录通过 `file:vendor/mochi2d` 引用[本地包](../../../vendor/mochi2d/package.json)，执行 `npm ci` 时随项目安装。应用、模型脚本和测试统一从 `mochi2d` 导入。
-- 仅重建运行库时需将上游仓库切到本地包 `gitHead` 指定的提交，保持上游工作区干净，再在本项目根目录执行 `node scripts/pets/live2d/vendor.mjs /path/to/Mochi2D`。
+- 应用使用 [Cubism SDK for Web 5-r.6](../../../vendor/cubism/)，Core、Framework 和着色器随仓库提供。构建和测试无需访问下载目录。版本、源码改动及发布注意事项见[架构设计](../../../docs/桌面宠物架构设计.md#cubism-源码与构建)。
+- [Mochi2D](https://github.com/waifucave/Mochi2D) 仅用于离线生成模型、预览图和生成器测试。更新[开发依赖](../../../vendor/mochi2d/package.json)时需将其上游仓库切到 `gitHead` 指定的提交，保持上游工作区干净，再在本项目根目录执行 `node scripts/pets/live2d/vendor.mjs /path/to/Mochi2D`。
 
 ## 修改后如何验证
 
-在仓库根目录运行。`smoke.mjs` 使用临时配置和隐藏的 Electron 透明窗口，检查离线加载、双宠、减少动态、WebGL 1、故障降级与资源释放。可传入截图目录，省略时会打印临时目录路径。查看 `poses.png`，对照七种动作的左右朝向。
+在仓库根目录运行。单独运行 Node 测试前先编译框架，`npm test` 和 `npm run typecheck` 会自动完成此步骤。`smoke.mjs` 使用临时配置和隐藏的 Electron 透明窗口，检查双宠、减少动态、着色器延迟与缺失、WebGL 1、故障降级和资源释放。可传入截图目录，省略时会打印临时目录路径。查看 `poses.png`，对照七种动作的左右朝向。
 
 ```sh
+npm run build:cubism
 node --import ./tests/register.mjs --test "tests/pets-*.test.mjs"
 node scripts/pets/smoke.mjs
 npm test

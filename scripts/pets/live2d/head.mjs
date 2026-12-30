@@ -38,7 +38,10 @@ function ear({
     params: [
       key,
       "ParamSpring",
-      "ParamAngleX"
+      "ParamAngleX",
+      ...dog ? [] : [
+        "ParamRun"
+      ]
     ],
     columns: 4,
     rows: 6,
@@ -48,8 +51,8 @@ function ear({
       const a = 0.26 * p[key] + 0.11 * p.ParamSpring;
 
       return [
-        s * (x + f * a * 39) + p.ParamAngleX * 5,
-        y + f * (x - 43) * a * (dog ? -1 : 1)
+        s * (x + f * a * 39) + p.ParamAngleX * 5 + (dog ? 0 : (s > 0 ? -9 : 15) * p.ParamRun),
+        y + f * (x - 43) * a * (dog ? -1 : 1) + (!dog && s > 0 ? 6 * p.ParamRun : 0)
       ];
     }
   };

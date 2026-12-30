@@ -6,20 +6,55 @@ const resources = new Map();
 const probe = {
   mode: "normal",
   frames: 0,
+  flashedImage: false,
   canvasAttempts: 0,
   glAttempts: 0,
   failedPrograms: 0,
   brokenFiles: 0,
+  pendingShaders: 0,
+  missingShaders: 0,
   resources,
   read(kind) {
     return records.get(document.querySelector(`#${kind} canvas`));
   }
 };
 
+// React 可能在两次采样之间挂载并移除默认图片，记录整个加载过程。
+new MutationObserver(changes => {
+  if (probe.mode !== "noCanvas") {
+    for (const change of changes) {
+      for (const node of change.addedNodes) {
+        if (node instanceof Element && (node.matches("img") || node.querySelector("img"))) {
+          probe.flashedImage = true;
+        }
+      }
+    }
+  }
+}).observe(document.querySelector("#root"), {
+  childList: true,
+  subtree: true
+});
+
 const fetchAsset = window.fetch.bind(window);
 
 Object.assign(window, {
   fetch: async (url, options) => {
+    if (String(url).endsWith("/vertshadersrc.vert")) {
+      if (probe.mode === "missingShader") {
+        probe.missingShaders++;
+
+        return new Response("", {
+          status: 404
+        });
+      }
+
+      if (probe.mode === "slowShader") {
+        probe.pendingShaders++;
+        await probe.barrier;
+        probe.pendingShaders--;
+      }
+    }
+
     if (String(url).endsWith(".moc3")) {
       if (probe.mode === "brokenModel") {
         probe.brokenFiles++;
@@ -41,7 +76,10 @@ Object.assign(window, {
 function track(gl) {
   for (const type of [
     "Program",
+    "Shader",
     "Texture",
+    "Framebuffer",
+    "Renderbuffer",
     "Buffer"
   ]) {
     const make = `create${type}`;
@@ -52,14 +90,14 @@ function track(gl) {
 
     const dispose = gl[release].bind(gl);
 
-    gl[make] = () => {
+    gl[make] = (...args) => {
       if (type === "Program" && probe.mode === "initError") {
         probe.failedPrograms++;
 
         return null;
       }
 
-      const resource = create();
+      const resource = create(...args);
 
       if (resource) {
         resources.set(resource, gl);
@@ -114,24 +152,36 @@ HTMLCanvasElement.prototype.getContext = function(name, ...options) {
     const record = {
       context,
       webgl,
+      draws: 0,
       frames: 0
     };
 
     records.set(context.canvas, record);
 
-    // 模型每帧只提交一次合并后的网格，二维画布每帧清屏一次。
+    // Cubism 每帧同步绘制多个网格，同一轮提交结束后按画布计一帧。
     const method = webgl ? "drawElements" : "clearRect";
 
     const draw = context[method].bind(context);
 
+    let pending = false;
+
     context[method] = (...args) => {
-      if (record.frames === 0) {
-        record.placeholder = Boolean(context.canvas.parentElement?.querySelector("img"));
+      draw(...args);
+
+      record.draws++;
+
+      if (record.draws === 1) {
+        record.busy = context.canvas.parentElement?.getAttribute("aria-busy") === "true";
       }
 
-      probe.frames++;
-      record.frames++;
-      draw(...args);
+      if (!pending) {
+        pending = true;
+        queueMicrotask(() => {
+          pending = false;
+          probe.frames++;
+          record.frames++;
+        });
+      }
     };
   }
 

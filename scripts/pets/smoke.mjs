@@ -20,6 +20,8 @@ import {
   resolve
 } from "node:path";
 
+import prepareCubism from "./cubism.ts";
+
 const output = process.argv[2] ? resolve(process.argv[2]) : mkdtempSync(join(tmpdir(), "pets-review-"));
 
 const root = resolve(import.meta.dirname, "smoke");
@@ -27,6 +29,8 @@ const root = resolve(import.meta.dirname, "smoke");
 const temp = mkdtempSync(join(tmpdir(), "pets-electron-"));
 
 const profile = join(temp, "profile");
+
+const publicDir = join(temp, "public");
 
 try {
   mkdirSync(profile);
@@ -37,12 +41,16 @@ try {
     root,
     configFile: false,
     base: "./",
-    publicDir: false,
+    publicDir,
     cacheDir: join(temp, "cache"),
     resolve: {
-      alias: {
-        "@": resolve(root, "../../../src")
-      }
+      alias: [
+        {
+          find: "@",
+          replacement: resolve(root, "../../../src")
+        },
+        prepareCubism(publicDir)
+      ]
     },
     esbuild: {
       jsx: "automatic"

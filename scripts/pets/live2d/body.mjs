@@ -32,9 +32,11 @@ function tail({
 
       const wave = (dog ? 18 : 13) * p.ParamTail * f + (12 * p.ParamTailTip + 7 * p.ParamTailLag) * f * f;
 
+      const raised = dog ? 0 : p.ParamRun;
+
       return [
-        x + wave + 9 * p.ParamRun + 13 * f * p.ParamRest,
-        y + f * (40 * p.ParamRest - 9 * p.ParamTail) + Math.max(0, -x - 47) * p.ParamRun * -0.22
+        x + wave + 9 * p.ParamRun + 13 * f * p.ParamRest + raised * (-13 - 12 * Math.sin(f * Math.PI) + 10 * f),
+        y + f * (40 * p.ParamRest - 9 * p.ParamTail - 23 * raised) + Math.max(0, -x - 47) * p.ParamRun * -0.22
       ];
     }
   };
@@ -95,7 +97,7 @@ export default function body(rig) {
 
 /** 随生长改变肩宽和身长，胸毛与腹部各自随呼吸变形。 */
 export function torso({
-  add
+  add, dog
 }) {
   const opts = {
     parent: "Torso",
@@ -109,9 +111,11 @@ export function torso({
     rows: 5,
     columns: 5,
     warp: (x, y, p) => {
+      const tuck = Math.max(0, 1 - (x / 48) ** 2) * Math.max(0, y / 53);
+
       return [
-        x * (1 + 0.036 * p.ParamBreath + 0.19 * p.ParamRest + 0.23 * p.ParamRun + 0.1 * p.ParamGrow + 0.17 * p.ParamStretch),
-        y * (1 + 0.024 * p.ParamBreath - 0.35 * p.ParamRest - 0.22 * p.ParamRun - 0.15 * p.ParamStretch) + p.ParamBreath - 3 * p.ParamGrow
+        x * (1 + 0.036 * p.ParamBreath + 0.19 * p.ParamRest + (dog ? 0.23 : 0.35) * p.ParamRun + 0.1 * p.ParamGrow + 0.17 * p.ParamStretch),
+        y * (1 + 0.024 * p.ParamBreath - 0.35 * p.ParamRest - 0.22 * p.ParamRun - 0.15 * p.ParamStretch) + p.ParamBreath - 3 * p.ParamGrow - (dog ? 0 : 10 * tuck * p.ParamRun)
       ];
     }
   };
@@ -167,7 +171,7 @@ export function torso({
 
 /** 将胸毛单独放在两只前爪的上方。 */
 export function chest({
-  add
+  add, dog
 }) {
   const opts = {
     parent: "Torso",
@@ -181,7 +185,7 @@ export function chest({
     rows: 4,
     warp: (x, y, p) => {
       return [
-        x * (0.87 + 0.13 * p.ParamFluff - 0.22 * p.ParamRun) + 7 + 24 * p.ParamRun,
+        x * (0.87 + 0.13 * p.ParamFluff - 0.22 * p.ParamRun) + 7 + (dog ? 24 : 35) * p.ParamRun,
         y * (1 - 0.2 * p.ParamRest) + 3 * p.ParamBreath
       ];
     }

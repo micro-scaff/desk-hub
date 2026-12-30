@@ -14,7 +14,7 @@ type TProps = IAvatarProps & { loading: () => void };
 
 /**
  * 延迟导入离线模型运行库，换色和切换动作时复用现有上下文。
- * @param props 宿主提供的输入及占位通知。
+ * @param props 宿主提供的输入及加载状态通知。
  * @returns 透明模型表面。
  */
 export default function LiveAvatar(props: TProps): JSX.Element {

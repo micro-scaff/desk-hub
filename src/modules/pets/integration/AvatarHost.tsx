@@ -121,7 +121,7 @@ function View({
           }} />
       )}
 
-      {(message || loading) && (
+      {message && (
         <img
           alt=""
           title={message}

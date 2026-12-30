@@ -31,6 +31,11 @@ body:has(.desktop) {
   pointer-events: none;
 }
 
+/* 等待首帧时，透明区域仍允许点击桌面。 */
+.walker:has(> [aria-busy="true"]) {
+  pointer-events: none;
+}
+
 .walker[data-pet-grab] {
   z-index: 1;
   cursor: grabbing;

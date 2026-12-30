@@ -6,7 +6,10 @@
     "jsx": "react-jsx",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "moduleResolution": "Bundler",
-    "paths": { "@/*": ["./src/*"] },
+    "paths": {
+      "@/*": ["./src/*"],
+      "@framework/*": ["./vendor/cubism/Framework/dist/*"]
+    },
     "types": ["node", "vite/client"],
     "useUnknownInCatchVariables": true,
     "declaration": false,
@@ -14,5 +17,5 @@
     "noEmit": true
   },
   "files": [],
-  "include": ["src", "electron.vite.config.ts"]
+  "include": ["src", "electron.vite.config.ts", "vendor/cubism/Core/live2dcubismcore.d.ts"]
 }

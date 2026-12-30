@@ -76,7 +76,7 @@ app.whenReady().then(async () => {
     const png = await sharp(image.toPNG()).resize(size * 2, size).png().toBuffer();
 
     writeFileSync(join(output, `${name}.png`), png);
-    const alpha = await sharp(png).extractChannel("alpha").raw().toBuffer();
+    const rgba = await sharp(png).ensureAlpha().raw().toBuffer();
 
     for (const side of [
       0,
@@ -84,13 +84,25 @@ app.whenReady().then(async () => {
     ]) {
       let area = 0;
 
-      for (let i = 0; i < size * size; i++) {
-        const offset = (2 * Math.floor(i / size) + side) * size + i % size;
+      let gray = 0;
 
-        area += Number(alpha[offset] > 24);
+      for (let i = 0; i < size * size; i++) {
+        const offset = ((2 * Math.floor(i / size) + side) * size + i % size) * 4;
+
+        area += Number(rgba[offset + 3] > 24);
+        gray += Number(rgba[offset + 3] > 224 && rgba[offset + 2] - rgba[offset] > 10);
       }
 
       assert.ok(area > 0.1 * size * size && area < 0.85 * size * size, `${name} 第 ${side + 1} 格内容缺失或窗口不透明`);
+
+      // 灰色草稿主毛色偏蓝，慢加载时只绘制一帧，截图就是实际首帧。
+      if ([
+        "slowShader",
+        "reduced",
+        "restore"
+      ].includes(name)) {
+        assert.ok(gray > area * 0.15, `${name} 第 ${side + 1} 格未使用灰色草稿`);
+      }
     }
 
     return png;
@@ -147,8 +159,10 @@ app.whenReady().then(async () => {
     "restore",
     "timeout",
     "slowLoad",
+    "slowShader",
     "webgl1",
     "initError",
+    "missingShader",
     "brokenModel",
     "noWebGL",
     "noCanvas",

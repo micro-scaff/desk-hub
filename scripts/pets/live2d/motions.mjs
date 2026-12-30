@@ -11,10 +11,18 @@ const lengths = {
   stretch: 3
 };
 
-function sample(pose, t, dog) {
-  const m = poseFrame(pose, t, undefined, 1, (t * Math.PI * 2) / 0.6, false, 600);
+function sample(pose, t, dog, duration) {
+  const angle = (t * Math.PI * 2) / duration;
 
-  const angle = (t * Math.PI * 2) / lengths[pose];
+  if (pose === "run") {
+    return {
+      ...stride(dog ? "dog" : "cat", angle),
+      ParamTongue: dog ? 0.36 : 0,
+      ParamMouthOpenY: dog ? 0.48 : 0
+    };
+  }
+
+  const m = poseFrame(pose, t);
 
   const wave = Math.sin(angle);
 
@@ -23,7 +31,7 @@ function sample(pose, t, dog) {
   // 每个动作内完成整数次呼吸和摆尾，循环时尾尖也自然接回起点。
   const breath = Math.sin(angle * (pose === "rest" ? 6 : (pose === "idle" ? 3 : 1)));
 
-  const wag = angle * Math.max(1, Math.round(lengths[pose] * (dog ? 2 : 1) / 3));
+  const wag = angle * Math.max(1, Math.round(duration * (dog ? 2 : 1) / 3));
 
   const turn = m.gaze;
 
@@ -47,13 +55,6 @@ function sample(pose, t, dog) {
   };
 
   switch (pose) {
-    case "run": {
-      return {
-        ...stride(m),
-        ParamTongue: dog ? 0.36 : 0,
-        ParamMouthOpenY: dog ? 0.48 : 0
-      };
-    }
     case "rest": {
       return {
         ParamRest: 1,
@@ -176,7 +177,7 @@ function sample(pose, t, dog) {
  * @returns 供模型和应用共同使用的动作资源。
  */
 export default function motions(pose, dog) {
-  const duration = lengths[pose];
+  const duration = pose === "run" && !dog ? 0.8 : lengths[pose];
 
   const fps = 30;
 
@@ -187,7 +188,7 @@ export default function motions(pose, dog) {
         length: count + 1
       },
       (_value, i) => {
-        return sample(pose, i / fps, dog);
+        return sample(pose, i / fps, dog, duration);
       }
   );
 

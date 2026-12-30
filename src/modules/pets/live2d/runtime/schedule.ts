@@ -9,10 +9,10 @@ interface ILoop {
  * 根据视图大小、可见性和绘制成本节流。静态模式只在尺寸或输入发生改变时重绘。
  * @param canvas 展示表面。
  * @param read 最新角色输入。
- * @param draw 完成给定时间间隔的绘制。
+ * @param draw 按给定时间间隔绘制，着色器尚未就绪时返回 false。
  * @returns 唤醒和清理方法。
  */
-export default function schedule(canvas: HTMLCanvasElement, read: () => IAvatarProps, draw: (props: IAvatarProps, delta: number) => void): ILoop {
+export default function schedule(canvas: HTMLCanvasElement, read: () => IAvatarProps, draw: (props: IAvatarProps, delta: number) => boolean): ILoop {
   let frame = 0;
 
   let previous = 0;
@@ -53,7 +53,17 @@ export default function schedule(canvas: HTMLCanvasElement, read: () => IAvatarP
 
     const before = performance.now();
 
-    draw(input, previous && !still ? Math.min(0.12, elapsed / 1000) : 0);
+    const rendered = draw(input, previous && !still ? Math.min(0.12, elapsed / 1000) : 0);
+
+    // 静态预览也要等到第一帧确实提交后才能停止刷新。
+    if (!rendered) {
+      if (!disposed) {
+        frame = requestAnimationFrame(tick);
+      }
+
+      return;
+    }
+
     load = Math.max(0, Math.min(18, load + (performance.now() - before > 15 || (previous && elapsed > delay + 48) ? 3 : -1)));
     previous = now;
 

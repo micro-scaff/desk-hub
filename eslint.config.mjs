@@ -104,6 +104,7 @@ export default [
     ignores: [
       "out/**",
       "vendor/mochi2d/core.mjs",
+      "vendor/cubism/**",
       ".agents",
       "release/**",
       "release-archive/**"

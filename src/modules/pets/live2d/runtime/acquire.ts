@@ -72,7 +72,7 @@ interface IHandle {
 const cache = new Map<TKind, IEntry>();
 
 /**
- * 同一物种只解码一份模型与纹理，最后一个显示实例离开时释放引用并取消加载。
+ * 按物种复用原始模型数据与已解码纹理，最后一个显示实例离开时释放引用并取消加载。
  * @param kind 猫或狗。
  * @returns 资源加载结果与当前引用的归还方法。
  */

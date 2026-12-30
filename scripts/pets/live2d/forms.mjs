@@ -178,8 +178,8 @@ export default function forms(dog) {
     "ParamStretch"
   ], p => {
     return {
-      x: 122 - 11 * p.ParamRun - 7 * p.ParamStretch,
-      y: 179 - 16 * p.ParamRun + 24 * p.ParamRest + p.ParamBob,
+      x: 122 - (dog ? 11 : 3) * p.ParamRun - 7 * p.ParamStretch,
+      y: 179 - (dog ? 16 : 17) * p.ParamRun + 24 * p.ParamRest + p.ParamBob,
       angle: p.ParamPitch
     };
   });
@@ -198,10 +198,13 @@ export default function forms(dog) {
   });
   bone("Face", "Head", [
     "ParamAngleX",
-    "ParamAngleY"
+    "ParamAngleY",
+    ...dog ? [] : [
+      "ParamRun"
+    ]
   ], p => {
     return {
-      x: 2 + 19 * p.ParamAngleX,
+      x: 2 + 19 * p.ParamAngleX + (dog ? 0 : 9 * p.ParamRun),
       y: 7 + 13 * p.ParamAngleY,
       scale: 1 - 0.07 * Math.abs(p.ParamAngleX)
     };

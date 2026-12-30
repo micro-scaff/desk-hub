@@ -102,6 +102,13 @@ await Promise.all([
 
   body(rig);
   leg(rig, "HR");
+
+  if (!dog) {
+
+    // 侧身时远侧前腿应由腹部遮挡，正面拍球、伸展时仍在躯干前方。
+    leg(rig, "FR", true);
+  }
+
   torso(rig);
   leg(rig, "FR");
   leg(rig, "HL");

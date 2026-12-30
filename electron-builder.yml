@@ -7,7 +7,7 @@ files:
   - package.json
   - "!.cache/**/*"
   - "!resources/**/*"
-  - "!node_modules/{react,react-dom,lucide-react,lunar-javascript,mochi2d,scheduler}/**/*"
+  - "!node_modules/{react,react-dom,lucide-react,lunar-javascript,scheduler}/**/*"
   - "!node_modules/onnxruntime-node/bin/napi-v6/{linux,win32/arm64,darwin/x64}/**/*"
   - "!node_modules/onnxruntime-web/{docs,lib}/**/*"
   - "!node_modules/onnxruntime-web/dist/{esm,cjs}/**/*"

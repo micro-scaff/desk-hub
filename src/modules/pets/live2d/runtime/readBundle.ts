@@ -1,10 +1,4 @@
 import type IAvatarProps from "@/shared/avatar/IAvatarProps";
-import {
-  loadMoc,
-  parseMotion,
-  parsePhysics,
-  parseExpression
-} from "mochi2d";
 
 import poses from "../../animation/previewPoses";
 
@@ -14,69 +8,73 @@ interface IManifest {
     Moc: string;
     Textures: string[];
     Physics: string;
-    Expressions: { File: string }[];
+    Expressions: {
+      Name: string;
+      File: string;
+    }[];
     Motions: Record<string, { File: string }[]>;
   };
 }
 
-type TMotion = ReturnType<typeof parseMotion>;
-
 interface IBundle {
-  model: ReturnType<typeof loadMoc>;
-  motions: Record<string, TMotion>;
-  physics: ReturnType<typeof parsePhysics>;
-  happy: ReturnType<typeof parseExpression>;
-}
-
-function required<T>(value: T | undefined): T {
-  if (!value) {
-    throw new Error("宠物模型资源缺失");
-  }
-
-  return value;
+  setting: ArrayBuffer;
+  moc: ArrayBuffer;
+  files: Record<string, ArrayBuffer>;
 }
 
 /**
- * 在离线资源表内解析 model3 引用，不接受存档传来的路径。
+ * 只从随包文件表解析猫狗清单，将 JSON 转为官方框架需要的 UTF-8 缓冲区。
  * @param kind 物种目录。
- * @param files 本地 JSON 文件映射。
- * @param bytes 已加载的 MOC3 二进制。
- * @returns 可在多个视图间共用的模型和动作数据。
+ * @param files 同一目录内的 JSON 资源。
+ * @param bytes 当前物种的 MOC3 文件。
+ * @returns 可以跨画布复用的只读模型资源。
  */
 export default function readBundle(kind: IAvatarProps["kind"], files: Record<string, unknown>, bytes: Uint8Array): IBundle {
-  const manifest = required(files[`${kind}.model3.json`]) as IManifest;
+  const name = `${kind}.model3.json`;
 
-  const refs = manifest.FileReferences;
+  const manifest = files[name] as IManifest;
 
-  if (manifest.Version !== 3 || refs.Moc !== `${kind}.moc3` || refs.Textures[0] !== "texture.png") {
+  const refs = manifest?.FileReferences;
+
+  if (manifest?.Version !== 3 || refs?.Moc !== `${kind}.moc3` || refs.Textures.length !== 1 ||
+    refs.Textures[0] !== "texture.png" || refs.Expressions[0]?.Name !== "happy") {
     throw new Error("宠物模型引用错误");
   }
 
-  const model = loadMoc(bytes);
-
-  const motions: Record<string, TMotion> = {};
-
-  for (const pose of poses) {
-    const motion = parseMotion(required(files[refs.Motions[pose][0].File]));
-
-    if (
-      !Number.isFinite(motion.duration) ||
-      motion.duration <= 0 ||
-      motion.curves.length === 0 ||
-      motion.curves.some(c => {
-        return !model.parameters.ids.includes(c.id);
-      })
-    ) {
-      throw new Error("宠物动作参数错误");
-    }
-
-    motions[pose] = motion;
+  // 先排除缺少文件头或偏移表的输入，完整一致性由 Cubism Core 检查。
+  if (bytes.length < 256 || new TextDecoder().decode(bytes.subarray(0, 4)) !== "MOC3") {
+    throw new Error("宠物模型文件损坏");
   }
 
+  const encoder = new TextEncoder();
+
+  const buffers: Record<string, ArrayBuffer> = {};
+
+  for (const file of [
+    refs.Physics,
+    refs.Expressions[0].File,
+    ...poses.map(pose => {
+      return refs.Motions[pose][0].File;
+    })
+  ]) {
+    const data = files[file];
+
+    if (!(/^[\w.-]+\.json$/u).test(file) || !data) {
+      throw new Error("宠物模型资源缺失");
+    }
+
+    buffers[file] = encoder.encode(JSON.stringify(data)).buffer;
+  }
+
+  const {
+    buffer
+  } = bytes;
+
   return {
-    model,
-    motions,
-    physics: parsePhysics(required(files[refs.Physics])),
-    happy: parseExpression(required(files[refs.Expressions[0].File]))
+    setting: encoder.encode(JSON.stringify(manifest)).buffer,
+    moc: buffer instanceof ArrayBuffer && bytes.byteLength === buffer.byteLength
+      ? buffer
+      : new Uint8Array(bytes).buffer,
+    files: buffers
   };
 }

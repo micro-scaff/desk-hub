@@ -18,6 +18,7 @@ import {
 } from "node:module";
 
 import macNative from "./scripts/mac-native";
+import prepareCubism from "./scripts/pets/cubism";
 
 // 主进程、预加载和渲染进程共用这份映射，与 tsconfig.json 的 paths 保持一致。
 const alias = [
@@ -42,7 +43,6 @@ for (const folder of [
 }
 
 // 离线渲染和读码依赖的许可证随应用分发。
-cpSync(resolve("node_modules/mochi2d/LICENSE.txt"), resolve(publicDir, "licenses/Mochi2D-MIT.txt"));
 cpSync(resolve("node_modules/zxing-wasm/LICENSE"), resolve(publicDir, "licenses/zxing-wasm-MIT.txt"));
 cpSync(resolve("resources/models/LICENSE-Apache-2.0.txt"), resolve(publicDir, "licenses/zxing-cpp-Apache-2.0.txt"));
 
@@ -124,7 +124,10 @@ const config = defineConfig({
     root: "src/app/renderer",
     publicDir,
     resolve: {
-      alias
+      alias: [
+        ...alias,
+        prepareCubism(publicDir)
+      ]
     },
     plugins: [
       react(),

@@ -27,11 +27,20 @@ async function waitFor(test, reason, limit = 12_000) {
   }
 }
 
+function hostState(kind, busy) {
+  const cell = document.querySelector(`#${kind}`);
+
+  const host = cell?.querySelector("[aria-busy]");
+
+  return host?.getAttribute("aria-busy") === String(busy) && !host.querySelector("img") &&
+    host.clientWidth > 0 && host.clientWidth === cell.clientWidth && host.clientHeight === cell.clientHeight;
+}
+
 function both(webgl) {
   return kinds.every(kind => {
     const record = probe.read(kind);
 
-    return ready[kind] > 0 && record?.webgl === webgl && record.frames > 0;
+    return ready[kind] > 0 && record?.webgl === webgl && record.frames > 0 && hostState(kind, false);
   });
 }
 
@@ -59,8 +68,13 @@ async function sample(pose, facing) {
   assert(pose !== "run" || gait.reads > 0, "步态未读取桌面路线相位");
   assert(probe.canvasAttempts === 0 && failed.size === 0, "正常加载时触发了降级");
   assert(kinds.every(kind => {
-    return probe.read(kind).placeholder && !document.querySelector(`#${kind} img`);
-  }), "首帧前缺少静态占位图，或就绪后占位未移除");
+    return probe.read(kind).busy;
+  }), "绘制首帧前提前结束加载");
+  assert(kinds.every(kind => {
+    const record = probe.read(kind);
+
+    return record.context instanceof WebGL2RenderingContext && record.draws > record.frames;
+  }), "未使用 Cubism WebGL 2 分网格绘制");
   assert(document.querySelectorAll("canvas[data-renderer=live2d]").length === 2, "缺少 Live2D 画布");
 }
 
@@ -91,6 +105,7 @@ async function lose(restore) {
   assert(extension, "设备不支持上下文丢失模拟");
   extension.loseContext();
   await sleep(150);
+  assert(hostState("cat", true), "上下文丢失时应保留尺寸并等待恢复");
   const dogFrames = probe.read("dog").frames;
 
   if (restore) {
@@ -107,7 +122,7 @@ async function lose(restore) {
     await waitFor(() => {
       const cat = probe.read("cat");
 
-      return cat?.webgl === false && cat.frames > 0;
+      return cat?.webgl === false && cat.frames > 0 && hostState("cat", false);
     }, "上下文恢复超时后未使用二维画布", 5000);
     assert(probe.read("dog").webgl && probe.read("dog").frames > dogFrames, "故障干扰了另一只宠物");
   }
@@ -140,11 +155,35 @@ async function fallback(mode) {
       configurable: true,
       value: 2
     });
+  } else if (mode === "slowShader") {
+    preference.matches = true;
+    probe.barrier = new Promise(resolve => {
+      probe.resume = resolve;
+    });
   }
 
-  render();
+  render("idle", "right", mode === "slowShader");
 
   switch (mode) {
+    case "slowShader": {
+      await waitFor(() => {
+        return probe.pendingShaders > 0;
+      }, "没有请求本地 Cubism 着色器");
+      await sleep(200);
+      assert(!ready.cat && !ready.dog && probe.frames === before, "着色器就绪前错误报告首帧成功");
+      assert(kinds.every(kind => {
+        return hostState(kind, true);
+      }), "等待着色器时应保留尺寸和加载状态");
+      probe.resume();
+      await waitFor(() => {
+        return both(true);
+      }, "减少动态时未等待着色器并绘制首帧");
+      await sleep(200);
+      assert(probe.frames === before + 2, "减少动态时首帧完成后仍在绘制");
+      preference.matches = false;
+
+      break;
+    }
     case "slowLoad": {
       await waitFor(() => {
         return probe.read("cat")?.webgl;
@@ -159,7 +198,9 @@ async function fallback(mode) {
       await sleep(150);
       extension.restoreContext();
       await sleep(2100);
-      assert(!gl.isContextLost() && document.querySelectorAll("#root img").length === 2, "恢复后没有继续等待离线模型");
+      assert(!gl.isContextLost() && kinds.every(kind => {
+        return hostState(kind, true);
+      }), "恢复后没有继续等待离线模型");
       assert(probe.frames === before && probe.canvasAttempts === calls, "等待期间启动了备用动画");
       await waitFor(() => {
         return both(true);
@@ -213,6 +254,7 @@ async function fallback(mode) {
       }, "降级后未成功绘制");
       assert(probe.glAttempts > attempts && failed.size === 0, "未尝试 WebGL 或过早报告失败");
       assert(mode !== "initError" || probe.failedPrograms >= 2, "没有模拟着色器初始化失败");
+      assert(mode !== "missingShader" || probe.missingShaders > 0, "没有模拟着色器资源缺失");
       assert(mode !== "brokenModel" || probe.brokenFiles === 2, "没有模拟两个模型文件损坏");
     }
   }
@@ -231,6 +273,7 @@ async function exercise(action, pose, facing) {
 
     await run(pose, facing);
     await sleep(35);
+    assert(!probe.flashedImage, "宠物加载或恢复时闪现默认图片");
 
     return {
       frames: probe.frames,

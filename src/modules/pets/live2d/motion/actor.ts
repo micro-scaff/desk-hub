@@ -1,37 +1,66 @@
 import type IAvatarProps from "@/shared/avatar/IAvatarProps";
-import poseFrame from "@/shared/avatar/poseFrame";
 import schema from "@/shared/avatar/config";
-import {
-  AnimationValues,
-  ModelInstance,
-  PhysicsRig,
-  evaluateCurve
-} from "mochi2d";
 
 import type readBundle from "../runtime/readBundle";
+import PetModel from "../model/PetModel";
 import palette from "../appearance/palette";
 import stride from "./stride";
 
 interface IActor {
-  instance: ModelInstance;
+  instance: PetModel;
   advance: (input: IAvatarProps, delta: number) => Float32Array;
+  dispose: () => void;
+}
+
+function blendValues(values: Float32Array, before: Float32Array, weight: number): void {
+  for (let i = 0; i < values.length; i++) {
+    values[i] = before[i] + (values[i] - before[i]) * weight;
+  }
 }
 
 /**
  * 每个角色独立管理动作起点、姿态过渡、物理跟随和换色缓存。
- * @param bundle 已解析的物种资源。
- * @returns 模型实例和以秒为单位的推进函数。
+ * @param bundle 已校验的离线物种资源。
+ * @returns 模型实例、按秒推进动作的方法和清理方法。
  */
 export default function actor(bundle: ReturnType<typeof readBundle>): IActor {
+  const instance = new PetModel(bundle);
+
+  const model = instance.getModel();
+
+  const core = model.getModel();
+
   const {
-    model, motions, happy
-  } = bundle;
+    ids
+  } = core.parameters;
 
-  const instance = new ModelInstance(model);
+  const slots = new Map<string, number>();
 
-  const values = new AnimationValues(model);
+  for (const [
+    i,
+    id
+  ] of ids.entries()) {
+    slots.set(id, i);
+  }
 
-  const rig = new PhysicsRig(bundle.physics, values);
+  const index = (id: string): number => {
+    const slot = slots.get(id);
+
+    if (slot === undefined) {
+      throw new Error(`宠物模型缺少参数 ${id}`);
+    }
+
+    return slot;
+  };
+
+  const apply = (parameters: Record<string, number>): void => {
+    for (const [
+      id,
+      value
+    ] of Object.entries(parameters)) {
+      model.setParameterValueByIndex(index(id), value);
+    }
+  };
 
   let appearance: ReturnType<typeof palette>;
 
@@ -41,56 +70,61 @@ export default function actor(bundle: ReturnType<typeof readBundle>): IActor {
 
   let blend = 1;
 
-  const before = new Float32Array(instance.parameterValues);
+  const before = new Float32Array(ids.length);
+
+  const neutral = new Float32Array(ids.length);
 
   let touch = 0;
 
   return {
     instance,
+    dispose: () => {
+      instance.release();
+    },
     advance: (input, delta) => {
+      if (!instance.isInitialized()) {
+        throw new Error("宠物模型已释放");
+      }
+
       const still = input.paused || input.reduced;
 
       const {
         pose, parameters, gait, stage
       } = input;
 
+      // 指针悬停时路线暂停，宿主暂发 idle。保留迈步姿势，移开后接着走。
+      if (input.kind === "cat" && input.paused && !input.reduced && gait && last?.pose === "run" &&
+        gait === last.gait && stage === last.stage && parameters === last.parameters && (pose === "idle" || pose === "run")) {
+        return appearance.colors;
+      }
+
       if (!last || last.parameters !== parameters) {
         if (!schema.valid(parameters)) {
           throw new Error("宠物外观无效");
         }
 
-        appearance = palette(input.kind, parameters, model.meshes.ids);
+        appearance = palette(input.kind, parameters, core.drawables.ids);
       }
+
+      // Core 扩容时会重新绑定参数视图，跨帧只保存快照。
+      const {
+        values
+      } = core.parameters;
 
       if (!last || pose !== last.pose || still) {
         time = 0;
-        before.set(instance.parameterValues);
+        before.set(values);
         blend = last && !still ? 0 : 1;
       } else {
         time += delta;
       }
 
-      const motion = motions[pose];
-
       const phase = pose === "run" && !still ? gait?.phase() : undefined;
 
-      const local = pose === "run" && phase !== undefined && !still ? (phase / (2 * Math.PI)) * motion.duration : time;
+      instance.sample(pose, time, phase);
 
-      values.restore();
-
-      for (const curve of motion.curves) {
-        values.set(curve.id, evaluateCurve(curve, local % motion.duration, motion.restricted));
-      }
-
-      if (pose === "run" && gait && !still) {
-        const walk = stride(poseFrame("run", time, undefined, 1, phase, false, gait.period));
-
-        for (const [
-          id,
-          value
-        ] of Object.entries(walk)) {
-          values.set(id, value);
-        }
+      if (gait && phase !== undefined) {
+        apply(stride(input.kind, phase, gait.period));
       }
 
       const pressed = Number(input.petting || pose === "pet");
@@ -98,44 +132,34 @@ export default function actor(bundle: ReturnType<typeof readBundle>): IActor {
       touch += (pressed - touch) * (still || !last ? 1 : Math.min(1, delta * 12));
 
       if (touch > 0.001) {
-        for (const param of happy.parameters) {
-          values.add(param.id, param.value, touch);
-        }
+        neutral.set(values);
+        instance.applyExpression(still ? 0 : delta);
+        blendValues(values, neutral, touch);
 
         if (pose !== "pet") {
-          values.add("ParamAngleZ", 6 * Math.sin(time * 5.6) * touch);
+          model.addParameterValueByIndex(index("ParamAngleZ"), 6 * Math.sin(time * 5.6) * touch);
         }
       }
 
-      values.add("ParamHeadScale", -0.035 * stage);
-      blend = Math.min(1, blend + delta * (pose === "run" ? 9 : 4.5));
+      model.addParameterValueByIndex(index("ParamHeadScale"), -0.035 * stage);
+      const speed = pose === "run" ? (input.kind === "cat" ? 6 : 9) : 4.5;
+
+      blend = Math.min(1, blend + delta * speed);
 
       if (blend < 1) {
-        const weight = blend * blend * (3 - 2 * blend);
+        blendValues(values, before, blend * blend * (3 - 2 * blend));
 
-        for (const [
-          i,
-          element
-        ] of before.entries()) {
-          values.values[i] = element + (values.values[i] - element) * weight;
+        // 坐姿转侧身时，远侧后爪先收进腹下再落地。
+        const run = values[index("ParamRun")];
+
+        if (input.kind === "cat" && run > 0 && run < 1) {
+          model.addParameterValueByIndex(index("ParamLiftHR"), 23 * Math.sin(Math.PI * run));
         }
       }
 
-      for (const [
-        id,
-        value
-      ] of Object.entries(appearance.parameters)) {
-        values.set(id, value);
-      }
-
-      values.set("ParamGrow", stage / 2);
-
-      if (!still) {
-        rig.frame(delta);
-      }
-
-      instance.parameterValues.set(values.values);
-      instance.evaluate();
+      apply(appearance.parameters);
+      model.setParameterValueByIndex(index("ParamGrow"), stage / 2);
+      instance.update(still ? 0 : delta);
       last = input;
 
       return appearance.colors;
