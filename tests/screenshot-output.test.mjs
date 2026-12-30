@@ -254,6 +254,64 @@ test("截图默认保留主窗口，开关独立持久化且只接受布尔值",
   assert.equal(config.get().days, 30);
 });
 
+test("截图默认不保留桌面宠物，两个窗口开关独立持久化且拒绝非法值", async t => {
+  const dir = await temp(t);
+
+  config.open(dir);
+  assert.equal(config.get().keepDesktopPets, false);
+  config.update({
+    hideMainWindow: true
+  });
+  assert.equal(config.get().keepDesktopPets, false);
+  config.update({
+    keepDesktopPets: true
+  });
+  config.open(dir);
+  assert.equal(config.get().hideMainWindow, true);
+  assert.equal(config.get().keepDesktopPets, true);
+  config.update({
+    hideMainWindow: false
+  });
+  assert.throws(() => {
+    config.update({
+      keepDesktopPets: "false"
+    });
+  }, /设置/);
+  config.open(dir);
+  assert.equal(config.get().keepDesktopPets, true);
+  assert.equal(config.get().hideMainWindow, false);
+  config.update({
+    keepDesktopPets: false
+  });
+  config.open(dir);
+  assert.equal(config.get().keepDesktopPets, false);
+});
+
+test("桌面宠物截图选项损坏时只恢复该选项的默认值", async t => {
+  const dir = await temp(t);
+
+  const settings = {
+    directory: dir,
+    automatic: [
+      "capture"
+    ],
+    disk: true,
+    days: 30,
+    listary: true,
+    hideMainWindow: true
+  };
+
+  await writeFile(join(dir, "output.json"), JSON.stringify({
+    ...settings,
+    keepDesktopPets: "true"
+  }));
+  config.open(dir);
+  assert.deepEqual(config.get(), {
+    ...settings,
+    keepDesktopPets: false
+  });
+});
+
 const legacyFields = {
   有效: {
     application: "example.exe",
@@ -297,7 +355,8 @@ for (const [
     config.open(dir);
     assert.deepEqual(config.get(), {
       ...settings,
-      hideMainWindow: false
+      hideMainWindow: false,
+      keepDesktopPets: false
     });
     config.update({
       days: 30
@@ -305,6 +364,7 @@ for (const [
     assert.deepEqual(JSON.parse(await readFile(file, "utf8")), {
       ...settings,
       hideMainWindow: false,
+      keepDesktopPets: false,
       days: 30
     });
   });

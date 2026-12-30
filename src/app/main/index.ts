@@ -145,7 +145,7 @@ function initializeApp(): void {
       return enabled[id] || (id === "ocr" && (enabled["pdf-text"] || enabled["pdf-word"] || enabled["pdf-excel"]));
     });
     const captureService = registerCaptureTools(main, {
-      hideForCapture: pets.hideForCapture,
+      prepareForCapture: pets.prepareForCapture,
       onCaptured: pets.recordUse,
       canExtract: () => {
         return settings.getSettings().enabled.ocr;

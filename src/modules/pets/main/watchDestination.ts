@@ -18,7 +18,7 @@ function enabled(pet: IPet): boolean {
  * @param win 承载宠物的桌面浮层。
  * @returns 用最新档案同步观察状态的方法。
  */
-export default function watchDestination(win: BrowserWindow): () => void {
+export default function watchDestination(win: BrowserWindow): (active?: boolean) => void {
   let release: (() => void) | undefined;
 
   const stop = (): void => {
@@ -29,12 +29,12 @@ export default function watchDestination(win: BrowserWindow): () => void {
   win.on("hide", stop);
   win.once("closed", stop);
 
-  return () => {
+  return (active = true) => {
     const {
       home
     } = careStatus;
 
-    if (!home || (!enabled(home.cat) && !enabled(home.dog))) {
+    if (!active || !home || (!enabled(home.cat) && !enabled(home.dog))) {
       stop();
 
       return;

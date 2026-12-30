@@ -122,7 +122,11 @@ async function hideMain({
   }
 }
 
-/** 滚动截图需要让出下方页面，普通截图遵循本轮设置。 */
+/**
+ * 等待被隐藏的窗口退出桌面合成，再读取各屏幕的第一帧。
+ * @param options 本次采集的窗口、隐藏策略和取消信号。
+ * @returns 各屏幕的画面。
+ */
 export default async function takeScreens(options: IOptions): Promise<IScreenImage[]> {
   const {
     main, hideMainWindow, overlayHidden, tray, scroll, signal, mark
@@ -131,12 +135,14 @@ export default async function takeScreens(options: IOptions): Promise<IScreenIma
   signal.throwIfAborted();
   const hide = (scroll || hideMainWindow) && main.isVisible() && !main.isMinimized();
 
+  const mac = process.platform === "darwin";
+
   const binding = scroll ? undefined : loadMacCapture();
 
   if ((tray || overlayHidden) && (binding || !hide)) {
 
     // 需要实际隐藏主窗时，托盘和桌宠可以同主窗一起等待。
-    await delay(tray ? 140 : refreshDelay(main, Boolean(binding)), undefined, {
+    await delay(tray ? 140 : refreshDelay(main, mac), undefined, {
       signal
     });
   }
@@ -157,8 +163,6 @@ export default async function takeScreens(options: IOptions): Promise<IScreenIma
   }
 
   if (hide) {
-    const mac = process.platform === "darwin";
-
     const wait = tray && !binding ? 140 : refreshDelay(main, mac);
 
     if (mac && !scroll && !main.isFocused()) {

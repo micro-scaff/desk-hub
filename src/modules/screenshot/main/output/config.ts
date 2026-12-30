@@ -16,6 +16,7 @@ type TStored = Omit<IOutputSettings, "usingDefault">;
 
 const initial: TStored = {
   hideMainWindow: false,
+  keepDesktopPets: false,
   directory: "",
   automatic: [],
   disk: false,
@@ -25,11 +26,12 @@ const initial: TStored = {
 
 function parse(input: Partial<TStored>): TStored {
   const {
-    hideMainWindow, automatic, disk, days, listary
+    hideMainWindow, keepDesktopPets, automatic, disk, days, listary
   } = input;
 
   if (
     typeof hideMainWindow !== "boolean" ||
+    typeof keepDesktopPets !== "boolean" ||
     !Array.isArray(automatic) ||
     automatic.length > 4 ||
     new Set(automatic).size !== automatic.length ||
@@ -54,6 +56,7 @@ function parse(input: Partial<TStored>): TStored {
   return {
     ...initial,
     hideMainWindow,
+    keepDesktopPets,
     automatic,
     disk,
     days,
@@ -77,9 +80,13 @@ function open(root: string): void {
       throw new TypeError("设置损坏");
     }
 
-    // 旧配置缺少该选项时，保留已有的目录、自动保存和历史设置。
+    // 旧配置逐项补齐，保留已有的目录、自动保存和历史设置。
     if (typeof saved.hideMainWindow !== "boolean") {
       saved.hideMainWindow = initial.hideMainWindow;
+    }
+
+    if (typeof saved.keepDesktopPets !== "boolean") {
+      saved.keepDesktopPets = initial.keepDesktopPets;
     }
 
     state.value = {
@@ -104,6 +111,9 @@ function save(next: TStored): TStored {
   return state.value;
 }
 
+/**
+ * 读取与原子更新本机的截屏和贴图配置。
+ */
 const config = {
   open,
   get: () => {

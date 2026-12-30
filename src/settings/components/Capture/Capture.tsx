@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useState
 } from "react";
 
@@ -14,9 +15,51 @@ import {
 } from "@/shared/utils/image";
 
 import settings from "../../Settings.module.css";
+import type IOptions from "./IOptions";
 import SaveOptions from "./SaveOptions";
 import styles from "./Capture.module.css";
 
+interface ISwitchProps extends IOptions {
+  field: "hideMainWindow" | "keepDesktopPets" | "listary";
+  title: string;
+  hint: string;
+}
+
+function CaptureSwitch({
+  prefs, busy, run, field, title, hint
+}: ISwitchProps): React.JSX.Element {
+  const hintId = useId();
+
+  return (
+    <label className={settings.row}>
+      <span>
+        {title}
+
+        <small id={hintId}>
+          {hint}
+        </small>
+      </span>
+
+      <input
+        type="checkbox"
+        role="switch"
+        aria-label={title}
+        aria-describedby={hintId}
+        checked={prefs[field]}
+        disabled={busy}
+        onChange={event => {
+          void run(window.deskHub.output.update({
+            [field]: event.target.checked
+          }));
+        }} />
+    </label>
+  );
+}
+
+/**
+ * 加载并保存本机的取屏、保存和贴图设置。
+ * @returns 截屏与贴图设置分区。
+ */
 export default function Capture(): React.JSX.Element {
   const [
     prefs,
@@ -110,29 +153,21 @@ export default function Capture(): React.JSX.Element {
 
         {prefs && (
           <>
-            <label className={settings.row}>
-              <span>
-                <span>
-                  {t("common:hideMainWindowDuringCapture")}
-                </span>
+            <CaptureSwitch
+              prefs={prefs}
+              busy={busy}
+              run={run}
+              field="hideMainWindow"
+              title={t("common:hideMainWindowDuringCapture")}
+              hint={t("common:whenDisabledCaptureTheScreenAsShownScrolling")} />
 
-                <small>
-                  {t("common:whenDisabledCaptureTheScreenAsShownScrolling")}
-                </small>
-              </span>
-
-              <input
-                type="checkbox"
-                role="switch"
-                aria-label={t("common:hideMainWindowDuringCapture")}
-                checked={prefs.hideMainWindow}
-                disabled={busy}
-                onChange={event => {
-                  return void run(output.update({
-                    hideMainWindow: event.target.checked
-                  }));
-                }} />
-            </label>
+            <CaptureSwitch
+              prefs={prefs}
+              busy={busy}
+              run={run}
+              field="keepDesktopPets"
+              title={t("common:keepDesktopPetsDuringCapture")}
+              hint={t("common:keepDesktopPetsDuringCaptureHint")} />
 
             <SaveOptions
               prefs={prefs}
@@ -140,28 +175,13 @@ export default function Capture(): React.JSX.Element {
               run={run} />
 
             {!window.deskHub.mac && (
-              <label className={settings.row}>
-                <span>
-                  <span>
-                    {t("common:saveWithListary")}
-                  </span>
-
-                  <small>
-                    {t("common:temporarilyHideTheScreenshotOverlayOrPinWhen")}
-                  </small>
-                </span>
-
-                <input
-                  type="checkbox"
-                  role="switch"
-                  checked={prefs.listary}
-                  disabled={busy}
-                  onChange={event => {
-                    return void run(output.update({
-                      listary: event.target.checked
-                    }));
-                  }} />
-              </label>
+              <CaptureSwitch
+                prefs={prefs}
+                busy={busy}
+                run={run}
+                field="listary"
+                title={t("common:saveWithListary")}
+                hint={t("common:temporarilyHideTheScreenshotOverlayOrPinWhen")} />
             )}
           </>
         )}

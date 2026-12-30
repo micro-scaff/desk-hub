@@ -29,7 +29,11 @@ import {
   watchDisplays
 } from "./screens";
 
-/** 统一调度普通与滚动截图，成功后处理保存与使用事件。 */
+/**
+ * 统一调度普通与滚动截图，成功后处理保存与使用事件。
+ * @param host 应用提供的窗口工厂与跨工具回调。
+ * @returns 截图服务。
+ */
 export function registerCapture(host: ICaptureHost): ICaptureService {
   const pool = overlayPool(host.createOverlay);
 
@@ -44,11 +48,10 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
   let quitting = false;
 
   const session = {
+    pinned: false,
     scroll: false,
     hideMainWindow: false
   };
-
-  let pinned = false;
 
   const selection = createSelection(overlays, session);
 
@@ -68,9 +71,11 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
       return;
     }
 
+    const prefs = config.get();
+
     session.scroll = Boolean(run);
-    session.hideMainWindow = config.get().hideMainWindow;
-    pinned = false;
+    session.hideMainWindow = prefs.hideMainWindow;
+    session.pinned = false;
     selection.reset();
     plan.begin(options, options.size === undefined ? undefined : screen.getDisplayNearestPoint(screen.getCursorScreenPoint()));
     const main = host.getMainWindow();
@@ -98,7 +103,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
         ...session,
         main,
         mark,
-        overlayHidden: host.hideForCapture?.(signal),
+        overlayHidden: host.prepareForCapture?.(signal, prefs.keepDesktopPets),
         onHide: () => {
           wasFocused = main.isFocused();
         },
@@ -108,7 +113,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
 
       const result = await overlays.show(pending, plan.displayId, mark);
 
-      if (result || pinned) {
+      if (result || session.pinned) {
         plan.confirm();
       }
 
@@ -116,7 +121,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
 
       await saveCaptured(completed, Boolean(run), signal);
 
-      if ((completed || pinned) && !signal.aborted) {
+      if ((completed || session.pinned) && !signal.aborted) {
         host.onCaptured?.();
       }
 
@@ -138,7 +143,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
       active = undefined;
 
       if (!quitting) {
-        restoreMain(main, wasFocused, pinned);
+        restoreMain(main, wasFocused, session.pinned);
       }
 
       prepare();
@@ -163,7 +168,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
     getMainWindow: host.getMainWindow,
     frame: overlays.frame,
     finish: () => {
-      pinned = true;
+      session.pinned = true;
       overlays.finish();
     }
   });
@@ -189,12 +194,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
     selectRegion: selection.select,
     setEnabled: next => {
       enabled = next;
-
-      if (enabled) {
-        prepare();
-      } else {
-        pool.clear();
-      }
+      next ? prepare() : pool.clear();
     }
   };
 }

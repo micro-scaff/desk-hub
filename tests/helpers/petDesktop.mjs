@@ -17,7 +17,11 @@ function events() {
 
 const app = events();
 
-const preventPanelActivation = mock.fn();
+const configureMacPanel = mock.fn();
+
+const watchRightClick = mock.fn(() => {
+  return mock.fn();
+});
 
 const powerMonitor = events();
 
@@ -90,6 +94,15 @@ function BrowserWindow(options) {
   win.setVisibleOnAllWorkspaces = mock.fn();
   win.setHiddenInMissionControl = mock.fn();
   win.setIgnoreMouseEvents = mock.fn();
+  win.opacity = 1;
+
+  win.getOpacity = () => {
+    return win.opacity;
+  };
+
+  win.setOpacity = mock.fn(value => {
+    win.opacity = value;
+  });
 
   win.isDestroyed = () => {
     return Boolean(win.closed);
@@ -101,11 +114,14 @@ function BrowserWindow(options) {
   };
 
   win.showInactive = () => {
+    win.opacityOnShow = win.opacity;
     win.shown = true;
   };
 
   win.hide = () => {
+    win.opacityOnHide = win.opacity;
     win.shown = false;
+    win.emit("hide");
   };
 
   win.isVisible = () => {
@@ -115,10 +131,11 @@ function BrowserWindow(options) {
   return win;
 }
 
-export default preventPanelActivation;
+export default configureMacPanel;
 
 export {
   app,
+  watchRightClick,
   powerMonitor,
   screen,
   ipcMain,

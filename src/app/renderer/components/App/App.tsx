@@ -93,7 +93,6 @@ export default function App(props: { prefs: ISettings }): React.JSX.Element {
         expanded={expanded}
         setExpanded={setExpanded}
         alternateSearch={shortcuts.alternateSearch}
-        onReplay={replayGuide}
         visible={visible}
         page={page}
         navigate={navigate} />

@@ -37,7 +37,7 @@ interface IPetService {
   interacting: () => boolean;
   refresh: () => void;
   setEnabled: (enabled: boolean) => void;
-  hideForCapture: (signal: AbortSignal) => boolean;
+  prepareForCapture: ReturnType<typeof createDesktop>["prepareForCapture"];
 }
 
 /**
@@ -175,6 +175,6 @@ export function registerPets(main: BrowserWindow, host: IPetWindowHost): IPetSer
       desktop.close();
       start();
     },
-    hideForCapture: desktop.hideForCapture
+    prepareForCapture: desktop.prepareForCapture
   };
 }

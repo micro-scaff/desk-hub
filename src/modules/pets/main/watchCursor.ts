@@ -7,36 +7,46 @@ import type {
 
 import watchDestination from "./watchDestination";
 
+interface ICursor {
+  interacting: () => boolean;
+  setPassive: (value: boolean) => void;
+}
+
 /**
  * 空白处穿透，宠物本体和按钮可交互。指针静止时仍需定期检查经过的宠物。
  * @param win 宠物浮层。
- * @returns 判断当前浮层是否正在接收鼠标交互。
+ * @param initiallyPassive 截图期间新建的窗口是否只显示画面。
+ * @returns 查询当前交互状态和切换鼠标穿透的方法。
  */
-export default function watchCursor(win: BrowserWindow): () => boolean {
+export default function watchCursor(win: BrowserWindow, initiallyPassive: boolean): ICursor {
   const syncDestination = watchDestination(win);
 
-  let interactive = false;
+  let passive = initiallyPassive;
 
-  win.webContents.ipc.on("pets:hit", (_event, hit: boolean) => {
-    if (interactive === hit || typeof hit !== "boolean" || (hit && !win.isVisible())) {
+  let hit = false;
+
+  function syncMouse(): void {
+    win.setIgnoreMouseEvents(passive || !hit, {
+      forward: true
+    });
+  }
+
+  win.webContents.ipc.on("pets:hit", (_event, next: boolean) => {
+    if (hit === next || typeof next !== "boolean" || (next && !win.isVisible())) {
       return;
     }
 
-    interactive = hit;
-    win.setIgnoreMouseEvents(!hit, {
-      forward: true
-    });
+    hit = next;
+    syncMouse();
   });
 
   win.on("hide", () => {
-    interactive = false;
-    win.setIgnoreMouseEvents(true, {
-      forward: true
-    });
+    hit = false;
+    syncMouse();
   });
 
   const timer = setInterval(() => {
-    if (!win.isVisible()) {
+    if (passive || !win.isVisible()) {
       return;
     }
 
@@ -52,7 +62,17 @@ export default function watchCursor(win: BrowserWindow): () => boolean {
     clearInterval(timer);
   });
 
-  return () => {
-    return interactive && !win.isDestroyed() && win.isVisible();
+  return {
+    interacting: () => {
+      return !passive && hit && !win.isDestroyed() && win.isVisible();
+    },
+    setPassive(value) {
+      passive = value;
+      syncMouse();
+
+      if (passive) {
+        syncDestination(false);
+      }
+    }
   };
 }

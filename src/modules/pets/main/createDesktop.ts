@@ -10,6 +10,7 @@ import type {
 import onDocumentNavigation from "@/platform/windows/onDocumentNavigation";
 
 import createPet from "./createPet";
+import createDesktopVisibility from "./createDesktopVisibility";
 import watchSleep from "./watchSleep";
 import watchCursor from "./watchCursor";
 import type IPetWindowHost from "./IPetWindowHost";
@@ -19,7 +20,7 @@ interface IDesktop {
   interacting: () => boolean;
   open: () => void;
   close: () => void;
-  hideForCapture: (signal: AbortSignal) => boolean;
+  prepareForCapture: (signal: AbortSignal, keepVisible: boolean) => boolean;
 }
 
 /**
@@ -34,11 +35,15 @@ export default function createDesktop(main: BrowserWindow, host: IPetWindowHost,
 
   let ready = false;
 
-  let hit: (() => boolean) | undefined;
+  let cursor: ReturnType<typeof watchCursor> | undefined;
 
-  const pauses = new Set<AbortSignal>();
+  let passive = false;
 
-  watchSleep(hideForCapture);
+  const visibility = createDesktopVisibility(() => {
+    return ready ? current : undefined;
+  });
+
+  watchSleep(visibility.pause);
 
   /**
    * 根据当前显示器重新计算可活动区域。
@@ -66,16 +71,9 @@ export default function createDesktop(main: BrowserWindow, host: IPetWindowHost,
     const win = current;
 
     current = undefined;
-    hit = undefined;
+    cursor = undefined;
     ready = false;
     win?.destroy();
-  }
-
-  /** 透明布局就绪后无焦点显示。 */
-  function show(): void {
-    if (current && ready && pauses.size === 0) {
-      current.showInactive();
-    }
   }
 
   /**
@@ -90,19 +88,13 @@ export default function createDesktop(main: BrowserWindow, host: IPetWindowHost,
     const win = createPet(workArea(), host);
 
     current = win;
-    hit = watchCursor(win);
+    cursor = watchCursor(win, passive);
     const contents = win.webContents;
 
-    /**
-     * 载入失败时让关闭事件完成统一清理。
-     * @returns {void} 无返回值。
-     */
     function abort(): void {
-      if (current !== win) {
-        return;
+      if (current === win) {
+        win.destroy();
       }
-
-      win.destroy();
     }
 
     let timeout = setTimeout(abort, 20_000);
@@ -132,7 +124,7 @@ export default function createDesktop(main: BrowserWindow, host: IPetWindowHost,
 
       clearTimeout(timeout);
       ready = true;
-      show();
+      visibility.show();
     });
     screen.on("display-added", fit);
     screen.on("display-removed", fit);
@@ -150,7 +142,7 @@ export default function createDesktop(main: BrowserWindow, host: IPetWindowHost,
       // 主动收起前已清除引用，只有意外关闭时才提示重试。
       if (current === win) {
         current = undefined;
-        hit = undefined;
+        cursor = undefined;
         ready = false;
         failed();
       }
@@ -158,42 +150,48 @@ export default function createDesktop(main: BrowserWindow, host: IPetWindowHost,
   }
 
   /**
-   * 截图至滚动采集结束期间保持隐藏，覆盖中途加载完成的窗口。
+   * 保留宠物时只暂停鼠标交互，防止右键取消截图触发宠物移动。
    * @param signal 截图完成或取消时触发的信号。
+   * @param keepVisible 是否保留桌面上已有的宠物。
    * @returns 是否隐藏了可见窗口，供采集流程判断是否需要等待合成器刷新。
    */
-  function hideForCapture(signal: AbortSignal): boolean {
-    if (signal.aborted || pauses.has(signal)) {
+  function prepareForCapture(signal: AbortSignal, keepVisible: boolean): boolean {
+    if (signal.aborted) {
       return false;
     }
 
-    pauses.add(signal);
-    signal.addEventListener("abort", () => {
-      pauses.delete(signal);
-      show();
-    }, {
-      once: true
-    });
+    if (keepVisible) {
+      passive = true;
+      signal.addEventListener("abort", () => {
+        passive = false;
+        cursor?.setPassive(false);
+      }, {
+        once: true
+      });
+      cursor?.setPassive(true);
 
-    if (!current?.isVisible()) {
       return false;
     }
 
-    current.hide();
+    const hidden = visibility.pause(signal);
 
-    return true;
+    if (hidden && current?.isVisible()) {
+      throw new Error("桌面宠物未能隐藏，请重试。");
+    }
+
+    return hidden;
   }
 
   return {
 
     interacting() {
-      return Boolean(current && hit?.());
+      return cursor?.interacting() ?? false;
     },
     get window() {
       return current;
     },
     open,
     close,
-    hideForCapture
+    prepareForCapture
   };
 }

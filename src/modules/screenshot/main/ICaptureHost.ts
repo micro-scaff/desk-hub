@@ -8,11 +8,12 @@ import type {
 interface ICaptureHost {
 
   /**
-   * 在取屏前临时让出桌面。
+   * 在取屏前暂停桌宠交互，按本轮设置决定是否隐藏。
    * @param signal 采集结束或取消时触发的信号。
+   * @param keepDesktopPets 是否让原本可见的桌面宠物保留在画面中。
    * @returns 是否有可见浮层被隐藏。
    */
-  hideForCapture?(signal: AbortSignal): boolean;
+  prepareForCapture?(signal: AbortSignal, keepDesktopPets: boolean): boolean;
   onCaptured?(): void;
   createOverlay(bounds: Rectangle): BrowserWindow;
   createPin(bounds: Rectangle): BrowserWindow;

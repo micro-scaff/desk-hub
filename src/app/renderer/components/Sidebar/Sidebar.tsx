@@ -32,7 +32,7 @@ import tooltip from "./Tooltip.module.css";
  */
 export default function Sidebar(props: ISidebarProps): React.JSX.Element {
   const {
-    visible, prefs, page, navigate, onReplay,
+    visible, prefs, page, navigate,
     alternateSearch, update, expanded, setExpanded
   } = props;
 
@@ -71,11 +71,9 @@ export default function Sidebar(props: ISidebarProps): React.JSX.Element {
       aria-label={t("common:toolNavigation")}
       data-expanded={expanded}
       data-mac={window.deskHub.mac}>
-      <Brand
-        home={home}
-        page={page}
-        navigate={navigate}
-        onReplay={onReplay} />
+      <Brand onHome={home ? () => {
+        navigate(home);
+      } : undefined} />
 
       <button
         type="button"

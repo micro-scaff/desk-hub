@@ -382,7 +382,8 @@ test("macOS 隐藏主窗口时取消滚动截图仍恢复不透明度，且不�
   assert.ok(!events.includes("取屏"));
 });
 
-test("后台截图收起桌面浮层后等待一帧，主窗口保持隐藏", async () => {
+test("Windows 后台截图收起桌面浮层后等待一帧，主窗口保持隐藏", async t => {
+  t.mock.property(process, "platform", "win32");
   const {
     options
   } = fixture();
@@ -397,6 +398,29 @@ test("后台截图收起桌面浮层后等待一帧，主窗口保持隐藏", as
     "取屏"
   ]);
 });
+
+for (const scroll of [
+  false,
+  true
+]) {
+  test(`macOS 收起桌宠后，${scroll ? "滚动截图" : "回退取屏"}等待两帧再读取桌面`, async t => {
+    t.mock.property(process, "platform", "darwin");
+    const {
+      options
+    } = fixture();
+
+    options.main.visible = false;
+    await takeScreens({
+      ...options,
+      scroll,
+      overlayHidden: true
+    });
+    assert.deepEqual(events, [
+      34,
+      "取屏"
+    ]);
+  });
+}
 
 test("滚动截图隐藏主窗失败时停止取屏", async t => {
   t.mock.property(process, "platform", "win32");

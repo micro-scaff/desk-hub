@@ -6,8 +6,9 @@ import {
 import test from "node:test";
 
 import petAvatar from "./helpers/petAvatar.mjs";
-import preventPanelActivation, {
+import configureMacPanel, {
   app,
+  watchRightClick,
   powerMonitor,
   screen,
   ipcMain,
@@ -20,11 +21,18 @@ const fake = new URL("helpers/petDesktop.mjs", import.meta.url).href;
 const mockedModules = new Set([
   "electron",
   "@/platform/storage",
-  "@/platform/windows/preventPanelActivation"
+  "@/platform/windows/configureMacPanel"
 ]);
 
 const loader = registerHooks({
   resolve(id, context, next) {
+    if (id === "@/platform/pointer/watchRightClick") {
+      return {
+        shortCircuit: true,
+        url: `data:text/javascript,${encodeURIComponent(`export {watchRightClick as default} from ${JSON.stringify(fake)};`)}`
+      };
+    }
+
     return mockedModules.has(id) ? {
       shortCircuit: true,
       url: fake
@@ -124,7 +132,7 @@ for (const [
       false
     ]
   ]) {
-  test(`${platform} ${version} 创建及重建宠物浮层时保留程序坞状态，按系统版本启用点击保护`, t => {
+  test(`${platform} ${version} 创建和重建桌宠时仅在 Mac 关闭窗口动画，按版本启用点击保护`, t => {
     t.mock.property(process, "platform", platform);
     Object.defineProperty(process, "getSystemVersion", {
       configurable: true,
@@ -135,24 +143,24 @@ for (const [
     t.after(() => {
       delete process.getSystemVersion;
     });
-    preventPanelActivation.mock.resetCalls();
+    configureMacPanel.mock.resetCalls();
     const {
       service, windows, update, openGarden
     } = fixture(t);
 
-    preventPanelActivation.mock.mockImplementation(win => {
+    configureMacPanel.mock.mockImplementation(win => {
       assert.equal(win.isVisible(), false);
       assert.equal(windows.includes(win), false);
     });
     t.after(() => {
-      preventPanelActivation.mock.restore();
+      configureMacPanel.mock.restore();
     });
     service.setEnabled(true);
     update("cat", "toggle");
     service.quiet(true);
     service.quiet(false);
     assert.equal(windows.length, 2);
-    assert.equal(preventPanelActivation.mock.callCount(), protect ? windows.length : 0);
+    assert.equal(configureMacPanel.mock.callCount(), platform === "darwin" ? windows.length : 0);
 
     for (const win of windows) {
       const {
@@ -175,8 +183,9 @@ for (const [
     for (const [
       index,
       call
-    ] of preventPanelActivation.mock.calls.entries()) {
+    ] of configureMacPanel.mock.calls.entries()) {
       assert.equal(call.arguments[0], windows[index]);
+      assert.equal(call.arguments[1], protect);
     }
 
     assert.equal(openGarden.mock.callCount(), 0);
@@ -216,14 +225,14 @@ test("猫狗共用一个桌面窗口，截图期间保持隐藏，切换显示�
 
   const loading = new AbortController();
 
-  assert.equal(service.hideForCapture(loading.signal), false);
+  assert.equal(service.prepareForCapture(loading.signal, false), false);
   win.webContents.ipc.emit("pets:ready", {}, true);
   assert.ok(!win.isVisible());
   loading.abort();
   assert.ok(win.isVisible());
   const active = new AbortController();
 
-  assert.equal(service.hideForCapture(active.signal), true);
+  assert.equal(service.prepareForCapture(active.signal, false), true);
   assert.ok(!win.isVisible());
   active.abort();
   assert.ok(win.isVisible());
@@ -233,6 +242,137 @@ test("猫狗共用一个桌面窗口，截图期间保持隐藏，切换显示�
   assert.ok(!win.closed);
   update("dog", "toggle");
   assert.ok(win.closed);
+});
+
+test("macOS 截图先清除宠物图像再隐藏，锁屏与连续截图都保留原窗口透明度", t => {
+  t.mock.property(process, "platform", "darwin");
+  const {
+    service, windows, update
+  } = fixture(t);
+
+  service.setEnabled(true);
+  update("cat", "toggle");
+  const [
+    win
+  ] = windows;
+
+  win.opacity = 0.8;
+  win.webContents.ipc.emit("pets:ready", {}, true);
+
+  for (let i = 0; i < 2; i++) {
+    const capture = new AbortController();
+
+    assert.equal(service.prepareForCapture(capture.signal, false), true);
+    assert.equal(win.opacityOnHide, 0);
+    assert.equal(win.isVisible(), false);
+    powerMonitor.emit("lock-screen");
+    capture.abort();
+    assert.equal(win.opacity, 0);
+    assert.equal(win.isVisible(), false);
+    powerMonitor.emit("unlock-screen");
+    assert.equal(win.opacityOnShow, 0.8);
+    assert.equal(win.isVisible(), true);
+  }
+});
+
+test("截图中重建桌宠窗口时，不恢复旧窗口的透明度，也不提前显示新窗口", t => {
+  t.mock.property(process, "platform", "darwin");
+  const {
+    service, windows, update
+  } = fixture(t);
+
+  service.setEnabled(true);
+  update("dog", "toggle");
+  windows[0].opacity = 0.5;
+  windows[0].webContents.ipc.emit("pets:ready", {}, true);
+  const capture = new AbortController();
+
+  service.prepareForCapture(capture.signal, false);
+  service.refresh();
+  windows[1].webContents.ipc.emit("pets:ready", {}, true);
+  assert.ok(windows[0].closed && !windows[1].isVisible());
+  capture.abort();
+  assert.equal(windows[0].opacity, 0);
+  assert.equal(windows[1].opacityOnShow, 1);
+  assert.ok(windows[1].isVisible());
+});
+
+test("隐藏桌宠失败时中止取屏，取消后恢复透明度", t => {
+  t.mock.property(process, "platform", "darwin");
+  const {
+    service, windows, update
+  } = fixture(t);
+
+  service.setEnabled(true);
+  update("cat", "toggle");
+  const [
+    win
+  ] = windows;
+
+  win.webContents.ipc.emit("pets:ready", {}, true);
+  win.hide = t.mock.fn();
+  const capture = new AbortController();
+
+  assert.throws(() => {
+    service.prepareForCapture(capture.signal, false);
+  }, /桌面宠物未能隐藏/u);
+  capture.abort();
+  assert.equal(win.opacity, 1);
+});
+
+test("保留桌宠时暂停鼠标命中和右键定位，锁屏仍能收起，结束后恢复交互", t => {
+  t.mock.timers.enable({
+    apis: [
+      "setInterval"
+    ]
+  });
+  const {
+    service, windows, update
+  } = fixture(t);
+
+  screen.getCursorScreenPoint = t.mock.fn(() => {
+    return {
+      x: 0,
+      y: 0
+    };
+  });
+  t.after(() => {
+    delete screen.getCursorScreenPoint;
+  });
+  watchRightClick.mock.resetCalls();
+  service.setEnabled(true);
+  update("cat", "toggle");
+  update("cat", "active");
+  update("cat", "rightClickMove");
+  const [
+    win
+  ] = windows;
+
+  win.webContents.ipc.emit("pets:ready", {}, true);
+  win.webContents.ipc.emit("pets:hit", {}, true);
+  t.mock.timers.tick(80);
+  assert.equal(watchRightClick.mock.callCount(), 1);
+  assert.ok(service.interacting());
+  const capture = new AbortController();
+
+  assert.equal(service.prepareForCapture(capture.signal, true), false);
+  assert.equal(win.opacity, 1);
+  assert.ok(win.isVisible() && !service.interacting());
+  assert.equal(win.setIgnoreMouseEvents.mock.calls.at(-1).arguments[0], true);
+  assert.equal(watchRightClick.mock.calls[0].result.mock.callCount(), 1);
+  powerMonitor.emit("lock-screen");
+  assert.ok(!win.isVisible());
+  powerMonitor.emit("unlock-screen");
+  assert.ok(win.isVisible());
+  win.webContents.ipc.emit("pets:hit", {}, true);
+  t.mock.timers.tick(160);
+  assert.equal(watchRightClick.mock.callCount(), 1);
+  assert.ok(!service.interacting());
+  capture.abort();
+  t.mock.timers.tick(80);
+  assert.equal(watchRightClick.mock.callCount(), 2);
+  assert.ok(service.interacting());
+  assert.equal(win.setIgnoreMouseEvents.mock.calls.at(-1).arguments[0], false);
 });
 
 test("Electron 22 的桌面宠物在主文档重载期间隐藏，重新就绪后才显示", t => {
@@ -379,7 +519,7 @@ test("负坐标屏幕的指针转为浮层本地坐标，截图和收起期间�
   ]);
   const capture = new AbortController();
 
-  service.hideForCapture(capture.signal);
+  service.prepareForCapture(capture.signal, false);
   t.mock.timers.tick(160);
   assert.equal(cursor.mock.callCount(), 1);
   capture.abort();
@@ -468,7 +608,7 @@ test("锁屏、截图与休眠交叠时最后一项结束才显示", t => {
   const capture = new AbortController();
 
   powerMonitor.emit("lock-screen");
-  service.hideForCapture(capture.signal);
+  service.prepareForCapture(capture.signal, false);
   powerMonitor.emit("suspend");
   powerMonitor.emit("unlock-screen");
   capture.abort();

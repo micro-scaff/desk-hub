@@ -14,8 +14,13 @@ import {
   createScrollBar
 } from "./windows";
 
-/** 滚动截图沿用截图浮层，采集结束后再恢复主窗口和宠物。 */
-export default function registerCaptureTools(main: BrowserWindow, actions: Pick<ICaptureHost, "canExtract" | "onExtractText" | "hideForCapture" | "onCaptured">): ReturnType<typeof registerCapture> {
+/**
+ * 让普通和滚动截图共用浮层与桌宠控制。
+ * @param main 应用主窗口。
+ * @param actions 应用提供的跨工具回调。
+ * @returns 主进程截图服务。
+ */
+export default function registerCaptureTools(main: BrowserWindow, actions: Pick<ICaptureHost, "canExtract" | "onExtractText" | "prepareForCapture" | "onCaptured">): ReturnType<typeof registerCapture> {
   const service = registerCapture({
     ...actions,
     createOverlay,

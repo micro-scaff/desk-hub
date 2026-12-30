@@ -24,7 +24,10 @@ const fake = `data:text/javascript,${encodeURIComponent(`
   export const shell = {};
   export const state = {};
   export const needsPermission = () => false;
-  export const takeScreens = async () => [];
+  export const takeScreens = async options => {
+    state.frames.push(options);
+    return [];
+  };
   export const requestPermission = async () => {};
   export const watchDisplays = () => () => {};
   export const registerPins = () => {};
@@ -119,6 +122,7 @@ async function setup(t, automatic = [
   };
 
   state.result = undefined;
+  state.frames = [];
   state.restores = 0;
   state.selected = true;
   config.open(root);
@@ -126,6 +130,12 @@ async function setup(t, automatic = [
     automatic
   });
   const onCaptured = t.mock.fn();
+
+  const prepareForCapture = t.mock.fn((signal, keep) => {
+    assert.equal(signal.aborted, false);
+
+    return !keep;
+  });
 
   const service = registerCapture({
     createOverlay: t.mock.fn(),
@@ -135,6 +145,7 @@ async function setup(t, automatic = [
     },
     onExtractText: t.mock.fn(),
     onCaptured,
+    prepareForCapture,
     getMainWindow: () => {
       return {
         isDestroyed: () => {
@@ -154,9 +165,75 @@ async function setup(t, automatic = [
     root,
     service,
     onCaptured,
+    prepareForCapture,
     folder: join(root, "desk-hub")
   };
 }
+
+test("快捷、托盘和滚动截图按每轮配置处理桌宠，取消或失败后都释放本轮信号", async t => {
+  const {
+    service, prepareForCapture
+  } = await setup(t, []);
+
+  await service.start();
+  const [
+    first
+  ] = state.frames;
+
+  assert.deepEqual(prepareForCapture.mock.calls[0].arguments, [
+    first.signal,
+    false
+  ]);
+  assert.equal(first.overlayHidden, true);
+  assert.ok(first.signal.aborted);
+  config.update({
+    keepDesktopPets: true,
+    hideMainWindow: true
+  });
+  await service.start(true);
+  const tray = state.frames.at(-1);
+
+  assert.deepEqual(prepareForCapture.mock.calls[1].arguments, [
+    tray.signal,
+    true
+  ]);
+  assert.ok(tray.tray && tray.hideMainWindow && !tray.overlayHidden && tray.signal.aborted);
+  await assert.rejects(service.startScroll(async (_image, _region, signal) => {
+    assert.equal(signal, state.frames[2].signal);
+    assert.equal(signal.aborted, false);
+    assert.equal(state.frames[2].overlayHidden, false);
+    config.update({
+      keepDesktopPets: false
+    });
+
+    throw new Error("滚动失败");
+  }), /滚动失败/u);
+  assert.ok(state.frames[2].signal.aborted);
+  await service.startScroll(async (_image, _region, signal) => {
+    assert.equal(signal, state.frames[3].signal);
+    assert.equal(signal.aborted, false);
+    assert.equal(state.frames[3].overlayHidden, true);
+
+    return png;
+  });
+  assert.ok(state.frames[3].signal.aborted);
+  assert.equal(prepareForCapture.mock.callCount(), 4);
+});
+
+test("桌宠隐藏失败不读取桌面，自动恢复后可再次截图", async t => {
+  const {
+    service, prepareForCapture
+  } = await setup(t, []);
+
+  prepareForCapture.mock.mockImplementationOnce(() => {
+    throw new Error("桌宠隐藏失败");
+  });
+  await assert.rejects(service.start(), /桌宠隐藏失败/u);
+  assert.ok(prepareForCapture.mock.calls[0].arguments[0].aborted);
+  assert.equal(state.frames.length, 0);
+  await service.start();
+  assert.equal(state.frames.length, 1);
+});
 
 test("滚动截图返回编辑器前已写入自动保存文件，每次采集只通知一次成功", async t => {
   const {
