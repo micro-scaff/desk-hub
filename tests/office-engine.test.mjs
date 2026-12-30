@@ -26,8 +26,8 @@ import {
   filterTools
 } from "@/shared/contracts/tools";
 
-import downloadOffice from "../scripts/office/download.mjs";
-import officeRelease from "../scripts/office/release.mjs";
+import downloadOffice from "../scripts/office/download.ts";
+import officeRelease from "../scripts/office/release.ts";
 
 function temporary(t) {
   const folder = mkdtempSync(join(tmpdir(), "office test "));

@@ -13,6 +13,7 @@ import {
   sortTasks
 } from "@/modules/tasks/utils";
 import {
+  filterTools,
   toolGroups,
   toolIds,
   toolNames
@@ -24,12 +25,14 @@ import controlBounds from "@/modules/scroll/main/controlBounds";
 
 test("工具只属于一个分组，设置升级时保留旧开关并启用新增入口", () => {
   assert.equal(toolGroups.length, 6);
-  assert.equal(toolIds.length, 28);
+  assert.equal(toolIds.length, 29);
   assert.equal(toolGroups[2].label, "文档处理");
-  assert.deepEqual(toolGroups[2].ids.slice(0, 3), [
+  assert.deepEqual(toolGroups[2].ids.slice(0, 5), [
     "word-pdf",
     "word-images",
-    "ppt-images"
+    "ppt-images",
+    "pdf-images",
+    "images-pdf"
   ]);
   assert.equal(toolNames.pets, "桌面宠物");
   assert.deepEqual(toolIds, Object.keys(toolNames));
@@ -48,6 +51,23 @@ test("工具只属于一个分组，设置升级时保留旧开关并启用新�
       "ocr",
       "scroll"
     ].includes(id));
+  }
+});
+
+test("按名称或格式搜索 PDF 转图片时区分转换方向，停用后不再显示", () => {
+  for (const query of [
+    "PDF 转图片",
+    "pdf 转 JPG",
+    "PDF 转长图",
+    "PDF to PNG",
+    "PDF to Images"
+  ]) {
+    assert.deepEqual(filterTools(query)[0].ids, [
+      "pdf-images"
+    ]);
+    assert.deepEqual(filterTools(query, [
+      "images-pdf"
+    ]), []);
   }
 });
 

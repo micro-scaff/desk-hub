@@ -4,13 +4,14 @@ import {
   useState
 } from "react";
 
+import t from "@/i18";
 import {
   describeError
 } from "@/shared/utils/image";
 
 import {
   exportOffice,
-  openDocument
+  importDocuments
 } from "../services";
 import type {
   IOfficeItem,
@@ -21,6 +22,12 @@ import type {
   IOfficeOutput
 } from "../types";
 
+/**
+ * 管理文档队列、每份文档的选页、导出选项和取消操作。
+ * @param source 输入文件类型。
+ * @param output 目标格式的输出策略。
+ * @returns 文档工作区状态和操作。
+ */
 export default function useOfficeJob(source: TOfficeSource, output: IOfficeOutput): IOfficeJob {
   const [
     items,
@@ -89,14 +96,11 @@ export default function useOfficeJob(source: TOfficeSource, output: IOfficeOutpu
         progress: setProgress
       });
     } catch (error) {
-      if (!controller.signal.aborted) {
-        setProblem(describeError(error));
-      }
-
+      setProblem(controller.signal.aborted ? "" : describeError(error));
       setProgress("");
     } finally {
       if (controller.signal.aborted) {
-        setProgress("已取消");
+        setProgress(t("common:jobCancelled"));
       }
 
       jobRef.current = undefined;
@@ -106,42 +110,20 @@ export default function useOfficeJob(source: TOfficeSource, output: IOfficeOutpu
 
   function add(files: File[]): Promise<void> {
     return perform(async task => {
-      const issues: string[] = [];
+      const error = await importDocuments(files, source, task, (item, first) => {
+        setItems(previous => {
+          return [
+            ...previous,
+            item
+          ];
+        });
 
-      let added = 0;
-
-      for (const [
-        index,
-        file
-      ] of files.entries()) {
-        task.signal.throwIfAborted();
-        task.progress(`正在排版 ${index + 1} / ${files.length}`);
-
-        try {
-          // eslint-disable-next-line no-await-in-loop -- 一次只启动一个排版进程，保留同批中已成功转换的文档。
-          const item = await openDocument(file, source, task.signal);
-
-          task.signal.throwIfAborted();
-          setItems(previous => {
-            return [
-              ...previous,
-              item
-            ];
-          });
-
-          if (added === 0) {
-            setSelected(items.length);
-          }
-
-          added++;
-        } catch (error) {
-          task.signal.throwIfAborted();
-          issues.push(`「${file.name}」${describeError(error)}`);
+        if (first) {
+          setSelected(items.length);
         }
-      }
+      });
 
-      task.progress(added ? `已添加 ${added} 份文档` : "");
-      setProblem(issues.length > 1 ? `${issues.length} 份导入失败。${issues[0]}` : issues[0] ?? "");
+      setProblem(error);
     });
   }
 
@@ -180,10 +162,10 @@ export default function useOfficeJob(source: TOfficeSource, output: IOfficeOutpu
     },
     save() {
       return perform(async task => {
-        task.progress("正在准备导出…");
+        task.progress(t("common:preparingExport"));
         const saved = await exportOffice(items, output, options, task);
 
-        task.progress(saved ? "已保存" : "");
+        task.progress(saved ? t("common:saved") : "");
       });
     }
   };

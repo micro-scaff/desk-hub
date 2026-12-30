@@ -2,6 +2,7 @@ import type {
   PDFDocumentProxy
 } from "pdfjs-dist";
 
+import t from "@/i18";
 import {
   canvasBytes,
   createSurface,
@@ -61,7 +62,7 @@ async function prepareStrip(pdf: PDFDocumentProxy, pages: number[], edge: number
   }
 
   if (width < 1 || !Number.isFinite(width)) {
-    throw new Error("长图尺寸过大，请减少页数或选择逐页导出。");
+    throw new Error(t("common:documentStripTooLarge"));
   }
 
   const heights = ratios.map(ratio => {
@@ -78,7 +79,15 @@ async function prepareStrip(pdf: PDFDocumentProxy, pages: number[], edge: number
   };
 }
 
-/** 每页渲染完成立即编码或复制到长图，回收画布后再加载下一页。 */
+/**
+ * 每页渲染完成后立即编码或拼接，回收画布后再加载下一页。
+ * @param pdf 已打开的排版结果或原始 PDF。
+ * @param pages 按输出次序排列的源页码。
+ * @param options 图片格式、尺寸和布局。
+ * @param task 进度回调和取消信号。
+ * @param emit 接收每个输出文件的名称后缀与图片内容。
+ * @returns 全部选页输出完成后结束。
+ */
 export default async function renderImages(pdf: PDFDocumentProxy, pages: number[], options: IOfficeOptions, task: IOfficeTask, emit: TEmit): Promise<void> {
   const {
     edge, format, long
@@ -96,7 +105,10 @@ export default async function renderImages(pdf: PDFDocumentProxy, pages: number[
       number
     ] of pages.entries()) {
       task.signal.throwIfAborted();
-      task.progress(`正在生成第 ${index + 1} / ${pages.length} 页`);
+      task.progress(t("common:renderingPage", {
+        index: index + 1,
+        total: pages.length
+      }));
 
       /* eslint-disable no-await-in-loop -- 逐页输出以控制内存并保持选页顺序。 */
       const page = await pdf.getPage(number);
@@ -135,7 +147,7 @@ export default async function renderImages(pdf: PDFDocumentProxy, pages: number[
       const bytes = await canvasBytes(strip.canvas, format);
 
       task.signal.throwIfAborted();
-      await emit(`-长图.${format}`, bytes);
+      await emit(`-${t("common:longImageSuffix")}.${format}`, bytes);
     }
   } finally {
     if (strip) {

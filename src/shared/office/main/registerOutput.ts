@@ -75,7 +75,7 @@ export default function registerOutput(main: BrowserWindow, onExported?: () => v
     const {
       canceled, filePaths
     } = await dialog.showOpenDialog(main, {
-      title: "选择保存文件夹",
+      title: t("common:chooseExportFolder"),
       properties: [
         "openDirectory",
         "createDirectory"

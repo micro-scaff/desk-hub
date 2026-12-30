@@ -14,35 +14,49 @@ import {
 } from "@/shared/components";
 
 import type {
-  IOfficeJob
+  IOfficeJob,
+  TOfficeSource
 } from "../../types";
 import Preview from "../Preview/Preview";
 import styles from "./DocumentFiles.module.css";
 
 interface IFilesProps {
   job: IOfficeJob;
-  ppt: boolean;
+  source: TOfficeSource;
   ready: boolean;
   active: boolean;
 }
 
+const formats = {
+  Word: "DOC、DOCX",
+  PPT: "PPT、PPTX",
+  PDF: "PDF"
+};
+
+/**
+ * 按源格式选择文件，切换当前预览的文档。
+ * @param props 文档任务、源格式和页面可用状态。
+ * @param props.job 文件队列和操作。
+ * @param props.source 输入类型。
+ * @param props.ready 是否可以开始导入。
+ * @param props.active 当前页面是否处于前台。
+ * @returns 多文件导入和预览区域。
+ */
 export default function DocumentFiles({
-  job, ppt, ready, active
+  job, source, ready, active
 }: IFilesProps): JSX.Element {
   const {
     add, items, current, remove, select, busy
   } = job;
 
-  const types = ppt ? "PPT、PPTX" : "DOC、DOCX";
-
   return (
     <FileArea
       multiple
-      documentType={ppt ? "PPT" : "Word"}
+      documentType={source}
       disabled={!active || busy || !ready}
       onFiles={add}
       hint={t("common:supportsUpTo100MBPerFile", {
-        value1: types
+        value1: formats[source]
       })}
       clear={items.length > 1 ? () => {
         remove(true);

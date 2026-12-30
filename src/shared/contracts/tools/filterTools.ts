@@ -34,6 +34,15 @@ const aliases: Partial<Record<TToolId, string[]>> = {
     "证件照换底",
     "换背景"
   ],
+  "pdf-images": [
+    "pdf转png",
+    "pdf转jpg",
+    "pdf转jpeg",
+    "pdf转长图",
+    "pdftopng",
+    "pdftojpg",
+    "pdftojpeg"
+  ],
   "text-clean": [
     "去重",
     "去空行",

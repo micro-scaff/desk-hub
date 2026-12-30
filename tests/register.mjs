@@ -7,23 +7,9 @@ import {
 
 const source = new URL("../src/", import.meta.url);
 
-const framework = new URL("../vendor/cubism/Framework/dist/", import.meta.url);
-
-// 项目源码由 Node 直接读取，含命名空间和枚举的官方框架使用独立编译结果。
+// 项目源码由 Node 直接读取，第三方包仍使用标准模块解析。
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (specifier.startsWith("@framework/") || (specifier.startsWith(".") && context.parentURL?.startsWith(framework.href))) {
-      const base = specifier.startsWith(".")
-        ? new URL(specifier, context.parentURL)
-        : new URL(specifier.slice("@framework/".length), framework);
-
-      return {
-        url: `${base.href}.js`,
-        format: "module",
-        shortCircuit: true
-      };
-    }
-
     const local = specifier.startsWith(".") && context.parentURL?.startsWith(source.href);
 
     if (local || specifier.startsWith("@/")) {

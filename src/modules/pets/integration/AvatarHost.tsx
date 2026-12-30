@@ -14,7 +14,7 @@ import schema from "@/shared/avatar/config";
 
 import cat from "../assets/2D/cat.png";
 import dog from "../assets/2D/dog.png";
-import LiveAvatar from "../live2d/LiveAvatar";
+import PixiAvatar from "../pixi/PixiAvatar";
 import resolveConfig from "./resolveConfig";
 import type IAvatarProps from "../contracts/IAvatarProps";
 import type IAvatarSelection from "../contracts/IAvatarSelection";
@@ -41,7 +41,7 @@ function View({
   const [
     engine,
     setEngine
-  ] = useState<"live" | "fallback" | "image">("live");
+  ] = useState<"pixi" | "fallback" | "image">("pixi");
 
   const [
     loading,
@@ -101,8 +101,8 @@ function View({
     <span
       className={styles.host}
       aria-busy={!message && loading}>
-      {!message && engine === "live" && (
-        <LiveAvatar
+      {!message && engine === "pixi" && (
+        <PixiAvatar
           {...input}
           loading={() => {
             return setLoading(true);

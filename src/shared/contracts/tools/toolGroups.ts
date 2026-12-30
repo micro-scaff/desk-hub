@@ -30,6 +30,7 @@ const toolGroups: {
       "word-pdf",
       "word-images",
       "ppt-images",
+      "pdf-images",
       "images-pdf",
       "pdf-merge",
       "pdf-split",

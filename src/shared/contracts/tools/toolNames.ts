@@ -12,6 +12,7 @@ const toolNames = {
   "word-pdf": "Word 转 PDF",
   "word-images": "Word 转图片",
   "ppt-images": "PPT 转图片",
+  "pdf-images": "PDF 转图片",
   "images-pdf": "图片转 PDF",
   "pdf-merge": "PDF 合并",
   "pdf-split": "PDF 拆分",

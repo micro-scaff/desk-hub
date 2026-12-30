@@ -41,11 +41,11 @@
 
 样本量为 10，按向上取整的排名计算，表中的第 95 百分位即最慢一次。测试不含系统取屏、真实应用绘制及显示合成。正式使用有预加载浮层，不能从本表推算按下快捷键后的总等待时间。
 
-在项目根目录执行以下命令。要测量另一个构建，将最后的 `out` 换成包含 main、preload、renderer 的目录。
+在项目根目录使用项目自带的 Electron 42 执行以下命令。要测量另一个构建，将最后的 `out` 换成包含 main、preload、renderer 的目录。
 
 ```sh
 npm run build
-node_modules/.bin/electron scripts/screenshot/benchmark.cjs out
+node_modules/.bin/electron scripts/screenshot/benchmark.ts out
 ```
 
 [原生探测步骤与逐项记录](probe/README.md)列出了 macOS 和 Windows 的独立样例。macOS 自有窗口的 16 项检查通过。Windows 探测脚本尚未在 Windows 机器上运行。系统窗口、控件、真实指针、全局手势、虚拟桌面及系统分享的正式接入属于 M6。

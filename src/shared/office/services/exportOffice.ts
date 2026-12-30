@@ -2,6 +2,8 @@ import {
   zipSync
 } from "fflate";
 
+import t from "@/i18";
+
 import type {
   IOfficeItem,
   IOfficeOptions,
@@ -12,7 +14,14 @@ import {
   exportPlan
 } from "../utils";
 
-/** 单个结果另存为，多个结果可流式写入所选目录，或一次性保存 ZIP。 */
+/**
+ * 单个结果另存为，多个结果可逐个写入所选目录或打包保存。
+ * @param items 当前队列的文档与选页范围。
+ * @param output 文档输出策略。
+ * @param options 格式、布局和保存方式。
+ * @param task 进度回调和取消信号。
+ * @returns 是否已成功保存全部结果。
+ */
 export default async function exportOffice(items: IOfficeItem[], output: IOfficeOutput, options: IOfficeOptions, task: IOfficeTask): Promise<boolean> {
   task.signal.throwIfAborted();
   const plan = exportPlan(items);
@@ -46,7 +55,7 @@ export default async function exportOffice(items: IOfficeItem[], output: IOffice
       size += bytes.byteLength;
 
       if (size >= 240 * 1024 * 1024) {
-        throw new Error("ZIP 内容超过 240 MB，请改用文件夹导出。");
+        throw new Error(t("common:documentZipLimit"));
       }
 
       entries[name] = bytes;
@@ -63,9 +72,12 @@ export default async function exportOffice(items: IOfficeItem[], output: IOffice
       }
     ] of plan.entries()) {
       task.signal.throwIfAborted();
-      const prefix = `文档 ${index + 1} / ${plan.length}`;
+      const prefix = t("common:documentProgress", {
+        index: index + 1,
+        total: plan.length
+      });
 
-      task.progress(`${prefix} · 正在处理…`);
+      task.progress(prefix);
 
       // eslint-disable-next-line no-await-in-loop -- 按文档依次处理，避免同时持有多个 PDF 的解码资源。
       await output.render(item, pages, options, {
@@ -88,9 +100,11 @@ export default async function exportOffice(items: IOfficeItem[], output: IOffice
     }
 
     task.signal.throwIfAborted();
-    task.progress("正在打包…");
+    task.progress(t("common:creatingZip"));
 
-    return await office.save(`${plan[0].stem}-${asPdf ? "文档" : "图片"}.zip`, zipSync(entries, {
+    const suffix = t(asPdf ? "common:documentsZipSuffix" : "common:imagesZipSuffix");
+
+    return await office.save(`${plan[0].stem}-${suffix}.zip`, zipSync(entries, {
       level: 0
     }));
   } finally {

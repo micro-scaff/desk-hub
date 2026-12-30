@@ -1,30 +1,49 @@
-import {
-  PDFDocument
-} from "pdf-lib";
+import t from "@/i18";
 
 import type {
   IOfficeItem,
   TOfficeSource
 } from "../types";
 
-/** 预览和输出使用同一份排版结果。取消时只停止当前文档的本地转换进程。 */
-export default async function openDocument(source: File, format: TOfficeSource, signal: AbortSignal): Promise<IOfficeItem> {
+/** 用预览和导出共用的解析器在工作线程中读取页数。 */
+async function readPageCount(file: File, signal: AbortSignal): Promise<number> {
+  const {
+    default: withPdf
+  } = await import("@/shared/pdf/utils/withPdf");
+
+  try {
+    return await withPdf(file, signal, async pdf => {
+      return pdf.numPages;
+    });
+  } catch (error) {
+    signal.throwIfAborted();
+
+    if (error instanceof Error && error.name === "PasswordException") {
+      throw new Error(t("common:pdfPasswordRequired"), {
+        cause: error
+      });
+    }
+
+    if (error instanceof Error && error.name === "InvalidPDFException") {
+      throw new Error(t("common:invalidPdfDocument"), {
+        cause: error
+      });
+    }
+
+    throw error;
+  }
+}
+
+/** 仅 Word 和 PPT 需要启动本地排版进程。 */
+async function convert(source: File, id: string, signal: AbortSignal): Promise<Pick<IOfficeItem, "file" | "pages">> {
+  const {
+    PDFDocument: PdfDocument
+  } = await import("pdf-lib");
+
   signal.throwIfAborted();
-  const ppt = format === "PPT";
-
-  if (!(ppt ? /\.pptx?$/i : /\.docx?$/i).test(source.name)) {
-    throw new Error(ppt ? "请选择 PPT 或 PPTX 文件。" : "请选择 DOC 或 DOCX 文件。");
-  }
-
-  if (source.size === 0 || source.size > 100 * 1024 * 1024) {
-    throw new Error("文件不能为空，且不能超过 100 MB。");
-  }
-
   const bytes = new Uint8Array(await source.arrayBuffer());
 
   signal.throwIfAborted();
-  const id = crypto.randomUUID();
-
   const engine = window.deskHub.office;
 
   function cancel(): void {
@@ -46,14 +65,59 @@ export default async function openDocument(source: File, format: TOfficeSource, 
 
   signal.throwIfAborted();
 
-  const pdf = await PDFDocument.load(result, {
+  const pdf = await PdfDocument.load(result, {
     updateMetadata: false
   });
 
-  const pages = pdf.getPageCount();
+  return {
+    pages: pdf.getPageCount(),
+    file: new File([
+      new Uint8Array(result)
+    ], source.name.replace(/\.[^.]+$/, ".pdf"), {
+      type: "application/pdf"
+    })
+  };
+}
 
-  if (!pages) {
-    throw new Error("文档中没有可用页面。");
+/**
+ * 校验源文件并为队列准备可反复预览与导出的 PDF。
+ * @param source 用户选择的原始文件。
+ * @param format 工具接受的输入格式。
+ * @param signal 本次导入的取消信号。
+ * @returns 保留源文件名和独立页码范围的文档。
+ */
+export default async function openDocument(source: File, format: TOfficeSource, signal: AbortSignal): Promise<IOfficeItem> {
+  signal.throwIfAborted();
+
+  if (format === "PDF") {
+    if (!(/\.pdf$/i).test(source.name) && source.type !== "application/pdf") {
+      throw new Error(t("common:selectPdfFile"));
+    }
+  } else {
+    const ppt = format === "PPT";
+
+    if (!(ppt ? /\.pptx?$/i : /\.docx?$/i).test(source.name)) {
+      throw new Error(ppt ? "请选择 PPT 或 PPTX 文件。" : "请选择 DOC 或 DOCX 文件。");
+    }
+  }
+
+  if (source.size === 0 || source.size > 100 * 1024 * 1024) {
+    throw new Error(t("common:documentSizeLimit"));
+  }
+
+  const id = crypto.randomUUID();
+
+  const {
+    file, pages
+  } = format === "PDF" ? {
+    file: source,
+    pages: await readPageCount(source, signal)
+  } : await convert(source, id, signal);
+
+  signal.throwIfAborted();
+
+  if (!Number.isSafeInteger(pages) || pages < 1) {
+    throw new Error(t("common:noDocumentPages"));
   }
 
   return {
@@ -61,10 +125,6 @@ export default async function openDocument(source: File, format: TOfficeSource, 
     name: source.name,
     pages,
     range: "",
-    file: new File([
-      new Uint8Array(result)
-    ], source.name.replace(/\.[^.]+$/, ".pdf"), {
-      type: "application/pdf"
-    })
+    file
   };
 }

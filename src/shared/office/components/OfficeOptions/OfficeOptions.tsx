@@ -17,7 +17,7 @@ import styles from "./OfficeOptions.module.css";
 interface IOptionsProps {
   images: boolean;
   hint: string;
-  detail: string;
+  detail?: string;
   job: IOfficeJob;
 }
 
@@ -85,11 +85,13 @@ export default function OfficeOptions(props: IOptionsProps): JSX.Element {
 
   return (
     <ImagePanel title={t("common:processingOptions")}>
-      <p
-        className={styles.engine}
-        role="status">
-        {detail}
-      </p>
+      {detail && (
+        <p
+          className={styles.engine}
+          role="status">
+          {detail}
+        </p>
+      )}
 
       <fieldset
         className={styles.fields}

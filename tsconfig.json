@@ -7,15 +7,15 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "moduleResolution": "Bundler",
     "paths": {
-      "@/*": ["./src/*"],
-      "@framework/*": ["./vendor/cubism/Framework/dist/*"]
+      "@/*": ["./src/*"]
     },
     "types": ["node", "vite/client"],
+    "allowImportingTsExtensions": true,
     "useUnknownInCatchVariables": true,
     "declaration": false,
     "emitDeclarationOnly": false,
     "noEmit": true
   },
   "files": [],
-  "include": ["src", "electron.vite.config.ts", "vendor/cubism/Core/live2dcubismcore.d.ts"]
+  "include": ["src", "electron.vite.config.ts", "scripts/**/*.ts"]
 }

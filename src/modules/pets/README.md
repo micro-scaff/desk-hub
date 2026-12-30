@@ -2,7 +2,7 @@
 
 工具 ID 为 `pets`。庭院和桌面共用猫狗档案与形象宿主。主进程负责校验、保存和广播，两个界面各自管理渲染实例。
 
-[产品需求](../../../docs/桌面宠物.md) · [架构设计](../../../docs/桌面宠物架构设计.md) · [运行参数](../../../conf/pets.json) · [测试目录](../../../tests/)
+[使用指南](../../../docs/使用指南.md#桌面宠物) · [运行参数](../../../conf/pets.json) · [测试目录](../../../tests/)
 
 ## 常见改动从哪里开始
 
@@ -15,7 +15,7 @@
 | 桌面大小                 | [大小选项](settings/DesktopSize.tsx) · [桌面角色](desktop/Walker.tsx)              | 阶段基础尺寸乘以单宠缩放比例。调整可选范围时同步检查预览、IPC 校验和旧档解析 |
 | 右键移动                 | [监听开关](main/watchDestination.ts) · [落点路线](desktop/planDestination.ts)      | 按宠物保存 `rightClickMove`，仅活泼模式响应，默认关闭                        |
 | 桌面位置、拖拽、点击穿透 | [漫游调度](desktop/startRoaming.ts) · [拖拽](desktop/attachPetDrag.ts)             | 移动单只角色，共用浮层保持原位。空白处穿透，命中角色或按钮时接收输入         |
-| 走路方向与滑步           | [路线时钟](desktop/animateRoute.ts) · [步态](live2d/motion/stride.ts)              | 先检查位移和步态相位，再检查具体形象的脚部动画                               |
+| 走路方向与滑步           | [路线时钟](desktop/animateRoute.ts) · [步态](pixi/motion/stride.ts)                | 先检查位移和步态相位，再检查具体形象的脚部动画                               |
 | 外观编辑、预览或保存失败 | [草稿](integration/useAvatarDraft.ts) · [显示组件](integration/AvatarHost.tsx)     | 检查两种尺寸的就绪通知、外观参数、版本和写盘结果                             |
 
 ## 运行流程与数据边界
@@ -84,19 +84,19 @@
 
 ### 外观与动画
 
-庭院、头像、桌面和编辑预览统一由 [AvatarHost](integration/AvatarHost.tsx) 选择渲染器。加载期间保留透明画布，首帧直接显示当前外观。WebGL 不可用、初始化失败或上下文恢复超时时改用 Canvas 2D。仅当两种渲染器都失败或外观配置无效时才显示默认 PNG。两套动画不会同时运行。
+庭院、头像、桌面和编辑预览统一由 [AvatarHost](integration/AvatarHost.tsx) 选择渲染器。优先使用 PixiJS 8 的 WebGL 渲染器。加载期间保留透明画布，首帧直接显示当前外观。WebGL 不可用、初始化失败或上下文恢复超时时改用 Canvas 2D。仅当两种渲染器都失败或外观配置无效时才显示默认 PNG。两套动画不会同时运行。
 
 外观沿用 `avatar.configs.procedural2d`，缺少配置时使用物种预设。`avatar.active` 固定为 `procedural2d`，仅用于兼容旧档和 Excel。渲染器选择只在当前实例生效。
 
-| 文件                                                                                                                                      | 职责                                                   |
-| ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| [输入契约](contracts/IAvatarProps.ts) · [外观存档](contracts/IAvatarSelection.ts)                                                         | 描述阶段、朝向、动作、路线时钟、回调及外观数据         |
-| [花色编辑器](garden/CoatEditor/CoatEditor.tsx) · [草稿](integration/useAvatarDraft.ts) · [版本校验](integration/resolveConfig.ts)         | 管理预设、局部配色、斑纹和保存                         |
-| [共用外观规则](../../shared/avatar/config/index.ts) · [姿态](../../shared/avatar/poseFrame.ts) · [步态](../../shared/avatar/walkCycle.ts) | 提供可独立校验的外观参数和四足节律                     |
-| [LiveAvatar](live2d/LiveAvatar.tsx) · [运行时](live2d/runtime/)                                                                           | 延迟加载、资源复用、上下文恢复、帧率调节和释放         |
-| [框架](live2d/framework/open.ts) · [模型](live2d/model/PetModel.ts)                                                                       | 管理窗口内的框架生命周期，按实例加载动作、表情和物理   |
-| [外观](live2d/appearance/palette.ts) · [动作](live2d/motion/actor.ts) · [绘制](live2d/renderer/createRenderer.ts)                         | 绑定染色区、同步步态，选择官方或兼容绘制路径           |
-| [Canvas 2D](../../shared/avatar2d/index.ts)                                                                                               | 独立封装二维绘制、生成和帧循环，通过同一份输入接管显示 |
+| 文件                                                                                                                                      | 职责                                                                 |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [输入契约](contracts/IAvatarProps.ts) · [外观存档](contracts/IAvatarSelection.ts)                                                         | 描述阶段、朝向、动作、路线时钟、回调及外观数据                       |
+| [花色编辑器](garden/CoatEditor/CoatEditor.tsx) · [草稿](integration/useAvatarDraft.ts) · [版本校验](integration/resolveConfig.ts)         | 管理预设、局部配色、斑纹和保存                                       |
+| [共用外观规则](../../shared/avatar/config/index.ts) · [姿态](../../shared/avatar/poseFrame.ts) · [步态](../../shared/avatar/walkCycle.ts) | 提供可独立校验的外观参数和四足节律                                   |
+| [PixiAvatar](pixi/PixiAvatar.tsx) · [运行时](pixi/runtime/)                                                                               | 延迟加载、资源复用、上下文恢复、帧率调节和释放                       |
+| [外观](pixi/appearance/) · [动作](pixi/motion/) · [骨骼](pixi/rig/)                                                                       | 按草稿映射局部颜色和斑纹，结合动作和路线步相计算部件顶点             |
+| [绘制](pixi/renderer/createRenderer.ts) · [网格](pixi/renderer/createMesh.ts)                                                             | 各实例独立管理透明画布，将同一图集的各部件合为一张网格，每帧绘制一次 |
+| [Canvas 2D](../../shared/avatar2d/index.ts)                                                                                               | 独立封装二维绘制、生成和帧循环，通过同一份输入接管显示               |
 
 ### 提醒系统
 
@@ -114,18 +114,17 @@
 ## 内置资源
 
 - [庭院背景](assets/garden/garden.webp)和[照顾图标](assets/garden/care.webp)由庭院组件使用。
-- [猫咪](assets/live2d/cat/)和[狗狗](assets/live2d/dog/)各自包含模型清单、MOC3、纹理图集、七个动作、表情和物理配置。修改[分层原画或动作](../../../scripts/pets/live2d/)后，在仓库根目录执行 `node --import ./tests/register.mjs scripts/pets/live2d/generate.mjs`，会同时重建两套模型和[默认 PNG](assets/2D/)。
-- 应用使用 [Cubism SDK for Web 5-r.6](../../../vendor/cubism/)，Core、Framework 和着色器随仓库提供。构建和测试无需访问下载目录。版本、源码改动及发布注意事项见[架构设计](../../../docs/桌面宠物架构设计.md#cubism-源码与构建)。
-- [Mochi2D](https://github.com/waifucave/Mochi2D) 仅用于离线生成模型、预览图和生成器测试。更新[开发依赖](../../../vendor/mochi2d/package.json)时需将其上游仓库切到 `gitHead` 指定的提交，保持上游工作区干净，再在本项目根目录执行 `node scripts/pets/live2d/vendor.mjs /path/to/Mochi2D`。
+- [猫咪](assets/pixi/cat/)和[狗狗](assets/pixi/dog/)各自使用随应用打包的 `atlas.json` 和 `texture.png`。修改[分层原画](../../../scripts/pets/art/)后，在仓库根目录执行 `npm run pets:art`，同时重建两套图集和[默认 PNG](assets/2D/)。
+
+[scripts/pets](../../../scripts/pets/) 只存放开发时运行的 TypeScript 工具。[图集生成器](../../../scripts/pets/art/generate.ts) 用 Node.js 写入资源，[渲染测试](../../../scripts/pets/smoke.ts) 启动独立的 Electron 窗口。应用运行时直接读取已生成的资源，绘制和动作控制留在 [pixi](pixi/) 中。
 
 ## 修改后如何验证
 
-在仓库根目录运行。单独运行 Node 测试前先编译框架，`npm test` 和 `npm run typecheck` 会自动完成此步骤。`smoke.mjs` 使用临时配置和隐藏的 Electron 透明窗口，检查双宠、减少动态、着色器延迟与缺失、WebGL 1、故障降级和资源释放。可传入截图目录，省略时会打印临时目录路径。查看 `poses.png`，对照七种动作的左右朝向。
+在仓库根目录运行。`npm run pets:smoke` 使用临时配置和隐藏的 Electron 透明窗口，检查双宠、减少动态、图集延迟与损坏、WebGL 1、故障降级和资源释放。用 `npm run pets:smoke -- <截图目录>` 指定输出位置，省略时会打印临时目录路径。查看 `poses.png`，对照七种动作的左右朝向。
 
 ```sh
-npm run build:cubism
 node --import ./tests/register.mjs --test "tests/pets-*.test.mjs"
-node scripts/pets/smoke.mjs
+npm run pets:smoke
 npm test
 npm run lint
 npm run build
@@ -136,6 +135,6 @@ npm run build
 | 改动             | 对应测试与人工检查                                                                                             |
 | ---------------- | -------------------------------------------------------------------------------------------------------------- |
 | 状态、成长和导入 | `pets-growth`、`pets-usage`、`pets-storage`。检查离线结算、跨日计数和旧档恢复                                  |
-| 形象与资源       | `pets-integration`、`pets-art`、`pets-avatars`、`pets-live2d`、`pets-moc`、`pets-webgl`。检查预览、取消和保存  |
+| 形象与资源       | `pets-integration`、`pets-art`、`pets-avatars`、`pets-pixi`、`pets-pixi-motion`。检查预览、取消和保存          |
 | 桌面与窗口       | `pets-desktop`、`pets-drag`、`pets-roaming`。检查拖动不抢主窗焦点、空白穿透、缩放持久化和 macOS 切换桌面       |
 | 提醒与扣分       | `pets-reminders`、`pets-reminder-service`、`pets-care-prompts`。检查关闭喂食提示后及时补喂不扣分，超时只扣一次 |

@@ -1,7 +1,14 @@
-/** 页码按用户填写的顺序展开并去重，未填写时使用全部页。 */
+import t from "@/i18";
+
+/**
+ * 按输入顺序展开页码范围并去重。
+ * @param range 用户输入的页码，留空表示全部页面。
+ * @param count 文档总页数。
+ * @returns 从 1 开始的原始页码列表。
+ */
 export default function pageNumbers(range: string, count: number): number[] {
   if (count < 1) {
-    throw new Error("这份 PDF 中没有可用的页面。");
+    throw new Error(t("common:noDocumentPages"));
   }
 
   if (!range.trim()) {
@@ -18,7 +25,7 @@ export default function pageNumbers(range: string, count: number): number[] {
     const match = (/^\s*(\d+)(?:\s*[-—–至]\s*(\d+))?\s*$/).exec(part);
 
     if (!match) {
-      throw new Error("请按 1-3, 5, 7 的格式填写页码。");
+      throw new Error(t("common:invalidPageRange"));
     }
 
     const first = Number(match[1]);
@@ -26,7 +33,9 @@ export default function pageNumbers(range: string, count: number): number[] {
     const last = Number(match[2] ?? first);
 
     if (first < 1 || first > last || last > count) {
-      throw new Error(`页码须在 1 到 ${count} 之间，且结束页不能小于起始页。`);
+      throw new Error(t("common:pageRangeBounds", {
+        total: count
+      }));
     }
 
     for (let page = first; page <= last; page++) {

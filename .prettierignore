@@ -17,7 +17,6 @@ release/
 release-archive/
 .cache/
 resources/
-vendor/cubism/
 
 # Tool-managed references and session notes are not DeskHub documentation.
 .agents/skills/

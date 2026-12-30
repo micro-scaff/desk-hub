@@ -1,3 +1,7 @@
+import {
+  unzipSync
+} from "fflate";
+
 import assert from "node:assert/strict";
 import {
   getEventListeners
@@ -12,7 +16,10 @@ import {
 
 import tableLayout from "@/modules/pdf-excel/utils/tableLayout";
 import {
-  imageOutput
+  exportOffice,
+  imageOutput,
+  importDocuments,
+  openDocument
 } from "@/shared/office/services";
 import {
   readSelection
@@ -338,7 +345,181 @@ test("同一份扫描件在文本中保留空白，Excel 才按空白分列，�
   ]);
 });
 
-test("Word 和 PPT 转图片共用的导出流程按选页生成对应后缀和格式", async t => {
+test("PDF 转图片直接读取原文件，同名文件独立选页并按原页码打包，无需排版引擎", async t => {
+  renderedPages(t);
+  const files = [
+    new File([
+      "first"
+    ], "报告.PDF"),
+    new File([
+      "second"
+    ], "报告.pdf")
+  ];
+
+  const task = {
+    signal: new AbortController().signal,
+    progress: t.mock.fn()
+  };
+
+  const items = [];
+
+  const error = await importDocuments(files, "PDF", task, (item, first) => {
+    assert.equal(first, items.length === 0);
+    assert.equal(item.file, files[items.length]);
+    assert.equal(item.pages, 2);
+    assert.equal(item.range, "");
+    items.push({
+      ...item,
+      range: first ? "2,1,2" : "1"
+    });
+  });
+
+  assert.equal(error, "");
+  assert.equal(items.length, 2);
+  assert.notEqual(items[0].id, items[1].id);
+  assert.match(task.progress.mock.calls[0].arguments[0], /读取 PDF/);
+  const save = t.mock.fn(() => {
+    return true;
+  });
+
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: {
+      deskHub: {
+        office: {
+          save
+        }
+      }
+    }
+  });
+  t.after(() => {
+    delete globalThis.window;
+  });
+  assert.ok(await exportOffice(items, imageOutput, {
+    format: "png",
+    edge: 2400,
+    folder: false,
+    long: false
+  }, task));
+  assert.equal(save.mock.callCount(), 1);
+  const [
+    name,
+    bytes
+  ] = save.mock.calls[0].arguments;
+
+  const images = unzipSync(bytes);
+
+  assert.equal(name, "报告-图片.zip");
+  assert.deepEqual(Object.keys(images), [
+    "报告-002.png",
+    "报告-001.png",
+    "报告 (2)-001.png"
+  ]);
+  assert.equal(new TextDecoder().decode(images["报告-002.png"]), "image/png");
+  assert.equal(getEventListeners(task.signal, "abort").length, 0);
+});
+
+test("PDF 转图片拒绝错误格式、空文件和超限文件，跳过损坏或需密码的文档", async t => {
+  const {
+    signal
+  } = new AbortController();
+
+  const errors = [
+    "PasswordException",
+    "InvalidPDFException"
+  ];
+
+  const {
+    stopped
+  } = fixture(t, () => {
+    const name = errors.shift();
+
+    return {
+      promise: name ? Promise.reject(new DOMException("PDF 解析失败", name)) : Promise.resolve({
+        numPages: 3
+      }),
+      destroy: t.mock.fn()
+    };
+  });
+
+  await assert.rejects(openDocument(new File([
+    "text"
+  ], "test.docx"), "PDF", signal), /请选择 PDF/);
+  await assert.rejects(openDocument(new File([], "empty.pdf"), "PDF", signal), /空/);
+  await assert.rejects(openDocument({
+    name: "large.pdf",
+    size: 100 * 1024 * 1024 + 1
+  }, "PDF", signal), /100 MB/);
+  assert.equal(stopped.mock.callCount(), 0);
+  await assert.rejects(openDocument(file, "PDF", signal), /密码/);
+  const accept = t.mock.fn();
+
+  const issue = await importDocuments([
+    file,
+    new File([
+      "valid"
+    ], "ok.pdf")
+  ], "PDF", {
+    signal,
+    progress: t.mock.fn()
+  }, accept);
+
+  assert.match(issue, /test.pdf.*完整/);
+  assert.equal(accept.mock.callCount(), 1);
+  const [
+    item,
+    first
+  ] = accept.mock.calls[0].arguments;
+
+  assert.equal(item.name, "ok.pdf");
+  assert.equal(item.pages, 3);
+  assert.ok(first);
+  assert.equal(stopped.mock.callCount(), 3);
+  assert.equal(getEventListeners(signal, "abort").length, 0);
+});
+
+test("PDF 转图片读取页数时取消，终止解析且不再加入后续文档", async t => {
+  const controller = new AbortController();
+
+  const pending = Promise.withResolvers();
+
+  const started = Promise.withResolvers();
+
+  const {
+    stopped
+  } = fixture(t, () => {
+    started.resolve();
+
+    return {
+      promise: pending.promise,
+      destroy: t.mock.fn()
+    };
+  });
+
+  const accept = t.mock.fn();
+
+  const reading = importDocuments([
+    file,
+    file
+  ], "PDF", {
+    signal: controller.signal,
+    progress: t.mock.fn()
+  }, accept);
+
+  await started.promise;
+  controller.abort();
+  await assert.rejects(reading, {
+    name: "AbortError"
+  });
+  pending.resolve({
+    numPages: 5
+  });
+  await setImmediate();
+  assert.equal(accept.mock.callCount(), 0);
+  assert.equal(stopped.mock.callCount(), 1);
+});
+
+test("Word、PPT 和 PDF 转图片共用的导出流程按选页生成对应后缀和格式", async t => {
   const item = renderedPages(t);
 
   const outputs = [];

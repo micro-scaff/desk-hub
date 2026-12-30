@@ -61,6 +61,9 @@ const pages: Record<TToolId, ComponentType<IPageProps>> = {
   "ppt-images": lazy(() => {
     return import("@/modules/ppt-images");
   }),
+  "pdf-images": lazy(() => {
+    return import("@/modules/pdf-images");
+  }),
   "images-pdf": lazy(() => {
     return import("@/modules/images-pdf");
   }),

@@ -15,6 +15,7 @@ import imagesPdfMessages from "../modules/images-pdf/i18/zh-CN/index.json" with 
 import notesMessages from "../modules/notes/i18/zh-CN/index.json" with { type: "json" };
 import ocrMessages from "../modules/ocr/i18/zh-CN/index.json" with { type: "json" };
 import pdfExcelMessages from "../modules/pdf-excel/i18/zh-CN/index.json" with { type: "json" };
+import pdfImagesMessages from "../modules/pdf-images/i18/zh-CN/index.json" with { type: "json" };
 import pdfMergeMessages from "../modules/pdf-merge/i18/zh-CN/index.json" with { type: "json" };
 import pdfSplitMessages from "../modules/pdf-split/i18/zh-CN/index.json" with { type: "json" };
 import pdfTextMessages from "../modules/pdf-text/i18/zh-CN/index.json" with { type: "json" };
@@ -53,6 +54,7 @@ const zhResources = {
   "notes": notesMessages,
   "ocr": ocrMessages,
   "pdf-excel": pdfExcelMessages,
+  "pdf-images": pdfImagesMessages,
   "pdf-merge": pdfMergeMessages,
   "pdf-split": pdfSplitMessages,
   "pdf-text": pdfTextMessages,

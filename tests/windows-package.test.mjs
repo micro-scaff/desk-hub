@@ -21,9 +21,9 @@ import {
 import test from "node:test";
 
 import pkg from "../package.json" with { type: "json" };
-import checkWindowsPackage from "../scripts/check-win.mjs";
-import windowsRuntime from "../scripts/office/windowsRuntime.mjs";
-import windowsInstaller from "../scripts/pack-win.mjs";
+import checkWindowsPackage from "../scripts/check-win.ts";
+import windowsRuntime from "../scripts/office/windowsRuntime.ts";
+import windowsInstaller from "../scripts/pack-win.ts";
 
 test("常规版和 Win7 各生成一个包含 x64、ia32 的离线 NSIS 安装包", () => {
   for (const win7 of [

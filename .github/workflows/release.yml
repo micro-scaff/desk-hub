@@ -147,7 +147,7 @@ jobs:
           rm -rf release/windows/win-unpacked release/windows/win-ia32-unpacked
           # 在同一台现代 Windows 构建机上单独编译 Win7 SP1 兼容版，输出到 dist/win7。
           # 兼容版使用 Electron 22 和 scripts/win7 下锁定的依赖。
-          # scripts/check-win.mjs 会在打包时检查程序架构、最低系统版本及 sharp 所需文件。
+          # scripts/check-win.ts 会在打包时检查程序架构、最低系统版本及 sharp 所需文件。
           npm run pack:win7
 
       # 只移动指定的最终安装包，排除解包目录中的 DeskHub.exe、卸载程序和 .blockmap。

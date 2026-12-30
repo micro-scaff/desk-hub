@@ -30,12 +30,24 @@ interface IOfficeProps {
   output: IOfficeOutput;
 }
 
+/**
+ * 在同一工作区预览文档、设置页码并导出。
+ * @param props 页面状态、文档类型及输出策略。
+ * @param props.active 当前页面是否处于前台。
+ * @param props.title 工具名称。
+ * @param props.source 输入类型。
+ * @param props.hint 针对当前格式的提示。
+ * @param props.output 导出策略。
+ * @returns 带文件队列和处理选项的文档工作区。
+ */
 export default function OfficeWorkspace({
   active, title, source, hint, output
 }: IOfficeProps): JSX.Element {
   const job = useOfficeJob(source, output);
 
-  const engine = useOfficeEngine(active);
+  const pdf = source === "PDF";
+
+  const engine = useOfficeEngine(active && !pdf);
 
   const label = t(output.kind === "pdf" ? "common:exportPdf" : "common:exportImages");
 
@@ -66,12 +78,12 @@ export default function OfficeWorkspace({
       )}>
       <DocumentFiles
         active={active}
-        ppt={source === "PPT"}
-        ready={Boolean(engine?.ready)}
+        source={source}
+        ready={pdf || Boolean(engine?.ready)}
         job={job} />
 
       <OfficeOptions
-        detail={engine?.detail ?? t("common:checkingLibreOffice")}
+        detail={pdf ? undefined : engine?.detail ?? t("common:checkingLibreOffice")}
         images={output.kind === "images"}
         hint={hint}
         job={job} />

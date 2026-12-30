@@ -21,7 +21,6 @@ import {
 } from "node:module";
 
 import macNative from "./scripts/mac-native";
-import prepareCubism from "./scripts/pets/cubism";
 
 // 主进程、预加载和渲染进程共用这份映射，与 tsconfig.json 的 paths 保持一致。
 const alias = [
@@ -32,7 +31,7 @@ const alias = [
 ];
 
 // 开发和打包共用一份离线字体、色彩配置和编解码资源，不从网络加载 PDF 依赖。
-const publicDir = resolve("node_modules/.cache/deskhub-public");
+const publicDir = resolve("node_modules/.cache/deskhub-renderer-public");
 
 for (const folder of [
   "cmaps",
@@ -46,6 +45,7 @@ for (const folder of [
 }
 
 // 离线渲染和读码依赖的许可证随应用分发。
+cpSync(resolve("node_modules/pixi.js/LICENSE"), resolve(publicDir, "licenses/PixiJS-MIT.txt"));
 cpSync(resolve("node_modules/zxing-wasm/LICENSE"), resolve(publicDir, "licenses/zxing-wasm-MIT.txt"));
 cpSync(resolve("resources/models/LICENSE-Apache-2.0.txt"), resolve(publicDir, "licenses/zxing-cpp-Apache-2.0.txt"));
 
@@ -64,7 +64,7 @@ const config = defineConfig({
         writeBundle(output) {
           if (process.platform === "win32" && output.dir) {
             execFileSync(process.execPath, [
-              resolve("scripts/build-window-snapshot.mjs"),
+              resolve("scripts/build-window-snapshot.ts"),
               process.arch,
               output.dir
             ], {
@@ -141,10 +141,7 @@ const config = defineConfig({
     root: "src/app/renderer",
     publicDir,
     resolve: {
-      alias: [
-        ...alias,
-        prepareCubism(publicDir)
-      ]
+      alias
     },
     plugins: [
       react(),
@@ -231,7 +228,7 @@ export default defineConfig(({
           },
           {
             find: "pdfjs-dist/build/pdf.worker.min.mjs?url",
-            replacement: `${resolve("scripts/win7/pdf-worker.mjs") }?worker&url`
+            replacement: `${resolve("scripts/win7/pdf-worker.ts") }?worker&url`
           }
         ]
       },
