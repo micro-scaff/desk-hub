@@ -8,7 +8,6 @@ import {
 import t from "@/i18";
 
 import {
-  clamp,
   rectangle
 } from "../../utils/geometry";
 import type {
@@ -16,40 +15,31 @@ import type {
   IRect
 } from "../../utils/geometry";
 import fitAspect from "../../utils/geometry/fitAspect";
+import windowAt from "../../utils/drag/windowAt";
 import CaptureContext from "../Overlay/CaptureContext";
+import moveCursor from "./moveCursor";
 import styles from "./Selection.module.css";
 
 interface IProps {
   width: number;
   height: number;
+  candidate?: IRect;
+  hover?: (box?: IRect) => void;
   select: (box: IRect) => void;
 }
 
-const directions: Record<string, IPoint> = {
-  ArrowLeft: {
-    x: -1,
-    y: 0
-  },
-  ArrowRight: {
-    x: 1,
-    y: 0
-  },
-  ArrowUp: {
-    x: 0,
-    y: -1
-  },
-  ArrowDown: {
-    x: 0,
-    y: 1
-  }
-};
-
-/** 取点光标使用物理像素，用键盘落下两个端点。鼠标按下时立即交还画板。 */
-export default function PrecisionCursor({
-  width, height, select
-}: IProps): React.JSX.Element | null {
+/**
+ * 高亮指针下的窗口，方向键取点期间将空格和退出键交给精确框选。
+ * @param props 当前屏幕尺寸、候选窗口及选区回调。
+ * @returns 精确取点时的光标和选框，未取点时为空。
+ */
+export default function PrecisionCursor(props: IProps): React.JSX.Element | null {
   const {
-    ratio
+    width, height, candidate, hover, select
+  } = props;
+
+  const {
+    ratio, windows, cursor: initial
   } = use(CaptureContext);
 
   const [
@@ -62,10 +52,7 @@ export default function PrecisionCursor({
     setAnchor
   ] = useState<IPoint>();
 
-  const lastRef = useRef({
-    x: Math.floor(width / 2),
-    y: Math.floor(height / 2)
-  });
+  const lastRef = useRef(initial);
 
   const preview = anchor && cursor ? (ratio ? fitAspect(anchor, cursor, {
     x: 0,
@@ -85,27 +72,30 @@ export default function PrecisionCursor({
         x: Math.round(event.clientX * width / window.innerWidth),
         y: Math.round(event.clientY * height / window.innerHeight)
       };
+
+      if (!cursor && hover && windows?.length) {
+        hover(windowAt(windows, lastRef.current));
+      }
+    }
+
+    function leave(): void {
+      lastRef.current = undefined;
+      hover?.(undefined);
     }
 
     function press(event: KeyboardEvent): void {
-      if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey ||
+      if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey ||
         document.querySelector("dialog[open], [data-floating-panel]") || event.target instanceof HTMLInputElement ||
-        event.target instanceof HTMLButtonElement || event.target instanceof HTMLSelectElement) {
+        event.target instanceof HTMLButtonElement || event.target instanceof HTMLSelectElement || event.target instanceof HTMLTextAreaElement) {
         return;
       }
 
-      const step = event.shiftKey ? 10 : 1;
+      if (event.key.startsWith("Arrow")) {
+        const origin = lastRef.current;
 
-      const direction = directions[event.key];
-
-      if (direction) {
+        hover?.(undefined);
         setCursor(previous => {
-          const origin = previous ?? lastRef.current;
-
-          return {
-            x: clamp(origin.x + step * direction.x, 0, width),
-            y: clamp(origin.y + step * direction.y, 0, height)
-          };
+          return moveCursor(previous ?? origin, event, width, height);
         });
       } else if (cursor && (event.key === "Enter" || event.code === "Space")) {
         if (!event.repeat) {
@@ -118,6 +108,11 @@ export default function PrecisionCursor({
         }
       } else if (cursor && event.key === "Escape") {
         reset();
+        hover?.(windowAt(windows, lastRef.current));
+      } else if (candidate && event.code === "Space" && !event.shiftKey) {
+        if (!event.repeat) {
+          select(candidate);
+        }
       } else {
         return;
       }
@@ -130,6 +125,7 @@ export default function PrecisionCursor({
       capture: true
     });
     window.addEventListener("pointermove", point);
+    document.documentElement.addEventListener("pointerleave", leave);
     window.addEventListener("pointerdown", reset, {
       capture: true
     });
@@ -137,6 +133,7 @@ export default function PrecisionCursor({
     return () => {
       window.removeEventListener("keydown", press, true);
       window.removeEventListener("pointermove", point);
+      document.documentElement.removeEventListener("pointerleave", leave);
       window.removeEventListener("pointerdown", reset, true);
     };
   });

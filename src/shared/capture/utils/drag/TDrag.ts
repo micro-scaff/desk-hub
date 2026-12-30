@@ -6,13 +6,16 @@ import type {
   IRect
 } from "../geometry";
 
-/** 按下指针时确定操作类型并记录初始位置，后续移动均以初始状态为准。 */
+/**
+ * 记录按下时的手势和初始位置。仅首次单击可提交按下时命中的窗口。
+ */
 type TDrag =
   | {
     type: "select";
     start: IPoint;
     moved?: boolean;
     previous?: IRect;
+    candidate?: IRect;
   }
   | {
     type: "move";

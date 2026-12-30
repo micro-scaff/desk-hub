@@ -3,12 +3,10 @@ import {
 } from "lucide-react";
 
 import t from "@/i18";
-import {
-  Segments
-} from "@/shared/components";
 
 import settings from "../../Settings.module.css";
 import type IOptions from "./IOptions";
+import CacheOptions from "./CacheOptions";
 import SaveDirectory from "./SaveDirectory";
 import styles from "./Capture.module.css";
 
@@ -19,20 +17,6 @@ const titles = {
   extract: "common:extractText"
 } as const;
 
-const retention = [
-  1,
-  7,
-  30,
-  90
-].map(days => {
-  return {
-    value: days,
-    label: t("common:days", {
-      value1: String(days)
-    })
-  };
-});
-
 const choices = [
   "capture",
   "copy",
@@ -40,10 +24,16 @@ const choices = [
   "extract"
 ] as const;
 
-/** 配置截图完成及输出动作的自动保存规则，保存目录不可用时禁用选择。 */
-export default function SaveOptions({
-  prefs, busy, run
-}: IOptions): React.JSX.Element {
+/**
+ * 配置截图的自动保存规则，目录不可用时禁用选择。
+ * @param options 当前配置及更新方法。
+ * @returns 截图保存与缓存设置。
+ */
+export default function SaveOptions(options: IOptions): React.JSX.Element {
+  const {
+    prefs, busy, run
+  } = options;
+
   const {
     output
   } = window.deskHub;
@@ -77,6 +67,10 @@ export default function SaveOptions({
           <span>
             {t("common:autoSave")}
           </span>
+
+          <small>
+            {t("common:autoSaveCaptureHint")}
+          </small>
         </span>
 
         <div
@@ -104,46 +98,7 @@ export default function SaveOptions({
         </div>
       </div>
 
-      <div className={settings.row}>
-        <span>
-          <span>
-            {t("common:keepScreenshotHistoryAfterExit")}
-          </span>
-
-          <small>
-            {t("common:upTo24ImagesAnd128MBDisabling")}
-          </small>
-        </span>
-
-        <div className={styles.choices}>
-          {prefs.disk && (
-            <Segments
-              label={t("common:historyRetentionInDays")}
-              hideLabel
-              className={styles.days}
-              value={prefs.days}
-              options={retention}
-              disabled={busy}
-              onChange={days => {
-                void run(output.update({
-                  days
-                }));
-              }} />
-          )}
-
-          <input
-            type="checkbox"
-            role="switch"
-            aria-label={t("common:keepScreenshotHistoryAfterExit")}
-            disabled={busy}
-            checked={prefs.disk}
-            onChange={event => {
-              return void run(output.update({
-                disk: event.target.checked
-              }));
-            }} />
-        </div>
-      </div>
+      <CacheOptions />
     </>
   );
 }

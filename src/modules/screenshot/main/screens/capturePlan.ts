@@ -7,27 +7,11 @@ import {
   setTimeout as wait
 } from "node:timers/promises";
 
+import imageSize from "@/platform/screens/imageSize";
 import type IScreenImage from "@/platform/screens/IScreenImage";
 
 import type ICaptureOptions from "../../types/ICaptureOptions";
 import type IScrollRegion from "../IScrollRegion";
-
-/** 取屏缩略图可能比申报尺寸差 1 px，选区校验以送至画布的位图为准。 */
-function imageSize(image: IScreenImage): Electron.Size {
-  const {
-    bytes, mime
-  } = image;
-
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-
-  return mime === "image/bmp" ? {
-    width: view.getInt32(18, true),
-    height: Math.abs(view.getInt32(22, true))
-  } : {
-    width: view.getUint32(16),
-    height: view.getUint32(20)
-  };
-}
 
 function fits(box: Rectangle, size: Electron.Size): boolean {
   return [

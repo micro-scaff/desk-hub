@@ -46,7 +46,7 @@ const {
 
 loader.deregister();
 const {
-  handlers, ipcMain, app, dialog
+  handlers, ipcMain, app, dialog, screen
 } = await import(fake);
 
 test("截图只传递已确认的选区成图，提取文字在浮层加载和完成时均检查开关", async t => {
@@ -77,7 +77,8 @@ test("截图只传递已确认的选区成图，提取文字在浮层加载和�
       return false;
     },
     webContents: {
-      id: 1
+      id: 1,
+      send: t.mock.fn()
     }
   };
 
@@ -90,9 +91,36 @@ test("截图只传递已确认的选区成图，提取文字在浮层加载和�
     }
   });
 
+  const rectangle = {
+    x: 8,
+    y: 8,
+    width: 16,
+    height: 16
+  };
+
   const frame = {
     ready: true,
+    window: {
+      focus: t.mock.fn(),
+      isDestroyed: () => {
+        return false;
+      },
+      webContents: {
+        send: t.mock.fn()
+      }
+    },
     image: {
+      display: {
+        bounds: {
+          x: -16,
+          y: 0,
+          width: 16,
+          height: 16
+        }
+      },
+      windows: [
+        rectangle
+      ],
       bytes: await image.clone().png().toBuffer(),
       mime: "image/png"
     }
@@ -113,6 +141,21 @@ test("截图只传递已确认的选区成图，提取文字在浮层加载和�
     return enabled;
   };
 
+  const second = {
+    sender: {
+      id: 8
+    }
+  };
+
+  const finish = t.mock.fn();
+
+  screen.getCursorScreenPoint = () => {
+    return {
+      x: -9,
+      y: 6
+    };
+  };
+
   registerVision(canExtract);
   registerActions({
     host: {
@@ -124,9 +167,9 @@ test("截图只传递已确认的选区成图，提取文字在浮层加载和�
     },
     overlays: {
       frame: id => {
-        return id === event.sender.id ? frame : undefined;
+        return id === event.sender.id || id === second.sender.id ? frame : undefined;
       },
-      finish: t.mock.fn()
+      finish
     },
     waitForActivation: t.mock.fn(),
     session: {
@@ -140,6 +183,13 @@ test("截图只传递已确认的选区成图，提取文字在浮层加载和�
 
   const disabledFrame = await handlers["capture:frame"](event);
 
+  assert.deepEqual(disabledFrame.cursor, {
+    x: 14,
+    y: 12
+  });
+  assert.deepEqual(disabledFrame.windows, [
+    rectangle
+  ]);
   assert.equal(disabledFrame.canExtract, false);
   await assert.rejects(handlers["ocr:recognize"](event, crop), /工具已停用/u);
 
@@ -147,6 +197,18 @@ test("截图只传递已确认的选区成图，提取文字在浮层加载和�
   const enabledFrame = await handlers["capture:frame"](event);
 
   assert.equal(enabledFrame.canExtract, true);
+
+  // 另一屏空白处退出时，交还最近确认的选区所在窗口，主窗口不能冒充浮层。
+  ipcMain.emit("capture:selected", event);
+  ipcMain.emit("capture:close-empty", {
+    sender: main.webContents
+  });
+  assert.equal(frame.window.webContents.send.mock.callCount(), 0);
+  ipcMain.emit("capture:close-empty", second);
+  assert.deepEqual(frame.window.webContents.send.mock.calls[0].arguments, [
+    "capture:backup"
+  ]);
+  assert.equal(finish.mock.callCount(), 0);
   enabled = false;
   ipcMain.emit("capture:finish", event, crop, true);
   enabled = true;

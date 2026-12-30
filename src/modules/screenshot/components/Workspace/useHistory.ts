@@ -3,6 +3,7 @@ import {
   useState
 } from "react";
 
+import t from "@/i18";
 import type IHistoryItem from "@/shared/contracts/capture/IHistoryItem";
 import {
   describeError
@@ -12,21 +13,16 @@ import type {
 } from "@/shared/capture/utils/drawing";
 import draft from "@/shared/capture/utils/output/draft";
 
+import useHistoryPreview from "./useHistoryPreview";
+
 interface IProps {
   create: (file: Blob, marks?: TAnnotation[]) => void;
-}
-
-interface IView {
-  id: string;
-  file: Blob;
-  url: string;
-  draft?: string;
 }
 
 interface IResult {
   items: IHistoryItem[];
   item?: IHistoryItem;
-  view?: IView;
+  view?: ReturnType<typeof useHistoryPreview>;
   busy: boolean;
   index: number;
   message: string;
@@ -35,8 +31,14 @@ interface IResult {
   setIndex: (value: number) => void;
   open: () => Promise<void>;
   remove: () => Promise<void>;
+  reveal: () => Promise<void>;
 }
 
+/**
+ * 跟踪历史变化，切换记录时释放旧的预览地址。
+ * @param create 在工作区打开图片的回调。
+ * @returns 历史列表、当前预览和操作。
+ */
 export default function useHistory(create: IProps["create"]): IResult {
   const [
     items,
@@ -46,17 +48,14 @@ export default function useHistory(create: IProps["create"]): IResult {
   const [
     message,
     setMessage
-  ] = useState("读取中…");
+  ] = useState(() => {
+    return t("screenshot:loadingHistory");
+  });
 
   const [
     index,
     setIndex
   ] = useState(0);
-
-  const [
-    view,
-    setView
-  ] = useState<IView>();
 
   const [
     clearing,
@@ -70,64 +69,41 @@ export default function useHistory(create: IProps["create"]): IResult {
 
   const item = items[index];
 
-  useEffect(() => {
-    void window.deskHub.output.
-        history().
-        then(records => {
-          setItems(records);
-          setMessage(records.length > 0 ? "" : "暂无历史，复制、保存或贴图后可在这里查看。");
-        }).
-        catch(error => {
-          return setMessage(describeError(error));
-        });
-  }, []);
-  useEffect(() => {
-    if (!item) {
-      return;
-    }
+  const view = useHistoryPreview(item, setMessage);
 
-    let url = "";
-
+  useEffect(() => {
     let active = true;
 
-    void window.deskHub.output.
-        read(item.id).
-        then(data => {
-          if (!active) {
-            return;
-          }
+    const {
+      output
+    } = window.deskHub;
 
-          const file = new Blob([
-            new Uint8Array(data.png)
-          ], {
-            type: "image/png"
-          });
+    function update(): void {
+      void output.history().then(records => {
+        if (!active) {
+          return;
+        }
 
-          url = URL.createObjectURL(file);
-          setView({
-            file,
-            url,
-            id: item.id,
-            draft: data.draft
-          });
-          setMessage("");
-        }).
-        catch(error => {
-          if (active) {
-            setMessage(describeError(error));
-          }
-        });
+        setItems(records);
+        setClearing("");
+        setIndex(0);
+        setMessage(records.length > 0 ? "" : t("screenshot:emptyHistory"));
+      }).catch(error => {
+        if (active) {
+          setMessage(describeError(error));
+        }
+      });
+    }
+
+    const off = output.onChanged(update);
+
+    update();
 
     return () => {
       active = false;
-
-      if (url) {
-        URL.revokeObjectURL(url);
-      }
+      off();
     };
-  }, [
-    item
-  ]);
+  }, []);
 
   async function remove(): Promise<void> {
     if (busy || !clearing) {
@@ -138,21 +114,6 @@ export default function useHistory(create: IProps["create"]): IResult {
 
     try {
       await window.deskHub.output.remove(clearing);
-      const next =
-        clearing === "all"
-          ? []
-          : items.filter(entry => {
-            return entry.id !== clearing;
-          });
-
-      setItems(next);
-      setView(undefined);
-      setClearing("");
-      setIndex(Math.max(0, Math.min(index, next.length - 1)));
-
-      if (next.length === 0) {
-        setMessage("暂无历史记录。");
-      }
     } catch (error) {
       setMessage(describeError(error));
     } finally {
@@ -160,8 +121,16 @@ export default function useHistory(create: IProps["create"]): IResult {
     }
   }
 
+  async function reveal(): Promise<void> {
+    try {
+      await window.deskHub.output.reveal(item.id);
+    } catch (error) {
+      setMessage(describeError(error));
+    }
+  }
+
   async function open(): Promise<void> {
-    if (busy || !view || view.id !== item.id) {
+    if (busy || !view) {
       return;
     }
 
@@ -187,6 +156,7 @@ export default function useHistory(create: IProps["create"]): IResult {
     setClearing,
     setIndex,
     open,
+    reveal,
     remove
   };
 }

@@ -11,6 +11,9 @@ import {
   resolve
 } from "node:path";
 import {
+  execFileSync
+} from "node:child_process";
+import {
   cpSync
 } from "node:fs";
 import {
@@ -56,6 +59,20 @@ const config = defineConfig({
     },
     plugins: [
       macNative(),
+      {
+        name: "windows-snapshot",
+        writeBundle(output) {
+          if (process.platform === "win32" && output.dir) {
+            execFileSync(process.execPath, [
+              resolve("scripts/build-window-snapshot.mjs"),
+              process.arch,
+              output.dir
+            ], {
+              stdio: "inherit"
+            });
+          }
+        }
+      },
       externalizeDepsPlugin({
 
         // 数据迁移校验会间接引用日历。安装包不单独携带农历库，交给 Vite 编译进代码。

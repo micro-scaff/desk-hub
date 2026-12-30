@@ -13,6 +13,8 @@ import type ICaptureHost from "./ICaptureHost";
 import type ICaptureOptions from "../types/ICaptureOptions";
 import type capturePlan from "./screens/capturePlan";
 import registerOutput from "./output/registerOutput";
+import config from "./output/config";
+import windowHints from "./screens/windowHints";
 import refreshOverlay from "./screens/refreshOverlay";
 import type {
   createOverlays
@@ -31,10 +33,14 @@ interface IActions {
   };
 }
 
-/** 普通截图与滚动选区都只响应对应窗口的请求。 */
-export default function registerActions({
-  host, overlays, waitForActivation, capture, session, plan, signal
-}: IActions): void {
+/**
+ * 普通截图与滚动选区都只响应对应窗口的请求。
+ * @param actions 当前截图会话和可用的主进程操作。
+ */
+export default function registerActions(actions: IActions): void {
+  const {
+    host, overlays, waitForActivation, capture, session, plan, signal
+  } = actions;
 
   // 刷新沿用本轮截图启动时的主窗口隐藏设置。
   const refresh = refreshOverlay(overlays, () => {
@@ -42,7 +48,7 @@ export default function registerActions({
   });
 
   registerOutput(host.getMainWindow, id => {
-    return overlays.frame(id)?.ready === true;
+    return !session.scroll && overlays.frame(id)?.ready === true;
   });
 
   ipcMain.handle("capture:start", (event, options?: ICaptureOptions) => {
@@ -57,6 +63,33 @@ export default function registerActions({
       plan.cancelDelay();
     }
   });
+
+  // 各屏独立框选。从空白屏退出时，让最近选中的那一屏合成带标注的结果。
+  let selected: number | undefined;
+
+  ipcMain.on("capture:selected", ({
+    sender
+  }) => {
+    if (!session.scroll && overlays.frame(sender.id)?.image) {
+      selected = sender.id;
+    }
+  });
+  ipcMain.on("capture:close-empty", ({
+    sender
+  }) => {
+    if (session.scroll || !overlays.frame(sender.id)?.ready) {
+      return;
+    }
+
+    const owner = selected !== undefined && sender.id !== selected ? overlays.frame(selected) : undefined;
+
+    if (owner?.ready && !owner.window.isDestroyed()) {
+      owner.window.focus();
+      owner.window.webContents.send("capture:backup");
+    } else {
+      overlays.finish();
+    }
+  });
   ipcMain.on("capture:remember", (event, box: Rectangle) => {
     const frame = overlays.frame(event.sender.id);
 
@@ -69,7 +102,7 @@ export default function registerActions({
       throw new Error("滚动截图期间无法刷新。");
     }
 
-    return refresh(event.sender.id, signal());
+    return refresh(event.sender.id, signal(), config.get().detectWindows && plan.displayId === undefined);
   });
   ipcMain.handle("capture:frame", async event => {
     const {
@@ -88,6 +121,7 @@ export default function registerActions({
     }
 
     return {
+      ...windowHints(frame.image),
       bytes: frame.image.bytes,
       mime: frame.image.mime,
       initial: plan.initial(frame.displayId),

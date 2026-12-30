@@ -22,6 +22,7 @@ import {
 } from "node:path";
 
 import pkg from "../package.json" with { type: "json" };
+import buildWindowSnapshot from "./build-window-snapshot.mjs";
 import prepareWin7Sharp from "./prepare-win7-sharp.mjs";
 import win7Runtime from "./win7/package.json" with { type: "json" };
 
@@ -52,6 +53,7 @@ function writeManifest(app, arch, win7) {
 
 async function installRuntime(app, arch, win7) {
   writeManifest(app, arch, win7);
+  buildWindowSnapshot(arch, join(app, "out", "main"));
 
   // 只在临时应用目录安装目标平台的预编译包，保留本机开发环境。
   execFileSync(process.execPath, [

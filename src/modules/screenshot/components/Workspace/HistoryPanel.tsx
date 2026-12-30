@@ -1,6 +1,7 @@
 import {
   ChevronLeft,
   ChevronRight,
+  FolderOpen,
   Trash2
 } from "lucide-react";
 
@@ -22,12 +23,21 @@ interface IProps {
   create: (file: Blob, marks?: TAnnotation[]) => void;
 }
 
-export default function HistoryPanel({
-  inline, close, create
-}: IProps): React.JSX.Element {
+/**
+ * 浏览本机历史，区分已保存的原文件、缓存和会话副本。
+ * @param props 显示模式及关闭、打开回调。
+ * @returns 截图历史面板。
+ */
+export default function HistoryPanel(props: IProps): React.JSX.Element {
   const {
-    busy, item, items, index, message, view, clearing, setClearing, setIndex, open, remove
+    inline, close, create
+  } = props;
+
+  const {
+    busy, item, items, index, message, view, clearing, setClearing, setIndex, open, remove, reveal
   } = useHistory(create);
+
+  const source = item?.cached ? "screenshot:cachedImage" : (item?.saved ? "screenshot:savedLocally" : "screenshot:currentSessionOnly");
 
   return (
     <Modal
@@ -83,7 +93,7 @@ export default function HistoryPanel({
           </div>
 
           <div className={styles.preview}>
-            {view?.id === item.id &&
+            {view &&
               (item.editable ? (
                 <span>
                   {t("screenshot:editableCopyOpenToViewAnnotationsAndSource")}
@@ -95,8 +105,22 @@ export default function HistoryPanel({
               ))}
           </div>
 
-          <p>
-            {`${item.width} × ${item.height} px · ${t((item.saved) ? "screenshot:savedLocally" : "screenshot:currentSessionOnly")} · ${index + 1} / ${items.length}`}
+          <p className={styles.source}>
+            {`${item.width} × ${item.height} px · ${t(source)} · ${index + 1} / ${items.length}`}
+
+            {item.saved && (
+              <button
+                type="button"
+                className="btn"
+                disabled={busy || !view || Boolean(clearing)}
+                title={t("screenshot:showInFolder")}
+                aria-label={t("screenshot:showInFolder")}
+                onClick={() => {
+                  void reveal();
+                }}>
+                <FolderOpen size={16} />
+              </button>
+            )}
           </p>
 
           {clearing ? (
@@ -149,7 +173,7 @@ export default function HistoryPanel({
 
               <button
                 className="btn primary"
-                disabled={busy || view?.id !== item.id}
+                disabled={busy || !view}
                 onClick={() => {
                   return void open();
                 }}>

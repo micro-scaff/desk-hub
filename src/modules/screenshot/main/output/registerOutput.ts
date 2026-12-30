@@ -13,11 +13,14 @@ import {
   join
 } from "node:path";
 
+import saveImageAs from "@/platform/images/saveImageAs";
 import webLink from "@/shared/contracts/capture/webLink";
 
 import config from "./config";
 import History from "./History";
 import pngSize from "./pngSize";
+import registerHistory from "./registerHistory";
+import hideForSave from "./hideForSave";
 import quickSave from "./quickSave";
 import archiveOutput from "./archiveOutput";
 import cleanupLegacyOutbox from "./cleanupLegacyOutbox";
@@ -25,6 +28,11 @@ import recordOutput from "./recordOutput";
 import outputDirectory from "./outputDirectory";
 import registerDirectory from "./registerDirectory";
 
+/**
+ * 注册截图输出、历史和目录操作，同一队列中只写入一次成图。
+ * @param main 获取主窗口。
+ * @param overlay 判断是否来自已就绪的普通截图浮层。
+ */
 export default function registerOutput(main: () => BrowserWindow, overlay: (id: number) => boolean): void {
   const root = join(app.getPath("userData"), "modules", "screenshot");
 
@@ -32,7 +40,7 @@ export default function registerOutput(main: () => BrowserWindow, overlay: (id: 
   cleanupLegacyOutbox(root);
   const history = new History(join(root, "history"));
 
-  let pending = history.open(config.get().days).catch(() => {
+  let pending = history.open().catch(() => {
     return undefined;
   });
 
@@ -57,54 +65,40 @@ export default function registerOutput(main: () => BrowserWindow, overlay: (id: 
     }
   }
 
+  function notify(): void {
+    const win = main();
+
+    if (!win.isDestroyed()) {
+      win.webContents.send("output:changed");
+    }
+  }
+
   registerDirectory(main, authorize);
-  ipcMain.handle("output:update", async ({
+  registerHistory({
+    history,
+    run,
+    authorize,
+    notify
+  });
+  ipcMain.handle("output:update", ({
     sender
   }, changes) => {
     authorize(sender);
-    const prefs = config.update(changes);
-
-    await run(() => {
-      return history.trim(prefs.days);
-    });
+    config.update(changes);
 
     return outputDirectory.settings();
   });
-  ipcMain.handle("output:history", ({
-    sender
-  }) => {
-    authorize(sender);
 
+  function archive(png: Uint8Array, action: string, draft?: string, captured = false, path?: string): Promise<void> {
     return run(async () => {
-      await history.trim(config.get().days);
-
-      return history.list();
-    });
-  });
-  ipcMain.handle("output:read", ({
-    sender
-  }, id: string) => {
-    authorize(sender);
-
-    return run(() => {
-      return history.read(id);
-    });
-  });
-  ipcMain.handle("output:remove", ({
-    sender
-  }, id: string) => {
-    authorize(sender);
-
-    return run(() => {
-      return history.remove(id);
-    });
-  });
-
-  function archive(png: Uint8Array, action: string, draft?: string, captured = false): Promise<void> {
-    return run(() => {
-      return archiveOutput(history, png, action, draft, captured);
+      await archiveOutput(history, png, action, draft, captured, path);
+      notify();
     });
   }
+
+  recordOutput.onScroll = (png, path) => {
+    return archive(png, "scroll", undefined, false, path);
+  };
 
   recordOutput.onPinned = (png, captured) => {
     void archive(png, "pin", undefined, captured).catch(() => {
@@ -147,13 +141,17 @@ export default function registerOutput(main: () => BrowserWindow, overlay: (id: 
   }, action: string, png: Uint8Array, draft?: string) => {
     const win = BrowserWindow.fromWebContents(sender);
 
-    if (!win || (!overlay(sender.id) && (main().isDestroyed() || sender !== main().webContents))) {
+    const captured = overlay(sender.id);
+
+    if (!win || (!captured && (action === "backup" || main().isDestroyed() || sender !== main().webContents))) {
       throw new Error("截图窗口已关闭。");
     }
 
     pngSize(png);
 
     if (![
+      "backup",
+      "saveAs",
       "quick",
       "copy",
       "save",
@@ -167,11 +165,21 @@ export default function registerOutput(main: () => BrowserWindow, overlay: (id: 
       throw new Error("副本过大或内容无效。");
     }
 
-    if (action === "quick" && !(await quickSave(win, png))) {
+    let path: string | undefined;
+
+    function saved(file: string): void {
+      path = file;
+    }
+
+    if (action === "quick" && !(await quickSave(win, png, saved))) {
       return false;
     }
 
-    await archive(png, action, action === "draft" ? draft : undefined, overlay(sender.id));
+    if (action === "saveAs" && !(await saveImageAs(win, png, "png", hideForSave, outputDirectory.ensure, saved))) {
+      return false;
+    }
+
+    await archive(png, action, action === "draft" ? draft : undefined, captured, path);
 
     return true;
   });

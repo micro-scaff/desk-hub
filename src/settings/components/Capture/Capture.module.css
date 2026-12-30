@@ -75,12 +75,6 @@
   color: var(--text);
 }
 
-.choices .days {
-  margin-right: 4px;
-  width: 200px;
-  font-variant-numeric: tabular-nums;
-}
-
 .notice {
   display: flex;
   align-items: center;

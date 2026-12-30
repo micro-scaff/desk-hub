@@ -12,6 +12,8 @@ import type IScreenImage from "@/platform/screens/IScreenImage";
 import type {
   createOverlays
 } from "../overlays";
+import withWindows from "./withWindows";
+import windowHints from "./windowHints";
 import needsPermission from "./needsPermission";
 import hideOverlay from "./hideOverlay";
 import showOverlays from "./showOverlays";
@@ -19,7 +21,7 @@ import loadMacCapture from "./loadMacCapture";
 import macScreens from "./macScreens";
 
 /** 原生取屏可能只过滤了主窗。回退时临时透明，避免改变原有层级。 */
-async function fallback(visible: BrowserWindow[], focused: BrowserWindow, main: BrowserWindow | undefined, id: number, signal: AbortSignal): Promise<IScreenImage | undefined> {
+async function fallback(visible: BrowserWindow[], focused: BrowserWindow, main: BrowserWindow | undefined, id: number, signal: AbortSignal, detect: boolean): Promise<IScreenImage | undefined> {
   const opacity = main?.getOpacity() ?? 0;
 
   function restoreMain(): void {
@@ -56,7 +58,10 @@ async function fallback(visible: BrowserWindow[], focused: BrowserWindow, main: 
 
     const [
       next
-    ] = await readScreens(signal, id, true);
+    ] = await withWindows(detect, main ? [
+      ...visible,
+      main
+    ] : visible, signal, readScreens(signal, id, true));
 
     return next;
   } finally {
@@ -77,13 +82,18 @@ async function fallback(visible: BrowserWindow[], focused: BrowserWindow, main: 
   }
 }
 
-/** 只更新发起刷新的屏幕，其他屏幕上的标注、选区始终保持原样。 */
+/**
+ * 只更新发起刷新的屏幕，其他屏幕上的标注、选区始终保持原样。
+ * @param overlays 当前截图的浮层集合。
+ * @param getExcludedMain 获取本轮取屏需要排除的主窗口。
+ * @returns 按浮层编号刷新图片及其窗口候选的函数。
+ */
 export default function refreshOverlay(overlays: ReturnType<typeof createOverlays>, getExcludedMain?: () => BrowserWindow | undefined) {
 
   // 每轮截图共用一个信号。上一轮取消后未返回的系统取屏不能阻塞下一轮。
   const refreshing = new WeakSet<AbortSignal>();
 
-  return async (id: number, signal?: AbortSignal) => {
+  return async (id: number, signal?: AbortSignal, detect = false) => {
     const frame = overlays.frame(id);
 
     if (!signal || !frame?.ready || !frame.image || refreshing.has(signal)) {
@@ -107,16 +117,18 @@ export default function refreshOverlay(overlays: ReturnType<typeof createOverlay
       let next: IScreenImage | undefined;
 
       if (binding) {
-        const images = await macScreens(binding, signal, main ? [
+        const exclude = main ? [
           ...visible,
           main
-        ] : visible, frame.displayId);
+        ] : visible;
+
+        const images = await withWindows(detect, exclude, signal, macScreens(binding, signal, exclude, frame.displayId));
 
         next = images?.[0];
       }
 
       signal.throwIfAborted();
-      next ??= await fallback(visible, frame.window, main, frame.displayId, signal);
+      next ??= await fallback(visible, frame.window, main, frame.displayId, signal, detect);
       signal.throwIfAborted();
 
       if (!next || needsPermission() || frame !== overlays.frame(id)) {
@@ -126,6 +138,7 @@ export default function refreshOverlay(overlays: ReturnType<typeof createOverlay
       frame.image = next;
 
       return {
+        ...windowHints(next),
         bytes: next.bytes,
         mime: next.mime
       };

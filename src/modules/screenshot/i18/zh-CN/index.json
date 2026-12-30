@@ -112,11 +112,11 @@
   "nextImage": "下一张",
   "editableCopyOpenToViewAnnotationsAndSource": "可编辑副本 · 打开后查看标注与底图",
   "screenshotPreview": "截图预览",
-  "savedLocally": "已保存到本机",
+  "savedLocally": "已保存",
   "currentSessionOnly": "仅本次运行",
   "clearAllScreenshotHistory": "确定清空全部截图历史？",
   "removeThisHistoryRecord": "确定移除此条历史？",
-  "separatelySavedImagesAreUnaffected": "另存的图片不受影响。",
+  "separatelySavedImagesAreUnaffected": "缓存图片会一并删除，已保存的文件不受影响。",
   "confirmClear": "确认清空",
   "confirmRemoval": "确认移除",
   "clearHistory": "清空历史",
@@ -143,5 +143,9 @@
   "dismissError": "关闭错误提示",
   "dropAnImageToStartAnnotating": "拖入图片，开始标注",
   "supportsPNGJPGAndWebPImages": "支持 PNG、JPG 和 WebP 图片",
-  "dropToEditImage": "松开以编辑图片"
+  "dropToEditImage": "松开以编辑图片",
+  "cachedImage": "缓存",
+  "showInFolder": "打开文件所在位置",
+  "emptyHistory": "暂无截图历史。确认选区后关闭、复制或保存截图，即可在这里找回。",
+  "loadingHistory": "正在读取截图历史…"
 }

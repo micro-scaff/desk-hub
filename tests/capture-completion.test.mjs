@@ -220,6 +220,24 @@ test("快捷、托盘和滚动截图按每轮配置处理桌宠，取消或失�
   assert.equal(prepareForCapture.mock.callCount(), 4);
 });
 
+test("普通截图默认识别窗口，滚动截图和手动关闭识别后跳过枚举", async t => {
+  const {
+    service
+  } = await setup(t, []);
+
+  await service.start();
+  assert.equal(state.frames[0].detectWindows, true);
+  await service.startScroll(async () => {
+    return undefined;
+  });
+  assert.equal(state.frames[1].detectWindows, false);
+  config.update({
+    detectWindows: false
+  });
+  await service.start(true);
+  assert.equal(state.frames[2].detectWindows, false);
+});
+
 test("桌宠隐藏失败不读取桌面，自动恢复后可再次截图", async t => {
   const {
     service, prepareForCapture

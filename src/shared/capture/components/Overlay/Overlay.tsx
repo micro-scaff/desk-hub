@@ -14,6 +14,7 @@ import type {
 
 import Editor from "../Editor/Editor";
 import type {
+  IPoint,
   IRect
 } from "../../utils/geometry";
 import checkImage from "../../hooks/checkImage";
@@ -26,6 +27,13 @@ interface IFrame {
   canExtract: boolean;
   scrolling: boolean;
   initial?: IRect;
+  windows?: IRect[];
+  cursor?: IPoint;
+}
+
+interface IProps {
+  prefs: ISettings;
+  ScrollSelection: ComponentType<{ source: string }>;
 }
 
 function release(frame?: IFrame): void {
@@ -36,10 +44,16 @@ function release(frame?: IFrame): void {
   }
 }
 
-export default function Overlay({
-  prefs, ScrollSelection
-}: { prefs: ISettings;
-ScrollSelection: ComponentType<{ source: string }>; }): JSX.Element {
+/**
+ * 管理当前屏幕的截图与同帧窗口数据。
+ * @param props 截图偏好和滚动截图选区组件。
+ * @returns 当前屏幕的截图浮层。
+ */
+export default function Overlay(props: IProps): JSX.Element {
+  const {
+    prefs, ScrollSelection
+  } = props;
+
   const [
     frame,
     setFrame
@@ -49,6 +63,8 @@ ScrollSelection: ComponentType<{ source: string }>; }): JSX.Element {
     ratio,
     setRatio
   ] = useState<number>();
+
+  const processingRef = useRef(false);
 
   const frameRef = useRef<IFrame | undefined>(undefined);
 
@@ -101,13 +117,19 @@ ScrollSelection: ComponentType<{ source: string }>; }): JSX.Element {
   }, []);
 
   async function refresh(initial?: IRect): Promise<void> {
-    if (!frame) {
+    if (!frame || processingRef.current) {
       return;
     }
 
-    const source = await window.deskHub.capture.refresh();
+    processingRef.current = true;
+    let source = "";
 
     try {
+      const next = await window.deskHub.capture.refreshFrame();
+
+      ({
+        source
+      } = next);
       const img = await checkImage(source);
 
       if (frameRef.current !== frame) {
@@ -121,12 +143,16 @@ ScrollSelection: ComponentType<{ source: string }>; }): JSX.Element {
       frameRef.current = {
         ...frame,
         source,
+        windows: next.windows,
+        cursor: next.cursor,
         decoded: img,
         initial
       };
       setFrame(frameRef.current);
     } finally {
-      if (frameRef.current?.source !== source) {
+      processingRef.current = false;
+
+      if (source && frameRef.current?.source !== source) {
         URL.revokeObjectURL(source);
       }
     }
@@ -144,8 +170,11 @@ ScrollSelection: ComponentType<{ source: string }>; }): JSX.Element {
         frame && (
           <CaptureContext value={{
             initial: frame.initial,
+            windows: frame.windows,
+            cursor: frame.cursor,
             decoded: frame.decoded,
             ratio,
+            processingRef,
             setRatio,
             refreshShortcut: prefs.refreshShortcut,
             refresh

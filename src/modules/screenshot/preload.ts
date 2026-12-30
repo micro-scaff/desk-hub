@@ -3,6 +3,7 @@ import {
 } from "electron";
 
 import type {
+  IPoint,
   IRect
 } from "@/shared/utils/geometry";
 
@@ -14,7 +15,12 @@ interface IFrameImage {
   mime: "image/bmp" | "image/png";
 }
 
-interface ICaptureFrame {
+interface IHints {
+  windows?: IRect[];
+  cursor?: IPoint;
+}
+
+interface ICaptureFrame extends IHints {
   source: string;
   decoded?: HTMLCanvasElement;
   canExtract: boolean;
@@ -33,7 +39,9 @@ function imageSource({
   }));
 }
 
-/** 截图浮层通过专用通道获取图像并回传结果，取消时不携带图像数据。 */
+/**
+ * 截图浮层通过专用通道获取图像并回传结果，取消时不携带图像数据。
+ */
 export const capture = {
   start: (options?: ICaptureOptions): Promise<Uint8Array | undefined> => {
     return ipcRenderer.invoke("capture:start", options);
@@ -52,11 +60,37 @@ export const capture = {
       ipcRenderer.off("capture:countdown", receive);
     };
   },
+  selected: () => {
+    ipcRenderer.send("capture:selected");
+  },
+  closeEmpty: () => {
+    ipcRenderer.send("capture:close-empty");
+  },
+  onBackup: (callback: () => void) => {
+    const backup = (): void => {
+      callback();
+    };
+
+    ipcRenderer.on("capture:backup", backup);
+
+    return () => {
+      ipcRenderer.removeListener("capture:backup", backup);
+    };
+  },
   remember: (box: IRect) => {
     ipcRenderer.send("capture:remember", box);
   },
   refresh: async (): Promise<string> => {
     return imageSource(await ipcRenderer.invoke("capture:refresh"));
+  },
+  refreshFrame: async (): Promise<IHints & { source: string }> => {
+    const data: IFrameImage & IHints = await ipcRenderer.invoke("capture:refresh");
+
+    return {
+      source: imageSource(data),
+      windows: data.windows,
+      cursor: data.cursor
+    };
   },
   frame: async (): Promise<ICaptureFrame | undefined> => {
     const frame: (IFrameImage & Omit<ICaptureFrame, "source" | "decoded">) | undefined = await ipcRenderer.invoke("capture:frame");
@@ -70,6 +104,10 @@ export const capture = {
           decoded
         } : {
           source: imageSource(frame)
+        },
+        ...frame.windows && {
+          windows: frame.windows,
+          cursor: frame.cursor
         },
         canExtract: frame.canExtract,
         scrolling: frame.scrolling,

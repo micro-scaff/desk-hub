@@ -12,9 +12,7 @@ import {
   imageBounds
 } from "../../utils/geometry";
 import cancelContext from "./cancelContext";
-import type {
-  TAnnotation
-} from "../../utils/drawing";
+import type IEditorProps from "./IEditorProps";
 import OutputMenu from "../OutputMenu/OutputMenu";
 import useAnnotationTools from "../../hooks/useAnnotationTools";
 import {
@@ -25,19 +23,16 @@ import {
 } from "../../hooks";
 import styles from "./Editor.module.css";
 
-interface IEditorProps {
-  initialMarks?: TAnnotation[];
-  source: string;
-  active?: boolean;
-  overlay?: boolean;
-  long?: boolean;
-  controls?: React.ReactNode;
-  onExtractText?: (image: Blob) => void;
-}
+/**
+ * 装配截图浮层和主窗口复用的标注编辑器。
+ * @param props 图片来源、编辑模式与输出回调。
+ * @returns 图片编辑区域。
+ */
+export default function Editor(props: IEditorProps): React.JSX.Element {
+  const {
+    source, initialMarks, active = true, overlay = false, long = false, controls, onExtractText
+  } = props;
 
-export default function Editor({
-  source, initialMarks, active = true, overlay = false, long = false, controls, onExtractText
-}: IEditorProps): React.JSX.Element {
   const [
     addingWatermark,
     setAddingWatermark
@@ -123,8 +118,6 @@ export default function Editor({
     }
   };
 
-  const canExtract = Boolean(onExtractText);
-
   const actions = (
     <OutputMenu
       canvas={canvasRef}
@@ -132,7 +125,7 @@ export default function Editor({
       output={output}
       setNotice={setNotice}
       overlay={overlay}
-      canExtract={canExtract}
+      canExtract={Boolean(onExtractText)}
       {...styleOptions} />
   );
 
@@ -144,7 +137,7 @@ export default function Editor({
       onContextMenu={
         overlay && !busy && !addingWatermark
           ? event => {
-            return cancelContext(event, tools.polyline);
+            return cancelContext(event, tools.polyline, output);
           }
           : undefined
       }>

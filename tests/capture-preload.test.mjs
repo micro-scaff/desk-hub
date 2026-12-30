@@ -230,3 +230,34 @@ test("窗口关闭或刷新失败时不创建图片地址", async t => {
   await assert.rejects(capture.refresh(), /刷新失败/u);
   assert.equal(create.mock.callCount(), 0);
 });
+
+test("窗口快照与首帧和刷新后的图片同步分发，刷新不会复用旧的边界", async t => {
+  const {
+    payload
+  } = fixture(t);
+
+  payload.windows = [
+    {
+      x: 0,
+      y: 0,
+      width: 1,
+      height: 2
+    }
+  ];
+  payload.cursor = {
+    x: 0,
+    y: 1
+  };
+  const first = await capture.frame();
+
+  assert.deepEqual(first.cursor, payload.cursor);
+  assert.deepEqual(first.windows, payload.windows);
+  payload.windows = [];
+  payload.cursor = undefined;
+  const next = await capture.refreshFrame();
+
+  URL.revokeObjectURL(next.source);
+  assert.deepEqual(next.windows, []);
+  assert.equal(next.cursor, undefined);
+  assert.equal(next.bytes, undefined);
+});

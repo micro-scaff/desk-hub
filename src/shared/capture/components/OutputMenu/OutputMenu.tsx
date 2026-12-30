@@ -38,19 +38,20 @@ interface IProps {
   busy: boolean;
   overlay: boolean;
   canExtract: boolean;
+  failedBackup: boolean;
+  dismissBackup: () => void;
 }
 
-export default function OutputMenu({
-  canvas,
-  selection,
-  output,
-  setNotice,
-  style,
-  change,
-  busy,
-  overlay,
-  canExtract
-}: IProps): React.JSX.Element {
+/**
+ * 组合输出操作、导出预览和备份失败处理。
+ * @param props 输出上下文与画布状态。
+ * @returns 输出工具栏及其弹窗。
+ */
+export default function OutputMenu(props: IProps): React.JSX.Element {
+  const {
+    canvas, selection, output, setNotice, style, change, busy, overlay, failedBackup, dismissBackup, canExtract
+  } = props;
+
   const [
     open,
     setOpen
@@ -110,6 +111,33 @@ export default function OutputMenu({
         confirmDraft={() => {
           setDraft(true);
         }} />
+
+      {failedBackup && (
+        <Modal
+          title={t("common:backupFailure")}
+          close={dismissBackup}>
+          <p role="alert">
+            {t("common:backupFailureHint")}
+          </p>
+
+          <footer>
+            <button
+              className="btn danger"
+              onClick={window.deskHub.capture.cancel}>
+              {t("common:discardCapture")}
+            </button>
+
+            <button
+              className="btn primary"
+              onClick={() => {
+                dismissBackup();
+                void output("backup");
+              }}>
+              {t("common:retryBackup")}
+            </button>
+          </footer>
+        </Modal>
+      )}
 
       {(open || scan || draft) && selection && (
         <Modal

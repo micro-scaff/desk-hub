@@ -22,6 +22,8 @@ asarUnpack:
   - out/main/mac-fn.node
   - out/main/mac-right-click.node
   - out/main/mac-capture.node
+  - out/main/mac-windows.node
+  - out/main/window-snapshot.exe
   - node_modules/onnxruntime-node/bin/**/*
   - node_modules/onnxruntime-web/dist/**/*
   - node_modules/sharp/build/Release/**/*
@@ -44,6 +46,7 @@ win:
     - "!out/main/mac-fn.node"
     - "!out/main/mac-right-click.node"
     - "!out/main/mac-capture.node"
+    - "!out/main/mac-windows.node"
     - package.json
     - "!node_modules/onnxruntime-node/bin/napi-v6/darwin/**/*"
     - "!node_modules/sharp/vendor/**/lib/**/*"

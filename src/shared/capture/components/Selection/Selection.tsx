@@ -1,3 +1,7 @@
+import {
+  use,
+  useState
+} from "react";
 import type {
   JSX
 } from "react";
@@ -8,6 +12,8 @@ import type {
 import type {
   IRect
 } from "../../utils/geometry";
+import windowAt from "../../utils/drag/windowAt";
+import CaptureContext from "../Overlay/CaptureContext";
 import PrecisionCursor from "./PrecisionCursor";
 import SizeControls from "./SizeControls";
 import styles from "./Selection.module.css";
@@ -67,18 +73,42 @@ const handles = [
   ]
 ] as const;
 
-export default function Selection({
-  selection, width, height, tool, overlay, dragging, hasMarks, select, toolbarHeight
-}: ISelectionProps): JSX.Element {
+/**
+ * 绘制选区和手柄，悬停窗口只做预览，不传给输出工具和尺寸编辑器。
+ * @param props 选区、画板边界与手势状态。
+ * @returns 选区遮罩及控制栏。
+ */
+export default function Selection(props: ISelectionProps): JSX.Element {
+  const {
+    selection, width, height, tool, overlay, dragging, hasMarks, select, toolbarHeight
+  } = props;
+
+  const {
+    windows, cursor: initial
+  } = use(CaptureContext);
+
+  const [
+    hovered,
+    setHovered
+  ] = useState(() => {
+    return windowAt(windows, initial);
+  });
+
+  const active = overlay && tool === "select" && !dragging;
+
+  const candidate = active && !selection ? hovered : undefined;
+
+  const box = selection ?? candidate;
+
   const controls = overlay ? tool !== "object" && tool !== "lasso" : tool === "select";
 
   const cropped = selection && (selection.width !== width || selection.height !== height);
 
   const cursor = tool === "select" && (overlay || cropped) ? "move" : (tool === "text" ? "text" : "crosshair");
 
-  const left = `${((selection?.x ?? 0) / width) * 100}%`;
+  const left = `${((box?.x ?? 0) / width) * 100}%`;
 
-  const top = `${((selection?.y ?? 0) / height) * 100}%`;
+  const top = `${((box?.y ?? 0) / height) * 100}%`;
 
   const right = selection && `${((selection.x + selection.width) / width) * 100}%`;
 
@@ -100,19 +130,20 @@ export default function Selection({
           }} />
       )}
 
-      {selection ? (
+      {box ? (
         <div
           className={styles.selection}
           data-overlay={overlay}
+          data-candidate={Boolean(candidate)}
           data-crop={controls}
           style={{
             left,
             top,
-            width: `${selection.width / width * 100}%`,
-            height: `${selection.height / height * 100}%`,
+            width: `${box.width / width * 100}%`,
+            height: `${box.height / height * 100}%`,
             cursor: !overlay && tool === "object" ? "default" : cursor
           }}>
-          {controls && handles.map(([
+          {selection && controls && handles.map(([
             direction,
             x,
             y
@@ -130,13 +161,13 @@ export default function Selection({
             );
           })}
 
-          {!overlay && controls && dragging && (
+          {(candidate || (!overlay && controls && dragging)) && (
             <span
               className={styles.size}
               style={{
-                top: selection.y < 40 * (window.devicePixelRatio || 1) ? "8px" : "-32px"
+                top: box.y < 40 * (window.devicePixelRatio || 1) ? "8px" : "-32px"
               }}>
-              {`${selection.width} × ${selection.height}`}
+              {`${box.width} × ${box.height}`}
             </span>
           )}
         </div>
@@ -147,16 +178,19 @@ export default function Selection({
           width={width}
           height={height}
           selection={selection}
+          windowHint={Boolean(candidate)}
           select={select}
           dragging={dragging}
           toolbarHeight={toolbarHeight}
           hasMarks={hasMarks} />
       )}
 
-      {overlay && tool === "select" && !dragging && (
+      {active && (
         <PrecisionCursor
           width={width}
           height={height}
+          candidate={candidate}
+          hover={selection ? undefined : setHovered}
           select={select} />
       )}
     </>

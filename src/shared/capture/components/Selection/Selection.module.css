@@ -11,6 +11,11 @@
   outline: 2px solid var(--accent);
 }
 
+.selection[data-candidate="true"] {
+  pointer-events: none;
+  outline-offset: -2px;
+}
+
 .mask {
   position: absolute;
   inset: 0;
@@ -83,8 +88,14 @@
   height: 26px;
 }
 
+.controls {
+  width: max-content;
+  max-width: calc(100% - 12px);
+}
+
 .controls > span {
   padding-inline: 8px;
+  white-space: normal;
 }
 
 .controls > button[aria-pressed="true"],

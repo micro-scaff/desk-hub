@@ -1,7 +1,6 @@
 import {
   useState,
-  useEffect,
-  useRef
+  useEffect
 } from "react";
 import type {
   RefObject
@@ -21,6 +20,7 @@ import type {
   TAnnotation
 } from "../utils/drawing";
 import performOutput from "../utils/output/performOutput";
+import useCaptureOutput from "./useCaptureOutput";
 import frameStyle from "../utils/output/frameStyle";
 
 interface IActionOptions {
@@ -42,31 +42,34 @@ interface IEditorActions {
     style: typeof frameStyle;
     change: (value: typeof frameStyle) => void;
     busy: boolean;
+    failedBackup: boolean;
+    dismissBackup: () => void;
   };
   busy: boolean;
   output: (action: TOutput) => Promise<void>;
 }
 
-/** 统一处理快捷键和工具栏动作，导出期间阻止重复提交。 */
-export default function useEditorActions({
-  image,
-  marks,
-  pending,
-  overlay,
-  canvasRef,
-  selection,
-  undo,
-  redo,
-  selectAll,
-  onExtractText,
-  setNotice
-}: IActionOptions): IEditorActions {
+/**
+ * 统一处理快捷键和工具栏动作，导出期间阻止重复提交。
+ * @param options 编辑器画布、选区和编辑操作。
+ * @returns 输出命令、忙碌状态和工具栏选项。
+ */
+export default function useEditorActions(options: IActionOptions): IEditorActions {
+  const {
+    image, marks, pending, overlay, canvasRef, selection, undo, redo, selectAll, onExtractText, setNotice
+  } = options;
+
   const [
     busy,
     setBusy
   ] = useState(false);
 
-  const outputPendingRef = useRef(false);
+  const [
+    failedBackup,
+    setFailedBackup
+  ] = useState(false);
+
+  const outputPendingRef = useCaptureOutput(overlay, selection, output);
 
   const [
     style,
@@ -74,7 +77,13 @@ export default function useEditorActions({
   ] = useState(frameStyle);
 
   async function output(action: TOutput): Promise<void> {
-    if (!selection || !canvasRef.current || outputPendingRef.current) {
+    if (action === "backup" && overlay && !selection && !outputPendingRef.current) {
+      window.deskHub.capture.closeEmpty();
+
+      return;
+    }
+
+    if (!selection || !canvasRef.current || outputPendingRef.current || canvasRef.current.closest("[data-dragging=\"true\"]")) {
       return;
     }
 
@@ -102,7 +111,11 @@ export default function useEditorActions({
         setNotice(message);
       }
     } catch (error) {
-      setNotice(describeError(error));
+      if (action === "backup") {
+        setFailedBackup(true);
+      } else {
+        setNotice(describeError(error));
+      }
     } finally {
       outputPendingRef.current = false;
       setBusy(false);
@@ -134,7 +147,7 @@ export default function useEditorActions({
       }
 
       if (overlay && event.key === "Escape") {
-        window.deskHub.capture.cancel();
+        void output("backup");
       } else if (command && event.code === "KeyZ") {
         if (event.shiftKey) {
           redo?.();
@@ -174,6 +187,10 @@ export default function useEditorActions({
     styleOptions: {
       style,
       change: setStyle,
+      failedBackup,
+      dismissBackup: () => {
+        setFailedBackup(false);
+      },
       busy
     },
     output

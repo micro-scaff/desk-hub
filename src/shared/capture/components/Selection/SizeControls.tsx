@@ -22,6 +22,7 @@ import styles from "./Selection.module.css";
 
 interface IProps {
   selection?: IRect;
+  windowHint: boolean;
   width: number;
   height: number;
   dragging: boolean;
@@ -30,9 +31,16 @@ interface IProps {
   select: (box: IRect) => void;
 }
 
-export default function SizeControls({
-  selection, width, height, select, dragging, hasMarks, toolbarHeight
-}: IProps): React.JSX.Element | null {
+/**
+ * 根据选区状态展示操作提示或尺寸工具。
+ * @param props 截图选区、候选窗口状态和调整回调。
+ * @returns 操作栏，未拖出有效矩形时隐藏。
+ */
+export default function SizeControls(props: IProps): React.JSX.Element | null {
+  const {
+    selection, windowHint, width, height, select, dragging, hasMarks, toolbarHeight
+  } = props;
+
   const {
     ratio, setRatio
   } = use(CaptureContext);
@@ -112,7 +120,9 @@ export default function SizeControls({
         </>
       ) : (
         <span>
-          {t("common:dragToSelectClickForFullScreenArrow")}
+          {windowHint ? t("common:windowSelectionHint", {
+            value1: window.deskHub.mac ? "⌘A" : "Ctrl+A"
+          }) : t("common:dragToSelectClickForFullScreenArrow")}
         </span>
       )}
 

@@ -1,5 +1,8 @@
-import { dialog } from "electron";
+import {
+  dialog
+} from "electron";
 
+import recordOutput from "./recordOutput";
 import config from "./config";
 import outputDirectory from "./outputDirectory";
 
@@ -11,15 +14,25 @@ import outputDirectory from "./outputDirectory";
  * @returns 保存或错误提示已提交后的完成信号。
  */
 export default async function saveCaptured(png: Uint8Array | undefined, scroll: boolean, signal: AbortSignal): Promise<void> {
-  if (!png || !scroll || signal.aborted || !config.get().automatic.includes("capture")) { return; }
+  if (!png || !scroll || signal.aborted) {
+    return;
+  }
 
-  try {
-    await outputDirectory.save(png);
-  } catch {
-    void dialog.showMessageBox({
-      type: "warning",
-      message: "滚动截图已完成，但自动保存失败",
-      detail: "截图仍可在编辑器中使用。请在设置中检查保存目录与磁盘空间。"
-    });
+  let path: string | undefined;
+
+  if (config.get().automatic.includes("capture")) {
+    try {
+      path = await outputDirectory.save(png);
+    } catch {
+      void dialog.showMessageBox({
+        type: "warning",
+        message: "滚动截图已完成，但自动保存失败",
+        detail: "截图仍可在编辑器中使用。请在设置中检查保存目录与磁盘空间。"
+      });
+    }
+  }
+
+  if (!signal.aborted) {
+    await recordOutput.onScroll?.(png, path);
   }
 }

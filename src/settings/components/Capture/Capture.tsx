@@ -20,7 +20,7 @@ import SaveOptions from "./SaveOptions";
 import styles from "./Capture.module.css";
 
 interface ISwitchProps extends IOptions {
-  field: "hideMainWindow" | "keepDesktopPets" | "listary";
+  field: "hideMainWindow" | "keepDesktopPets" | "detectWindows" | "listary";
   title: string;
   hint: string;
 }
@@ -168,6 +168,14 @@ export default function Capture(): React.JSX.Element {
               field="keepDesktopPets"
               title={t("common:keepDesktopPetsDuringCapture")}
               hint={t("common:keepDesktopPetsDuringCaptureHint")} />
+
+            <CaptureSwitch
+              prefs={prefs}
+              busy={busy}
+              run={run}
+              field="detectWindows"
+              title={t("common:detectWindows")}
+              hint={t("common:detectWindowsHint")} />
 
             <SaveOptions
               prefs={prefs}

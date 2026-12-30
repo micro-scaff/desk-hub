@@ -112,11 +112,11 @@
   "nextImage": "Next image",
   "editableCopyOpenToViewAnnotationsAndSource": "Editable copy · Open to view annotations and source",
   "screenshotPreview": "Screenshot preview",
-  "savedLocally": "Saved locally",
+  "savedLocally": "Saved",
   "currentSessionOnly": "Current session only",
   "clearAllScreenshotHistory": "Clear all screenshot history?",
   "removeThisHistoryRecord": "Remove this history record?",
-  "separatelySavedImagesAreUnaffected": "Separately saved images are unaffected.",
+  "separatelySavedImagesAreUnaffected": "Associated cached images will be deleted. Saved files will be kept.",
   "confirmClear": "Confirm clear",
   "confirmRemoval": "Confirm removal",
   "clearHistory": "Clear history",
@@ -143,5 +143,9 @@
   "dismissError": "Dismiss error",
   "dropAnImageToStartAnnotating": "Drop an image to start annotating",
   "supportsPNGJPGAndWebPImages": "Supports PNG, JPG and WebP images",
-  "dropToEditImage": "Drop to edit image"
+  "dropToEditImage": "Drop to edit image",
+  "cachedImage": "Cached",
+  "showInFolder": "Show in folder",
+  "emptyHistory": "No screenshots yet. Close, copy or save a selection to find it here.",
+  "loadingHistory": "Loading screenshot history…"
 }

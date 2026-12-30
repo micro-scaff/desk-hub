@@ -48,16 +48,18 @@ interface IGesture {
   dispose: () => void;
 }
 
-/** 更新画板选区预览，结束手势时提交选区，浮层鼠标事件异常时恢复有效选区。 */
-export default function useBoardDrag(
-    {
-      image, canvas, tool, ink, selection, select, commit, overlay
-    }: IBoardControls & { overlay: boolean },
-    append: (mark: IShape) => void
-): IDragState {
+/**
+ * 更新画板选区预览，结束手势时提交选区。
+ * @param props 画板数据与选区操作。
+ * @param append 追加折线节点。
+ * @returns 手势状态及画板事件处理函数。
+ */
+export default function useBoardDrag(props: IBoardControls & { overlay: boolean }, append: (mark: IShape) => void): IDragState {
   const {
-    ratio
-  } = use(CaptureContext);
+    image, canvas, tool, ink, selection, select, commit, overlay
+  } = props;
+
+  const context = use(CaptureContext);
 
   const previewRef = useRef<HTMLCanvasElement>(null);
 
@@ -104,6 +106,7 @@ export default function useBoardDrag(
     const action = beginDrag({
       point: toPoint(event, rect, bounds),
       selection,
+      windows: overlay ? context.windows : undefined,
 
       // 主窗口全图已经占满画布，无法再移动。允许直接拖出新框，保留手柄优先级。
       redraw: !overlay && tool === "select" && selection?.width === bounds.width && selection.height === bounds.height,
@@ -116,15 +119,12 @@ export default function useBoardDrag(
 
     if (action.type === "paint" && action.mark.tool === "text") {
       event.preventDefault(); // 避免画布抢走新建文本框的焦点。
-      setLabel(action.mark);
 
-      return;
+      return setLabel(action.mark);
     }
 
     if (action.type === "paint" && action.mark.tool === "polyline") {
-      append(action.mark);
-
-      return;
+      return append(action.mark);
     }
 
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -132,7 +132,7 @@ export default function useBoardDrag(
 
     const tracker = trackDrag({
       action,
-      ratio,
+      ratio: context.ratio,
       recoverSelection: overlay && event.pointerType === "mouse",
       rect: overlay ? rect : () => {
         return canvas.current?.getBoundingClientRect() ?? rect;
@@ -157,14 +157,6 @@ export default function useBoardDrag(
     };
     setBox(overlay && action.type === "select" ? undefined : selection);
     setDragging(true);
-  }
-
-  function update(event: PointerEvent<HTMLDivElement>): void {
-    const drag = dragRef.current;
-
-    if (drag && drag.pointerId === event.pointerId) {
-      drag.tracker.update(event.nativeEvent);
-    }
   }
 
   function finish(event?: globalThis.PointerEvent): void {
@@ -195,6 +187,12 @@ export default function useBoardDrag(
     dragging,
     setLabel,
     start,
-    update
+    update: event => {
+      const drag = dragRef.current;
+
+      if (drag?.pointerId === event.pointerId) {
+        drag.tracker.update(event.nativeEvent);
+      }
+    }
   };
 }

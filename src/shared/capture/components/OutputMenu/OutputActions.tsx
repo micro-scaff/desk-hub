@@ -28,15 +28,16 @@ interface IProps {
   confirmDraft: () => void;
 }
 
-export default function OutputActions({
-  overlay,
-  disabled,
-  canExtract,
-  output,
-  read,
-  editStyle,
-  confirmDraft
-}: IProps): React.JSX.Element {
+/**
+ * 展示截图输出和关闭操作。
+ * @param props 可执行操作、禁用状态和菜单回调。
+ * @returns 当前编辑模式下的输出按钮。
+ */
+export default function OutputActions(props: IProps): React.JSX.Element {
+  const {
+    overlay, disabled, canExtract, output, read, editStyle, confirmDraft
+  } = props;
+
   const command = window.deskHub.mac ? "⌘ " : "Ctrl + ";
 
   return (
@@ -152,7 +153,10 @@ export default function OutputActions({
         <button
           title={t("common:cancelCaptureEsc")}
           aria-label={t("common:cancelCapture")}
-          onClick={window.deskHub.capture.cancel}>
+          disabled={disabled}
+          onClick={() => {
+            void output("backup");
+          }}>
           <X />
         </button>
       )}

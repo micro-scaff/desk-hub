@@ -103,6 +103,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
         ...session,
         main,
         mark,
+        detectWindows: prefs.detectWindows && !run && !options.repeat && options.size === undefined,
         overlayHidden: host.prepareForCapture?.(signal, prefs.keepDesktopPets),
         onHide: () => {
           wasFocused = main.isFocused();
@@ -180,9 +181,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
       return active?.signal;
     },
     waitForActivation: pool.waitForActivation,
-    capture: options => {
-      return capture(undefined, false, options);
-    },
+    capture: capture.bind(undefined, undefined, false),
     session
   });
 

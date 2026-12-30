@@ -25,12 +25,20 @@ interface IExport {
   onExtractText?: (image: Blob) => void;
 }
 
+/**
+ * 从可见的选区画布合成图片，按动作交付给主进程。
+ * @param action 输出或关闭备份动作。
+ * @param options 当前选区、标注及输出样式。
+ * @returns 操作完成后需要展示的提示。
+ */
 export default async function performOutput(
     action: TOutput,
-    {
-      canvas, image, selection, style, overlay, marks, onExtractText
-    }: IExport
+    options: IExport
 ): Promise<string> {
+  const {
+    canvas, image, selection, style, overlay, marks, onExtractText
+  } = options;
+
   const api = window.deskHub;
 
   if (action === "draft") {
@@ -64,6 +72,16 @@ export default async function performOutput(
 
   result.canvas.width = 0;
 
+  if (action === "backup") {
+
+    // 关闭仍按取消交付，避免替换主窗编辑内容或改变上次确认的选区。
+    if (overlay && await api.output.finish(action, bytes)) {
+      api.capture.cancel();
+    }
+
+    return "";
+  }
+
   if (overlay) {
     api.capture.remember(selection);
   }
@@ -76,11 +94,9 @@ export default async function performOutput(
 
   if (action === "copy") {
     await api.copyImage(bytes);
-  } else if (action === "save" && !(await api.saveImage(bytes, "png"))) {
-    return "";
   }
 
-  if (!(await api.output.finish(action, bytes))) {
+  if (!(await api.output.finish(action === "save" ? "saveAs" : action, bytes))) {
     return "";
   }
 

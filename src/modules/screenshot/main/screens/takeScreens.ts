@@ -13,6 +13,7 @@ import {
 import readScreens from "@/platform/screens/readScreens";
 import type IScreenImage from "@/platform/screens/IScreenImage";
 
+import withWindows from "./withWindows";
 import needsPermission from "./needsPermission";
 import loadMacCapture from "./loadMacCapture";
 import macScreens from "./macScreens";
@@ -21,6 +22,7 @@ import type captureTiming from "./captureTiming";
 interface IOptions {
   main: BrowserWindow;
   hideMainWindow?: boolean;
+  detectWindows?: boolean;
   onHide?: () => void;
   overlayHidden?: boolean;
   tray: boolean;
@@ -42,10 +44,12 @@ function refreshDelay(main: BrowserWindow, twoFrames: boolean): number {
 }
 
 async function readDesktop({
-  signal, scroll, mark
+  signal, scroll, mark, main, hideMainWindow, detectWindows
 }: IOptions): Promise<IScreenImage[]> {
   mark?.("electron");
-  const screens = await readScreens(signal, undefined, !scroll);
+  const screens = await withWindows(detectWindows, hideMainWindow ? [
+    main
+  ] : [], signal, readScreens(signal, undefined, !scroll));
 
   signal.throwIfAborted();
 
@@ -149,9 +153,11 @@ export default async function takeScreens(options: IOptions): Promise<IScreenIma
 
   if (binding) {
     mark?.("native");
-    const images = await macScreens(binding, signal, hide ? [
+    const exclude = hide ? [
       main
-    ] : []);
+    ] : [];
+
+    const images = await withWindows(options.detectWindows, exclude, signal, macScreens(binding, signal, exclude));
 
     signal.throwIfAborted();
 

@@ -7,10 +7,12 @@ import type {
 } from "../geometry";
 import type IInk from "../drawing/IInk";
 import type TDrag from "./TDrag";
+import windowAt from "./windowAt";
 
 interface IDragOrigin {
   point: IPoint;
   selection?: IRect;
+  windows?: IRect[];
   redraw?: boolean;
   direction?: string;
   tool: TDrawingTool;
@@ -19,10 +21,16 @@ interface IDragOrigin {
   scale: number;
 }
 
-/** 优先响应缩放手柄。选区外开始新框选，选区内根据工具移动或标注。 */
-export default function beginDrag({
-  point, selection, direction, tool, color, scale, ink, redraw
-}: IDragOrigin): TDrag {
+/**
+ * 判断手势用途，首次按下时记录候选窗口，直到松手才区分单击和框选。
+ * @param options 指针起点、已有选区、窗口和工具信息。
+ * @returns 后续采样使用的手势状态。
+ */
+export default function beginDrag(options: IDragOrigin): TDrag {
+  const {
+    point, selection, windows, direction, tool, color, scale, ink, redraw
+  } = options;
+
   if (selection && direction) {
     return {
       type: "resize",
@@ -42,6 +50,7 @@ export default function beginDrag({
     return {
       type: "select",
       start: point,
+      candidate: !selection && tool === "select" ? windowAt(windows, point) : undefined,
       previous: selection
     };
   }
