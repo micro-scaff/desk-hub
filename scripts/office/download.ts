@@ -1,9 +1,8 @@
+/**
+ * 缓存 LibreOffice 构建依赖，下载中断时保留进度，校验通过后才写入正式缓存。
+ */
 import {
-  execFileSync
-} from "node:child_process";
-import {
-  createHash,
-  randomUUID
+  createHash
 } from "node:crypto";
 import {
   createReadStream,
@@ -18,10 +17,18 @@ import {
 } from "node:path";
 
 import extractWapt from "./extractWapt.ts";
+import lockDownload from "./lockDownload.ts";
 import type officeRelease from "./release.ts";
+import transfer from "./transfer.ts";
 
 type TInstaller = Pick<ReturnType<typeof officeRelease>, "name" | "hash" | "urls">;
 
+/**
+ * 流式校验原始 DMG 或 MSI，缓存和新下载的文件使用同一份官方摘要。
+ * @param path 待检查的安装包路径。
+ * @param hash 当前平台和版本预期的 SHA-256 摘要。
+ * @returns 校验成功后结束，摘要不匹配时抛出错误。
+ */
 async function verify(path: string, hash: string): Promise<void> {
   const digest = createHash("sha256");
 
@@ -33,6 +40,63 @@ async function verify(path: string, hash: string): Promise<void> {
 
   if (digest.digest("hex") !== hash) {
     throw new Error(`LibreOffice 安装文件校验失败：${path}`);
+  }
+}
+
+/**
+ * 只在传输结束后校验内容。续传被拒绝或原有片段损坏时，同一来源可从头再试一次。
+ * @param installer 原始安装包的名称和预期摘要。
+ * @param url 当前来源地址。
+ * @param path 校验成功后使用的正式缓存路径。
+ * @returns 完成校验并保存原始安装包后结束。
+ */
+async function downloadSource(installer: TInstaller, url: string, path: string): Promise<void> {
+  const archive = url.endsWith(".wapt");
+
+  const target = archive ? `${path}.wapt.part` : `${path}.part`;
+
+  const candidate = archive ? `${path}.extract` : target;
+
+  console.info(`下载构建依赖 ${url}`);
+
+  for (let attempt = 0; ; attempt++) {
+    // eslint-disable-next-line no-await-in-loop -- 网络中断的片段留给下次续传，只有内容无效才重新下载。
+    const resumed = await transfer(url, target);
+
+    try {
+      if (archive) {
+        rmSync(candidate, {
+          force: true
+        });
+        // eslint-disable-next-line no-await-in-loop -- 每次校验前单独提取 MSI，不把归档当作安装包续传。
+        await extractWapt(target, installer.name, candidate);
+      }
+
+      // eslint-disable-next-line no-await-in-loop -- 需先确定续传结果是否有效。
+      await verify(candidate, installer.hash);
+    } catch (error) {
+
+      // 磁盘空间不足等本地错误不代表下载内容损坏。
+      if (error instanceof Error && "syscall" in error) {
+        throw error;
+      }
+
+      rmSync(target, {
+        force: true
+      });
+
+      if (!resumed || attempt > 0) {
+        throw error;
+      }
+
+      console.warn("无法续传或已有内容校验失败，改为完整下载。");
+
+      continue;
+    }
+
+    renameSync(candidate, path);
+
+    return;
   }
 }
 
@@ -58,60 +122,47 @@ export default async function downloadOffice(installer: TInstaller, cache = reso
     return path;
   }
 
-  const temp = `${path}.${randomUUID()}.part`;
+  const lock = lockDownload(path);
 
-  const errors: unknown[] = [];
+  try {
+    const errors: unknown[] = [];
 
-  for (const url of urls) {
-    const target = url.endsWith(".wapt") ? `${temp}.wapt` : temp;
+    for (const url of urls) {
+      try {
+        // eslint-disable-next-line no-await-in-loop -- 仅在当前来源下载或校验失败时尝试下一个来源。
+        await downloadSource(installer, url, path);
+      } catch (error) {
+        if (error instanceof Error && ("syscall" in error || ("signal" in error && error.signal))) {
+          throw error;
+        }
 
-    try {
-      console.info(`下载构建依赖 ${url}`);
-      execFileSync(process.platform === "win32" ? "curl.exe" : "curl", [
-        "--proto",
-        "=https",
-        "--fail",
-        "--silent",
-        "--show-error",
-        "--location",
-        "--connect-timeout",
-        "20",
-        "--max-time",
-        "900",
-        "--retry",
-        "2",
-        "--output",
-        target,
-        url
-      ], {
-        stdio: "inherit"
-      });
+        errors.push(error);
+        console.warn(`LibreOffice 下载或校验失败：${error instanceof Error ? error.message : String(error)}`);
 
-      if (target !== temp) {
-        // eslint-disable-next-line no-await-in-loop -- 先提取本次下载的 MSI，再执行统一校验。
-        await extractWapt(target, name, temp);
+        continue;
       }
 
-      // eslint-disable-next-line no-await-in-loop -- 仅在当前来源下载或校验失败时尝试下一个来源。
-      await verify(temp, hash);
-      renameSync(temp, path);
+      rmSync(`${path}.part`, {
+        force: true
+      });
+      rmSync(`${path}.wapt.part`, {
+        force: true
+      });
+      console.info(`下载完成，SHA-256 校验通过：${name}`);
 
       return path;
-    } catch (error) {
-      errors.push(error);
-      console.warn(`LibreOffice 下载或校验失败：${error instanceof Error ? error.message : String(error)}`);
-    } finally {
-      if (target !== temp) {
-        rmSync(target, {
-          force: true
-        });
-      }
+    }
 
-      rmSync(temp, {
+    throw new AggregateError(errors, `无法取得已校验的 ${name}，可重新运行以续传或预先放入 ${cache}`);
+  } finally {
+    try {
+      rmSync(`${path}.extract`, {
+        force: true
+      });
+    } finally {
+      rmSync(lock, {
         force: true
       });
     }
   }
-
-  throw new AggregateError(errors, `无法取得已校验的 ${name}，请检查网络或预先放入 ${cache}`);
 }

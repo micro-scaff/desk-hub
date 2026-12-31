@@ -1,3 +1,6 @@
+/**
+ * 在独立缓存中模拟 curl，验证下载进度、断点续传、并发保护和备用安装包校验。
+ */
 import {
   zipSync
 } from "fflate";
@@ -8,10 +11,13 @@ import {
   createHash
 } from "node:crypto";
 import {
+  appendFileSync,
+  existsSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync
 } from "node:fs";
 import {
@@ -28,6 +34,12 @@ import test from "node:test";
 import downloadOffice from "../scripts/office/download.ts";
 import officeRelease from "../scripts/office/release.ts";
 
+/**
+ * 拦截下载命令，按 curl 的自动续传参数和文件大小确定起始偏移量。
+ * @param t 当前用例的测试上下文。
+ * @param download 接收来源地址、目标文件路径和续传偏移量（字节）的模拟下载函数。
+ * @returns 当前用例独享的临时缓存目录。
+ */
 function mockDownload(t, download) {
   const cache = mkdtempSync(join(tmpdir(), "office-download-"));
 
@@ -35,10 +47,19 @@ function mockDownload(t, download) {
   t.mock.method(console, "info", t.mock.fn());
   t.mock.method(console, "warn", t.mock.fn());
 
-  const curl = t.mock.method(childProcess, "execFileSync", (command, args) => {
+  const curl = t.mock.method(childProcess, "execFileSync", (command, args, options) => {
+    assert.equal(args.includes("--silent"), false);
+    assert.ok(options.stdio === "inherit" || options.stdio[2] === "inherit");
+
     const target = args[args.indexOf("--output") + 1];
 
-    download(args.at(-1), target);
+    const resume = args.includes("--continue-at") && args[args.indexOf("--continue-at") + 1] === "-";
+
+    const offset = resume && existsSync(target) ? statSync(target).size : 0;
+
+    download(args.at(-1), target, offset);
+
+    return offset > 0 ? "206" : "200";
   });
 
   syncBuiltinESMExports();
@@ -54,6 +75,169 @@ function mockDownload(t, download) {
   return cache;
 }
 
+// 单一来源可以区分原地址重试和切换备用地址。
+const mac = officeRelease("darwin", "arm64");
+
+const installer = {
+  name: mac.name,
+  hash: createHash("sha256").update("Desk Hub").digest("hex"),
+  urls: mac.urls.slice(0, 1)
+};
+
+const rangeError = {
+  status: 22,
+  stdout: "416"
+};
+
+const scenarios = {
+  "仅追加剩余字节": {
+    offsets: [
+      4
+    ]
+  },
+  "已有片段损坏时校验失败并从头下载": {
+    content: "Bad!",
+    offsets: [
+      4,
+      0
+    ]
+  },
+  "服务器拒绝续传时改为完整下载": {
+    error: {
+      status: 33,
+      stdout: "200"
+    },
+    offsets: [
+      4,
+      0
+    ]
+  },
+  "HTTP 416 且本地文件残缺时改为完整下载": {
+    error: rangeError,
+    offsets: [
+      4,
+      0
+    ]
+  },
+  "HTTP 416 且本地文件完整时校验后直接写入缓存": {
+    error: rangeError,
+    content: "Desk Hub",
+    offsets: [
+      8
+    ]
+  }
+};
+
+for (const [
+  action,
+  scenario
+] of Object.entries(scenarios)) {
+  test(`安装包下载中断后重跑，${action}`, async t => {
+    const offsets = [];
+
+    let offline = true;
+
+    const cache = mockDownload(t, (url, target, offset) => {
+      if (offline) {
+        writeFileSync(target, scenario.content ?? "Desk");
+
+        throw new Error("连接中断");
+      }
+
+      offsets.push(offset);
+
+      if (offset > 0 && scenario.error) {
+        throw Object.assign(new Error("拒绝续传"), scenario.error);
+      }
+
+      if (offset === 0) {
+        writeFileSync(target, "Desk Hub");
+      } else {
+        appendFileSync(target, " Hub");
+      }
+    });
+
+    await assert.rejects(downloadOffice(installer, cache), AggregateError);
+    assert.equal(existsSync(join(cache, installer.name)), false);
+    offline = false;
+    const path = await downloadOffice(installer, cache);
+
+    assert.deepEqual(offsets, scenario.offsets);
+    assert.equal(readFileSync(path, "utf8"), "Desk Hub");
+    assert.deepEqual(readdirSync(cache), [
+      installer.name
+    ]);
+  });
+}
+
+test("curl 报告传输不完整时，同一次调用自动重试并续传", async t => {
+  const offsets = [];
+
+  const cache = mockDownload(t, (url, target, offset) => {
+    offsets.push(offset);
+
+    if (offsets.length === 1) {
+      writeFileSync(target, "Desk");
+
+      throw Object.assign(new Error("传输中断"), {
+        status: 18
+      });
+    }
+
+    appendFileSync(target, " Hub");
+  });
+
+  const path = await downloadOffice(installer, cache);
+
+  assert.deepEqual(offsets, [
+    0,
+    4
+  ]);
+  assert.equal(readFileSync(path, "utf8"), "Desk Hub");
+});
+
+test("同一安装包正在下载时拒绝第二个任务，首个任务完成后只保留校验通过的文件", async t => {
+  const request = t.mock.fn((url, target) => {
+    writeFileSync(target, "Desk Hub");
+  });
+
+  const cache = mockDownload(t, request);
+
+  const first = downloadOffice(installer, cache);
+
+  await assert.rejects(downloadOffice(installer, cache), /正在下载/);
+  const path = await first;
+
+  assert.equal(request.mock.callCount(), 1);
+  assert.equal(readFileSync(path, "utf8"), "Desk Hub");
+  assert.deepEqual(readdirSync(cache), [
+    installer.name
+  ]);
+});
+
+test("下载进程已退出时接管残留锁，从已有片段继续下载", async t => {
+  const cache = mockDownload(t, (url, target, offset) => {
+    assert.equal(offset, 4);
+    appendFileSync(target, " Hub");
+  });
+
+  const path = join(cache, installer.name);
+
+  const previous = childProcess.spawnSync(process.execPath, [
+    "-e",
+    ""
+  ]);
+
+  assert.equal(previous.status, 0);
+  writeFileSync(`${path}.lock`, String(previous.pid));
+  writeFileSync(`${path}.part`, "Desk");
+  assert.equal(await downloadOffice(installer, cache), path);
+  assert.equal(readFileSync(path, "utf8"), "Desk Hub");
+  assert.deepEqual(readdirSync(cache), [
+    installer.name
+  ]);
+});
+
 test("Win7 归档返回 500 时仅提取备用包中的目标 MSI，校验成功后复用缓存", async t => {
   const release = officeRelease("win32", "ia32", true);
 
@@ -62,7 +246,7 @@ test("Win7 归档返回 500 时仅提取备用包中的目标 MSI，校验成功
   release.hash = createHash("sha256").update(msi).digest("hex");
   const requests = [];
 
-  const cache = mockDownload(t, (url, target) => {
+  const cache = mockDownload(t, (url, target, offset) => {
     requests.push(url);
 
     if (url === release.urls[0]) {
@@ -71,6 +255,7 @@ test("Win7 归档返回 500 时仅提取备用包中的目标 MSI，校验成功
       throw new Error("HTTP 500");
     }
 
+    assert.equal(offset, 0);
     writeFileSync(target, zipSync({
       "setup.py": Buffer.from("ignore"),
       [release.name]: msi,
