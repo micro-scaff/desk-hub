@@ -36,16 +36,15 @@ export default function pose(input: IAvatarProps, time: number, pet: TPetDefinit
       return {
         ...ambient,
         ParamRun: 1,
-        ParamJump: -33 - 7 * Math.sin(phase - 0.35),
-        ParamPitch: 9 + 3 * Math.cos(phase - 0.8),
-        ParamHeadX: 28 + 1.5 * power,
-        ParamHeadY: 35 + 3 * Math.sin(phase - 0.86),
-        ParamHeadScale: 0.79,
-        ParamAngleX: 0.84,
-        ParamAngleZ: -4 + 2 * power,
+        ParamJump: -32 + 5 * Math.cos(phase - 0.25),
+        ParamPitch: 22 + 3 * Math.cos(phase - 0.8),
+        ParamHeadX: 30 + 1.5 * power,
+        ParamHeadY: 32 - 2 * Math.cos(phase - 0.66),
+        ParamAngleX: 0.78,
+        ParamAngleZ: -2 + 2 * power,
         ParamEyeBallX: 0.68,
         ParamTail: Math.sin(phase - 1.24) * 0.72,
-        ParamWing: 90 + 66 * power,
+        ParamWing: 85 + 57 * power,
         ParamFan: Math.sin(phase - 0.63),
         ParamPlume: -0.67 + 0.22 * power
       };

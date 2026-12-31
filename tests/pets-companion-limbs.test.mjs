@@ -2,8 +2,120 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import actor from "@/modules/pets/animation/actor";
+import parts from "@/modules/pets/model/rig/parts";
+import catalog from "@/modules/pets/species/catalog";
 
 import inspect from "./helpers/inspectPet.mjs";
+
+// 沿弯曲后的腿部中心线测量，肩踝直线距离本身会在抬脚时缩短。
+function legLength(part, end) {
+  let length = 0;
+
+  let last = part.point(0, 0);
+
+  for (let i = 1; i <= 24; i++) {
+    const next = part.point(0, end * i / 24);
+
+    length += Math.hypot(next[0] - last[0], next[1] - last[1]);
+    last = next;
+  }
+
+  return length;
+}
+
+// 原画局部坐标中的掌根高度，随骨架变化。
+const ankles = {
+  companion: 63,
+  burrow: 36,
+  forest: 44,
+  small: 44,
+  canopy: 44
+};
+
+for (const [
+  kind,
+  pet
+] of Object.entries(catalog)) {
+  const end = ankles[pet.skeleton];
+
+  if (!end) {
+    continue;
+  }
+
+  test(`${kind} 多档速度下地面步态的腿长保持稳定`, () => {
+    for (const period of [
+      320,
+      440,
+      600,
+      960
+    ]) {
+      const driver = actor();
+
+      const lengths = {
+        FL: [],
+        FR: [],
+        HL: [],
+        HR: []
+      };
+
+      function sampleStep(i) {
+        const frame = driver.advance({
+          kind,
+          stage: 0,
+          pose: "run",
+          scene: "desktop",
+          gait: {
+            period,
+            phase: () => {
+              return i / 96 * 2 * Math.PI * Math.max(.66, pet.motion.stride);
+            }
+          }
+        }, 0);
+
+        // 伸展飞膜时四肢向镜头两侧展开，投影长度随角度变化。
+        if (frame.ParamGlide > 0) {
+          return;
+        }
+
+        const pose = parts(kind, frame, {});
+
+        for (const [
+          id,
+          values
+        ] of Object.entries(lengths)) {
+          values.push(legLength(pose[`Base_LegFar${id}`] ?? pose[`Base_Leg${id}`], end));
+        }
+
+        if (pet.skeleton !== "companion") {
+          return;
+        }
+
+        for (const pair of [
+          "F",
+          "H"
+        ]) {
+          const near = pose[`Paws_Foot${pair}L`].point(0, 0);
+
+          const far = pose[`Paws_Foot${pair}R`].point(0, 0);
+
+          assert.ok(Math.hypot(near[0] - far[0], near[1] - far[1]) > 10, `${period} ${i} ${pair}`);
+        }
+      }
+
+      for (let i = 0; i < 96; i++) {
+        sampleStep(i);
+      }
+
+      for (const [
+        id,
+        values
+      ] of Object.entries(lengths)) {
+        assert.ok(values.length > 20, `${period} ${id} 缺少地面取样`);
+        assert.ok(Math.max(...values) / Math.min(...values) < 1.06, `${period} ${id}`);
+      }
+    }
+  });
+}
 
 for (const kind of [
   "cat",

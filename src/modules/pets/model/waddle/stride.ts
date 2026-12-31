@@ -25,47 +25,61 @@ export default function stride(input: IAvatarProps, time: number, motion: TPetDe
 
   const slide = penguin ? ease((glide - 2.1) / .54) * ease((4.75 - glide) / .66) : 0;
 
-  const hop = chick ? Math.max(0, 1 - ((cycle % 1 - .7) / .245) ** 2) : 0;
+  // 小鸡先后落脚再蹬地。只在两脚都收起时跳跃，让起跳和落地的竖直速度连续。
+  const support = chick ? .38 : .56;
 
-  const sway = Math.sin(angle - .16) * (1 - slide);
+  const delay = chick ? support : .5;
 
-  const pulse = Math.cos(2 * angle) * (1 - slide);
+  const left = step(cycle, support, scale);
 
-  const dip = Math.sin(angle - .69) * (1 - slide);
+  const right = step(cycle - delay, support, scale);
 
-  const wing = chick ? 14 : (penguin ? 22 : 18);
+  const takeoff = support + delay;
+
+  const hop = chick ? Math.sin(Math.PI * Math.max(0, cycle % 1 - takeoff) / (1 - takeoff)) ** 2 : 0;
+
+  const walk = 1 - slide;
+
+  const sway = (left.pressure - right.pressure) * walk;
+
+  const pulse = (chick ? 1 - 2 * (left.pressure + right.pressure) : Math.cos(2 * angle - .32)) * walk;
+
+  const dip = Math.sin(angle - .57) * walk;
+
+  const wing = chick ? 9 : (penguin ? 15 : 11);
 
   const p: Record<string, number> = {
     ParamRun: 1,
     ParamSlide: slide,
-    ParamJump: -15 * hop,
-    ParamShift: -(chick ? 4 : 7) * sway,
-    ParamBob: (chick ? 4 : 2.7) * pulse + 2 * slide,
-    ParamPitch: 3 - (penguin ? 10 : 7) * sway,
-    ParamHeadX: (chick ? 9 : 14) - 7 * sway + 33 * slide,
-    ParamHeadY: (penguin ? 9 : 7) + 3 * pulse + 61 * slide,
-    ParamHeadScale: .92 - .13 * slide,
-    ParamAngleX: .83,
-    ParamAngleZ: -5 * dip + 8 * slide,
+    ParamJump: -12 * hop,
+    ParamShift: -(chick ? 2 : 4) * sway - 2 * slide,
+    ParamBob: 2 * pulse - 6 * walk - 3 * slide,
+    ParamPitch: 3 - (penguin ? 6 : 4) * sway,
+    ParamHeadX: (chick ? 7 : 11) - 3 * sway + 36 * slide,
+    ParamHeadY: 2 + 1.6 * pulse + 54 * slide,
+    ParamAngleX: .78,
+    ParamAngleZ: -3 * dip + 7 * slide,
     ParamEyeBallX: .67,
-    ParamTail: .62 * dip,
-    ParamWing: 32 * hop + wing + 7 * pulse + 35 * slide,
-    ParamFan: 15 * dip + 6 * slide,
-    ParamPlume: .52 * Math.sin(2 * angle - .6)
+    ParamTail: .48 * dip,
+    ParamWing: 27 * hop + wing + 3 * pulse + 38 * slide,
+    ParamFan: 9 * dip + 6 * slide,
+    ParamPlume: .37 * Math.sin(2 * angle - .6)
   };
 
   for (const side of [
     "L",
     "R"
   ]) {
-    const position = cycle + (side === "L" ? 0 : (chick ? .04 : .5));
+    const near = side === "L";
 
-    const foot = step(position, chick ? .44 : .555, scale);
+    const foot = near ? left : right;
 
-    // 滑行时收脚，两侧交替拍水。
-    p[`ParamStep${side}`] = foot.distance * (1 - slide);
-    p[`ParamLift${side}`] = foot.lift * (chick ? 5 : 11) * (1 - slide) + slide * (20 + (side === "L" ? 1 : -1) * 6 * Math.cos(angle));
-    p[`ParamTilt${side}`] = 25 * foot.tilt;
+    const height = (chick ? 8 : 10) + (near ? 4 : 0);
+
+    // 滑行时收脚，脚蹼交替摆动。
+    p[`ParamStep${side}`] = foot.distance * walk;
+    p[`ParamLift${side}`] = foot.lift * height * walk + slide * (20 + (near ? 6 : -6) * Math.cos(angle));
+    p[`ParamTilt${side}`] = 27 * foot.tilt;
   }
 
   return p;

@@ -3,6 +3,7 @@ import type {
 } from "@/shared/utils/geometry";
 
 import petRules from "../domain/petRules";
+import catalog from "../species/catalog";
 import type {
   IPet,
   TPetKind
@@ -10,6 +11,8 @@ import type {
 import planDestination from "./planDestination";
 import planQuiet from "./planQuiet";
 import planRun from "./planRun";
+
+type TRoute = ReturnType<typeof planRun> & { minimumPeriod: number };
 
 /**
  * 用当前工作区尺寸规划单段路线，并按物种调整速度。
@@ -21,7 +24,7 @@ import planRun from "./planRun";
  * @param target 可选的右键目标。
  * @returns 路线及耗时，没有散步空间时为空。
  */
-export default function planRoaming(element: HTMLElement, kind: TPetKind, mode: IPet["roamingMode"], position: IPoint, anchor: number, target?: IPoint): ReturnType<typeof planRun> | undefined {
+export default function planRoaming(element: HTMLElement, kind: TPetKind, mode: IPet["roamingMode"], position: IPoint, anchor: number, target?: IPoint): TRoute | undefined {
   const width = window.innerWidth - element.offsetWidth;
 
   const height = window.innerHeight - element.offsetHeight;
@@ -34,7 +37,16 @@ export default function planRoaming(element: HTMLElement, kind: TPetKind, mode: 
     return;
   }
 
-  path.duration /= petRules.roamingSpeed[kind];
+  const {
+    period, stride
+  } = catalog[kind].motion;
 
-  return path;
+  // 将物种的完整步态周期换算成前进 0.6 个身位的毫秒数。散步比追赶目标更从容。
+  const pace = target ? .4 : (mode === "quiet" ? .55 : .5);
+
+  return {
+    ...path,
+    duration: path.duration / petRules.roamingSpeed[kind],
+    minimumPeriod: period * 1000 * pace / stride
+  };
 }

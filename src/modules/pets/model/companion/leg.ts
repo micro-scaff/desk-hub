@@ -1,5 +1,6 @@
 import type IPart from "../rig/IPart";
 import joint from "../rig/joint";
+import legCurve from "../legCurve";
 
 /**
  * 以足掌为末端约束，前肘向后收，后膝向前、跗关节向后弯曲。
@@ -29,9 +30,9 @@ export default function leg(parts: Record<string, IPart>, p: Record<string, numb
 
   const pressure = p[`ParamPressure${id}`] ?? 0;
 
-  const standing = (fore ? (dog ? 169 : 170) : (dog ? 70 : 69)) + side * 5;
+  const standing = (fore ? (dog ? 161 : 163) : 69) + side * 5;
 
-  const ground = near ? 228 : 219;
+  const ground = near ? 228 : 219 + 3 * run;
 
   const seated = fore ? 130 + side * (dog ? 21 : 20) : 129 + side * 54;
 
@@ -45,7 +46,7 @@ export default function leg(parts: Record<string, IPart>, p: Record<string, numb
 
   const push = fore ? 4 * (p[`ParamShoulder${id[1]}`] ?? 0) : 0;
 
-  const pivot = (fore ? 158 : 76) + side * 5 + 0.18 * travel + push;
+  const pivot = (fore ? 155 : 76) + side * 6 + 0.27 * travel + push;
 
   const bow = fore ? 137 + 16 * side : 77 + 9 * side;
 
@@ -53,14 +54,20 @@ export default function leg(parts: Record<string, IPart>, p: Record<string, numb
 
   const pitch = Math.sin(p.ParamPitch * Math.PI / 180);
 
-  const hipY = (fore ? 159 - 6 * run + 27 * rest : 184 - 33 * run + 9 * rest)
-    + p.ParamBob + (fore ? 23 : -33) * stretch + (pivot - 119) * pitch * run;
+  const socket = (fore ? 159 - 6 * run + 27 * rest : 184 - 33 * run + 9 * rest)
+    + p.ParamBob + (fore ? 23 : -33) * stretch + ((pivot - 119) * pitch - .18 * raised) * run;
 
-  const reach = footX - 2 * standingWeight - hipX;
+  const reach = footX - 2 * standingWeight - 2 * run - hipX;
+
+  const span = (fore ? 79 : 82) - (near ? 0 : 6);
+
+  const curve = legCurve(fore, span, reach, footY - socket, run);
+
+  const drop = curve.height;
+
+  const hipY = footY - drop;
 
   // 以肩腕或髋踝连线为轴，横截面始终垂直于轴线。水平伸爪时仍保留完整的腕部厚度。
-  const drop = footY - hipY;
-
   const length = Math.max(1, Math.hypot(reach, drop));
 
   const across = drop / length;
@@ -79,21 +86,17 @@ export default function leg(parts: Record<string, IPart>, p: Record<string, numb
 
       const hock = Math.sin(2 * Math.PI * t);
 
-      const stride = fore
-        ? -knee * (13 + raised * 0.72)
-        : knee * (12 + raised * 0.34) + hock * ((dog ? 5 : 4) + travel * 0.04 + raised * 0.08);
-
       // 坐姿的肘部略向外，腕部内收。拍球时先屈肘再伸掌。
       const sit = fore ? side * (1.4 * hock + mid) - raised * 0.21 * mid : side * 2 * mid;
 
-      const bend = run * stride + stretch * (fore ? -4 * mid : 8 * knee + 5 * hock) + (1 - standingWeight) * sit;
+      const bend = curve.bend(t) + stretch * (fore ? -4 * mid : 8 * knee + 5 * hock) + (1 - standingWeight) * sit;
 
       // 蹲坐时后腿折叠，膝部最宽。站起时沿足跟逐渐收细。
       const haunch = 1.24 - 0.2 * t + 0.73 * Math.exp(-(((t - 0.61) / 0.23) ** 2));
 
       const width = fore ? 1.05 - 0.28 * t * standingWeight : haunch * (1 - standingWeight) + (1.36 - 0.6 * t) * standingWeight;
 
-      const thickness = width * (1 + 0.06 * grow + (dog ? 0.04 * run : 0));
+      const thickness = width * (1 + 0.06 * grow + (dog ? 0.04 * run : 0) + 0.09 * t * run);
 
       // 落脚时腕部收向足跟，避免小腿在脚掌处形成直角。
       const offset = x * thickness + bend - .1 * reach * mid * t * standingWeight;
@@ -126,7 +129,7 @@ export default function leg(parts: Record<string, IPart>, p: Record<string, numb
 
   const spread = side * (fore ? 3 : 15) * (1 - standingWeight);
 
-  const paw = joint(root, footX, footY, (p[`ParamTilt${id}`] ?? 0) + spread, 1 - (dog ? 0.15 : 0.19) * standingWeight);
+  const paw = joint(root, footX, footY, (p[`ParamTilt${id}`] ?? 0) + spread, 1 - (dog ? 0.15 : 0.19) * standingWeight + 0.05 * run);
 
   // 压缩以脚底为轴心，不改变着地期间的水平位移。
   const squash = (dog ? 0.12 : 0.16) * standingWeight + 0.1 * pressure + 0.1 * stretch;

@@ -17,21 +17,25 @@ function limb(out: Record<string, IPart>, p: Record<string, number>, id: string,
 
   const home = fore ? (near ? 134 : 186) : (near ? 48 : 91);
 
-  const stride = fore ? (near ? 141 : 190) : (near ? 47 : 98);
+  const stride = (fore ? 165 : 66) + (near ? -5 : 5);
 
   const anchorX = home + (stride - home) * run + (fore ? 16 : -10) * p.ParamReach;
 
-  const anchorY = (near ? 236 : 231) - lift;
+  const anchorY = (near ? 236 + run : 231) - lift;
 
   const retracted = fore ? (near ? 122 : 164) : (near ? 83 : 111);
 
   const ground = joint(undefined, anchorX + step + (retracted - anchorX) * rest, anchorY - 10 * rest, 0, (near ? 1 : 0.89) * (1 - 0.45 * rest));
 
   // 肩胛和髋部固定在甲壳下，趾根以下不受抬腿和背甲俯仰的牵拉。
+  const hip = (fore ? 30 : -49) + (near ? 0 : 24);
+
+  const spread = (stride - 112 - hip) * .55 * run;
+
   const [
     hipX,
     hipY
-  ] = shell((fore ? 30 : -49) + (near ? 0 : 24), 26);
+  ] = shell(hip + spread, 26);
 
   const [
     pivotX,
@@ -77,7 +81,7 @@ export default function parts(p: Record<string, number>): Record<string, IPart> 
 
   const center = 112 + 10 * rest;
 
-  const y = 163 - 4 * p.ParamRun + p.ParamBob + 12 * rest - 4 * p.ParamReach;
+  const y = 163 + p.ParamBob + 12 * rest - 4 * p.ParamReach;
 
   out.Shadow = {
     point: joint(undefined, 116, 234, 0, 0.98),

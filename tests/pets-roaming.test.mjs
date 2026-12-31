@@ -9,7 +9,9 @@ import planQuiet from "@/modules/pets/desktop/planQuiet";
 import planRun from "@/modules/pets/desktop/planRun";
 import startRoaming from "@/modules/pets/desktop/startRoaming";
 import watchRoamingMode from "@/modules/pets/desktop/watchRoamingMode";
+import petRules from "@/modules/pets/domain/petRules";
 import models from "@/modules/pets/model/models";
+import catalog from "@/modules/pets/species/catalog";
 import kinds from "@/modules/pets/species/kinds";
 
 test("各物种初始位置错开、安静模式沿本行往返，狭窄工作区内也不越界", () => {
@@ -345,6 +347,64 @@ test("小蛇连续右键改道时从当前显示位置接续蛇身波形，转�
   movement.currentTime = gait.period / 4;
   assert.ok(Math.abs(gait.phase() - phase - Math.PI / 2) < 1e-9);
   controller.stop();
+});
+
+test("猫狗、短足和双足改道后承接原来迈出的脚，缩放也不会换腿", t => {
+  const {
+    element, observers, movement
+  } = fixture(t);
+
+  const update = t.mock.fn();
+
+  element.getBoundingClientRect = () => {
+    return {
+      left: 150,
+      top: 40
+    };
+  };
+
+  for (const kind of [
+    "cat",
+    "dog",
+    "hamster",
+    "duck"
+  ]) {
+    element.offsetWidth = 69;
+    element.offsetHeight = 69;
+    movement.currentTime = 0;
+    const controller = startRoaming(element, kind, update, "active");
+
+    function pose() {
+      return models[kind].pose({
+        kind,
+        stage: 0,
+        scene: "desktop",
+        pose: "run",
+        gait: update.mock.calls.at(-1).arguments[0].gait
+      }, 0);
+    }
+
+    movement.currentTime = 370;
+    const before = pose();
+
+    movement.cancel.mock.mockImplementation(() => {
+      movement.currentTime = 0;
+    });
+    controller.moveTo({
+      x: 900,
+      y: 48
+    });
+    assert.deepEqual(pose(), before);
+    element.offsetWidth = 270;
+    element.offsetHeight = 270;
+
+    for (const resize of observers) {
+      resize();
+    }
+
+    assert.deepEqual(pose(), before);
+    controller.stop();
+  }
 });
 
 test("右键直线路线中途改变显示大小，每走新画幅的六成仍对应一整步", t => {
@@ -750,6 +810,48 @@ test("乌龟慢行、兔子快跳，所有物种的路线时钟都与实际位�
 
   assert.ok(periods.turtle > periods.cat * 2);
   assert.ok(periods.rabbit < periods.cat);
+});
+
+test("桌面和预览默认使用 50% 尺寸，存档指定的比例优先", () => {
+  assert.equal(petRules.defaultDesktopScale, 50);
+  assert.equal(petRules.desktopSize(0), 69);
+  assert.equal(petRules.desktopSize(1), 83);
+  assert.equal(petRules.desktopSize(2), 96);
+  assert.equal(petRules.desktopSize(0, 100), 138);
+  assert.equal(petRules.desktopSize(2, 150), 288);
+});
+
+test("最小桌面尺寸下，各物种跑动不超过预览步频的两倍，脚步仍跟随路线", t => {
+  const {
+    element, movement
+  } = fixture(t);
+
+  element.offsetWidth = petRules.desktopSize(0);
+  element.offsetHeight = element.offsetWidth;
+  const update = t.mock.fn();
+
+  t.mock.method(Math, "random", () => {
+    return .5;
+  });
+
+  for (const kind of kinds) {
+    const controller = startRoaming(element, kind, update, "active");
+
+    const [
+      {
+        gait
+      }
+    ] = update.mock.calls.at(-1).arguments;
+
+    const {
+      stride, period
+    } = catalog[kind].motion;
+
+    assert.ok(gait.period * stride >= period * 500, kind);
+    movement.currentTime = gait.period * stride;
+    assert.ok(Math.abs(gait.phase() - 2 * Math.PI * stride) < 1e-9, kind);
+    controller.stop();
+  }
 });
 
 test("散步的落脚节奏随宠物尺寸变化，长大后同样距离迈步更少", t => {

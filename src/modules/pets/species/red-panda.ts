@@ -22,10 +22,10 @@ const redPanda: TPetDefinition<"forest"> = {
   },
   shape: {
     bodyLength: .97,
-    legLength: 61,
+    legLength: 70,
     legWidth: 1,
     headScale: .76,
-    tailLength: 95,
+    tailLength: 104,
     tailVolume: .88
   },
   regions: {},
@@ -33,7 +33,7 @@ const redPanda: TPetDefinition<"forest"> = {
     run: "red-panda",
     feed: "red-panda",
     play: "red-panda",
-    stride: 0.6,
+    stride: 0.55,
     period: 0.67,
     tempo: 0.84
   },

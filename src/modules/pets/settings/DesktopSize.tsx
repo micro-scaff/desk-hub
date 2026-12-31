@@ -10,6 +10,7 @@ import {
   Select
 } from "@/shared/components";
 
+import petRules from "../domain/petRules";
 import type {
   IPet,
   TPetKind
@@ -48,7 +49,7 @@ pet: IPet;}):JSX.Element {
           label={t("pets:desktopSize", {
             name: pet.name
           })}
-          value={pet.desktopScale ?? 100}
+          value={pet.desktopScale ?? petRules.defaultDesktopScale}
           disabled={busy}
           options={[
             50,
@@ -60,7 +61,9 @@ pet: IPet;}):JSX.Element {
           ].map(value => {
             return {
               value,
-              label: value === 100 ? t("pets:defaultSize") : `${value}%`
+              label: value === petRules.defaultDesktopScale ? t("pets:defaultSize", {
+                value
+              }) : `${value}%`
             };
           })}
           onChange={value => {

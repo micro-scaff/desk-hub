@@ -28,11 +28,11 @@ export default function head(pet: TPetDefinition<"canopy">, p: Record<string, nu
 
   const seated = 1 - active - rest - play;
 
-  const x = center * seated + 159 * active + 146 * rest + (climbing ? 111 : 137) * play - 18 * glide;
+  const x = center * seated + 159 * active + 146 * rest + (climbing ? 111 : 137) * play - 14 * glide;
 
-  const y = 119 * seated + 134 * run + 145 * stretch + 184 * rest + (climbing ? 137 : 129) * play - 4 * glide;
+  const y = 119 * seated + 121 * run + 145 * stretch + 184 * rest + (climbing ? 137 : 129) * play + 12 * glide;
 
-  const scale = p.ParamHeadScale * (1 - .22 * active - .13 * rest - .12 * play);
+  const scale = p.ParamHeadScale * (1 - .22 * stretch - .13 * rest - .12 * play);
 
   const skull = joint(root, x + p.ParamHeadX, y + p.ParamHeadY, p.ParamAngleZ, scale);
 

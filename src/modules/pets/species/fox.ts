@@ -22,10 +22,10 @@ const fox: TPetDefinition<"forest"> = {
   },
   shape: {
     bodyLength: .97,
-    legLength: 61,
+    legLength: 70,
     legWidth: 1,
     headScale: .76,
-    tailLength: 95,
+    tailLength: 110,
     tailVolume: .88
   },
   regions: {},
@@ -33,7 +33,7 @@ const fox: TPetDefinition<"forest"> = {
     run: "fox",
     feed: "fox",
     play: "fox",
-    stride: 0.7,
+    stride: 0.64,
     period: 0.51,
     tempo: 1
   },

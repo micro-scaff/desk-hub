@@ -22,10 +22,10 @@ const ferret: TPetDefinition<"forest"> = {
   },
   shape: {
     bodyLength: .79,
-    legLength: 42,
+    legLength: 61,
     legWidth: .77,
     headScale: .68,
-    tailLength: 75,
+    tailLength: 84,
     tailVolume: .88
   },
   regions: {},
@@ -33,7 +33,7 @@ const ferret: TPetDefinition<"forest"> = {
     run: "ferret",
     feed: "ferret",
     play: "ferret",
-    stride: 0.55,
+    stride: 0.51,
     period: 0.38,
     tempo: 1.19
   },

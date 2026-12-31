@@ -20,19 +20,19 @@ export default function tail(pet: TPetDefinition<"forest">, out: Record<string, 
 
   const ferret = pet.anatomy === "ferret";
 
-  const height = 228 - pet.shape.legLength + (ferret ? 1 : 8);
+  const height = 228 - pet.shape.legLength + (ferret ? 2 : 6);
 
   const base = 1 - active;
 
   const swing = tip + 0.45 * p.ParamTailLag;
 
-  const width = (pet.shape.tailVolume + .11 * p.ParamFluff + .03 * p.ParamGrow) * (1 - .35 * active);
+  const width = (pet.shape.tailVolume + .11 * p.ParamFluff + .03 * p.ParamGrow) * (1 - .35 * stretch - (fox ? .09 : .04) * run);
 
   const startX = base * 115 + active * 84;
 
   const startY = base * 199 + run * height + stretch * 155 + p.ParamBob;
 
-  const endX = base * (ferret ? 25 : 48) + run * 37 - (p.ParamShift ?? 0) * 2 + stretch * 56 + 6 * swing;
+  const endX = base * (ferret ? 25 : 48) + run * (ferret ? 26 : 42) - (p.ParamShift ?? 0) * 2 + stretch * 56 + 6 * swing;
 
   const endY = base * (ferret ? 124 : 81) + run * (height - pet.shape.tailLength) + stretch * (ferret ? 91 : 58) + 14 * wag + 7 * swing;
 
@@ -42,15 +42,15 @@ export default function tail(pet: TPetDefinition<"forest">, out: Record<string, 
 
     const x1 = front ? 85 : base * 42 + active * 46;
 
-    const x2 = front ? 158 : base * (ferret ? 17 : 34) + active * 23 + 4 * wag;
+    const x2 = front ? 158 : base * (ferret ? 17 : 34) + run * (ferret ? 15 : 31) + stretch * 23 + 4 * wag;
 
     const x3 = front ? 213 : endX;
 
     const y0 = front ? 178 : startY;
 
-    const y1 = front ? 225 : base * 210 + run * (ferret ? 192 : 155) + stretch * 162;
+    const y1 = front ? 225 : base * 210 + run * (ferret ? 175 : 151) + stretch * 162;
 
-    const y2 = front ? 232 : base * 159 + run * (ferret ? 148 : 121) + stretch * 113 + 8 * wag;
+    const y2 = front ? 232 : base * 159 + run * (ferret ? 136 : 101) + stretch * 113 + 8 * wag;
 
     const y3 = front ? (fox ? 182 : 202) + 5 * tip : endY;
 

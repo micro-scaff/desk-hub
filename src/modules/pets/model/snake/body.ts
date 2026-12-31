@@ -22,7 +22,7 @@ export default function body(out: Record<string, IPart>, p: Record<string, numbe
   } = slither(p);
 
   out.ChinShadow = {
-    point: joint(undefined, 132 + p.ParamHeadX, 98 + p.ParamHeadY + 55 * p.ParamHeadScale),
+    point: joint(undefined, 132 + p.ParamHeadX, 98 + p.ParamHeadY + 55 * p.ParamHeadScale, 0, 1 + .38 * run),
     alpha: run * .76
   };
 
@@ -33,14 +33,14 @@ export default function body(out: Record<string, IPart>, p: Record<string, numbe
 
       const depth = Math.max(0, Math.min(1, (u - 11) / 78));
 
-      const chin = Math.max(0, Math.min(1, 1 + (u - head) / 42));
+      const chin = Math.max(0, Math.min(1, 1 + (u - head) / 50));
 
       const [
         sx,
         sy
       ] = spine(Math.min(head, u), 0);
 
-      const contact = sy + (4 + 12 * depth) * size + (55 * p.ParamHeadScale - 16 * size) * chin;
+      const contact = sy + (4 + 17 * depth) * size + (55 * p.ParamHeadScale - 21 * size) * chin;
 
       return [
         u > head ? u : sx,
@@ -100,7 +100,7 @@ export default function body(out: Record<string, IPart>, p: Record<string, numbe
 
       const bulge = Math.sin(swallow * Math.PI) * Math.exp(-(((t - swallow) / .2) ** 2));
 
-      const width = x * (.96 + .34 * bulge - .53 * run) * size;
+      const width = x * (.96 + .34 * bulge - .33 * run) * size;
 
       const [
         u,
@@ -133,7 +133,7 @@ export default function body(out: Record<string, IPart>, p: Record<string, numbe
 
       const taper = Math.max(0, 1 - x / 76);
 
-      return spine(u, y * (.96 - (.38 + .24 * taper ** 2) * run) * size);
+      return spine(u, y * (.96 - (.12 + .38 * taper ** 2) * run) * size);
     }
   };
 

@@ -40,7 +40,7 @@ export default function tail(p: Record<string, number>, spine: IPart["point"], s
     point(x, y) {
       const t = x / 82;
 
-      const width = .96 + (.63 * size - .96) * run;
+      const width = .96 + (.83 * size - .96) * run;
 
       if (run === 1) {
         return spine(12 + 77 * t, y * width);

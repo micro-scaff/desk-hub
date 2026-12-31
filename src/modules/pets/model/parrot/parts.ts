@@ -14,12 +14,12 @@ function wing(out: Record<string, IPart>, p: Record<string, number>, side: strin
   const tuck = side === "R" ? p.ParamPlay - reach : 0;
 
   // 收拢初级飞羽绕过铃身，仅在敲击时展开翼尖。
-  const x = 130 + s * 47 + flight * (-5 - s * 25) - reach * 7 - tuck * (15 + 57 * reach);
+  const x = 130 + s * 47 + flight * (-3 - s * 17) - reach * 7 - tuck * (15 + 57 * reach);
 
-  const y = 147 + p.ParamJump + flight * 30 + reach * 7;
+  const y = 147 + p.ParamJump + flight * 35 + reach * 7;
 
   // 起落时先屈腕再展开飞羽，翼根移动途中收紧翼展。
-  const span = 1 - 0.4 * reach - 0.3 * stretch - 0.04 * flight - 0.18 * flight * (1 - flight);
+  const span = 1 - 0.4 * reach - 0.3 * stretch - 0.38 * flight * (1 - flight);
 
   const angle = (p.ParamWing ?? 0) - s * 7 * stretch + 41 * reach - 17 * tuck;
 
@@ -69,11 +69,11 @@ export default function parts(p: Record<string, number>): Record<string, IPart> 
     point: joint(undefined, 128, 237, 0, 0.92 + 0.04 * grow - 0.27 * run),
     alpha: 0.93 - 0.62 * run
   };
-  const rump = joint(undefined, 130 - 15 * run, 173 + jump + 5 * run + 4 * rest, p.ParamPitch, 1 + 0.057 * grow - 0.09 * run);
+  const rump = joint(undefined, 130 - 15 * run, 173 + jump + 17 * run + 4 * rest, p.ParamPitch, 1 + 0.057 * grow);
 
   const body: IPart = {
     point(x, y) {
-      return rump(x * (1 + 0.018 * p.ParamBreath + 0.08 * rest), y * (1 + 0.01 * p.ParamBreath - 0.08 * rest - 0.25 * run));
+      return rump(x * (1 + 0.018 * p.ParamBreath + 0.08 * rest), y * (1 + 0.01 * p.ParamBreath - 0.08 * rest));
     }
   };
 
@@ -81,7 +81,7 @@ export default function parts(p: Record<string, number>): Record<string, IPart> 
   out.Belly_Tummy = body;
   out.Chest_Collar = body;
   out.BodyShine = body;
-  const tail = joint(undefined, 108 - 8 * run, 192 + jump - 14 * run, -7 + 18 * run + 9 * p.ParamTail, 0.97 - 0.08 * run);
+  const tail = joint(undefined, 108 - 6 * run, 192 + jump - 14 * run, -7 + 18 * run + 9 * p.ParamTail, 0.97);
 
   out.Tip_Tail = {
     columns: 8,

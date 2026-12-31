@@ -116,7 +116,18 @@ test("游走时头颈贴地前探，鳞片间距稳定，蛇身弯曲随路程�
         y
       ] = pose.Base_Head.point(0, 0);
 
-      assert.ok(x > 185 && y > 175 && y < 204);
+      // 保留盘身时的头部大小，检查吻部前探和下巴离地范围，避免缩头换取爬行空间。
+      assert.ok(x > 160 && y > 132);
+      const [
+        snout
+      ] = pose.Snout.point(0, 0);
+
+      const [
+        , chin
+      ] = pose.Base_Head.point(0, 55);
+
+      assert.ok(snout > 196 && snout < 220);
+      assert.ok(chin > 185 && chin < 215);
       assert.deepEqual(pose.Base_Neck.point(0, 0), [
         x,
         y

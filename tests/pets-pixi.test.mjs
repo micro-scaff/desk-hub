@@ -16,6 +16,8 @@ import schema from "@/modules/pets/species/config";
 import catalog from "@/modules/pets/species/catalog";
 import kinds from "@/modules/pets/species/kinds";
 
+import inspect from "./helpers/inspectPet.mjs";
+
 function layer(rig, id) {
   const range = rig.ranges.find(item => {
     return item.id === id;
@@ -279,6 +281,47 @@ for (const kind of kinds) {
     }
   });
 
+  test(`${kind} 三阶段起步、行进和停下时保持头身尺寸`, async () => {
+    const {
+      sample, transition, mask, layers
+    } = await inspect(kind);
+
+    for (let stage = 0; stage < 3; stage++) {
+      sample(stage, "idle", .1);
+      const head = mask("Base_Head").size;
+
+      const area = mask(...layers.keys()).size;
+
+      function checkHead(label) {
+
+        // 面积开方得到线性比例，转头和歪头不影响判定。
+        const size = Math.sqrt(mask("Base_Head").size / head);
+
+        assert.ok(Math.abs(size - 1) < .04, `${stage} ${label} 头部比例 ${size}`);
+      }
+
+      for (const delta of [
+        .08,
+        .16
+      ]) {
+        transition(stage, "idle", "run", .4, delta);
+        checkHead("起步");
+        transition(stage, "run", "idle", .4, delta);
+        checkHead("停步");
+      }
+
+      for (let i = 0; i < 8; i++) {
+        sample(stage, "run", motion.period * i / 8);
+        checkHead("行进");
+
+        // 盘身展开时少一圈可见的蛇身，单独检查其投影面积。
+        const ratio = mask(...layers.keys()).size / area;
+
+        assert.ok(ratio >= (skeleton === "snake" ? .6 : .85) && ratio <= 1.15, `${stage} 第 ${i} 帧面积比例 ${ratio}`);
+      }
+    }
+  });
+
   if (!bird && skeleton !== "snake") {
     test(`${kind} 左右漫游时每只脚掌的着地顶点均抵消路线位移`, () => {
       const rig = createRig(kind, atlas);
@@ -304,6 +347,8 @@ for (const kind of kinds) {
         } = actor();
 
         const ground = {};
+
+        const lead = new Set();
 
         const feet = biped ? [
           "L",
@@ -343,6 +388,21 @@ for (const kind of kinds) {
           if (!biped) {
             assert.ok(Math.abs(x.FL - x.HL) > 29 && Math.abs(x.FR - x.HR) > 29);
           }
+
+          // 检查脚趾实际投影。左右腿即使轮流抬起，也可能始终是同一只脚在前。
+          if (biped || turtle) {
+            for (const id of feet) {
+              const other = id.endsWith("L") ? "R" : "L";
+
+              if (x[id] - x[id.slice(0, -1) + other] > 8) {
+                lead.add(id);
+              }
+            }
+          }
+        }
+
+        if (biped || turtle) {
+          assert.equal(lead.size, feet.length, `${period} 左右脚未交替越过`);
         }
       }
 

@@ -54,7 +54,6 @@ export default function pose(input: IAvatarProps, time: number, pet: TPetDefinit
       return {
         ...base,
         ...travel,
-        ParamHeadScale: .61,
         ParamHeadX: head - 132,
         ParamHeadY: point(head, 0)[1] - 98,
         ParamAngleX: 1,

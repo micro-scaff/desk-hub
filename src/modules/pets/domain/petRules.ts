@@ -22,6 +22,16 @@ function byKind<T>(read: (kind: TPetKind) => T, overrides: Partial<Record<TPetKi
  */
 const petRules = {
   ...config,
+
+  /**
+   * 桌面与外观预览共用的显示尺寸，未指定比例时跟随默认值。
+   * @param stage 成长阶段序号。
+   * @param scale 存档中的自定义百分比。
+   * @returns 四舍五入后的像素宽度。
+   */
+  desktopSize(stage: number, scale = config.defaultDesktopScale): number {
+    return Math.round(stages[stage].desktopSizePx * scale / 100);
+  },
   names: byKind(kind => {
     return catalog[kind].name;
   }, config.names),

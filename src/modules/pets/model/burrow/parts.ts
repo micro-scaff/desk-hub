@@ -17,7 +17,9 @@ export default function parts(p: Record<string, number>, pet: TPetDefinition<"bu
 
   const curl = p.ParamCurl ?? 0;
 
-  const side = p.ParamRun + p.ParamStretch;
+  const run = p.ParamRun;
+
+  const side = run + p.ParamStretch;
 
   const bath = p.ParamBath ?? 0;
 
@@ -25,15 +27,17 @@ export default function parts(p: Record<string, number>, pet: TPetDefinition<"bu
 
   const breath = p.ParamBreath;
 
-  const body = joint(undefined, 128 - 25 * side, 171 + p.ParamBob + 18 * p.ParamRest, p.ParamPitch);
+  const body = joint(undefined, 128 - 25 * side + 6 * run, 171 + p.ParamBob + 18 * p.ParamRest, p.ParamPitch);
+
+  const width = .9 + .23 * side - .1 * run + .07 * grow + .014 * breath;
 
   const trunk: IPart = {
     rows: 5,
     alpha: Math.max(0, 1 - curl * 1.4),
     point(x, y) {
-      const lower = spiny ? side * Math.max(0, 1 - y / 50) : 0;
+      const lower = spiny ? (18 * p.ParamStretch + 8 * run) * Math.max(0, 1 - y / 50) : 0;
 
-      return body(x * (.9 + .23 * side + .07 * grow + .014 * breath) + 18 * lower, y * (1 - .22 * side - .25 * p.ParamRest) + 18 * lower + .22 * side * x * p.ParamReach);
+      return body(x * width + lower, y * (1 - .22 * side - .25 * p.ParamRest) + lower + .22 * side * x * p.ParamReach);
     }
   };
 
@@ -45,15 +49,15 @@ export default function parts(p: Record<string, number>, pet: TPetDefinition<"bu
   out.BodyLight = trunk;
 
   if (spiny) {
-    const wobble = p.ParamRun * p.ParamBob;
+    const wobble = run * p.ParamBob;
 
-    const back = joint(undefined, 126 - 28 * side, 132 + 12 * side + 11 * curl + breath * 2 + wobble, 4 * breath * curl + .7 * wobble, .94 + .04 * p.ParamFluff + .01 * breath);
+    const back = joint(undefined, 126 - 28 * side, 132 + 12 * p.ParamStretch + 2 * run + 11 * curl + breath * 2 + wobble, 4 * breath * curl + .7 * wobble, .94 + .04 * p.ParamFluff + .01 * breath);
 
     const coat: IPart = {
       rows: 8,
       columns: 8,
       point(x, y) {
-        return back(x * (1 - .12 * side), y * (1 - .22 * side));
+        return back(x * (1 - .12 * side), y * (1 - .22 * p.ParamStretch - .16 * run));
       }
     };
 
@@ -63,9 +67,13 @@ export default function parts(p: Record<string, number>, pet: TPetDefinition<"bu
   }
 
   legs(out, p, spiny);
-  const scale = p.ParamHeadScale * (1 - .35 * curl - .12 * side - .07 * p.ParamRest);
+  const scale = p.ParamHeadScale * (1 - .35 * curl - .12 * p.ParamStretch - .07 * p.ParamRest);
 
-  const skull = joint(undefined, 130 + p.ParamHeadX + 34 * side, 127 + p.ParamHeadY + 14 * side + p.ParamBob + 8 * grow, p.ParamAngleZ, scale);
+  const x = 130 + p.ParamHeadX + 26 * run + 34 * p.ParamStretch;
+
+  const y = 127 + p.ParamHeadY + 4 * run + 14 * p.ParamStretch + p.ParamBob + 8 * grow;
+
+  const skull = joint(undefined, x, y, p.ParamAngleZ, scale);
 
   const head: IPart = {
     point: skull

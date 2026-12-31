@@ -28,11 +28,16 @@ export default function head(pet: TPetDefinition<"small">, result: Record<string
 
   const active = run + stretch;
 
-  const center = spec.x + (159 - spec.x) * active + (143 - spec.x) * rest - 6 * play;
+  // 跑轮沿用轮内坐标；地面行走时只前送头颈，给宽脸颊留出侧向余量。
+  const wheel = hamster ? play : 0;
 
-  const height = spec.y + (143 - spec.y) * run + (151 - spec.y) * stretch + (184 - spec.y) * rest;
+  const walk = run - wheel;
 
-  const scale = p.ParamHeadScale * (1 - .2 * active - .13 * rest - .085 * play);
+  const center = spec.x + (159 - spec.x) * active + (143 - spec.x) * rest - 6 * play - (pig ? 8 : 4) * walk;
+
+  const height = spec.y + ((rabbit ? 136 : 130) - spec.y) * walk + (143 - spec.y) * wheel + (151 - spec.y) * stretch + (184 - spec.y) * rest;
+
+  const scale = p.ParamHeadScale * (1 - .2 * (stretch + wheel) - .13 * rest - .085 * play);
 
   const skull = joint(root, center + p.ParamHeadX, height + p.ParamHeadY, p.ParamAngleZ, scale);
 

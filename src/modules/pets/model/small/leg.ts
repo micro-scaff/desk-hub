@@ -2,6 +2,7 @@ import type TPetDefinition from "../../species/TPetDefinition";
 import type IPart from "../rig/IPart";
 import joint from "../rig/joint";
 import placeLeg from "../limb";
+import legCurve from "../legCurve";
 
 /**
  * 拟合前臂与后膝，落地时以脚底为支点；进食时前爪跟随口鼻捧住食物。
@@ -55,6 +56,8 @@ export default function leg(pet: TPetDefinition<"small">, id: string, result: Re
 
   const wheel = pet.motion.play === "hamster" ? p.ParamPlay : 0;
 
+  const walk = run - wheel;
+
   const hold = fore ? feed : 0;
 
   const groom = fore ? p.ParamGroom ?? 0 : 0;
@@ -69,7 +72,10 @@ export default function leg(pet: TPetDefinition<"small">, id: string, result: Re
 
   const sitY = fore ? (tiny ? hands : 228) : 226;
 
-  const planted = (fore ? 164 : 68) + side * (compact ? 9 : 6) + (compact && !fore ? 7 : 0);
+  // 短步时左右掌交替越过，跳步时两掌几乎并行，落点需错开。
+  const base = pig ? (fore ? 169 : 70) : (fore ? 164 : 75);
+
+  const planted = base * run + side * ((compact ? 1 : 12) * walk + 9 * wheel);
 
   const reach = (fore ? 172 : 56) + side * 15 + (compact && !fore ? 13 : 0);
 
@@ -80,12 +86,17 @@ export default function leg(pet: TPetDefinition<"small">, id: string, result: Re
     handY
   ] = mouth(side * (pet.motion.feed === "guinea-pig" ? 19 : 16), 44 + side * (p.ParamSort ?? 0));
 
-  const targetX = pos * (sit - hold) + planted * run + reach * stretch + curled * rest + travel + handX * hold;
+  const targetX = pos * (sit - hold) + planted + reach * stretch + curled * rest + travel + handX * hold;
 
   // 跑轮的内径相当于局部坐标 121，脚掌沿内圈曲面接触。
   const rim = wheel * (121 - Math.sqrt(Math.max(0, 121 ** 2 - (targetX - 128) ** 2)));
 
-  const targetY = sitY * (sit - hold) + ground * active + 227 * rest - lift + handY * hold - rim;
+  const rear = bunny ? 1.04 : .83;
+
+  const size = fore ? (tiny ? .69 : .85) : rear;
+
+  // 足掌绕脚底压缩，补齐不同掌高，让同侧前后掌踩在同一平面。
+  const targetY = sitY * (sit - hold) + ground * active + (11 - 13 * size) * walk + 227 * rest - lift + handY * hold - rim;
 
   const rub = p.ParamRub ?? 0;
 
@@ -95,28 +106,38 @@ export default function leg(pet: TPetDefinition<"small">, id: string, result: Re
 
   const socket = center + side * (fore ? (tiny ? 31 : 25) : (tiny ? 39 : 47));
 
-  const shoulder = (fore ? 150 + 11 * stretch : 71) + side * 6 + (compact ? .33 : .12) * travel;
+  const baseX = (fore ? 150 + 11 * stretch : 71) + 4 * walk + side * 6;
 
-  const hipX = socket * sit + shoulder * active + (fore ? 131 : 109) * rest;
+  const shoulder = baseX + (compact ? .33 : .12 + .18 * walk) * travel + (pig ? (fore ? 7 : -5) * walk : 0);
 
-  const high = (fore ? 165 : 172) * run + (fore ? 186 : 161) * stretch;
+  // 快走时短腿会迈出更长的步子，肩髋随足端前送，限制前臂和小腿的拉伸。
+  const dx = footX - shoulder;
 
-  // 短足的后膝收在腹下，抬脚时髋骨也稍微上提。
-  const low = (fore ? 190 : 193) * run + (fore ? 191 : 185) * stretch - .23 * lift * active;
+  const follow = compact ? Math.sign(dx) * Math.max(0, Math.abs(dx) - 18) * walk : 0;
 
-  const hipY = (fore ? 177 : 189) * sit + p.ParamBob - rim * .48 + (compact ? low - 9 * wheel : high) + (fore ? 199 : 200) * rest;
+  const hipX = socket * sit + shoulder * active + (fore ? 131 : 109) * rest + follow;
 
-  const rear = bunny ? 1.04 : .83;
+  // 肩髋随背部俯仰，抬脚时屈膝，落脚时保持足底沿地面行进。
+  const slope = (shoulder - 114) * Math.sin(p.ParamPitch * Math.PI / 180) * walk;
 
-  const size = fore ? (tiny ? .69 : .85) : rear;
+  const high = (fore ? 177 : 180) * run + (fore ? 186 : 161) * stretch - .16 * lift * walk;
+
+  const low = (fore ? 181 : 184) * run + 4 * walk + (fore ? 191 : 185) * stretch - .23 * lift * active;
+
+  const hipY = (fore ? 177 : 189) * sit + p.ParamBob - rim * .48 + (compact ? low : high) + slope + (fore ? 199 : 200) * rest;
 
   const turn = tilt + (fore ? (tiny ? side * 22 : -side * 4) : side * 12) * (1 - active) + wheel * (128 - targetX) * .5 + side * groom * 20;
 
   const foot = joint(root, footX, footY, turn, size);
 
+  // 前肘向后屈，后膝向前折。肩腕距离缩短时加深弧度，蹬地时自然伸直。
+  const span = (compact ? 43 : 49) + (fore ? 2 : -2) - (near ? 0 : 5);
+
+  const legShape = legCurve(fore, span, footX - hipX, footY - hipY, walk, true);
+
   const paw: IPart = {
     point(x, y) {
-      return foot(x * (1 + (bunny && !fore ? .15 : 0) * active), y + (13 - y) * (.09 * pressure + .12 * active));
+      return foot(x * (1 + (bunny && !fore ? .15 * stretch : 0)), y + (13 - y) * (.09 * pressure + .12 * active));
     }
   };
 
@@ -125,7 +146,7 @@ export default function leg(pet: TPetDefinition<"small">, id: string, result: Re
     root,
     shoulder: [
       hipX,
-      hipY
+      footY - legShape.height
     ],
     ankle: [
       footX,
@@ -136,11 +157,13 @@ export default function leg(pet: TPetDefinition<"small">, id: string, result: Re
 
       const step = fore ? -(8 + .45 * lift) * bow * (1 - t) : (9 + lift * .3) * bow * (1 - t) + 3 * Math.sin(2 * Math.PI * t);
 
-      const curve = active * step * (compact ? .44 : 1) + side * bow * (fore ? 4 : 3) * (1 - active);
+      const curve = legShape.bend(t) + (stretch + wheel) * step * (compact ? .44 : 1) + side * bow * (fore ? 4 : 3) * (1 - active);
 
       const taper = compact && !fore ? .22 : 0;
 
-      const width = (fore ? (tiny ? .8 : .96) : 1.02) * (1 + .06 * p.ParamGrow - active * (taper + .21 * t));
+      const slim = compact ? .03 : (fore ? .08 : .14);
+
+      const width = (fore ? (tiny ? .8 : .96) : 1.02) * (1 + .06 * p.ParamGrow - active * (taper + .21 * t) - slim * walk);
 
       return x * width + curve;
     }

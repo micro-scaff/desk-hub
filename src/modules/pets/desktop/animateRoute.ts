@@ -3,8 +3,10 @@ import type {
 } from "@/shared/utils/geometry";
 
 import type IAvatarProps from "../contracts/IAvatarProps";
-import type planRun from "./planRun";
+import type planRoaming from "./planRoaming";
 import roamTransform from "./roamTransform";
+
+type TPath = NonNullable<ReturnType<typeof planRoaming>>;
 
 interface IRoute {
   directed: boolean;
@@ -28,7 +30,7 @@ interface ISegment {
   fraction: number;
 }
 
-function measure(element: HTMLElement, path: ReturnType<typeof planRun>): IMetrics {
+function measure(element: HTMLElement, path: TPath): IMetrics {
   const width = window.innerWidth - element.offsetWidth;
 
   const height = window.innerHeight - element.offsetHeight;
@@ -58,7 +60,10 @@ function measure(element: HTMLElement, path: ReturnType<typeof planRun>): IMetri
 
   const cycles = distance / Math.max(1, element.offsetWidth * 0.6);
 
-  const duration = Math.max(path.duration, cycles * 320);
+  // 小尺寸下用步幅修正过快的路线，保留部分原速度差。位移与落脚始终使用同一时钟。
+  const paced = cycles * path.minimumPeriod + .2 * path.duration;
+
+  const duration = Math.max(path.duration, cycles * 320, paced);
 
   return {
     width,
@@ -76,9 +81,10 @@ function measure(element: HTMLElement, path: ReturnType<typeof planRun>): IMetri
  * @param path 规划的路线和预计耗时。
  * @param directed 右键指定的路线到达前忽略指针悬停。
  * @param initialPhase 改道时承接上一段路线的步态相位，单位为弧度。
+ * @param initialPeriod 连续改道时沿用起步时的周期，避免跨步中途切换腿序。
  * @returns 合成器位移动画及渲染器共用的步态时钟。
  */
-export default function animateRoute(element: HTMLElement, path: ReturnType<typeof planRun>, directed = false, initialPhase = 0): IRoute {
+export default function animateRoute(element: HTMLElement, path: TPath, directed = false, initialPhase = 0, initialPeriod?: number): IRoute {
   let metrics = measure(element, path);
 
   const movement = element.animate(metrics.frames, {
@@ -153,7 +159,7 @@ export default function animateRoute(element: HTMLElement, path: ReturnType<type
     directed,
     movement,
     gait: {
-      initialPeriod: metrics.period,
+      initialPeriod: initialPeriod ?? metrics.period,
       get period() {
         return metrics.period;
       },

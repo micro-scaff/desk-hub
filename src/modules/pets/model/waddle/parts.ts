@@ -98,9 +98,9 @@ export default function parts(p: Record<string, number>, pet: TPetDefinition<"wa
     point: joint(undefined, 128, 237, 0, .82 + .08 * grow + .21 * slide + .11 * rest + .01 * jump),
     alpha: .94 + .019 * jump
   };
-  const center = 128 + (duck ? -4 : 0) - 4 * run - 14 * slide + (p.ParamShift ?? 0);
+  const center = 128 + (duck ? -4 : 0) - 2 * run - 14 * slide + (p.ParamShift ?? 0);
 
-  const y = (penguin ? 168 : 173) + jump + p.ParamBob + (penguin ? 9 : 18) * rest - 10 * run + 32 * slide - 3 * grow;
+  const y = (penguin ? 168 : 173) + jump + p.ParamBob + (penguin ? 9 : 18) * rest - 5 * run + 32 * slide - 3 * grow;
 
   const hip = joint(undefined, center, y, p.ParamPitch);
 
@@ -110,7 +110,7 @@ export default function parts(p: Record<string, number>, pet: TPetDefinition<"wa
     point(x, v) {
       const width = 1 + .015 * breath + .084 * grow + .085 * rest + .22 * slide;
 
-      const height = 1 + .01 * breath + .071 * grow - (penguin ? .09 : .19) * rest - .29 * slide;
+      const height = 1 + .01 * breath + .071 * grow - (penguin ? .09 : .19) * rest - (.29 - .045 * run) * slide;
 
       return hip(x * width, v * height);
     }

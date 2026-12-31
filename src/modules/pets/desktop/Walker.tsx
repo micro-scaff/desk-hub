@@ -137,7 +137,7 @@ export default function Walker({
       data-pet-body={kind}
       ref={anchorRef}
       style={{
-        width: Math.round(petRules.stages[stage].desktopSizePx * (pet.desktopScale ?? 100) / 100)
+        width: petRules.desktopSize(stage, pet.desktopScale)
       }}>
       <AvatarHost
         grouped

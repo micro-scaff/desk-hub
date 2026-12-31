@@ -70,11 +70,11 @@ function transition(result: TFrame, before: TFrame, progress: number, kind: IAva
     result.ParamLiftHR = Math.min(48, result.ParamLiftHR + 19 * turning);
     result.ParamLiftFR = Math.min(48, result.ParamLiftFR + 6 * turning);
 
-    // 两条近侧腿轮流承重，避免起身的中间帧四脚同时悬空。
-    const transfer = Math.sin(2 * Math.PI * weight);
+    // 从坐姿转身时，近侧前爪要越过支撑爪，后脚在前爪落定后再接力。
+    const front = change > 0 ? 1 - weight : weight;
 
-    result.ParamLiftHL += 5 * turning * Math.max(0, transfer);
-    result.ParamLiftFL += 5 * turning * Math.max(0, -transfer);
+    result.ParamLiftFL += 14 * turning * Math.min(1, 2 * front);
+    result.ParamLiftHL += 10 * turning * Math.max(0, 1 - 2 * front);
 
     // 路线可能已处于抬脚期，消除叠加抬脚产生的离地量，保留玩耍起跳的原有高度。
     const extra = Math.min(result.ParamLiftFL, result.ParamLiftFR, result.ParamLiftHL, result.ParamLiftHR) - support;

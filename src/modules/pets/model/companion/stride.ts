@@ -25,7 +25,7 @@ export default function stride(input: IAvatarProps, time: number, motion: TPetDe
 
   const pace = Math.max(0, Math.min(1, (830 - period) / 320));
 
-  const bob = walk.bob * (dog ? 1.13 : 0.74);
+  const bob = walk.bob * (dog ? 0.92 : 0.78);
 
   // 远侧垂耳比近侧稍迟摆动，散步时减小弹跳，猫耳保留左右独立的轻微偏转。
   const trailingEar = Math.cos(2 * angle - 1.94) * (0.45 + 0.55 * pace);
@@ -33,13 +33,12 @@ export default function stride(input: IAvatarProps, time: number, motion: TPetDe
   const result: Record<string, number> = {
     ParamRun: 1,
     ParamBob: bob,
-    ParamPitch: walk.pitch * (dog ? 58 : 38),
-    ParamHeadY: (dog ? 12 : 15) + walk.head * (dog ? 0.96 : 0.62),
-    ParamHeadX: (dog ? 29 : 34) + frame.stride * 1.05,
-    ParamHeadScale: dog ? 0.8 : 0.84,
+    ParamPitch: walk.pitch * (dog ? 51 : 44),
+    ParamHeadY: (dog ? 3 : 4) + walk.head * (dog ? 0.66 : 0.52),
+    ParamHeadX: (dog ? 16 : 22) + frame.stride * 1.05,
     ParamAngleX: dog ? 0.86 : 1,
     ParamAngleY: 0.025 * bob,
-    ParamAngleZ: (dog ? 2 : 1) + walk.pitch * (dog ? 38 : 26),
+    ParamAngleZ: (dog ? 2 : 1) + walk.pitch * (dog ? 32 : 22),
     ParamEarL: dog ? walk.follow * 0.75 : walk.follow * 0.46 + frame.stride * 0.09,
     ParamEarR: dog ? trailingEar * 0.48 : walk.follow * 0.33 - frame.stride * 0.09,
     ParamTail: dog ? 0.44 + frame.stride * 0.36 : 0.24 + frame.stride * 0.23,
@@ -61,13 +60,16 @@ export default function stride(input: IAvatarProps, time: number, motion: TPetDe
   ]) {
     const fore = id[0] === "F";
 
-    const step = walk.step(fore, id[1] === "L");
+    const near = id[1] === "L";
 
-    const height = dog ? (fore ? 19 : 16) : (fore ? 15 : 12);
+    const step = walk.step(fore, near);
+
+    // 近侧掌的地面更低，经过支撑脚上方时需补足这段高度。
+    const height = (fore ? 14 : 12) + (near ? 6 : 0) + (dog ? 2 : 0);
 
     result[`ParamStep${id}`] = step.distance * scale;
-    result[`ParamLift${id}`] = step.lift * (height + 3 * pace);
-    result[`ParamTilt${id}`] = step.tilt * (fore ? 65 : 49);
+    result[`ParamLift${id}`] = step.lift * (height + 2 * pace);
+    result[`ParamTilt${id}`] = step.tilt * (fore ? 63 : 53);
     result[`ParamPressure${id}`] = step.pressure;
 
     if (fore) {

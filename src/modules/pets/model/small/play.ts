@@ -25,6 +25,8 @@ export default function play(input: IAvatarProps, time: number, motion: TPetDefi
     return {
       ...gait,
       ParamPlay: 1,
+      ParamHeadY: gait.ParamHeadY + 10,
+      ParamAngleX: .96,
       ParamBallX: time / motion.period * (256 * .6 * motion.stride / 121) * 180 / Math.PI,
       ParamEyeLOpen: m.open,
       ParamEyeROpen: m.open,

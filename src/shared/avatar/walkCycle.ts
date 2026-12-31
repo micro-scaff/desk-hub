@@ -51,13 +51,18 @@ export default function walkCycle(motion: ReturnType<typeof poseFrame>): ICycle 
 
   const stance = 0.5 + 0.055 * slow;
 
-  const beat = 2 * phase - 0.42;
+  // 肩和髋分别经过各自的支撑脚。散步时先后越过最高点，小跑时同步起伏。
+  const beat = 2 * phase - 0.28;
 
-  const amplitude = (3.45 - 2 * slow) * run;
+  const amplitude = (3.4 - 1.15 * slow) * run;
+
+  const shoulder = -amplitude * Math.cos(beat);
+
+  const pelvis = -amplitude * Math.cos(beat - Math.PI * slow);
 
   return {
-    bob: -amplitude * Math.cos(beat),
-    pitch: 0.037 * stride - 0.023 * slow * swing,
+    bob: (shoulder + pelvis) / 2,
+    pitch: (shoulder - pelvis) / 82,
     head: -amplitude * Math.cos(beat - 0.58) + 0.95 * stride,
     follow: Math.cos(beat - 1.2) * (1 - 0.55 * slow) * run,
     step: (fore, near) => {

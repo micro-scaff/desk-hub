@@ -105,7 +105,7 @@ message: string;}>();
     onError: report.fail
   };
 
-  const size = Math.round(petRules.stages[stage].desktopSizePx * (props.desktopScale ?? 100) / 100);
+  const size = petRules.desktopSize(stage, props.desktopScale);
 
   return (
     <div className={styles.preview}>

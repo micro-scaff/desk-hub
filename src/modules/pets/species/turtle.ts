@@ -34,7 +34,7 @@ const turtle: TPetDefinition<"turtle"> = {
     run: "turtle",
     feed: "turtle",
     play: "turtle",
-    stride: 0.33,
+    stride: 0.4,
     period: 1.23,
     tempo: 1
   },

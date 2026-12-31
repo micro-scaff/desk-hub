@@ -22,7 +22,14 @@ export default function stride(input: IAvatarProps, time: number, motion: TPetDe
 
   const angle = t * 2 * Math.PI;
 
-  const launch = glider ? .325 : .55;
+  const support = glider ? .15 : .3;
+
+  const hindDelay = glider ? .14 : .215;
+
+  const farDelay = .03;
+
+  // 最后一只后掌离地后才开始腾空和伸展，避免蹬地时滑步。
+  const launch = hindDelay + farDelay + support;
 
   const u = Math.max(0, (t - launch) / (1 - launch));
 
@@ -32,18 +39,18 @@ export default function stride(input: IAvatarProps, time: number, motion: TPetDe
 
   const launchReach = glider ? 0 : Math.sin(u * Math.PI) ** 2;
 
-  const fall = Math.sin(Math.min(1, t / launch) * Math.PI) ** 2;
+  const fall = t < launch ? Math.sin(t / launch * Math.PI) : 0;
 
   const tip = Math.cos(angle - .2);
 
   const stride: Record<string, number> = {
     ParamRun: 1,
-    ParamJump: -air * (glider ? 49 : 27),
+    ParamJump: -air * (glider ? 41 : 27),
     ParamBob: 6 * fall - 1.2 * air,
-    ParamPitch: 9 * tip - 24 * glide,
-    ParamAngleX: .91 - .58 * glide,
-    ParamAngleZ: 6 * tip + 1.2 * glide,
-    ParamHeadY: 7 * fall + 2 * tip,
+    ParamPitch: 7 * tip - 24 * glide,
+    ParamAngleX: .82 - .49 * glide,
+    ParamAngleZ: 4 * tip + 1.2 * glide,
+    ParamHeadY: 5 * fall + 2 * tip,
     ParamEyeBallX: .72,
     ParamWind: glide * Math.sin(angle - 1),
     ParamEarL: .31 * Math.sin(angle - .5) - .28 * air,
@@ -61,12 +68,14 @@ export default function stride(input: IAvatarProps, time: number, motion: TPetDe
   ]) {
     const fore = id[0] === "F";
 
-    const offset = (fore ? 0 : (glider ? .14 : .215)) + (id[1] === "R" ? .03 : 0);
+    const offset = (fore ? 0 : hindDelay) + (id[1] === "R" ? farDelay : 0);
 
-    const foot = step(t - offset, glider ? .15 : .3, scale);
+    const foot = step(t - offset, support, scale);
 
-    stride[`ParamLift${id}`] = foot.lift * (fore ? 17 : 21);
-    stride[`ParamStep${id}`] = foot.distance + launchReach * (fore ? 20 : -12);
+    const spread = (id[1] === "R" ? 3 : -3) * foot.lift;
+
+    stride[`ParamLift${id}`] = foot.lift * (fore ? 18 : (glider ? 30 : 21));
+    stride[`ParamStep${id}`] = foot.distance + spread + launchReach * (fore ? 5 : 5 * (2 * u - 1));
     stride[`ParamPressure${id}`] = foot.pressure;
     stride[`ParamTilt${id}`] = 28 * foot.tilt;
   }

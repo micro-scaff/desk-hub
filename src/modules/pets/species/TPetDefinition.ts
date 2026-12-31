@@ -49,7 +49,6 @@ type TPetDefinition<S extends TSkeleton = TSkeleton> = {
     period: number;
     tempo: number;
     rates?: Partial<Record<"feed" | "pet" | "play" | "rest" | "stretch", number>>;
-    keepPhase?: boolean;
     transitionRate?: number;
   };
 } & (S extends "small" ? { head: IHead } : S extends "forest" ? { shape: IForestShape } : object);

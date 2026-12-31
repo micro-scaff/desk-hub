@@ -1,6 +1,7 @@
 import type TPetDefinition from "../../species/TPetDefinition";
 import type IPart from "../rig/IPart";
 import joint from "../rig/joint";
+import legCurve from "../legCurve";
 
 /**
  * 依据动作重建腕、膝关节和掌心。接地时脚掌压扁，不改变足底的路线坐标。
@@ -57,7 +58,8 @@ export default function limb(pet: TPetDefinition<"forest">, id: string, out: Rec
 
   const seated = (ferret ? 135 : 139) + s * (fore ? 19 : (ferret ? 53 : 64 + spread));
 
-  const standing = (fore ? 167 : 68) + s * 7;
+  // 雪貂成对蹬地，两掌之间留出宽度。交替步的两侧足迹主要靠远近区分。
+  const standing = (fore ? 159 : 65) + s * (ferret ? 17 : 2);
 
   const curled = (fore ? 150 : 100) + s * (fore ? 37 : 43);
 
@@ -65,10 +67,14 @@ export default function limb(pet: TPetDefinition<"forest">, id: string, out: Rec
 
   const stretchX = fore ? 176 + s * 16 : 65 + s * 10;
 
-  const ground = near ? 228 : 218;
+  const ground = 228 * active - (near ? 0 : 5 * run + 10 * stretch);
 
-  // 从坐姿转向侧面，远侧后肢先收在腹下，穿过前腿后再落地。
-  const fold = id === "HR" ? Math.sin(Math.PI * active) : 0;
+  // 换面时远侧后肢收在腹下，交替步优先收起已经离地的前掌。
+  const raised = Math.min(run, Math.max(0, (p.ParamLiftFL ?? 0) / 5 - run));
+
+  const pass = fore && !ferret ? (near ? raised : run - raised) * (1 - active) : 0;
+
+  const fold = id === "HR" ? Math.sin(Math.PI * active) : 2.2 * pass;
 
   const padY = ferret ? 230 : 227;
 
@@ -78,32 +84,43 @@ export default function limb(pet: TPetDefinition<"forest">, id: string, out: Rec
   ] = hold(s);
 
   // 脚先收，再加快横移，末段先减速再落地。
-  const retreat = id === "HR" ? (active * (3 - 2 * active) - 1) * active * (standing - seated) : 0;
+  const retreat = id === "HR" ? (active * (3 - 2 * active) - 1) * ((standing - seated) * run + (stretchX - seated) * stretch) : 0;
 
   const x = retreat + seated * (sit - feed - reach - beg) + gripX * feed + handX * reach + s * 19 * fruit + (136 + s * 61) * beg + standing * run + stretchX * stretch + curled * rest + stride;
 
-  const y = padY * (sit - feed - reach - beg) + (gripY - jump) * feed + (handY - jump) * reach + (143 + 6 * s * p.ParamBreath) * beg + ground * active + sleeping * rest - lift - 35 * fold;
+  const y = padY * (sit - feed - reach - beg) + (gripY - jump) * feed + (handY - jump) * reach + (143 + 6 * s * p.ParamBreath) * beg + ground + sleeping * rest - lift - 35 * fold;
 
   // 肩、髋与躯干共用投影，弓背、换重心和伸展时从相应部位带动上肢。
-  const shoulder = (fore ? 30 : -37) + s * 4;
+  const shoulder = (fore ? 34 : -36) + s * (ferret ? 9 : 3);
+
+  const extended = (fore ? 30 : -37) + s * 4;
 
   const socket = s * (fore ? 27 + 14 * feed : 48);
 
-  const u0 = socket * sit + shoulder * active + .16 * stride + (fore ? 26 : -16) * rest;
+  const u0 = socket * sit + shoulder * run + extended * stretch + (fore ? 26 : -16) * rest + (.16 + .13 * run) * stride;
 
-  const v0 = (fore ? -3 : 14) * sit + (fore ? 8 : 11) * run + 8 * stretch + 10 * rest + 10 * feed - 11 * reach;
+  // 雪貂拱起的是脊背，肩髋只跟随部分高度，避免四肢被同步拉长。
+  const back = ferret ? 3 + 10 * (p.ParamArch ?? 0) : 0;
+
+  const v0 = (fore ? -3 : 14) * sit + ((fore ? 8 : 11) + back) * run + 8 * stretch + 10 * rest + 10 * feed - 11 * reach;
 
   const [
     hipX,
     projected
   ] = out.Base_Body.point(u0, v0);
 
-  const hipY = projected - jump - 18 * fold;
+  const span = pet.shape.legLength - (ferret ? 6 : 5) - (near ? 0 : 5);
+
+  const ankle = x - 3 * run;
+
+  const curve = legCurve(fore, span, ankle - hipX, y - projected + jump + 18 * fold + .22 * run * lift, run);
+
+  const hipY = y - curve.height;
 
   const held = feed + reach + beg;
 
   // 小腿迎着足部旋转，保留脚踝截面；收腕时前臂随握点转过水平线。
-  const angle = Math.atan2(hipX - x, y - hipY) * (.55 + .45 * held);
+  const angle = Math.atan2(hipX - ankle, y - hipY) * (.55 + .45 * held + .35 * run);
 
   const cos = Math.cos(angle);
 
@@ -111,27 +128,27 @@ export default function limb(pet: TPetDefinition<"forest">, id: string, out: Rec
 
   const leg: IPart = {
     columns: 4,
-    rows: 9,
+    rows: 12,
     point(u, v) {
       const t = Math.max(0, Math.min(1, v / 44));
 
       const bow = Math.sin(Math.PI * t);
 
-      const bend = active * (fore ? -7 : 10) * (1 + .025 * lift) * (1 - t) + (fore ? -2 : 4) * s * (1 - active);
+      const bend = stretch * (fore ? -7 : 10) * (1 + .025 * lift) * (1 - t) + (fore ? -2 : 4) * s * (1 - active);
 
-      const width = pet.shape.legWidth * (1 - .21 * active * t + .05 * p.ParamGrow + .1 * sit * t);
+      const width = pet.shape.legWidth * (1 - .21 * active * t + .05 * p.ParamGrow + .1 * sit * t) * (1 - (near ? .05 : .12) * run);
 
       const cap = (v - 44 * t) * (.76 + .14 * held);
 
-      const normal = bow * bend + u * width;
+      const normal = bow * bend + curve.bend(t) + u * width;
 
-      return root(hipX + (x - hipX) * t + normal * cos - cap * sin, hipY + (y - hipY) * t + normal * sin + cap * cos);
+      return root(hipX + (ankle - hipX) * t + normal * cos - cap * sin, hipY + (y - hipY) * t + normal * sin + cap * cos);
     }
   };
 
   const turn = tilt + (fore ? 0 : s * 11) * (1 - active) + (pet.motion.play === "fox" ? 36 : s * 17) * reach + s * 157 * beg + s * 23 * feed;
 
-  const scale = ferret ? .72 : (fore ? .89 : .96);
+  const scale = (ferret ? .72 : (fore ? .89 : .96)) * (1 - (near ? .04 : .15) * run);
 
   const foot = joint(root, x, y, turn, scale);
 

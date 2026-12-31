@@ -27,15 +27,15 @@ export default function parts(p: Record<string, number>, pet: TPetDefinition<"fo
 
   const sit = 1 - rest - active;
 
-  const center = (ferret ? 135 : 139) * sit + active * 116 + rest * 107;
+  const center = (ferret ? 135 : 139) * sit + run * 112 + stretch * 116 + rest * 107;
 
   const height = 179 * sit + run * (228 - pet.shape.legLength) + stretch * (ferret ? 183 : 171) + rest * 189;
 
   const torso = joint(root, center + (p.ParamShift ?? 0), height + p.ParamBob, p.ParamPitch);
 
-  const width = pet.shape.bodyLength + active * (ferret ? .36 : .12) + .11 * rest + .06 * p.ParamGrow + .023 * breath;
+  const width = pet.shape.bodyLength + active * (ferret ? .36 : .12) + .08 * run + .11 * rest + .06 * p.ParamGrow + .023 * breath;
 
-  const depth = 1 - (ferret ? .51 : .27) * active - .23 * rest + .014 * breath;
+  const depth = 1 - (ferret ? .51 : .27) * stretch - (ferret ? .19 : .09) * run - .23 * rest + .014 * breath;
 
   const shape: IPart = {
     columns: 12,

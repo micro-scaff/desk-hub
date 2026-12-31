@@ -17,14 +17,14 @@ function walk(input: IAvatarProps, time: number, motion: TPetDefinition<"burrow"
 
   const frame: Record<string, number> = {
     ParamRun: 1,
-    ParamBob: Math.cos(2 * wave) * (spiny ? 1.8 : 2.7),
-    ParamPitch: Math.sin(wave) * (spiny ? 1.4 : 3.1),
+    ParamBob: Math.cos(2 * wave - .4) * (spiny ? 1.4 : 2.1),
+    ParamPitch: Math.cos(2 * wave - .72) * (spiny ? 1.2 : 2),
     ParamAngleX: .87 + .07 * scent,
-    ParamAngleZ: Math.sin(wave - .5) * (spiny ? 2 : 3.8) + 8 * scent,
+    ParamAngleZ: Math.sin(wave - .5) * (spiny ? 1.6 : 2.4) + 6 * scent,
     ParamEyeBallX: .63,
     ParamEyeBallY: .86 * scent,
     ParamHeadX: spiny ? 5 * scent : -3 * Math.sin(wave - .25),
-    ParamHeadY: spiny ? 3 + 15 * scent + Math.sin(2 * wave) : 3 * Math.cos(wave - .7)
+    ParamHeadY: spiny ? 3 + 12 * scent + Math.sin(2 * wave) : 2 * Math.cos(wave - .7)
   };
 
   for (const id of [
@@ -35,12 +35,13 @@ function walk(input: IAvatarProps, time: number, motion: TPetDefinition<"burrow"
   ]) {
     const fore = id.startsWith("F");
 
-    const lag = (id.endsWith("L") ? 0 : .5) + (fore ? 0 : (spiny ? .35 : .25));
+    // 同侧后足先承重，前足随后落下，左右两侧错开半个周期。
+    const lag = (id.endsWith("L") ? 0 : .5) - (fore ? 0 : (spiny ? .32 : .25));
 
-    const foot = step(cycle - lag, spiny ? .59 : .66, scale);
+    const foot = step(cycle - lag, spiny ? .59 : .62, scale);
 
     frame[`ParamStep${id}`] = foot.distance;
-    frame[`ParamLift${id}`] = (fore ? 13 : 11) * foot.lift * (spiny ? .63 : 1);
+    frame[`ParamLift${id}`] = (fore ? 16 : 14) * foot.lift * (spiny ? .72 : 1);
     frame[`ParamTilt${id}`] = foot.tilt * (spiny ? 15 : 28);
     frame[`ParamPressure${id}`] = foot.pressure;
   }

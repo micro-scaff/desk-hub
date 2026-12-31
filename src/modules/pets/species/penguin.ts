@@ -31,7 +31,7 @@ const penguin: TPetDefinition<"waddle"> = {
     run: "penguin",
     feed: "penguin",
     play: "penguin",
-    stride: 0.425,
+    stride: 0.515,
     period: 0.71,
     tempo: 1
   },

@@ -26,11 +26,11 @@ export default function head(pet: TPetDefinition<"forest">, out: Record<string, 
 
   const start = fox ? 115 : (ferret ? 116 : 112);
 
-  const pivot = (ferret ? 135 : 138) * sit + side * (ferret ? 179 : 167) + rest * 149;
+  const pivot = (ferret ? 135 : 138) * sit + run * (ferret ? 161 : 154) + stretch * (ferret ? 179 : 167) + rest * 149;
 
-  const height = start * sit + run * (228 - pet.shape.legLength - (ferret ? 16 : 28)) + stretch * 145 + rest * 174;
+  const height = start * (sit + run) + stretch * 145 + rest * 174;
 
-  const scale = p.ParamHeadScale * (1 - side * (1 - pet.shape.headScale) - .2 * rest - .078 * play);
+  const scale = p.ParamHeadScale * (1 - stretch * (1 - pet.shape.headScale) - .2 * rest - .078 * play);
 
   const skull = joint(root, pivot + p.ParamHeadX, height + p.ParamHeadY, p.ParamAngleZ, scale);
 
@@ -84,11 +84,13 @@ export default function head(pet: TPetDefinition<"forest">, out: Record<string, 
 
     const flick = p[`ParamEar${id}`] + .6 * p.ParamSpring;
 
-    const angle = s * ((ferret ? 19 : 11) + 16 * flick + 17 * rest) - 14 * side;
+    const angle = s * ((ferret ? 19 : 11) + 16 * flick + 17 * rest) - 14 * stretch - 9 * run;
 
     const rootX = fox ? 46 : (ferret ? 55 : 50);
 
-    const ear = joint(skull, s * rootX + 5 * turn, ferret ? -26 : -32, angle, (ferret ? 1 : .916) - .15 * far - .12 * rest);
+    const size = (ferret ? 1 : .916 + .04 * run) - .15 * far - .12 * rest;
+
+    const ear = joint(skull, s * rootX + 5 * turn, ferret ? -26 : -32, angle, size);
 
     const pinna: IPart = {
       rows: 6,

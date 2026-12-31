@@ -68,7 +68,7 @@ export default function parts(p: Record<string, number>, pet: TPetDefinition<"ca
 
   const x = center * sit + 115 * active + 118 * rest + (pet.motion.play === "sugar-glider" ? 142 : 133) * play;
 
-  const y = 183 - 8 * active + 18 * rest + p.ParamBob;
+  const y = 183 - 8 * active - 5 * (run - glide) + 18 * rest + p.ParamBob;
 
   const root = joint(undefined, 0, p.ParamJump);
 
@@ -81,8 +81,8 @@ export default function parts(p: Record<string, number>, pet: TPetDefinition<"ca
       const arch = Math.max(0, 1 - (u / 44) ** 2) * Math.max(0, v) * .13 * active;
 
       return spine(
-          u * (.92 + .06 * grow + .012 * breath + .26 * active + .21 * rest - .33 * glide),
-          v * (1 - .21 * active - .3 * rest + .015 * breath) - arch - grow * 2
+          u * (.92 + .06 * grow + .012 * breath + .26 * active + .21 * rest - .22 * glide),
+          v * (1 - .21 * stretch - .04 * run - .3 * rest + .015 * breath) - arch - grow * 2
       );
     }
   };
@@ -121,11 +121,11 @@ export default function parts(p: Record<string, number>, pet: TPetDefinition<"ca
 
       const ripple = high * 4 * sway + (high * high * 4 + tip * 13) * p.ParamTailTip;
 
-      const width = .97 - .246 * active - .186 * rest - .095 * play + .03 * p.ParamFluff;
+      const width = .97 - .246 * stretch - .15 * run - .186 * rest - .095 * play + .03 * p.ParamFluff;
 
-      const height = 1 - .274 * active - .38 * rest - .085 * play - .1 * (1 - p.ParamFluff);
+      const height = 1 - .274 * stretch - .12 * run - .38 * rest - .085 * play - .1 * (1 - p.ParamFluff);
 
-      return root(x + u * width + ripple, 201 - 22 * active + 9 * glide + v * height + Math.min(0, p.ParamBob) - (4 * high + 10 * tip) * sway + 2 * breath);
+      return root(x + 11 * run + u * width + ripple, 201 - 22 * stretch - 14 * run + 9 * glide + v * height + Math.min(0, p.ParamBob) - (4 * high + 10 * tip) * sway + 2 * breath);
     }
   };
 

@@ -10,16 +10,18 @@ function crawl(input: IAvatarProps, time: number, motion: TPetDefinition<"turtle
     angle, scale, cycle
   } = gait(input, time, motion);
 
+  // 两个前足分别在第一、第三拍摆动，背甲前缘随前足抬起，后足摆动时压低。
+  const rock = Math.sin(2 * angle);
+
   const result: Record<string, number> = {
     ParamRun: 1,
-    ParamPitch: 2.1 * Math.sin(angle),
-    ParamTail: Math.sin(angle - 0.76) * 0.47,
-    ParamBob: 1.35 * Math.cos(angle * 2),
-    ParamHeadX: 15 + 3.4 * Math.sin(angle - 0.5),
-    ParamHeadY: 19 + 3 * Math.cos(angle * 2 - 0.6),
-    ParamHeadScale: 0.8,
-    ParamAngleX: 0.76,
-    ParamAngleZ: 5 + 2.5 * Math.sin(angle - 0.71),
+    ParamPitch: -1.55 * rock,
+    ParamTail: Math.sin(angle - 0.76) * 0.33,
+    ParamBob: -.9 * rock ** 2,
+    ParamHeadX: 11 + 3.2 * Math.sin(angle - 0.5),
+    ParamHeadY: 10 - 1.8 * Math.sin(2 * angle - .6),
+    ParamAngleX: 0.68,
+    ParamAngleZ: 3 + 1.5 * Math.sin(angle - 0.71),
     ParamEyeBallX: 0.78
   };
 
@@ -35,8 +37,11 @@ function crawl(input: IAvatarProps, time: number, motion: TPetDefinition<"turtle
     ].entries()) {
     const foot = step(cycle - index / 4, .75, scale);
 
+    // 近侧脚越过远侧支撑脚时多收起一段，露出着地的趾尖。
+    const height = (id[0] === "F" ? 8 : 7) + (id[1] === "L" ? 5 : 0);
+
     result[`ParamStep${id}`] = foot.distance;
-    result[`ParamLift${id}`] = foot.lift * (id[0] === "F" ? 11 : 8);
+    result[`ParamLift${id}`] = foot.lift * height;
   }
 
   return result;

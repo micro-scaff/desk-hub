@@ -85,7 +85,7 @@ export default function parts(p: Record<string, number>): Record<string, IPart> 
       const [
         u,
         v
-      ] = flick(x + 4 * t ** 2 * p.ParamTail, y * tongue * (.73 + .21 * p.ParamFeed + .55 * run));
+      ] = flick(x + 4 * t ** 2 * p.ParamTail, y * tongue * (.73 + .21 * p.ParamFeed + .35 * run));
 
       return [
         u + reach * (lipX + (191 - lipX) * t * tongue - x * .44 - u),

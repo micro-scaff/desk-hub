@@ -3,9 +3,12 @@ import type IPart from "../rig/IPart";
 // 桌面路线每前进容器宽度的六成走完一个周期，投影到 256 的模型坐标。
 const k = 2 * Math.PI / (256 * .6);
 
-const head = 197;
+// 给完整头部和探出的蛇信留出空间，爬行时只降低头颈，不缩小头骨。
+const head = 170;
 
 const neck = 59;
+
+const lift = 55;
 
 interface ISpine {
   head: number;
@@ -56,10 +59,10 @@ export default function slither(p: Record<string, number>): ISpine {
 
     const wave = sin * c + cos * s;
 
-    const height = arch * (1 - run) + (205 - 15 * reach) * run + radius * wave;
+    const height = arch * (1 - run) + (201 - lift * reach) * run + radius * wave;
 
     // 按脊线法向量展开腹鳞和侧缘，急弯时的身体粗细保持不变。
-    const slope = radius * k * (cos * c - sin * s) - 6 * t * (1 - t) * (15 * run + 11 * wave) / neck;
+    const slope = radius * k * (cos * c - sin * s) - 6 * t * (1 - t) * (lift * run + 11 * wave) / neck;
 
     const normal = offset / Math.sqrt(1 + slope * slope);
 

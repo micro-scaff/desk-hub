@@ -34,7 +34,6 @@ const snake: TPetDefinition<"snake"> = {
     stride: 1,
     period: 1.05,
     tempo: 1,
-    keepPhase: true,
     transitionRate: 2.6
   },
   defaultPalette: 0,

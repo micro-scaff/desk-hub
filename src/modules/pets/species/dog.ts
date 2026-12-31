@@ -25,7 +25,7 @@ const dog: TPetDefinition<"companion"> = {
     run: "dog",
     feed: "dog",
     play: "dog",
-    stride: 0.75,
+    stride: 0.65,
     period: 0.6,
     tempo: 1
   },

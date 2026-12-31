@@ -31,7 +31,7 @@ const chick: TPetDefinition<"waddle"> = {
     run: "chick",
     feed: "chick",
     play: "chick",
-    stride: 0.39,
+    stride: 0.56,
     period: 0.42,
     tempo: 1
   },

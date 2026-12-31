@@ -86,14 +86,16 @@ export default function parts(p: Record<string, number>, pet: TPetDefinition<"sm
 
   const active = run + stretch;
 
+  const walk = run - wheel;
+
   const center = chin ? 138 : 128;
 
   const height = pig ? 187 : 182;
 
   // 仓鼠与豚鼠腹部贴近地面，伸展时背部保持低平。
-  const back = compact ? (pig ? 4 : 0) * active + 2 * stretch : 11 * active;
+  const back = compact ? (pig ? 4 : 0) * active + 2 * stretch + 6 * walk : 11 * active + 2 * walk;
 
-  const hip = joint(root, center + (110 - center) * active - 10 * rest, height - back + 17 * rest + p.ParamBob, p.ParamPitch);
+  const hip = joint(root, center + (110 - center) * active + 4 * walk - 10 * rest, height - back + 17 * rest + p.ParamBob, p.ParamPitch);
 
   const width = 1 + breath * .022 + grow * .06 + (compact ? .11 : .24) * active + .12 * rest;
 
@@ -103,7 +105,7 @@ export default function parts(p: Record<string, number>, pet: TPetDefinition<"sm
     point(x, y) {
       const arch = active * Math.max(0, 1 - (x / 45) ** 2) * Math.max(0, y) * (compact ? .08 : .16);
 
-      return hip(x * width, y * (1 - .32 * rest - .17 * active + .014 * breath) - 2 * grow - arch);
+      return hip(x * width, y * (1 - .32 * rest - .17 * active + .14 * walk + .014 * breath) - 2 * grow - arch);
     }
   };
 

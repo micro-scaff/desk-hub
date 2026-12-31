@@ -2,25 +2,26 @@ import type TPetDefinition from "../../species/TPetDefinition";
 import type IPart from "../rig/IPart";
 import joint from "../rig/joint";
 import placeLeg from "../limb";
+import legCurve from "../legCurve";
 
 type TPoint = [number, number];
 
 const flight: Record<string, TPoint> = {
   FL: [
-    52,
-    125
+    55,
+    144
   ],
   FR: [
-    231,
-    151
+    226,
+    154
   ],
   HL: [
-    19,
-    235
+    22,
+    222
   ],
   HR: [
-    157,
-    229
+    159,
+    227
   ]
 };
 
@@ -48,6 +49,8 @@ export default function leg(pet: TPetDefinition<"canopy">, id: string, p: Record
   const active = run + stretch;
 
   const glide = p.ParamGlide ?? 0;
+
+  const walk = run - glide;
 
   const sit = 1 - active - rest - play;
 
@@ -95,7 +98,7 @@ export default function leg(pet: TPetDefinition<"canopy">, id: string, p: Record
 
   const tapY = climbing ? 94 + p.ParamBallY - p.ParamJump : 178 - s * 8;
 
-  const walkX = (fore ? 167 : 73) + s * 11;
+  const walkX = (fore ? 164 : 76) + s * 12;
 
   const stretchX = (fore ? 171 : 65) + s * 13;
 
@@ -108,22 +111,46 @@ export default function leg(pet: TPetDefinition<"canopy">, id: string, p: Record
 
   const wind = (p.ParamWind ?? 0) * (fore ? 6 : -8);
 
-  const footX = seatedX * (sit - hold - rub) + walkX * (run - glide) + stretchX * stretch + curledX * rest
-    + playX * (play - bat) + tapX * bat + handX * (hold + rub) + airX * glide + step * (1 - glide);
+  // 远侧后掌晚于前掌向外伸，收膜时先缩回腹下，给近侧腕部留出空间。
+  const spread = id === "HR" ? glide ** 3 : glide;
 
-  const footY = (fore ? 184 : 226) * (sit - hold - rub) + planted * (active - glide) + 226 * rest + airY * glide + wind - lift * (1 - glide)
+  const footX = seatedX * (sit - hold - rub) + walkX * (run - spread) + stretchX * stretch + curledX * rest
+    + playX * (play - bat) + tapX * bat + handX * (hold + rub) + airX * spread + step * (1 - spread);
+
+  // 展膜时前爪先向两侧分开再上抬，收膜时先落下，避免从脸上穿过。
+  const reach = fore ? glide * (.56 + .44 * glide) : glide;
+
+  const footY = (fore ? 184 : 226) * (sit - hold - rub) + planted * (active - reach) + (fore ? 2 * walk : 0) + 226 * rest + airY * reach + wind - lift * (1 - glide)
     + playY * (play - bat) + tapY * bat + climb * wave * s * (fore ? 10 : -8) * (1 - bat) + (handY - p.ParamJump) * (hold + rub);
 
   const seatedHipX = center + s * (fore ? 30 : 36);
 
-  const hipX = seatedHipX * sit + ((fore ? 148 : 75) + s * 6) * (active - glide) + ((fore ? 130 : 99) + s * (fore ? 24 : 19)) * glide +
+  const socket = (fore ? 148 : 75) + s * 6;
+
+  const shoulder = socket + (fore ? 6 : 0) + .32 * step;
+
+  const hipX = seatedHipX * sit + socket * stretch + shoulder * walk + ((fore ? 130 : 95) + s * (fore ? 24 : 22)) * glide +
      (fore ? 131 : 105) * rest + (climbing ? (fore ? 151 + s * 10 : 137 + s * 20) : seatedHipX - 12) * play;
 
-  const hipY = (fore ? 170 : 191) * (sit + play) + (fore ? 157 : 168) * run + (fore ? 0 : 17 * glide) + (fore ? 181 : 161) * stretch + (fore ? 197 : 201) * rest + p.ParamBob;
+  const slope = (shoulder - 115) * Math.sin(p.ParamPitch * Math.PI / 180);
+
+  const hipY = (fore ? 170 : 191) * (sit + play) + ((fore ? 177 : 181) + slope - .17 * lift) * walk
+    + (fore ? 157 : 185) * glide + (fore ? 181 : 161) * stretch + (fore ? 197 : 201) * rest + p.ParamBob;
 
   const turn = (p[`ParamTilt${id}`] ?? 0) * (1 - glide) + s * (fore ? 19 : 10) * (1 - active) + bat * s * 27 + s * glide * 33 + .74 * wind;
 
   const foot = joint(root, footX, footY, turn, fore ? .72 : .87);
+
+  const span = (fore ? 52 : 47) - (near ? 0 : 4);
+
+  const curve = legCurve(fore, span, footX - hipX, footY - hipY, walk, true);
+
+  const shoulderPoint: TPoint = [
+    hipX,
+    footY - curve.height
+  ];
+
+  const bend = (fore ? -5 : 7) * stretch + s * (1 - active + glide) * 4;
 
   const paw: IPart = {
     point(x, y) {
@@ -134,20 +161,15 @@ export default function leg(pet: TPetDefinition<"canopy">, id: string, p: Record
   placeLeg(parts, id, active, {
     paw,
     root,
-    shoulder: [
-      hipX,
-      hipY
-    ],
+    shoulder: shoulderPoint,
     ankle: [
       footX,
       footY
     ],
     section(x, t) {
-      const bend = (fore ? -5 : 7) * (active - glide) + s * (1 - active + glide) * 4;
-
       const width = (fore ? .79 : .86) * (1 + .06 * p.ParamGrow - .2 * t - .23 * glide);
 
-      return x * width + bend * Math.sin(Math.PI * t);
+      return x * width + curve.bend(t) + bend * Math.sin(Math.PI * t);
     }
   });
   parts[`Pads${id}`] = {
@@ -156,10 +178,7 @@ export default function leg(pet: TPetDefinition<"canopy">, id: string, p: Record
   };
 
   return [
-    [
-      hipX,
-      hipY
-    ],
+    shoulderPoint,
     [
       footX,
       footY

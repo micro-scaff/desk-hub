@@ -18,11 +18,11 @@ export default function head(parts: Record<string, IPart>, p: Record<string, num
     ParamAngleX: turn, ParamAngleY: nod, ParamFluff: fluff, ParamRun: run, ParamSeed: seed
   } = p;
 
-  const sitting = 1 - run - p.ParamStretch - p.ParamPlay - p.ParamFeed - p.ParamRest;
+  const upright = 1 - p.ParamStretch - p.ParamPlay - p.ParamFeed - p.ParamRest;
 
-  const scale = p.ParamHeadScale * (1 + sitting * (dog ? 0.045 : 0.04));
+  const scale = p.ParamHeadScale * (1 + upright * (dog ? 0.045 : 0.04));
 
-  const skull = joint(root, 133 + p.ParamHeadX, 102 + 6 * sitting + p.ParamHeadY, p.ParamAngleZ, scale);
+  const skull = joint(root, 133 + p.ParamHeadX, 102 + 6 * (upright - run) + p.ParamHeadY, p.ParamAngleZ, scale);
 
   const shape: IPart = {
     columns: 9,
@@ -79,7 +79,7 @@ export default function head(parts: Record<string, IPart>, p: Record<string, num
         if (dog) {
           const far = Math.max(0, s * turn);
 
-          const dx = (91 - x) * 0.31 * far + 6 + t * a * (35 - 20 * far);
+          const dx = (91 - x) * 0.31 * far + 6 + t * a * (35 - 20 * far) - (x - 26) * 0.16 * far * run;
 
           return skull(s * (x + dx) + turn * 8, y - t * (x - 43) * a + 4 * far);
         }

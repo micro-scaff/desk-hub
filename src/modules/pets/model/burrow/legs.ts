@@ -1,5 +1,6 @@
 import type IPart from "../rig/IPart";
 import joint from "../rig/joint";
+import legCurve from "../legCurve";
 
 /**
  * 固定支撑脚底，回摆时膝部先弯曲，蜷缩时把脚藏入背刺内。
@@ -9,9 +10,13 @@ import joint from "../rig/joint";
  * @returns {void} 无返回值。
  */
 export default function legs(parts: Record<string, IPart>, p: Record<string, number>, spiny: boolean): void {
-  const active = p.ParamRun + p.ParamStretch;
+  const run = p.ParamRun;
+
+  const active = run + p.ParamStretch;
 
   const tuck = p.ParamCurl ?? 0;
+
+  const raised = Math.min(run, Math.max(0, (p.ParamLiftFL ?? 0) / (spiny ? 3.5 : 5) - run));
 
   for (const id of [
     "HR",
@@ -25,30 +30,39 @@ export default function legs(parts: Record<string, IPart>, p: Record<string, num
 
     const seat = 128 + side * (fore ? 25 : 63);
 
-    const anchor = (fore ? 157 : 66) + side * 9;
+    // 行进时左右脚沿两条纵深不同的地线交替，伸展时再向两侧分开。
+    const anchor = (fore ? 157 : 66) + side * (9 - 7 * run);
 
     const travel = p[`ParamStep${id}`] ?? 0;
 
     const x = seat * (1 - active) + (anchor + (fore ? 33 : -9) * p.ParamReach) * active + travel;
 
-    // 远侧后足依身体转向收起，避免换面时从前腿上横穿。
-    const fold = id === "HR" ? Math.sin(Math.PI * Math.sqrt(active)) ** 2 : 0;
+    // 转向时先收远侧后足。若近侧前足已经提起，就顺势迈过着地的另一足。
+    const pass = fore ? (side === 1 ? run - raised : raised) * (1 - active) : 0;
+
+    const fold = id === "HR" ? Math.sin(Math.PI * Math.sqrt(active)) ** 2 : 3 * pass;
 
     const lift = p[`ParamLift${id}`] ?? 0;
 
-    const y = (fore ? 228 : 220) + (fore ? 0 : 8) * active - (side === 1 ? 9 * active : 0) - lift - 29 * fold;
+    const ground = 228 - (side === 1 ? 9 * p.ParamStretch + 5 * run : 0);
 
-    const socket = (fore ? 39 : -34) + side * 7 - (spiny ? 8 : 0);
+    const y = ground - (fore ? 0 : 8 * (1 - active)) - lift - 29 * fold;
+
+    const socket = (fore ? 39 : -34) + side * (7 - 4 * run) - (spiny ? 8 : 0);
 
     // 肩髋跟随背部变形，避免只按固定屏幕高度起算导致伸展时脱节。
     const [
       hip,
       projected
-    ] = parts.Base_Body.point((seat - 128) * (1 - active) + socket * active + .19 * travel, (fore ? 14 : 19) - 6 * p.ParamRest);
+    ] = parts.Base_Body.point((seat - 128) * (1 - active) + socket * active + .29 * travel, (fore ? 14 : 19) - 6 * p.ParamRest);
 
-    const high = projected - 13 * fold - .24 * lift;
+    const span = (spiny ? 43 : 49) + (fore ? 2 : 0) - (side === 1 ? 5 : 0);
 
-    const angle = .55 * Math.atan2(hip - x, y - high);
+    const curve = legCurve(fore, span, x - hip, y - projected + 13 * fold + .24 * lift, run, true);
+
+    const high = y - curve.height;
+
+    const angle = (.55 + .32 * run) * Math.atan2(hip - x, y - high);
 
     const c = Math.cos(angle);
 
@@ -56,7 +70,7 @@ export default function legs(parts: Record<string, IPart>, p: Record<string, num
 
     const alpha = 1 - Math.min(1, tuck * 1.8 + (p.ParamBath ?? 0));
 
-    const size = spiny ? .81 : 1;
+    const size = (spiny ? .81 : 1) * (1 - (side === 1 ? .16 : .07) * run);
 
     const leg: IPart = {
       rows: 7,
@@ -64,7 +78,7 @@ export default function legs(parts: Record<string, IPart>, p: Record<string, num
       point(u, v) {
         const t = Math.max(0, Math.min(1, v / 36));
 
-        const bend = Math.sin(Math.PI * t) * (fore ? -4 : 5) * (1 - t * .62);
+        const bend = curve.bend(t) + Math.sin(Math.PI * t) * (fore ? -4 : 5) * (1 - t * .62) * (1 - run);
 
         const tangent = (v - 36 * t) * .73;
 

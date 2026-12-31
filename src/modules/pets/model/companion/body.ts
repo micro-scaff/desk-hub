@@ -53,13 +53,13 @@ export default function body(parts: Record<string, IPart>, p: Record<string, num
   };
   const width = 1.04 + 0.022 * breath + 0.15 * rest + 0.34 * run + 0.1 * grow + 0.24 * stretch;
 
-  const height = 1.03 + 0.021 * breath - 0.4 * rest - 0.22 * run - 0.18 * stretch;
+  const height = 1.03 + 0.021 * breath - 0.4 * rest - 0.13 * run - 0.18 * stretch;
 
   const fur: IPart = {
     columns: 6,
     rows: 6,
     point(x, y) {
-      const tuck = Math.max(0, 1 - (x / 48) ** 2) * Math.max(0, y / 53) * (14 * run + 10 * stretch);
+      const tuck = Math.max(0, 1 - (x / 48) ** 2) * Math.max(0, y / 53) * (7 * run + 10 * stretch);
 
       return torso(x * width + 6 * seated, y * height + breath - 3 * grow - tuck);
     }
