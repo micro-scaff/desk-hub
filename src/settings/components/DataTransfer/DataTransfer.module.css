@@ -1,3 +1,18 @@
+.panel {
+  padding-bottom: 4px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 12px;
+}
+
+.panel > div {
+  flex: none;
+}
+
+.panel > h2:not(:first-child) {
+  margin-top: 20px;
+}
+
 .actions,
 .notice {
   display: flex;

@@ -1,0 +1,80 @@
+.trigger {
+  flex: none;
+  min-width: 94px;
+  color: var(--danger);
+}
+
+.trigger:hover:enabled {
+  border-color: var(--danger);
+}
+
+.dialog {
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  width: min(500px, 92vw);
+  max-height: 90vh;
+  line-height: 1.6;
+  overflow: auto;
+  color: var(--text);
+  overscroll-behavior: contain;
+}
+
+.dialog h3,
+.choice,
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.dialog h3 {
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.dialog ul {
+  margin: 12px 0;
+  padding-left: 20px;
+}
+
+.dialog li + li {
+  margin-top: 6px;
+}
+
+.choice {
+  align-items: flex-start;
+  margin: 18px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--bg);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.choice input {
+  margin-top: 3px;
+}
+
+.choice small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.dialog h3 svg,
+.choice input:checked + span small {
+  color: var(--danger);
+}
+
+.actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-top: 20px;
+}

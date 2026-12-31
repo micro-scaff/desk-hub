@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import checkMicrophone from "@/modules/screen-recorder/audio-check/checkMicrophone";
-import deviceOptions from "@/modules/screen-recorder/audio-check/deviceOptions";
-import inputError from "@/modules/screen-recorder/audio-check/inputError";
-import playSample from "@/modules/screen-recorder/audio-check/playSample";
-import readLevel from "@/modules/screen-recorder/audio-check/readLevel";
-import testTone from "@/modules/screen-recorder/audio-check/testTone";
+import checkMicrophone from "@/modules/screen-recorder/services/audio/checkMicrophone";
+import deviceOptions from "@/modules/screen-recorder/utils/audio/deviceOptions";
+import inputError from "@/modules/screen-recorder/utils/audio/inputError";
+import playSample from "@/modules/screen-recorder/services/audio/playSample";
+import readLevel from "@/modules/screen-recorder/utils/audio/readLevel";
+import testTone from "@/modules/screen-recorder/utils/audio/testTone";
 
 function replaceGlobal(t, name, value) {
   const old = Object.getOwnPropertyDescriptor(globalThis, name);

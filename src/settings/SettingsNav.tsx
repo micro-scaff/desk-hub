@@ -44,7 +44,7 @@ const sections = [
   },
   {
     id: "data",
-    label: "common:dataMigration",
+    label: "common:dataManagement",
     icon: Database
   },
   {

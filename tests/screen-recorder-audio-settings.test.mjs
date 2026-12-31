@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import devices from "@/modules/screen-recorder/audio-settings/devices";
-import probe from "@/modules/screen-recorder/audio-settings/probe";
-import speaker from "@/modules/screen-recorder/audio-settings/speaker";
-import mixOutput from "@/modules/screen-recorder/editor/player/mixOutput";
+import devices from "@/modules/screen-recorder/services/audio/devices";
+import probe from "@/modules/screen-recorder/services/audio/probe";
+import speaker from "@/modules/screen-recorder/services/audio/speaker";
+import mixOutput from "@/modules/screen-recorder/services/audio/mixOutput";
 
 function replace(t, key, value) {
   const previous = Object.getOwnPropertyDescriptor(globalThis, key);

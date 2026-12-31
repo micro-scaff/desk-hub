@@ -32,11 +32,11 @@ import {
 import styles from "./App.module.css";
 
 const FolderSetting = lazy(() => {
-  return import("@/modules/screen-recorder/FolderSetting");
+  return import("@/modules/screen-recorder/components/FolderSetting");
 });
 
 const AudioPanel = lazy(() => {
-  return import("@/modules/screen-recorder/audio-settings");
+  return import("@/modules/screen-recorder/components/AudioSettings");
 });
 
 const Preferences = lazy(() => {

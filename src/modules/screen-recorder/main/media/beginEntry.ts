@@ -8,7 +8,7 @@ import {
   join
 } from "node:path";
 
-import recordingName from "../../recordingName";
+import recordingName from "../../utils/recordingName";
 import type TEntry from "./TEntry";
 
 /**

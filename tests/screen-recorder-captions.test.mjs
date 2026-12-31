@@ -8,7 +8,7 @@ import {
 } from "node:path";
 import test from "node:test";
 
-import checkEngine from "@/modules/screen-recorder/checkEngine";
+import checkEngine from "@/modules/screen-recorder/services/checkEngine";
 import localEngine from "@/modules/screen-recorder/main/media/localEngine";
 import scratch from "@/modules/screen-recorder/main/media/scratch";
 

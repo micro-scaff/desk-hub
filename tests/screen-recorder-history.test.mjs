@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import formatSize from "@/modules/screen-recorder/history/formatSize";
-import initialView from "@/modules/screen-recorder/history/initialView";
-import recordingName from "@/modules/screen-recorder/recordingName";
-import visibleRecordings from "@/modules/screen-recorder/history/visibleRecordings";
+import formatSize from "@/modules/screen-recorder/utils/history/formatSize";
+import initialView from "@/modules/screen-recorder/constants/initialView";
+import recordingName from "@/modules/screen-recorder/utils/recordingName";
+import visibleRecordings from "@/modules/screen-recorder/utils/history/visibleRecordings";
 
 const first = {
   name: "2026-12-31 15:33:10",

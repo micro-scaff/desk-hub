@@ -39,6 +39,15 @@ const system = {
   },
 
   /**
+   * 提交用户确认的重置范围，应用将在重启时执行清理。
+   * @param clearPets 是否同时清空宠物档案。
+   * @returns 重启请求已受理的任务。
+   */
+  resetApp: (clearPets: boolean): Promise<void> => {
+    return ipcRenderer.invoke("settings:reset", clearPets);
+  },
+
+  /**
    * 读取或更改当前用户的开机启动状态。
    * @param enabled 期望的开机启动状态，省略时仅读取。
    * @returns 系统返回的登录项状态。

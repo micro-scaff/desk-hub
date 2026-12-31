@@ -17,13 +17,14 @@ import settings from "../../Settings.module.css";
 import TransferNotice from "./TransferNotice";
 import ImageResources from "./ImageResources";
 import ImportPreview from "../ImportPreview/ImportPreview";
+import Reset from "../Reset/Reset";
 import styles from "./DataTransfer.module.css";
 
 /**
- * 管理 Excel 导出、导入预览与确认，离开设置时释放未提交的预览。
+ * 管理数据迁移与重置，离开设置时释放未提交的预览。
  * @param props 迁移操作的可用状态。
  * @param props.busy 其他设置是否正在保存。
- * @returns 迁移操作区或导入预览。
+ * @returns 数据管理操作区或导入预览。
  */
 export default function DataTransfer({
   busy
@@ -136,18 +137,14 @@ export default function DataTransfer({
     });
   }
 
-  if (preview) {
-    return (
-      <ImportPreview
-        file={preview}
-        applying={pending === "apply"}
-        apply={apply}
-        cancel={finish} />
-    );
-  }
-
-  return (
-    <section>
+  return preview ? (
+    <ImportPreview
+      file={preview}
+      applying={pending === "apply"}
+      apply={apply}
+      cancel={finish} />
+  ) : (
+    <section className={styles.panel}>
       <h2>
         <Database
           size={18}
@@ -195,6 +192,8 @@ export default function DataTransfer({
         {notice && <TransferNotice {...notice} />}
         <ImageResources disabled={disabled} />
       </div>
+
+      <Reset disabled={disabled} />
     </section>
   );
 }

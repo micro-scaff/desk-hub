@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import config from "@/modules/screen-recorder/config";
-import presetOptions from "@/modules/screen-recorder/setup/presetOptions";
-import summarize from "@/modules/screen-recorder/setup/summarize";
+import config from "@/modules/screen-recorder/utils/setup/config";
+import presetOptions from "@/modules/screen-recorder/utils/setup/presetOptions";
+import summarize from "@/modules/screen-recorder/utils/setup/summarize";
 
 test("右侧分组使用当前设置生成摘要，预约优先于倒计时", () => {
   const defaults = config();

@@ -1,0 +1,205 @@
+import assert from "node:assert/strict";
+import {
+  randomUUID
+} from "node:crypto";
+import fs, {
+  lstat,
+  mkdir,
+  readFile,
+  readdir,
+  rename,
+  rmdir,
+  symlink,
+  writeFile
+} from "node:fs/promises";
+import {
+  syncBuiltinESMExports
+} from "node:module";
+import {
+  join,
+  sep
+} from "node:path";
+import test from "node:test";
+
+import clearRecordings from "@/modules/screen-recorder/main/media/clearRecordings";
+import recordingStore from "@/modules/screen-recorder/main/media/recordingStore";
+import scratch from "@/modules/screen-recorder/main/media/scratch";
+
+async function create(root, directory) {
+  const {
+    methods
+  } = recordingStore(root, () => {
+    return directory;
+  });
+
+  const id = await methods.begin(false);
+
+  const folder = join(directory, id);
+
+  return {
+    id,
+    folder,
+    index: join(root, `${id}.json`),
+    video: join(folder, "video.webm")
+  };
+}
+
+test("重置只删除各录制位置中已登记的轨道、修复备份和未完成的封装文件", async () => {
+  await scratch(async dir => {
+    const root = join(dir, "index");
+
+    await clearRecordings(root);
+    const first = await create(root, join(dir, "之前的位置"));
+
+    const second = await create(root, join(dir, "当前位置"));
+
+    await create(root, join(dir, "空项目"));
+
+    const missing = await create(root, join(dir, "已移走"));
+
+    await rmdir(missing.folder);
+    await mkdir(join(second.folder, "mic.webm"));
+    await Promise.all([
+      first.video,
+      `${first.video}.backup`,
+      `${first.video}-${randomUUID()}.webm`,
+      join(first.folder, "system.webm"),
+      join(first.folder, "mic.webm"),
+      second.video,
+      join(second.folder, "导出.webm"),
+      join(second.folder, "video.webm-test.webm"),
+      join(dir, "之前的位置", "video.webm"),
+      join(root, "settings.json")
+    ].map(path => {
+      return writeFile(path, "内容");
+    }));
+    const indexes = await readdir(root);
+
+    await clearRecordings(root);
+    await clearRecordings(root);
+    assert.deepEqual(await readdir(root), indexes);
+    assert.deepEqual(await readdir(join(dir, "之前的位置")), [
+      "video.webm"
+    ]);
+    assert.deepEqual(await readdir(join(dir, "空项目")), []);
+    assert.deepEqual(new Set(await readdir(second.folder)), new Set([
+      "mic.webm",
+      "video.webm-test.webm",
+      "导出.webm"
+    ]));
+  });
+});
+
+test("损坏、编号不符、路径穿越或伪造的录制索引不能触发删除", async () => {
+  await scratch(async dir => {
+    const root = join(dir, "index");
+
+    const item = await create(root, dir);
+
+    const original = JSON.parse(await readFile(item.index, "utf8"));
+
+    await writeFile(item.video, "保留");
+
+    for (const invalid of [
+      "{",
+      "null",
+      JSON.stringify({
+        ...original,
+        id: randomUUID()
+      }),
+      JSON.stringify({
+        ...original,
+        directory: `${dir}${sep}子目录${sep}..`
+      }),
+      JSON.stringify({
+        ...original,
+        directory: "."
+      }),
+      JSON.stringify({
+        id: item.id,
+        directory: dir
+      })
+    ]) {
+      // eslint-disable-next-line no-await-in-loop -- 对同一份索引依次模拟不同损坏情况。
+      await writeFile(item.index, invalid);
+      // eslint-disable-next-line no-await-in-loop -- 每次清理结束后才能替换索引。
+      await clearRecordings(root);
+    }
+
+    assert.equal(await readFile(item.video, "utf8"), "保留");
+  });
+});
+
+test("不跟随录制索引、保存目录、项目目录或轨道的符号链接", {
+  skip: process.platform === "win32"
+}, async () => {
+  await scratch(async dir => {
+    const root = join(dir, "index");
+
+    const item = await create(root, dir);
+
+    const alias = join(dir, "alias");
+
+    await writeFile(item.video, "保留");
+    await symlink(root, alias);
+    await clearRecordings(alias);
+    const other = join(dir, "original");
+
+    await rename(item.index, other);
+    await symlink(other, item.index);
+    const base = join(dir, "recordings");
+
+    const parent = await create(root, base);
+
+    await writeFile(parent.video, "保留");
+    await rename(base, join(dir, "moved"));
+    await symlink(join(dir, "moved"), base);
+    const folder = await create(root, dir);
+
+    await rmdir(folder.folder);
+    await symlink(item.folder, folder.folder);
+    const track = await create(root, dir);
+
+    await symlink(item.video, track.video);
+    await clearRecordings(root);
+    assert.equal(await readFile(parent.video, "utf8"), "保留");
+    assert.equal(await readFile(track.video, "utf8"), "保留");
+    const link = await lstat(track.video);
+
+    assert.ok(link.isSymbolicLink());
+  });
+});
+
+test("轨道被占用时报告错误，解除占用后可用原索引重试", async t => {
+  await scratch(async dir => {
+    const root = join(dir, "index");
+
+    const item = await create(root, dir);
+
+    await writeFile(item.video, "录制");
+    const blocked = t.mock.method(fs, "unlink", () => {
+      throw Object.assign(new Error("轨道被占用"), {
+        code: "EBUSY"
+      });
+    });
+
+    syncBuiltinESMExports();
+
+    try {
+      await assert.rejects(clearRecordings(root), {
+        code: "EBUSY"
+      });
+    } finally {
+      blocked.mock.restore();
+      syncBuiltinESMExports();
+    }
+
+    await clearRecordings(root);
+    const index = await lstat(item.index);
+
+    assert.ok(index.isFile());
+    await assert.rejects(lstat(item.folder), {
+      code: "ENOENT"
+    });
+  });
+});

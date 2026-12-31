@@ -45,7 +45,7 @@ async function loadView(): Promise<TView> {
   if (params.has("recordBar")) {
     const {
       default: Bar
-    } = await import("@/modules/screen-recorder/controls/Bar");
+    } = await import("@/modules/screen-recorder/components/Controls/Bar");
 
     return Bar;
   }
@@ -53,7 +53,7 @@ async function loadView(): Promise<TView> {
   if (params.has("recordOverlay")) {
     const {
       default: Overlay
-    } = await import("@/modules/screen-recorder/controls/Overlay");
+    } = await import("@/modules/screen-recorder/components/Controls/Overlay");
 
     return Overlay;
   }

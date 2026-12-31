@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import config from "@/modules/screen-recorder/config";
-import live from "@/modules/screen-recorder/live";
-import prepare from "@/modules/screen-recorder/prepare";
-import spaceMonitor from "@/modules/screen-recorder/spaceMonitor";
-import time from "@/modules/screen-recorder/time";
+import config from "@/modules/screen-recorder/utils/setup/config";
+import live from "@/modules/screen-recorder/services/live";
+import prepare from "@/modules/screen-recorder/services/prepare";
+import spaceMonitor from "@/modules/screen-recorder/services/spaceMonitor";
+import time from "@/modules/screen-recorder/utils/time";
 import {
   filterTools
 } from "@/shared/contracts/tools";

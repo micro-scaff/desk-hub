@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import formatTime from "@/modules/screen-recorder/editor/formatTime";
-import parseCues from "@/modules/screen-recorder/editor/subtitles/parseCues";
-import writeCues from "@/modules/screen-recorder/editor/subtitles/writeCues";
-import shiftCues from "@/modules/screen-recorder/editor/subtitles/shiftCues";
-import splitCue from "@/modules/screen-recorder/editor/subtitles/splitCue";
-import trimRanges from "@/modules/screen-recorder/editor/timeline/trimRanges";
+import findPlaybackRange from "@/modules/screen-recorder/utils/editor/findPlaybackRange";
+import formatTime from "@/modules/screen-recorder/utils/editor/formatTime";
+import parseCues from "@/modules/screen-recorder/utils/subtitles/parseCues";
+import writeCues from "@/modules/screen-recorder/utils/subtitles/writeCues";
+import shiftCues from "@/modules/screen-recorder/utils/subtitles/shiftCues";
+import splitCue from "@/modules/screen-recorder/utils/subtitles/splitCue";
+import trimRanges from "@/modules/screen-recorder/utils/editor/trimRanges";
 
 const ranges = [
   {
@@ -18,6 +19,15 @@ const ranges = [
     end: 10
   }
 ];
+
+test("播放定位跳过已剪区间，片段结束点归入下一段", () => {
+  assert.equal(findPlaybackRange(ranges, 0), ranges[0]);
+  assert.equal(findPlaybackRange(ranges, 2), ranges[0]);
+  assert.equal(findPlaybackRange(ranges, 4), ranges[1]);
+  assert.equal(findPlaybackRange(ranges, 5), ranges[1]);
+  assert.equal(findPlaybackRange(ranges, 10), undefined);
+  assert.equal(findPlaybackRange([], 0), undefined);
+});
 
 test("时间码进位、长录制、负数截断", () => {
   assert.equal(formatTime(59.9997), "00:01:00.000");

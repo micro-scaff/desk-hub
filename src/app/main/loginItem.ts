@@ -5,52 +5,7 @@ import type {
   BrowserWindow
 } from "electron";
 
-import type {
-  TLoginItem
-} from "@/settings/schema";
-
-const loginFlag = "--desk-hub-login";
-
-function loginItem(enabled?: unknown): TLoginItem {
-  if (enabled !== undefined && typeof enabled !== "boolean") {
-    throw new TypeError("开机启动设置无效。");
-  }
-
-  if (process.platform !== "darwin" && process.platform !== "win32") {
-    return "unsupported";
-  }
-
-  if (!app.isPackaged) {
-    return "development";
-  }
-
-  // Windows 按完整命令行判断登录项，查询与注册必须使用相同的路径和参数。
-  const options = process.platform === "win32" ? {
-    path: process.execPath,
-    args: [
-      loginFlag
-    ]
-  } : {};
-
-  if (enabled !== undefined) {
-    app.setLoginItemSettings({
-      ...options,
-      openAtLogin: enabled
-    });
-  }
-
-  const state = app.getLoginItemSettings(options);
-
-  if (state.status === "requires-approval") {
-    return "approval";
-  }
-
-  if (process.platform === "win32" && state.openAtLogin && state.executableWillLaunchAtLogin === false) {
-    return "blocked";
-  }
-
-  return state.openAtLogin ? "enabled" : "disabled";
-}
+import loginSettings from "./loginSettings";
 
 function openedAtLogin(): boolean {
   if (!app.isPackaged) {
@@ -58,7 +13,7 @@ function openedAtLogin(): boolean {
   }
 
   if (process.platform === "win32") {
-    return process.argv.includes(loginFlag);
+    return process.argv.includes(loginSettings.flag);
   }
 
   try {
@@ -79,7 +34,7 @@ function openedAtLogin(): boolean {
  */
 export default function registerLoginItem(main: BrowserWindow, showMain: () => void, interacting?: () => boolean): void {
   main.webContents.ipc.handle("settings:login-item", (_event, enabled: unknown) => {
-    return loginItem(enabled);
+    return loginSettings(enabled);
   });
 
   const background = openedAtLogin();
@@ -92,7 +47,7 @@ export default function registerLoginItem(main: BrowserWindow, showMain: () => v
   }
 
   app.on("second-instance", (_event, argv) => {
-    if (process.platform !== "win32" || !argv.includes(loginFlag)) {
+    if (process.platform !== "win32" || !argv.includes(loginSettings.flag)) {
       showMain();
     }
   });

@@ -5,15 +5,15 @@ import {
 
 import t from "@/i18";
 
-import Alert from "./Alert";
-import Editor from "./editor";
-import AudioCheckLink from "./setup/AudioCheckLink";
-import Setup from "./Setup";
-import Actions from "./Actions";
-import initialView from "./history/initialView";
-import History from "./History";
-import useWorkspace from "./useWorkspace";
-import message from "./message";
+import Alert from "./components/Alert";
+import Editor from "./components/Editor";
+import AudioCheckLink from "./components/Setup/AudioCheckLink";
+import Setup from "./components/Setup";
+import Actions from "./components/Actions";
+import initialView from "./constants/initialView";
+import History from "./components/History";
+import useWorkspace from "./hooks/useWorkspace";
+import message from "./utils/message";
 import styles from "./page.module.css";
 
 /**

@@ -2,7 +2,7 @@ import type {
   ICallbacks,
   IOptions
 } from "../types";
-import geometry from "./geometry";
+import geometry from "../utils/geometry";
 import drawEffects from "./drawEffects";
 import drawCamera from "./drawCamera";
 import drawWatermark from "./drawWatermark";

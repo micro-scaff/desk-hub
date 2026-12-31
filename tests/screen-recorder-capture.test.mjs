@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import mixer from "@/modules/screen-recorder/recorder/mixer";
-import geometry from "@/modules/screen-recorder/recorder/geometry";
+import geometry from "@/modules/screen-recorder/utils/geometry";
 import encodeTracks from "@/modules/screen-recorder/recorder/encodeTracks";
 import liveAudio from "@/modules/screen-recorder/recorder/liveAudio";
 import composite from "@/modules/screen-recorder/recorder/composite";

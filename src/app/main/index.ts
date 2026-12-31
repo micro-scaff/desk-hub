@@ -22,6 +22,8 @@ import registerCaptureTools from "./registerCaptureTools";
 import registerRecording from "./registerRecording";
 import registerProductivity from "./registerProductivity";
 import registerLoginItem from "./loginItem";
+import registerReset from "./reset/registerReset";
+import startAfterReset from "./reset/startAfterReset";
 import {
   registerSettings
 } from "./settings";
@@ -108,6 +110,7 @@ function initializeApp(): void {
       return settings.getSettings().closeToTray;
     });
     main.webContents.ipc.handle("settings:favorites", settings.saveFavorites);
+    registerReset(main);
     const presenting = registerHomePresentation(main, import.meta.env.DEV);
 
     setAutoCheck = registerUpdater(main, settings.getSettings().autoCheckUpdates);
@@ -180,7 +183,7 @@ function initializeApp(): void {
     loadWindow(main);
   }
 
-  void app.whenReady().then(prepareLanguage).then(start);
+  void startAfterReset(app.whenReady().then(prepareLanguage), start);
 }
 
 if (app.requestSingleInstanceLock()) {

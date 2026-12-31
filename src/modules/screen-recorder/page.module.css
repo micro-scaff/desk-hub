@@ -17,9 +17,7 @@
 
 .header,
 .header button,
-.footer,
-.error,
-.error button {
+.footer {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -71,35 +69,6 @@
   min-width: 0;
   min-height: 73px;
   gap: 12px;
-}
-
-.error {
-  flex: none;
-  justify-content: space-between;
-  padding: 6px 10px 6px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--control-radius);
-  background: var(--surface);
-  max-height: 78px;
-  overflow: auto;
-  color: var(--danger);
-}
-
-.error span {
-  user-select: text;
-  overflow-wrap: anywhere;
-}
-
-.error button {
-  flex: none;
-  justify-content: center;
-  border-radius: 6px;
-  width: 30px;
-  height: 30px;
-}
-
-.error button:hover {
-  background: var(--hover);
 }
 
 .header button:hover:enabled {

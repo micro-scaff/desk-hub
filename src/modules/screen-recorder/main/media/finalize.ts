@@ -6,7 +6,7 @@ import type {
   TTrack,
   IRecording
 } from "../../types";
-import recordingName from "../../recordingName";
+import recordingName from "../../utils/recordingName";
 import trackPath from "./trackPath";
 import sealTrack from "./sealTrack";
 import type TEntry from "./TEntry";
