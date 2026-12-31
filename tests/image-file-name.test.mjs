@@ -130,6 +130,39 @@ test("手动保存和图片文件导出使用默认目录，重名时顺延到�
   assert.deepEqual(await fs.readFile(dialog.filePath), Buffer.from(bytes));
 });
 
+test("录制字幕使用与音视频一致的时间戳名称，普通文档仍按原规则清洗冒号", async t => {
+  registerFileExport();
+  const root = await fs.mkdtemp(join(tmpdir(), "DeskHub 字幕-"));
+
+  t.after(() => {
+    delete dialog.filePath;
+
+    return fs.rm(root, {
+      recursive: true,
+      force: true
+    });
+  });
+  const label = "2026-12-31 15:33:10";
+
+  const stem = process.platform === "win32" ? "2026-12-31 15：33：10" : label;
+
+  async function check(extension) {
+    const name = `${stem}.${extension}`;
+
+    dialog.filePath = join(root, name);
+    assert.equal(await handlers["file:export"]({}, bytes, `${label}.${extension}`), true);
+    assert.equal(dialog.options.defaultPath, name);
+    assert.deepEqual(await fs.readFile(dialog.filePath), Buffer.from(bytes));
+  }
+
+  await check("srt");
+  await check("vtt");
+  await check("txt");
+  delete dialog.filePath;
+  assert.equal(await handlers["file:export"]({}, bytes, `${label}.pdf`), false);
+  assert.equal(dialog.options.defaultPath, "2026-12-31 15_33_10.pdf");
+});
+
 test("目录不可用或未配置时图片另存为仍预填时间文件名，普通文件不读取图片目录", async t => {
   freeze(t);
   const unavailable = t.mock.fn(async () => {

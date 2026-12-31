@@ -12,6 +12,13 @@ import t from "@/i18";
 import imageSavePath from "@/platform/images/imageSavePath";
 
 import saveExport from "./saveExport";
+import suggestedFileName from "./suggestedFileName";
+
+const textFormats = new Set([
+  "txt",
+  "srt",
+  "vtt"
+]);
 
 const imageFormats = new Set([
   "png",
@@ -26,7 +33,7 @@ const formats = new Set([
   "docx",
   "xlsx",
   "zip",
-  "txt",
+  ...textFormats,
   "csv",
   "json"
 ]);
@@ -53,7 +60,7 @@ export default function registerFileExport(imageDirectory?: () => Promise<string
 
     const defaultPath = imageFormats.has(extension)
       ? await imageSavePath(extension, imageDirectory)
-      : name.replaceAll(/[\\/:*?"<>|]/g, "_").replace(/^\.+/, "");
+      : suggestedFileName(name, textFormats.has(extension));
 
     const {
       canceled, filePath

@@ -4,6 +4,7 @@
 const toolNames = {
   "screenshot": "屏幕截图",
   "scroll": "滚动截图",
+  "screen-recorder": "屏幕录制",
   "ocr": "图片转文字",
   "id-photo": "证件照制作",
   "id-layout": "身份证排版",

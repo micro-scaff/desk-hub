@@ -33,6 +33,9 @@ const pages: Record<TToolId, ComponentType<IPageProps>> = {
   "scroll": lazy(() => {
     return import("@/modules/scroll");
   }),
+  "screen-recorder": lazy(() => {
+    return import("@/modules/screen-recorder");
+  }),
   "ocr": lazy(() => {
     return import("@/modules/ocr");
   }),

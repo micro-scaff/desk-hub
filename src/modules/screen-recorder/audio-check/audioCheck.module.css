@@ -1,0 +1,80 @@
+.groups,
+.block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 18px;
+}
+
+.block {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius);
+  background: var(--surface);
+  gap: 10px;
+}
+
+.heading,
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.heading {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.heading svg,
+.count {
+  color: var(--accent-text);
+}
+
+.count {
+  margin-left: auto;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.controls {
+  flex-wrap: wrap;
+}
+
+.select {
+  flex: 1 1 200px;
+}
+
+.button {
+  min-width: 118px;
+}
+
+.meter {
+  display: block;
+  width: 100%;
+  height: 10px;
+  appearance: none;
+}
+
+.meter::-webkit-meter-bar {
+  border: none;
+  border-radius: 5px;
+  background: var(--hover);
+  height: 8px;
+}
+
+.meter::-webkit-meter-optimum-value {
+  border-radius: 5px;
+  background: var(--accent);
+}
+
+.hint,
+.error {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: var(--danger);
+}

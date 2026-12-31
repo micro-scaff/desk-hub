@@ -1,0 +1,40 @@
+.source {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--muted);
+}
+
+.source [data-select] {
+  padding-inline: 7px 4px;
+  border-color: transparent;
+  height: 32px;
+  font-size: 13px;
+  gap: 6px;
+}
+
+.source [data-select]:hover:enabled {
+  border-color: transparent;
+  background: var(--hover);
+}
+
+.refresh {
+  margin-right: auto;
+}
+
+button.area {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .refresh:disabled svg {
+    animation: spin 0.7s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}

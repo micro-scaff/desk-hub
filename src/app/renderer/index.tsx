@@ -42,6 +42,22 @@ interface IRootProps {
 async function loadView(): Promise<TView> {
   const params = new URLSearchParams(location.search);
 
+  if (params.has("recordBar")) {
+    const {
+      default: Bar
+    } = await import("@/modules/screen-recorder/controls/Bar");
+
+    return Bar;
+  }
+
+  if (params.has("recordOverlay")) {
+    const {
+      default: Overlay
+    } = await import("@/modules/screen-recorder/controls/Overlay");
+
+    return Overlay;
+  }
+
   if (params.has("pets")) {
     const {
       default: PetDesktop

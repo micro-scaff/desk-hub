@@ -9,6 +9,7 @@ import {
   FolderPen,
   IdCard,
   ListChecks,
+  MonitorPlay,
   PanelsTopLeft,
   PawPrint,
   Presentation,
@@ -36,6 +37,7 @@ import type {
 const icons: Record<TToolId, LucideIcon> = {
   "screenshot": ScanLine,
   "scroll": ScrollText,
+  "screen-recorder": MonitorPlay,
   "ocr": ScanText,
   "id-photo": ContactRound,
   "id-layout": IdCard,

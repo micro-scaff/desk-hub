@@ -1,0 +1,16 @@
+.scroll {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  padding: 2px 4px 12px 1px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  gap: 18px;
+}
+
+.intro {
+  line-height: 1.5;
+  font-size: 14px;
+  color: var(--muted);
+}

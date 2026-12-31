@@ -4,6 +4,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import actor from "@/modules/pets/animation/actor";
+import animateRoute from "@/modules/pets/desktop/animateRoute";
 import initialPosition from "@/modules/pets/desktop/initialPosition";
 import planQuiet from "@/modules/pets/desktop/planQuiet";
 import planRun from "@/modules/pets/desktop/planRun";
@@ -11,6 +13,7 @@ import startRoaming from "@/modules/pets/desktop/startRoaming";
 import watchRoamingMode from "@/modules/pets/desktop/watchRoamingMode";
 import petRules from "@/modules/pets/domain/petRules";
 import models from "@/modules/pets/model/models";
+import parts from "@/modules/pets/model/rig/parts";
 import catalog from "@/modules/pets/species/catalog";
 import kinds from "@/modules/pets/species/kinds";
 
@@ -349,6 +352,65 @@ test("小蛇连续右键改道时从当前显示位置接续蛇身波形，转�
   controller.stop();
 });
 
+const walkingKinds = [
+  "cat",
+  "dog",
+  "hamster",
+  "duck"
+];
+
+// 跟踪实际足掌的趾端，连续着地的每一帧都需与首次落脚处重合。
+function checkFeet(kind) {
+  const driver = actor();
+
+  const ground = {};
+
+  const checked = new Set();
+
+  const ids = kind === "duck" ? [
+    "L",
+    "R"
+  ] : [
+    "FL",
+    "FR",
+    "HL",
+    "HR"
+  ];
+
+  return (gait, travel = 0, dt = 0) => {
+    const frame = driver.advance({
+      kind,
+      stage: 0,
+      pose: "run",
+      scene: "desktop",
+      gait
+    }, dt);
+
+    const pose = parts(kind, frame, {});
+
+    for (const id of ids) {
+      if (frame[`ParamLift${id}`] > 0) {
+        ground[id] = undefined;
+
+        continue;
+      }
+
+      const [
+        toe
+      ] = pose[`Paws_Foot${id}`].point(0, 10);
+
+      if (ground[id] !== undefined) {
+        checked.add(id);
+      }
+
+      ground[id] ??= toe + travel;
+      assert.ok(Math.abs(toe + travel - ground[id]) < 1e-8, `${kind} ${id} 在 ${travel} 处滑步`);
+    }
+
+    return checked.size;
+  };
+}
+
 test("猫狗、短足和双足改道后承接原来迈出的脚，缩放也不会换腿", t => {
   const {
     element, observers, movement
@@ -363,12 +425,7 @@ test("猫狗、短足和双足改道后承接原来迈出的脚，缩放也不�
     };
   };
 
-  for (const kind of [
-    "cat",
-    "dog",
-    "hamster",
-    "duck"
-  ]) {
+  for (const kind of walkingKinds) {
     element.offsetWidth = 69;
     element.offsetHeight = 69;
     movement.currentTime = 0;
@@ -387,6 +444,9 @@ test("猫狗、短足和双足改道后承接原来迈出的脚，缩放也不�
     movement.currentTime = 370;
     const before = pose();
 
+    const sample = checkFeet(kind);
+
+    sample(update.mock.calls.at(-1).arguments[0].gait);
     movement.cancel.mock.mockImplementation(() => {
       movement.currentTime = 0;
     });
@@ -395,6 +455,7 @@ test("猫狗、短足和双足改道后承接原来迈出的脚，缩放也不�
       y: 48
     });
     assert.deepEqual(pose(), before);
+    assert.ok(sample(update.mock.calls.at(-1).arguments[0].gait) > 0, kind);
     element.offsetWidth = 270;
     element.offsetHeight = 270;
 
@@ -732,6 +793,120 @@ test("固定模式仍可拖动，正在进食的宠物保持反馈且不会自�
   controller.stop();
 });
 
+test("左右走过弯道时，支撑脚跨关键帧保持同一水平落点，首尾两步也有完整步幅", t => {
+  const {
+    element, movement
+  } = fixture(t);
+
+  Object.assign(window, {
+    innerWidth: 512,
+    innerHeight: 512
+  });
+  element.offsetWidth = 256;
+  element.offsetHeight = 256;
+
+  for (const direction of [
+    1,
+    -1
+  ]) {
+    const start = direction > 0 ? 0 : 256;
+
+    // 先水平走 64，再斜走 80（横 48，纵 64），支撑脚的落点位于弯后 10 处。
+    const points = [
+      {
+        x: start / 256,
+        y: 0
+      },
+      {
+        x: (start + direction * 64) / 256,
+        y: 0
+      },
+      {
+        x: (start + direction * 112) / 256,
+        y: .25
+      }
+    ];
+
+    const route = animateRoute(element, {
+      points,
+      facing: direction > 0 ? "right" : "left",
+      end: points.at(-1),
+      minimumPeriod: 300,
+      duration: 1440
+    });
+
+    for (let distance = 48; distance <= 96; distance++) {
+      movement.currentTime = distance * 10;
+      const x = route.current().x * 256 + direction * route.gait.project(74 - distance);
+
+      assert.ok(Math.abs(x - (start + direction * 70)) < 1e-8);
+    }
+
+    movement.currentTime = 0;
+    assert.ok(Math.abs(route.gait.project(-20) + 20) < 1e-8);
+    movement.currentTime = 1440;
+    assert.ok(Math.abs(route.gait.project(20) - 12) < 1e-8);
+
+    for (const kind of walkingKinds) {
+      const sample = checkFeet(kind);
+
+      let checked = 0;
+
+      for (let distance = 0; distance <= 144; distance++) {
+        movement.currentTime = distance * 10;
+        checked = sample(route.gait, direction * route.current().x * 256, .01);
+      }
+
+      assert.equal(checked, kind === "duck" ? 2 : 4);
+    }
+
+    route.cancel();
+  }
+});
+
+test("桌宠改道向上移动时不再向后蹬，工作区比例变化后按新方向落脚", t => {
+  const {
+    element, movement, observers
+  } = fixture(t);
+
+  element.getBoundingClientRect = () => {
+    return {
+      left: 100,
+      top: 500
+    };
+  };
+
+  const update = t.mock.fn();
+
+  const controller = startRoaming(element, "cat", update, "active");
+
+  controller.moveTo({
+    x: 169,
+    y: 169
+  });
+  const vertical = update.mock.calls.at(-1).arguments[0].gait;
+
+  movement.currentTime = 100;
+  assert.equal(vertical.project(24), 0);
+  controller.moveTo({
+    x: 469,
+    y: 169
+  });
+  const diagonal = update.mock.calls.at(-1).arguments[0].gait;
+
+  assert.ok(Math.abs(diagonal.project(-20) + 12) < 1e-8);
+  Object.assign(window, {
+    innerHeight: 519
+  });
+
+  for (const resize of observers) {
+    resize();
+  }
+
+  assert.ok(Math.abs(diagonal.project(20) - 20 * 300 / Math.hypot(300, 200)) < 1e-8);
+  controller.stop();
+});
+
 test("步态按路线弧长分配时间，经过 0.6 个身位恰好完成一个周期", t => {
   const {
     element, movement
@@ -756,6 +931,11 @@ test("步态按路线弧长分配时间，经过 0.6 个身位恰好完成一个
   assert.equal(frames[0].offset, 0);
   assert.equal(frames.at(-1).offset, 1);
   assert.ok(gait.period >= 320);
+  assert.equal(timing.fill, "both");
+  assert.ok(movement.currentTime < 0);
+  assert.equal(gait.phase(), 0);
+  movement.currentTime /= 2;
+  assert.equal(gait.phase(), 0, "原地起身期间不应消耗第一步的行进距离");
 
   for (let i = 1; i < frames.length; i++) {
     assert.ok(frames[i].offset > frames[i - 1].offset);

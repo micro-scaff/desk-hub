@@ -121,6 +121,81 @@ for (const kind of [
   "cat",
   "dog"
 ]) {
+  test(`${kind} 迈步时肘部先行，腕部随后展开，翻转的趾尖不穿过地面`, () => {
+    for (const period of [
+      510,
+      760,
+      960
+    ]) {
+      const driver = actor();
+
+      const samples = Array.from({
+        length: 120
+      }, (_value, i) => {
+        const frame = driver.advance({
+          kind,
+          scene: "desktop",
+          pose: "run",
+          stage: 0,
+          gait: {
+            period,
+            phase: () => {
+              return 2 * Math.PI * catalog[kind].motion.stride * i / 120;
+            }
+          }
+        }, 1 / 60);
+
+        return {
+          frame,
+          rig: parts(kind, frame, {})
+        };
+      });
+
+      for (const id of [
+        "FL",
+        "FR",
+        "HL",
+        "HR"
+      ]) {
+        const poses = samples.map(({
+          rig, frame
+        }) => {
+          const limb = rig[`Base_Leg${id}`];
+
+          const paw = rig[`Paws_Foot${id}`];
+
+          return {
+            elbow: limb.point(0, 38)[0],
+            wrist: limb.point(0, 50)[0],
+            tip: paw.point(13, 12)[0],
+            bottom: Math.max(paw.point(-13, 12)[1], paw.point(0, 14)[1], paw.point(13, 12)[1]),
+            lift: frame[`ParamLift${id}`]
+          };
+        });
+
+        const floor = poses.find(pose => {
+          return !pose.lift;
+        }).bottom;
+
+        assert.ok(poses.every(pose => {
+          return pose.bottom <= floor + .01;
+        }), `${period} ${id} 趾尖穿地`);
+
+        if (id.startsWith("F")) {
+          const peak = key => {
+            const values = poses.map(pose => {
+              return pose[key];
+            });
+
+            return values.indexOf(Math.max(...values));
+          };
+
+          assert.ok(peak("elbow") < peak("wrist") && peak("wrist") < peak("tip"), `${period} ${id} 关节次序`);
+        }
+      }
+    }
+  });
+
   test(`${kind} 三个成长阶段迈步、伸爪、转身时肩髋与腕踝连续，远侧前掌和前腿一起切换遮挡`, async () => {
     const {
       sample, transition, mask, layers
@@ -179,6 +254,54 @@ for (const kind of [
           transition(stage, "run", pose, .21, dt);
           connected(`${stage} ${pose} 收脚 ${dt}`);
         }
+      }
+    }
+  });
+
+  test(`${kind} 原地起身和停步时，换脚前后各有一只爪子保持原落点`, () => {
+    const driver = actor();
+
+    const seated = {
+      kind,
+      scene: "garden",
+      pose: "idle",
+      stage: 0
+    };
+
+    const walking = {
+      ...seated,
+      pose: "run"
+    };
+
+    driver.advance(seated, 0);
+
+    for (const input of [
+      walking,
+      seated
+    ]) {
+      const anchors = {};
+
+      const duration = 1 / (input === walking ? 6 : 4.5);
+
+      for (let index = 0; index <= 20; index++) {
+        const frame = driver.advance(input, index ? duration / 20 : 0);
+
+        const rig = parts(kind, frame, {});
+
+        const standing = input === walking ? index > 10 : index < 10;
+
+        const id = standing ? "FR" : "HL";
+
+        const [
+          x,
+          y
+        ] = rig[`Paws_Foot${id}`].point(0, 14);
+
+        anchors[id] ??= {
+          x,
+          y
+        };
+        assert.ok(Math.hypot(x - anchors[id].x, y - anchors[id].y) < 1e-6, `${input.pose} ${index} ${id}`);
       }
     }
   });

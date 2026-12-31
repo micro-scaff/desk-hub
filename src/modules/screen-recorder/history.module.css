@@ -1,0 +1,122 @@
+.page {
+  --inset: clamp(16px, 1.75vw, 24px);
+
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  margin: 0 auto;
+  padding: var(--page-padding);
+  max-width: 1400px;
+  height: 100%;
+  gap: 18px;
+  container-type: inline-size;
+}
+
+.heading,
+.heading span {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+}
+
+.heading button {
+  display: grid;
+  padding: 0;
+  border-radius: var(--control-radius);
+  width: 36px;
+  height: 36px;
+  place-items: center;
+}
+
+.heading h1 {
+  margin-right: auto;
+}
+
+.heading span {
+  font-size: 13px;
+  color: var(--muted);
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.refresh {
+  margin-left: -6px;
+  color: var(--muted);
+}
+
+.refresh:hover:enabled {
+  background: var(--hover);
+  color: var(--accent-text);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
+  background: var(--surface);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.list {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 46px 0 6px;
+}
+
+.status {
+  display: grid;
+  align-content: center;
+  min-height: min(330px, 50vh);
+  text-align: center;
+  color: var(--muted);
+  gap: 10px;
+  justify-items: center;
+}
+
+.status h2 {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.status button {
+  margin-top: 10px;
+}
+
+.status svg {
+  margin-bottom: 6px;
+  color: var(--accent-text);
+}
+
+.status [role="alert"] {
+  color: var(--danger);
+}
+
+.notice {
+  position: absolute;
+  right: var(--page-padding);
+  bottom: var(--page-padding);
+  padding: 10px 16px;
+  border-radius: var(--control-radius);
+  background: var(--text);
+  pointer-events: none;
+  font-size: 13px;
+  color: var(--surface);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .refresh:disabled svg {
+    animation: spin 0.85s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}

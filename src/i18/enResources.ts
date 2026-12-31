@@ -1,3 +1,4 @@
+import recorder from "../modules/screen-recorder/i18/en-US/index.json" with { type: "json" };
 import idCheckMessages from "../modules/id-check/i18/en-US/index.json" with { type: "json" };
 import textMaskMessages from "../modules/text-mask/i18/en-US/index.json" with { type: "json" };
 import textExtractMessages from "../modules/text-extract/i18/en-US/index.json" with { type: "json" };
@@ -34,6 +35,7 @@ const enResources = {
   "text-mask": textMaskMessages,
   "text-extract": textExtractMessages,
   "text-clean": textCleanMessages,
+  recorder,
   onboarding,
   guideKeys,
   "menu": menuMessages,

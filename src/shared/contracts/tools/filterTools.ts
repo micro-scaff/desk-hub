@@ -20,6 +20,13 @@ const aliases: Partial<Record<TToolId, string[]>> = {
     "长图",
     "滚动截屏"
   ],
+  "screen-recorder": [
+    "录屏",
+    "录音",
+    "字幕",
+    "录像",
+    "recording"
+  ],
   ocr: [
     "文字识别",
     "识别文字",

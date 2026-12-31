@@ -1,0 +1,35 @@
+.stage {
+  display: grid;
+  background: radial-gradient(ellipse at 50% 35%, #353053, transparent 78%);
+  width: 100cqw;
+  height: 100cqh;
+  text-align: center;
+  color: var(--stage-text);
+  gap: 8px;
+  place-content: center;
+  justify-items: center;
+}
+
+.stage svg {
+  margin-bottom: 6px;
+  color: #c0afff;
+}
+
+.stage svg[role="img"] {
+  width: min(70cqw, 420px);
+  max-height: 35cqh;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-width: 3.5;
+}
+
+.stage strong {
+  font-size: 18px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+.stage small {
+  font-size: 13px;
+  color: #d3d3e7;
+}

@@ -30,11 +30,11 @@ function snapshot(favorites) {
   };
 }
 
-test("首次使用预置截图组，清空收藏和暂时停用工具后仍保留原始顺序", () => {
+test("默认依次收藏截图、录屏和宠物，允许清空收藏和暂时停用工具", () => {
   const initial = [
     "screenshot",
-    "scroll",
-    "ocr"
+    "screen-recorder",
+    "pets"
   ];
 
   assert.deepEqual(parseSettings({}, true).favorites, initial);

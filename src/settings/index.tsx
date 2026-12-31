@@ -29,14 +29,14 @@ import SaveStatus from "./SaveStatus";
 import SettingsNav from "./SettingsNav";
 import styles from "./SettingsLayout.module.css";
 
-type TSection = ComponentProps<typeof SettingsNav>["section"];
-
 interface IPreferencesProps {
   prefs: ISettings;
   onBack?: () => void;
   onReplayGuide: () => void;
   release?: ComponentProps<typeof About>["release"];
-  initialSection?: "general" | "tools";
+  initialSection?: "general" | "tools" | "audio";
+  audioPanel: React.ReactNode;
+  folderSetting: React.ReactNode;
 }
 
 /**
@@ -52,7 +52,7 @@ export default function Preferences(props: IPreferencesProps): React.JSX.Element
   const [
     section,
     setSection
-  ] = useState<TSection>(initialSection ?? (onBack ? "appearance" : "tools"));
+  ] = useState<ComponentProps<typeof SettingsNav>["section"]>(initialSection ?? (onBack ? "appearance" : "tools"));
 
   const [
     error,
@@ -66,7 +66,7 @@ export default function Preferences(props: IPreferencesProps): React.JSX.Element
 
   const busy = status === "saving";
 
-  const showStatus = status !== "idle" || (section !== "data" && section !== "about");
+  const showStatus = section !== "audio" && (status !== "idle" || (section !== "data" && section !== "about"));
 
   useEffect(() => {
     if (status !== "saved") {
@@ -165,6 +165,7 @@ export default function Preferences(props: IPreferencesProps): React.JSX.Element
 
           {section === "general" && (
             <General
+              folderSetting={props.folderSetting}
               shortcut={prefs.shortcut}
               refreshShortcut={prefs.refreshShortcut}
               closeToTray={prefs.closeToTray}
@@ -174,6 +175,7 @@ export default function Preferences(props: IPreferencesProps): React.JSX.Element
           )}
 
           {section === "capture" && <Capture />}
+          {section === "audio" && props.audioPanel}
           {section === "data" && <DataTransfer busy={busy} />}
 
           {section === "about" && (

@@ -1,0 +1,46 @@
+.setting,
+.buttons,
+.reset {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.setting {
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.info {
+  flex: 1 1 245px;
+  min-width: 0;
+}
+
+.info strong {
+  font-weight: 500;
+}
+
+.info .path {
+  overflow-wrap: anywhere;
+  color: var(--text);
+  user-select: text;
+}
+
+.buttons {
+  margin-left: auto;
+}
+
+.reset {
+  padding: 8px;
+  border-radius: var(--control-radius);
+  font-size: 13px;
+  color: var(--muted);
+  gap: 5px;
+}
+
+.reset:enabled:hover {
+  background: var(--hover);
+  color: var(--accent-text);
+}

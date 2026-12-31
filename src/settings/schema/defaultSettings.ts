@@ -26,8 +26,8 @@ function defaultSettings(mac: boolean): ISettings {
     refreshShortcut: defaultSettings.refreshShortcut(),
     favorites: [
       "screenshot",
-      "scroll",
-      "ocr"
+      "screen-recorder",
+      "pets"
     ],
     enabled: Object.fromEntries(toolIds.map(id => {
       return [

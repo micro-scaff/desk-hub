@@ -19,7 +19,7 @@ import type {
 } from "@/shared/utils/image";
 
 interface ISettingsEntry {
-  section?: "general" | "tools";
+  section?: "general" | "tools" | "audio";
   revision: number;
 }
 

@@ -65,16 +65,16 @@ export default function stride(input: IAvatarProps, time: number, motion: TPetDe
     const step = walk.step(fore, near);
 
     // 近侧掌的地面更低，经过支撑脚上方时需补足这段高度。
-    const height = (fore ? 14 : 12) + (near ? 6 : 0) + (dog ? 2 : 0);
+    const height = (fore ? 15 : 13) + (near ? 7 : 0) + (dog ? 2 : 0);
 
     result[`ParamStep${id}`] = step.distance * scale;
+    result[`ParamPlant${id}`] = 1;
     result[`ParamLift${id}`] = step.lift * (height + 2 * pace);
-    result[`ParamTilt${id}`] = step.tilt * (fore ? 63 : 53);
+    result[`ParamTilt${id}`] = step.tilt * (near ? 1 : .74) * 180 / Math.PI;
+    result[`ParamFlex${id}`] = step.lift * (2 - step.lift);
     result[`ParamPressure${id}`] = step.pressure;
 
-    if (fore) {
-      result[`ParamShoulder${id[1]}`] = step.distance / 48;
-    }
+    result[`Param${fore ? "Shoulder" : "Hip"}${id[1]}`] = step.drive;
   }
 
   return result;

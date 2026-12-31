@@ -2,6 +2,8 @@ import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
 
 import catalog from "../species/catalog";
 import models from "../model/models";
+import placeFeet from "./placeFeet";
+import transition from "./transition";
 
 type TFrame = Record<string, number>;
 
@@ -34,58 +36,6 @@ function follower(frequency: number): (target: number, dt: number, reset: boolea
   };
 }
 
-function transition(result: TFrame, before: TFrame, progress: number, kind: IAvatarProps["kind"]): void {
-  const weight = progress * progress * (3 - 2 * progress);
-
-  const change = result.ParamRun + result.ParamStretch - before.ParamRun - before.ParamStretch;
-
-  const turning = Math.sin(Math.PI * weight) * Math.abs(change);
-
-  const playing = result.ParamPlay;
-
-  for (const key of Object.keys(before)) {
-    result[key] ??= 0;
-  }
-
-  for (const key of Object.keys(result)) {
-
-    // 道具退场只淡出，避免球滑向画面中央或风车、松果反向回旋。
-    const prop = [
-      "ParamBallX",
-      "ParamBallY",
-      "ParamSpin"
-    ].includes(key);
-
-    const from = prop && !before.ParamPlay ? result[key] : before[key] ?? 0;
-
-    const to = prop && !playing ? from : result[key];
-
-    result[key] = from + (to - from) * weight;
-  }
-
-  // 猫狗从坐姿起身时，远侧后爪先离地再越过腹下。其他物种按自己的支撑期收脚。
-  if (turning > 0 && catalog[kind].skeleton === "companion") {
-    const support = Math.min(result.ParamLiftFL, result.ParamLiftFR, result.ParamLiftHL, result.ParamLiftHR);
-
-    result.ParamLiftHR = Math.min(48, result.ParamLiftHR + 19 * turning);
-    result.ParamLiftFR = Math.min(48, result.ParamLiftFR + 6 * turning);
-
-    // 从坐姿转身时，近侧前爪要越过支撑爪，后脚在前爪落定后再接力。
-    const front = change > 0 ? 1 - weight : weight;
-
-    result.ParamLiftFL += 14 * turning * Math.min(1, 2 * front);
-    result.ParamLiftHL += 10 * turning * Math.max(0, 1 - 2 * front);
-
-    // 路线可能已处于抬脚期，消除叠加抬脚产生的离地量，保留玩耍起跳的原有高度。
-    const extra = Math.min(result.ParamLiftFL, result.ParamLiftFR, result.ParamLiftHL, result.ParamLiftHR) - support;
-
-    result.ParamLiftFL -= extra;
-    result.ParamLiftFR -= extra;
-    result.ParamLiftHL -= extra;
-    result.ParamLiftHR -= extra;
-  }
-}
-
 /**
  * 为一只宠物创建独立的动作时钟、过渡快照和耳尾跟随状态。
  * @returns 接受当前角色输入和帧间秒数、返回本帧骨骼参数的动作控制器。
@@ -106,6 +56,8 @@ export default function actor(): IActor {
   const ears = follower(19);
 
   const tail = follower(11);
+
+  const place = placeFeet();
 
   return {
     advance(input, delta) {
@@ -128,7 +80,9 @@ export default function actor(): IActor {
         before = frame;
         progress = reset ? 1 : 0;
         time = 0;
-      } else {
+      } else if (input.pose !== "run" || progress === 1 || catalog[input.kind].skeleton !== "companion") {
+
+        // 预览先完成原地起身，再开始第一步。桌面行进仍由路线时钟控制。
         time += dt;
       }
 
@@ -156,6 +110,8 @@ export default function actor(): IActor {
         ParamHeadY: 0,
         ...models[input.kind].pose(input, time)
       };
+
+      place(current, input.pose === "run" && !still ? input.gait : undefined, dt);
 
       const pressed = Number(input.petting || input.pose === "pet");
 

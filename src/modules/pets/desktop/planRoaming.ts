@@ -12,7 +12,10 @@ import planDestination from "./planDestination";
 import planQuiet from "./planQuiet";
 import planRun from "./planRun";
 
-type TRoute = ReturnType<typeof planRun> & { minimumPeriod: number };
+type TRoute = ReturnType<typeof planRun> & {
+  minimumPeriod: number;
+  preparation: number;
+};
 
 /**
  * 用当前工作区尺寸规划单段路线，并按物种调整速度。
@@ -44,9 +47,15 @@ export default function planRoaming(element: HTMLElement, kind: TPetKind, mode: 
   // 将物种的完整步态周期换算成前进 0.6 个身位的毫秒数。散步比追赶目标更从容。
   const pace = target ? .4 : (mode === "quiet" ? .55 : .5);
 
+  // 短距离追赶也给猫狗留出屈腕、跨步和落地的时间。
+  const companion = catalog[kind].skeleton === "companion";
+
+  const minimum = target ? 485 : (mode === "quiet" ? 660 : 550);
+
   return {
     ...path,
+    preparation: companion ? 165 : 0,
     duration: path.duration / petRules.roamingSpeed[kind],
-    minimumPeriod: period * 1000 * pace / stride
+    minimumPeriod: Math.max(companion ? minimum : 0, period * 1000 * pace / stride)
   };
 }

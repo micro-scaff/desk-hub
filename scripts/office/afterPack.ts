@@ -17,6 +17,7 @@ import {
   join
 } from "node:path";
 
+import bundle from "../recorder/bundle.ts";
 import checkWasm from "../check-wasm.ts";
 import checkWindowsPackage, {
   checkExecutable
@@ -72,6 +73,7 @@ export default async function afterPack(context: AfterPackContext): Promise<void
     checkWasm(join(context.appOutDir, resources, "app.asar.unpacked/node_modules"), "macOS");
   }
 
+  await bundle(join(context.appOutDir, resources, "recorder"), context.electronPlatformName, Arch[context.arch], win7);
   const target = join(context.appOutDir, resources, "office");
 
   console.info(`装入 LibreOffice ${release.full} → ${target}`);

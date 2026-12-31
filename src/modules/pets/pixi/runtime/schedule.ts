@@ -21,6 +21,8 @@ export default function schedule(canvas: HTMLCanvasElement, read: () => IAvatarP
 
   let load = 0;
 
+  let settling = 0;
+
   let disposed = false;
 
   const slowDevice = navigator.hardwareConcurrency <= 2;
@@ -36,7 +38,12 @@ export default function schedule(canvas: HTMLCanvasElement, read: () => IAvatarP
 
     const still = input.paused || input.reduced;
 
-    const delay = slowDevice || load >= 8 ? 80 : (input.pose === "idle" ? 48 : 31);
+    // 合成器逐帧移动容器，支撑脚也须逐帧抵消位移，收脚完成后再恢复节流。
+    const moving = input.pose === "run" || settling > 0;
+
+    const interval = input.pose === "idle" ? 48 : 31;
+
+    const delay = slowDevice || load >= 8 ? 80 : (moving ? 0 : interval);
 
     const elapsed = now - previous;
 
@@ -48,7 +55,9 @@ export default function schedule(canvas: HTMLCanvasElement, read: () => IAvatarP
 
     const before = performance.now();
 
-    const rendered = draw(input, previous && !still ? Math.min(0.12, elapsed / 1000) : 0, size);
+    const delta = previous && !still ? Math.min(0.12, elapsed / 1000) : 0;
+
+    const rendered = draw(input, delta, size);
 
     // 静态预览也要等到第一帧确实提交后才能停止刷新。
     if (!rendered) {
@@ -59,6 +68,7 @@ export default function schedule(canvas: HTMLCanvasElement, read: () => IAvatarP
       return;
     }
 
+    settling = input.pose === "run" ? .4 : Math.max(0, settling - delta);
     load = Math.max(0, Math.min(18, load + (performance.now() - before > 15 || (previous && elapsed > delay + 48) ? 3 : -1)));
     previous = now;
 

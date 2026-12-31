@@ -12,6 +12,7 @@ import LoginItem from "./LoginItem";
 import Shortcut from "./Shortcut";
 
 interface IGeneralProps {
+  folderSetting: React.ReactNode;
   shortcut: string;
   refreshShortcut: string;
   closeToTray: boolean;
@@ -23,6 +24,7 @@ interface IGeneralProps {
 /**
  * 组合通用偏好和 Windows 版本更新入口。
  * @param props 通用偏好、更新状态和保存回调。
+ * @param props.folderSetting 由应用层装配的录制保存位置。
  * @param props.shortcut 截图快捷键。
  * @param props.refreshShortcut 刷新快捷键。
  * @param props.closeToTray 关闭窗口时是否常驻托盘。
@@ -32,6 +34,7 @@ interface IGeneralProps {
  * @returns 通用设置分组。
  */
 export default function General({
+  folderSetting,
   shortcut,
   refreshShortcut,
   closeToTray,
@@ -100,6 +103,10 @@ export default function General({
               });
             }} />
         </label>
+
+        <div className={settings.row}>
+          {folderSetting}
+        </div>
       </div>
     </section>
   );

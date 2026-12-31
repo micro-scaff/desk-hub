@@ -31,6 +31,14 @@ import {
 } from "../../hooks/useToolNavigation";
 import styles from "./App.module.css";
 
+const FolderSetting = lazy(() => {
+  return import("@/modules/screen-recorder/FolderSetting");
+});
+
+const AudioPanel = lazy(() => {
+  return import("@/modules/screen-recorder/audio-settings");
+});
+
 const Preferences = lazy(() => {
   return import("@/settings");
 });
@@ -71,6 +79,10 @@ export default function App(props: { prefs: ISettings }): React.JSX.Element {
 
   function openGeneral(): void {
     navigate("settings", "general");
+  }
+
+  function openAudio(): void {
+    navigate("settings", "audio");
   }
 
   const loading = (
@@ -117,7 +129,7 @@ export default function App(props: { prefs: ISettings }): React.JSX.Element {
                       active: page === id,
                       tasksEnabled: prefs.enabled.tasks,
                       shortcut: prefs.shortcut,
-                      onSettings: openGeneral,
+                      onSettings: id === "screen-recorder" ? openAudio : openGeneral,
                       onExtractText: prefs.enabled.ocr ? extract : undefined,
                       incoming: image
                     })}
@@ -131,6 +143,8 @@ export default function App(props: { prefs: ISettings }): React.JSX.Element {
             <Preferences
               key={settings?.revision}
               initialSection={settings?.section}
+              audioPanel={<AudioPanel />}
+              folderSetting={<FolderSetting />}
               release={release}
               prefs={prefs}
               onReplayGuide={replayGuide}

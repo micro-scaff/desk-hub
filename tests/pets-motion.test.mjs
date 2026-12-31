@@ -11,6 +11,17 @@ function gait(turns, period) {
   return walkCycle(poseFrame("run", 0, undefined, 1, turns * 2 * Math.PI, false, period));
 }
 
+test("中间步速同样保持均匀的四拍或两拍，换脚间隔不会忽长忽短", () => {
+  for (let period = 400; period <= 960; period += 10) {
+    const cycle = gait(0, period);
+
+    const diagonal = cycle.step(false, false).lift;
+
+    assert.ok(diagonal === 0 || diagonal === 1, period);
+    assert.equal(gait(.25, period).step(false, false).lift, 1 - diagonal);
+  }
+});
+
 test("慢走四拍依次抬脚，小跑两拍对角同步", () => {
   const feet = [
     [

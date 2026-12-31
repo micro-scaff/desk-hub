@@ -53,6 +53,25 @@ export default function macNative(): Plugin {
         return;
       }
 
+      execFileSync("xcrun", [
+        "clang",
+        "-O2",
+        "-fobjc-arc",
+        "-fblocks",
+        "-mmacosx-version-min=13.0",
+        "-framework",
+        "Foundation",
+        "-framework",
+        "CoreMedia",
+        "-framework",
+        "ScreenCaptureKit",
+        resolve("src/modules/screen-recorder/main/macAudio.m"),
+        "-o",
+        resolve(output.dir, "app-audio")
+      ], {
+        stdio: "inherit"
+      });
+
       const include = resolve(dirname(process.execPath), "../include/node");
 
       const options = [
@@ -66,6 +85,19 @@ export default function macNative(): Plugin {
         include
       ];
 
+      execFileSync("xcrun", [
+        ...options,
+        "-fobjc-arc",
+        "-framework",
+        "AppKit",
+        "-framework",
+        "CoreGraphics",
+        resolve("src/modules/screen-recorder/main/macSignals.m"),
+        "-o",
+        resolve(output.dir, "record-signals.node")
+      ], {
+        stdio: "inherit"
+      });
       execFileSync("xcrun", [
         ...options,
         "-fobjc-arc",

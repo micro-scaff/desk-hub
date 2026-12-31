@@ -1,0 +1,123 @@
+.heading,
+.quality label,
+.list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.heading {
+  margin-bottom: 16px;
+  gap: 6px;
+}
+
+.heading h2 {
+  white-space: nowrap;
+}
+
+.heading [data-select] {
+  border-color: transparent;
+  background: var(--accent-soft);
+  max-width: 67%;
+  height: 32px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--accent-text);
+}
+
+.heading [data-select] > svg {
+  color: inherit;
+}
+
+.quality {
+  display: grid;
+  gap: 12px;
+}
+
+.quality [data-select] {
+  padding-inline: 8px;
+  width: max(62%, 162px);
+  gap: 5px;
+  font-size: 13px;
+}
+
+.list {
+  display: grid;
+  margin-top: clamp(16px, 3vh, 28px);
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  gap: 2px;
+}
+
+.list button {
+  margin-inline: -8px;
+  padding: 8px;
+  border-radius: var(--control-radius);
+  min-width: 0;
+  min-height: clamp(58px, 8.8vh, 76px);
+  text-align: left;
+  color: var(--muted);
+}
+
+.list button:hover {
+  background: var(--bg);
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  border-radius: var(--control-radius);
+  background: var(--bg);
+  width: 34px;
+  height: 34px;
+  color: var(--accent-text);
+  place-items: center;
+}
+
+.list button:hover .icon {
+  background: var(--accent-soft);
+}
+
+.entry {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font-weight: 550;
+  color: var(--text);
+  gap: 2px;
+}
+
+.entry small {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.list button:focus-visible,
+.list button:hover,
+.list button:hover .entry {
+  color: var(--accent-text);
+}
+
+@media (height <= 700px) {
+  .heading {
+    margin-bottom: 12px;
+  }
+
+  .quality {
+    gap: 8px;
+  }
+
+  .list {
+    margin-top: 14px;
+    padding-top: 6px;
+  }
+
+  .list button {
+    min-height: 54px;
+  }
+}

@@ -19,6 +19,7 @@ import registerMarkdown from "@/shared/markdown/main";
 import createAgenda from "./createAgenda";
 import showCaptureError from "./showCaptureError";
 import registerCaptureTools from "./registerCaptureTools";
+import registerRecording from "./registerRecording";
 import registerProductivity from "./registerProductivity";
 import registerLoginItem from "./loginItem";
 import {
@@ -111,6 +112,7 @@ function initializeApp(): void {
 
     setAutoCheck = registerUpdater(main, settings.getSettings().autoCheckUpdates);
     registerCalendar(main);
+    registerRecording(main);
     navigate = createNavigation(main.webContents);
     registerLoginItem(main, showMain, () => {
       return pets?.interacting() ?? false;

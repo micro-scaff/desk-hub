@@ -27,6 +27,7 @@ export default function localizeMacMenu(showMain: (page: TPage) => void, capture
   const tools: TToolId[] = [
     "screenshot",
     "scroll",
+    "screen-recorder",
     "ocr",
     "tasks",
     "calendar",

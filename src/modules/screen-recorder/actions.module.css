@@ -1,0 +1,38 @@
+.start:global(.btn) {
+  padding-inline: 23px;
+  min-height: 42px;
+  font-size: 15px;
+  gap: 11px;
+}
+
+.start .dot {
+  padding: 2px;
+  border: 1.5px solid currentcolor;
+  border-radius: 50%;
+}
+
+.preview:global(.btn) {
+  padding-inline: 9px;
+  border-color: transparent;
+  box-shadow: none;
+  background: transparent;
+  color: var(--muted);
+}
+
+.elapsed {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  gap: 7px;
+}
+
+.elapsed::before {
+  content: "";
+  border-radius: 50%;
+  background: var(--accent-text);
+  width: 8px;
+  height: 8px;
+}

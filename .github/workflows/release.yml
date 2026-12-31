@@ -127,6 +127,9 @@ jobs:
       # 两个平台分别执行测试，任一平台失败都会阻止后面的发布任务。
       - run: npm test
 
+      # 编译并试跑离线字幕，Windows 同时准备 x64 和 ia32。打包阶段随应用附带校验过的多语种模型。
+      - run: node scripts/recorder/prepare-whisper.ts
+
       # pack:mac 指定 arm64 和 DMG。关闭证书自动查找，当前流程生成未签名的安装包。
       # --publish never 让 electron-builder 只负责构建，等所有平台完成后再统一发布。
       - name: 构建 Apple Silicon 安装包

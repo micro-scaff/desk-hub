@@ -1,0 +1,90 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(296px, 34%, 364px);
+  min-height: 0;
+}
+
+.left {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: var(--rec-pad);
+  padding-bottom: 16px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.stage {
+  --toolbar-height: 52px;
+
+  margin-top: 16px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.audio {
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 4px;
+  border-radius: 11px;
+  background: var(--bg);
+  gap: 3px;
+}
+
+.modes button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  min-height: 36px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--muted);
+  gap: 7px;
+}
+
+.modes button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.modes button[aria-pressed="true"] {
+  border-color: var(--border);
+  box-shadow: var(--panel-shadow);
+  background: var(--surface);
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+@container (max-width: 820px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 278px;
+  }
+
+  .modes button {
+    font-size: 13px;
+    gap: 4px;
+  }
+}
+
+@media (height <= 700px) {
+  .left {
+    padding-bottom: 12px;
+  }
+
+  .stage {
+    --toolbar-height: 46px;
+
+    margin-top: 12px;
+  }
+
+  .modes button {
+    min-height: 32px;
+  }
+}

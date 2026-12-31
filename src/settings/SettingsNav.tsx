@@ -3,6 +3,7 @@ import type {
 } from "react";
 
 import {
+  AudioLines,
   Database,
   Info,
   LayoutGrid,
@@ -30,6 +31,11 @@ const sections = [
     id: "capture",
     label: "common:screenshotsPins",
     icon: ScanLine
+  },
+  {
+    id: "audio",
+    label: "recorder:audioSettings",
+    icon: AudioLines
   },
   {
     id: "tools",

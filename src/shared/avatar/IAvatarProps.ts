@@ -25,6 +25,13 @@ interface IAvatarProps<K extends string = string> {
      * @returns 以弧度表示的步态相位。
      */
     phase: () => number;
+
+    /**
+     * 按实际路线将足端前后距离投影到角色的横轴。
+     * @param step 在 256 单位画幅内沿路线前进的距离，向后为负。
+     * @returns 同一画幅下相对当前位置的水平偏移，按角色朝向为正。
+     */
+    project?: (step: number) => number;
   };
   paused?: boolean;
   parameters?: unknown;

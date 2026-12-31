@@ -7,3 +7,4 @@ release-archive/
 *.log
 .env*
 .cache/
+resources/recorder/

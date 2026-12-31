@@ -1,0 +1,131 @@
+.sound {
+  --gutter: clamp(12px, 1.6vw, 22px);
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-top: 10px;
+  row-gap: 8px;
+}
+
+.channel {
+  --tint: var(--accent-text);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38px;
+  align-items: center;
+  padding-inline-end: var(--gutter);
+  gap: 5px 8px;
+}
+
+.channel + .channel {
+  padding-inline: var(--gutter) 0;
+  border-inline-start: 1px solid var(--border);
+}
+
+.channel[data-enabled="false"] {
+  --tint: var(--switch-track);
+
+  color: var(--muted);
+}
+
+.heading,
+.only {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  min-height: 28px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
+  gap: 7px;
+}
+
+.channel[data-enabled="true"] svg {
+  color: var(--accent-text);
+}
+
+.sound .heading input[role="switch"] {
+  margin-inline-start: auto;
+}
+
+.amount {
+  font-size: 13px;
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.level {
+  flex: 1;
+  border-radius: 1px;
+  background: linear-gradient(to right, var(--tint) var(--fill), var(--border) var(--fill));
+  max-width: 52px;
+  height: 10px;
+  mask-image: repeating-linear-gradient(to right, currentcolor 0 3px, transparent 3px 5px);
+}
+
+.scope {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 12px;
+}
+
+.only {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.scope small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.slider {
+  margin: 0;
+  border-radius: 6px;
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+}
+
+@media (forced-colors: none) {
+  .slider {
+    background: transparent;
+    appearance: none;
+  }
+
+  .slider::-webkit-slider-runnable-track {
+    border-radius: 3px;
+    background: linear-gradient(to right, var(--tint) var(--fill), var(--border) var(--fill));
+    height: 5px;
+  }
+
+  .slider::-webkit-slider-thumb {
+    margin-top: -4.5px;
+    border: 2px solid var(--tint);
+    border-radius: 50%;
+    box-shadow: var(--panel-shadow);
+    background: var(--surface);
+    width: 14px;
+    height: 14px;
+    transition: box-shadow var(--fast);
+    appearance: none;
+  }
+
+  .slider:enabled:is(:hover, :active)::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+}
+
+@media (width <= 1050px) {
+  .sound {
+    --gutter: 12px;
+  }
+
+  .heading {
+    font-size: 13px;
+    gap: 5px;
+  }
+}

@@ -1,0 +1,142 @@
+.player {
+  --player-text: var(--stage-text, white);
+  --player-dim: rgb(255 255 255 / 32%);
+  --player-hover: rgb(255 255 255 / 13%);
+
+  display: grid;
+  grid-template: minmax(0, 1fr) 38px / minmax(0, 1fr);
+  border-radius: var(--control-radius);
+  background: var(--preview-bg, #171923);
+  min-height: 0;
+  overflow: hidden;
+  color: var(--player-text);
+  container-type: inline-size;
+}
+
+.player:fullscreen {
+  border-radius: 0;
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+}
+
+.stage video,
+.overlay,
+.error {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.stage video {
+  object-fit: contain;
+}
+
+.wave {
+  position: absolute;
+  opacity: 0.3;
+  margin: auto;
+  inset: 0;
+}
+
+.overlay,
+.error {
+  display: grid;
+  place-items: center;
+}
+
+.error {
+  align-content: center;
+  padding: 20px;
+  background: var(--preview-bg, #171923);
+  text-align: center;
+  gap: 10px;
+}
+
+.overlay svg {
+  padding: 14px 13px 14px 15px;
+  border: 1px solid var(--player-dim);
+  border-radius: 50%;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 22%);
+  box-sizing: content-box;
+  background: rgb(10 12 20 / 74%);
+  transition: background-color var(--fast);
+}
+
+.overlay:hover svg {
+  background: rgb(10 12 20 / 92%);
+}
+
+.overlay:focus-visible {
+  outline-color: var(--player-text);
+  outline-offset: -4px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  font-size: 12px;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.controls button {
+  display: grid;
+  flex-shrink: 0;
+  border-radius: 6px;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+}
+
+.controls button:enabled:hover {
+  background: var(--player-hover);
+}
+
+.controls :focus-visible {
+  outline-color: var(--player-text);
+  outline-offset: 1px;
+}
+
+.controls input {
+  margin: 0;
+  border-radius: 4px;
+  background: transparent;
+  min-width: 0;
+  height: 26px;
+  appearance: none;
+}
+
+.controls input::-webkit-slider-runnable-track {
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--player-text) var(--fill), var(--player-dim) var(--fill));
+  height: 4px;
+}
+
+.controls input::-webkit-slider-thumb {
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--player-text);
+  width: 10px;
+  height: 10px;
+  appearance: none;
+}
+
+.seek {
+  flex: 1;
+}
+
+.volume {
+  width: clamp(42px, 12cqw, 84px);
+}
+
+@container (max-width: 360px) {
+  .controls {
+    padding: 0 4px;
+    gap: 4px;
+  }
+}

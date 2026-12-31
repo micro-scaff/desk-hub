@@ -1,0 +1,165 @@
+.options {
+  padding: var(--rec-pad);
+  border-left: 1px solid var(--border);
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 16px;
+}
+
+.options h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.options small,
+.engine small {
+  line-height: 1.55;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 14px;
+  margin-left: -6px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  gap: 5px;
+}
+
+.head button {
+  display: grid;
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+}
+
+.body,
+.engine,
+.checks,
+.shortcuts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.body label,
+.shortcuts small {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 34px;
+  gap: 12px;
+}
+
+.body label:not(.toggle) {
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 500;
+  gap: 7px;
+}
+
+.body label > :where([data-select], input:not([type="checkbox"])) {
+  flex: 1 1 120px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.body label input[type="datetime-local"] {
+  flex-basis: 100%;
+}
+
+.body input:not([type="range"], [type="checkbox"], [type="file"]) {
+  padding: 6px 8px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  height: 36px;
+  font: inherit;
+}
+
+.body .checks {
+  gap: 4px;
+}
+
+.body .toggle {
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.toggle:hover {
+  color: var(--accent-text);
+}
+
+.body .toggle input {
+  margin-left: auto;
+}
+
+.hint {
+  display: flex;
+  align-items: start;
+  padding: 10px;
+  border-radius: var(--control-radius);
+  background: var(--bg);
+  color: var(--accent-text);
+  gap: 8px;
+}
+
+.sectionTitle,
+.shortcuts {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-weight: 550;
+}
+
+.engine {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  gap: 8px;
+}
+
+.engine button {
+  min-width: 0;
+  white-space: normal;
+}
+
+.shortcuts {
+  font-size: 13px;
+  gap: 6px;
+}
+
+.shortcuts small {
+  min-height: 24px;
+  font-weight: 400;
+}
+
+.shortcuts kbd {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--bg);
+  font-family: inherit;
+  color: var(--text);
+}
+
+.head button:hover {
+  background: var(--hover);
+  color: var(--accent-text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .body {
+    animation: show var(--standard);
+  }
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+    transform: translateX(5px);
+  }
+}

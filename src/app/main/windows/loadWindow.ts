@@ -18,7 +18,7 @@ import {
  * @param view 独立页面标识，主窗口省略此参数。
  * @returns {void} 无返回值。
  */
-export default function loadWindow(window: BrowserWindow, view?: "note" | "overlay" | "scrollBar" | "pin" | "pets"): void {
+export default function loadWindow(window: BrowserWindow, view?: "note" | "overlay" | "scrollBar" | "pin" | "pets" | "recordBar" | "recordOverlay"): void {
   window.webContents.setWindowOpenHandler(() => {
     return {
       action: "deny"

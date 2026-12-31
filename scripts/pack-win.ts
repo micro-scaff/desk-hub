@@ -18,6 +18,7 @@ import {
 } from "node:path";
 
 import pkg from "../package.json" with { type: "json" };
+import buildAppAudio from "./build-app-audio.ts";
 import buildWindowSnapshot from "./build-window-snapshot.ts";
 import prepareWin7Sharp from "./prepare-win7-sharp.ts";
 import win7Runtime from "./win7/package.json" with { type: "json" };
@@ -70,6 +71,10 @@ async function installRuntime(app: string, arch: "x64" | "ia32", win7: boolean):
 
   writeManifest(app, arch, win7);
   buildWindowSnapshot(arch, join(app, "out", "main"));
+
+  if (!win7) {
+    buildAppAudio(arch, join(app, "out", "main"));
+  }
 
   // 只在临时应用目录安装目标平台的预编译包，保留本机开发环境。
   execFileSync(process.execPath, [

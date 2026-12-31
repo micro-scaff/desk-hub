@@ -61,6 +61,8 @@ export default function useAvatarCanvas<K extends string>(props: IAvatarProps<K>
 
     let slowFrames = 0;
 
+    let settling = 0;
+
     let session: ICanvasSession<K>;
 
     const fail = (message: string): void => {
@@ -92,7 +94,12 @@ export default function useAvatarCanvas<K extends string>(props: IAvatarProps<K>
 
       const still = input.reduced || input.paused;
 
-      const delay = slowFrames > 10 ? 75 : (input.pose === "idle" ? 60 : 33);
+      // 运动时与合成器同步采样，按有效动作时间保留收脚过渡。
+      const moving = input.pose === "run" || settling > 0;
+
+      const interval = input.pose === "idle" ? 60 : 33;
+
+      const delay = slowFrames > 10 ? 75 : (moving ? 0 : interval);
 
       if (!still && now - previous < delay && previous) {
         frame = requestAnimationFrame(draw);
@@ -108,6 +115,7 @@ export default function useAvatarCanvas<K extends string>(props: IAvatarProps<K>
         const before = performance.now();
 
         session.paint(input, delta, size);
+        settling = input.pose === "run" ? .4 : Math.max(0, settling - delta);
         slowFrames = Math.min(20, Math.max(0, slowFrames + (performance.now() - before > 25 ? 2 : -1)));
 
         if (!ready || ready.parameters !== input.parameters || ready.kind !== input.kind

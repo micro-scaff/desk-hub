@@ -40,8 +40,9 @@ export default function createMainWindow(shouldHide: () => boolean): BrowserWind
       return;
     }
 
+    event.preventDefault();
+
     if (shouldHide()) {
-      event.preventDefault();
       main.hide();
     } else {
       app.quit();

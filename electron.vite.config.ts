@@ -63,15 +63,27 @@ const config = defineConfig({
       {
         name: "windows-snapshot",
         writeBundle(output) {
-          if (process.platform === "win32" && output.dir) {
+          if (!(process.platform === "win32" && output.dir)) {
+            return;
+          }
+
+          if (!output.dir.includes("win7")) {
             execFileSync(process.execPath, [
-              resolve("scripts/build-window-snapshot.ts"),
+              resolve("scripts/build-app-audio.ts"),
               process.arch,
               output.dir
             ], {
               stdio: "inherit"
             });
           }
+
+          execFileSync(process.execPath, [
+            resolve("scripts/build-window-snapshot.ts"),
+            process.arch,
+            output.dir
+          ], {
+            stdio: "inherit"
+          });
         }
       },
       externalizeDepsPlugin({

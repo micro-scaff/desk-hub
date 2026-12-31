@@ -12,6 +12,7 @@ const toolGroups: {
     "ids": [
       "screenshot",
       "scroll",
+      "screen-recorder",
       "ocr"
     ]
   },

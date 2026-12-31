@@ -1,0 +1,97 @@
+.wrapper {
+  padding: 3px;
+  text-align: center;
+}
+
+.bar,
+.tools,
+.hint,
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius);
+  background: var(--surface);
+}
+
+.bar {
+  -webkit-app-region: drag;
+}
+
+.bar button {
+  flex-direction: column;
+  padding: 4px 12px;
+  height: 38px;
+  gap: 0;
+}
+
+.bar meter {
+  width: 22px;
+  height: 8px;
+}
+
+.handle {
+  color: var(--muted);
+}
+
+.clock {
+  flex: 1;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.clock strong {
+  color: var(--danger);
+}
+
+.clock small {
+  display: block;
+  color: var(--muted);
+}
+
+.line {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 4px 12px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: #00000002;
+}
+
+.overlay[data-select="true"] {
+  background: #0003;
+}
+
+.overlay canvas {
+  cursor: crosshair;
+}
+
+.hint,
+.tools {
+  flex-wrap: wrap;
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  width: max-content;
+  max-width: 100%;
+  transform: translateX(-50%);
+}
+
+.hint {
+  pointer-events: none;
+}
+
+.tools input[type="text"] {
+  width: 128px;
+}

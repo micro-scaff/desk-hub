@@ -18,6 +18,8 @@ extraResources:
   - from: resources/tray.png
     to: tray.png
 asarUnpack:
+  - out/main/record-signals.node
+  - out/main/app-audio*
   - out/main/mac-panel.node
   - out/main/mac-fn.node
   - out/main/mac-right-click.node
@@ -38,10 +40,15 @@ mac:
   icon: resources/icon.png
   target: dmg
   extendInfo:
-    NSScreenCaptureUsageDescription: DeskHub 仅在你发起截图时读取屏幕内容。
+    NSScreenCaptureUsageDescription: DeskHub 在你发起截图、预览或录屏时读取所选画面。
+    NSAudioCaptureUsageDescription: DeskHub 在你开启系统声音后录制电脑播放的音频。
+    NSMicrophoneUsageDescription: DeskHub 在你开启麦克风后录制讲解。
+    NSCameraUsageDescription: DeskHub 在你开启画中画后使用摄像头。
 win:
   files:
     - out/**/*
+    - "!out/main/record-signals.node"
+    - "!out/main/app-audio"
     - "!out/main/mac-panel.node"
     - "!out/main/mac-fn.node"
     - "!out/main/mac-right-click.node"

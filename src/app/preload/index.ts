@@ -12,6 +12,7 @@ import {
   notes
 } from "@/modules/notes/preload";
 import office from "@/shared/office/preload";
+import recorder from "@/modules/screen-recorder/preload";
 import scroll from "@/modules/scroll/preload";
 import {
   pets
@@ -59,6 +60,7 @@ const deskHub = {
     return ipcRenderer.invoke("app:language");
   },
   calendarHolidays,
+  recorder,
   onAgendaOpen,
   markdown,
   office,

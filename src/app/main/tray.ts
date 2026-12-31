@@ -54,7 +54,7 @@ export function createTray(showMain: (page?: TPage) => void, capture: () => Prom
 
   return (prefs: ISettings, next = hidden): void => {
     hidden = prefs.enabled.pets && next;
-    hasShortcuts = prefs.enabled.screenshot || prefs.enabled.scroll || prefs.enabled.pets;
+    hasShortcuts = prefs.enabled.screenshot || prefs.enabled.scroll || prefs.enabled["screen-recorder"] || prefs.enabled.pets;
 
     // macOS 没有工具快捷操作时，保留单击直接打开主窗口的行为。
     if (mac && !hasShortcuts) {
@@ -88,6 +88,14 @@ export function createTray(showMain: (page?: TPage) => void, capture: () => Prom
           label: t("common:scrollingScreenshot"),
           click: () => {
             return showMain("scroll");
+          }
+        }
+      ] : []),
+      ...(prefs.enabled["screen-recorder"] ? [
+        {
+          label: t("tools:screen-recorder"),
+          click: () => {
+            showMain("screen-recorder");
           }
         }
       ] : []),

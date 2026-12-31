@@ -1,0 +1,85 @@
+.dialog {
+  padding: 16px 20px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  width: min(760px, 86vw);
+  color: var(--text);
+}
+
+.dialog[data-delete="true"] {
+  padding: 24px;
+  width: min(408px, 90vw);
+}
+
+.heading,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.heading {
+  margin-bottom: 14px;
+}
+
+.heading h2 {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.heading button {
+  display: grid;
+  flex: none;
+  margin-left: auto;
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+}
+
+.heading button:hover {
+  background: var(--hover);
+}
+
+.dialog p {
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.dialog .filename {
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.heading > svg,
+.dialog [role="alert"] {
+  color: var(--danger);
+}
+
+.actions {
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+.actions p {
+  margin-right: auto;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.player {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  height: min(60vh, 442px);
+}
+
+.player[data-audio="true"] {
+  height: min(40vh, 230px);
+}

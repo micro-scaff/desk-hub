@@ -32,21 +32,25 @@ export default function leg(parts: Record<string, IPart>, p: Record<string, numb
 
   const standing = (fore ? (dog ? 161 : 163) : 69) + side * 5;
 
-  const ground = near ? 228 : 219 + 3 * run;
+  const plant = p[`ParamPlant${id}`] ?? run;
+
+  const contact = plant + stretch;
+
+  const ground = near ? 228 : 219 + 3 * plant;
 
   const seated = fore ? 130 + side * (dog ? 21 : 20) : 129 + side * 54;
 
-  const footX = seated + (standing - seated) * run + travel;
+  const footX = seated + (standing - seated) * plant + travel;
 
-  const floor = (fore ? 228 : 221) * (1 - standingWeight) + ground * standingWeight + (fore ? 0 : 3) * rest;
+  const floor = (fore ? 228 : 221) * (1 - contact) + ground * contact + (fore ? 0 : 3) * rest;
 
   const footY = floor - raised;
 
   const shoulder = fore ? 130 + side * 26 : 129 + side * 46;
 
-  const push = fore ? 4 * (p[`ParamShoulder${id[1]}`] ?? 0) : 0;
+  const drive = p[`Param${fore ? "Shoulder" : "Hip"}${id[1]}`] ?? 0;
 
-  const pivot = (fore ? 155 : 76) + side * 6 + 0.27 * travel + push;
+  const pivot = (fore ? 155 : 76) + side * 6 + .07 * travel + (fore ? 13 : 6) * drive;
 
   const bow = fore ? 137 + 16 * side : 77 + 9 * side;
 
@@ -55,13 +59,17 @@ export default function leg(parts: Record<string, IPart>, p: Record<string, numb
   const pitch = Math.sin(p.ParamPitch * Math.PI / 180);
 
   const socket = (fore ? 159 - 6 * run + 27 * rest : 184 - 33 * run + 9 * rest)
-    + p.ParamBob + (fore ? 23 : -33) * stretch + ((pivot - 119) * pitch - .18 * raised) * run;
+    + p.ParamBob + (fore ? 23 : -33) * stretch + ((pivot - 119) * pitch - (fore ? .68 : .57) * raised) * run;
 
-  const reach = footX - 2 * standingWeight - 2 * run - hipX;
+  const reach = footX - 2 * contact - 2 * plant - hipX;
 
   const span = (fore ? 79 : 82) - (near ? 0 : 6);
 
-  const curve = legCurve(fore, span, reach, footY - socket, run);
+  const tilt = p[`ParamTilt${id}`] ?? 0;
+
+  const flex = p[`ParamFlex${id}`] ?? 0;
+
+  const curve = legCurve(fore, span, reach, footY - socket, run, false, flex);
 
   const drop = curve.height;
 
@@ -98,8 +106,7 @@ export default function leg(parts: Record<string, IPart>, p: Record<string, numb
 
       const thickness = width * (1 + 0.06 * grow + (dog ? 0.04 * run : 0) + 0.09 * t * run);
 
-      // 落脚时腕部收向足跟，避免小腿在脚掌处形成直角。
-      const offset = x * thickness + bend - .1 * reach * mid * t * standingWeight;
+      const offset = x * thickness + bend - .1 * reach * mid * t * stretch;
 
       const position = y / 63;
 
@@ -127,16 +134,26 @@ export default function leg(parts: Record<string, IPart>, p: Record<string, numb
     };
   }
 
-  const spread = side * (fore ? 3 : 15) * (1 - standingWeight);
+  const spread = side * (fore ? 3 : 15) * (1 - contact);
 
-  const paw = joint(root, footX, footY, (p[`ParamTilt${id}`] ?? 0) + spread, 1 - (dog ? 0.15 : 0.19) * standingWeight + 0.05 * run);
+  const heel = 4 * plant;
+
+  const paw = joint(root, footX - heel, footY, tilt + spread, 1 - (dog ? .15 : .19) * contact);
 
   // 压缩以脚底为轴心，不改变着地期间的水平位移。
-  const squash = (dog ? 0.12 : 0.16) * standingWeight + 0.1 * pressure + 0.1 * stretch;
+  const squash = (dog ? 0.12 : 0.16) * contact + 0.1 * pressure + 0.1 * stretch;
 
   const toes: IPart = {
+    columns: 4,
+    rows: 3,
     point: (x, y) => {
-      return paw(x + (0.18 * y + 1) * standingWeight, y + (14 - y) * squash);
+
+      // 转向侧面时脚背向趾尖逐渐收低，趾缝前移。收腕和伸掌共用同一掌根。
+      const toe = Math.max(0, Math.min(1, (x + 9) / 26));
+
+      const forward = (1 + .18 * y) * contact + plant * (3.6 * (1 - (x / 20) ** 2) + .12 * y);
+
+      return paw(x + heel + forward, y + (14 - y) * (squash + .19 * toe * plant));
     }
   };
 
