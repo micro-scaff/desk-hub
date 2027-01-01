@@ -1,0 +1,76 @@
+/* 开关、星标和排序按钮分别占位，工具名空间不足时允许换行。 */
+.option,
+.option button {
+  display: flex;
+  align-items: center;
+  border-radius: var(--control-radius);
+}
+
+.option {
+  padding: 4px 8px;
+  min-height: 48px;
+  gap: 4px;
+}
+
+.option:hover,
+.option:focus-within {
+  background: var(--accent-faint);
+}
+
+.option button {
+  flex: none;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--muted);
+}
+
+.option .open {
+  flex: 1;
+  justify-content: flex-start;
+  min-width: 0;
+  height: auto;
+  min-height: 36px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  gap: 10px;
+}
+
+.open svg,
+.option .star[aria-pressed="true"],
+.option button:enabled:hover {
+  color: var(--accent-text);
+}
+
+.option .open:disabled,
+.open:disabled svg {
+  opacity: 1;
+  color: var(--muted);
+}
+
+.option button:enabled:hover:not(.open) {
+  background: var(--hover);
+}
+
+.option .star {
+  margin-right: 8px;
+}
+
+.grip {
+  margin-right: 6px;
+  cursor: grab;
+  color: var(--muted);
+}
+
+.option[data-reorder="source"] {
+  opacity: 0.45;
+}
+
+.option[data-reorder="before"] {
+  box-shadow: inset 0 2px var(--accent);
+}
+
+.option[data-reorder="after"] {
+  box-shadow: inset 0 -2px var(--accent);
+}

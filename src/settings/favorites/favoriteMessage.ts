@@ -1,3 +1,6 @@
+/**
+ * 生成收藏操作的本地化反馈。
+ */
 import t from "@/i18";
 import type {
   TToolId

@@ -1,3 +1,6 @@
+/**
+ * 保持侧栏当前工具可见，协调搜索弹窗的焦点恢复。
+ */
 import {
   useLayoutEffect,
   useRef
@@ -17,11 +20,11 @@ interface IFocus {
 }
 
 /**
- * 关面板后再还原焦点。选工具则定位到新入口，未收藏工具对应「全部」。
+ * 关闭面板后还原焦点。选工具则定位到新入口，未收藏工具对应「搜索工具」。
  * @param ref 侧栏容器引用。
  * @param expanded 工具面板是否展开。
  * @param page 当前页面。
- * @param favorites 侧栏中可见的收藏工具。
+ * @param favorites 当前收藏顺序，包含暂时停用的工具。
  * @returns 管理面板触发位置和焦点恢复的接口。
  */
 export default function useSidebarFocus(
@@ -82,7 +85,7 @@ export default function useSidebarFocus(
         block: "nearest"
       });
 
-      if (previous.expanded) {
+      if (previous.expanded || (previous.page === "settings" && document.activeElement === document.body)) {
         current?.focus({
           preventScroll: true
         });

@@ -1,8 +1,10 @@
+/**
+ * 管理搜索弹窗的分类和关键词筛选条件。
+ */
 import {
   useState
 } from "react";
 
-import t from "@/i18";
 import {
   filterTools
 } from "@/shared/contracts/tools";
@@ -14,8 +16,6 @@ import type {
 interface ILibrary {
   category: string;
   query: string;
-  manage: boolean;
-  enabled: TToolId[];
   categories: typeof toolGroups;
   results: typeof toolGroups;
   choose: (label: string) => void;
@@ -23,51 +23,29 @@ interface ILibrary {
 }
 
 /**
- * 按当前分类和关键词筛选已启用的工具。
- * @param visible 可见工具列表。
- * @param favorites 用户保存的收藏顺序。
+ * 分类用于快速浏览，输入关键词时始终搜索所有已启用工具。
+ * @param visible 当前已启用的工具列表。
  * @returns 分类、搜索条件、匹配结果及更新操作。
  */
-export default function useLibrary(visible: TToolId[], favorites: TToolId[]): ILibrary {
+export default function useLibrary(visible: TToolId[]): ILibrary {
   const [
     category,
     setCategory
-  ] = useState("全部工具");
+  ] = useState("");
 
   const [
     query,
     setQuery
   ] = useState("");
 
-  const manage = category === "已收藏";
-
   const categories = filterTools("", visible);
 
-  const enabled = favorites.filter(id => {
-    return visible.includes(id);
-  });
+  let results = categories;
 
-  const groups = query ? filterTools(query, visible) : categories;
-
-  let results = groups;
-
-  if (manage) {
-    const hits = new Set(groups.flatMap(group => {
-      return group.ids;
-    }));
-
-    const ids = enabled.filter(id => {
-      return hits.has(id);
-    });
-
-    results = ids.length > 0 ? [
-      {
-        label: t((query.trim()) ? "common:searchResults" : "common:sidebarOrder"),
-        ids
-      }
-    ] : [];
-  } else if (category !== "全部工具") {
-    results = groups.filter(group => {
+  if (query.trim()) {
+    results = filterTools(query, visible);
+  } else if (category) {
+    results = categories.filter(group => {
       return group.label === category;
     });
   }
@@ -75,8 +53,6 @@ export default function useLibrary(visible: TToolId[], favorites: TToolId[]): IL
   return {
     category,
     query,
-    manage,
-    enabled,
     categories,
     results,
     choose: label => {
@@ -84,12 +60,7 @@ export default function useLibrary(visible: TToolId[], favorites: TToolId[]): IL
       setQuery("");
     },
     search: value => {
-
-      // 分类是浏览入口。普通搜索覆盖所有已启用工具，收藏内的搜索单独限定范围。
-      if (!manage) {
-        setCategory("全部工具");
-      }
-
+      setCategory("");
       setQuery(value);
     }
   };

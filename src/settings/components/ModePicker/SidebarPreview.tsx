@@ -1,7 +1,10 @@
+/**
+ * 在外观设置中预览收藏工具和底部搜索入口的布局。
+ */
 import {
   Image,
-  LayoutGrid,
-  ScanLine
+  ScanLine,
+  Search
 } from "lucide-react";
 
 /**
@@ -33,7 +36,7 @@ export default function SidebarPreview({
         rx={3}
         fill="var(--accent)" />
 
-      <LayoutGrid
+      <Image
         x={7}
         y={7}
         size={10} />
@@ -44,7 +47,7 @@ export default function SidebarPreview({
         size={10}
         color="var(--on-accent)" />
 
-      <Image
+      <Search
         x={7}
         y={39}
         size={10} />

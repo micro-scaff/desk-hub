@@ -1,3 +1,6 @@
+/**
+ * 组织设置分区，处理保存反馈并保护未提交的工具草稿。
+ */
 import {
   useEffect,
   useState
@@ -20,24 +23,14 @@ import {
   ToolSettings
 } from "./components";
 import type {
-  ISettings,
   TSettingsPatch
 } from "./schema";
+import type IPreferencesProps from "./IPreferencesProps";
 import About from "./components/About/About";
 import Capture from "./components/Capture/Capture";
 import SaveStatus from "./SaveStatus";
 import SettingsNav from "./SettingsNav";
 import styles from "./SettingsLayout.module.css";
-
-interface IPreferencesProps {
-  prefs: ISettings;
-  onBack?: () => void;
-  onReplayGuide: () => void;
-  release?: ComponentProps<typeof About>["release"];
-  initialSection?: "general" | "tools" | "audio";
-  audioPanel: React.ReactNode;
-  folderSetting: React.ReactNode;
-}
 
 /**
  * 组合设置分区和应用层提供的导航操作。
@@ -84,6 +77,11 @@ export default function Preferences(props: IPreferencesProps): React.JSX.Element
     status
   ]);
 
+  /**
+   * 在提交启停变更前检查草稿，保存过程中避免重复提交。
+   * @param changes 本次调整的设置项。
+   * @returns 是否成功保存。
+   */
   async function save(changes: TSettingsPatch): Promise<boolean> {
     if (busy) {
       return false;
@@ -189,6 +187,7 @@ export default function Preferences(props: IPreferencesProps): React.JSX.Element
 
           {section === "tools" && (
             <ToolSettings
+              tools={props.tools}
               enabled={prefs.enabled}
               busy={busy}
               onChange={save} />

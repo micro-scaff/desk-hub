@@ -1,3 +1,4 @@
+/* 侧栏仅滚动收藏列表，首页、搜索及设置始终可见。 */
 .sidebar {
   display: flex;
   flex-direction: column;
@@ -71,16 +72,6 @@
   outline-offset: -2px;
 }
 
-.sidebar .all[data-tip] {
-  flex-direction: column;
-  width: 50px;
-  height: 55px;
-  line-height: 1.2;
-  font-size: 12px;
-  font-weight: 550;
-  gap: 4px;
-}
-
 .sidebar .add {
   border: 1px dashed var(--muted);
   color: var(--muted);
@@ -92,13 +83,11 @@
   flex-direction: column;
   align-items: center;
   margin-top: auto;
-  gap: 4px;
+  padding-top: 8px;
   width: 100%;
 }
 
-.sidebar footer::before,
 .divider {
-  content: "";
   flex: none;
   margin: 12px auto;
   background: var(--border);
@@ -138,7 +127,6 @@
 }
 
 :root[data-sidebar-mode="labels"] .sidebar button[data-tip] {
-  flex-direction: row;
   justify-content: flex-start;
   padding: 0 6px 0 11px;
   width: calc(100% - 20px);
@@ -160,21 +148,8 @@
   flex: none;
 }
 
-:root[data-sidebar-mode="labels"] .sidebar footer::before,
 :root[data-sidebar-mode="labels"] .divider {
   width: calc(100% - 40px);
-}
-
-:root[data-sidebar-mode="labels"] .divider {
-  margin: 19px auto 8px;
-  background: none;
-  height: auto;
-  font-size: 12px;
-  font-weight: 550;
-}
-
-:root[data-sidebar-mode="labels"] .shortName {
-  display: none;
 }
 
 :root[data-sidebar-mode="labels"] .name {
@@ -184,7 +159,7 @@
   white-space: nowrap;
 }
 
-:root[data-sidebar-mode="labels"] .sidebar button[data-tip]:not(.all) {
+:root[data-sidebar-mode="labels"] .sidebar button[data-tip]:not([aria-keyshortcuts]) {
   --hint: none;
 }
 

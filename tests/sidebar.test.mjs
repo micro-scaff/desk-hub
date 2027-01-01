@@ -1,3 +1,6 @@
+/**
+ * 验证收藏显示顺序、搜索定位和侧栏图标完整性。
+ */
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -18,12 +21,35 @@ test("侧栏只显示跨分类收藏，不改变首页，也不为临时打开�
 
   assert.equal(state.home, "screenshot");
   assert.deepEqual(state.shortcuts, favorites);
-  assert.equal(state.allCurrent, false);
+  assert.equal(state.searchCurrent, false);
   const other = sidebarState(toolIds, favorites, "ocr");
 
-  assert.equal(other.allCurrent, true);
+  assert.equal(other.searchCurrent, true);
   assert.deepEqual(other.shortcuts, state.shortcuts);
-  assert.equal(sidebarState(toolIds, favorites, "settings").allCurrent, false);
+  assert.equal(sidebarState(toolIds, favorites, "settings").searchCurrent, false);
+});
+
+test("没有可见收藏时用搜索定位当前工具，收藏后改由对应入口定位", () => {
+  const empty = sidebarState([
+    "ocr"
+  ], [
+    "scroll"
+  ], "ocr");
+
+  assert.equal(empty.searchCurrent, true);
+  assert.deepEqual(empty.shortcuts, []);
+
+  const pinned = sidebarState([
+    "ocr"
+  ], [
+    "scroll",
+    "ocr"
+  ], "ocr");
+
+  assert.equal(pinned.searchCurrent, false);
+  assert.deepEqual(pinned.shortcuts, [
+    "ocr"
+  ]);
 });
 
 test("停用工具时暂时隐藏它，再次启用时恢复原顺序，空收藏不自动回填", () => {
@@ -52,7 +78,7 @@ test("停用工具时暂时隐藏它，再次启用时恢复原顺序，空收�
   assert.deepEqual(sidebarState([], favorites, "settings"), {
     home: undefined,
     shortcuts: [],
-    allCurrent: false
+    searchCurrent: false
   });
 });
 

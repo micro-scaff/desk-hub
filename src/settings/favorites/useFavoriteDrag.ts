@@ -1,3 +1,6 @@
+/**
+ * 管理侧栏和设置页内的收藏拖放交互。
+ */
 import {
   useRef,
   useState
@@ -26,6 +29,10 @@ export default function useFavoriteDrag(order: TToolId[], reorder: (source: TToo
   ] = useState<{ source: TToolId;
 target?: TToolId; }>();
 
+  /**
+   * 放下或取消时清除拖动来源和位置提示。
+   * @returns {void} 无返回值。
+   */
   function clear(): void {
     sourceRef.current = undefined;
     setDrag(undefined);

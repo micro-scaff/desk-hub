@@ -1,9 +1,12 @@
+/**
+ * 处理工具搜索框和结果列表之间的键盘操作。
+ */
 import type {
   KeyboardEvent as KeyEvent
 } from "react";
 
 /**
- * 根据实际换行位置导航，兼容分类末尾的单个工具和单列收藏列表。
+ * 根据实际换行位置导航，兼容分类末尾的单个工具和窄窗口布局。
  * @param items 按界面顺序排列的可聚焦项。
  * @param current 当前获得焦点的元素。
  * @param key 用于移动焦点的按键。

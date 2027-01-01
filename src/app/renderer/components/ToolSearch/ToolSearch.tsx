@@ -1,6 +1,6 @@
-import {
-  useState
-} from "react";
+/**
+ * 组合主窗口内的工具搜索、分类浏览和快速收藏弹窗。
+ */
 import {
   createPortal
 } from "react-dom";
@@ -8,20 +8,18 @@ import {
 import {
   CircleAlert,
   CircleCheck,
+  Search,
+  Settings2,
   Star
 } from "lucide-react";
 
 import t from "@/i18";
-import type {
-  TToolId
-} from "@/shared/contracts/tools";
+import {
+  useFavoriteActions
+} from "@/settings/favorites";
 
-import favoriteMessage from "./favoriteMessage";
 import type ISearchProps from "./ISearchPropsToolSearch";
-import type IFeedback from "./IFeedbackToolSearch";
 import useToolDialog from "./useToolDialog";
-import reorderFavorites from "../../hooks/reorderFavorites";
-import editFavorites from "./editFavorites";
 import navigateResults from "./navigateResults";
 import Categories from "./Categories";
 import useLibrary from "./useLibrary";
@@ -30,9 +28,9 @@ import SearchHeader from "./SearchHeader";
 import styles from "./ToolSearch.module.css";
 
 /**
- * 显示工具箱，支持按分类浏览、搜索和管理收藏。
+ * 展示已启用工具，提供进入设置管理全部工具的入口。
  * @param props 工具列表、当前页面和导航操作。
- * @returns 挂载在主窗口的工具箱弹窗。
+ * @returns 挂载在主窗口的搜索弹窗。
  */
 export default function ToolSearch(props: ISearchProps): React.JSX.Element {
   const {
@@ -40,66 +38,49 @@ export default function ToolSearch(props: ISearchProps): React.JSX.Element {
   } = props;
 
   const {
-    query, category, manage, enabled, categories, results, choose, search
-  } = useLibrary(visible, favorites);
+    query, category, categories, results, choose, search
+  } = useLibrary(visible);
 
-  const [
-    feedback,
-    setFeedback
-  ] = useState<IFeedback>();
-
-  const searching = Boolean(query.trim());
-
-  const count = results.reduce((sum, group) => {
-    return sum + group.ids.length;
-  }, 0);
-
-  if (error && feedback) {
-    setFeedback(undefined);
-  }
+  const {
+    feedback, edit, undo, reset
+  } = useFavoriteActions(favorites, visible, change, error);
 
   const ref = useToolDialog(close, category, query);
 
-  function edit(id: TToolId, step: -1 | 0 | 1, target?: TToolId): void {
-    const next = target ? reorderFavorites(favorites, visible, id, target) : editFavorites(favorites, visible, id, step);
-
-    const position = step || target ? next.filter(item => {
-      return visible.includes(item);
-    }).indexOf(id) + 1 : undefined;
-
-    setFeedback({
-      previous: favorites,
-      message: favoriteMessage(id, favorites, position)
-    });
-    change(next);
-  }
-
+  /**
+   * 切换分类时清除上一次收藏操作的提示。
+   * @param next 分类名，空字符串表示全部已启用工具。
+   * @returns {void} 无返回值。
+   */
   function view(next: string): void {
     choose(next);
-    setFeedback(undefined);
+    reset();
   }
 
-  function undo(): void {
-    if (!feedback?.previous) {
-      return;
-    }
-
-    change(feedback.previous);
-    setFeedback({
-      message: t("common:lastActionUndone")
-    });
+  /**
+   * 撤销后按钮消失，将焦点交还给搜索框。
+   * @returns {void} 无返回值。
+   */
+  function undoFavorite(): void {
+    undo();
     ref.current?.querySelector("input")?.focus({
       preventScroll: true
     });
   }
 
-  const info = t(manage ? "common:dragToolsOrUseTheArrowsToReorder" : "common:clickTheStarToPinAToolTo");
+  const count = results.reduce((sum, group) => {
+    return sum + group.ids.length;
+  }, 0);
 
-  const hint = searching ? t("common:toolsFound", {
+  const showCount = Boolean(query.trim()) || !count;
+
+  const hint = showCount ? t(count === 1 ? "common:oneToolFound" : "common:toolsFound", {
     value1: String(count)
-  }) : info;
+  }) : t("common:clickTheStarToPinAToolTo");
 
-  const Status = error ? CircleAlert : (feedback ? CircleCheck : Star);
+  const Hint = showCount ? Search : Star;
+
+  const Status = error ? CircleAlert : (feedback ? CircleCheck : Hint);
 
   return createPortal(
       <>
@@ -117,10 +98,9 @@ export default function ToolSearch(props: ISearchProps): React.JSX.Element {
           <SearchHeader
             shortcut={shortcut}
             query={query}
-            manage={manage}
             setQuery={value => {
               search(value);
-              setFeedback(undefined);
+              reset();
             }}
             close={close} />
 
@@ -128,26 +108,18 @@ export default function ToolSearch(props: ISearchProps): React.JSX.Element {
             <Categories
               groups={categories}
               visible={visible.length}
-              saved={enabled.length}
               category={category}
-              choose={view}
-              settings={settings} />
+              choose={view} />
 
             <Matches
               groups={results}
               page={page}
               favorites={favorites}
-              manage={manage}
-              searching={searching}
               empty={visible.length === 0}
-              settings={settings}
               select={select}
               edit={edit}
-              reorder={(source, target) => {
-                return edit(source, 0, target);
-              }}
               browse={() => {
-                return view("全部工具");
+                return view("");
               }} />
           </div>
 
@@ -163,12 +135,12 @@ export default function ToolSearch(props: ISearchProps): React.JSX.Element {
             </span>
 
             {!error && feedback?.previous && (
-              <button onClick={undo}>
+              <button onClick={undoFavorite}>
                 {t("common:undo")}
               </button>
             )}
 
-            {!feedback && !error && (
+            {!feedback && !error && count > 0 && (
               <span aria-hidden>
                 <kbd>↑ ↓</kbd>
 
@@ -189,6 +161,14 @@ export default function ToolSearch(props: ISearchProps): React.JSX.Element {
                 </span>
               </span>
             )}
+
+            <button onClick={settings}>
+              <Settings2
+                size={16}
+                aria-hidden />
+
+              {t("common:manageAllTools")}
+            </button>
           </footer>
         </dialog>
       </>,

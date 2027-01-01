@@ -1,3 +1,6 @@
+/**
+ * 按完整收藏列表编辑星标或移动相邻的可见项。
+ */
 import type {
   TToolId
 } from "@/shared/contracts/tools";

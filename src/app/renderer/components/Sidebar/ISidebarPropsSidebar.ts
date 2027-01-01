@@ -1,6 +1,9 @@
+/**
+ * 定义主窗口与侧栏之间的导航和收藏接口。
+ */
 import type {
-  ISettings
-} from "@/settings/schema";
+  useFavorites
+} from "@/settings/favorites";
 import type {
   TPage,
   TToolId
@@ -11,7 +14,7 @@ import type {
  */
 interface ISidebarProps {
   visible: TToolId[];
-  prefs: ISettings;
+  favoriteState: ReturnType<typeof useFavorites>;
   alternateSearch: boolean;
   update: boolean;
   page: TPage;

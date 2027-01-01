@@ -1,3 +1,6 @@
+/**
+ * 从启用状态和收藏顺序推导侧栏的可见入口。
+ */
 import type {
   TPage,
   TToolId
@@ -6,7 +9,7 @@ import type {
 interface IState {
   home?: TToolId;
   shortcuts: TToolId[];
-  allCurrent: boolean;
+  searchCurrent: boolean;
 }
 
 /**
@@ -14,7 +17,7 @@ interface IState {
  * @param visible 按注册顺序排列的已启用工具。
  * @param favorites 包含停用工具的完整收藏顺序。
  * @param page 当前页面。
- * @returns 首页入口、可见收藏和全部工具入口的选中状态。
+ * @returns 首页入口、可见收藏及当前工具是否由搜索入口代表。
  */
 export default function sidebarState(visible: TToolId[], favorites: TToolId[], page: TPage): IState {
   const shortcuts = favorites.filter(id => {
@@ -24,6 +27,6 @@ export default function sidebarState(visible: TToolId[], favorites: TToolId[], p
   return {
     home: visible.at(0),
     shortcuts,
-    allCurrent: page !== "settings" && !shortcuts.includes(page)
+    searchCurrent: page !== "settings" && !shortcuts.includes(page)
   };
 }

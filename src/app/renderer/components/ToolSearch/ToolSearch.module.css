@@ -1,3 +1,4 @@
+/* 工具搜索弹窗的遮罩、分栏布局、搜索框及底部固定操作。 */
 .cover {
   position: fixed;
   inset: 0 0 0 var(--sidebar-width);
@@ -17,12 +18,17 @@
   border-radius: 16px;
   box-shadow: var(--shadow);
   background: var(--surface);
+  container-type: inline-size;
   width: min(824px, calc(100vw - var(--sidebar-width) - 36px));
   height: min(682px, calc(100vh - 80px));
   overflow: hidden;
   color: var(--text);
   inset: 40px auto auto calc(var(--sidebar-width) + 14px);
   -webkit-app-region: no-drag;
+}
+
+.picker:lang(en) {
+  --rail: 202px;
 }
 
 .picker[open] {
@@ -41,6 +47,7 @@
 .header button,
 .search,
 .status,
+.status button,
 .status span {
   display: flex;
   align-items: center;
@@ -75,6 +82,7 @@
   border: 1px solid var(--control-border);
   border-radius: 9px;
   background: var(--bg);
+  min-width: 0;
   height: 40px;
   color: var(--muted);
   gap: 9px;
@@ -114,8 +122,7 @@
 
 .status {
   flex: none;
-  justify-content: space-between;
-  padding: 0 20px;
+  padding: 6px 12px 6px 20px;
   border-top: 1px solid var(--border);
   min-height: 48px;
   font-size: 13px;
@@ -128,10 +135,26 @@
   gap: 8px;
 }
 
+.status button {
+  flex: none;
+  padding: 0 8px;
+  gap: 6px;
+}
+
 .status button,
 .status svg {
   font-weight: 600;
   color: var(--accent-text);
+}
+
+.status > span[aria-hidden],
+.status button:last-child {
+  margin-left: auto;
+}
+
+.status > span[aria-hidden] {
+  flex: none;
+  white-space: nowrap;
 }
 
 .status span[data-error="true"],
@@ -146,6 +169,12 @@
 .header button:hover,
 .status button:hover {
   background: var(--hover);
+}
+
+@container (max-width: 690px) {
+  .status > span[aria-hidden] {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

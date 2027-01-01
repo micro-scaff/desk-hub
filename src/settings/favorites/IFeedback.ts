@@ -1,3 +1,6 @@
+/**
+ * 记录可撤销的收藏变更。
+ */
 import type {
   TToolId
 } from "@/shared/contracts/tools";
@@ -7,6 +10,7 @@ import type {
  */
 interface IFeedback {
   message: string;
+  expected: TToolId[];
   previous?: TToolId[];
 }
 

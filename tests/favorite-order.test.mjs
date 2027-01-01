@@ -1,8 +1,14 @@
+/**
+ * 覆盖收藏的增删、拖动与键盘排序规则。
+ */
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import editFavorites from "@/app/renderer/components/ToolSearch/editFavorites";
-import reorderFavorites from "@/app/renderer/hooks/reorderFavorites";
+import {
+  editFavorites,
+  reorderFavorites
+} from "@/settings/favorites";
+import sameFavorites from "@/settings/favorites/sameFavorites";
 
 const visible = [
   "screenshot",
@@ -83,4 +89,29 @@ test("收藏排序交换相邻可见项，跨过停用的工具并原位保留�
   assert.deepEqual(editFavorites(favorites, visible, "calendar", 1), favorites);
   assert.deepEqual(editFavorites(favorites, visible, "ocr", 1), favorites);
   assert.deepEqual(editFavorites(favorites, visible, "scroll", 1), favorites);
+});
+
+test("确认保存与撤销时按完整顺序比较快照，停用工具也参与校验", () => {
+  const order = [
+    "tasks",
+    "ocr",
+    "calendar"
+  ];
+
+  assert.equal(sameFavorites(order, structuredClone(order)), true);
+  assert.equal(sameFavorites(order, [
+    "tasks",
+    "calendar"
+  ]), false);
+  assert.equal(sameFavorites(order, [
+    "ocr",
+    "tasks",
+    "calendar"
+  ]), false);
+  assert.equal(sameFavorites(order, [
+    "tasks",
+    "scroll",
+    "calendar"
+  ]), false);
+  assert.equal(sameFavorites([], []), true);
 });

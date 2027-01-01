@@ -4,7 +4,7 @@ DeskHub 是一款本地处理文件的桌面工具箱，支持 Apple Silicon Mac
 
 ## 工具
 
-按 `⌘ K` 或 `Ctrl K` 搜索工具，在「全部工具」中点星标收藏。默认截图快捷键为 macOS 的 `Fn + 1` 和 Windows 的 `Alt + 1`。
+点击侧栏底部的「搜索工具」或按 `⌘ K` / `Ctrl K` 查找工具，点星标固定到侧栏。在「设置 → 工具管理」中启停工具、管理收藏和调整顺序。默认截图快捷键为 macOS 的 `Fn + 1` 和 Windows 的 `Alt + 1`。
 
 | 分类       | 工具                                                                           |
 | ---------- | ------------------------------------------------------------------------------ |
@@ -17,7 +17,7 @@ DeskHub 是一款本地处理文件的桌面工具箱，支持 Apple Silicon Mac
 
 ## 本地开发
 
-使用 Node.js 24 和 npm。macOS 还需安装带 macOS 14 或更新 SDK 的 Xcode Command Line Tools。
+使用 Node.js 和 npm。macOS 还需安装带 macOS 14 或更新 SDK 的 Xcode Command Line Tools。
 
 ```sh
 npm run boot    # 首次安装依赖和 Electron

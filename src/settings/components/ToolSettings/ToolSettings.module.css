@@ -1,6 +1,7 @@
+/* 工具管理的固定搜索区、视图切换与滚动分组。 */
 .heading,
 .search,
-.option,
+.filters,
 .notice,
 .section h3,
 .empty {
@@ -13,6 +14,11 @@
   flex-wrap: wrap;
   margin-bottom: 12px;
   gap: 12px;
+}
+
+.filters > span {
+  margin-left: auto;
+  color: var(--muted);
 }
 
 .heading span,
@@ -29,7 +35,7 @@
   border: 1px solid var(--control-border);
   border-radius: var(--control-radius);
   background: var(--surface);
-  width: 206px;
+  width: 226px;
   cursor: text;
   color: var(--muted);
   gap: 7px;
@@ -70,8 +76,8 @@
 
 .section {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 28px;
   padding: 16px 0 12px;
 }
 
@@ -92,22 +98,19 @@
   font-size: 12px;
 }
 
-.option {
-  justify-content: space-between;
-  border-radius: var(--control-radius);
-  min-height: 42px;
+.section[data-single="true"] {
+  grid-template-columns: 1fr;
+}
+
+.filters {
+  flex: none;
+  margin-bottom: 14px;
+  font-size: 13px;
   gap: 8px;
 }
 
-.option:where(:has(input:not(:checked))) {
-  color: var(--muted);
-}
-
-.option:hover,
-.option:focus-within {
-  box-shadow: 0 0 0 4px var(--accent-faint);
-  background: var(--accent-faint);
-  color: var(--text);
+.filters .views {
+  width: 282px;
 }
 
 .empty {
@@ -117,28 +120,36 @@
   gap: 8px;
 }
 
+.filters button,
 .empty button {
-  padding: 6px 10px;
+  flex: none;
+  padding: 6px 8px;
   border-radius: var(--control-radius);
   color: var(--accent-text);
 }
 
+.filters button:hover,
 .empty button:hover {
   background: var(--accent-soft);
 }
 
-@container (max-width: 620px) {
-  .section {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@container (max-width: 400px) {
+@container (max-width: 625px) {
   .section {
     grid-template-columns: 1fr;
   }
 
-  .heading .search {
+  .filters .views {
+    width: 250px;
+  }
+}
+
+@container (max-width: 500px) {
+  .heading .search,
+  .filters .views {
     width: 100%;
+  }
+
+  .filters {
+    flex-wrap: wrap;
   }
 }

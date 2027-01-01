@@ -1,26 +1,29 @@
+/**
+ * 在首页入口下展示可排序的收藏，底部固定搜索和设置。
+ */
 import {
   useRef
 } from "react";
 
 import {
-  LayoutGrid,
   Plus
 } from "lucide-react";
 
 import t from "@/i18";
+import {
+  reorderFavorites,
+  useFavoriteDrag
+} from "@/settings/favorites";
 
 import type ISidebarProps from "./ISidebarPropsSidebar";
 import icons from "../../../registry/icons";
 import useSearchShortcut from "../../hooks/useSearchShortcut";
-import useFavoriteDrag from "../../hooks/useFavoriteDrag";
-import reorderFavorites from "../../hooks/reorderFavorites";
 import Brand from "../Brand/Brand";
 import ToolSearch from "../ToolSearch/ToolSearch";
 import SidebarFooter from "./SidebarFooter";
 import moveFavoriteFocus from "./moveFavoriteFocus";
 import SidebarError from "./SidebarError";
 import sidebarState from "./sidebarState";
-import useFavorites from "./useFavorites";
 import useSidebarFocus from "./useSidebarFocus";
 import styles from "./Sidebar.module.css";
 import tooltip from "./Tooltip.module.css";
@@ -32,7 +35,7 @@ import tooltip from "./Tooltip.module.css";
  */
 export default function Sidebar(props: ISidebarProps): React.JSX.Element {
   const {
-    visible, prefs, page, navigate,
+    visible, favoriteState, page, navigate,
     alternateSearch, update, expanded, setExpanded
   } = props;
 
@@ -40,10 +43,10 @@ export default function Sidebar(props: ISidebarProps): React.JSX.Element {
 
   const {
     favorites, error, change, dismissError
-  } = useFavorites(prefs.favorites);
+  } = favoriteState;
 
   const {
-    home, shortcuts, allCurrent
+    home, shortcuts, searchCurrent
   } = sidebarState(visible, favorites, page);
 
   const focus = useSidebarFocus(ref, expanded, page, favorites);
@@ -52,6 +55,10 @@ export default function Sidebar(props: ISidebarProps): React.JSX.Element {
     return change(reorderFavorites(favorites, visible, source, target));
   });
 
+  /**
+   * 打开搜索前记住触发位置，主动关闭时将焦点还给原控件。
+   * @returns {void} 无返回值。
+   */
   function toggle(): void {
     const updateFocus = expanded ? focus.restore : focus.remember;
 
@@ -59,9 +66,15 @@ export default function Sidebar(props: ISidebarProps): React.JSX.Element {
     setExpanded(!expanded);
   }
 
-  const {
-    label, keys
-  } = useSearchShortcut(toggle, alternateSearch);
+  /**
+   * 所有工具停用时，添加收藏与管理入口均直接定位到全量列表。
+   * @returns {void} 无返回值。
+   */
+  function manageTools(): void {
+    navigate("settings", "tools");
+  }
+
+  const shortcut = useSearchShortcut(toggle, alternateSearch);
 
   return (
     <aside
@@ -74,39 +87,6 @@ export default function Sidebar(props: ISidebarProps): React.JSX.Element {
       <Brand onHome={home ? () => {
         navigate(home);
       } : undefined} />
-
-      <button
-        type="button"
-        className={styles.all}
-        aria-label={t("common:allTools")}
-        data-tip={t("common:allTools2", {
-          value1: String(label)
-        })}
-        aria-haspopup="dialog"
-        aria-expanded={expanded}
-        aria-controls={expanded ? "tool-library" : undefined}
-        aria-current={allCurrent ? "location" : undefined}
-        aria-keyshortcuts={keys}
-        onClick={toggle}>
-        <LayoutGrid
-          size={21}
-          strokeWidth={1.8}
-          aria-hidden />
-
-        <span className={styles.shortName}>
-          {t("common:all")}
-        </span>
-
-        <span className={styles.name}>
-          {t("common:allTools")}
-        </span>
-      </button>
-
-      <span className={styles.divider}>
-        <span className={styles.name}>
-          {t("common:myFavorites")}
-        </span>
-      </span>
 
       <nav
         aria-label={t("common:favoriteTools")}
@@ -146,9 +126,10 @@ export default function Sidebar(props: ISidebarProps): React.JSX.Element {
             className={styles.add}
             aria-label={t("common:addFavorite")}
             data-tip={t("common:addFavorite")}
-            aria-haspopup="dialog"
-            aria-expanded={expanded}
-            onClick={toggle}>
+            aria-haspopup={home ? "dialog" : undefined}
+            aria-expanded={home ? expanded : undefined}
+            aria-controls={home && expanded ? "tool-library" : undefined}
+            onClick={home ? toggle : manageTools}>
             <Plus
               size={19}
               aria-hidden />
@@ -161,6 +142,10 @@ export default function Sidebar(props: ISidebarProps): React.JSX.Element {
       </nav>
 
       <SidebarFooter
+        shortcut={shortcut}
+        searchCurrent={searchCurrent}
+        expanded={expanded}
+        toggle={toggle}
         update={update}
         current={page === "settings"}
         open={() => {
@@ -172,12 +157,10 @@ export default function Sidebar(props: ISidebarProps): React.JSX.Element {
           visible={visible}
           favorites={favorites}
           page={page}
-          shortcut={label}
+          shortcut={shortcut.label}
           change={change}
           select={navigate}
-          settings={() => {
-            navigate("settings", "tools");
-          }}
+          settings={manageTools}
           close={toggle}
           error={error} />
       )}

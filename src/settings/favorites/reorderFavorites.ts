@@ -1,3 +1,6 @@
+/**
+ * 在保留停用工具位置的前提下调整收藏顺序。
+ */
 import type {
   TToolId
 } from "@/shared/contracts/tools";

@@ -1,3 +1,4 @@
+/* 工具搜索分类导航，分隔汇总入口和各工具分类。 */
 .categories {
   display: flex;
   flex-direction: column;
@@ -17,15 +18,16 @@
   min-height: 40px;
   font-size: 13px;
   font-weight: 500;
+  text-align: left;
   gap: 8px;
 }
 
-.categories button:nth-child(2) {
+.categories button:first-child {
   position: relative;
   margin-bottom: 18px;
 }
 
-.categories button:nth-child(2)::after {
+.categories button:first-child::after {
   content: "";
   position: absolute;
   inset: auto 8px -12px;
@@ -33,13 +35,7 @@
   height: 1px;
 }
 
-.categories button:last-child {
-  margin-top: auto;
-  color: var(--muted);
-}
-
-.categories button span,
-.categories button svg + svg {
+.categories button span {
   margin-left: auto;
   font-size: 12px;
   color: var(--muted);

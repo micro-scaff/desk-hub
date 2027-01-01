@@ -1,3 +1,6 @@
+/**
+ * 协调主窗口的侧栏、工具工作区、设置和引导。
+ */
 import {
   lazy,
   Suspense,
@@ -16,6 +19,9 @@ import useHomePresentation from "@/app/onboarding/renderer/useHomePresentation";
 import type {
   IUpdateInfo
 } from "@/app/main/updater";
+import {
+  useFavorites
+} from "@/settings/favorites";
 import type {
   ISettings
 } from "@/settings/schema";
@@ -31,16 +37,8 @@ import {
 } from "../../hooks/useToolNavigation";
 import styles from "./App.module.css";
 
-const FolderSetting = lazy(() => {
-  return import("@/modules/screen-recorder/components/FolderSetting");
-});
-
-const AudioPanel = lazy(() => {
-  return import("@/modules/screen-recorder/components/AudioSettings");
-});
-
-const Preferences = lazy(() => {
-  return import("@/settings");
+const AppSettings = lazy(() => {
+  return import("./AppSettings");
 });
 
 /**
@@ -54,9 +52,13 @@ export default function App(props: { prefs: ISettings }): React.JSX.Element {
     prefs
   } = props;
 
+  const favoriteState = useFavorites(prefs.favorites);
+
+  const navigation = useToolNavigation(prefs.enabled);
+
   const {
-    page, settings, backTarget, opened, visible, image, navigate, extract, expanded, setExpanded
-  } = useToolNavigation(prefs.enabled);
+    page, opened, visible, image, navigate, extract, expanded, setExpanded
+  } = navigation;
 
   const [
     release,
@@ -101,7 +103,7 @@ export default function App(props: { prefs: ISettings }): React.JSX.Element {
       data-mac={window.deskHub.mac}>
       <Sidebar
         update={Boolean(release?.latest)}
-        prefs={prefs}
+        favoriteState={favoriteState}
         expanded={expanded}
         setExpanded={setExpanded}
         alternateSearch={shortcuts.alternateSearch}
@@ -140,21 +142,12 @@ export default function App(props: { prefs: ISettings }): React.JSX.Element {
 
         {page === "settings" && (
           <Suspense fallback={loading}>
-            <Preferences
-              key={settings?.revision}
-              initialSection={settings?.section}
-              audioPanel={<AudioPanel />}
-              folderSetting={<FolderSetting />}
+            <AppSettings
+              navigation={navigation}
+              favoriteState={favoriteState}
               release={release}
               prefs={prefs}
-              onReplayGuide={replayGuide}
-              onBack={
-                backTarget
-                  ? () => {
-                    navigate(backTarget);
-                  }
-                  : undefined
-              } />
+              onReplayGuide={replayGuide} />
           </Suspense>
         )}
       </main>

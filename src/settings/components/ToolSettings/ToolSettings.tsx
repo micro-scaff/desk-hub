@@ -1,3 +1,6 @@
+/**
+ * 汇总全部工具、收藏顺序和已停用工具，提供分类搜索与管理操作。
+ */
 import {
   useRef,
   useState
@@ -9,35 +12,36 @@ import {
   Search
 } from "lucide-react";
 
-import groupLabel from "@/i18/groupLabel";
 import t from "@/i18";
 import {
-  filterTools
+  Segments
+} from "@/shared/components";
+import {
+  toolIds
 } from "@/shared/contracts/tools";
 
-import type {
-  ISettings
-} from "../../schema";
-import settings from "../../Settings.module.css";
+import {
+  useFavoriteActions
+} from "../../favorites";
+import type IToolSettingsProps from "./IToolSettingsProps";
+import ToolList from "./ToolList";
+import toolSections from "./toolSections";
 import styles from "./ToolSettings.module.css";
 
-interface IToolSettingsProps {
-  enabled: ISettings["enabled"];
-  busy: boolean;
-  onChange: (value: Pick<ISettings, "enabled">) => Promise<boolean>;
-}
-
 /**
- * 按分类展示工具，支持搜索和切换启用状态。
- * @param props 工具可用性配置。
- * @param props.enabled 已启用的工具标识列表。
- * @param props.busy 是否正在保存设置。
- * @param props.onChange 提交工具启用状态变更的回调。
+ * 按视图筛选工具，星标与排序共用侧栏的保存通道，启停使用全局设置。
+ * @param props 工具可用性、导航、收藏和保存回调。
  * @returns 工具管理面板。
  */
-export default function ToolSettings({
-  enabled, busy, onChange
-}: IToolSettingsProps): React.JSX.Element {
+export default function ToolSettings(props: IToolSettingsProps): React.JSX.Element {
+  const {
+    visible, favoriteState
+  } = props.tools;
+
+  const {
+    favorites, change, error
+  } = favoriteState;
+
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [
@@ -45,18 +49,46 @@ export default function ToolSettings({
     setSearch
   ] = useState("");
 
+  const [
+    view,
+    setView
+  ] = useState<Parameters<typeof toolSections>[0]>("all");
+
+  const {
+    edit, undo, reset, feedback
+  } = useFavoriteActions(favorites, visible, change, error);
+
   const query = search.trim();
 
-  const groups = filterTools(query);
+  const groups = toolSections(view, query, props.enabled, favorites);
 
   const matches = groups.flatMap(group => {
     return group.ids;
   });
 
   const count = matches.filter(id => {
-    return enabled[id];
+    return props.enabled[id];
   }).length;
 
+  const options = [
+    {
+      label: t("common:allTools"),
+      value: "all"
+    },
+    {
+      label: t("common:favorites"),
+      value: "favorites"
+    },
+    {
+      label: t("common:disabledTools"),
+      value: "disabled"
+    }
+  ] as const;
+
+  /**
+   * 清空当前关键词并将输入焦点还给搜索框。
+   * @returns {void} 无返回值。
+   */
   function clearSearch(): void {
     setSearch("");
     inputRef.current?.focus();
@@ -77,11 +109,11 @@ export default function ToolSettings({
           role="status"
           aria-atomic="true">
           {query ? t("common:matchesEnabled", {
-            value1: String(matches.length),
-            value2: String(count)
+            value1: matches.length,
+            value2: count
           }) : t("common:enabled", {
-            value1: String(count),
-            value2: String(matches.length)
+            value1: visible.length,
+            value2: toolIds.length
           })}
         </span>
 
@@ -98,6 +130,7 @@ export default function ToolSettings({
             placeholder={t("common:searchToolsOrCategories")}
             onChange={event => {
               setSearch(event.target.value);
+              reset();
             }}
             onKeyDown={event => {
               if (event.key !== "Escape" || !search || event.nativeEvent.isComposing) {
@@ -110,7 +143,35 @@ export default function ToolSettings({
         </label>
       </div>
 
-      {!Object.values(enabled).some(Boolean) && (
+      <div className={styles.filters}>
+        <Segments
+          className={styles.views}
+          label={t("common:toolFilter")}
+          hideLabel
+          value={view}
+          options={options}
+          onChange={next => {
+            setView(next);
+            reset();
+          }} />
+
+        <span role="status">
+          {feedback?.message ?? (groups.some(group => {
+            return group.sortable;
+          }) && t("common:dragToolsOrUseTheArrowsToReorder"))}
+        </span>
+
+        {feedback?.previous && (
+          <button onClick={() => {
+            undo();
+            inputRef.current?.focus();
+          }}>
+            {t("common:undo")}
+          </button>
+        )}
+      </div>
+
+      {visible.length === 0 && (
         <p className={styles.notice}>
           <CircleAlert
             size={16}
@@ -120,71 +181,20 @@ export default function ToolSettings({
         </p>
       )}
 
-      <div
-        key={query}
-        className={settings.group}>
-        {groups.length === 0 && (
-          <div className={styles.empty}>
-            <span>
-              {t("common:noMatchingToolsFound2")}
-            </span>
+      <ToolList
+        key={view + query}
+        {...props}
+        view={view}
+        groups={groups}
+        searching={Boolean(query)}
+        edit={edit}
+        browse={() => {
+          if (!query) {
+            setView("all");
+          }
 
-            <button onClick={clearSearch}>
-              {t("common:clearSearch2")}
-            </button>
-          </div>
-        )}
-
-        {groups.map(({
-          label, ids
-        }) => {
-          const active = ids.filter(id => {
-            return enabled[id];
-          }).length;
-
-          return (
-            <div
-              key={label}
-              className={styles.section}>
-              <h3>
-                {groupLabel(label)}
-
-                <span>
-                  {`${active} / ${ids.length}`}
-                </span>
-              </h3>
-
-              {ids.map(id => {
-                return (
-                  <label
-                    key={id}
-                    className={styles.option}>
-                    {t(`tools:${id}`)}
-
-                    <input
-                      type="checkbox"
-                      role="switch"
-                      aria-disabled={busy}
-                      checked={enabled[id]}
-                      onChange={event => {
-                        if (busy) {
-                          return;
-                        }
-
-                        return onChange({
-                          enabled: {
-                            ...enabled,
-                            [id]: event.currentTarget.checked
-                          }
-                        });
-                      }} />
-                  </label>
-                );
-              })}
-            </div>
-          );
-        })}
-      </div>
+          clearSearch();
+        }} />
     </section>
   );
 }
