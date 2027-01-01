@@ -1,3 +1,6 @@
+/**
+ * 录屏悬浮控制条，显示录制状态并提供录制操作。
+ */
 import {
   useEffect,
   useState
@@ -27,7 +30,7 @@ import styles from "./controls.module.css";
 const api = window.deskHub.recorder;
 
 /**
- * 悬浮录制控制条，展示两路音量和实时字幕。
+ * 展示已录时长、文件大小、两路音量和实时字幕。
  * @returns 独立透明窗口中的控制条。
  */
 export default function Bar(): React.JSX.Element | null {
@@ -47,7 +50,7 @@ export default function Bar(): React.JSX.Element | null {
   }
 
   const {
-    paused, seconds, mic, system, remaining, bytes, notice, subtitle
+    paused, seconds, mic, system, bytes, notice, subtitle
   } = state;
 
   const actions:[TAction, typeof Pause, string][] = [
@@ -98,11 +101,7 @@ export default function Bar(): React.JSX.Element | null {
           </strong>
 
           <small>
-            {(bytes / 1_048_576).toFixed(1)}
-            {" "}
-MB
-            {" "}
-            {remaining > 0 && ` · ${ message("remaining") } ${ time(remaining)}`}
+            {`${(bytes / 1_048_576).toFixed(1)} MB`}
           </small>
         </div>
 

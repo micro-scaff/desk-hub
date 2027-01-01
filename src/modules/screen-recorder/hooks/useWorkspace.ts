@@ -1,3 +1,6 @@
+/**
+ * 管理录制工作区、回放和编辑器之间的状态切换。
+ */
 import {
   useEffect,
   useLayoutEffect,
@@ -70,7 +73,7 @@ setNotice: (value:string)=>void;
     setNotice
   ] = useState("");
 
-  const record = useRecording((next, test, automatic) => {
+  const record = useRecording((next, test, automatic, reason) => {
     if(test) {
       setTrial(next);
       setReviewing(true);
@@ -79,6 +82,7 @@ setNotice: (value:string)=>void;
     }
 
     setTrial(undefined);
+    setNotice(reason ?? "");
 
     if(!automatic) {
       setItem(next);
@@ -98,7 +102,7 @@ setNotice: (value:string)=>void;
       };
       await api.saveDraft(next.id, next.draft);
     }).catch(error => {
-      setNotice(String(error));
+      setNotice(reason ? `${reason} ${String(error)}` : String(error));
     }).finally(() => {
       setBusy(false);
       setItem(next);

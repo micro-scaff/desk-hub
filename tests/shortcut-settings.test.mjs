@@ -1,9 +1,11 @@
+/**
+ * 验证截图与刷新快捷键的注册、冲突处理和跨平台设置迁移。
+ */
 /* eslint-disable no-await-in-loop -- 逐项读写工作簿，限制内存占用并按顺序验证存档。 */
 import assert from "node:assert/strict";
 import {
   mkdtempSync,
-  rmSync,
-  writeFileSync
+  rmSync
 } from "node:fs";
 import {
   registerHooks
@@ -26,7 +28,8 @@ import {
   parseSettings
 } from "@/settings/schema";
 
-test("只为截图注册全局键，刷新键保存后同步给浮层，冲突和写盘失败不影响原按键", async t => {
+test("Windows 默认只注册 Alt + F1，刷新键保存后同步给浮层，冲突和写盘失败不影响原按键", async t => {
+  t.mock.property(process, "platform", "win32");
   const root = mkdtempSync(join(tmpdir(), "deskhub-shortcut-"));
 
   t.after(() => {
@@ -35,11 +38,6 @@ test("只为截图注册全局键，刷新键保存后同步给浮层，冲突�
       force: true
     });
   });
-
-  // 此测试只模拟 Electron 全局快捷键，使用已有的普通组合键设置。
-  writeFileSync(join(root, "settings.json"), JSON.stringify({
-    shortcut: "Alt+Shift+S"
-  }));
 
   // 仅模拟 Electron 的键盘和窗口接口，使用真实设置服务及临时目录内的存档。
   const fake = `data:text/javascript,${encodeURIComponent(`
@@ -94,7 +92,7 @@ test("只为截图注册全局键，刷新键保存后同步给浮层，冲突�
 
   const service = registerSettings(capture, changed, t.mock.fn());
 
-  const initial = "Alt+Shift+S";
+  const initial = "Alt+F1";
 
   function save(shortcut, refreshShortcut = service.getSettings().refreshShortcut) {
     return handlers["settings:save"]({}, {
@@ -112,6 +110,9 @@ test("只为截图注册全局键，刷新键保存后同步给浮层，冲突�
   }
 
   check(initial);
+  assert.equal(register.mock.callCount(), 1);
+  assert.equal(active.has("F1"), false);
+  assert.equal(active.has("Alt+1"), false);
   assert.throws(() => {
     save("F2");
   }, /快捷键已被占用/);
@@ -184,6 +185,22 @@ test("只为截图注册全局键，刷新键保存后同步给浮层，冲突�
   active.get("F2")();
   assert.equal(restarted.mock.callCount(), 1);
   assert.equal(capture.mock.callCount(), 1);
+  app.emit("will-quit");
+
+  // 模拟另一份全新配置遇到系统热键冲突，不能退回单按 F1。
+  app.getPath = () => {
+    return join(root, "fresh");
+  };
+
+  blocked.add(initial);
+  register.mock.resetCalls();
+  const unavailable = registerSettings(t.mock.fn(), t.mock.fn(), t.mock.fn());
+
+  assert.equal(unavailable.getSettings().shortcut, initial);
+  assert.equal(handlers["shortcut:available"](), false);
+  assert.equal(active.size, 0);
+  assert.equal(register.mock.callCount(), 1);
+  assert.equal(register.mock.calls[0].arguments[0], initial);
 });
 test("刷新默认 F5，旧存档已将 F5 用于全局截图时避让，异常设置不覆盖截图键", () => {
   for (const mac of [

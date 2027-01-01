@@ -1,5 +1,11 @@
+/**
+ * 验证录制准备、字幕处理和磁盘空间保护。
+ */
 import assert from "node:assert/strict";
 import test from "node:test";
+import {
+  setImmediate
+} from "node:timers/promises";
 
 import config from "@/modules/screen-recorder/utils/setup/config";
 import live from "@/modules/screen-recorder/services/live";
@@ -155,6 +161,61 @@ test("离线实时字幕合并采样，按原片时长保留最后不足一段�
   assert.equal(client.current(), "测试");
 });
 
+test("可用空间等于 10 GiB 时允许录制，低于下限时只自动停止一次", async t => {
+  t.mock.timers.enable({
+    apis: [
+      "Date"
+    ]
+  });
+  t.after(() => {
+    delete globalThis.window;
+  });
+  const limit = 10 * 1024 ** 3;
+
+  let free = limit;
+
+  const warn = t.mock.fn();
+
+  const end = t.mock.fn();
+
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: {
+      deskHub: {
+        recorder: {
+          space: async () => {
+            return free;
+          }
+        }
+      }
+    }
+  });
+  const monitor = spaceMonitor(warn, end);
+
+  await monitor.check();
+  monitor.refresh();
+  await setImmediate();
+  assert.equal(end.mock.callCount(), 0);
+  free = -1;
+  t.mock.timers.tick(5000);
+  monitor.refresh();
+  await setImmediate();
+  assert.equal(end.mock.callCount(), 0);
+  assert.equal(warn.mock.callCount(), 0);
+  free = limit - 1;
+  t.mock.timers.tick(5000);
+  monitor.refresh();
+  await setImmediate();
+  assert.equal(end.mock.callCount(), 1);
+  assert.match(warn.mock.calls[0].arguments[0], /10 GiB.*自动停止/u);
+  assert.equal(end.mock.calls[0].arguments[0], warn.mock.calls[0].arguments[0]);
+  t.mock.timers.tick(5000);
+  monitor.refresh();
+  await setImmediate();
+  assert.equal(end.mock.callCount(), 1);
+  assert.equal(warn.mock.callCount(), 1);
+});
+
 test("低磁盘空间阻止新录制，旧录制的迟到查询不会停止下一次录制", async t => {
   t.after(() => {
     delete globalThis.window;
@@ -171,7 +232,7 @@ test("低磁盘空间阻止新录制，旧录制的迟到查询不会停止下�
           space: async () => {
             count++;
 
-            return count === 1 ? 1 : pending.promise;
+            return count === 1 ? 10 * 1024 ** 3 - 1 : pending.promise;
           }
         }
       }
@@ -179,7 +240,7 @@ test("低磁盘空间阻止新录制，旧录制的迟到查询不会停止下�
   });
   const monitor = spaceMonitor(assert.fail, assert.fail);
 
-  await assert.rejects(monitor.check(), /磁盘空间/u);
+  await assert.rejects(monitor.check(), /磁盘空间.*10 GiB/u);
   monitor.refresh();
   monitor.stop();
   pending.resolve(1);

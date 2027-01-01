@@ -1,7 +1,11 @@
+/**
+ * 验证截图快捷键的物理按键识别、平台校验及兼容性。
+ */
 import assert from "node:assert/strict";
 import test from "node:test";
 
 import keyCombination from "@/settings/schema/keyCombination";
+import normalizeRefreshShortcut from "@/settings/schema/normalizeRefreshShortcut";
 import {
   normalizeShortcut,
   parseSettings
@@ -35,7 +39,44 @@ test("数字行 Fn+2、普通 2、功能键 F2 和小键盘 2 各自独立", () 
   assert.equal(keyCombination(digit, false, true), undefined);
 });
 
-test("Mac 录制 F1～F24 时忽略切换功能键行的 Fn，保留其他修饰键", () => {
+test("Windows 录制截图时区分 Alt + F1、单按 F1 和数字行 Alt + 1", () => {
+  const alt = {
+    altKey: true
+  };
+
+  assert.equal(keyCombination(press("F1", "F1", alt), false, false), "Alt+F1");
+  assert.equal(keyCombination(press("Unidentified", "F1", alt), false, false), "Alt+F1");
+  assert.equal(keyCombination(press("F1", "F1"), false, false), "F1");
+  assert.equal(keyCombination(press("Digit1", "1", alt), false, false), "Alt+1");
+  assert.equal(normalizeShortcut("Alt+F1", false), "Alt+F1");
+});
+
+test("Mac 录制截图时只有实体 Fn 配合 F1 才能生成默认组合", () => {
+  const f1 = press("F1", "F1");
+
+  const held = () => {
+    return true;
+  };
+
+  const released = () => {
+    return false;
+  };
+
+  assert.equal(keyCombination(f1, true, true, released), "F1");
+  assert.equal(keyCombination(f1, true, false, held), "Fn+F1");
+  assert.equal(keyCombination(press("Unidentified", "F1"), true, true, held), "Fn+F1");
+  assert.equal(keyCombination(press("Digit1", "1"), true, true, held), "Fn+1");
+  assert.equal(keyCombination(f1, false, false, held), "F1");
+  assert.equal(keyCombination(press("F1", "F1", {
+    shiftKey: true
+  }), true, true, held), "Shift+F1");
+  assert.equal(normalizeShortcut("Fn+F1", true), "Fn+F1");
+  assert.equal(normalizeShortcut("Fn+F1", false), undefined);
+  assert.equal(normalizeRefreshShortcut("Fn+F1", true), undefined);
+  assert.equal(normalizeRefreshShortcut("F1", true), "F1");
+});
+
+test("Mac 录制 F1～F24 时忽略系统附带的 Fn 标记，保留其他修饰键", () => {
   const readFn = () => {
     assert.fail("功能键不应查询原生 Fn 状态");
   };
@@ -52,7 +93,11 @@ test("Mac 录制 F1～F24 时忽略切换功能键行的 Fn，保留其他修饰
       altKey: true,
       shiftKey: true
     }), true, readFn), `Command+Control+Alt+Shift+${key}`);
-    assert.equal(normalizeShortcut(`Fn+${key}`, true), undefined);
+
+    if (index !== 1) {
+      assert.equal(keyCombination(press(key, key), true, readFn, readFn), key);
+      assert.equal(normalizeShortcut(`Fn+${key}`, true), undefined);
+    }
   }
 });
 
@@ -118,6 +163,9 @@ test("不支持的 Fn 组合、重复修饰键和非法主键均被拒绝", () =
   for (const invalid of [
     "Fn",
     "Fn+",
+    "Fn+Shift+F1",
+    "Command+Fn+F1",
+    "Fn+Fn+F1",
     "Fn+F2",
     "Fn+num2",
     "Fn+Fn+2",

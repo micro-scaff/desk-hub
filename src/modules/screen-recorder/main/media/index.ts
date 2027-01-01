@@ -1,3 +1,6 @@
+/**
+ * 注册录制素材、存储和转写服务的主进程接口。
+ */
 import {
   app
 } from "electron";
@@ -13,7 +16,6 @@ import type {
   IMedia
 } from "../../types";
 import guardExit from "../guardExit";
-import availableSpace from "./availableSpace";
 import preferences from "./preferences";
 import recordingStore from "./recordingStore";
 import registerPlayback from "./registerPlayback";
@@ -71,9 +73,6 @@ export default function registerMedia(main: BrowserWindow): void {
       }finally{
         guard.end();
       }
-    },
-    async space() {
-      return availableSpace(await preferred());
     },
     async transcribe(id, track) {
       const {

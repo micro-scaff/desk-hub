@@ -1,3 +1,6 @@
+/**
+ * 生成各平台的应用默认设置与截图刷新备用键。
+ */
 import {
   defaultAppearance
 } from "@/theme/defaults";
@@ -22,7 +25,7 @@ function defaultSettings(mac: boolean): ISettings {
     },
     autoCheckUpdates: true,
     closeToTray: true,
-    shortcut: mac ? "Fn+1" : "Alt+1",
+    shortcut: mac ? "Fn+F1" : "Alt+F1",
     refreshShortcut: defaultSettings.refreshShortcut(),
     favorites: [
       "screenshot",

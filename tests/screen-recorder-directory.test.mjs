@@ -1,3 +1,6 @@
+/**
+ * 验证保存目录设置与当前录制的写入和空间检查保持一致。
+ */
 import assert from "node:assert/strict";
 import {
   readFile,
@@ -36,7 +39,7 @@ const {
 
 loader.deregister();
 
-test("默认路径查询、取消和恢复不会改动字幕资源配置，已开始的录制保持原目录", async () => {
+test("恢复默认目录不改动字幕资源配置，当前录制仍在原目录写入并检查空间", async t => {
   await scratch(async root => {
     const movies = join(root, "Movies");
 
@@ -89,14 +92,18 @@ test("默认路径查询、取消和恢复不会改动字幕资源配置，已�
     const restarted = preferences({}, root, movies);
 
     assert.equal(await restarted.directory(false), custom);
-    const store = recordingStore(root, () => {
+    const preferred = t.mock.fn(() => {
       return restarted.directory(false);
     });
+
+    const store = recordingStore(root, preferred);
 
     const first = await store.methods.begin(false);
 
     assert.equal(await restarted.directory("reset"), original);
     assert.equal(await prefs.directory(false), original);
+    await store.methods.space();
+    assert.equal(preferred.mock.callCount(), 1);
     await store.methods.chunk(first, "video", new Uint8Array([
       1
     ]));
@@ -105,6 +112,8 @@ test("默认路径查询、取消和恢复不会改动字幕资源配置，已�
       audioOnly: false
     });
     await store.methods.remove(first);
+    await store.methods.space();
+    assert.equal(preferred.mock.callCount(), 2);
     const second = await store.methods.begin(true);
 
     await store.methods.chunk(second, "video", new Uint8Array([

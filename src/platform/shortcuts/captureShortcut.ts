@@ -1,3 +1,6 @@
+/**
+ * 管理 Electron 全局截图快捷键与 macOS 原生 Fn 热键的注册和释放。
+ */
 import {
   globalShortcut
 } from "electron";
@@ -12,7 +15,7 @@ import {
 interface IMacFn {
   register: (shortcut: string, callback: () => void) => number;
   unregister: (id: number) => void;
-  fnPressed: () => boolean;
+  fnPressed: (physicalOnly: boolean) => boolean;
 }
 
 function bindings(): IMacFn {
@@ -86,11 +89,12 @@ const captureShortcut = {
 
   /**
    * 向原生模块查询 Fn 键状态。
+   * @param physicalOnly 是否忽略系统附加的 Fn 标记，仅检查实体键。
    * @returns Fn 是否按下，无法读取时返回 false。
    */
-  fnPressed(): boolean {
+  fnPressed(physicalOnly = false): boolean {
     try {
-      return bindings().fnPressed();
+      return bindings().fnPressed(physicalOnly);
     } catch (error) {
       console.warn(error);
 

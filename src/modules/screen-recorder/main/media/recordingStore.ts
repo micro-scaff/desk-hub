@@ -1,3 +1,6 @@
+/**
+ * 管理录制目录、分轨写入和历史记录。
+ */
 import {
   appendFile,
   lstat,
@@ -11,6 +14,7 @@ import {
   dirname
 } from "node:path";
 
+import availableSpace from "./availableSpace";
 import beginEntry from "./beginEntry";
 import type {
   TTrack,
@@ -22,7 +26,7 @@ import createIndex from "./createIndex";
 import trackPath from "./trackPath";
 import finalize from "./finalize";
 
-type TMethods = Pick<IMedia, "begin" | "chunk" | "finish" | "history" | "remove" | "saveDraft">;
+type TMethods = Pick<IMedia, "space" | "begin" | "chunk" | "finish" | "history" | "remove" | "saveDraft">;
 type TStore = Pick<ReturnType<typeof createIndex>, "file" | "get"> & {
   methods: TMethods;
   abandon: () => void;
@@ -48,6 +52,14 @@ export default function recordingStore(root: string, preferred: () => Promise<st
   } = createIndex(root, active);
 
   const methods: TMethods = {
+
+    /**
+     * 录制中始终检查实际写入的磁盘，修改保存位置仅影响后续录制。
+     * @returns 可用字节数，无法查询时返回负数。
+     */
+    async space() {
+      return availableSpace(active.values().next().value?.directory ?? await preferred());
+    },
     begin(audioOnly) {
       return serialize("begin", async () => {
         if (active.size > 0) {
@@ -56,14 +68,10 @@ export default function recordingStore(root: string, preferred: () => Promise<st
 
         const entry = await beginEntry(root, await preferred(), audioOnly);
 
-        const {
-          id
-        } = entry;
-
         await save(entry);
-        active.set(id, entry);
+        active.set(entry.id, entry);
 
-        return id;
+        return entry.id;
       });
     },
     chunk(id, track, bytes) {
@@ -186,8 +194,6 @@ export default function recordingStore(root: string, preferred: () => Promise<st
     methods,
     file,
     get,
-    abandon: () => {
-      return active.clear();
-    }
+    abandon: active.clear.bind(active)
   };
 }

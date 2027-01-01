@@ -1,3 +1,6 @@
+/**
+ * 创建应用主窗口，管理关闭行为和快捷键录制时的 Fn 状态查询。
+ */
 import {
   app,
   BrowserWindow,
@@ -50,8 +53,8 @@ export default function createMainWindow(shouldHide: () => boolean): BrowserWind
   });
 
   if (mac) {
-    main.webContents.ipc.on("shortcut:fn", event => {
-      event.returnValue = main.isFocused() && captureShortcut.fnPressed();
+    main.webContents.ipc.on("shortcut:fn", (event, physicalOnly: unknown) => {
+      event.returnValue = main.isFocused() && captureShortcut.fnPressed(physicalOnly === true);
     });
   } else {
     Menu.setApplicationMenu(null);

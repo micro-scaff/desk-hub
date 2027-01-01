@@ -1,3 +1,6 @@
+/**
+ * 管理录制任务的启动、停止与保存状态。
+ */
 import {
   useCallback,
   useRef,
@@ -21,10 +24,10 @@ const api = window.deskHub.recorder;
 
 /**
  * 协调预约、试录、录制和收尾，切换工具时保留会话并在组件卸载时释放设备。
- * @param open 成功后交给编辑器或试听区。
+ * @param open 将录制结果和可选的自动停止原因交给编辑器或试听区。
  * @returns 录制状态和操作方法。
  */
-export default function useRecording(open:(item:IRecording, trial:boolean, automatic:boolean)=>void):IFlow {
+export default function useRecording(open:(item:IRecording, trial:boolean, automatic:boolean, reason?: string)=>void):IFlow {
   const jobRef = useRef<TJob | undefined>(undefined);
 
   const pendingRef = useRef<AbortController | undefined>(undefined);
@@ -60,7 +63,12 @@ export default function useRecording(open:(item:IRecording, trial:boolean, autom
     setFailure(value instanceof Error ? value.message : String(value));
   }, []);
 
-  async function stop():Promise<void> {
+  /**
+   * 结束当前任务并等待最后一个分块写入。
+   * @param reason 自动停止时需要在编辑器保留的提示。
+   * @returns 保存并释放设备后完成。
+   */
+  async function stop(reason?: string): Promise<void> {
     if(pendingRef.current) {
       pendingRef.current.abort();
 
@@ -78,7 +86,7 @@ export default function useRecording(open:(item:IRecording, trial:boolean, autom
       const item = await jobRef.current.close();
 
       if(item) {
-        open(item, intentRef.current.test, intentRef.current.automatic);
+        open(item, intentRef.current.test, intentRef.current.automatic, reason);
       }
     }catch(error) {
       warn(error);
@@ -142,9 +150,7 @@ export default function useRecording(open:(item:IRecording, trial:boolean, autom
       setPhase(message("opening"));
       const recording = await capture(settings, {
         warn,
-        end: () => {
-          void stop();
-        },
+        end: stop,
         status: setStatus
       });
 

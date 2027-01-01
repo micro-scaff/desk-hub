@@ -1,14 +1,18 @@
-// Electron 的 accelerator 不识别 Fn。这里只注册明确的系统热键，不监听全局键盘输入。
+/**
+ * 为 Electron 注册 macOS 的 Fn 组合热键，仅在录制或命中时读取按键状态。
+ */
 #define NAPI_VERSION 8
 #include <node_api.h>
 #include <Carbon/Carbon.h>
 #include <ApplicationServices/ApplicationServices.h>
+#include <stdbool.h>
 #include <string.h>
 
 typedef struct {
     EventHotKeyRef ref;
     UInt32 id;
     napi_threadsafe_function notify;
+    UInt32 code;
 } Binding;
 
 // 保存设置时先试注册新键，写盘成功后才释放旧键。
@@ -17,7 +21,17 @@ static UInt32 nextId = 0;
 static EventHandlerRef handler;
 static const OSType signature = 'DsFn';
 
-static int keyCode(char key) {
+/**
+ * 映射 Fn 组合的主键，功能键只接受完整的 Fn + F1 组合。
+ * @param combo 待注册的快捷键。
+ * @returns macOS 虚拟键码，不支持的组合返回 -1。
+ */
+static int keyCode(const char *combo) {
+    if (strncmp(combo, "Fn+", 3)) return -1;
+    if (strcmp(combo, "Fn+F1") == 0) return kVK_F1;
+    const char *key = strrchr(combo, '+') + 1;
+    if (strlen(key) != 1) return -1;
+
     static const char keys[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789`-=[]\\;',./";
     static const UInt32 codes[] = {
         kVK_ANSI_A, kVK_ANSI_B, kVK_ANSI_C, kVK_ANSI_D, kVK_ANSI_E, kVK_ANSI_F,
@@ -31,10 +45,25 @@ static int keyCode(char key) {
         kVK_ANSI_Quote, kVK_ANSI_Comma, kVK_ANSI_Period, kVK_ANSI_Slash
     };
     _Static_assert(sizeof(keys) - 1 == sizeof(codes) / sizeof(codes[0]), "key map");
-    const char *match = strchr(keys, key);
-    return key && match ? (int)codes[match - keys] : -1;
+    const char *match = strchr(keys, *key);
+    return match ? (int)codes[match - keys] : -1;
 }
 
+/**
+ * 功能键事件本身可能带有 Fn 标记，单独查询键盘的 Fn 键码。
+ * @returns 实体 Fn 是否按下。
+ */
+static bool physicalFnDown(void) {
+    return CGEventSourceKeyState(kCGEventSourceStateHIDSystemState, kVK_Function);
+}
+
+/**
+ * 仅在注册项匹配且满足实体键条件时通知 Electron。
+ * @param call Carbon 事件调用链。
+ * @param event 系统热键按下事件。
+ * @param context 注册处理器时传入的上下文。
+ * @returns 已通知时返回 noErr，否则交由后续处理器处理。
+ */
 static OSStatus pressed(EventHandlerCallRef call, EventRef event, void *context) {
     EventHotKeyID hotkey;
     if (GetEventParameter(event, kEventParamDirectObject, typeEventHotKeyID, NULL,
@@ -43,6 +72,7 @@ static OSStatus pressed(EventHandlerCallRef call, EventRef event, void *context)
     }
     for (int i = 0; i < 2; i++) {
         if (slots[i].ref && slots[i].id == hotkey.id) {
+            if (slots[i].code == kVK_F1 && !physicalFnDown()) return eventNotHandledErr;
             napi_call_threadsafe_function(slots[i].notify, NULL, napi_tsfn_nonblocking);
             return noErr;
         }
@@ -57,6 +87,12 @@ static void release(Binding *slot) {
     *slot = (Binding){0};
 }
 
+/**
+ * 注册 Fn 热键，功能键只接受不带其他修饰键的 Fn + F1。
+ * @param env Node 原生模块环境。
+ * @param info 快捷键字符串与触发回调。
+ * @returns 注册标识，注册失败时返回零。
+ */
 static napi_value bindKey(napi_env env, napi_callback_info info) {
     napi_value args[2], result, name;
     size_t count = 2, length;
@@ -64,11 +100,9 @@ static napi_value bindKey(napi_env env, napi_callback_info info) {
     napi_get_cb_info(env, info, &count, args, NULL, NULL);
     napi_create_uint32(env, 0, &result);
     if (count != 2 || napi_get_value_string_utf8(env, args[0], combo, sizeof(combo), &length)
-        || length >= sizeof(combo) - 1 || strncmp(combo, "Fn+", 3)) return result;
+        || length >= sizeof(combo) - 1 || strlen(combo) != length) return result;
 
-    const char *key = strrchr(combo, '+') + 1;
-    if (strlen(key) != 1) return result;
-    int code = keyCode(*key);
+    int code = keyCode(combo);
     if (code < 0) return result;
 
     // Fn 在第 17 位，不能截断为传统的 UInt16 修饰键字段。
@@ -97,7 +131,7 @@ static napi_value bindKey(napi_env env, napi_callback_info info) {
         return result;
     }
     napi_unref_threadsafe_function(env, notify);
-    *slot = (Binding){ref, hotkey.id, notify};
+    *slot = (Binding){ref, hotkey.id, notify, (UInt32)code};
     napi_create_uint32(env, hotkey.id, &result);
     return result;
 }
@@ -113,11 +147,21 @@ static napi_value unbindKey(napi_env env, napi_callback_info info) {
     return NULL;
 }
 
-// 只在设置页录制主键时读取当前 Fn 状态，补足 Chromium 未转发的修饰键。
+/**
+ * 录制 F1 时只读实体 Fn，普通按键沿用会话修饰键状态。
+ * @param env Node 原生模块环境。
+ * @param info 可选的布尔参数，传入 true 时查询实体 Fn。
+ * @returns 对应的 Fn 状态。
+ */
 static napi_value fnPressed(napi_env env, napi_callback_info info) {
-    CGEventFlags flags = CGEventSourceFlagsState(kCGEventSourceStateCombinedSessionState);
-    napi_value result;
-    napi_get_boolean(env, (flags & kCGEventFlagMaskSecondaryFn) != 0, &result);
+    napi_value arg, result;
+    size_t count = 1;
+    bool physicalOnly = false;
+    napi_get_cb_info(env, info, &count, &arg, NULL, NULL);
+    if (count) napi_get_value_bool(env, arg, &physicalOnly);
+    const bool down = physicalOnly ? physicalFnDown() :
+        (CGEventSourceFlagsState(kCGEventSourceStateCombinedSessionState) & kCGEventFlagMaskSecondaryFn) != 0;
+    napi_get_boolean(env, down, &result);
     return result;
 }
 

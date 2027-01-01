@@ -1,3 +1,6 @@
+/**
+ * 配置全局截图和浮层刷新快捷键。
+ */
 import {
   useId,
   useRef,
@@ -14,10 +17,8 @@ import t from "@/i18";
 import shortcutLabel from "@/shared/utils/shortcutLabel";
 
 import type IProps from "./IPropsShortcut";
-import {
-  defaultSettings,
-  normalizeShortcut
-} from "../../schema";
+import defaultSettings from "../../schema/defaultSettings";
+import normalizeShortcut from "../../schema/normalizeShortcut";
 import normalizeRefreshShortcut from "../../schema/normalizeRefreshShortcut";
 import settings from "../../Settings.module.css";
 import useShortcutRecorder from "./useShortcutRecorder";
@@ -58,7 +59,13 @@ export default function Shortcut(props: IProps): React.JSX.Element {
     return shortcutLabel(key, mac);
   });
 
-  const tip = t(refresh ? "common:refreshHint" : (mac ? "common:macKeyHint" : "common:keyHint"));
+  const labelParams = {
+    modifier: parts[0],
+    value1: label,
+    value2: parts.join("+")
+  };
+
+  const tip = t(refresh ? "common:refreshHint" : (shortcut === standard ? "common:defaultCaptureHint" : "common:keyHint"), labelParams);
 
   function validate(value: string): string {
     if (value === other) {
@@ -74,6 +81,7 @@ export default function Shortcut(props: IProps): React.JSX.Element {
 
   const recorder = useShortcutRecorder({
     busy,
+    refresh,
     validate,
     accept: next => {
       if (!refresh && needsConfirmation(next)) {
@@ -114,12 +122,7 @@ export default function Shortcut(props: IProps): React.JSX.Element {
         <div className={styles.shortcut}>
           <button
             className={styles.record}
-            aria-label={recorder.recording ? t("common:pressNew", {
-              value1: label
-            }) : t("common:changeCurrently", {
-              value1: label,
-              value2: String(parts.join("+"))
-            })}
+            aria-label={t(recorder.recording ? "common:pressNew" : "common:changeCurrently", labelParams)}
             aria-pressed={recorder.recording}
             aria-describedby={hintId}
             disabled={busy}
@@ -145,9 +148,7 @@ export default function Shortcut(props: IProps): React.JSX.Element {
           <button
             ref={manualRef}
             className={styles.manual}
-            aria-label={t("common:manuallySet", {
-              value1: label
-            })}
+            aria-label={t("common:manuallySet", labelParams)}
             disabled={busy}
             aria-expanded={Boolean(draft)}
             onClick={() => {

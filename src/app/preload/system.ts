@@ -1,3 +1,6 @@
+/**
+ * 向渲染进程提供应用设置、快捷键与更新相关的系统接口。
+ */
 import {
   ipcRenderer
 } from "electron";
@@ -24,10 +27,11 @@ const system = {
 
   /**
    * 在 macOS 上查询主窗口录制快捷键时的 Fn 状态。
+   * @param physicalOnly 是否只读取实体 Fn 状态，默认沿用系统的修饰键标记。
    * @returns 当前是否按下 Fn，其他平台返回 false。
    */
-  fnPressed: (): boolean => {
-    return process.platform === "darwin" && ipcRenderer.sendSync("shortcut:fn") === true;
+  fnPressed: (physicalOnly = false): boolean => {
+    return process.platform === "darwin" && ipcRenderer.sendSync("shortcut:fn", physicalOnly) === true;
   },
 
   /**

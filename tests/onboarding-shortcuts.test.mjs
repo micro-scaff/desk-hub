@@ -1,3 +1,6 @@
+/**
+ * 验证引导页按平台和当前设置展示快捷键。
+ */
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -43,7 +46,7 @@ test("引导按系统选择默认键帽，区分作用域并完整列出可替�
     }));
 
     assert.deepEqual(actions, {
-      "全局 · 唤起截图": mac ? "Fn+1" : "Alt+1",
+      "全局 · 唤起截图": mac ? "Fn+F1" : "Alt+F1",
       "主窗口 · 搜索工具": `${command}+K`,
       "普通截图浮层 · 刷新截图": "F5",
       "截图浮层 · 取消截图": "Esc",

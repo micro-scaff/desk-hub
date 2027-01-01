@@ -1,3 +1,6 @@
+/**
+ * 手动编辑截图与刷新快捷键，提供当前平台的默认截图组合。
+ */
 import {
   useLayoutEffect,
   useRef
@@ -12,6 +15,7 @@ import shortcutLabel from "@/shared/utils/shortcutLabel";
 
 import type IProps from "./IProps";
 import ShortcutOptions from "./ShortcutOptions";
+import defaultSettings from "../../schema/defaultSettings";
 import shortcutModifiers from "../../schema/shortcutModifiers";
 import needsConfirmation from "./needsConfirmation";
 import styles from "./ManualShortcut.module.css";
@@ -32,6 +36,12 @@ export default function ManualShortcut(props: IProps): React.JSX.Element {
     mac
   } = window.deskHub;
 
+  const preset = refresh ? undefined : defaultSettings(mac).shortcut;
+
+  const labelParams = {
+    value1: label
+  };
+
   const modifiers = shortcutModifiers(mac).filter(item => {
     return !refresh || item !== "Fn";
   });
@@ -39,8 +49,6 @@ export default function ManualShortcut(props: IProps): React.JSX.Element {
   const parts = value.split("+");
 
   const key = parts.at(-1) ?? "";
-
-  const hasFn = parts.includes("Fn");
 
   const preview = parts.map(item => {
     return shortcutLabel(item, mac);
@@ -80,9 +88,7 @@ export default function ManualShortcut(props: IProps): React.JSX.Element {
     <div
       className={styles.panel}
       role="group"
-      aria-label={t("common:manuallySet", {
-        value1: String(label)
-      })}
+      aria-label={t("common:manuallySet", labelParams)}
       ref={ref}
       tabIndex={-1}
       onKeyDown={event => {
@@ -97,9 +103,7 @@ export default function ManualShortcut(props: IProps): React.JSX.Element {
         <div
           className={styles.modifiers}
           role="group"
-          aria-label={t("common:modifierKeys", {
-            value1: String(label)
-          })}>
+          aria-label={t("common:modifierKeys", labelParams)}>
           {t("common:modifierKeys2")}
 
           {modifiers.map(name => {
@@ -119,9 +123,7 @@ export default function ManualShortcut(props: IProps): React.JSX.Element {
 
           <button
             className={styles.clear}
-            aria-label={t("common:clearModifierKeys", {
-              value1: String(label)
-            })}
+            aria-label={t("common:clearModifierKeys", labelParams)}
             disabled={busy || parts.length === 1}
             onClick={() => {
               return change(key);
@@ -136,11 +138,9 @@ export default function ManualShortcut(props: IProps): React.JSX.Element {
           </span>
 
           <ShortcutOptions
-            label={t("common:primaryKey2", {
-              value1: String(label)
-            })}
+            label={t("common:primaryKey2", labelParams)}
             current={key}
-            hasFn={hasFn}
+            modifiers={parts.slice(0, -1)}
             disabled={busy}
             onChange={next => {
               change([
@@ -150,15 +150,15 @@ export default function ManualShortcut(props: IProps): React.JSX.Element {
             }} />
         </label>
 
-        {mac && !refresh && (
+        {preset && (
           <button
             className={styles.preset}
-            title={t("common:enterFnNumberRow1")}
+            title={t("common:enterDefaultCaptureShortcut")}
             disabled={busy}
             onClick={() => {
-              return change("Fn+1");
+              return change(preset);
             }}>
-            Fn + 1
+            {preset.replaceAll("+", " + ")}
           </button>
         )}
       </div>

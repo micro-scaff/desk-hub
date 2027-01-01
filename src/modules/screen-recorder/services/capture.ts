@@ -1,3 +1,6 @@
+/**
+ * 协调录屏采集、写入、状态更新和停止条件。
+ */
 import type {
   IStatus,
   ICapture,
@@ -17,13 +20,13 @@ const api = window.deskHub.recorder;
  * @param events 界面状态和异常回调。
  * @param events.status 更新界面状态。
  * @param events.warn 提示设备异常。
- * @param events.end 结束录制。
+ * @param events.end 结束录制，可附带自动停止原因。
  * @returns 预览流、录制启停及查询方法。
  */
 export default async function capture(options: IConfig, events:{
  status: (status:IStatus)=>void;
  warn: (message:string)=>void;
- end: ()=>void;
+ end: (reason?: string) => void;
  }):Promise<ICapture> {
   let id = "";
 
