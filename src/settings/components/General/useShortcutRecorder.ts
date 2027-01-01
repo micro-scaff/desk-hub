@@ -16,7 +16,7 @@ const modifier = /^(?:Shift|Control|Alt|AltGraph|Meta|Fn)$/;
 
 interface IOptions {
   busy: boolean;
-  refresh: boolean;
+  local: boolean;
   validate: (value: string) => string;
   accept: (next: string) => void;
 }
@@ -30,16 +30,16 @@ interface IRecorder {
 }
 
 /**
- * 录制区独占按键，避免触发窗口内的工具搜索和其他快捷键。
+ * 录制区独占按键，避免触发窗口内的其他操作。
  * @param props 录制条件及校验回调。
  * @param props.busy 设置是否正在保存。
- * @param props.refresh 是否录制仅在截图浮层内生效的刷新键。
+ * @param props.local 是否录制窗口内生效的快捷键。
  * @param props.validate 返回冲突或格式错误提示的校验函数。
  * @param props.accept 接受有效按键组合的回调。
  * @returns 录制状态、错误提示和录制事件处理函数。
  */
 export default function useShortcutRecorder({
-  busy, refresh, validate, accept
+  busy, local, validate, accept
 }: IOptions): IRecorder {
   const [
     recording,
@@ -83,9 +83,9 @@ export default function useShortcutRecorder({
       mac
     } = window.deskHub;
 
-    const next = keyCombination(event, mac, () => {
+    const next = keyCombination(event, mac, local ? false : () => {
       return mac && (event.getModifierState("Fn") || window.deskHub.fnPressed());
-    }, refresh ? undefined : () => {
+    }, local ? undefined : () => {
       return window.deskHub.fnPressed(true);
     });
 

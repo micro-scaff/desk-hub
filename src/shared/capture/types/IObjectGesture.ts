@@ -1,3 +1,6 @@
+/**
+ * 定义标注选择和变换期间保留的手势数据。
+ */
 import type TAnnotation from "../utils/drawing/TAnnotation";
 import type {
   IPoint
@@ -19,7 +22,6 @@ interface IObjectGesture {
   targets: TAnnotation[];
   handle?: string;
   path: IPoint[];
-  extend: boolean;
 }
 
 export type { IObjectGesture as default };

@@ -1,3 +1,6 @@
+/**
+ * 检查截图 IPC 的发送窗口，协调首帧、选窗、刷新与交付。
+ */
 import {
   ipcMain
 } from "electron";
@@ -15,6 +18,7 @@ import type capturePlan from "./screens/capturePlan";
 import registerOutput from "./output/registerOutput";
 import config from "./output/config";
 import windowHints from "./screens/windowHints";
+import withWindows from "./screens/withWindows";
 import refreshOverlay from "./screens/refreshOverlay";
 import type {
   createOverlays
@@ -121,14 +125,43 @@ export default function registerActions(actions: IActions): void {
       return;
     }
 
+    const hintsPending = Boolean(withWindows.pending(frame.image));
+
+    frame.timing?.("sent");
+
     return {
-      ...windowHints(frame.image),
+      ...windowHints(frame.image, hintsPending),
+      timing: Boolean(frame.timing),
+      ...hintsPending && {
+        hintsPending: true
+      },
       bytes: frame.image.bytes,
       mime: frame.image.mime,
       initial: plan.initial(frame.displayId),
       scrolling: session.scroll,
       canExtract: host.canExtract()
     };
+  });
+  ipcMain.on("capture:decoded", event => {
+    overlays.frame(event.sender.id)?.timing?.("decoded");
+  });
+  ipcMain.handle("capture:window-hints", async event => {
+    const {
+      id
+    } = event.sender;
+
+    const frame = overlays.frame(id);
+
+    const image = frame?.image;
+
+    if (!image || session.scroll) {
+      return {};
+    }
+
+    await withWindows.pending(image);
+
+    // 仅返回本屏本帧的窗口边界，取消、刷新或退出后不再交付。
+    return overlays.frame(id)?.image === image && !signal()?.aborted ? windowHints(image) : {};
   });
   ipcMain.on("capture:finish", (event, png?: Uint8Array, extract?: boolean) => {
     if (!overlays.frame(event.sender.id)) {

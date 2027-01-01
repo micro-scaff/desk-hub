@@ -1,3 +1,6 @@
+/**
+ * 读取应用偏好，区分旧存档兼容与主动保存校验。
+ */
 import parsePreferences from "@/shared/contracts/capture/parsePreferences";
 import {
   isHex
@@ -8,7 +11,8 @@ import {
 
 import defaultSettings from "./defaultSettings";
 import type ISettings from "./ISettings";
-import normalizeRefreshShortcut from "./normalizeRefreshShortcut";
+import normalizeOverlayShortcut from "./normalizeOverlayShortcut";
+import resolveSelectionKeys from "./resolveSelectionKeys";
 import normalizeShortcut from "./normalizeShortcut";
 import validFavorites from "./validFavorites";
 
@@ -62,9 +66,13 @@ function parseSettings(input: unknown, mac: boolean): ISettings {
   }
 
   prefs.shortcut = normalizeShortcut(saved.shortcut, mac) ?? prefs.shortcut;
-  const refresh = normalizeRefreshShortcut(saved.refreshShortcut, mac);
+  const refresh = normalizeOverlayShortcut(saved.refreshShortcut, mac);
 
   prefs.refreshShortcut = refresh && refresh !== prefs.shortcut ? refresh : defaultSettings.refreshShortcut(prefs.shortcut);
+  prefs.selectionKeys = resolveSelectionKeys(saved.selectionKeys, mac, [
+    prefs.shortcut,
+    prefs.refreshShortcut
+  ]).keys;
 
   // 只读取当前工具。个别入口下线不影响其他收藏的位置。
   if (Array.isArray(saved.favorites)) {
@@ -92,18 +100,21 @@ function parseSettings(input: unknown, mac: boolean): ISettings {
  * 存档读取可回退默认值，用户主动保存或导入时须明确拒绝无效或冲突的按键。
  * @param input 待校验的设置数据。
  * @param mac 是否使用 macOS 的快捷键规则。
- * @returns 截图与刷新组合是否有效且互不冲突。
+ * @returns 截图快捷键是否有效且互不冲突。
  */
 parseSettings.validShortcuts = (input: Partial<ISettings> | undefined, mac: boolean): boolean => {
   const capture = normalizeShortcut(input?.shortcut, mac);
 
-  if (!capture || input?.refreshShortcut === undefined) {
-    return Boolean(capture);
+  if (!capture) {
+    return false;
   }
 
-  const refresh = normalizeRefreshShortcut(input.refreshShortcut, mac);
+  const refresh = input?.refreshShortcut === undefined ? defaultSettings.refreshShortcut(capture) : normalizeOverlayShortcut(input.refreshShortcut, mac);
 
-  return Boolean(refresh && refresh !== capture);
+  return Boolean(refresh && refresh !== capture && resolveSelectionKeys(input?.selectionKeys, mac, [
+    capture,
+    refresh
+  ]).valid);
 };
 
 export default parseSettings;

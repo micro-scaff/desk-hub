@@ -1,3 +1,6 @@
+/**
+ * 显示引导中快速截图步骤的快捷键状态。
+ */
 import t from "@/i18";
 
 import type IShortcutProps from "./IShortcutProps";
@@ -6,16 +9,16 @@ import shortcutGroups from "./shortcutGroups";
 import styles from "./Shortcuts.module.css";
 
 /**
- * 在对应功能的示意下显示快捷键及工具可用性。
- * @param props 当前设置、快捷键状态和提示场景。
- * @returns 截图或工具搜索的快捷键说明。
+ * 在快速截图示意下显示快捷键及工具可用性。
+ * @param props 当前设置和快捷键状态。
+ * @returns 截图快捷键说明。
  */
-export default function ShortcutHint(props: IShortcutProps & { scope: "capture" | "search" }): React.JSX.Element {
+export default function ShortcutHint(props: IShortcutProps): React.JSX.Element {
   const groups = shortcutGroups(props, window.deskHub.mac);
 
   const {
     actions, status
-  } = groups[props.scope];
+  } = groups.capture;
 
   return (
     <div className={styles.hint}>
@@ -28,7 +31,7 @@ export default function ShortcutHint(props: IShortcutProps & { scope: "capture" 
         </span>
       )}
 
-      {props.scope === "capture" && groups.disabledTools.length > 0 && (
+      {groups.disabledTools.length > 0 && (
         <span className={styles.disabled}>
           {t("guideKeys:toolDisabled", {
             tool: groups.disabledTools.join(t("guideKeys:separator"))

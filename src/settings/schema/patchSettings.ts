@@ -1,3 +1,6 @@
+/**
+ * 合并并校验应用偏好变更。
+ */
 import type ISettings from "./ISettings";
 import type TSettingsPatch from "./TSettingsPatch";
 import parseSettings from "./parseSettings";
@@ -21,8 +24,8 @@ export default function patchSettings(prefs: ISettings, patch: TSettingsPatch, m
     annotation: prefs.annotation
   };
 
-  if (!parseSettings.validShortcuts(value, mac)) {
-    throw new Error("截图或刷新快捷键不受支持，或两个快捷键相同。");
+  if (!value.selectionKeys || !value.refreshShortcut || !parseSettings.validShortcuts(value, mac)) {
+    throw new Error("截图快捷键不受支持或存在重复。");
   }
 
   return parseSettings(value, mac);

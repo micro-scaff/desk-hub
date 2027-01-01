@@ -1,3 +1,6 @@
+/**
+ * 录制来源预览、可移动的摄像头和水印、预览操作栏。
+ */
 .root {
   display: grid;
   grid-template-rows: minmax(0, 1fr) var(--toolbar-height);
@@ -28,17 +31,11 @@
 }
 
 .crop > img,
-.crop > button,
-.crop i {
+.crop > button[data-move] {
   position: absolute;
 }
 
-.crop i {
-  pointer-events: none;
-  background: #000;
-}
-
-.crop > button {
+.crop > button[data-move] {
   display: grid;
   border: 1px dashed white;
   border-radius: 6px;
@@ -111,7 +108,7 @@
   font-weight: 500;
 }
 
-.crop[data-mask="true"] > button {
+.crop[data-mask="true"] > button[data-move] {
   pointer-events: none;
 }
 

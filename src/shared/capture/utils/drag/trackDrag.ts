@@ -1,3 +1,6 @@
+/**
+ * 将画板指针轨迹转换为选区或标注，协调预览和提交时机。
+ */
 import type {
   IShape
 } from "../drawing";
@@ -120,11 +123,17 @@ export default function trackDrag({
     }
   }
 
+  /**
+   * 将当前指针位置换算到原图，按工具类型施加几何约束。
+   * @param event 指针位置采样。
+   * @param viewport 画板在视口内的位置和尺寸。
+   * @returns {void} 无返回值。
+   */
   function sample(event: PointerEvent, viewport: DOMRect): void {
     point = toPoint(event, viewport, bounds, action.type === "paint" ? action.bounds : bounds);
 
     if (action.type === "paint") {
-      point = constrainPoint(action.mark, point, action.bounds, event.shiftKey);
+      point = constrainPoint(action.mark, point, action.bounds);
     }
 
     if (action.type === "select" && (point.x !== action.start.x || point.y !== action.start.y)) {

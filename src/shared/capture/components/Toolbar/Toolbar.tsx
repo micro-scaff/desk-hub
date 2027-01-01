@@ -1,3 +1,6 @@
+/**
+ * 组合截图画板的标注、属性和输出按钮。
+ */
 import {
   useLayoutEffect,
   useRef
@@ -22,7 +25,6 @@ import ToolPicker from "../ToolPicker/ToolPicker";
 import type {
   IToolPickerProps
 } from "../../types";
-import navigateAnnotationBar from "./navigateAnnotationBar";
 import styles from "./Toolbar.module.css";
 
 interface IToolbarProps extends IToolPickerProps {
@@ -104,8 +106,7 @@ export default function Toolbar({
       <div
         className={styles.row}
         role="toolbar"
-        aria-label={t("common:annotationTools")}
-        onKeyDown={navigateAnnotationBar}>
+        aria-label={t("common:annotationTools")}>
         <ToolPicker
           {...tools}
           showLens={showLens}

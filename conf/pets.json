@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "maxDesktopPets": 2,
   "defaultDesktopScale": 50,
   "stages": [
     { "label": "幼年期", "minXp": 0, "minActiveDays": 0, "desktopSizePx": 138 },

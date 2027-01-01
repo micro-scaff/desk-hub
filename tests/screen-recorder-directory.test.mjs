@@ -40,6 +40,15 @@ const {
 loader.deregister();
 
 test("恢复默认目录不改动字幕资源配置，当前录制仍在原目录写入并检查空间", async t => {
+  t.mock.timers.enable({
+    apis: [
+      "Date"
+    ],
+    now: new Date(2027, 0, 2, 10, 30, 25).getTime()
+  });
+
+  const fileStem = "2027-01-02-10-30-25";
+
   await scratch(async root => {
     const movies = join(root, "Movies");
 
@@ -108,7 +117,7 @@ test("恢复默认目录不改动字幕资源配置，当前录制仍在原目�
       1
     ]));
     assert.deepEqual(await store.file(first, "video"), {
-      path: join(custom, first, "video.webm"),
+      path: join(custom, fileStem, "video.webm"),
       audioOnly: false
     });
     await store.methods.remove(first);
@@ -120,7 +129,7 @@ test("恢复默认目录不改动字幕资源配置，当前录制仍在原目�
       2
     ]));
     assert.deepEqual(await store.file(second, "video"), {
-      path: join(original, second, "video.webm"),
+      path: join(original, fileStem, "video.webm"),
       audioOnly: true
     });
     const raw = await readFile(file, "utf8");

@@ -1,0 +1,41 @@
+/**
+ * 遮挡样式控件适配录屏侧栏，滑块占据文字和数值以外的宽度。
+ */
+.style {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 13px;
+  gap: 10px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 32px;
+  gap: 10px;
+}
+
+.row code {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.row input[type="range"] {
+  flex: 1;
+  height: 28px;
+}
+
+.value {
+  min-width: 2ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-text);
+}
+
+.caution {
+  line-height: 1.5;
+  font-size: 13px;
+  color: var(--muted);
+}

@@ -48,8 +48,6 @@ export default function useInkHistory(cancel: () => void): IHistory {
     api.submit();
   }
 
-  const close = useEffectEvent(done);
-
   const dispose = useEffectEvent(cancel);
 
   useEffect(() => {
@@ -68,22 +66,8 @@ export default function useInkHistory(cancel: () => void): IHistory {
       paint(canvasRef.current, value.marks);
     });
 
-    /**
-     * 优先让原地编辑器和输入法处理取消操作。
-     * @param event 浮层键盘事件。
-     * @returns {void} 无返回值。
-     */
-    function key(event: KeyboardEvent): void {
-      if (event.key === "Escape" && !event.isComposing && !event.defaultPrevented && !(event.target instanceof HTMLTextAreaElement)) {
-        close();
-      }
-    }
-
-    window.addEventListener("keydown", key);
-
     return () => {
       active = false;
-      window.removeEventListener("keydown", key);
       dispose();
     };
   }, []);

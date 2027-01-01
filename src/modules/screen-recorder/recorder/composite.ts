@@ -7,6 +7,7 @@ import type {
 } from "../types";
 import geometry from "../utils/geometry";
 import message from "../utils/message";
+import createMaskPainter from "./createMaskPainter";
 import maskRects from "./maskRects";
 import videoArea from "./videoArea";
 import drawEffects from "./drawEffects";
@@ -57,6 +58,8 @@ export default function composite(video: HTMLVideoElement, scene: IScene, frame:
 
   const masks = maskRects(scene.options, video, initial, initialArea);
 
+  const paintMasks = createMaskPainter(masks, width, height);
+
   canvas.width = width;
   canvas.height = height;
 
@@ -85,7 +88,7 @@ export default function composite(video: HTMLVideoElement, scene: IScene, frame:
   ] = output.captureStream(0).getVideoTracks() as CanvasCaptureMediaStreamTrack[];
 
   /**
-   * 所有叠加层绘制结束后覆盖敏感区域并提交完整帧。
+   * 所有叠加层绘制结束后按各遮挡的样式处理敏感区域并提交完整帧。
    * @param context 合成画布的绘图上下文。
    * @returns {void} 无返回值。
    */
@@ -116,13 +119,7 @@ export default function composite(video: HTMLVideoElement, scene: IScene, frame:
     drawEffects(context, options, frame(area.width, area.height), area);
 
     if (masks.length > 0) {
-      context.fillStyle = "#000";
-      context.globalAlpha = 1;
-
-      for (const mask of masks) {
-        context.fillRect(mask.x, mask.y, mask.width, mask.height);
-      }
-
+      paintMasks(context);
       target.drawImage(canvas, 0, 0);
     }
 

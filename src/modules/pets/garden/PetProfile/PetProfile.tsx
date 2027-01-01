@@ -1,3 +1,6 @@
+/**
+ * 展示宠物档案与成长进度，并提供改名表单。
+ */
 import {
   useState
 } from "react";
@@ -114,11 +117,6 @@ export default function PetProfile({
               autoFocus
               value={draft}
               disabled={busy}
-              onKeyDown={event => {
-                if (event.key === "Escape" && !event.nativeEvent.isComposing) {
-                  setDraft(undefined);
-                }
-              }}
               onChange={event => {
                 setDraft(event.target.value);
               }} />

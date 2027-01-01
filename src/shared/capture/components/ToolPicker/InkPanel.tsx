@@ -1,3 +1,6 @@
+/**
+ * 展示标注工具的属性和所选对象的编辑操作。
+ */
 import {
   useState
 } from "react";
@@ -6,7 +9,9 @@ import type {
 } from "react";
 
 import {
+  Layers,
   Palette,
+  Scan,
   CopyPlus,
   Trash2
 } from "lucide-react";
@@ -36,7 +41,7 @@ import styles from "./InkPanel.module.css";
  */
 export default function InkPanel(props: IToolPickerProps & { floating: boolean }): JSX.Element | null {
   const {
-    tool, kind, ink, change, objects, duplicate, remove
+    tool, kind, ink, change, objects, duplicate, remove, marks, choose
   } = props;
 
   const [
@@ -75,6 +80,37 @@ export default function InkPanel(props: IToolPickerProps & { floating: boolean }
       className={styles.panel}
       role="group"
       aria-label={t("common:annotationProperties")}>
+      {editing && marks.length > 0 && (
+        <button
+          title={t("common:selectAllMarks")}
+          aria-label={t("common:selectAllMarks")}
+          disabled={objects.length === marks.length}
+          onClick={() => {
+            choose(marks.map(mark => {
+              return mark.id ?? "";
+            }));
+          }}>
+          <Scan />
+        </button>
+      )}
+
+      {editing && marks.length > 1 && objects.length === 1 && (
+        <button
+          title={t("common:selectPreviousMark")}
+          aria-label={t("common:selectPreviousMark")}
+          onClick={() => {
+            const previous = marks.at(marks.indexOf(objects[0]) - 1);
+
+            if (previous?.id) {
+              choose([
+                previous.id
+              ]);
+            }
+          }}>
+          <Layers />
+        </button>
+      )}
+
       {editing &&
         (objects.length > 0 ? (
           <>
@@ -84,7 +120,7 @@ export default function InkPanel(props: IToolPickerProps & { floating: boolean }
             </span>
 
             <button
-              title={t("common:duplicateAnnotationCtrlD")}
+              title={t("common:duplicateAnnotation")}
               aria-label={t("common:duplicateAnnotation")}
               onClick={duplicate}>
               <CopyPlus />

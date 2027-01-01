@@ -1,3 +1,6 @@
+/**
+ * 汇总单只桌宠显示选项与庭院共用的互动和提醒设置。
+ */
 import type {
   JSX
 } from "react";
@@ -16,6 +19,7 @@ import {
   hasRoaming
 } from "../domain";
 import DesktopSize from "./DesktopSize";
+import InteractionFrequency from "./InteractionFrequency";
 import ReminderSettings from "./ReminderSettings";
 import styles from "./PetSettings.module.css";
 
@@ -101,6 +105,7 @@ export default function PetSettings(props: IProps): JSX.Element | null {
         kind={kind}
         pet={pet} />
 
+      <InteractionFrequency frequency={home.frequency} />
       <ReminderSettings roaming={hasRoaming(home) && !failed && !until} />
 
       <button

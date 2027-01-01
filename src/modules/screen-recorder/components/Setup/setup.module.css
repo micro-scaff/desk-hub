@@ -1,3 +1,4 @@
+/* 录屏设置分组、返回入口和表单控件。 */
 .options {
   padding: var(--rec-pad);
   border-left: 1px solid var(--border);
@@ -40,15 +41,13 @@
 
 .body,
 .engine,
-.checks,
-.shortcuts {
+.checks {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 
-.body label,
-.shortcuts small {
+.body label {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -110,8 +109,7 @@
   gap: 8px;
 }
 
-.sectionTitle,
-.shortcuts {
+.sectionTitle {
   padding-top: 14px;
   border-top: 1px solid var(--border);
   font-weight: 550;
@@ -126,24 +124,6 @@
 .engine button {
   min-width: 0;
   white-space: normal;
-}
-
-.shortcuts {
-  font-size: 13px;
-  gap: 6px;
-}
-
-.shortcuts small {
-  min-height: 24px;
-  font-weight: 400;
-}
-
-.shortcuts kbd {
-  padding: 2px 7px;
-  border-radius: 5px;
-  background: var(--bg);
-  font-family: inherit;
-  color: var(--text);
 }
 
 .head button:hover {

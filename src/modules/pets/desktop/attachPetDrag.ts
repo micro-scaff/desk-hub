@@ -1,7 +1,9 @@
+/** 接管桌宠本体上的主键抓取，区分取消、点击与真实拖动。 */
 import {
   clamp
 } from "@/shared/utils/geometry";
 
+import type dragFeedback from "../interaction/behavior/dragFeedback";
 import type startRoaming from "./startRoaming";
 
 interface IGrab {
@@ -17,9 +19,10 @@ interface IGrab {
  * 以按下时的抓取点拖动单只宠物，不移动共用的透明窗口。
  * @param element 当前宠物的位移容器。
  * @param controller 负责暂停并衔接新路线的漫游控制器。
+ * @param feedback 通过阈值后记录当次互动，取消时丢弃。
  * @returns 取消当前拖动并解除监听。
  */
-export default function attachPetDrag(element: HTMLElement, controller: ReturnType<typeof startRoaming>): () => void {
+export default function attachPetDrag(element: HTMLElement, controller: ReturnType<typeof startRoaming>, feedback?:ReturnType<typeof dragFeedback>): () => void {
   let grab: IGrab | undefined;
 
   function press(event: PointerEvent): void {
@@ -52,6 +55,10 @@ export default function attachPetDrag(element: HTMLElement, controller: ReturnTy
       return;
     }
 
+    feedback?.move({
+      x: event.clientX,
+      y: event.clientY
+    }, !grab.moved);
     grab.moved = true;
     const width = Math.max(1, window.innerWidth - element.offsetWidth);
 
@@ -63,13 +70,13 @@ export default function attachPetDrag(element: HTMLElement, controller: ReturnTy
     });
   }
 
-  function cancel(): void {
+  function cancel(event?:Event): void {
     if (!grab) {
       return;
     }
 
     const {
-      id
+      id, moved
     } = grab;
 
     grab = undefined;
@@ -80,6 +87,7 @@ export default function attachPetDrag(element: HTMLElement, controller: ReturnTy
     }
 
     controller.drop();
+    feedback?.end(moved, event?.type === "pointerup");
   }
 
   function end(event: PointerEvent): void {
@@ -91,7 +99,7 @@ export default function attachPetDrag(element: HTMLElement, controller: ReturnTy
       move(event);
     }
 
-    cancel();
+    cancel(event);
   }
 
   element.addEventListener("pointerdown", press);
@@ -99,6 +107,7 @@ export default function attachPetDrag(element: HTMLElement, controller: ReturnTy
   element.addEventListener("pointerup", end);
   element.addEventListener("pointercancel", end);
   element.addEventListener("lostpointercapture", end);
+  element.addEventListener("blur", cancel);
   window.addEventListener("blur", cancel);
   document.addEventListener("visibilitychange", cancel);
 
@@ -109,6 +118,7 @@ export default function attachPetDrag(element: HTMLElement, controller: ReturnTy
     element.removeEventListener("pointerup", end);
     element.removeEventListener("pointercancel", end);
     element.removeEventListener("lostpointercapture", end);
+    element.removeEventListener("blur", cancel);
     window.removeEventListener("blur", cancel);
     document.removeEventListener("visibilitychange", cancel);
   };

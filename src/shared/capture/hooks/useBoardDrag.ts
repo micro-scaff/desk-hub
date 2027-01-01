@@ -1,3 +1,6 @@
+/**
+ * 管理画板手势，仅首次单击需要等待本帧尚未返回的窗口边界。
+ */
 import {
   use,
   useRef,
@@ -5,19 +8,16 @@ import {
   useLayoutEffect
 } from "react";
 import type {
-  PointerEvent,
-  RefObject
+  PointerEvent
 } from "react";
 
-import type {
-  IBoardControls
-} from "../types";
+import type IRect from "@/shared/utils/geometry/IRect";
+
+import type IBoardControls from "../types/IBoardControls";
 import {
   createDraft
 } from "../utils/drawing";
-import type {
-  IShape
-} from "../utils/drawing";
+import type IShape from "../utils/drawing/IShape";
 import {
   beginDrag,
   trackDrag
@@ -26,21 +26,10 @@ import {
   imageBounds,
   toPoint
 } from "../utils/geometry";
-import type {
-  IRect
-} from "../utils/geometry";
+import type useWindowClick from "./useWindowClick";
+import type IDragState from "./IDragState";
 import CaptureContext from "../components/Overlay/CaptureContext";
 import watchPointerEnd from "../utils/drag/watchPointerEnd";
-
-interface IDragState {
-  preview: RefObject<HTMLCanvasElement | null>;
-  selection?: IRect;
-  label?: IShape;
-  dragging: boolean;
-  setLabel: (mark?: IShape) => void;
-  start: (event: PointerEvent<HTMLDivElement>) => void;
-  update: (event: PointerEvent<HTMLDivElement>) => void;
-}
 
 interface IGesture {
   pointerId: number;
@@ -52,9 +41,10 @@ interface IGesture {
  * 更新画板选区预览，结束手势时提交选区。
  * @param props 画板数据与选区操作。
  * @param append 追加折线节点。
+ * @param pickWindow 本帧的窗口枚举尚未完成时，按原点击位置继续选窗。
  * @returns 手势状态及画板事件处理函数。
  */
-export default function useBoardDrag(props: IBoardControls & { overlay: boolean }, append: (mark: IShape) => void): IDragState {
+export default function useBoardDrag(props: IBoardControls & { overlay: boolean }, append: (mark: IShape) => void, pickWindow: ReturnType<typeof useWindowClick>["pickWindow"]): IDragState {
   const {
     image, canvas, tool, ink, selection, select, commit, overlay
   } = props;
@@ -87,6 +77,11 @@ export default function useBoardDrag(props: IBoardControls & { overlay: boolean 
     };
   }, []);
 
+  /**
+   * 固定按下时的手势起点和可用的选窗结果。
+   * @param event 画板收到的指针按下事件。
+   * @returns {void} 无返回值。
+   */
   function start(event: PointerEvent<HTMLDivElement>): void {
     if (event.button !== 0 || dragRef.current || !canvas.current || !previewRef.current || event.target instanceof HTMLInputElement) {
       return;
@@ -138,7 +133,13 @@ export default function useBoardDrag(props: IBoardControls & { overlay: boolean 
         return canvas.current?.getBoundingClientRect() ?? rect;
       },
       bounds,
-      select,
+      select: box => {
+        if (box && pickWindow && tool === "select" && action.type === "select" && !action.previous && !action.moved) {
+          pickWindow(action.start, box);
+        } else {
+          select(box);
+        }
+      },
       commit,
       previewSelection: setBox,
       previewMark: draft.show

@@ -1,3 +1,6 @@
+/**
+ * 管理截图工作区的图片来源按钮。
+ */
 import {
   Clipboard,
   Keyboard,
@@ -58,7 +61,7 @@ export default function SourceActions({
       </button>
 
       <button
-        title={window.deskHub.mac ? t("screenshot:pasteImageV") : "粘贴图片 (Ctrl + V)"}
+        title={t("screenshot:pasteImage")}
         aria-label={t("screenshot:pasteImage")}
         disabled={capturing}
         onClick={paste}>

@@ -76,7 +76,7 @@ export default function useSidebarFocus(
     if (previous.expanded && restoreRef.current) {
       const target = triggerRef.current;
 
-      const fallback = side.querySelector<HTMLButtonElement>("button[aria-keyshortcuts]");
+      const fallback = side.querySelector<HTMLButtonElement>(":scope footer button[aria-haspopup='dialog']");
 
       // 新收藏可能已把侧栏滚到底部。恢复键盘焦点时让入口一同滚回可视区。
       (target?.isConnected ? target : fallback)?.focus();

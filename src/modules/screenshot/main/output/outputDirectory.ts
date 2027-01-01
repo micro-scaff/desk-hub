@@ -1,3 +1,6 @@
+/**
+ * 解析并管理截图和图片导出的默认保存位置与自定义目录。
+ */
 import {
   app,
   shell
@@ -16,11 +19,15 @@ import type IOutputSettings from "@/shared/contracts/capture/IOutputSettings";
 import config from "./config";
 import saveUnique from "./saveUnique";
 
+/**
+ * 在系统图片目录中使用与录制目录同名的 DeskHub 子目录。
+ * @returns 本机图片默认目录，无法获取系统位置时返回空字符串。
+ */
 function picturesDirectory(): string {
   try {
     const pictures = app.getPath("pictures");
 
-    return pictures ? join(pictures, "desk-hub") : "";
+    return pictures ? join(pictures, "DeskHub") : "";
   } catch {
 
     // 系统目录不可用时仍允许进入设置，改选自定义目录。

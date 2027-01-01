@@ -1,3 +1,6 @@
+/**
+ * 按需加载 macOS 单帧取屏接口，兼容没有显示器预枚举能力的旧版本。
+ */
 import {
   createRequire
 } from "node:module";
@@ -12,7 +15,8 @@ interface ITarget {
 }
 
 interface IMacCapture {
-  capture: (excluded: number[], displays: ITarget[]) => Promise<Buffer[] | undefined> | undefined;
+  prepareDisplays?: () => object | undefined;
+  capture: (excluded: number[], displays: ITarget[], prepared?: object) => Promise<Buffer[] | undefined> | undefined;
   invalidateDisplays?: () => void;
 }
 

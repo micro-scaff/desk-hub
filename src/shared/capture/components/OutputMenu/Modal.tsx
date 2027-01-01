@@ -1,3 +1,6 @@
+/**
+ * 在输出菜单中提供内嵌面板和原生模态对话框。
+ */
 import {
   useEffect,
   useRef
@@ -69,15 +72,7 @@ export default function Modal({
     return (
       <section
         className={`${styles.dialog} ${styles.inline}`}
-        aria-label={title}
-        onKeyDown={event => {
-          if (event.key !== "Escape" || event.nativeEvent.isComposing || event.defaultPrevented) {
-            return;
-          }
-
-          event.preventDefault();
-          close();
-        }}>
+        aria-label={title}>
         {header}
         {children}
       </section>

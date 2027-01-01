@@ -1,3 +1,6 @@
+/**
+ * 提供桌面贴图的窗口操作和画笔入口。
+ */
 import type {
   JSX
 } from "react";
@@ -24,7 +27,6 @@ import t from "@/i18";
 import type {
   TDrawingTool
 } from "@/shared/capture/utils/drawing";
-import navigateAnnotationBar from "@/shared/capture/components/Toolbar/navigateAnnotationBar";
 
 import type IPinState from "../../types/IPinState";
 import type TPinCommand from "../../types/TPinCommand";
@@ -70,6 +72,15 @@ const brushes = [
 export default function PinToolbar({
   state, run, draw
 }: IProps): JSX.Element {
+
+  /**
+   * 创建带操作名称和状态的贴图按钮。
+   * @param command 点击时发出的命令。
+   * @param title 按钮名称。
+   * @param icon 按钮图标。
+   * @param disabled 当前是否禁用该按钮。
+   * @returns 贴图工具栏按钮。
+   */
   function action(command: TPinCommand, title: string, icon: typeof Pin, disabled = false): JSX.Element {
     const Icon = icon;
 
@@ -95,9 +106,8 @@ export default function PinToolbar({
       data-control="true"
       data-card={Boolean(state.card)}
       aria-label={t("screenshot:pinTools")}
-      onKeyDown={navigateAnnotationBar}
       className={styles.actions}>
-      {action("toggle", state.pinned ? "取消置顶 (T)" : "始终置顶 (T)", state.pinned ? Pin : PinOff)}
+      {action("toggle", t(state.pinned ? "screenshot:unpin" : "screenshot:topPin"), state.pinned ? Pin : PinOff)}
 
       {state.card ? action("copy", "复制内容", Copy) : (
         <>
@@ -108,12 +118,14 @@ export default function PinToolbar({
           ]) => {
             const Icon = icon;
 
+            const label = tool === "pen" ? t("screenshot:annotateImage") : title;
+
             return (
               <button
                 key={tool}
                 type="button"
-                title={tool === "pen" ? t("screenshot:annotateImageE") : title}
-                aria-label={title}
+                title={label}
+                aria-label={label}
                 data-action={tool}
                 onClick={() => {
                   draw(tool);
@@ -131,9 +143,9 @@ export default function PinToolbar({
         </>
       )}
 
-      {action("thumb", state.thumb ? "还原缩略图 (M)" : "快速缩略 (M)", state.thumb ? Maximize2 : Minimize2)}
+      {action("thumb", t(state.thumb ? "screenshot:pinRestoreThumb" : "screenshot:pinThumb"), state.thumb ? Maximize2 : Minimize2)}
       {action("edit", "更多贴图操作", MoreHorizontal)}
-      {action("close", "关闭贴图 (Esc)", X)}
+      {action("close", t("screenshot:closeThisPin"), X)}
     </div>
   );
 }

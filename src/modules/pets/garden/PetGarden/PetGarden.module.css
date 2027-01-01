@@ -46,9 +46,28 @@
   flex-shrink: 0;
 }
 
+.roam:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+  color: #676579;
+}
+
 .controls .mode:hover:enabled,
-.roam:hover {
+.roam:enabled:hover {
   background: white;
+}
+
+.limit {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: #fffffff0;
+  max-width: 100%;
+  font-size: 12px;
+  color: #383642;
+  pointer-events: none;
 }
 
 .roam span {

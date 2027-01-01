@@ -1,3 +1,6 @@
+/**
+ * 注册宠物档案读取、庭院操作和桌面受限互动入口。
+ */
 import {
   ipcMain
 } from "electron";
@@ -13,7 +16,6 @@ import {
 import kinds from "@/modules/pets/species/kinds";
 
 import type {
-  IPet,
   IPetHome,
   IPetReaction,
   TPetAction,
@@ -33,22 +35,8 @@ import type IReminderHost from "../reminders/main/IReminderHost";
 import careStatus from "../reminders/main/careStatus";
 import type IAvatarSelection from "../contracts/IAvatarSelection";
 import prepareSelection from "./prepareSelection";
-
-/**
- * 只允许修改已领养的宠物，避免从外观或偏好入口隐式创建档案。
- * @param home 当前已校验的家庭档案。
- * @param kind 已通过物种清单校验的标识。
- * @returns 已领养宠物在当前快照中的记录。
- */
-function requirePet(home: IPetHome, kind: TPetKind): IPet {
-  const pet = home[kind];
-
-  if (!pet) {
-    throw new Error("请先在庭院领养这只宠物。");
-  }
-
-  return pet;
-}
+import registerInteraction from "./registerInteraction";
+import requirePet from "./requirePet";
 
 /**
  * 庭院与照顾提示共用结算过程，桌面窗口不能直接写入档案。
@@ -68,6 +56,14 @@ export default function registerHome(
     }
   }
 
+  /**
+   * 根据最新档案校验漫游名额并保存本次操作。
+   * @param kind 目标宠物。
+   * @param action 庭院或照顾操作。
+   * @param name 改名时提交的名字。
+   * @param prompted 是否来自桌面照顾请求。
+   * @returns 已保存的档案，忽略过期请求时返回当前档案。
+   */
   function update(kind: TPetKind, action: TPetAction, name?: string, prompted = false): IPetHome {
     const now = Date.now();
 
@@ -82,7 +78,7 @@ export default function registerHome(
       return home;
     }
 
-    const previous = requirePet(home, kind);
+    const previous = requirePet(home, kind, action);
 
     if (prompted && (!previous.roaming || careStatus.current(kind))) {
       return home;
@@ -111,6 +107,7 @@ export default function registerHome(
     return home;
   }
 
+  registerInteraction(main, desktop, enabled, apply, update);
   ipcMain.handle("pets:avatar", ({
     sender
   }, kind: TPetKind, avatar: IAvatarSelection) => {

@@ -1,3 +1,6 @@
+/**
+ * 将系统屏幕像素封装为无损位图，校验缩放后的实际尺寸。
+ */
 import type {
   Display,
   NativeImage,
@@ -116,9 +119,12 @@ export default function overlayBitmap(thumbnail: NativeImage | Buffer, display: 
       return;
     }
 
-    const bmp = Buffer.alloc(headerSize + bitmap.byteLength);
+    // 独占缓冲区，避免整屏先清零再复制。只在像素完整写入且文件头全部初始化后返回。
+    const bmp = Buffer.allocUnsafeSlow(headerSize + bitmap.byteLength);
 
-    bmp.set(bitmap, headerSize);
+    if (bitmap.copy(bmp, headerSize) !== bmp.byteLength - headerSize) {
+      return;
+    }
 
     return writeHeader(bmp, actual.width, actual.height);
   } catch {

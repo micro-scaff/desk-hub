@@ -16,8 +16,6 @@
   "eventTitleCannotExceedCharacters": "日程标题不能超过 {{value1}} 个字符。",
   "saveFailedTryAgain": "保存失败，请重试。",
   "savingImage": "正在保存图片…",
-  "sToSave": "{{value1}} S 保存",
-  "cancelEsc": "取消 (Esc)",
   "cancel": "取消",
   "saving": "保存中…",
   "confirmDeletion": "确认删除",
@@ -35,7 +33,7 @@
   "deleteEvent": "删除日程",
   "deleteEvent2": "删除日程 {{value1}}",
   "text2": "{{value1}}份",
-  "monthlyCalendarUseArrowKeysToChangeDates": "月历，使用方向键切换日期",
+  "monthlyCalendar": "月历",
   "selectedMonthStatistics": "所选月份统计",
   "completeHolidayAdjustmentsAreUnavailableEstimatedUsingWeekdays": "该年暂无完整调休安排，按普通工作日及参考标记估算",
   "includesHolidaysAndWorkdayAdjustments": "包含节假日和调休安排",
@@ -70,5 +68,5 @@
   "yearValue": "{{value1}}年",
   "monthValue": "{{value1}} 月",
   "untitled": "无标题日程",
-  "eventPlaceholder": "记录日程详情、会议纪要或待办清单…\n可粘贴或拖入图片"
+  "eventPlaceholder": "记录日程详情、会议纪要或待办清单…\n可选择或拖入图片"
 }

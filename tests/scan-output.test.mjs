@@ -1,3 +1,6 @@
+/**
+ * 验证扫描裁剪与输出的几何变换和文件内容。
+ */
 import {
   unzipSync
 } from "fflate";
@@ -17,7 +20,7 @@ import moveScanCorner from "@/modules/scan/utils/moveScanCorner";
 import scanSettings from "@/modules/scan/utils/scanSettings";
 import toSourceOffset from "@/modules/scan/utils/toSourceOffset";
 
-test("四个方向下拖动与方向键位移均映射回原图", () => {
+test("四种旋转角度下的拖动位移均映射回原图", () => {
   const offsets = [
     [
       2,

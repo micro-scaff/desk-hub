@@ -1,3 +1,6 @@
+/**
+ * 验证图片、批量文件和录制字幕的默认命名与另存为行为。
+ */
 import {
   unzipSync
 } from "fflate";
@@ -130,7 +133,7 @@ test("手动保存和图片文件导出使用默认目录，重名时顺延到�
   assert.deepEqual(await fs.readFile(dialog.filePath), Buffer.from(bytes));
 });
 
-test("录制字幕使用与音视频一致的时间戳名称，普通文档仍按原规则清洗冒号", async t => {
+test("录制字幕保留短横线时间和同秒序号，普通文档仍按原规则清洗冒号", async t => {
   registerFileExport();
   const root = await fs.mkdtemp(join(tmpdir(), "DeskHub 字幕-"));
 
@@ -142,15 +145,18 @@ test("录制字幕使用与音视频一致的时间戳名称，普通文档仍�
       force: true
     });
   });
-  const label = "2026-12-31 15:33:10";
 
-  const stem = process.platform === "win32" ? "2026-12-31 15：33：10" : label;
-
-  async function check(extension) {
+  /**
+   * 验证单独字幕与配套字幕的建议名称，实际文件写入临时目录。
+   * @param extension 字幕文件扩展名。
+   * @param stem 保存录制时确定的时间名称。
+   * @returns {Promise<void>} 文件对话框和写入结果检查完成。
+   */
+  async function check(extension, stem = "2026-12-31-15-33-10") {
     const name = `${stem}.${extension}`;
 
     dialog.filePath = join(root, name);
-    assert.equal(await handlers["file:export"]({}, bytes, `${label}.${extension}`), true);
+    assert.equal(await handlers["file:export"]({}, bytes, name), true);
     assert.equal(dialog.options.defaultPath, name);
     assert.deepEqual(await fs.readFile(dialog.filePath), Buffer.from(bytes));
   }
@@ -158,8 +164,9 @@ test("录制字幕使用与音视频一致的时间戳名称，普通文档仍�
   await check("srt");
   await check("vtt");
   await check("txt");
+  await check("srt", "2026-12-31-15-33-10-2");
   delete dialog.filePath;
-  assert.equal(await handlers["file:export"]({}, bytes, `${label}.pdf`), false);
+  assert.equal(await handlers["file:export"]({}, bytes, "2026-12-31 15:33:10.pdf"), false);
   assert.equal(dialog.options.defaultPath, "2026-12-31 15_33_10.pdf");
 });
 

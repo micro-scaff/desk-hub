@@ -1,3 +1,6 @@
+/**
+ * 跟踪桌面贴图的指针拖动和窗口位置更新。
+ */
 import {
   useEffect
 } from "react";
@@ -9,17 +12,12 @@ import type {
   IPoint
 } from "@/shared/utils/geometry";
 
-import type {
-  TPinCommand
-} from "../types";
-
 /**
  * 按全局指针位置和按下时的抓取点移动贴图，避免窗口位移导致拖动抖动。
- * @param ref 接收拖动和滚轮事件的窗口根元素。
- * @param run 执行贴图命令并接收可选的滚轮增量。
+ * @param ref 接收拖动事件的窗口根元素。
  * @returns {void} 无返回值。
  */
-export default function usePinGestures(ref: RefObject<HTMLDivElement | null>, run: (action: TPinCommand, delta?: number) => Promise<void>): void {
+export default function usePinGestures(ref: RefObject<HTMLDivElement | null>): void {
   useEffect(() => {
     const root = ref.current;
 
@@ -33,20 +31,13 @@ export default function usePinGestures(ref: RefObject<HTMLDivElement | null>, ru
 
     let pending: IPoint | undefined;
 
-    let zoomFrame = 0;
-
-    let zoom = 0;
-
-    let opacity = 0;
-
+    /**
+     * 从非控件区域开始拖动，记住窗口内的抓取点。
+     * @param e 贴图上的指针按下事件。
+     * @returns {void} 无返回值。
+     */
     function start(e: PointerEvent): void {
       if (!root || e.button !== 0 || grab || (e.target instanceof Element && e.target.closest("button, input, textarea, [data-control]"))) {
-        return;
-      }
-
-      if (e.ctrlKey || e.metaKey) {
-        void run("select");
-
         return;
       }
 
@@ -59,6 +50,10 @@ export default function usePinGestures(ref: RefObject<HTMLDivElement | null>, ru
       root.dataset.moving = "true";
     }
 
+    /**
+     * 将这一帧的最终位置提交给主进程。
+     * @returns {void} 无返回值。
+     */
     function flush(): void {
       if (pending) {
         window.deskHub.pin.move(pending.x, pending.y);
@@ -68,6 +63,11 @@ export default function usePinGestures(ref: RefObject<HTMLDivElement | null>, ru
       moveFrame = 0;
     }
 
+    /**
+     * 根据屏幕坐标计算新位置，同一帧只移动一次。
+     * @param e 正在拖动的指针事件。
+     * @returns {void} 无返回值。
+     */
     function move(e: PointerEvent): void {
       if (!grab) {
         return;
@@ -87,6 +87,11 @@ export default function usePinGestures(ref: RefObject<HTMLDivElement | null>, ru
       }
     }
 
+    /**
+     * 提交最后一次移动并清理指针捕获状态。
+     * @param e 松开、取消或丢失捕获的指针事件。
+     * @returns {void} 无返回值。
+     */
     function end(e: PointerEvent): void {
       if (!grab || grab.id !== e.pointerId || !root) {
         return;
@@ -102,66 +107,21 @@ export default function usePinGestures(ref: RefObject<HTMLDivElement | null>, ru
       delete root.dataset.moving;
     }
 
-    function wheel(e: WheelEvent): void {
-      if (e.target instanceof Element && e.target.closest("textarea, input, [data-control]")) {
-        return;
-      }
-
-      e.preventDefault();
-
-      if (grab) {
-        return;
-      }
-
-      // Shift + 滚轮在部分系统上被转换成水平滚动。触控板的小步进在同一帧内合并。
-      const dy = e.deltaY || (e.shiftKey ? e.deltaX : 0);
-
-      const amount = -dy * (e.deltaMode === 0 ? 0.0015 : 0.04);
-
-      if (e.shiftKey) {
-        opacity += amount;
-      } else {
-        zoom += amount;
-      }
-
-      if (!zoomFrame) {
-        zoomFrame = requestAnimationFrame(() => {
-          if (zoom) {
-            void run("zoom", zoom);
-          }
-
-          if (opacity) {
-            void run("opacity", opacity);
-          }
-
-          zoom = 0;
-          opacity = 0;
-          zoomFrame = 0;
-        });
-      }
-    }
-
     root.addEventListener("pointerdown", start);
     root.addEventListener("pointermove", move);
     root.addEventListener("pointerup", end);
     root.addEventListener("pointercancel", end);
     root.addEventListener("lostpointercapture", end);
-    root.addEventListener("wheel", wheel, {
-      passive: false
-    });
 
     return () => {
-      cancelAnimationFrame(zoomFrame);
       cancelAnimationFrame(moveFrame);
       root.removeEventListener("pointerdown", start);
       root.removeEventListener("pointermove", move);
       root.removeEventListener("pointerup", end);
       root.removeEventListener("pointercancel", end);
       root.removeEventListener("lostpointercapture", end);
-      root.removeEventListener("wheel", wheel);
     };
   }, [
-    ref,
-    run
+    ref
   ]);
 }

@@ -1,3 +1,6 @@
+/**
+ * 展示批量重命名与恢复原名操作的核对结果。
+ */
 import type {
   JSX
 } from "react";
@@ -64,8 +67,6 @@ export default function RenameConfirm({
         autoFocus
         type="button"
         className="btn"
-        aria-keyshortcuts="Escape"
-        title={t("rename:cancelReviewEsc")}
         onClick={cancel}>
         {t("rename:cancel")}
       </button>

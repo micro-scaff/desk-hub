@@ -1,3 +1,6 @@
+/**
+ * 校验工作表导入的应用设置，保留旧版未提供的字段。
+ */
 import type {
   ISettings
 } from "@/settings/schema";
@@ -40,6 +43,10 @@ export default function validateSettings(input: unknown): NonNullable<IImportSna
 
   if (!Object.hasOwn(settings, "refreshShortcut")) {
     delete snapshot.refreshShortcut;
+  }
+
+  if (!Object.hasOwn(settings, "selectionKeys")) {
+    delete snapshot.selectionKeys;
   }
 
   return snapshot;

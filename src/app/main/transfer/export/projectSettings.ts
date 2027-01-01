@@ -1,3 +1,7 @@
+/**
+ * 过滤应用设置的导出字段。
+ */
+import selectionDefaults from "@/settings/schema/selectionDefaults";
 import type {
   ISettings
 } from "@/settings/schema";
@@ -19,6 +23,7 @@ export default function projectSettings(settings: ISettings): ISettings {
     "closeToTray",
     "shortcut",
     "refreshShortcut",
+    "selectionKeys",
     "enabled",
     "favorites",
     "annotation"
@@ -30,6 +35,10 @@ export default function projectSettings(settings: ISettings): ISettings {
     "sidebarMode"
   ]);
   result.enabled = pickFields(result.enabled, toolIds);
+
+  if (result.selectionKeys) {
+    result.selectionKeys = pickFields(result.selectionKeys, Object.keys(selectionDefaults));
+  }
 
   if (result.annotation) {
     const annotation = pickFields(result.annotation, [

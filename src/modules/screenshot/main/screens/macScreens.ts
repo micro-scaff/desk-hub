@@ -1,3 +1,6 @@
+/**
+ * 对接 macOS 单次取屏，按会话关联预枚举任务并验证原始位图。
+ */
 import {
   screen
 } from "electron";
@@ -12,6 +15,8 @@ import type loadMacCapture from "./loadMacCapture";
 import needsPermission from "./needsPermission";
 
 type TMacCapture = NonNullable<ReturnType<typeof loadMacCapture>>;
+
+const preparations = new WeakMap<AbortSignal, object>();
 
 /**
  * 用系统窗口编号排除指定窗口，不能误用 Electron 的进程内编号。
@@ -32,8 +37,11 @@ function windowNumber(win: BrowserWindow): number {
  * @param displayId 目标显示器编号，省略时读取全部显示器。
  * @returns 按目标显示器顺序排列的原图，无法完成原生取屏时返回 undefined。
  */
-export default async function macScreens(binding: TMacCapture, signal: AbortSignal, exclude: BrowserWindow[], displayId?: number): Promise<IScreenImage[] | undefined> {
+async function macScreens(binding: TMacCapture, signal: AbortSignal, exclude: BrowserWindow[], displayId?: number): Promise<IScreenImage[] | undefined> {
   signal.throwIfAborted();
+  const prepared = preparations.get(signal);
+
+  preparations.delete(signal);
 
   if (process.platform !== "darwin" || needsPermission()) {
     binding.invalidateDisplays?.();
@@ -72,7 +80,11 @@ export default async function macScreens(binding: TMacCapture, signal: AbortSign
       };
     });
 
-    const frames = await binding.capture(ids, targets);
+    const request = prepared && ids.length === 0 && displayId === undefined
+      ? binding.capture(ids, targets, prepared)
+      : binding.capture(ids, targets);
+
+    const frames = await request;
 
     signal.throwIfAborted();
 
@@ -104,3 +116,34 @@ export default async function macScreens(binding: TMacCapture, signal: AbortSign
     binding.invalidateDisplays?.();
   }
 }
+
+/**
+ * 在桌宠隐藏期间仅启动显示器枚举。句柄只供本轮首帧使用，取消后不会被下一轮认领。
+ * @param binding 已加载的原生模块。
+ * @param signal 本轮截图的取消信号。
+ * @returns {void} 无返回值。
+ */
+macScreens.prepareDisplays = (binding: TMacCapture, signal: AbortSignal): void => {
+  if (process.platform !== "darwin" || signal.aborted || !binding.prepareDisplays || preparations.has(signal)) {
+    return;
+  }
+
+  try {
+    if (needsPermission()) {
+      binding.invalidateDisplays?.();
+
+      return;
+    }
+
+    const prepared = binding.prepareDisplays();
+
+    if (prepared) {
+      preparations.set(signal, prepared);
+    }
+  } catch {
+
+    // 可选的预枚举失败不影响隐藏结束后的正常取屏。
+  }
+};
+
+export default macScreens;

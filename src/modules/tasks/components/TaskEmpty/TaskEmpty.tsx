@@ -1,3 +1,6 @@
+/**
+ * 显示待办空状态说明和搜索筛选操作。
+ */
 import {
   SearchX
 } from "lucide-react";
@@ -181,15 +184,7 @@ export default function TaskEmpty({
           </h2>
 
           <p>
-            <span>
-              {t("tasks:enterATaskAboveAndPress")}
-            </span>
-
-            <kbd>Enter</kbd>
-
-            <span>
-              {t("tasks:addTask")}
-            </span>
+            {t("tasks:addTaskHint")}
           </p>
         </>
       )}

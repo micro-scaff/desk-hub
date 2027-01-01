@@ -8,6 +8,7 @@ import actor from "@/modules/pets/animation/actor";
 import animateRoute from "@/modules/pets/desktop/animateRoute";
 import initialPosition from "@/modules/pets/desktop/initialPosition";
 import planQuiet from "@/modules/pets/desktop/planQuiet";
+import planRoaming from "@/modules/pets/desktop/planRoaming";
 import planRun from "@/modules/pets/desktop/planRun";
 import startRoaming from "@/modules/pets/desktop/startRoaming";
 import watchRoamingMode from "@/modules/pets/desktop/watchRoamingMode";
@@ -178,6 +179,48 @@ function fixture(t) {
     movement
   };
 }
+
+test("自主散步避开伙伴的停留位置，伙伴离开后恢复原路线", t => {
+  const {
+    element
+  } = fixture(t);
+
+  t.mock.method(Math, "random", () => {
+    return .25;
+  });
+  const start = {
+    x: 0,
+    y: 1
+  };
+
+  const path = planRoaming(element, "cat", "quiet", start, 0);
+
+  const dog = {
+    getBoundingClientRect: () => {
+      return {
+        left: element.offsetWidth,
+        top: window.innerHeight - element.offsetHeight,
+        width: element.offsetWidth,
+        height: element.offsetHeight
+      };
+    }
+  };
+
+  const walkers = [
+    element,
+    dog
+  ];
+
+  element.parentElement = {
+    querySelectorAll: () => {
+      return walkers;
+    }
+  };
+  assert.ok(path);
+  assert.equal(planRoaming(element, "cat", "quiet", start, 0), undefined);
+  walkers.pop();
+  assert.deepEqual(planRoaming(element, "cat", "quiet", start, 0), path);
+});
 
 test("切换模式和系统减少动态保留拖放位置、在途位置与剩余照顾反馈", t => {
   const {

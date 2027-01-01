@@ -1,3 +1,6 @@
+/**
+ * 协调工具搜索弹窗的显示、输入焦点和焦点移出后的关闭行为。
+ */
 import {
   useLayoutEffect,
   useRef
@@ -43,16 +46,6 @@ export default function useToolDialog(
   ]);
 
   useLayoutEffect(() => {
-    function escape(event: KeyboardEvent): void {
-      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) {
-        return;
-      }
-
-      event.preventDefault();
-      event.stopPropagation();
-      close();
-    }
-
     function outside(event: FocusEvent): void {
       if (
         !(event.target instanceof Element) ||
@@ -65,11 +58,9 @@ export default function useToolDialog(
       close();
     }
 
-    document.addEventListener("keydown", escape);
     document.addEventListener("focusin", outside);
 
     return () => {
-      document.removeEventListener("keydown", escape);
       document.removeEventListener("focusin", outside);
     };
   }, [

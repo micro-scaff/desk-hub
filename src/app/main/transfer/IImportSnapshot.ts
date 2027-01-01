@@ -1,3 +1,6 @@
+/**
+ * 定义迁移文件中允许缺省的设置和工具数据。
+ */
 import type {
   ISettings
 } from "@/settings/schema";
@@ -12,7 +15,7 @@ type TOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
  */
 interface IImportSnapshot extends Partial<Omit<ISnapshot, "settings">> {
   images?: ITransferImage[];
-  settings?: TOptional<Omit<ISettings, "appearance">, "autoCheckUpdates" | "favorites" | "refreshShortcut"> & {
+  settings?: TOptional<Omit<ISettings, "appearance">, "autoCheckUpdates" | "favorites" | "refreshShortcut" | "selectionKeys"> & {
     appearance: TOptional<ISettings["appearance"], "sidebarMode">;
   };
 }

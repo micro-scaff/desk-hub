@@ -1,5 +1,7 @@
+/**
+ * 处理图片导入区粘贴按钮的读取与取消。
+ */
 import {
-  useEffectEvent,
   useLayoutEffect,
   useRef
 } from "react";
@@ -32,10 +34,18 @@ export function useImagePaste(
   // 切换页面或选择本地文件后，忽略此前尚未返回的剪贴板数据。
   const requestRef = useRef(0);
 
+  /**
+   * 让当前读取结果失效，防止异步回写。
+   * @returns {void} 无返回值。
+   */
   function cancel(): void {
     requestRef.current++;
   }
 
+  /**
+   * 点击粘贴按钮后读取当前剪贴板图片。
+   * @returns 读取结束后完成，无图片时提示用户。
+   */
   async function paste(): Promise<void> {
     if (!active) {
       return;
@@ -69,37 +79,8 @@ export function useImagePaste(
     }
   }
 
-  // 仅接管图片粘贴，保留文字输入框的原生粘贴行为。
-  const onPaste = useEffectEvent((event: ClipboardEvent) => {
-    const editing = event.target instanceof HTMLElement && event.target.matches("input[type=search], input[type=text], textarea, [contenteditable=true]");
-
-    if (event.defaultPrevented || editing || document.querySelector("dialog[open]")) {
-      return;
-    }
-
-    const image = event.clipboardData?.files.item(0);
-
-    if (image?.type.startsWith("image/")) {
-      event.preventDefault();
-      cancel();
-      onInput({
-        blob: image,
-        name: "剪贴板.png"
-      });
-    }
-  });
-
   useLayoutEffect(() => {
-    if (!active) {
-      return;
-    }
-
-    window.addEventListener("paste", onPaste);
-
-    return () => {
-      cancel();
-      window.removeEventListener("paste", onPaste);
-    };
+    return cancel;
   }, [
     active
   ]);

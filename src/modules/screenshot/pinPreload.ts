@@ -1,3 +1,6 @@
+/**
+ * 向隔离的贴图窗口和管理面板提供贴图通信接口。
+ */
 import {
   ipcRenderer
 } from "electron";
@@ -137,7 +140,7 @@ export const pin = {
   /**
    * 调整当前贴图的缩放、透明度或置顶状态。
    * @param command 要执行的视图命令。
-   * @param delta 滚轮输入的增量，非滚轮操作可省略。
+   * @param delta 缩放或透明度增量，默认值为零。
    * @returns 调整后实际生效的视图状态。
    */
   adjust: (command: TPinCommand, delta = 0): Promise<IPinView> => {

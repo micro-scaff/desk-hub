@@ -1,9 +1,9 @@
+/**
+ * 在截图画板上组合鼠标选框、窗口预览和精确取点。
+ */
 import {
   use,
   useState
-} from "react";
-import type {
-  JSX
 } from "react";
 
 import type {
@@ -78,7 +78,7 @@ const handles = [
  * @param props 选区、画板边界与手势状态。
  * @returns 选区遮罩及控制栏。
  */
-export default function Selection(props: ISelectionProps): JSX.Element {
+export default function Selection(props: ISelectionProps): React.JSX.Element {
   const {
     selection, width, height, tool, overlay, dragging, hasMarks, select, toolbarHeight
   } = props;
@@ -187,9 +187,9 @@ export default function Selection(props: ISelectionProps): JSX.Element {
 
       {active && (
         <PrecisionCursor
+          key={selection ? "selected" : "initial"}
           width={width}
           height={height}
-          candidate={candidate}
           hover={selection ? undefined : setHovered}
           select={select} />
       )}

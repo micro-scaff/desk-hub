@@ -1,3 +1,6 @@
+/**
+ * 提供普通截图刷新按钮及可自定义的浮层刷新操作。
+ */
 import {
   use,
   useEffect,
@@ -14,13 +17,13 @@ import defaultSettings from "@/settings/schema/defaultSettings";
 import {
   describeError
 } from "@/shared/utils/image";
-import shortcutLabel from "@/shared/utils/shortcutLabel";
+import formatShortcut from "@/shared/utils/formatShortcut";
 
 import type {
   IRect
 } from "../../utils/geometry";
 import CaptureContext from "../Overlay/CaptureContext";
-import matchesRefreshShortcut from "./matchesRefreshShortcut";
+import matchesSelectionKey from "../../matchesSelectionKey";
 import styles from "./SizeDialog.module.css";
 
 interface IProps {
@@ -91,7 +94,7 @@ export default function Refresh({
     }
 
     function keyDown(event: KeyboardEvent): void {
-      if (!matchesRefreshShortcut(event, refreshShortcut, mac) || document.querySelector("dialog[open], [data-floating-panel]")) {
+      if (!matchesSelectionKey(event, refreshShortcut, mac) || document.querySelector("dialog[open], [data-floating-panel]")) {
         return;
       }
 
@@ -110,9 +113,7 @@ export default function Refresh({
     return null;
   }
 
-  const label = refreshShortcut.split("+").map(key => {
-    return shortcutLabel(key, mac);
-  }).join(" + ");
+  const label = formatShortcut(refreshShortcut, mac);
 
   return (
     <>

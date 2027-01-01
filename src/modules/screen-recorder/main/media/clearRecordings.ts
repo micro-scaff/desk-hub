@@ -14,15 +14,15 @@ import {
   unlink
 } from "node:fs/promises";
 import {
-  isAbsolute,
   join,
   relative
 } from "node:path";
 
 import sameWindowsDirectory from "./sameWindowsDirectory";
+import folderKey from "./folderKey";
+import recordingFolder from "./recordingFolder";
+import recordingId from "./recordingId";
 import type TEntry from "./TEntry";
-
-const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/u;
 
 // 封装中断可能留下同目录的临时轨道，恢复时还会保留原片备份。
 const track = /^(?:video|mic|system)\.webm(?:\.backup|-([a-f0-9-]{36})\.webm)?$/u;
@@ -65,6 +65,12 @@ async function directory(path: string): Promise<boolean> {
     (process.platform === "darwin" && (/^\/(?:var|tmp)\//u).test(path) && actual === `/private${path}`);
 }
 
+/**
+ * 只清理与私有索引中保存的目录标识相符的录制目录。
+ * @param path 索引文件路径。
+ * @param id 索引文件名中的录制编号。
+ * @returns 可继续检查的素材目录，旧索引或失效目录返回空值。
+ */
 async function folderFor(path: string, id: string): Promise<string | undefined> {
   const entry = await lstat(path);
 
@@ -87,13 +93,11 @@ async function folderFor(path: string, id: string): Promise<string | undefined> 
       return;
     }
 
-    const base = data.directory;
+    const folder = recordingFolder(data.directory, data.fileStem);
 
-    if (typeof base !== "string" || !isAbsolute(base) || base.includes("\0") || base.split(/[\\/]/u).includes("..")) {
-      return;
+    if (folder && data.folderKey && data.folderKey === await folderKey(folder)) {
+      return folder;
     }
-
-    return join(base, id);
   } catch (error) {
     if (!(error instanceof SyntaxError)) {
       throw error;
@@ -103,6 +107,12 @@ async function folderFor(path: string, id: string): Promise<string | undefined> 
   }
 }
 
+/**
+ * 仅清除选定时间目录内的录制轨道、备份和已知的封装临时文件。
+ * @param path 索引文件路径。
+ * @param id 录制编号。
+ * @returns 清理完成后结束。
+ */
 async function clearEntry(path: string, id: string): Promise<void> {
   const folder = await folderFor(path, id);
 
@@ -117,7 +127,7 @@ async function clearEntry(path: string, id: string): Promise<void> {
   for (const file of files) {
     const match = track.exec(file.name);
 
-    if (file.isFile() && match && (!match[1] || uuid.test(match[1]))) {
+    if (file.isFile() && match && (!match[1] || recordingId(match[1]))) {
       // eslint-disable-next-line no-await-in-loop -- 串行删除已确认的轨道，遇到锁定文件立即停止。
       await unlink(join(folder, file.name)).catch(ignoreMissing);
     }
@@ -153,7 +163,7 @@ export default async function clearRecordings(root: string): Promise<void> {
     for (const name of names) {
       const id = name.slice(0, -5);
 
-      if (name.endsWith(".json") && uuid.test(id)) {
+      if (name.endsWith(".json") && recordingId(id)) {
         // eslint-disable-next-line no-await-in-loop -- 每次只读取一份可能包含大量字幕的索引。
         await clearEntry(join(root, name), id).catch(ignoreMissing);
       }

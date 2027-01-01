@@ -1,3 +1,6 @@
+/**
+ * 协调画板对象的点击、框选、套索和拖动变换。
+ */
 import {
   useRef,
   useState,
@@ -64,6 +67,11 @@ export default function useObjectGesture({
     };
   }, []);
 
+  /**
+   * 优先操作手柄和已选标注，允许拖动从属性栏切换到的下层对象。
+   * @param event 画板收到的指针按下事件。
+   * @returns {void} 无返回值。
+   */
   function start(event: PointerEvent<HTMLDivElement>): void {
     if (event.button !== 0 || gestureRef.current) {
       return;
@@ -75,31 +83,25 @@ export default function useObjectGesture({
 
     const handle = (event.target as HTMLElement).dataset.node;
 
-    const extend = event.shiftKey || event.metaKey || event.ctrlKey;
-
-    const hits = marks.filter(mark => {
-      return hitMark(mark, point, (5 * bounds.width) / rect.width);
-    });
-
-    const current = hits.findLastIndex(mark => {
-      return objects.includes(mark);
-    });
-
-    const hit = hits.at(event.altKey && current > 0 ? current - 1 : -1);
-
     let targets = objects;
 
     if (!handle) {
-      if (hit && extend) {
-        targets = objects.includes(hit)
-          ? objects.filter(item => {
-            return item !== hit;
-          })
-          : [
-            ...objects,
-            hit
-          ];
-      } else if (hit) {
+      const margin = (5 * bounds.width) / rect.width;
+
+      /**
+       * 按当前画布缩放后的容差查找指针下的标注。
+       * @param items 按绘制顺序排列的候选标注。
+       * @returns 命中的最上层候选，未命中时为空。
+       */
+      const findHit = (items: TAnnotation[]): TAnnotation | undefined => {
+        return items.findLast(mark => {
+          return hitMark(mark, point, margin);
+        });
+      };
+
+      const hit = findHit(objects) ?? findHit(marks);
+
+      if (hit) {
         targets = objects.includes(hit) ? objects : [
           hit
         ];
@@ -107,15 +109,9 @@ export default function useObjectGesture({
         targets = [];
       }
 
-      if (hit || !extend) {
-        choose(targets.map(mark => {
-          return mark.id ?? "";
-        }));
-      }
-
-      if (hit && !targets.includes(hit)) {
-        return;
-      }
+      choose(targets.map(mark => {
+        return mark.id ?? "";
+      }));
     }
 
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -128,11 +124,16 @@ export default function useObjectGesture({
       targets,
       path: [
         point
-      ],
-      extend
+      ]
     };
   }
 
+  /**
+   * 更新变换预览或选取轮廓，松手时提交本次手势结果。
+   * @param event 当前手势的指针事件。
+   * @param final 是否已松开指针。
+   * @returns {void} 无返回值。
+   */
   function track(event: globalThis.PointerEvent, final = false): void {
     const action = gestureRef.current;
 
@@ -141,7 +142,7 @@ export default function useObjectGesture({
     }
 
     const {
-      start: origin, targets, handle, extend
+      start: origin, targets, handle
     } = action;
 
     const p = toPoint(event, action.board.getBoundingClientRect(), bounds);
@@ -164,7 +165,7 @@ export default function useObjectGesture({
       if (final) {
         choose(marks.
             filter(mark => {
-              return (extend && objects.includes(mark)) || enclosed(mark, path);
+              return enclosed(mark, path);
             }).
             map(mark => {
               return mark.id ?? "";

@@ -16,8 +16,6 @@
   "eventTitleCannotExceedCharacters": "Event title cannot exceed {{value1}} characters.",
   "saveFailedTryAgain": "Save failed. Try again.",
   "savingImage": "Saving image…",
-  "sToSave": "{{value1}} S to save",
-  "cancelEsc": "Cancel (Esc)",
   "cancel": "Cancel",
   "saving": "Saving…",
   "confirmDeletion": "Confirm deletion",
@@ -35,7 +33,7 @@
   "deleteEvent": "Delete event",
   "deleteEvent2": "Delete event {{value1}}",
   "text2": "{{value1}}",
-  "monthlyCalendarUseArrowKeysToChangeDates": "Monthly calendar. Use arrow keys to change dates.",
+  "monthlyCalendar": "Monthly calendar",
   "selectedMonthStatistics": "Selected month statistics",
   "completeHolidayAdjustmentsAreUnavailableEstimatedUsingWeekdays": "Complete holiday adjustments are unavailable. Estimated using weekdays and reference data.",
   "includesHolidaysAndWorkdayAdjustments": "Includes holidays and workday adjustments",
@@ -70,5 +68,5 @@
   "yearValue": "{{value1}}",
   "monthValue": "Month {{value1}}",
   "untitled": "Untitled event",
-  "eventPlaceholder": "Enter details, meeting notes or a checklist…\nPaste or drop images here."
+  "eventPlaceholder": "Enter details, meeting notes or a checklist…\nChoose images or drop them here."
 }

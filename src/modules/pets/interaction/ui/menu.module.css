@@ -1,0 +1,94 @@
+/* 贴近桌宠的菜单与轻提示沿用应用主题。 */
+.menu,
+.panel {
+  display: flex;
+  align-items: center;
+  position: fixed;
+  z-index: 6;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  width: min(304px, 100vw - 12px);
+  line-height: 1.35;
+  font-size: 13px;
+  color: var(--text);
+  gap: 2px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.menu button,
+.panel button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 4px;
+  border-radius: 11px;
+  min-width: 32px;
+  min-height: 38px;
+  cursor: pointer;
+  color: inherit;
+  gap: 4px;
+  pointer-events: auto;
+}
+
+.menu button {
+  flex: 1;
+  flex-direction: column;
+  min-height: 49px;
+  font-size: 12px;
+}
+
+.menu svg,
+.panel > svg {
+  flex: none;
+  color: var(--accent-text);
+}
+
+.menu button[aria-disabled="true"] {
+  opacity: 0.48;
+  cursor: default;
+}
+
+.panel {
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 9px;
+  width: min(260px, 100vw - 12px);
+}
+
+.panel span {
+  flex: 1;
+}
+
+.panel button:first-of-type {
+  padding-inline: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.panel button:hover,
+.menu button:hover:not([aria-disabled="true"]) {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.menu [role="status"] {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  text-align: center;
+}
+
+.menu[data-below="true"] [role="status"] {
+  top: 100%;
+  bottom: auto;
+}

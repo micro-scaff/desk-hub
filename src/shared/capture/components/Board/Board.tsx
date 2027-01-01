@@ -1,3 +1,6 @@
+/**
+ * 在截图或贴图画板中绘制选区并处理鼠标标注。
+ */
 import {
   useLayoutEffect,
   useRef
@@ -15,7 +18,7 @@ import {
   useBoardDrag
 } from "../../hooks";
 import useObjectGesture from "../../hooks/useObjectGesture";
-import useObjectKeys from "../../hooks/useObjectKeys";
+import useWindowClick from "../../hooks/useWindowClick";
 import type {
   IBoardControls
 } from "../../types";
@@ -48,12 +51,16 @@ interface IBoardProps extends IBoardControls {
  */
 export default function Board(props: IBoardProps): JSX.Element {
   const {
-    image, canvas, overlay, tool, marks, objects, commit, copy, replace, polyline: poly, onSelectionPreview
+    image, canvas, overlay, tool, marks, objects, commit, replace, polyline: poly, onSelectionPreview
   } = props;
 
   const {
+    pickWindow, doubleClick
+  } = useWindowClick(props);
+
+  const {
     preview, selection, label, dragging, setLabel, start, update
-  } = useBoardDrag(props, poly.append);
+  } = useBoardDrag(props, poly.append, pickWindow);
 
   const edit = useObjectGesture(props);
 
@@ -70,8 +77,6 @@ export default function Board(props: IBoardProps): JSX.Element {
   const scene = edit.draft ?? marks;
 
   const active = dragging || Boolean(edit.draft || edit.outline);
-
-  useObjectKeys(props, Boolean(poly.line), poly.finish);
 
   // 选区预览与工具条同帧更新，松手后工具条恢复使用正式选区。
   useLayoutEffect(() => {
@@ -138,8 +143,8 @@ export default function Board(props: IBoardProps): JSX.Element {
           poly.finish();
         } else if (picking && objects[0]?.tool === "text") {
           setLabel(objects[0]);
-        } else if (tool === "select" && selection && !(event.target as HTMLElement).dataset.direction) {
-          copy();
+        } else if (tool === "select" && !(event.target as HTMLElement).dataset.direction) {
+          doubleClick(selection);
         }
       }}>
       <canvas

@@ -1,3 +1,6 @@
+/**
+ * 为贴图管理中的批量操作提供就地确认。
+ */
 import {
   useId,
   useLayoutEffect,
@@ -39,6 +42,10 @@ export default function PinConfirm({
     setPending
   ] = useState(false);
 
+  /**
+   * 结束确认并恢复原按钮焦点。
+   * @returns {void} 无返回值。
+   */
   function reset(): void {
     setPending(false);
     ref.current?.focus();
@@ -53,17 +60,11 @@ export default function PinConfirm({
 
     const panel = row?.closest<HTMLElement>("[data-pins]");
 
-    function cancel(event: KeyboardEvent): void {
-      if (event.key !== "Escape" || event.isComposing || document.querySelector("[data-floating-panel]")) {
-        return;
-      }
-
-      event.stopPropagation();
-      event.preventDefault();
-      reset();
-    }
-
-    // 等点击落在目标上再收起，避免失焦时提前收起把下一行移出鼠标下方。
+    /**
+     * 等点击落到目标后再收起，避免误点下一行。
+     * @param event 管理面板收到的点击事件。
+     * @returns {void} 无返回值。
+     */
     function outside(event: MouseEvent): void {
       if (event.target instanceof Node && !row?.contains(event.target)) {
         setPending(false);
@@ -75,11 +76,9 @@ export default function PinConfirm({
       block: "nearest"
     });
 
-    panel?.addEventListener("keydown", cancel);
     panel?.addEventListener("click", outside, true);
 
     return () => {
-      panel?.removeEventListener("keydown", cancel);
       panel?.removeEventListener("click", outside, true);
     };
   }, [

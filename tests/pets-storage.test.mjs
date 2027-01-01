@@ -24,6 +24,7 @@ import planImport from "@/app/main/transfer/planImport";
 import replaceFiles from "@/app/main/transfer/replaceFiles";
 import {
   createPet,
+  mergeHome,
   parseHome
 } from "@/modules/pets/domain";
 import kinds from "@/modules/pets/species/kinds";
@@ -168,7 +169,33 @@ test("损坏的旧档和目录冲突保留原文件，损坏的新档不回退�
   }, /无法读取/u);
   assert.equal(fs.readFileSync(file, "utf8"), "{");
 });
-test("双向跨平台 Excel 迁移保留宠物状态、偏好和卡通外观，并能从新路径再次导出", async t => {
+test("两份分别合规的档案合并后仍只启用两只，不改写输入档案", () => {
+  const local = parseHome(null, 123);
+
+  local.rabbit = {
+    ...createPet("rabbit", 123),
+    roaming: true,
+    memory: {
+      touches: 7
+    }
+  };
+  const incoming = parseHome(null, 123);
+
+  incoming.cat.roaming = true;
+  incoming.dog.roaming = true;
+  const merged = mergeHome(local, incoming, 123);
+
+  assert.ok(merged.cat.roaming && merged.dog.roaming);
+  assert.deepEqual(merged.rabbit, {
+    ...local.rabbit,
+    roaming: false
+  });
+  assert.equal(local.rabbit.roaming, true);
+  assert.equal(incoming.rabbit, undefined);
+  assert.deepEqual(mergeHome(merged, incoming, 123), merged);
+});
+
+test("双向跨平台 Excel 迁移限制漫游数量，保留全部宠物的成长、偏好和卡通外观", async t => {
   const {
     old, file
   } = setup(t);
@@ -176,6 +203,26 @@ test("双向跨平台 Excel 迁移保留宠物状态、偏好和卡通外观，�
   const home = parseHome(null, 123);
 
   home.cat.name = "奶糖,喵";
+  home.frequency = "active";
+  home.cat.memory = {
+    touches: 12,
+    games: {
+      guess: 1
+    },
+    friends: {
+      dog: 2
+    },
+    gifts: {
+      yarn: 1,
+      fish: 4
+    },
+    last: 1234,
+    nest: {
+      x: 0.23,
+      y: 0.89,
+      count: 2
+    }
+  };
   home.cat.xp = 42;
   home.cat.desktopScale = 150;
   home.cat.rightClickMove = true;
@@ -220,6 +267,15 @@ test("双向跨平台 Excel 迁移保留宠物状态、偏好和卡通外观，�
   fs.writeFileSync(old, JSON.stringify(home));
   const snapshot = readSnapshot(defaultSettings(process.platform === "darwin"));
 
+  // 旧档从第三个物种起隔一只开启漫游，只有原先开启的前两只保留名额。
+  const expected = structuredClone(home);
+
+  for (const kind of kinds.slice(5)) {
+    expected[kind].roaming = false;
+  }
+
+  assert.deepEqual(snapshot.pets, expected);
+
   for (const mac of [
     true,
     false
@@ -233,7 +289,7 @@ test("双向跨平台 Excel 迁移保留宠物状态、偏好和卡通外观，�
 
     const incoming = await decodeExcel(workbook);
 
-    assert.deepEqual(incoming.pets, home);
+    assert.deepEqual(incoming.pets, expected);
     assert.ok(!JSON.stringify(incoming).includes(file));
     const target = {
       ...snapshot,
@@ -256,7 +312,7 @@ test("双向跨平台 Excel 迁移保留宠物状态、偏好和卡通外观，�
 
     const restored = await decodeExcel(exported);
 
-    assert.deepEqual(restored.pets, home);
+    assert.deepEqual(restored.pets, expected);
     assert.equal(fs.existsSync(old), false);
     assert.equal(planImport(plan.next, incoming, "再次导入.xlsx", !mac).preview.items.find(item => {
       return item.key === "pets";

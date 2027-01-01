@@ -1,7 +1,14 @@
+/**
+ * 提取可随备份迁移的桌宠偏好、养成状态与收藏。
+ */
 import type {
   IPetHome
 } from "@/modules/pets/types";
 import kinds from "@/modules/pets/species/kinds";
+import {
+  games,
+  gifts
+} from "@/modules/pets/interaction/memory";
 
 import pickFields from "./pickFields";
 import projectAvatar from "./projectAvatar";
@@ -18,6 +25,7 @@ export default function projectPets(home: IPetHome | null): IPetHome | null {
 
   const result = pickFields(home, [
     "usage",
+    "frequency",
     "reminders",
     ...kinds
   ]);
@@ -68,6 +76,35 @@ export default function projectPets(home: IPetHome | null): IPetHome | null {
     ]);
 
     const avatar = projectAvatar(source.avatar);
+
+    if (source.memory) {
+      const memory = pickFields(source.memory, [
+        "touches",
+        "last"
+      ]);
+
+      if (source.memory.nest) {
+        memory.nest = pickFields(source.memory.nest, [
+          "x",
+          "y",
+          "count"
+        ]);
+      }
+
+      if (source.memory.games) {
+        memory.games = pickFields(source.memory.games, games);
+      }
+
+      if (source.memory.friends) {
+        memory.friends = pickFields(source.memory.friends, kinds);
+      }
+
+      if (source.memory.gifts) {
+        memory.gifts = pickFields(source.memory.gifts, gifts[key]);
+      }
+
+      pet.memory = memory;
+    }
 
     if (avatar) {
       pet.avatar = avatar;

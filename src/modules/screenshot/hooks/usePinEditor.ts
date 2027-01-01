@@ -1,5 +1,7 @@
+/**
+ * 从贴图标注画布执行复制、保存、旋转和退出操作。
+ */
 import {
-  useEffect,
   useRef,
   useState
 } from "react";
@@ -19,8 +21,6 @@ interface IOptions {
   revision: number;
   changed: boolean;
   pending: boolean;
-  undo?: () => void;
-  redo?: () => void;
   close: () => void;
   notice: (text: string) => void;
 }
@@ -32,14 +32,12 @@ interface IOptions {
  * @param props.revision 本次编辑对应的贴图版本。
  * @param props.changed 是否有需要提交的标注改动。
  * @param props.pending 是否还有未结束的折线。
- * @param props.undo 撤销上一步标注。
- * @param props.redo 重做已撤销的标注。
  * @param props.close 退出当前编辑模式。
  * @param props.notice 显示操作结果或错误提示。
  * @returns 命令执行状态和编辑动作处理函数。
  */
 export default function usePinEditor({
-  canvas, revision, changed, pending, undo, redo, close, notice
+  canvas, revision, changed, pending, close, notice
 }: IOptions): {
   busy: boolean;
   perform: (action: TAction) => Promise<void>;
@@ -51,6 +49,11 @@ export default function usePinEditor({
 
   const lockRef = useRef(false);
 
+  /**
+   * 在当前标注版本上执行操作，避免并发写入贴图。
+   * @param action 用户点击的标注工具栏命令。
+   * @returns 操作及结果提示完成的信号。
+   */
   async function perform(action: TAction): Promise<void> {
     const target = canvas.current;
 
@@ -59,7 +62,7 @@ export default function usePinEditor({
     }
 
     if (action !== "cancel" && pending) {
-      notice("请双击或按 Enter 完成折线");
+      notice("请双击完成折线");
 
       return;
     }
@@ -113,59 +116,6 @@ export default function usePinEditor({
       setBusy(false);
     }
   }
-
-  useEffect(() => {
-    function key(event: KeyboardEvent): void {
-      if (
-        event.defaultPrevented || event.isComposing || document.querySelector("dialog[open], [data-floating-panel]") ||
-        (event.target instanceof Element && event.target.closest("input,textarea,select"))
-      ) {
-        return;
-      }
-
-      const cmd = event.ctrlKey || event.metaKey;
-
-      if (cmd && event.code === "KeyZ") {
-        event.preventDefault();
-
-        if (!lockRef.current) {
-          const step = event.shiftKey ? redo : undo;
-
-          step?.();
-        }
-
-        return;
-      }
-
-      let action: TAction | undefined;
-
-      if (cmd && event.code === "KeyC") {
-        action = "copy";
-      } else if (cmd && event.code === "KeyS") {
-        action = "save";
-      } else if (!cmd && event.code === "KeyR") {
-        action = event.shiftKey ? "left" : "right";
-      } else if (event.key === "Escape") {
-        action = "cancel";
-      } else if (event.key === "Enter" && !(event.target instanceof HTMLButtonElement)) {
-        action = "apply";
-      }
-
-      if (action) {
-        event.preventDefault();
-
-        if (!event.repeat) {
-          void perform(action);
-        }
-      }
-    }
-
-    window.addEventListener("keydown", key);
-
-    return () => {
-      window.removeEventListener("keydown", key);
-    };
-  });
 
   return {
     busy,

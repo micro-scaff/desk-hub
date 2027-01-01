@@ -1,3 +1,6 @@
+/**
+ * 绘制水印并根据指针位置更新水印坐标。
+ */
 import {
   useLayoutEffect,
   useRef
@@ -109,29 +112,6 @@ export default function WatermarkPreview({
         width={Math.max(1, Math.round(width * ratio))}
         height={Math.max(1, Math.round(height * ratio))}
         data-movable={movable}
-        onKeyDown={event => {
-          if (!movable || event.metaKey || event.ctrlKey || event.altKey) {
-            return;
-          }
-
-          const dx = Number(event.key === "ArrowRight") - Number(event.key === "ArrowLeft");
-
-          const dy = Number(event.key === "ArrowDown") - Number(event.key === "ArrowUp");
-
-          if (!dx && !dy) {
-            return;
-          }
-
-          event.preventDefault();
-          event.stopPropagation();
-
-          const step = event.shiftKey ? 10 : 1;
-
-          move({
-            x: clamp(position.x + dx * step / width, 0, 1),
-            y: clamp(position.y + dy * step / height, 0, 1)
-          });
-        }}
         onPointerDown={event => {
           if (event.button !== 0 || !movable) {
             return;

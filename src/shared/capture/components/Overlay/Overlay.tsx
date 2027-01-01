@@ -1,3 +1,6 @@
+/**
+ * 装配截图画板，隔离各次取屏的图像与窗口提示。
+ */
 import {
   useEffect,
   useRef,
@@ -8,27 +11,25 @@ import type {
   JSX
 } from "react";
 
+import type IWindowHints from "@/shared/contracts/capture/IWindowHints";
+import type IRect from "@/shared/utils/geometry/IRect";
 import type {
   ISettings
 } from "@/settings/schema";
 
 import Editor from "../Editor/Editor";
-import type {
-  IPoint,
-  IRect
-} from "../../utils/geometry";
 import checkImage from "../../hooks/checkImage";
+import useWindowHints from "./useWindowHints";
 import CaptureContext from "./CaptureContext";
 import styles from "./Overlay.module.css";
 
-interface IFrame {
+interface IFrame extends IWindowHints {
   source: string;
   decoded?: HTMLImageElement | HTMLCanvasElement;
   canExtract: boolean;
   scrolling: boolean;
   initial?: IRect;
-  windows?: IRect[];
-  cursor?: IPoint;
+  pendingHints?: Promise<IWindowHints>;
 }
 
 interface IProps {
@@ -63,6 +64,8 @@ export default function Overlay(props: IProps): JSX.Element {
     ratio,
     setRatio
   ] = useState<number>();
+
+  const hints = useWindowHints(frame);
 
   const processingRef = useRef(false);
 
@@ -116,6 +119,11 @@ export default function Overlay(props: IProps): JSX.Element {
     };
   }, []);
 
+  /**
+   * 刷新成功后同时替换图像和选窗提示，停止等待旧帧的候选窗口。
+   * @param initial 需要保留的选区。
+   * @returns 刷新处理完成的信号。
+   */
   async function refresh(initial?: IRect): Promise<void> {
     if (!frame || processingRef.current) {
       return;
@@ -142,6 +150,7 @@ export default function Overlay(props: IProps): JSX.Element {
 
       frameRef.current = {
         ...frame,
+        pendingHints: undefined,
         source,
         windows: next.windows,
         cursor: next.cursor,
@@ -170,8 +179,7 @@ export default function Overlay(props: IProps): JSX.Element {
         frame && (
           <CaptureContext value={{
             initial: frame.initial,
-            windows: frame.windows,
-            cursor: frame.cursor,
+            ...hints,
             decoded: frame.decoded,
             ratio,
             processingRef,

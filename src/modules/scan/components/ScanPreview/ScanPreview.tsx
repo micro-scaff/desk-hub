@@ -1,3 +1,6 @@
+/**
+ * 组合扫描裁剪、原图和扫描效果的预览界面。
+ */
 import {
   useCallback
 } from "react";
@@ -95,7 +98,7 @@ export default function ScanPreview(props: IPreviewProps): ReactElement {
 
       {view === "裁剪" && !waiting && (
         <p className={styles.hint}>
-          {t("scan:dragCornersToSelectThePageAndUse")}
+          {t("scan:dragCornersHint")}
         </p>
       )}
 

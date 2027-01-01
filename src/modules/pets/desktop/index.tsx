@@ -6,16 +6,19 @@ import {
   useState
 } from "react";
 import type {
-  JSX
+  JSX,
+  ReactNode
 } from "react";
 
 import type {
   IPetHome
 } from "../types";
 import {
-  adoptedPets,
+  desktopRoster,
   getGrowth
 } from "../domain";
+import World from "../interaction/stage/World";
+import watchWorld from "../interaction/stage/watchWorld";
 import Walker from "./Walker";
 import watchDesktopInput from "./watchDesktopInput";
 import styles from "./desktop.module.css";
@@ -30,7 +33,29 @@ export default function PetDesktop(): JSX.Element {
     setHome
   ] = useState<IPetHome>();
 
+  const [
+    overlay,
+    setOverlay
+  ] = useState<ReactNode>(null);
+
+  const [
+    world
+  ] = useState(() => {
+    return new World(setOverlay);
+  });
+
   useLayoutEffect(watchDesktopInput, []);
+  useLayoutEffect(() => {
+    return watchWorld(world);
+  }, [
+    world
+  ]);
+  useLayoutEffect(() => {
+    world.configure(home?.frequency);
+  }, [
+    world,
+    home?.frequency
+  ]);
 
   const loaded = Boolean(home);
 
@@ -74,18 +99,21 @@ export default function PetDesktop(): JSX.Element {
 
   return (
     <div className={styles.desktop}>
-      {home && adoptedPets(home).map(([
+      {home && desktopRoster(home).pets.map(([
         kind,
         pet
       ]) => {
-        return pet.roaming && (
+        return (
           <Walker
             key={kind}
             kind={kind}
+            world={world}
             stage={getGrowth(pet, home.usage).stage}
             pet={pet} />
         );
       })}
+
+      {overlay}
     </div>
   );
 }

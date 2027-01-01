@@ -1,3 +1,6 @@
+/**
+ * 验证标注工具的几何约束、选择变换和操作历史。
+ */
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -36,18 +39,19 @@ const shape = {
   lineWidth: 3
 };
 
-test("约束反向拖动与圆形特效时，遇到边缘按同一边长收缩", () => {
+test("普通标注自由拖动，仅圆形区域在遇到边缘时按同一边长收缩", () => {
   const end = point(30, 13);
 
-  assert.deepEqual(constrainPoint(shape, end, area, false), end);
-  assert.deepEqual(constrainPoint(shape, point(128, 13), area, true), point(35, 10));
+  assert.deepEqual(constrainPoint(shape, end, area), end);
+  assert.deepEqual(constrainPoint(shape, point(128, 13), area), point(128, 13));
   const blur = {
     ...shape,
     tool: "blur",
     region: "circle"
   };
 
-  assert.deepEqual(constrainPoint(blur, point(18, 82), area, false), point(10, 35));
+  assert.deepEqual(constrainPoint(blur, point(18, 82), area), point(10, 35));
+  assert.deepEqual(constrainPoint(blur, point(128, 13), area), point(35, 10));
 });
 
 test("旋转后按对象局部坐标命中，缩放保持中心，套索根据对象中心取舍", () => {

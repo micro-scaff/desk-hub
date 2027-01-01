@@ -1,3 +1,6 @@
+/**
+ * 选择录制媒体和字幕的导出格式，统一沿用录制时确定的文件名。
+ */
 import {
   useState
 } from "react";
@@ -79,6 +82,10 @@ export default function ExportMenu({
     label: t("recorder:editOriginal")
   });
 
+  /**
+   * 先导出选中的媒体，再用同一个时间名称和同秒序号保存配套字幕。
+   * @returns {Promise<void>} 导出完成或用户取消后结束。
+   */
   async function save(): Promise<void> {
     const subtitles = [
       "srt",
@@ -108,7 +115,7 @@ export default function ExportMenu({
     }
 
     if (subtitles) {
-      const saved = await window.deskHub.saveFile(new TextEncoder().encode(text), `${item.name}.${type}`);
+      const saved = await window.deskHub.saveFile(new TextEncoder().encode(text), `${item.fileStem}.${type}`);
 
       if (!saved) {
         if (format === "pair") {

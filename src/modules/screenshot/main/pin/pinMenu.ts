@@ -1,3 +1,6 @@
+/**
+ * 生成桌面贴图的原生操作菜单。
+ */
 import {
   Menu
 } from "electron";
@@ -113,10 +116,6 @@ export default function pinMenu(pin: IPin, set: IPinSet): void {
     ...(card ? [] : [
       item(t("screenshot:pinSaveAs"), "save")
     ]),
-    {
-      label: t("screenshot:pinScrollHint"),
-      enabled: false
-    },
     item(t("screenshot:closeThisPin"), "close")
   ]).popup({
     window: win

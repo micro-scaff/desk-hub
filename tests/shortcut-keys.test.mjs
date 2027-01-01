@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import keyCombination from "@/settings/schema/keyCombination";
-import normalizeRefreshShortcut from "@/settings/schema/normalizeRefreshShortcut";
+import normalizeOverlayShortcut from "@/settings/schema/normalizeOverlayShortcut";
 import {
   normalizeShortcut,
   parseSettings
@@ -72,8 +72,8 @@ test("Mac 录制截图时只有实体 Fn 配合 F1 才能生成默认组合", ()
   }), true, true, held), "Shift+F1");
   assert.equal(normalizeShortcut("Fn+F1", true), "Fn+F1");
   assert.equal(normalizeShortcut("Fn+F1", false), undefined);
-  assert.equal(normalizeRefreshShortcut("Fn+F1", true), undefined);
-  assert.equal(normalizeRefreshShortcut("F1", true), "F1");
+  assert.equal(normalizeOverlayShortcut("Fn+F1", true), undefined);
+  assert.equal(normalizeOverlayShortcut("F1", true), "F1");
 });
 
 test("Mac 录制 F1～F24 时忽略系统附带的 Fn 标记，保留其他修饰键", () => {

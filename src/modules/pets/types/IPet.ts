@@ -3,6 +3,7 @@
  */
 import type IPetStats from "./IPetStats";
 import type IAvatarSelection from "../contracts/IAvatarSelection";
+import type IMemory from "../interaction/memory/IMemory";
 
 /**
  * 每只宠物独立保存养成进度、桌面偏好和形象。
@@ -12,6 +13,7 @@ interface IPet extends IPetStats {
   roamingMode?: "quiet" | "active" | "fixed";
   rightClickMove?: boolean;
   interaction?: boolean;
+  memory?: IMemory;
   desktopScale?: number;
   name: string;
   xp: number;

@@ -1,40 +1,27 @@
+/**
+ * 协调所有屏幕的预热领取、首帧显示、焦点和会话清理。
+ */
 import {
   ipcMain,
   screen
 } from "electron";
-import type {
-  BrowserWindow,
-  Display
-} from "electron";
 
 import type IScreenImage from "@/platform/screens/IScreenImage";
 
-import hideOverlay from "./screens/hideOverlay";
+import type IOverlays from "./IOverlays";
+import type overlayPool from "./overlayPool";
 import showOverlays from "./screens/showOverlays";
 import type captureTiming from "./screens/captureTiming";
-
-interface IFrame {
-  window: BrowserWindow;
-  image?: IScreenImage;
-  loaded: Promise<void>;
-  ready: boolean;
-  displayId: number;
-}
-
-interface IOverlays {
-  show: (screens: Promise<IScreenImage[]>, focusId?: number, mark?: ReturnType<typeof captureTiming>) => Promise<Uint8Array | undefined>;
-  windows: () => BrowserWindow[];
-  frame: (senderId: number) => IFrame | undefined;
-  finish: (png?: Uint8Array, error?: Error) => void;
-}
+import createOverlayFrame from "./screens/createOverlayFrame";
 
 /**
  * 取屏时并行创建浮层并按显示器编号匹配原图，全部就绪后一起显示，任一屏退出时统一清理。
  * @param createWindow 为指定显示器提供截图窗口的工厂。
+ * @param onShown 本轮显示成功后安排下一轮预热。
  * @returns 显示、查询和关闭本轮浮层的操作。
  */
-export function createOverlays(createWindow: (display: Display) => BrowserWindow): IOverlays {
-  const frames = new Map<number, IFrame>();
+export function createOverlays(createWindow: ReturnType<typeof overlayPool>["take"], onShown?: () => void): IOverlays {
+  const frames = new Map<number, ReturnType<typeof createOverlayFrame>>();
 
   let finish: ((png?: Uint8Array, error?: Error) => void) | undefined;
 
@@ -42,19 +29,27 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
     finish?.();
   }
 
-  function windows(): BrowserWindow[] {
+  function windows(): Electron.BrowserWindow[] {
     return Array.from(frames.values(), frame => {
       return frame.window;
     });
   }
 
+  /**
+   * 并行领取浮层与等待画面，用户交付或退出后结束。
+   * @param screens 本轮已开始的采集任务。
+   * @param focusId 指定的目标屏幕，默认使用鼠标所在屏幕。
+   * @param mark 本轮可选的耗时记录函数。
+   * @returns 已交付的截图，取消时为空。
+   */
   function show(screens: Promise<IScreenImage[]>, focusId?: number, mark?: ReturnType<typeof captureTiming>): Promise<Uint8Array | undefined> {
     return new Promise<Uint8Array | undefined>((resolve, reject) => {
       let release: () => void;
 
       let prepared: Promise<void> | undefined;
 
-      // 允许浮层先请求原图。取消时同样唤醒等待中的 IPC，防止旧窗口读到下一次的图片。
+      let shown = false;
+
       // eslint-disable-next-line unicorn/prefer-promise-with-resolvers -- 项目的 ES2023 类型库不包含 Promise.withResolvers。
       const loaded = new Promise<void>(ready => {
         release = ready;
@@ -68,6 +63,11 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
         complete(undefined, new Error("截图窗口加载失败，请重试。"));
       }
 
+      /**
+       * 每屏只登记一次，最后一屏绘制完成后统一显示。
+       * @param event 浮层的绘制完成通知。
+       * @returns 本次通知处理结束的信号。
+       */
       async function onReady(event: Electron.IpcMainEvent): Promise<void> {
         const frame = frames.get(event.sender.id);
 
@@ -76,6 +76,7 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
         }
 
         frame.ready = true;
+        frame.timing?.("ready");
 
         for (const item of frames.values()) {
           if (!item.ready) {
@@ -94,19 +95,31 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
             return item.displayId === focusedId;
           });
 
-          await showOverlays(windows(), focused?.window, prepared);
+          await showOverlays(windows(), focused?.window, prepared, mark);
 
           if (finish === complete) {
+            shown = true;
             mark?.("shown");
+            onShown?.();
           }
         } catch {
           failed();
         }
       }
 
+      /**
+       * 唤醒等待原图的请求，释放本轮窗口并结算结果。
+       * @param png 用户提交的图像，退出时为空。
+       * @param error 采集或显示失败时的异常。
+       * @returns {void} 无返回值。
+       */
       function complete(png?: Uint8Array, error?: Error): void {
         if (finish !== complete) {
           return;
+        }
+
+        if (!shown && !error) {
+          mark?.("cancelled");
         }
 
         finish = undefined;
@@ -115,15 +128,7 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
         ipcMain.off("capture:ready", onReady);
 
         for (const frame of frames.values()) {
-          if (frame.window.isDestroyed()) {
-            continue;
-          }
-
-          frame.window.off("closed", cancel);
-          frame.window.webContents.off("render-process-gone", failed);
-          frame.window.webContents.off("did-fail-load", failed);
-
-          hideOverlay(frame.window, "close");
+          frame.close();
         }
 
         frames.clear();
@@ -155,7 +160,7 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
           }
         }
 
-        prepared = showOverlays.prepare(windows());
+        prepared = showOverlays.prepare(windows(), images);
         mark?.("dispatch");
         release();
       }).catch(error => {
@@ -170,18 +175,12 @@ export function createOverlays(createWindow: (display: Display) => BrowserWindow
         }
 
         for (const display of displays) {
-          const window = createWindow(display);
+          const index = frames.size + 1;
 
-          frames.set(window.webContents.id, {
-            window,
-            loaded,
-            ready: false,
-            displayId: display.id
-          });
+          const window = createWindow(display, mark, index);
+
+          frames.set(window.webContents.id, createOverlayFrame(window, display, loaded, index, cancel, failed, mark));
           window.setBounds(display.bounds);
-          window.once("closed", cancel);
-          window.webContents.once("render-process-gone", failed);
-          window.webContents.once("did-fail-load", failed);
         }
       } catch (error) {
         complete(undefined, error instanceof Error ? error : new Error("无法打开截图窗口。"));

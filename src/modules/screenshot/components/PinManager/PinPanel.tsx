@@ -1,3 +1,6 @@
+/**
+ * 提供贴图导入、分组、批量操作与本机存档管理。
+ */
 import {
   useEffect,
   useState
@@ -91,10 +94,6 @@ export default function PinPanel({
   return (
     <div
       data-pins
-      onPaste={event => {
-        event.stopPropagation();
-        void addPinInput(event, setMessage);
-      }}
       onDragOver={event => {
         event.preventDefault();
         event.stopPropagation();
@@ -135,10 +134,7 @@ export default function PinPanel({
       </div>
 
       <p>
-        {t("screenshot:pasteOrDropImagesTextAndFilesHold")}
-        {window.deskHub.mac ? "⌘" : "Ctrl"}
-        {" "}
-        {t("screenshot:andClickDesktopPinsToSelectMultiple")}
+        {t("screenshot:pinManagerHint")}
       </p>
 
       {message && (
@@ -158,7 +154,7 @@ export default function PinPanel({
           <div>
             {data.pins.length === 0 && data.groups.length === 0 && (
               <div className={styles.empty}>
-                {t("screenshot:noPinsYetPasteSomethingToOrganizeAnd")}
+                {t("screenshot:noPinsYet")}
               </div>
             )}
 

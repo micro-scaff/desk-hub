@@ -1,3 +1,6 @@
+/**
+ * 组合待办描述编辑器与布局切换操作。
+ */
 import {
   useState
 } from "react";
@@ -65,7 +68,7 @@ export default function TaskDescription({
         {...markdown}
         label={t("tasks:description")}
         action={toggle}
-        placeholder={"记录执行步骤、参考资料或检查清单…\n可粘贴或拖入图片"} />
+        placeholder={t("tasks:descriptionPlaceholder")} />
     </div>
   );
 }

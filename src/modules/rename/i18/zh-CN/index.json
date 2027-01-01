@@ -4,7 +4,6 @@
   "reviewFilenames": "核对文件名",
   "reviewingFiles": "正在核对文件…",
   "reviewTheChangesBelowFilesStayInTheir": "请核对下方变更。文件保留在原目录，不会覆盖同名文件。",
-  "cancelReviewEsc": "取消核对 (Esc)",
   "cancel": "取消",
   "confirmRestoreOriginalNames": "确认恢复原名",
   "confirmRename": "确认重命名",

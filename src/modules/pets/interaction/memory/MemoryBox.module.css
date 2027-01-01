@@ -1,0 +1,57 @@
+/* 礼物收藏盒与庭院共用语义配色，窄窗口自动收为单列。 */
+.summary,
+.shelf li {
+  display: flex;
+  align-items: center;
+  border-radius: var(--panel-radius);
+  overflow-wrap: anywhere;
+  gap: 12px;
+}
+
+.summary {
+  padding: 16px;
+  background: var(--bg);
+}
+
+.summary img {
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  width: 68px;
+  height: 68px;
+}
+
+.summary p {
+  margin: 4px 0 0;
+  line-height: 1.6;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: 12px;
+}
+
+.shelf li {
+  padding: 14px;
+  border: 1px solid var(--border);
+}
+
+.shelf small {
+  display: block;
+  margin-top: 4px;
+}
+
+.shelf svg {
+  flex-shrink: 0;
+}
+
+.shelf li[data-locked="true"] svg {
+  filter: grayscale(1);
+  opacity: 0.48;
+}

@@ -1,3 +1,6 @@
+/**
+ * 提供标注颜色选择、滚轮调整透明度和拖动排序。
+ */
 import type {
   JSX
 } from "react";
@@ -19,7 +22,7 @@ interface IProps extends Pick<IToolPickerProps, "prefs" | "savePrefs" | "change"
 }
 
 /**
- * 拖动与键盘排序走相同逻辑，颜色的 Alpha 也会随色块一起移动。
+ * 拖动排序时保留色块的透明度。
  * @param props 调色板及当前画笔。
  * @param props.prefs 已保存的色板偏好。
  * @param props.savePrefs 保存色板顺序的回调。
@@ -95,14 +98,6 @@ export default function ColorRow({
               e.stopPropagation();
               move(dragRef.current, i);
               dragRef.current = -1;
-            }}
-            onKeyDown={e => {
-              if (!(e.key === "ArrowLeft" || e.key === "ArrowRight")) {
-                return;
-              }
-
-              e.preventDefault();
-              move(i, i + (e.key === "ArrowRight" ? 1 : -1));
             }}
             onStep={step => {
               const updated = color.slice(0, 7) + hexAlpha(Number.parseInt(color.slice(7), 16) / 255 + step * 0.05);

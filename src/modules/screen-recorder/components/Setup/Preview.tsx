@@ -3,8 +3,7 @@
  */
 import {
   useEffect,
-  useRef,
-  useState
+  useRef
 } from "react";
 
 import {
@@ -17,7 +16,8 @@ import {
 import type {
   ISource,
   IStatus,
-  ISetup
+  ISetup,
+  IMaskEditor
 } from "../../types";
 import message from "../../utils/message";
 import Source from "./Source";
@@ -27,6 +27,7 @@ import styles from "./preview.module.css";
 
 interface IProps extends ISetup {
   source?: ISource;
+  editor: IMaskEditor;
   sources: ISource[];
   reload: () => Promise<void>;
   stream?: MediaStream;
@@ -40,17 +41,14 @@ interface IProps extends ISetup {
  */
 export default function Preview(props: IProps): React.JSX.Element {
   const {
-    value: v, source, stream, change, status
+    value: v, source, stream, editor, status
   } = props;
 
   const audio = v.mode === "audio";
 
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const [
-    mask,
-    setMask
-  ] = useState(false);
+  const mask = editor.active;
 
   const track = stream?.getVideoTracks()[0]?.getSettings();
 
@@ -84,13 +82,7 @@ export default function Preview(props: IProps): React.JSX.Element {
   const MaskIcon = mask ? Check : Shield;
 
   return (
-    <div
-      className={styles.root}
-      onKeyDown={event => {
-        if (mask && event.key === "Escape") {
-          setMask(false);
-        }
-      }}>
+    <div className={styles.root}>
       <div className={styles.preview}>
         {audio && (
           <AudioStage
@@ -120,8 +112,7 @@ export default function Preview(props: IProps): React.JSX.Element {
           <SourceFrame
             key={source.id}
             {...props}
-            source={source}
-            mask={mask} />
+            source={source} />
         ))}
       </div>
 
@@ -160,9 +151,7 @@ export default function Preview(props: IProps): React.JSX.Element {
                     title={message("removeMask")}
                     aria-label={message("removeMask")}
                     onClick={() => {
-                      change({
-                        masks: v.masks.slice(0, -1)
-                      });
+                      editor.remove(v.masks.length - 1);
                     }}>
                     <Undo2
                       size={16}
@@ -172,13 +161,14 @@ export default function Preview(props: IProps): React.JSX.Element {
 
                 <button
                   type="button"
+                  ref={editor.triggerRef}
                   aria-pressed={mask}
                   onClick={() => {
                     if (mask && v.masks.length === 0) {
                       props.warn(message("maskEmpty"));
                     }
 
-                    setMask(!mask);
+                    editor.toggle();
                   }}>
                   <MaskIcon
                     size={16}

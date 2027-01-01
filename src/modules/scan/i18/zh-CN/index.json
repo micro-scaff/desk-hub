@@ -1,6 +1,6 @@
 {
   "pageEdges": "纸张边缘",
-  "dragOrUseArrowKeysToFineTune": "拖动{{value1}}，或按方向键微调",
+  "dragCorner": "拖动{{value1}}",
   "outputMode": "输出模式",
   "allPagesUseThisEffect": "全部页已使用此效果",
   "applyThisEffectToAllPages": "将此效果应用到全部页",
@@ -26,7 +26,7 @@
   "detectingPageEdges": "正在识别纸张边缘…",
   "scanResult": "扫描效果",
   "generatingPreview": "正在生成预览…",
-  "dragCornersToSelectThePageAndUse": "拖动四角框选纸张，方向键微调。切到「扫描效果」查看结果。",
+  "dragCornersHint": "拖动四角框选纸张。切到「扫描效果」查看结果。",
   "pageEdgesCouldNotBeDetectedTheFull": "未能确定纸张边缘，已保留整图。",
   "manualCrop": "手动裁剪",
   "reviewPhotosWithUndetectedEdgesPageByPage": "逐页检查未能确定边缘的照片",

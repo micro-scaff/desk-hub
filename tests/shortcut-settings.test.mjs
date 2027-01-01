@@ -25,6 +25,7 @@ import {
 import planImport from "@/app/main/transfer/planImport";
 import {
   defaultSettings,
+  patchSettings,
   parseSettings
 } from "@/settings/schema";
 
@@ -147,7 +148,7 @@ test("Windows 默认只注册 Alt + F1，刷新键保存后同步给浮层，冲
     save("Shift+Alt+R");
   }, /快捷键/);
   assert.throws(() => {
-    save("F2", "Control+C");
+    save("F2", "Up");
   }, /快捷键/);
   check("F2");
   assert.equal(register.mock.callCount(), attempts);
@@ -216,9 +217,9 @@ test("刷新默认 F5，旧存档已将 F5 用于全局截图时避让，异常�
       undefined,
       null,
       "F5",
-      "Escape",
+      "Tab",
       "F25",
-      "Control+C"
+      "MediaPlayPause"
     ]) {
       const parsed = parseSettings({
         shortcut: "F5",
@@ -341,4 +342,102 @@ test("拒绝刷新键无效或与截图键重复的 Excel，包括修饰键排�
       await decodeExcel(await encodeExcel(incoming));
     }, /设置数据/u);
   }
+});
+
+test("选区自定义键独立保存，拒绝按键重复、缺失、非法和规范化后的冲突", () => {
+  const base = defaultSettings(true);
+
+  const selectionKeys = {
+    cancel: "Shift+Alt+Q",
+    left: "A",
+    right: "D",
+    up: "W",
+    down: "S"
+  };
+
+  const result = patchSettings(base, {
+    selectionKeys,
+    refreshShortcut: "F3"
+  }, true);
+
+  assert.equal(result.selectionKeys.cancel, "Alt+Shift+Q");
+  assert.deepEqual(parseSettings(structuredClone(result), true), result);
+  assert.equal(base.selectionKeys.cancel, "Escape");
+
+  for (const patch of [
+    {
+      shortcut: "D"
+    },
+    {
+      refreshShortcut: "Shift+Alt+Q"
+    },
+    {
+      selectionKeys: null
+    },
+    {
+      selectionKeys: {
+        up: "W"
+      }
+    },
+    ...[
+      "S",
+      "F3",
+      "Fn+F1",
+      "Tab",
+      "Alt+Shift+Q",
+      "F25",
+      "VolumeUp"
+    ].map(left => {
+      return {
+        selectionKeys: {
+          ...selectionKeys,
+          left
+        }
+      };
+    })
+  ]) {
+    assert.throws(() => {
+      patchSettings(result, patch, true);
+    }, /快捷键/);
+  }
+});
+
+test("旧设置即使已占用方向键，所有选区操作仍有独立按键", () => {
+  const saved = parseSettings({
+    shortcut: "Left",
+    refreshShortcut: "F6"
+  }, false);
+
+  const all = [
+    saved.shortcut,
+    saved.refreshShortcut,
+    ...Object.values(saved.selectionKeys)
+  ];
+
+  assert.equal(saved.shortcut, "Left");
+  assert.equal(new Set(all).size, 7);
+  assert.ok(parseSettings.validShortcuts(saved, false));
+});
+
+test("Excel 保留自定义选区键，跨平台回退仅替换不受支持项，旧文件沿用本机配置", async () => {
+  const local = snapshot(false, "F2");
+
+  local.settings.selectionKeys.up = "W";
+  const incoming = snapshot(true, "F7");
+
+  incoming.settings.selectionKeys.up = "Command+U";
+  incoming.settings.selectionKeys.cancel = "F8";
+  const file = await decodeExcel(await encodeExcel(incoming));
+
+  assert.deepEqual(planImport(snapshot(true), file, "原平台.xlsx", true).next.settings.selectionKeys, incoming.settings.selectionKeys);
+  const plan = planImport(local, file, "跨平台.xlsx", false);
+
+  assert.ok(plan.preview.shortcutKept);
+  assert.equal(plan.next.settings.selectionKeys.up, "W");
+  assert.equal(plan.next.settings.selectionKeys.cancel, "F8");
+  delete incoming.settings.selectionKeys;
+  const legacy = await decodeExcel(await encodeExcel(incoming));
+
+  assert.equal(legacy.settings.selectionKeys, undefined);
+  assert.deepEqual(planImport(local, legacy, "旧版.xlsx", false).next.settings.selectionKeys, local.settings.selectionKeys);
 });

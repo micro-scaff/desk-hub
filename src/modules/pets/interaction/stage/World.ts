@@ -1,0 +1,157 @@
+/** 管理同一显示器上所有桌宠的互动优先级。 */
+import type {
+  ReactNode
+} from "react";
+
+import type {
+  IPoint
+} from "@/shared/utils/geometry";
+
+import type {
+  IPet,
+  IPetHome,
+  TPetKind
+} from "../../types";
+import type IActor from "./IActor";
+import type IPlayer from "./IPlayer";
+import Scene from "./Scene";
+import snapshot from "./snapshot";
+
+/** 每个浮层单独维护运行时，不持久化光标位置和手势。 */
+export default class World {
+  private update: (view: ReactNode) => void;
+
+  readonly players = new Map<TPetKind, IPlayer>();
+
+  readonly preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  frequency: IPetHome["frequency"] = "natural";
+
+  scene?: Scene;
+
+  point?: IPoint;
+
+  passive = false;
+
+  external = false;
+
+  nextInvite = 0;
+
+  nextStory = 0;
+
+  /**
+   * 创建当前工作区的调度器。
+   * @param update 绘制附加界面。
+   */
+  constructor(update: (view: ReactNode) => void) {
+    this.update = update;
+  }
+
+  /**
+   * 检查主动互动是否会打断用户。
+   * @returns 当前是否暂停新事件。
+   */
+  get blocked(): boolean {
+    return this.passive || this.external || document.hidden || Boolean(document.querySelector("[data-pet-grab]"))
+      || [
+        ...this.players.values()
+      ].some(player => {
+        return player.notice;
+      });
+  }
+
+  /**
+   * 暂停已有邀请并重新应用互动间隔。
+   * @param frequency 共享频率设置，旧档默认自然。
+   * @returns {void} 无返回值。
+   */
+  configure(frequency: IPetHome["frequency"] = "natural"): void {
+    if (frequency === this.frequency) {
+      return;
+    }
+
+    this.scene?.stop();
+    this.frequency = frequency;
+    this.nextInvite = 0;
+  }
+
+  /**
+   * 更新角色偏好和临时占用，提醒、尺寸或模式变化时回收当前演出。
+   * @param kind 宠物标识。
+   * @param pet 最新档案。
+   * @param notice 是否正在展示通知。
+   * @param menu 是否打开了悬停菜单。
+   * @returns {void} 无返回值。
+   */
+  sync(kind: TPetKind, pet: IPet, notice: boolean, menu: boolean): void {
+    const player = this.players.get(kind);
+
+    if (!player) {
+      return;
+    }
+
+    const changed = pet.roamingMode !== player.pet.roamingMode || pet.desktopScale !== player.pet.desktopScale || pet.interaction !== player.pet.interaction;
+
+    player.pet = pet;
+    player.notice = notice;
+    player.menu = menu;
+
+    if (notice || changed) {
+      this.scene?.stop();
+      player.show();
+    }
+  }
+
+  /**
+   * 排除照顾、提醒和右键定位中的角色。
+   * @param player 待检查的宠物。
+   * @returns 当前是否能加入一段新互动。
+   */
+  free(player: IPlayer): boolean {
+    return Boolean(player.pet.interaction && !player.notice && player.busyUntil <= Date.now()
+      && !player.element.dataset.petGrab && !player.controller.directed);
+  }
+
+  /**
+   * 筛选全场可参与的角色。照顾来源只作为旁观目标。
+   * @param source 用户主动指定的宠物。
+   * @returns 可用角色快照。
+   */
+  actors(source?:TPetKind): IActor[] {
+    const actors: IActor[] = [];
+
+    for (const player of this.players.values()) {
+      if (player.pet.interaction && (player.kind === source || (!player.menu && this.free(player)))) {
+        actors.push(snapshot(player, this.preference.matches));
+      }
+    }
+
+    return actors;
+  }
+
+  /**
+   * 建立本次互动，互斥的演出不会同时抢占宠物。
+   * @returns 本次演出时钟。
+   */
+  begin(): Scene {
+    this.scene?.stop();
+    this.scene = new Scene(this.players, this.preference.matches, this.update, () => {
+      this.scene = undefined;
+      this.nextStory = Date.now() + (this.frequency === "active" ? 16_000 : (this.frequency === "quiet" ? 180_000 : 65_000));
+    });
+
+    return this.scene;
+  }
+
+  /**
+   * 为参与过互动的宠物记下偏好，失败时仍正常结束无奖励演出。
+   * @param kind 当前宠物。
+   * @param event 已完成的互动。
+   * @returns {void} 无返回值。
+   */
+  remember(kind: TPetKind, event: Parameters<typeof window.deskHub.pets.interaction.remember>[1]): void {
+    void window.deskHub.pets.interaction.remember(kind, event).catch(error => {
+      console.warn(error);
+    });
+  }
+}

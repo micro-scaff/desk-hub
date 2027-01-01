@@ -1,9 +1,7 @@
-import {
-  useLayoutEffect,
-  useRef
-} from "react";
+/**
+ * 按月展示日期、节日、日程和待办标记。
+ */
 import type {
-  KeyboardEvent,
   ReactElement
 } from "react";
 
@@ -11,8 +9,7 @@ import formatWeekday from "@/i18/formatWeekday";
 import t from "@/i18";
 
 import {
-  dateRange,
-  solarDate
+  dateRange
 } from "../../utils";
 import type {
   ICalendarDay,
@@ -41,15 +38,8 @@ const weekdays = [
   "日"
 ];
 
-const offsets: Record<string, number> = {
-  ArrowLeft: -1,
-  ArrowRight: 1,
-  ArrowUp: -7,
-  ArrowDown: 7
-};
-
 /**
- * 渲染支持键盘导航的月历，编辑日程时采用紧凑布局。
+ * 渲染带日期选择按钮的月历，编辑日程时采用紧凑布局。
  * @param props 月历日期、选中状态、事项标记及选择回调。
  * @param props.compact 是否使用紧凑布局。
  * @param props.days 月历日期。
@@ -63,38 +53,6 @@ const offsets: Record<string, number> = {
 export default function MonthGrid({
   compact, days, today, selected, marked, grouped, onSelect
 }: IMonthGridProps): ReactElement {
-  const selectedButtonRef = useRef<HTMLButtonElement>(null);
-
-  const movingRef = useRef(false);
-
-  // 跨月时目标日期的按钮可能尚未挂载。仅方向键操作跟随焦点，月份选择器保留焦点。
-  useLayoutEffect(() => {
-    if (!movingRef.current) {
-      return;
-    }
-
-    selectedButtonRef.current?.focus();
-    movingRef.current = false;
-  }, [
-    selected
-  ]);
-
-  function move(event: KeyboardEvent<HTMLButtonElement>): void {
-    const offset = offsets[event.key];
-
-    if (!offset || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
-      return;
-    }
-
-    event.preventDefault();
-    const next = solarDate(selected).next(offset).toYmd();
-
-    if (next >= dateRange.min && next <= dateRange.max) {
-      movingRef.current = true;
-      onSelect(next);
-    }
-  }
-
   return (
     <>
       <div
@@ -116,7 +74,7 @@ export default function MonthGrid({
           return grouped.has(day.key);
         })}
         role="group"
-        aria-label={t("calendar:monthlyCalendarUseArrowKeysToChangeDates")}>
+        aria-label={t("calendar:monthlyCalendar")}>
         {days.map(day => {
           const chosen = day.key === selected;
 
@@ -127,8 +85,6 @@ export default function MonthGrid({
           return (
             <button
               key={day.key}
-              ref={chosen ? selectedButtonRef : undefined}
-              tabIndex={chosen ? 0 : -1}
               disabled={day.key < dateRange.min || day.key > dateRange.max}
               aria-label={[
                 day.key,
@@ -150,7 +106,6 @@ export default function MonthGrid({
               aria-pressed={chosen}
               aria-current={day.key === today ? "date" : undefined}
               data-outside={day.outside}
-              onKeyDown={move}
               onClick={() => {
                 return onSelect(day.key);
               }}>

@@ -1,3 +1,6 @@
+/**
+ * 管理待办标题、描述和截止时间的编辑与提交。
+ */
 import {
   useRef,
   useState
@@ -98,10 +101,15 @@ export default function TaskForm(props: IFormProps): JSX.Element {
     }
   }
 
-  async function submit(event: FormEvent): Promise<void> {
+  /**
+   * 提交待办，避免时分输入框隐式提交尚未确认的截止时间。
+   * @param event 待办表单提交事件。
+   * @returns 本次保存流程结束的信号。
+   */
+  async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
 
-    if (disabled) {
+    if (disabled || event.currentTarget.querySelector("input[data-time-part]:focus")) {
       return;
     }
 
@@ -114,25 +122,7 @@ export default function TaskForm(props: IFormProps): JSX.Element {
     <form
       className={styles.form}
       aria-label={t((item) ? "tasks:editTask" : "tasks:newTask")}
-      onSubmit={submit}
-      onKeyDown={event => {
-        if (event.defaultPrevented || event.nativeEvent.isComposing || busy || markdown.images.busy) {
-          return;
-        }
-
-        if (event.key === "Escape") {
-          event.preventDefault();
-          leave();
-        } else if (expanded && (event.metaKey || event.ctrlKey) && event.code === "KeyS") {
-          event.preventDefault();
-
-          if (title.trim()) {
-            event.currentTarget.requestSubmit();
-          } else {
-            inputRef.current?.focus();
-          }
-        }
-      }}>
+      onSubmit={submit}>
       <div className={styles.controls}>
         <label className={styles.field}>
           {item ? (

@@ -1,3 +1,6 @@
+/**
+ * 合并迁移数据，保留本机未覆盖的设置与工具记录。
+ */
 import {
   randomUUID
 } from "node:crypto";
@@ -9,17 +12,13 @@ import {
   mergeHome
 } from "@/modules/pets/domain";
 import {
-  defaultSettings,
-  normalizeShortcut
-} from "@/settings/schema";
-import {
   toolIds
 } from "@/shared/contracts/tools";
-import normalizeRefreshShortcut from "@/settings/schema/normalizeRefreshShortcut";
 import type {
   IImportPreview
 } from "@/shared/contracts/transfer";
 
+import importShortcuts from "./importShortcuts";
 import type IImportSnapshot from "./IImportSnapshot";
 import type ISnapshot from "./ISnapshot";
 
@@ -105,14 +104,9 @@ export default function planImport(base: ISnapshot, file: IImportSnapshot, name:
 
   const notes = merge(base.notes, file.notes ?? []);
 
-  const shortcut = normalizeShortcut(incomingSettings.shortcut, mac);
-
-  const capture = shortcut ?? base.settings.shortcut;
-
-  const refresh = normalizeRefreshShortcut(incomingSettings.refreshShortcut, mac);
-
-  // 两个按键分别回退时可能产生新的冲突。优先保留全局截图键。
-  const local = base.settings.refreshShortcut === capture ? defaultSettings.refreshShortcut(capture) : base.settings.refreshShortcut;
+  const {
+    bindings, kept
+  } = importShortcuts(base.settings, incomingSettings, mac);
 
   const settings = {
     ...base.settings,
@@ -121,8 +115,7 @@ export default function planImport(base: ISnapshot, file: IImportSnapshot, name:
       ...base.settings.appearance,
       ...incomingSettings.appearance
     },
-    shortcut: capture,
-    refreshShortcut: refresh && refresh !== capture ? refresh : local
+    ...bindings
   };
 
   const items: IImportPreview["items"] = [];
@@ -183,7 +176,7 @@ export default function planImport(base: ISnapshot, file: IImportSnapshot, name:
       disabledTools: toolIds.filter(id => {
         return base.settings.enabled[id] && settings.enabled[id] === false;
       }),
-      shortcutKept: Boolean(file.settings) && (!shortcut || (incomingSettings.refreshShortcut !== undefined && !refresh))
+      shortcutKept: Boolean(file.settings) && kept
     },
     base,
     changedNotes: notes.changed,

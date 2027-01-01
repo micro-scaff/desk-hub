@@ -1,3 +1,4 @@
+/** 更新动态图形宿主的绘制请求。 */
 import {
   useLayoutEffect,
   useRef
@@ -37,6 +38,7 @@ export default function PixiAvatar(props: IProps): JSX.Element {
       old.stage !== props.stage ||
       old.paused !== props.paused ||
       old.pose !== props.pose ||
+      old.gesture !== props.gesture ||
       old.petting !== props.petting ||
       old.gait !== props.gait ||
       old.reduced !== props.reduced ||

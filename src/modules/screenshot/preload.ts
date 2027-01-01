@@ -1,44 +1,27 @@
+/**
+ * 在隔离的预加载环境桥接截图操作，首帧与窗口提示独立交付。
+ */
 import {
   ipcRenderer
 } from "electron";
 
 import type {
-  IPoint,
   IRect
 } from "@/shared/utils/geometry";
+import type IWindowHints from "@/shared/contracts/capture/IWindowHints";
 
 import type ICaptureOptions from "./types/ICaptureOptions";
 import type IFrameImage from "./types/IFrameImage";
+import imageSource from "./imageSource";
 import bitmapCanvas from "./bitmapCanvas";
 
-interface IHints {
-  windows?: IRect[];
-  cursor?: IPoint;
-}
-
-interface ICaptureFrame extends IHints {
+interface ICaptureFrame extends IWindowHints {
+  pendingHints?: Promise<IWindowHints>;
   source: string;
   decoded?: HTMLCanvasElement;
   canExtract: boolean;
   scrolling: boolean;
   initial?: IRect;
-}
-
-/**
- * 在预加载脚本里创建临时地址，避免整屏像素再跨一次 contextBridge。地址由浮层释放。
- * @param frame 待显示的截图帧。
- * @param frame.bytes 图像文件字节。
- * @param frame.mime 图像的媒体类型。
- * @returns 供浮层加载和释放的临时图片地址。
- */
-function imageSource({
-  bytes, mime
-}: IFrameImage): string {
-  return URL.createObjectURL(new Blob([
-    bytes
-  ], {
-    type: mime
-  }));
 }
 
 /**
@@ -134,8 +117,8 @@ export const capture = {
    * 同时刷新当前屏幕的图像和自动选窗数据。
    * @returns 新图片的临时地址及同帧的窗口和光标信息。
    */
-  refreshFrame: async (): Promise<IHints & { source: string }> => {
-    const data: IFrameImage & IHints = await ipcRenderer.invoke("capture:refresh");
+  refreshFrame: async (): Promise<IWindowHints & { source: string }> => {
+    const data: IFrameImage & IWindowHints = await ipcRenderer.invoke("capture:refresh");
 
     return {
       source: imageSource(data),
@@ -145,23 +128,39 @@ export const capture = {
   },
 
   /**
-   * 等待浮层关联本轮取屏，普通位图优先直接解码到画布。
+   * 普通位图优先直接解码到画布，初始指针随首帧独立于窗口列表传递。
    * @returns 截图资源与框选信息，会话结束时可返回 undefined。
    */
   frame: async (): Promise<ICaptureFrame | undefined> => {
-    const frame: (IFrameImage & Omit<ICaptureFrame, "source" | "decoded">) | undefined = await ipcRenderer.invoke("capture:frame");
+    const frame: (IFrameImage & Omit<ICaptureFrame, "source" | "decoded" | "pendingHints"> & {
+      hintsPending?: boolean;
+      timing?: boolean;
+    }) | undefined = await ipcRenderer.invoke("capture:frame");
 
     if (frame) {
+
+      // 在位图解码前发起后续请求，选窗异常不影响原图和手动框选。
+      const pendingHints = frame.hintsPending && ipcRenderer.invoke("capture:window-hints").catch(() => {
+        return {};
+      });
+
       const decoded = !frame.scrolling && frame.mime === "image/bmp" ? bitmapCanvas(frame.bytes) : undefined;
 
+      if (decoded && frame.timing) {
+        ipcRenderer.send("capture:decoded");
+      }
+
       return {
+        ...pendingHints && {
+          pendingHints
+        },
         ...decoded ? {
           source: "",
           decoded
         } : {
           source: imageSource(frame)
         },
-        ...frame.windows && {
+        ...(frame.windows || frame.cursor) && {
           windows: frame.windows,
           cursor: frame.cursor
         },

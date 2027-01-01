@@ -29,7 +29,7 @@ import recordingStore from "@/modules/screen-recorder/main/media/recordingStore"
 import scratch from "@/modules/screen-recorder/main/media/scratch";
 
 /**
- * 通过录制服务创建可供重置的真实索引和空素材目录。
+ * 通过录制服务创建真实索引，按索引中记录的时间名称定位空素材目录。
  * @param root 私有索引目录。
  * @param directory 素材保存位置。
  * @returns 录制编号、项目目录、索引和视频路径。
@@ -43,12 +43,18 @@ async function create(root, directory) {
 
   const id = await methods.begin(false);
 
-  const folder = join(directory, id);
+  const index = join(root, `${id}.json`);
+
+  const {
+    fileStem
+  } = JSON.parse(await readFile(index, "utf8"));
+
+  const folder = join(directory, fileStem);
 
   return {
     id,
     folder,
-    index: join(root, `${id}.json`),
+    index,
     video: join(folder, "video.webm")
   };
 }
@@ -212,6 +218,10 @@ test("损坏、编号不符、路径穿越或伪造的录制索引不能触发�
       }),
       JSON.stringify({
         ...original,
+        fileStem: `子目录${sep}..${sep}${original.fileStem}`
+      }),
+      JSON.stringify({
+        ...original,
         directory: `${dir}${sep}子目录${sep}..`
       }),
       JSON.stringify({
@@ -230,6 +240,54 @@ test("损坏、编号不符、路径穿越或伪造的录制索引不能触发�
     }
 
     assert.equal(await readFile(item.video, "utf8"), "保留");
+  });
+});
+
+test("旧索引缺少时间名称或伪造为 UUID 时，重置不删除旧目录中的同名文件", async () => {
+  await scratch(async dir => {
+    const root = join(dir, "index");
+
+    const item = await create(root, dir);
+
+    const original = JSON.parse(await readFile(item.index, "utf8"));
+
+    const old = join(dir, item.id);
+
+    const video = join(old, "video.webm");
+
+    await mkdir(old);
+    await writeFile(video, "旧录制");
+    await writeFile(item.video, "当前录制");
+    await writeFile(item.index, JSON.stringify({
+      ...original,
+      fileStem: undefined
+    }));
+    await clearRecordings(root);
+    await writeFile(item.index, JSON.stringify({
+      ...original,
+      fileStem: item.id
+    }));
+    await clearRecordings(root);
+    assert.equal(await readFile(video, "utf8"), "旧录制");
+    assert.equal(await readFile(item.video, "utf8"), "当前录制");
+  });
+});
+
+test("录制目录移走后重新创建同名目录，重置不删除新目录中的同名轨道", async () => {
+  await scratch(async dir => {
+    const root = join(dir, "index");
+
+    const item = await create(root, dir);
+
+    const moved = join(dir, "另存");
+
+    await writeFile(item.video, "原片");
+    await rename(item.folder, moved);
+    await mkdir(item.folder);
+    await writeFile(item.video, "同名文件");
+    await clearRecordings(root);
+    assert.equal(await readFile(item.video, "utf8"), "同名文件");
+    assert.equal(await readFile(join(moved, "video.webm"), "utf8"), "原片");
   });
 });
 

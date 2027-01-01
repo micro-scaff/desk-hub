@@ -1,3 +1,12 @@
+/**
+ * 组合录制取景器、音轨与当前设置侧栏。
+ */
+import {
+  Activity
+} from "react";
+
+import useMaskEditor from "../../hooks/useMaskEditor";
+import MaskPanel from "./MaskPanel";
 import type {
   ISettingsState,
   IFlow,
@@ -46,6 +55,8 @@ export default function Setup(props: IProps): React.JSX.Element {
     onSettings
   };
 
+  const editor = useMaskEditor(setup, source, !locked && !trial);
+
   return (
     <div
       className={styles.layout}
@@ -73,6 +84,7 @@ export default function Setup(props: IProps): React.JSX.Element {
               key={value.mode}
               {...setup}
               source={source}
+              editor={editor}
               sources={sources}
               stream={stream}
               status={status}
@@ -95,21 +107,25 @@ export default function Setup(props: IProps): React.JSX.Element {
         </div>
       </div>
 
-      <Advanced
-        key={value.mode}
-        {...setup}
-        change={patch => {
-          if(trial) {
-            onClose();
-          }
+      <Activity mode={editor.active ? "hidden" : "visible"}>
+        <Advanced
+          key={value.mode}
+          {...setup}
+          change={patch => {
+            if(trial) {
+              onClose();
+            }
 
-          state.change(patch);
-        }}
-        preset={name => {
-          onClose();
-          preset(name);
-        }}
-        showSource={onClose} />
+            state.change(patch);
+          }}
+          preset={name => {
+            onClose();
+            preset(name);
+          }}
+          showSource={onClose} />
+      </Activity>
+
+      {editor.active && <MaskPanel editor={editor} />}
     </div>
   );
 }

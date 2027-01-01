@@ -2,6 +2,7 @@
  * 每种宠物各有一份独立的养成进度与桌面显示偏好。
  */
 import type IReminderSettings from "../settings/IReminderSettings";
+import type frequencies from "../interaction/memory/frequencies";
 import type IPet from "./IPet";
 import type IPetUsage from "./IPetUsage";
 import type TPetKind from "./TPetKind";
@@ -12,6 +13,7 @@ import type TPetKind from "./TPetKind";
 interface IPetHome extends Partial<Record<TPetKind, IPet>> {
   usage: IPetUsage;
   reminders?: IReminderSettings;
+  frequency?: typeof frequencies[number];
   cat: IPet;
   dog: IPet;
 }

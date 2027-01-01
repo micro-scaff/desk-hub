@@ -1,3 +1,6 @@
+/**
+ * 按录制时的时间目录封装轨道，以内部编号生成回放地址。
+ */
 import {
   lstat
 } from "node:fs/promises";
@@ -7,6 +10,8 @@ import type {
   IRecording
 } from "../../types";
 import recordingName from "../../utils/recordingName";
+import folderKey from "./folderKey";
+import recordingFolder from "./recordingFolder";
 import trackPath from "./trackPath";
 import sealTrack from "./sealTrack";
 import type TEntry from "./TEntry";
@@ -34,10 +39,16 @@ async function regular(path: string): Promise<boolean> {
  */
 export default async function finalize(entry: TEntry): Promise<IRecording> {
   const {
-    id, directory, created, sealed
+    id, directory, fileStem, created, sealed
   } = entry;
 
-  const path = trackPath(directory, id, "video");
+  const folder = recordingFolder(directory, fileStem);
+
+  if (!folder || !entry.folderKey || entry.folderKey !== await folderKey(folder)) {
+    throw new Error("录制目录已改变。");
+  }
+
+  const path = trackPath(directory, fileStem, "video");
 
   const info = await lstat(path);
 
@@ -52,7 +63,7 @@ export default async function finalize(entry: TEntry): Promise<IRecording> {
   let duration = 0;
 
   await Promise.all(tracks.map(async track => {
-    const file = trackPath(directory, id, track);
+    const file = trackPath(directory, fileStem, track);
 
     if (await regular(file)) {
       if (!sealed) {
@@ -72,7 +83,7 @@ export default async function finalize(entry: TEntry): Promise<IRecording> {
   entry.duration = duration || entry.duration || Math.max(0.1, (info.mtimeMs - created) / 1000);
   entry.sealed = true;
   const {
-    directory: folder, sealed: done, ...record
+    directory: base, folderKey: key, sealed: done, ...record
   } = entry;
 
   record.name = recordingName(record.name ?? created);

@@ -106,7 +106,6 @@ export default function App(props: { prefs: ISettings }): React.JSX.Element {
         favoriteState={favoriteState}
         expanded={expanded}
         setExpanded={setExpanded}
-        alternateSearch={shortcuts.alternateSearch}
         visible={visible}
         page={page}
         navigate={navigate} />
@@ -157,7 +156,6 @@ export default function App(props: { prefs: ISettings }): React.JSX.Element {
           content={guide.content}
           prefs={prefs}
           available={shortcuts.available}
-          alternateSearch={shortcuts.alternateSearch}
           onDismiss={guide.dismiss}
           onSettings={openGeneral} />
       )}

@@ -1,3 +1,6 @@
+/**
+ * 管理待办截止时间的选择、清除和草稿保存。
+ */
 import {
   useId,
   useRef,
@@ -96,17 +99,6 @@ export default function DeadlinePicker(props: IPickerProps): JSX.Element {
       onBlur={event => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
           collapse();
-        }
-      }}
-      onKeyDown={event => {
-        if (custom && event.key === "Escape") {
-          event.stopPropagation();
-          close();
-        }
-
-        if (custom && event.key === "Enter" && event.target instanceof HTMLInputElement) {
-          event.preventDefault();
-          choose(custom);
         }
       }}>
       <div

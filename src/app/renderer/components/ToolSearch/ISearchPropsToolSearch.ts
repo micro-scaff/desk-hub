@@ -1,3 +1,6 @@
+/**
+ * 约定工具搜索面板与侧栏之间的导航和收藏操作。
+ */
 import type {
   TPage,
   TToolId
@@ -36,7 +39,6 @@ interface ISearchProps {
    * @returns {void} 无返回值。
    */
   change: (next: TToolId[]) => void;
-  shortcut: string;
   error?: string;
 }
 

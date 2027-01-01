@@ -1,3 +1,6 @@
+/**
+ * 管理文件列表的选择、粘贴与清空确认操作。
+ */
 import {
   useRef,
   useState
@@ -71,14 +74,6 @@ export default function FileActions({
           if (!event.currentTarget.contains(event.relatedTarget)) {
             setConfirming(false);
           }
-        }}
-        onKeyDown={event => {
-          if (event.key !== "Escape") {
-            return;
-          }
-
-          event.preventDefault();
-          cancel();
         }}>
         <span>
           {t("common:clearTheListSourceFilesWillBeRetained")}
@@ -124,7 +119,6 @@ export default function FileActions({
           type="button"
           className="btn"
           disabled={disabled}
-          title={t((window.deskHub.mac) ? "common:pasteImageV" : "common:pasteImageCtrlV")}
           onClick={paste}>
           <Clipboard aria-hidden />
           {t("common:pasteImage")}

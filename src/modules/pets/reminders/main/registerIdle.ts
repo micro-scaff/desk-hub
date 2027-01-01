@@ -1,8 +1,10 @@
+/** 同步休眠事件与休息提醒时钟。 */
 import {
   app,
   powerMonitor
 } from "electron";
 
+import readIdle from "../../main/readIdle";
 import RestClock from "../domain/RestClock";
 
 interface IIdle {
@@ -63,21 +65,6 @@ export default function registerIdle(tick: () => void): IIdle {
     powerMonitor.off("lock-screen", lock);
     powerMonitor.off("unlock-screen", unlock);
   });
-
-  function readIdle(): number | undefined {
-    try {
-      const status = powerMonitor.getSystemIdleState(300);
-
-      const idle = powerMonitor.getSystemIdleTime();
-
-      if (status !== "unknown" && Number.isFinite(idle) && idle >= 0) {
-        return status === "locked" ? undefined : idle * 1000;
-      }
-    } catch {
-
-      // 系统未实现空闲检测时保持不可用，绝不根据应用运行时长推断。
-    }
-  }
 
   return {
     clock,

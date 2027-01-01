@@ -1,3 +1,6 @@
+/**
+ * 组织批量重命名的文件选择、预览与核对流程。
+ */
 import * as React from "react";
 
 import {
@@ -50,17 +53,7 @@ export default function Rename({
   }
 
   return (
-    <section
-      tabIndex={reviewing ? -1 : undefined}
-      className={styles.page}
-      onKeyDown={event => {
-        if (!reviewing || event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing) {
-          return;
-        }
-
-        event.preventDefault();
-        cancel();
-      }}>
+    <section className={styles.page}>
       <header className={styles.header}>
         <h1>
           {t("rename:batchRename")}

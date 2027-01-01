@@ -1,3 +1,6 @@
+/**
+ * 验证截图快存、自动保存与自定义目录在多种输出方式下的行为。
+ */
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import module from "node:module";
@@ -105,11 +108,11 @@ async function setup(t) {
   return root;
 }
 
-test("首次快存直接写入系统图片目录下的 desk-hub，删除后重新创建", async t => {
+test("首次快存直接写入系统图片目录下的 DeskHub，删除后重新创建", async t => {
   await setup(t);
   const owner = win("main");
 
-  const dir = path.join(app.pictures, "desk-hub");
+  const dir = path.join(app.pictures, "DeskHub");
 
   await assert.rejects(fs.stat(dir), /ENOENT/u);
   assert.equal(await quickSave(owner, png), true);
@@ -140,7 +143,7 @@ test("自动保存只响应勾选操作，默认路径随系统变化，改选�
     ]
   });
   config.open(root);
-  const folder = path.join(app.pictures, "desk-hub");
+  const folder = path.join(app.pictures, "DeskHub");
 
   assert.equal(outputDirectory.settings().directory, folder);
   await archiveOutput(history, png, "pin");
@@ -163,7 +166,7 @@ test("自动保存只响应勾选操作，默认路径随系统变化，改选�
     "copy"
   ]);
   await outputDirectory.open();
-  assert.equal(shell.opened, path.join(app.pictures, "desk-hub"));
+  assert.equal(shell.opened, path.join(app.pictures, "DeskHub"));
 });
 
 test("Listary 自定义目录失效回退另存为，窗口和焦点在取消、失败、成功后均恢复", async t => {
@@ -230,7 +233,7 @@ test("截图完成与复制等规则同时开启时，每次实际截图输出�
       "extract"
     ]
   });
-  const folder = path.join(app.pictures, "desk-hub");
+  const folder = path.join(app.pictures, "DeskHub");
 
   await archiveOutput(history, png, "copy", undefined, true);
   const files1 = await fs.readdir(folder);
@@ -266,7 +269,7 @@ test("仅开启截图完成时，主窗口导入图输出及可编辑副本不�
   await archiveOutput(history, png, "pin");
   await archiveOutput(history, png, "extract");
   await archiveOutput(history, png, "draft", "[]", true);
-  await assert.rejects(fs.stat(path.join(app.pictures, "desk-hub")), /ENOENT/u);
+  await assert.rejects(fs.stat(path.join(app.pictures, "DeskHub")), /ENOENT/u);
   assert.equal(history.add.mock.callCount(), 4);
 });
 
@@ -283,7 +286,7 @@ test("截图快存成功后不再因截图完成规则重复保存", async t => 
 
   await quickSave(win("overlay"), png);
   await archiveOutput(history, png, "quick", undefined, true);
-  const files = await fs.readdir(path.join(app.pictures, "desk-hub"));
+  const files = await fs.readdir(path.join(app.pictures, "DeskHub"));
 
   assert.equal(files.length, 1);
 });
@@ -303,7 +306,7 @@ test("滚动成图在进入编辑器前自动保存，未完成、已取消或�
   await saveCaptured(undefined, true, signal);
   await saveCaptured(png, false, signal);
   await saveCaptured(png, true, AbortSignal.abort());
-  const folder = path.join(app.pictures, "desk-hub");
+  const folder = path.join(app.pictures, "DeskHub");
 
   await assert.rejects(fs.stat(folder), /ENOENT/u);
   await saveCaptured(png, true, signal);

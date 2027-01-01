@@ -1,6 +1,10 @@
+/**
+ * 验证录制历史名称与磁盘命名分离，时间目录和导出使用相同的重名序号。
+ */
 import assert from "node:assert/strict";
 import {
   readFile,
+  readdir,
   writeFile
 } from "node:fs/promises";
 import {
@@ -41,23 +45,49 @@ test("录屏和仅录音均以开始时的本地年月日时分秒命名，同�
     assert.equal(video.name, "2026-01-02 03:04:05");
     assert.equal(audio.name, video.name);
     assert.notEqual(video.id, audio.id);
+    const base = "2026-01-02-03-04-05";
+
+    assert.deepEqual(new Set([
+      video.fileStem,
+      audio.fileStem
+    ]), new Set([
+      base,
+      `${base}-2`
+    ]));
+    const third = await beginEntry(index, dir, false);
+
+    assert.equal(third.fileStem, `${base}-3`);
+    assert.equal(third.name, video.name);
+    assert.deepEqual(new Set(await readdir(dir)), new Set([
+      "index",
+      base,
+      `${base}-2`,
+      `${base}-3`
+    ]));
   });
 });
 
+/**
+ * 写入已封装的测试轨道，可单独指定列表显示名称。
+ * @param dir 测试素材目录。
+ * @param name 显示名称，未提供时保留录制时间。
+ * @param audioOnly 是否仅录音。
+ * @returns 新建录制的内部编号。
+ */
 async function saveEntry(dir, name, audioOnly) {
   const index = join(dir, "index");
 
   const entry = await beginEntry(index, dir, audioOnly);
 
-  entry.name = name;
+  entry.name = name ?? entry.name;
   entry.sealed = true;
-  await writeFile(trackPath(dir, entry.id, "video"), "原片");
+  await writeFile(trackPath(dir, entry.fileStem, "video"), "原片");
   await writeFile(join(index, `${entry.id}.json`), JSON.stringify(entry));
 
   return entry.id;
 }
 
-test("旧自动名称在历史、编辑与导出读取时统一转换，保留原索引、轨道与自定义名称", async () => {
+test("历史和编辑沿用显示名称，读取轨道时不将显示名称作为磁盘路径", async () => {
   await scratch(async dir => {
     const index = join(dir, "index");
 
@@ -103,7 +133,9 @@ test("旧自动名称在历史、编辑与导出读取时统一转换，保留�
 
     assert.equal(recording.name, names.get(video));
     assert.equal(JSON.parse(raw).name, name);
-    assert.equal(await readFile(trackPath(dir, video, "video"), "utf8"), "原片");
+    assert.equal(await readFile(trackPath(dir, recording.fileStem, "video"), "utf8"), "原片");
+    assert.equal("directory" in recording, false);
+    assert.equal("folderKey" in recording, false);
   });
 });
 
@@ -118,7 +150,13 @@ test("文件名仅为指定的时间格式保留冒号，Windows 采用全角字
   assert.equal(suggestedFileName("录制:讲解.mp3", true), "录制_讲解.mp3");
 });
 
-test("导出另存为使用录制名称和所选扩展名，取消不覆盖重名文件，原片可按建议名称保存", async t => {
+test("音视频导出保留同秒序号及所选扩展名，另存为取消时不覆盖原文件", async t => {
+  t.mock.timers.enable({
+    apis: [
+      "Date"
+    ],
+    now: new Date(2027, 0, 2, 10, 30, 25).getTime()
+  });
   const mock = "data:text/javascript,export const dialog = {}";
 
   const loader = registerHooks({
@@ -146,9 +184,35 @@ test("导出另存为使用录制名称和所选扩展名，取消不覆盖重�
       return dir;
     });
 
-    const id = await saveEntry(dir, "录屏 2026-12-31 15-06-13", false);
+    const first = await saveEntry(dir, undefined, true);
 
-    const stem = process.platform === "win32" ? "2026-12-31 15：06：13" : "2026-12-31 15:06:13";
+    const id = await saveEntry(dir, undefined, false);
+
+    const base = "2027-01-02-10-30-25";
+
+    const stem = `${base}-2`;
+
+    const history = await store.methods.history();
+
+    assert.equal(history.length, 2);
+
+    for (const record of history) {
+      assert.equal(record.name, "2027-01-02 10:30:25");
+      assert.equal(record.fileStem, record.id === id ? stem : base);
+      assert.equal(record.urls.video, `desk-record://media/${record.id}/video`);
+    }
+
+    dialog.showSaveDialog = (_owner, options) => {
+      assert.equal(options.defaultPath, join(dir, `${base}.mp3`));
+
+      return {
+        canceled: true
+      };
+    };
+
+    assert.equal(await exportMedia({}, store, first, {
+      format: "mp3"
+    }), false);
 
     const expected = join(dir, `${stem}.mp4`);
 

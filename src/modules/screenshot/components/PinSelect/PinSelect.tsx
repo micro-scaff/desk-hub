@@ -1,3 +1,6 @@
+/**
+ * 在桌面贴图上框选区域或采样颜色。
+ */
 import {
   useState,
   useRef
@@ -19,7 +22,6 @@ import type {
   IPoint
 } from "@/shared/utils/geometry";
 
-import usePinConfirm from "../../hooks/usePinConfirm";
 import samplePin from "../../utils/pin/samplePin";
 import styles from "./PinSelect.module.css";
 
@@ -116,8 +118,6 @@ export default function PinSelect({
         });
   }
 
-  usePinConfirm(apply);
-
   return (
     <div
       data-control="true"
@@ -184,14 +184,14 @@ export default function PinSelect({
           <button
             disabled={!valid}
             onClick={apply}
-            title={t("screenshot:confirmEnter")}>
+            title={t("screenshot:confirm")}>
             <Check size={17} />
           </button>
         )}
 
         <button
           onClick={cancel}
-          title={t("screenshot:cancelEsc")}>
+          title={t("screenshot:cancel")}>
           <X size={17} />
         </button>
       </div>

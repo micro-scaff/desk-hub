@@ -1,0 +1,42 @@
+/* 编号、图案和描边共同表示示范与已完成状态。 */
+.trail {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-width: 4;
+  stroke-dasharray: 6 5;
+  filter: drop-shadow(0 0 2px var(--surface));
+}
+
+.dot {
+  display: grid;
+  position: absolute;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  width: 44px;
+  height: 44px;
+  font-size: 16px;
+  font-weight: 700;
+  place-items: center;
+}
+
+.dot:disabled {
+  opacity: 1;
+  pointer-events: none;
+}
+
+.dot[data-next="true"] {
+  border-color: var(--accent-text);
+  outline: 3px solid var(--accent-soft);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.dot[data-done="true"] {
+  background: var(--accent-text);
+  color: var(--surface);
+}

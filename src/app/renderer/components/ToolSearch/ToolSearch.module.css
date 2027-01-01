@@ -105,16 +105,6 @@
   user-select: text;
 }
 
-.picker kbd {
-  padding: 1px 6px;
-  border: 1px solid var(--control-border);
-  border-radius: 5px;
-  background: var(--surface);
-  font:
-    500 12px/1.5 system-ui,
-    sans-serif;
-}
-
 .search button {
   min-width: 28px;
   height: 28px;
@@ -147,14 +137,8 @@
   color: var(--accent-text);
 }
 
-.status > span[aria-hidden],
 .status button:last-child {
   margin-left: auto;
-}
-
-.status > span[aria-hidden] {
-  flex: none;
-  white-space: nowrap;
 }
 
 .status span[data-error="true"],
@@ -169,12 +153,6 @@
 .header button:hover,
 .status button:hover {
   background: var(--hover);
-}
-
-@container (max-width: 690px) {
-  .status > span[aria-hidden] {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

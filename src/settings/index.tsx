@@ -164,10 +164,7 @@ export default function Preferences(props: IPreferencesProps): React.JSX.Element
           {section === "general" && (
             <General
               folderSetting={props.folderSetting}
-              shortcut={prefs.shortcut}
-              refreshShortcut={prefs.refreshShortcut}
-              closeToTray={prefs.closeToTray}
-              screenshot={prefs.enabled.screenshot}
+              prefs={prefs}
               busy={busy}
               onChange={save} />
           )}

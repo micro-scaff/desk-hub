@@ -1,8 +1,13 @@
+/**
+ * 合并已领养档案、成长进度及宠物的互动记忆。
+ */
 import type {
   IPet,
   IPetHome
 } from "../types";
+import mergeMemory from "../interaction/memory/mergeMemory";
 import adoptedPets from "./adoptedPets";
+import desktopRoster from "./desktopRoster";
 import localDate from "./localDate";
 import parseUsage from "./parseUsage";
 
@@ -22,6 +27,10 @@ function mergePet(local: IPet, incoming: IPet): IPet {
     pet.legacyAdult = true;
   }
 
+  if (local.memory) {
+    pet.memory = mergeMemory(local.memory, incoming.memory);
+  }
+
   return pet;
 }
 
@@ -34,7 +43,9 @@ function mergePet(local: IPet, incoming: IPet): IPet {
  */
 export default function mergeHome(local: IPetHome | null, incoming: IPetHome | null, now: number): IPetHome | null {
   if (!local || !incoming) {
-    return incoming ?? local;
+    const home = incoming ?? local;
+
+    return home ? desktopRoster(home).home : null;
   }
 
   const date = localDate(now);
@@ -58,6 +69,10 @@ export default function mergeHome(local: IPetHome | null, incoming: IPetHome | n
     })
   };
 
+  if (!incoming.frequency && local.frequency) {
+    merged.frequency = local.frequency;
+  }
+
   // 从旧版备份恢复猫狗时，保留本地后来领养的物种及其进度。
   for (const [
     kind,
@@ -68,5 +83,6 @@ export default function mergeHome(local: IPetHome | null, incoming: IPetHome | n
     merged[kind] = other ? mergePet(pet, other) : pet;
   }
 
-  return merged;
+  // 两份档案分别未满员时，合并后的漫游宠物也可能超出上限。
+  return desktopRoster(merged).home;
 }

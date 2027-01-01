@@ -1,3 +1,6 @@
+/**
+ * 在截图编辑器中共享同一帧的底图和交互数据。
+ */
 import {
   createContext
 } from "react";
@@ -5,15 +8,13 @@ import type {
   RefObject
 } from "react";
 
+import type useWindowHints from "./useWindowHints";
 import type {
-  IPoint,
   IRect
 } from "../../utils/geometry";
 
-interface IContext {
+interface IContext extends ReturnType<typeof useWindowHints> {
   initial?: IRect;
-  windows?: IRect[];
-  cursor?: IPoint;
   decoded?: HTMLImageElement | HTMLCanvasElement;
   ratio?: number;
   setRatio?: (value?: number) => void;

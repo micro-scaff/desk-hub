@@ -1,3 +1,6 @@
+/**
+ * 提供录制来源模式按钮。
+ */
 import {
   AppWindow,
   AudioLines,
@@ -21,7 +24,7 @@ const modes = {
 type TMode = IConfig["mode"];
 
 /**
- * 选择录制模式，支持键盘方向键与首尾跳转。
+ * 使用可独立聚焦的按钮选择录制模式。
  * @param props 当前录制模式和切换回调。
  * @param props.value 当前选中的模式。
  * @param props.change 切换模式并关闭试录回放。
@@ -40,33 +43,14 @@ export default function Modes({
       className={styles.modes}
       role="group"
       aria-label={message("modeLabel")}>
-      {keys.map((mode, index) => {
+      {keys.map(mode => {
         const Icon = modes[mode];
 
         return (
           <button
             type="button"
             key={mode}
-            tabIndex={value === mode ? 0 : -1}
             aria-pressed={value === mode}
-            onKeyDown={event => {
-              const offsets: Record<string, number> = {
-                ArrowRight: 1,
-                ArrowLeft: -1,
-                Home: -index,
-                End: keys.length - 1 - index
-              };
-
-              if (!Object.hasOwn(offsets, event.key) || event.metaKey || event.altKey || event.ctrlKey) {
-                return;
-              }
-
-              event.preventDefault();
-              const next = (index + offsets[event.key] + keys.length) % keys.length;
-
-              event.currentTarget.parentElement?.querySelectorAll("button")[next]?.focus();
-              change(keys[next]);
-            }}
             onClick={() => {
               change(mode);
             }}>

@@ -20,7 +20,6 @@ import {
 
 import type ISearchProps from "./ISearchPropsToolSearch";
 import useToolDialog from "./useToolDialog";
-import navigateResults from "./navigateResults";
 import Categories from "./Categories";
 import useLibrary from "./useLibrary";
 import Matches from "./Matches";
@@ -34,7 +33,7 @@ import styles from "./ToolSearch.module.css";
  */
 export default function ToolSearch(props: ISearchProps): React.JSX.Element {
   const {
-    visible, favorites, page, select, close, settings, change, shortcut, error
+    visible, favorites, page, select, close, settings, change, error
   } = props;
 
   const {
@@ -93,10 +92,8 @@ export default function ToolSearch(props: ISearchProps): React.JSX.Element {
           ref={ref}
           id="tool-library"
           className={styles.picker}
-          aria-labelledby="library-title"
-          onKeyDown={navigateResults}>
+          aria-labelledby="library-title">
           <SearchHeader
-            shortcut={shortcut}
             query={query}
             setQuery={value => {
               search(value);
@@ -138,28 +135,6 @@ export default function ToolSearch(props: ISearchProps): React.JSX.Element {
               <button onClick={undoFavorite}>
                 {t("common:undo")}
               </button>
-            )}
-
-            {!feedback && !error && count > 0 && (
-              <span aria-hidden>
-                <kbd>↑ ↓</kbd>
-
-                <span>
-                  {t("common:select")}
-                </span>
-
-                <kbd>Enter</kbd>
-
-                <span>
-                  {t("common:open")}
-                </span>
-
-                <kbd>Esc</kbd>
-
-                <span>
-                  {t("common:close")}
-                </span>
-              </span>
             )}
 
             <button onClick={settings}>

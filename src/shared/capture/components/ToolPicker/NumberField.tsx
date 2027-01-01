@@ -1,3 +1,6 @@
+/**
+ * 使用原生数值输入并在失焦时校验标注属性。
+ */
 import type {
   JSX
 } from "react";
@@ -43,20 +46,6 @@ export default function NumberField({
             change(input.valueAsNumber);
           } else {
             input.value = String(value);
-          }
-        }}
-        onKeyDown={event => {
-          if (event.nativeEvent.isComposing) {
-            return;
-          }
-
-          if (event.key === "Escape") {
-            event.currentTarget.value = String(value);
-          }
-
-          if (event.key === "Escape" || event.key === "Enter") {
-            event.stopPropagation();
-            event.currentTarget.blur();
           }
         }} />
     </label>

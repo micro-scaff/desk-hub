@@ -1,3 +1,4 @@
+/* 庭院工具栏和外观、陪伴设置、礼物收藏对话框。 */
 .tools,
 .dialog header,
 .dialog footer,
@@ -37,6 +38,15 @@
 
 .dialog[data-panel="settings"] {
   width: min(490px, 95vw);
+}
+
+.dialog[data-panel="memory"] {
+  width: min(540px, 95vw);
+}
+
+.dialog[data-panel="memory"] :where(h3) {
+  margin: 0;
+  font-size: 15px;
 }
 
 .dialog header {

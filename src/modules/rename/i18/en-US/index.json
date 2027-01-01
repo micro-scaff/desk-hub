@@ -4,7 +4,6 @@
   "reviewFilenames": "Review filenames",
   "reviewingFiles": "Reviewing files…",
   "reviewTheChangesBelowFilesStayInTheir": "Review the changes below. Files stay in their original folders; existing files with the same name are not overwritten.",
-  "cancelReviewEsc": "Cancel review (Esc)",
   "cancel": "Cancel",
   "confirmRestoreOriginalNames": "Confirm restore original names",
   "confirmRename": "Confirm rename",

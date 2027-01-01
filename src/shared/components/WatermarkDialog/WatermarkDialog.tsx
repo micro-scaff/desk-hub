@@ -1,3 +1,6 @@
+/**
+ * 提供图片及文字水印的设置、预览和确认操作。
+ */
 import {
   useId,
   useLayoutEffect,
@@ -121,15 +124,6 @@ export default function WatermarkDialog({
         const file = event.dataTransfer.files.item(0);
 
         if (file) {
-          void source.load(file);
-        }
-      }}
-      onPaste={event => {
-        const file = event.clipboardData.files.item(0);
-
-        if (file?.type.startsWith("image/")) {
-          event.preventDefault();
-          event.stopPropagation();
           void source.load(file);
         }
       }}>

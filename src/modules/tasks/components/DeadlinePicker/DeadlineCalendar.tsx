@@ -1,3 +1,6 @@
+/**
+ * 显示待办截止日期和月份切换控件。
+ */
 import * as React from "react";
 
 import {
@@ -10,13 +13,6 @@ import t from "@/i18";
 
 import type IProps from "./IPropsDeadlineCalendar";
 import styles from "./DeadlineCalendar.module.css";
-
-const offsets: Record<string, number> = {
-  ArrowLeft: -1,
-  ArrowRight: 1,
-  ArrowUp: -7,
-  ArrowDown: 7
-};
 
 // 在 UTC 中只做日历运算，避免夏令时切换导致一天少一小时。
 function offsetDay(date: string, days: number): string {
@@ -43,7 +39,7 @@ function allowed(day: string): boolean {
 }
 
 /**
- * 选择待办截止日期，支持按键移动和切换月份。
+ * 通过日期和月份按钮选择待办截止日期。
  * @param props 所选日期、当前时刻及日期变更操作。
  * @param props.value 当前选中的 YYYY-MM-DD 日期。
  * @param props.now 用于标记本地今天的毫秒时间戳。
@@ -55,8 +51,10 @@ export default function DeadlineCalendar({
 }: IProps): React.JSX.Element {
   const selectedRef = React.useRef<HTMLButtonElement>(null);
 
-  // 展开即定位到当前日期，随后只在按方向键翻页时跟随选中项。
-  const movingRef = React.useRef(true);
+  // 只在首次展开时定位到已选日期，切换月份后让焦点留在操作按钮上。
+  React.useLayoutEffect(() => {
+    selectedRef.current?.focus();
+  }, []);
 
   const month = value.slice(0, 7);
 
@@ -71,50 +69,6 @@ export default function DeadlineCalendar({
   }, (_item, index) => {
     return offsetDay(first, index - leading);
   });
-
-  React.useLayoutEffect(() => {
-    if (!movingRef.current) {
-      return;
-    }
-
-    selectedRef.current?.focus();
-    movingRef.current = false;
-  }, [
-    value
-  ]);
-
-  function move(event: React.KeyboardEvent<HTMLButtonElement>): void {
-    if (event.altKey || event.ctrlKey || event.metaKey) {
-      return;
-    }
-
-    const {
-      key
-    } = event;
-
-    const offset = offsets[key];
-
-    let next: string;
-
-    if (offset) {
-      next = offsetDay(value, offset);
-    } else if (key === "PageDown" || key === "PageUp") {
-      next = offsetMonth(value, (key === "PageDown" ? 1 : -1) * (event.shiftKey ? 12 : 1));
-    } else {
-      return;
-    }
-
-    event.preventDefault();
-
-    if (allowed(next)) {
-      if (!next.startsWith(month)) {
-        event.currentTarget.parentElement?.focus();
-      }
-
-      movingRef.current = true;
-      change(next);
-    }
-  }
 
   return (
     <div className={styles.calendar}>
@@ -162,8 +116,7 @@ export default function DeadlineCalendar({
       <div
         className={styles.days}
         role="group"
-        tabIndex={-1}
-        aria-label={t("tasks:dueDateUseArrowKeysForDatesPage")}>
+        aria-label={t("tasks:dueDate")}>
         {Array.from("一二三四五六日", (_label, index) => {
           return (
             <span key={formatWeekday(index)}>
@@ -180,13 +133,11 @@ export default function DeadlineCalendar({
               key={day}
               type="button"
               ref={selected ? selectedRef : undefined}
-              tabIndex={selected ? 0 : -1}
               disabled={!allowed(day)}
               data-outside={!day.startsWith(month)}
               aria-current={day === today ? "date" : undefined}
               aria-pressed={selected}
               aria-label={day}
-              onKeyDown={move}
               onClick={() => {
                 change(day);
               }}>

@@ -1,0 +1,55 @@
+/* 寝具只占一个身位。枕头在角色后，被沿在角色前，保留鼠标穿透。 */
+.pillow,
+.quilt {
+  position: absolute;
+  pointer-events: none;
+  animation: enter 260ms ease-out both;
+}
+
+.pillow {
+  z-index: 1;
+}
+
+.quilt {
+  z-index: 3;
+}
+
+.fold {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: breathe 3.4s ease-in-out infinite;
+}
+
+.wings {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: flutter 360ms ease-in-out infinite;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(3%);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: scaleY(1.036);
+  }
+}
+
+@keyframes flutter {
+  50% {
+    transform: scale(0.44, 1.06) translateY(-0.8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pillow,
+  .quilt,
+  .fold,
+  .wings {
+    animation: none;
+  }
+}

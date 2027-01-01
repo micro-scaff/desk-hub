@@ -1,3 +1,6 @@
+/**
+ * 展示文件导入、选择及粘贴按钮。
+ */
 import {
   useId
 } from "react";
@@ -37,12 +40,6 @@ export default function FileDrop(props: IDropProps): JSX.Element {
 
   const hintId = useId();
 
-  const {
-    mac
-  } = window.deskHub;
-
-  const shortcut = mac ? "⌘ V" : "Ctrl V";
-
   const kind = documentType ? "document" : "image";
 
   return (
@@ -78,18 +75,10 @@ export default function FileDrop(props: IDropProps): JSX.Element {
             <button
               type="button"
               className={`btn ${styles.paste}`}
-              aria-keyshortcuts={mac ? "Meta+V" : "Control+V"}
-              title={t("common:pasteImage2", {
-                value1: shortcut
-              })}
               disabled={disabled}
               onClick={paste}>
               <Clipboard aria-hidden />
               {t("common:pasteImage")}
-
-              <kbd aria-hidden>
-                {shortcut}
-              </kbd>
             </button>
           )}
         </div>

@@ -1,6 +1,8 @@
+/**
+ * 处理滚动截图框选，使用截图浮层共用的取消键。
+ */
 import {
-  useRef,
-  useEffect
+  useRef
 } from "react";
 import type {
   JSX
@@ -8,6 +10,7 @@ import type {
 
 import t from "@/i18";
 import useAnnotationTools from "@/shared/capture/hooks/useAnnotationTools";
+import useSelectionCancel from "@/shared/capture/hooks/useSelectionCancel";
 import Board from "@/shared/capture/components/Board/Board";
 import {
   useEditorImage
@@ -56,27 +59,7 @@ export default function ScrollSelection({
     }
   }
 
-  useEffect(() => {
-    function key(event: KeyboardEvent): void {
-      if (event.key === "Escape") {
-        api.cancel();
-      }
-
-      if (event.key === "Enter" && !(event.target instanceof HTMLButtonElement) && valid) {
-        api.region(selection);
-      }
-    }
-
-    window.addEventListener("keydown", key);
-
-    return () => {
-      return window.removeEventListener("keydown", key);
-    };
-  }, [
-    api,
-    selection,
-    valid
-  ]);
+  useSelectionCancel(true, api.cancel);
 
   return (
     <div

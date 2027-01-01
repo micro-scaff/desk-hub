@@ -1,3 +1,6 @@
+/**
+ * 预览办公文档的当前页并提供翻页与缩放操作。
+ */
 import {
   useCallback,
   useState
@@ -107,11 +110,6 @@ export default function Preview({
               setPage(field.valueAsNumber);
             } else {
               field.value = String(page);
-            }
-          }}
-          onKeyDown={event => {
-            if (event.key === "Enter") {
-              event.currentTarget.blur();
             }
           }} />
 

@@ -1,6 +1,6 @@
 {
   "pageEdges": "Page edges",
-  "dragOrUseArrowKeysToFineTune": "Drag {{value1}}, or use arrow keys to fine-tune",
+  "dragCorner": "Drag {{value1}}",
   "outputMode": "Output mode",
   "allPagesUseThisEffect": "All pages use this effect",
   "applyThisEffectToAllPages": "Apply this effect to all pages",
@@ -26,7 +26,7 @@
   "detectingPageEdges": "Detecting page edges…",
   "scanResult": "Scan result",
   "generatingPreview": "Generating preview…",
-  "dragCornersToSelectThePageAndUse": "Drag corners to select the page, and use arrow keys to fine-tune. Switch to Scan result to preview.",
+  "dragCornersHint": "Drag the corners to select the page. Switch to Scan result to preview.",
   "pageEdgesCouldNotBeDetectedTheFull": "Page edges could not be detected. The full image was retained.",
   "manualCrop": "Manual crop",
   "reviewPhotosWithUndetectedEdgesPageByPage": "Review photos with undetected edges page by page",

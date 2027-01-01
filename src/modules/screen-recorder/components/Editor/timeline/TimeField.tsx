@@ -1,3 +1,6 @@
+/**
+ * 编辑录制片段或字幕的时间位置。
+ */
 import {
   useState
 } from "react";
@@ -15,7 +18,7 @@ interface IProps {
 }
 
 /**
- * 允许逐字输入小数秒，回车或失去焦点后提交，越界值限制在可用区间。
+ * 允许逐字输入小数秒，失去焦点后提交，越界值限制在可用区间。
  * @param props 时间字段参数。
  * @param props.label 时间含义。
  * @param props.value 当前秒数。
@@ -44,13 +47,6 @@ export default function TimeField({
         value={text ?? Number(value.toFixed(3))}
         onChange={event => {
           setText(event.target.value);
-        }}
-        onKeyDown={event => {
-          if (event.key === "Enter") {
-            event.currentTarget.blur();
-          } else if (event.key === "Escape") {
-            setText(undefined);
-          }
         }}
         onBlur={() => {
           if (text && Number.isFinite(Number(text))) {

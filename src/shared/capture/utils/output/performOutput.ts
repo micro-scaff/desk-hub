@@ -1,3 +1,6 @@
+/**
+ * 生成截图成品并执行所选的输出操作。
+ */
 import {
   canvasBytes
 } from "@/shared/utils/image";
@@ -89,7 +92,7 @@ export default async function performOutput(
   if (action === "pin") {
     await api.pin.create(bytes, result.bounds);
 
-    return "已钉在桌面，滚轮缩放，双击关闭";
+    return "已钉在桌面，双击关闭";
   }
 
   if (action === "copy") {

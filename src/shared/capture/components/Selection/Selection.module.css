@@ -1,3 +1,4 @@
+/* 管理截图选框、尺寸控制和精确取点层的显示与命中范围。 */
 .selection {
   position: absolute;
 }
@@ -124,8 +125,8 @@
 .cursor {
   position: absolute;
   inset: 0;
-  z-index: 5;
-  pointer-events: none;
+  z-index: 1;
+  cursor: crosshair;
 }
 
 .point {
@@ -156,5 +157,7 @@
   bottom: 26px;
   left: 50%;
   padding: 8px 12px;
+  max-width: calc(100% - 12px);
+  white-space: normal;
   transform: translateX(-50%);
 }

@@ -1,9 +1,10 @@
 /**
- * 在采集开始前把预览遮挡换算为最终画面的不透明像素区域。
+ * 在采集开始前锁定每个遮挡的样式，并换算为最终画面的像素区域。
  */
 import type IRect from "@/shared/utils/geometry/IRect";
 
 import type {
+  IMask,
   IOptions
 } from "../types";
 import type geometry from "../utils/geometry";
@@ -16,9 +17,9 @@ import maskIssue from "../utils/setup/maskIssue";
  * @param video 实际采集的完整画面。
  * @param crop 原始像素中的有效选区。
  * @param area 缩放后去掉黑边的画面。
- * @returns 本次录制固定使用的整数矩形，无法可靠定位时拒绝开始录制。
+ * @returns 本次录制固定使用的整数矩形与样式，无法可靠定位时拒绝开始录制。
  */
-export default function maskRects(options: IOptions, video: Pick<HTMLVideoElement, "videoWidth" | "videoHeight">, crop: ReturnType<typeof geometry>, area: IRect): IRect[] {
+export default function maskRects(options: IOptions, video: Pick<HTMLVideoElement, "videoWidth" | "videoHeight">, crop: ReturnType<typeof geometry>, area: IRect): IMask[] {
   const {
     masks, maskSource: source
   } = options;
@@ -74,6 +75,7 @@ export default function maskRects(options: IOptions, video: Pick<HTMLVideoElemen
     }
 
     return {
+      ...box,
       x: area.x + left,
       y: area.y + top,
       width: endX - left,

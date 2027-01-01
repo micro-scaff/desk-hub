@@ -1,3 +1,6 @@
+/**
+ * 在宠物图鉴中展示伙伴并提供切换或预览操作。
+ */
 import type {
   JSX
 } from "react";
@@ -20,32 +23,6 @@ import {
 } from "../../domain";
 import AvatarHost from "../../integration/AvatarHost";
 import styles from "./PetList.module.css";
-
-function navigate(event: React.KeyboardEvent<HTMLDivElement>): void {
-  const grid = event.currentTarget;
-
-  const entries = [
-    ...grid.querySelectorAll("button")
-  ];
-
-  const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
-
-  const index = entries.indexOf(document.activeElement as HTMLButtonElement);
-
-  const positions: Record<string, number> = {
-    Home: 0,
-    End: entries.length - 1,
-    ArrowLeft: index - 1,
-    ArrowRight: index + 1,
-    ArrowUp: index - columns,
-    ArrowDown: index + columns
-  };
-
-  if (index !== -1 && Object.hasOwn(positions, event.key)) {
-    event.preventDefault();
-    entries[positions[event.key]]?.focus();
-  }
-}
 
 interface IProps {
   home: IPetHome;
@@ -71,8 +48,7 @@ export default function PetList({
   return (
     <div
       data-collection=""
-      className={styles.grid}
-      onKeyDown={navigate}>
+      className={styles.grid}>
       {kinds.map(id => {
         const pet = home[id];
 

@@ -16,6 +16,7 @@ import type {
 } from "./types";
 import type IAvatarSelection from "./contracts/IAvatarSelection";
 import reminders from "./reminders/preload";
+import interaction from "./interaction/memory/preload";
 
 interface IStatus {
   failed: boolean;
@@ -24,6 +25,24 @@ interface IStatus {
 }
 
 type TChange = (home: IPetHome, kind: TPetKind, action: TPetAction, reaction?: IPetReaction) => void;
+
+/**
+ * 注册仅由内部调用指定的频道，隔离原始 IPC 事件。
+ * @param channel 订阅的桌宠频道。
+ * @param callback 接收有效载荷的方法。
+ * @returns 取消订阅的方法。
+ */
+function subscribe<T extends unknown[]>(channel: string, callback: (...args: T) => void): () => void {
+  const handler = (_event: IpcRendererEvent, ...args: T): void => {
+    callback(...args);
+  };
+
+  ipcRenderer.on(channel, handler);
+
+  return () => {
+    ipcRenderer.off(channel, handler);
+  };
+}
 
 /**
  * 庭院和桌面共用的受限操作。
@@ -42,6 +61,7 @@ export const pets = {
     }
   },
   reminders,
+  interaction,
 
   /**
    * 保存单只宠物的桌面缩放百分比，成功后广播更新。
@@ -94,15 +114,9 @@ export const pets = {
    * @returns 注销本次监听的函数。
    */
   onStatus: (callback: () => void): (() => void) => {
-    const handler = (): void => {
+    return subscribe("pets:status", () => {
       callback();
-    };
-
-    ipcRenderer.on("pets:status", handler);
-
-    return () => {
-      ipcRenderer.off("pets:status", handler);
-    };
+    });
   },
 
   /**
@@ -143,20 +157,21 @@ export const pets = {
   },
 
   /**
+   * 订阅截图等仅允许展示的状态变更。
+   * @param callback 是否需要暂停交互。
+   * @returns 取消订阅的方法。
+   */
+  onPassive: (callback: (passive: boolean) => void): (() => void) => {
+    return subscribe("pets:passive", callback);
+  },
+
+  /**
    * 订阅当前工作区内的右键目标点。
    * @param callback 使用浮层内的逻辑像素坐标。
    * @returns 取消订阅的方法。
    */
   onDestination: (callback: (x: number, y: number) => void): (() => void) => {
-    const handler = (_event: IpcRendererEvent, x: number, y: number): void => {
-      callback(x, y);
-    };
-
-    ipcRenderer.on("pets:destination", handler);
-
-    return () => {
-      ipcRenderer.off("pets:destination", handler);
-    };
+    return subscribe("pets:destination", callback);
   },
 
   /**
@@ -165,15 +180,7 @@ export const pets = {
    * @returns 取消订阅的方法。
    */
   onCursor: (callback: (x: number, y: number) => void): (() => void) => {
-    const handler = (_event: IpcRendererEvent, x: number, y: number): void => {
-      callback(x, y);
-    };
-
-    ipcRenderer.on("pets:cursor", handler);
-
-    return () => {
-      ipcRenderer.off("pets:cursor", handler);
-    };
+    return subscribe("pets:cursor", callback);
   },
 
   /**
@@ -182,14 +189,6 @@ export const pets = {
    * @returns 取消本次订阅的函数。
    */
   onChange: (callback: TChange): (() => void) => {
-    const handler = (_event: IpcRendererEvent, ...args: Parameters<TChange>): void => {
-      callback(...args);
-    };
-
-    ipcRenderer.on("pets:changed", handler);
-
-    return () => {
-      ipcRenderer.off("pets:changed", handler);
-    };
+    return subscribe("pets:changed", callback);
   }
 };

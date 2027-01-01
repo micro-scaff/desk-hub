@@ -1,3 +1,4 @@
+/** 悬停菜单在鼠标停稳后显示，来回抚摸和抓取时让出手势。 */
 import {
   useLayoutEffect,
   useRef,
@@ -9,6 +10,17 @@ import type {
 
 import type startRoaming from "./startRoaming";
 
+interface IMenuPoint {
+  left: number;
+  top: number;
+  below: boolean;
+}
+
+interface IHover {
+  menuRef: RefObject<HTMLDivElement | null>;
+  point?: IMenuPoint;
+}
+
 /**
  * 指针移向菜单时保留安全间隙，提醒优先于悬停。
  * @param anchorRef 宠物容器。
@@ -19,23 +31,24 @@ import type startRoaming from "./startRoaming";
  * @returns 菜单位置与元素引用。
  */
 export default function useHover(
-    anchorRef:RefObject<HTMLDivElement | null>, controllerRef:RefObject<ReturnType<typeof startRoaming> | undefined>,
-    enabled:boolean, notice:boolean, mode:string
-): { menuRef: RefObject<HTMLDivElement | null>;
-point?: {left: number;
-top: number;}; } {
+    anchorRef: RefObject<HTMLDivElement | null>, controllerRef: RefObject<ReturnType<typeof startRoaming> | undefined>,
+    enabled: boolean, notice: boolean, mode: string
+): IHover {
   const menuRef = useRef<HTMLDivElement>(null);
 
   const [
     point,
     setPoint
-  ] = useState<{left: number;
-top: number;}>();
+  ] = useState<IMenuPoint>();
 
   useLayoutEffect(() => {
     let timer: number | undefined;
 
+    let release: number | undefined;
+
     const clear = (): void => {
+      window.clearTimeout(release);
+      release = undefined;
       window.clearTimeout(timer);
       timer = undefined;
       setPoint(undefined);
@@ -46,8 +59,8 @@ top: number;}>();
     anchor?.addEventListener("pointerdown", clear);
     let dragging = false;
 
-    const move = (event: MouseEvent):void => {
-      dragging = event.buttons !== 0;
+    const move = (event: MouseEvent): void => {
+      dragging = event.buttons !== 0 && !(event.target instanceof Node && menuRef.current?.contains(event.target));
 
       if (dragging) {
         clear();
@@ -58,7 +71,9 @@ top: number;}>();
     window.addEventListener("pointerup", move);
     window.addEventListener("pointercancel", move);
 
-    const hover = (x:number, y:number): void => {
+    let prior: Pick<IMenuPoint, "left" | "top"> | undefined;
+
+    const hover = (x: number, y: number): void => {
       if (document.querySelector("[data-pet-grab]")) {
         clear();
 
@@ -79,13 +94,32 @@ top: number;}>();
 
       controllerRef.current?.hover(document.hidden || notice ? "hold" : Boolean(over || near));
 
+      if (!box && prior && Math.hypot(x - prior.left, y - prior.top) > 3) {
+        clear();
+      }
+
+      prior = {
+        left: x,
+        top: y
+      };
+
+      if (box && !over && !near && !dragging && enabled && !notice) {
+        release ??= window.setTimeout(clear, 200);
+
+        return;
+      }
+
+      window.clearTimeout(release);
+      release = undefined;
+
       if (dragging || !enabled || notice || (!over && !near)) {
         clear();
       } else if (!box && timer === undefined) {
         timer = window.setTimeout(() => {
           setPoint({
-            left: Math.max(6, Math.min(window.innerWidth - 182, rect.left + (rect.width - 176) / 2)),
-            top: rect.top >= 60 ? rect.top - 54 : rect.bottom + 6
+            left: Math.max(6, Math.min(window.innerWidth - 310, rect.left + (rect.width - 304) / 2)),
+            top: rect.top >= 88 ? rect.top - 6 : rect.bottom + 6,
+            below: rect.top < 88
           });
         }, 500);
       }
@@ -100,6 +134,10 @@ top: number;}>();
     controllerRef.current?.hover(document.hidden || notice ? "hold" : false);
     const off = window.deskHub.pets.onCursor(hover);
 
+    const unwatch = window.deskHub.pets.onPassive(clear);
+
+    window.addEventListener("resize", clear);
+
     return () => {
       clear();
       document.removeEventListener("visibilitychange", refresh);
@@ -107,6 +145,8 @@ top: number;}>();
       window.removeEventListener("mousemove", move);
       window.removeEventListener("pointerup", move);
       window.removeEventListener("pointercancel", move);
+      unwatch();
+      window.removeEventListener("resize", clear);
       off();
     };
   }, [

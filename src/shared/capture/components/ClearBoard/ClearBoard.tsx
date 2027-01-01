@@ -1,3 +1,6 @@
+/**
+ * 通过确认按钮清空截图画板，移焦时取消确认。
+ */
 import {
   useRef,
   useState
@@ -58,15 +61,6 @@ export default function ClearBoard({
           if (!event.currentTarget.contains(event.relatedTarget)) {
             setConfirming(false);
           }
-        }}
-        onKeyDown={event => {
-          if (event.key !== "Escape") {
-            return;
-          }
-
-          event.preventDefault();
-          event.stopPropagation();
-          cancel();
         }}>
         <span>
           {t((long) ? "common:removeTheLongImageAndAllAnnotations" : "common:removeImageAndAllAnnotations")}

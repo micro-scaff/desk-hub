@@ -1,3 +1,6 @@
+/**
+ * 验证录制分轨的目录约束、回放、恢复、导出和离线字幕。
+ */
 import sharp from "sharp";
 
 import {
@@ -15,6 +18,7 @@ import {
   writeFile
 } from "node:fs/promises";
 import {
+  dirname,
   join
 } from "node:path";
 import test from "node:test";
@@ -39,11 +43,14 @@ test("录制预览只允许指定轨道，兼容开放范围、尾段与越界�
   await scratch(async dir => {
     const id = randomUUID();
 
+    const fileStem = "2027-01-02-10-30-25";
+
+    assert.equal(trackPath(dir, fileStem, "mic"), join(dir, fileStem, "mic.webm"));
     assert.throws(() => {
-      return trackPath(dir, `../${id}`, "mic");
+      return trackPath(dir, `../${fileStem}`, "mic");
     }, /无效/u);
     assert.throws(() => {
-      return trackPath(dir, id, "../../test");
+      return trackPath(dir, fileStem, "../../test");
     }, /无效/u);
     assert.deepEqual(parseRange(10, "bytes=1-"), {
       start: 1,
@@ -114,7 +121,7 @@ test("剪辑时间限制与录制索引保护", async () => {
   }, /异常/u);
   await scratch(async dir => {
     const {
-      methods
+      methods, file
     } = recordingStore(join(dir, "index"), () => {
       return dir;
     });
@@ -129,10 +136,17 @@ test("剪辑时间限制与录制索引保护", async () => {
       3
     ]));
     assert.deepEqual(await methods.history(), []);
-    const extra = join(dir, id, "notes.txt");
+    const {
+      path
+    } = await file(id, "video");
+
+    const extra = join(dirname(path), "notes.txt");
 
     await writeFile(extra, "保留内容");
     await methods.remove(id);
+    await assert.rejects(stat(path), {
+      code: "ENOENT"
+    });
     assert.equal(await readFile(extra, "utf8"), "保留内容");
     await assert.rejects(methods.chunk(id, "video", new Uint8Array([
       4

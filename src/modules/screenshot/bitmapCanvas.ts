@@ -1,3 +1,6 @@
+/**
+ * 将普通截图的首帧位图直接解码到画布，保留原始字节供异常回退。
+ */
 const headerSize = 54;
 
 /**
@@ -46,13 +49,16 @@ export default function bitmapCanvas(bytes: Uint8Array): HTMLCanvasElement | und
       return;
     }
 
+    // 位图头长 54 字节，像素起点不保证按四字节对齐。让两个视图共用从零开始的像素偏移。
+    const pixels = new DataView(bytes.buffer, bytes.byteOffset + headerSize, size);
+
     const rgba = new Uint8ClampedArray(size);
 
     const output = new DataView(rgba.buffer);
 
     // 按大端读取 BGRA，舍弃保留字节后以小端写入 RGBA。原始字节保持不变，便于失败回退。
     for (let i = 0; i < size; i += 4) {
-      output.setUint32(i, (view.getUint32(headerSize + i) >>> 8) | 0xFF_00_00_00, true);
+      output.setUint32(i, (pixels.getUint32(i) >>> 8) | 0xFF_00_00_00, true);
     }
 
     context.putImageData(new ImageData(rgba, width, height), 0, 0);

@@ -1,3 +1,6 @@
+/**
+ * 管理录屏设置侧栏的分组切换与返回焦点。
+ */
 import {
   useLayoutEffect,
   useRef,
@@ -109,15 +112,7 @@ export default function Advanced(props: IProps): React.JSX.Element {
     <aside
       ref={panelRef}
       className={styles.options}
-      aria-label={message("setup")}
-      onKeyDown={event => {
-        if (!(current && event.key === "Escape" && !event.defaultPrevented)) {
-          return;
-        }
-
-        event.stopPropagation();
-        setCurrent(undefined);
-      }}>
+      aria-label={message("setup")}>
       {current ? (
         <>
           <div className={styles.head}>

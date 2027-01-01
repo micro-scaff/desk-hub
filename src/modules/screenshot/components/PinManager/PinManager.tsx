@@ -1,3 +1,6 @@
+/**
+ * 在截图页挂载内嵌或模态贴图管理面板。
+ */
 import {
   useEffect,
   useRef
@@ -36,15 +39,7 @@ export default function PinManager({
     return (
       <section
         className={styles.panel}
-        aria-label={t("screenshot:pinManager")}
-        onKeyDown={event => {
-          if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing) {
-            return;
-          }
-
-          event.preventDefault();
-          close();
-        }}>
+        aria-label={t("screenshot:pinManager")}>
         <PinPanel close={close} />
       </section>
     );

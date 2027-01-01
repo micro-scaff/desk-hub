@@ -1,8 +1,10 @@
+/** 结合工作区和其他桌宠的站位规划漫游路线。 */
 import type {
   IPoint
 } from "@/shared/utils/geometry";
 
 import petRules from "../domain/petRules";
+import overlaps from "../interaction/behavior/overlaps";
 import catalog from "../species/catalog";
 import type {
   IPet,
@@ -16,6 +18,42 @@ type TRoute = ReturnType<typeof planRun> & {
   minimumPeriod: number;
   preparation: number;
 };
+
+/**
+ * 出发前检查停留位置，避免走到伙伴正上方长时间挡住菜单。
+ * @param element 当前角色。
+ * @param end 预计停留的归一化位置。
+ * @returns 终点是否已被其他宠物占用。
+ */
+function occupied(element: HTMLElement, end: IPoint): boolean {
+  const size = element.offsetWidth;
+
+  const site = {
+    x: end.x * (window.innerWidth - size) + size / 2,
+    y: end.y * (window.innerHeight - size) + size / 2,
+    size
+  };
+
+  const walkers = element.parentElement?.querySelectorAll("[data-pet-body]") ?? [];
+
+  for (const other of walkers) {
+    if (other === element) {
+      continue;
+    }
+
+    const rect = other.getBoundingClientRect();
+
+    if (overlaps(site, {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+      size: rect.width
+    })) {
+      return true;
+    }
+  }
+
+  return false;
+}
 
 /**
  * 用当前工作区尺寸规划单段路线，并按物种调整速度。
@@ -36,7 +74,7 @@ export default function planRoaming(element: HTMLElement, kind: TPetKind, mode: 
     ? planQuiet(kind, position, width, element.offsetWidth, anchor)
     : planRun(kind, position, width, height));
 
-  if (mode === "quiet" && path.end.x === position.x) {
+  if ((mode === "quiet" && path.end.x === position.x) || (!target && occupied(element, path.end))) {
     return;
   }
 

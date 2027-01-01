@@ -18,6 +18,7 @@ import {
 } from "react-dom/client";
 
 import prepareRendererLanguage from "@/i18/renderer";
+import SelectionKeysContext from "@/shared/capture/SelectionKeysContext";
 import preferencesKey from "@/shared/capture/utils/palette/preferencesKey";
 import {
   applyTheme
@@ -122,6 +123,13 @@ function syncPalette(prefs:ISettings):void {
   }
 }
 
+/**
+ * 根据最新设置更新主题和截图按键，保留各窗口已打开的编辑状态。
+ * @param props 初始设置和当前窗口入口。
+ * @param props.initial 首次挂载时的应用设置。
+ * @param props.view 由窗口参数决定的视图组件。
+ * @returns 包含实时截图按键的窗口视图。
+ */
 function Root({
   initial, view
 }: IRootProps): JSX.Element {
@@ -145,7 +153,11 @@ function Root({
     });
   }, []);
 
-  return <View prefs={prefs} />;
+  return (
+    <SelectionKeysContext value={prefs.selectionKeys}>
+      <View prefs={prefs} />
+    </SelectionKeysContext>
+  );
 }
 
 const container = document.querySelector<HTMLDivElement>("#root");

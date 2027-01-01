@@ -17,11 +17,9 @@ import {
 
 import type ISidebarProps from "./ISidebarPropsSidebar";
 import icons from "../../../registry/icons";
-import useSearchShortcut from "../../hooks/useSearchShortcut";
 import Brand from "../Brand/Brand";
 import ToolSearch from "../ToolSearch/ToolSearch";
 import SidebarFooter from "./SidebarFooter";
-import moveFavoriteFocus from "./moveFavoriteFocus";
 import SidebarError from "./SidebarError";
 import sidebarState from "./sidebarState";
 import useSidebarFocus from "./useSidebarFocus";
@@ -36,7 +34,7 @@ import tooltip from "./Tooltip.module.css";
 export default function Sidebar(props: ISidebarProps): React.JSX.Element {
   const {
     visible, favoriteState, page, navigate,
-    alternateSearch, update, expanded, setExpanded
+    update, expanded, setExpanded
   } = props;
 
   const ref = useRef<HTMLElement>(null);
@@ -74,8 +72,6 @@ export default function Sidebar(props: ISidebarProps): React.JSX.Element {
     navigate("settings", "tools");
   }
 
-  const shortcut = useSearchShortcut(toggle, alternateSearch);
-
   return (
     <aside
       ref={ref}
@@ -88,9 +84,7 @@ export default function Sidebar(props: ISidebarProps): React.JSX.Element {
         navigate(home);
       } : undefined} />
 
-      <nav
-        aria-label={t("common:favoriteTools")}
-        onKeyDown={moveFavoriteFocus}>
+      <nav aria-label={t("common:favoriteTools")}>
         {shortcuts.map(id => {
           const Icon = icons[id];
 
@@ -142,7 +136,6 @@ export default function Sidebar(props: ISidebarProps): React.JSX.Element {
       </nav>
 
       <SidebarFooter
-        shortcut={shortcut}
         searchCurrent={searchCurrent}
         expanded={expanded}
         toggle={toggle}
@@ -157,7 +150,6 @@ export default function Sidebar(props: ISidebarProps): React.JSX.Element {
           visible={visible}
           favorites={favorites}
           page={page}
-          shortcut={shortcut.label}
           change={change}
           select={navigate}
           settings={manageTools}

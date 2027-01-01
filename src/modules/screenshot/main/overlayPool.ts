@@ -1,3 +1,6 @@
+/**
+ * 预热各屏空白页面，领取后与后续会话隔离。
+ */
 import {
   screen
 } from "electron";
@@ -7,19 +10,23 @@ import type {
   Rectangle
 } from "electron";
 
+import createOverlaySchedule from "./createOverlaySchedule";
+import type captureTiming from "./screens/captureTiming";
+
 interface ISlot {
   win: BrowserWindow;
   id: number;
   display: Display;
+  requested: boolean;
   activated: Promise<void>;
   detach: () => void;
   dispose: () => void;
 }
 
 interface IPool {
-  prepare: () => void;
+  prepare: (background?: boolean) => void;
   clear: () => void;
-  take: (display: Display) => BrowserWindow;
+  take: (display: Display, mark?: ReturnType<typeof captureTiming>, index?: number) => BrowserWindow;
   waitForActivation: (id: number) => Promise<void> | undefined;
 }
 
@@ -31,8 +38,17 @@ interface IPool {
 export default function overlayPool(create: (bounds: Rectangle) => BrowserWindow): IPool {
   const idle = new Map<number, ISlot>();
 
-  let scheduled: NodeJS.Immediate | undefined;
+  const schedule = createOverlaySchedule(() => {
+    return screen.getAllDisplays().filter(display => {
+      return !idle.has(display.id);
+    });
+  }, standby);
 
+  /**
+   * 为一块屏幕准备空白窗口，记录其首帧请求是否已挂起。
+   * @param display 需要待命的显示器。
+   * @returns {void} 无返回值。
+   */
   function standby(display: Display): void {
     const win = create(display.bounds);
 
@@ -69,6 +85,7 @@ export default function overlayPool(create: (bounds: Rectangle) => BrowserWindow
       win,
       id,
       display,
+      requested: false,
       activated,
       detach,
       dispose
@@ -78,48 +95,27 @@ export default function overlayPool(create: (bounds: Rectangle) => BrowserWindow
     contents.once("did-fail-load", dispose);
   }
 
-  function stopScheduled(): void {
-    if (!scheduled) {
-      return;
-    }
-
-    clearImmediate(scheduled);
-    scheduled = undefined;
-  }
-
-  function prepare(): void {
-    if (scheduled) {
-      return;
-    }
-
-    // 避开主窗口首次显示、截图完成及剪贴板交付所在的调用栈。
-    scheduled = setImmediate(() => {
-      scheduled = undefined;
-
-      for (const display of screen.getAllDisplays()) {
-        if (!idle.has(display.id)) {
-          try {
-            standby(display);
-          } catch (error) {
-
-            // 预热失败时留给下一次截图按需创建，不循环重试。
-            console.warn("截图浮层预加载失败", error);
-          }
-        }
-      }
-    });
-  }
-
+  /**
+   * 取消未开始的预热并销毁全部未领取的空白浮层。
+   * @returns {void} 无返回值。
+   */
   function clear(): void {
-    stopScheduled();
+    schedule.cancel();
 
     for (const slot of idle.values()) {
       slot.dispose();
     }
   }
 
-  function take(display: Display): BrowserWindow {
-    stopScheduled();
+  /**
+   * 只复用布局匹配的窗口，区分已进入首帧等待与仍在加载的页面。
+   * @param display 目标屏幕。
+   * @param mark 可选的本地计时回调。
+   * @param index 本次截图的屏幕序号，从 1 开始。
+   * @returns 领取的空白页面或按需创建的浮层。
+   */
+  function take(display: Display, mark?: ReturnType<typeof captureTiming>, index = 1): BrowserWindow {
+    schedule.cancel();
     const slot = idle.get(display.id);
 
     if (slot) {
@@ -134,6 +130,7 @@ export default function overlayPool(create: (bounds: Rectangle) => BrowserWindow
       ) {
 
         // 唤醒挂起的取图请求。活动窗口表在本轮同步调用中登记完毕，取图随后才继续。
+        mark?.screen?.(index, slot.requested ? "warm" : "loading");
         slot.detach();
 
         return slot.win;
@@ -142,16 +139,26 @@ export default function overlayPool(create: (bounds: Rectangle) => BrowserWindow
       slot.dispose();
     }
 
+    mark?.screen?.(index, "cold");
+
     return create(display.bounds);
   }
 
   return {
-    prepare,
+    prepare: schedule.prepare,
     clear,
     take,
+
+    /**
+     * 在领取或释放前挂起待命窗口的首帧请求。
+     * @param id 请求窗口的渲染内容编号。
+     * @returns 待命窗口的激活信号，活动窗口无需等待。
+     */
     waitForActivation: id => {
       for (const slot of idle.values()) {
         if (slot.id === id) {
+          slot.requested = true;
+
           return slot.activated;
         }
       }

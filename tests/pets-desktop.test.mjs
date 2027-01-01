@@ -272,6 +272,67 @@ test("领养仅限主窗口，未领养物种不能操作，重复领养保留�
   assert.equal(windows[0].closed, true);
 });
 
+test("桌面只能放两只，固定和未开启互动也占位，隐藏时仍须先让一只回家", t => {
+  const {
+    service, update, event, windows
+  } = fixture(t);
+
+  service.setEnabled(true);
+  update("cat", "fixed");
+  update("cat", "toggle");
+  update("dog", "toggle");
+  update("rabbit", "adopt");
+  const full = structuredClone(data.pets);
+
+  assert.throws(() => {
+    update("rabbit", "toggle");
+  }, /最多同时放 2 只/u);
+  assert.deepEqual(data.pets, full);
+  assert.equal(windows.length, 1);
+  ipcMain["pets:quiet"](event, true);
+  assert.throws(() => {
+    update("rabbit", "toggle");
+  }, /最多同时放 2 只/u);
+  update("dog", "toggle");
+  update("rabbit", "toggle");
+  ipcMain["pets:quiet"](event, false);
+  const home = ipcMain["pets:read"](event);
+
+  assert.equal(home.cat.roaming, true);
+  assert.equal(home.dog.roaming, false);
+  assert.equal(home.rabbit.roaming, true);
+  assert.equal(home.cat.roamingMode, "fixed");
+});
+
+test("恢复超额旧档时仅显示前两只，落选宠物保留档案且不受漏喂扣分影响", t => {
+  const {
+    service, update, event, windows
+  } = fixture(t);
+
+  service.setEnabled(true);
+  update("rabbit", "adopt");
+  update("rabbit", "play");
+  update("rabbit", "interaction");
+  update("cat", "toggle");
+  update("dog", "toggle");
+  const rabbit = structuredClone(data.pets.rabbit);
+
+  data.pets.rabbit.roaming = true;
+  service.refresh();
+  const win = windows.at(-1);
+
+  win.webContents.ipc.emit("pets:ready", {}, true);
+  const restored = ipcMain["pets:read"](event);
+
+  assert.ok(restored.cat.roaming && restored.dog.roaming);
+  assert.deepEqual(restored.rabbit, rabbit);
+  service.care("rabbit", "missedFeed");
+  assert.equal(data.pets.rabbit.xp, rabbit.xp);
+  update("dog", "toggle");
+  assert.deepEqual(data.pets.rabbit, rabbit);
+  assert.equal(update("rabbit", "toggle").rabbit.roaming, true);
+});
+
 test("猫狗共用一个桌面窗口，截图期间保持隐藏，切换显示器时重算工作区", t => {
   const {
     service, windows, main, update, event
@@ -834,4 +895,174 @@ test("桌面照顾仅在浮层命中时抑制主窗口激活，离开、隐藏�
   assert.equal(service.interacting(), false);
   service.setEnabled(false);
   assert.equal(service.interacting(), false);
+});
+
+test("桌面菜单照顾和记忆仅限开启互动的可见宠物，保存失败不广播，频率只可由庭院设置", t => {
+  const {
+    service, update, windows, event
+  } = fixture(t);
+
+  service.setEnabled(true);
+  update("penguin", "adopt");
+  update("penguin", "toggle");
+  const [
+    win
+  ] = windows;
+
+  const layer = {
+    sender: win.webContents
+  };
+
+  const remember = ipcMain["pets:remember"];
+
+  const care = ipcMain["pets:desktopCare"];
+
+  const frequency = ipcMain["pets:frequency"];
+
+  const gift = {
+    type: "gift",
+    gift: "ice"
+  };
+
+  assert.throws(() => {
+    return remember(layer, "penguin", gift);
+  });
+  win.webContents.ipc.emit("pets:ready", {}, true);
+  assert.throws(() => {
+    return care(layer, "penguin", "play");
+  });
+  assert.throws(() => {
+    return remember(layer, "penguin", gift);
+  });
+  update("penguin", "interaction");
+  assert.throws(() => {
+    return remember(event, "penguin", gift);
+  });
+  assert.throws(() => {
+    return care(event, "penguin", "feed");
+  });
+  assert.throws(() => {
+    return care(layer, "penguin", "rename");
+  });
+  assert.throws(() => {
+    return care(layer, "penguin", "missedFeed");
+  });
+  assert.throws(() => {
+    return frequency(layer, "active");
+  });
+  assert.throws(() => {
+    return frequency(event, "other");
+  });
+  frequency(event, "active");
+  assert.equal(data.pets.frequency, "active");
+  const before = win.webContents.send.mock.callCount();
+
+  data.readOnly = true;
+  assert.throws(() => {
+    return remember(layer, "penguin", gift);
+  });
+  assert.equal(win.webContents.send.mock.callCount(), before);
+  assert.equal(data.pets.penguin.memory, undefined);
+  data.readOnly = false;
+  remember(layer, "penguin", gift);
+  assert.equal(data.pets.penguin.memory.gifts.ice, 1);
+  assert.equal(data.pets.penguin.xp, 0);
+  care(layer, "penguin", "play");
+  assert.equal(data.pets.penguin.xp, 12);
+  assert.equal(ipcMain["pets:reaction"](layer, "penguin").pose, "play");
+  assert.throws(() => {
+    return care(layer, "penguin", "play");
+  });
+  win.hide();
+  assert.throws(() => {
+    return remember(layer, "penguin", gift);
+  });
+  service.setEnabled(false);
+  assert.throws(() => {
+    return frequency(event, "quiet");
+  });
+});
+
+test("仅启用桌宠互动时检测五分钟空闲，截图静默区间不读取，恢复只通知一次", t => {
+  t.mock.timers.enable({
+    apis: [
+      "Date",
+      "setInterval"
+    ],
+    now: 1_800_000_000_000
+  });
+  const {
+    service, windows, update
+  } = fixture(t);
+
+  let seconds = 305;
+
+  screen.getCursorScreenPoint = () => {
+    return {
+      x: 20,
+      y: 20
+    };
+  };
+
+  powerMonitor.getSystemIdleTime = t.mock.fn(() => {
+    return seconds;
+  });
+
+  powerMonitor.getSystemIdleState = () => {
+    return "idle";
+  };
+
+  t.after(() => {
+    delete screen.getCursorScreenPoint;
+    delete powerMonitor.getSystemIdleTime;
+    delete powerMonitor.getSystemIdleState;
+  });
+  service.setEnabled(true);
+  update("cat", "toggle");
+  const [
+    win
+  ] = windows;
+
+  win.webContents.ipc.emit("pets:ready", {}, true);
+  t.mock.timers.tick(80);
+  assert.equal(powerMonitor.getSystemIdleTime.mock.callCount(), 0);
+  update("cat", "interaction");
+  t.mock.timers.tick(2200);
+  t.mock.timers.tick(2200);
+  const capture = new AbortController();
+
+  service.prepareForCapture(capture.signal, true);
+  const samples = powerMonitor.getSystemIdleTime.mock.callCount();
+
+  seconds = 0;
+  t.mock.timers.tick(2200);
+  assert.equal(powerMonitor.getSystemIdleTime.mock.callCount(), samples);
+  capture.abort();
+  t.mock.timers.tick(2200);
+  const events = win.webContents.send.mock.calls.map(call => {
+    return call.arguments;
+  }).filter(([
+    channel
+  ]) => {
+    return channel === "pets:idle" || channel === "pets:passive";
+  });
+
+  assert.deepEqual(events, [
+    [
+      "pets:idle",
+      true
+    ],
+    [
+      "pets:passive",
+      true
+    ],
+    [
+      "pets:passive",
+      false
+    ],
+    [
+      "pets:idle",
+      false
+    ]
+  ]);
 });

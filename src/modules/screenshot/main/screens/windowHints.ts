@@ -1,30 +1,26 @@
+/**
+ * 为截图首帧及后续补齐的窗口信息计算初始光标坐标。
+ */
 import {
   screen
 } from "electron";
 
 import type IScreenImage from "@/platform/screens/IScreenImage";
 import imageSize from "@/platform/screens/imageSize";
-import type {
-  IPoint,
-  IRect
-} from "@/shared/utils/geometry";
-
-interface IHints {
-  cursor?: IPoint;
-  windows?: IRect[];
-}
+import type IWindowHints from "@/shared/contracts/capture/IWindowHints";
 
 /**
- * 仅在指针所在屏幕初始化高亮，避免相邻屏幕也高亮窗口。
+ * 仅在指针所在屏幕初始化光标，窗口提示尚未返回时也允许立即按键微调。
  * @param image 浮层本次展示的原图。
+ * @param pending 是否仍在等待本帧的自动选窗结果。
  * @returns 以当前图片左上角为原点的窗口列表和指针坐标。
  */
-export default function windowHints(image: IScreenImage): IHints {
+export default function windowHints(image: IScreenImage, pending = false): IWindowHints {
   const {
     windows
   } = image;
 
-  if (!windows?.length) {
+  if (!pending && !windows?.length) {
     return {};
   }
 

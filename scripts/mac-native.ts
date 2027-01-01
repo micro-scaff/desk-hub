@@ -1,3 +1,6 @@
+/**
+ * 在 macOS 上编译并监听本地窗口、取屏和快捷键扩展。
+ */
 import type {
   Plugin
 } from "vite";
@@ -41,6 +44,16 @@ export default function macNative(): Plugin {
       this.addWatchFile(source);
       // eslint-disable-next-line unicorn/no-this-outside-of-class -- 同步监听原生取屏模块。
       this.addWatchFile(capture);
+
+      for (const file of [
+        "src/platform/shortcuts/mac-fn-timing.h",
+        "src/modules/screenshot/main/screens/macFrames.h",
+        "src/modules/screenshot/main/screens/macDisplays.h"
+      ]) {
+        // eslint-disable-next-line unicorn/no-this-outside-of-class -- 原生模块的本地头文件也需要触发重编译。
+        this.addWatchFile(resolve(file));
+      }
+
       // eslint-disable-next-line unicorn/no-this-outside-of-class -- 窗口枚举与原生取屏独立加载。
       this.addWatchFile(windows);
       // eslint-disable-next-line unicorn/no-this-outside-of-class -- 右键观察器随主进程重新构建。

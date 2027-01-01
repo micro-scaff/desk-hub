@@ -1,3 +1,6 @@
+/**
+ * 组合 Markdown 编辑区、格式按钮和图片上传入口。
+ */
 import i18next from "i18next";
 import {
   ImagePlus,
@@ -28,7 +31,7 @@ interface IFieldProps extends ReturnType<typeof useMarkdown> {
  * @param props.setPreview 切换编辑与预览模式。
  * @param props.textareaRef 正文输入框引用。
  * @param props.pickerRef 图片选择框引用。
- * @param props.images 图片导入状态及粘贴、拖放和文件选择操作。
+ * @param props.images 图片导入状态及拖放和文件选择操作。
  * @param props.format 为当前选区应用 Markdown 格式。
  * @param props.disabled 是否禁止编辑及切换模式。
  * @param props.label 字段名称及无障碍标签。
@@ -41,7 +44,7 @@ export default function MarkdownField({
   text, setText, preview, setPreview, textareaRef, pickerRef, images, format, disabled, label, placeholder, compact, action
 }: IFieldProps): React.JSX.Element {
   const {
-    busy, dragging, error, onPaste, onDragOver, onDragLeave, onDrop, onFiles
+    busy, dragging, error, onDragOver, onDragLeave, onDrop, onFiles
   } = images;
 
   return (
@@ -68,7 +71,6 @@ export default function MarkdownField({
         className={styles.content}
         data-dragging={dragging}
         aria-busy={busy}
-        onPaste={onPaste}
         onDragOver={onDragOver}
         onDragLeave={onDragLeave}
         onDrop={onDrop}>
@@ -157,14 +159,6 @@ export default function MarkdownField({
           placeholder={placeholder}
           onChange={event => {
             setText(event.target.value);
-          }}
-          onKeyDown={event => {
-            if (!((event.ctrlKey || event.metaKey) && event.code === "KeyB" && !event.nativeEvent.isComposing)) {
-              return;
-            }
-
-            event.preventDefault();
-            format("**", "**", "加粗文字");
           }} />
 
         {preview && (

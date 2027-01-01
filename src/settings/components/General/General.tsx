@@ -1,10 +1,17 @@
+/**
+ * 组合通用设置，并按实际生效范围展示截图快捷键。
+ */
 import {
   SlidersHorizontal
 } from "lucide-react";
 
 import t from "@/i18";
+import shortcutLabel from "@/shared/utils/shortcutLabel";
 
+import defaultSettings from "../../schema/defaultSettings";
+import selectionDefaults from "../../schema/selectionDefaults";
 import type {
+  TSettingsPatch,
   ISettings
 } from "../../schema";
 import settings from "../../Settings.module.css";
@@ -13,38 +20,57 @@ import Shortcut from "./Shortcut";
 
 interface IGeneralProps {
   folderSetting: React.ReactNode;
-  shortcut: string;
-  refreshShortcut: string;
-  closeToTray: boolean;
-  screenshot: boolean;
+  prefs: ISettings;
   busy: boolean;
-  onChange: (value: Partial<Pick<ISettings, "shortcut" | "refreshShortcut" | "closeToTray">>) => Promise<boolean>;
+  onChange: (value: TSettingsPatch) => Promise<boolean>;
 }
 
 /**
- * 组合通用偏好和 Windows 版本更新入口。
- * @param props 通用偏好、更新状态和保存回调。
- * @param props.folderSetting 由应用层装配的录制保存位置。
- * @param props.shortcut 截图快捷键。
- * @param props.refreshShortcut 刷新快捷键。
- * @param props.closeToTray 关闭窗口时是否常驻托盘。
- * @param props.screenshot 是否启用截图。
- * @param props.busy 是否正在保存设置。
- * @param props.onChange 提交通用偏好变更。
- * @returns 通用设置分组。
+ * 显示通用偏好和截图的七项快捷键。
+ * @param props 当前设置、操作状态及保存回调。
+ * @returns 支持录制、手动选择与逐项恢复的设置分组。
  */
-export default function General({
-  folderSetting,
-  shortcut,
-  refreshShortcut,
-  closeToTray,
-  screenshot,
-  busy,
-  onChange
-}: IGeneralProps): React.JSX.Element {
+export default function General(props: IGeneralProps): React.JSX.Element {
+  const {
+    folderSetting, prefs, busy, onChange
+  } = props;
+
+  const {
+    closeToTray, shortcut, refreshShortcut, selectionKeys, enabled
+  } = prefs;
+
+  const {
+    mac
+  } = window.deskHub;
+
+  const defaults = defaultSettings(mac);
+
   const trayLabel = t("common:keepInAfterClosingTheWindow", {
-    value1: t(window.deskHub.mac ? "common:menuBar" : "common:systemTray")
+    value1: t(mac ? "common:menuBar" : "common:systemTray")
   });
+
+  const actions = Object.keys(selectionDefaults) as (keyof typeof selectionDefaults)[];
+
+  const taken = new Map([
+    [
+      shortcut,
+      t("common:captureKey")
+    ],
+    [
+      refreshShortcut,
+      t("common:refreshCaptureKey")
+    ]
+  ]);
+
+  for (const action of actions) {
+    taken.set(selectionKeys[action], t(`guideKeys:${action}`));
+  }
+
+  const captureTip = shortcut === defaults.shortcut ? t("common:defaultCaptureHint", {
+    modifier: shortcutLabel(shortcut.split("+", 1)[0], mac)
+  }) : t("common:keyHint");
+
+  const disabled = t("common:appliesWhenScreenshotIsEnabled");
 
   return (
     <section>
@@ -59,8 +85,11 @@ export default function General({
       <div className={settings.group}>
         <Shortcut
           shortcut={shortcut}
-          other={refreshShortcut}
-          screenshot={screenshot}
+          standard={defaults.shortcut}
+          label={t("common:captureKey")}
+          tip={enabled.screenshot ? captureTip : disabled}
+          taken={taken}
+          local={false}
           busy={busy}
           save={next => {
             return onChange({
@@ -69,16 +98,40 @@ export default function General({
           }} />
 
         <Shortcut
-          refresh
+          local
           shortcut={refreshShortcut}
-          other={shortcut}
-          screenshot={screenshot}
+          standard={defaults.refreshShortcut}
+          label={t("common:refreshCaptureKey")}
+          tip={enabled.screenshot ? t("common:refreshHint") : disabled}
+          taken={taken}
           busy={busy}
           save={next => {
             return onChange({
               refreshShortcut: next
             });
           }} />
+
+        {actions.map(action => {
+          return (
+            <Shortcut
+              key={action}
+              local
+              shortcut={selectionKeys[action]}
+              standard={selectionDefaults[action]}
+              label={t(`guideKeys:${action}`)}
+              tip={t(action === "cancel" ? "common:cancelKeyHint" : "common:moveKeyHint")}
+              taken={taken}
+              busy={busy}
+              save={next => {
+                return onChange({
+                  selectionKeys: {
+                    ...selectionKeys,
+                    [action]: next
+                  }
+                });
+              }} />
+          );
+        })}
 
         <LoginItem busy={busy} />
 

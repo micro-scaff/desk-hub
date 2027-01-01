@@ -23,6 +23,7 @@ import type {
   TPetKind
 } from "./types";
 import {
+  desktopRoster,
   getGrowth
 } from "./domain";
 import GardenTools from "./garden/GardenTools";
@@ -117,6 +118,7 @@ export default function Pets({
             active={active && !catalog}
             stage={growth.stage}
             pet={pet}
+            desktopFull={desktopRoster(home).full}
             kind={kind}
             busy={busy}
             stageLabel={growth.label}

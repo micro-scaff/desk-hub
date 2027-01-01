@@ -1,3 +1,4 @@
+/* 待办列表和搜索结果的空状态。 */
 .empty {
   display: flex;
   flex: 1;
@@ -32,18 +33,6 @@
   font-size: 17px;
   font-weight: 600;
   color: var(--text);
-}
-
-.empty kbd {
-  display: inline-block;
-  margin: 0 5px;
-  padding: 0 5px;
-  border: 1px solid var(--border);
-  border-bottom-width: 2px;
-  border-radius: 5px;
-  background: var(--bg);
-  font: inherit;
-  font-size: 12px;
 }
 
 .empty button {

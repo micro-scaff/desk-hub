@@ -1,3 +1,6 @@
+/**
+ * 验证贴图初始布局、调整尺寸与跨屏定位。
+ */
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -93,7 +96,7 @@ test("以光标为锚点放大后可等比例还原，中心缩放不改变窗�
   });
 });
 
-test("极小选区可操作，滚轮逐步缩放并还原时保留浮点比例", () => {
+test("极小选区可操作，逐步缩放并还原时保留浮点比例", () => {
   const dot = {
     width: 3,
     height: 2

@@ -36,10 +36,8 @@ export default function ToolRow(props: IProps): React.JSX.Element {
   return (
     <div
       className={styles.row}
-      data-row
       data-current={active}>
       <button
-        data-open
         className={styles.open}
         aria-current={active ? "page" : undefined}
         onClick={() => {

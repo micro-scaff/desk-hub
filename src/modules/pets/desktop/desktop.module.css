@@ -41,50 +41,15 @@ body:has(.desktop) {
   cursor: grabbing;
 }
 
-.menu {
-  display: flex;
-  position: fixed;
-  z-index: 5;
-  padding: 4px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: var(--shadow);
-  background: var(--surface);
-  width: 176px;
-  pointer-events: none;
+.walker[data-pet-grab] > [aria-busy] {
+  transform: rotate(var(--carry-tilt, 0deg));
+  transform-origin: 50% 20%;
+  transition: transform 120ms ease-out;
 }
 
-.menu button {
-  flex: 1;
-  border-radius: 12px;
-  min-height: 36px;
-  font-size: 13px;
-  color: var(--text);
-  pointer-events: auto;
-}
-
-.menu button:hover {
-  background: var(--accent-soft);
-  color: var(--accent-text);
-}
-
-.heart {
-  position: absolute;
-  top: 4%;
-  right: 5%;
-  width: 20%;
-  height: 20%;
-  animation: heart 1.5s both;
-  fill: #ff6088;
-  color: white;
-}
-
-@keyframes heart {
-  80% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
+@media (prefers-reduced-motion: reduce) {
+  .walker[data-pet-grab] > [aria-busy] {
+    transform: none;
+    transition: none;
   }
 }

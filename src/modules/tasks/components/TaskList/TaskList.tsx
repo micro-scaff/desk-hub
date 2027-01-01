@@ -1,3 +1,6 @@
+/**
+ * 展示待办列表并处理编辑、完成和删除操作。
+ */
 import {
   useState
 } from "react";
@@ -123,14 +126,6 @@ export default function TaskList({
                   if (!event.currentTarget.contains(event.relatedTarget)) {
                     setRemoving(undefined);
                   }
-                }}
-                onKeyDown={event => {
-                  if (busy || event.key !== "Escape" || removing !== item.id) {
-                    return;
-                  }
-
-                  event.currentTarget.querySelector<HTMLButtonElement>("button:last-child")?.focus();
-                  setRemoving(undefined);
                 }}>
                 {removing === item.id ? (
                   <>
@@ -150,7 +145,7 @@ export default function TaskList({
 
                     <button
                       disabled={busy}
-                      title={t("tasks:cancelDeletionEsc")}
+                      title={t("tasks:cancelDeletion")}
                       onClick={() => {
                         setRemoving(undefined);
                       }}>

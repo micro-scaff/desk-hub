@@ -3,10 +3,10 @@
  */
 interface IProps {
   label: string;
-  refresh: boolean;
+  local: boolean;
 
   /**
-   * 检查快捷键格式及与另一组快捷键的冲突。
+   * 检查快捷键格式及与其他动作的冲突。
    * @param value 待应用的按键组合。
    * @returns 校验失败时的提示，通过时返回空字符串。
    */

@@ -36,9 +36,17 @@ const fake = `data:text/javascript,${encodeURIComponent(`
   export const registerActions = () => {};
   export const restoreMain = () => {state.restores++;};
   export const timing = () => () => {};
-  export const pool = () => ({take(){},prepare(){},clear(){}});
+  export const pool = () => ({
+    take(){},
+    prepare(){state.prepared.push(Boolean(state.frames.at(-1) && !state.frames.at(-1).signal.aborted));},
+    clear(){}
+  });
   export const plan = () => ({begin(){},prepare:v=>v,confirm(){},reset(){}});
-  export const createOverlays = () => ({show:async()=>state.result,frame(){},finish(){}});
+  export const createOverlays = (_, shown) => ({
+    show:async pending => {await pending; shown(); return state.result;},
+    frame(){},
+    finish(){}
+  });
   export const selection = () => ({reset(){},select(){},async finish(pending,run,signal){
     await pending;
     return state.selected ? run({}, {x:0,y:0,width:16,height:16}, signal) : undefined;
@@ -63,7 +71,7 @@ const loader = registerHooks({
       };
     }
 
-    if (context.parentURL?.endsWith("/screenshot/main/index.ts")) {
+    if (context.parentURL?.endsWith("/screenshot/main/index.ts") || context.parentURL?.endsWith("/screenshot/main/captureWindows.ts")) {
       if ([
         "./screens",
         "./overlays",
@@ -106,6 +114,12 @@ const png = await sharp({
   }
 }).png().toBuffer();
 
+/**
+ * 建立带临时保存目录和模拟浮层的截图服务。
+ * @param t 本轮测试上下文。
+ * @param automatic 需要自动保存的来源列表。
+ * @returns 截图服务、模拟回调与临时路径。
+ */
 async function setup(t, automatic = [
   "capture"
 ]) {
@@ -125,6 +139,7 @@ async function setup(t, automatic = [
 
   state.result = undefined;
   state.frames = [];
+  state.prepared = [];
   state.restores = 0;
   state.selected = true;
   config.open(root);
@@ -168,9 +183,37 @@ async function setup(t, automatic = [
     service,
     onCaptured,
     prepareForCapture,
-    folder: join(root, "desk-hub")
+    folder: join(root, "DeskHub")
   };
 }
+
+test("普通截图显示后即可预热下一次，滚动截图在结束后预热，停用后不再预热", async t => {
+  const {
+    service
+  } = await setup(t, []);
+
+  service.setEnabled(true);
+  assert.deepEqual(state.prepared, [
+    false
+  ]);
+  state.prepared = [];
+  await service.start();
+  assert.deepEqual(state.prepared, [
+    true,
+    false
+  ]);
+  state.prepared = [];
+  await service.startScroll(async () => {
+    assert.deepEqual(state.prepared, []);
+  });
+  assert.deepEqual(state.prepared, [
+    false
+  ]);
+  state.prepared = [];
+  service.setEnabled(false);
+  await service.start();
+  assert.deepEqual(state.prepared, []);
+});
 
 test("快捷、托盘和滚动截图按每轮配置处理桌宠，取消或失败后都释放本轮信号", async t => {
   const {

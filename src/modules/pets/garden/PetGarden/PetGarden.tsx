@@ -24,6 +24,9 @@ import type {
   TPetKind
 } from "../../types";
 import AvatarHost from "../../integration/AvatarHost";
+import {
+  petRules
+} from "../../domain";
 import useReaction from "../hooks/useReaction";
 import styles from "./PetGarden.module.css";
 
@@ -31,6 +34,7 @@ interface IGarden {
   kind: TPetKind;
   pet: IPet;
   busy: boolean;
+  desktopFull: boolean;
   stage: 0 | 1 | 2;
   active: boolean;
   changeMode: (mode: NonNullable<IPet["roamingMode"]>) => void;
@@ -46,15 +50,24 @@ interface IGarden {
  * @param props.stage 当前成长阶段。
  * @param props.active 是否正在浏览庭院。
  * @param props.busy 是否有操作正在保存。
+ * @param props.desktopFull 桌面名额是否已用完。
  * @param props.changeMode 保存当前宠物的漫游方式。
  * @param props.toggle 切换当前宠物的桌面显示。
  * @param props.stageLabel 获得成长反馈时使用的阶段名称。
  * @returns 庭院和桌面开关。
  */
 export default function PetGarden({
-  kind, pet, busy, stage, active, toggle, changeMode, stageLabel
+  kind, pet, busy, desktopFull, stage, active, toggle, changeMode, stageLabel
 }: IGarden): JSX.Element {
   const reaction = useReaction(kind, stageLabel);
+
+  const limited = desktopFull && !pet.roaming;
+
+  const hint = limited ? t("pets:desktopFull", {
+    limit: petRules.maxDesktopPets
+  }) : t(pet.roaming ? "pets:sendHome" : "pets:letRoamTheDesktop", {
+    value1: pet.name
+  });
 
   const [
     error,
@@ -111,16 +124,23 @@ export default function PetGarden({
           aria-label={t("pets:desktopRoaming", {
             value1: String(pet.name)
           })}
-          title={t((pet.roaming) ? "pets:sendHome" : "pets:letRoamTheDesktop", {
-            value1: String(pet.name)
-          })}
+          title={hint}
+          aria-description={limited ? hint : undefined}
           aria-checked={pet.roaming}
-          disabled={busy}
+          disabled={busy || limited}
           onClick={toggle}>
           <Monitor size={16} />
           {t("pets:desktopRoaming2")}
           <span />
         </button>
+
+        {limited && (
+          <small
+            role="status"
+            className={styles.limit}>
+            {hint}
+          </small>
+        )}
       </div>
 
       <button

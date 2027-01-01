@@ -1,5 +1,9 @@
+/**
+ * 处理贴图窗口的工具栏操作和主进程菜单命令。
+ */
 import {
   useCallback,
+  useEffect,
   useRef,
   useState
 } from "react";
@@ -10,7 +14,6 @@ import {
 } from "@/shared/utils/image";
 import useEditorNotice from "@/shared/capture/hooks/useEditorNotice";
 
-import usePinKeys from "./usePinKeys";
 import type TPinCommand from "../types/TPinCommand";
 import type IPinState from "../types/IPinState";
 
@@ -177,7 +180,12 @@ export default function usePinCommands(state: IPinState | undefined, decoded: bo
       ]
   );
 
-  usePinKeys(run, mode, text, setMode);
+  useEffect(() => {
+    return pin.onCommand(run);
+  }, [
+    pin,
+    run
+  ]);
 
   return {
     notice,

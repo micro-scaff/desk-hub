@@ -1,3 +1,4 @@
+/** 单只桌宠的挂载、漫游、照顾与互动视图。 */
 import {
   useLayoutEffect,
   useState,
@@ -9,12 +10,6 @@ import type {
 import {
   createPortal
 } from "react-dom";
-
-import {
-  Heart
-} from "lucide-react";
-
-import t from "@/i18";
 
 import type {
   IPet,
@@ -28,7 +23,14 @@ import {
 import {
   petRules
 } from "../domain";
-import watchReaction from "../utils/watchReaction";
+import useDestination from "./useDestination";
+import type {
+  ICue
+} from "../interaction";
+import type World from "../interaction/stage/World";
+import dragFeedback from "../interaction/behavior/dragFeedback";
+import watchCare from "./watchCare";
+import PetMenu from "../interaction/ui/PetMenu";
 import attachPetDrag from "./attachPetDrag";
 import startRoaming from "./startRoaming";
 import useHover from "./useHover";
@@ -39,22 +41,34 @@ interface IWalker {
   kind: TPetKind;
   pet: IPet;
   stage: IAvatarProps["stage"];
+  world: World;
 }
 
 /**
- * 每只宠物独立协调漫游、悬停与气泡，菜单采用工作区坐标。
- * @param props 当前角色。
- * @param props.kind 物种标识。
- * @param props.pet 个人偏好和外观。
- * @param props.stage 实际成长阶段。
- * @returns 带有提醒和可选互动菜单的桌面角色。
+ * 提醒和照顾覆盖临时动作，手动抓取与右键定位随时可接管路线。
+ * @param props 角色档案、成长阶段与同一桌面的互动调度器。
+ * @returns 带有互动菜单和提醒的桌面角色。
  */
-export default function Walker({
-  kind, pet, stage
-}: IWalker): JSX.Element {
+export default function Walker(props: IWalker): JSX.Element {
+  const {
+    kind, pet, stage, world
+  } = props;
+
   const anchorRef = useRef<HTMLDivElement>(null);
 
   const controllerRef = useRef<ReturnType<typeof startRoaming>>(undefined);
+
+  const [
+    initial
+  ] = useState(pet);
+
+  const [
+    gaze
+  ] = useState({
+    x: 0,
+    y: 0,
+    weight: 0
+  });
 
   const [
     notice,
@@ -62,16 +76,16 @@ export default function Walker({
   ] = useState<"idle" | "stretch" | "rest">();
 
   const [
+    cue,
+    setCue
+  ] = useState<ICue>();
+
+  const [
     motion,
     setMotion
   ] = useState<Pick<IAvatarProps, "pose" | "paused" | "facing" | "gait">>({
     pose: "idle"
   });
-
-  const [
-    touches,
-    setTouches
-  ] = useState(0);
 
   const mode = pet.roamingMode ?? "quiet";
 
@@ -82,54 +96,66 @@ export default function Walker({
       return;
     }
 
-    const controller = startRoaming(element, kind, setMotion, "fixed");
+    const nest = initial.interaction ? initial.memory?.nest : undefined;
+
+    const controller = startRoaming(element, kind, setMotion, "fixed", nest && nest.count >= 2 ? nest : undefined);
 
     controllerRef.current = controller;
-    const detach = attachPetDrag(element, controller);
+    const player = {
+      element,
+      kind,
+      controller,
+      gaze,
+      show: setCue,
+      pet: initial,
+      busyUntil: 0,
+      menu: false,
+      notice: false
+    };
 
-    const unsubscribe = watchReaction(kind, (reaction, remaining) => {
-      controller.react(reaction.pose, remaining);
-    });
+    world.players.set(kind, player);
+    const detach = attachPetDrag(element, controller, dragFeedback(world, player));
+
+    const unsubscribe = watchCare(player, world);
 
     return () => {
+      if (world.scene?.has(kind)) {
+        world.scene.stop();
+      }
+
+      world.players.delete(kind);
       unsubscribe();
       detach();
       controller.stop();
       controllerRef.current = undefined;
     };
   }, [
-    kind
+    kind,
+    world,
+    initial,
+    gaze
   ]);
-
   useLayoutEffect(() => {
     return watchRoamingMode(controllerRef.current, mode);
   }, [
     mode,
     kind
   ]);
-
-  useLayoutEffect(() => {
-    if (!pet.rightClickMove || mode !== "active" || notice) {
-      return;
-    }
-
-    return window.deskHub.pets.onDestination((x, y) => {
-      if (!document.hidden && !document.querySelector("[data-pet-grab]")) {
-        controllerRef.current?.moveTo({
-          x,
-          y
-        });
-      }
-    });
-  }, [
-    mode,
-    pet.rightClickMove,
-    notice
-  ]);
-
+  useDestination(world, controllerRef, Boolean(pet.rightClickMove && mode === "active" && !notice));
   const {
     menuRef, point
-  } = useHover(anchorRef, controllerRef, Boolean(pet.interaction), Boolean(notice), mode);
+  } = useHover(anchorRef, controllerRef, Boolean(pet.interaction && !cue), Boolean(notice), mode);
+
+  useLayoutEffect(() => {
+    world.sync(kind, pet, Boolean(notice), Boolean(point));
+  }, [
+    kind,
+    pet,
+    world,
+    notice,
+    point
+  ]);
+  const pose = notice && notice !== "idle" ? notice : cue?.pose ?? (cue ? "idle" : motion.pose);
 
   return (
     <div
@@ -145,49 +171,23 @@ export default function Walker({
         selection={pet.avatar}
         kind={kind}
         stage={stage}
-        facing={motion.facing}
-        gait={motion.gait}
-        petting={touches > 0}
-        paused={!notice && motion.paused}
-        pose={notice && notice !== "idle" ? notice : motion.pose} />
-
-      {touches > 0 && (
-        <Heart
-          key={touches}
-          className={styles.heart}
-          onAnimationEnd={() => {
-            setTouches(0);
-          }} />
-      )}
+        facing={cue?.facing ?? motion.facing}
+        gaze={pet.interaction ? gaze : undefined}
+        gesture={cue?.gesture}
+        gait={(cue ?? motion).gait}
+        paused={!cue && !notice && motion.paused}
+        pose={pose} />
 
       <ReminderBubble
         kind={kind}
         anchor={anchorRef}
         onPose={setNotice} />
 
-      {point && !notice && createPortal(<div
-        className={styles.menu}
-        ref={menuRef}
-        style={point}>
-        <button
-          type="button"
-          onClick={() => {
-            setTouches(count => {
-              return count + 1;
-            });
-            controllerRef.current?.react("pet");
-          }}>
-          {t("pets:petting")}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            void window.deskHub.pets.garden(kind);
-          }}>
-          {t("pets:openGarden")}
-        </button>
-      </div>, document.body)}
+      {point && !notice && !cue && createPortal(<PetMenu
+        kind={kind}
+        world={world}
+        point={point}
+        menuRef={menuRef} />, document.body)}
     </div>
   );
 }

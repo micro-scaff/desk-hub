@@ -1,3 +1,6 @@
+/**
+ * 跟踪主窗口的全局截图快捷键注册结果。
+ */
 import {
   useEffect,
   useState
@@ -9,15 +12,14 @@ import type {
 
 interface IMainShortcuts {
   available: boolean;
-  alternateSearch: boolean;
   warning: boolean;
   dismiss: () => void;
 }
 
 /**
- * 为侧栏、引导和主窗口警告提供一致的快捷键状态。关闭警告不改变实际可用性。
+ * 为引导和主窗口警告提供一致的快捷键状态。关闭警告不改变实际可用性。
  * @param prefs 当前本机设置。
- * @returns 搜索组合键的冲突处理和全局截图注册状态。
+ * @returns 全局截图注册状态和警告控制方法。
  */
 export default function useMainShortcuts(prefs: ISettings): IMainShortcuts {
   const [
@@ -54,7 +56,6 @@ export default function useMainShortcuts(prefs: ISettings): IMainShortcuts {
 
   return {
     available,
-    alternateSearch: prefs.enabled.screenshot && prefs.shortcut === (window.deskHub.mac ? "Command+K" : "Control+K"),
     warning: !available && prefs.shortcut !== dismissed,
     dismiss: () => {
       setDismissed(prefs.shortcut);

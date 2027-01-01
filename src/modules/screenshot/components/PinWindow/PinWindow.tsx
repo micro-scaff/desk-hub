@@ -1,5 +1,7 @@
+/**
+ * 装配桌面贴图窗口、拖放入口和各个编辑模式。
+ */
 import {
-  useEffect,
   useRef,
   useState
 } from "react";
@@ -56,31 +58,12 @@ export default function PinWindow(): JSX.Element {
     notice, setNotice, mode, cancel, run
   } = usePinCommands(state, Boolean(image && state?.revision === image.revision));
 
-  usePinGestures(rootRef, run);
+  usePinGestures(rootRef);
   const style = usePinImage(ref, state, Boolean(mode));
 
   const {
     pin
   } = window.deskHub;
-
-  useEffect(() => {
-    if (mode === "annotate") {
-      return;
-    }
-
-    const paste = (event: ClipboardEvent): void => {
-      void addPinInput(event, setNotice);
-    };
-
-    window.addEventListener("paste", paste);
-
-    return () => {
-      window.removeEventListener("paste", paste);
-    };
-  }, [
-    mode,
-    setNotice
-  ]);
 
   return (
     <div

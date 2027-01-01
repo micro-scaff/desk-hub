@@ -1,3 +1,6 @@
+/**
+ * 通过原生多行输入框编辑标注文字，在失焦时提交内容。
+ */
 import type {
   JSX
 } from "react";
@@ -45,7 +48,6 @@ export default function LabelInput({
       aria-label={t("common:enterAnnotationText")}
       autoFocus
       rows={2}
-      title={t("common:enterToConfirmShiftEnterForANew")}
       defaultValue={label.text}
       style={{
         left: overlay ? `${Math.max(0, Math.min(70, x))}%` : `clamp(0px, ${x}%, 100% - min(8em, 30%))`,
@@ -53,22 +55,6 @@ export default function LabelInput({
         maxWidth: overlay ? undefined : `min(30%, max(8em, ${100 - x}%))`,
         color: label.color,
         background: label.backgroundOpacity ? label.background : undefined
-      }}
-      onKeyDown={event => {
-        event.stopPropagation();
-
-        if (event.nativeEvent.isComposing) {
-          return;
-        }
-
-        if (event.key === "Escape") {
-          event.currentTarget.value = "";
-        }
-
-        if ((event.key === "Enter" && !event.shiftKey) || event.key === "Escape") {
-          event.preventDefault();
-          event.currentTarget.blur();
-        }
       }}
       onPointerDown={event => {
         return event.stopPropagation();

@@ -1,3 +1,4 @@
+/** 描述单只桌宠的漫游控制协议。 */
 import type {
   IPoint
 } from "@/shared/utils/geometry";
@@ -11,6 +12,14 @@ import type {
  * 单只桌面宠物的漫游、手动定位和互动控制。
  */
 interface IRoamingController {
+
+  /**
+   * 独立暂停演出参与者，保留原有悬停与照顾状态。
+   * @param held 是否参演。
+   * @returns {void} 无返回值。
+   */
+  hold: (held: boolean) => void;
+  readonly directed: boolean;
 
   /**
    * 从宠物当前位置切换漫游策略。

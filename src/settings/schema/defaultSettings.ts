@@ -12,6 +12,7 @@ import type {
 } from "@/shared/contracts/tools";
 
 import type ISettings from "./ISettings";
+import selectionDefaults from "./selectionDefaults";
 
 /**
  * 每次生成独立副本，解析本地设置时不会改写公共默认值。
@@ -27,6 +28,9 @@ function defaultSettings(mac: boolean): ISettings {
     closeToTray: true,
     shortcut: mac ? "Fn+F1" : "Alt+F1",
     refreshShortcut: defaultSettings.refreshShortcut(),
+    selectionKeys: {
+      ...selectionDefaults
+    },
     favorites: [
       "screenshot",
       "screen-recorder",

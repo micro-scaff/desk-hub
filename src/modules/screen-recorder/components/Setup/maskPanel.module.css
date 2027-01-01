@@ -1,0 +1,94 @@
+/**
+ * 取景器旁的遮挡编辑面板，沿用录制设置的栏宽、表单和焦点样式。
+ */
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.row,
+.row > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.row > button {
+  flex: none;
+  justify-content: center;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  min-width: 34px;
+  height: 34px;
+  font-size: 13px;
+}
+
+.row > [data-select] {
+  flex: 1;
+  padding-inline: 9px;
+  min-width: 0;
+  gap: 6px;
+}
+
+.row .add {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.add:only-child {
+  flex: 1;
+}
+
+.row > button:hover:enabled {
+  border-color: var(--accent-text);
+  color: var(--accent-text);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  gap: 10px 12px;
+}
+
+.fields label {
+  display: grid;
+  gap: 6px;
+}
+
+.fields label > span {
+  display: flex;
+  align-items: center;
+  padding: 0 9px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  gap: 4px;
+}
+
+.fields label > span:focus-within {
+  border-color: var(--accent-text);
+}
+
+.fields input[type="number"] {
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  height: 32px;
+  font: inherit;
+  color: var(--text);
+}
+
+.help {
+  padding: 10px 12px;
+  border-radius: var(--control-radius);
+  background: var(--bg);
+}

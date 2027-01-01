@@ -1,5 +1,7 @@
+/**
+ * 展示便签摘要、置顶状态和删除确认操作。
+ */
 import {
-  useRef,
   useState
 } from "react";
 import type {
@@ -46,8 +48,6 @@ export default function NoteCard(props: ICardProps): JSX.Element {
     setConfirming
   ] = useState(false);
 
-  const triggerRef = useRef<HTMLButtonElement>(null);
-
   // 长便签只显示几行，搜索时把首个匹配片段带到预览开头。
   const index = keyword ? text.toLowerCase().indexOf(keyword) : 0;
 
@@ -89,14 +89,6 @@ export default function NoteCard(props: ICardProps): JSX.Element {
           if (!event.currentTarget.contains(event.relatedTarget)) {
             setConfirming(false);
           }
-        }}
-        onKeyDown={event => {
-          if (!confirming || event.key !== "Escape") {
-            return;
-          }
-
-          triggerRef.current?.focus();
-          setConfirming(false);
         }}>
         {!confirming && (
           <>
@@ -117,9 +109,8 @@ export default function NoteCard(props: ICardProps): JSX.Element {
         )}
 
         <button
-          ref={triggerRef}
           disabled={busy}
-          title={t((confirming) ? "notes:cancelDeletionEsc" : "notes:deleteNote")}
+          title={t((confirming) ? "notes:cancelDeletion" : "notes:deleteNote")}
           aria-label={confirming ? t("notes:cancelDeletion") : t("notes:deleteNote2", {
             value1: summary
           })}

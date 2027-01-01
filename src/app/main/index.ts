@@ -168,13 +168,18 @@ function initializeApp(): void {
       updateCapture(enabled.screenshot || enabled.scroll);
     });
 
+    /**
+     * 从全局热键、托盘或菜单触发截图，保留诊断时钟的入口时间。
+     * @param fromTray 是否由托盘触发。
+     * @returns 本轮截图结束的信号。
+     */
     async function capture(fromTray = false): Promise<void> {
       if (!settings.getSettings().enabled.screenshot || presenting()) {
         return;
       }
 
       try {
-        await captureService.start(fromTray);
+        await captureService.start(fromTray, process.env.DESKHUB_CAPTURE_TIMING === "1" ? performance.now() : undefined);
       } catch (error) {
         await showCaptureError(error);
       }

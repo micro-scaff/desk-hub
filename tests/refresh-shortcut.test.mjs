@@ -1,9 +1,12 @@
+/**
+ * 验证截图快捷键的匹配、录制与平台限制。
+ */
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import matchesRefreshShortcut from "@/shared/capture/components/Selection/matchesRefreshShortcut";
+import matchesSelectionKey from "@/shared/capture/matchesSelectionKey";
 import defaultSettings from "@/settings/schema/defaultSettings";
-import normalizeRefreshShortcut from "@/settings/schema/normalizeRefreshShortcut";
+import normalizeOverlayShortcut from "@/settings/schema/normalizeOverlayShortcut";
 
 function keyboard(t) {
   class Control {
@@ -41,9 +44,9 @@ test("刷新默认 F5，改键后原按键失效，修饰键必须完全匹配",
     const shortcut = defaultSettings(mac).refreshShortcut;
 
     assert.equal(shortcut, "F5");
-    assert.ok(matchesRefreshShortcut(f5, shortcut, mac));
-    assert.ok(!matchesRefreshShortcut(f5, "F8", mac));
-    assert.ok(!matchesRefreshShortcut({
+    assert.ok(matchesSelectionKey(f5, shortcut, mac));
+    assert.ok(!matchesSelectionKey(f5, "F8", mac));
+    assert.ok(!matchesSelectionKey({
       ...f5,
       shiftKey: true
     }, shortcut, mac));
@@ -54,13 +57,13 @@ test("刷新默认 F5，改键后原按键失效，修饰键必须完全匹配",
       shiftKey: true
     };
 
-    assert.ok(matchesRefreshShortcut(next, "Control+Shift+R", mac));
-    assert.ok(!matchesRefreshShortcut(next, "Control+R", mac));
-    assert.ok(!matchesRefreshShortcut({
+    assert.ok(matchesSelectionKey(next, "Control+Shift+R", mac));
+    assert.ok(!matchesSelectionKey(next, "Control+R", mac));
+    assert.ok(!matchesSelectionKey({
       ...next,
       altKey: true
     }, "Control+Shift+R", mac));
-    assert.ok(matchesRefreshShortcut({
+    assert.ok(matchesSelectionKey({
       key: "r",
       metaKey: true
     }, mac ? "Command+R" : "Super+R", mac));
@@ -78,7 +81,7 @@ test("刷新避开文本、下拉选项、组合输入、长按和已被处理�
       isContentEditable: true
     })
   ]) {
-    assert.ok(!matchesRefreshShortcut({
+    assert.ok(!matchesSelectionKey({
       key: "r",
       code: "KeyR",
       target
@@ -90,17 +93,27 @@ test("刷新避开文本、下拉选项、组合输入、长按和已被处理�
     "isComposing",
     "repeat"
   ]) {
-    assert.ok(!matchesRefreshShortcut({
+    assert.ok(!matchesSelectionKey({
       key: "F8",
       [flag]: true
     }, "F8", false));
   }
+
+  for (const code of [
+    "Enter",
+    "Space"
+  ]) {
+    assert.ok(!matchesSelectionKey({
+      key: code,
+      code,
+      target: new Control("button")
+    }, code, false));
+  }
 });
 
-test("刷新键保留精确取点、取消、贴图、撤销、复制和保存已有操作", () => {
+test("取消和刷新可改用原来的输出快捷键，保留系统焦点导航和硬件限制", () => {
   for (const key of [
     "Escape",
-    "Tab",
     "Space",
     "Shift+Left",
     "Right",
@@ -111,14 +124,22 @@ test("刷新键保留精确取点、取消、贴图、撤销、复制和保存�
     "Control+C",
     "Command+Shift+S",
     "Control+Shift+Z",
-    "Control+P",
+    "Control+P"
+  ]) {
+    assert.equal(normalizeOverlayShortcut(key, true), key);
+  }
+
+  for (const key of [
+    "Tab",
+    "Shift+Tab",
+    "MediaPlayPause",
     "Fn+2",
     "F25"
   ]) {
-    assert.equal(normalizeRefreshShortcut(key, true), undefined, key);
+    assert.equal(normalizeOverlayShortcut(key, true), undefined, key);
   }
 
-  assert.equal(normalizeRefreshShortcut("Shift+Command+R", true), "Command+Shift+R");
-  assert.equal(normalizeRefreshShortcut("F8", false), "F8");
-  assert.equal(normalizeRefreshShortcut("Alt+R", false), "Alt+R");
+  assert.equal(normalizeOverlayShortcut("Shift+Command+R", true), "Command+Shift+R");
+  assert.equal(normalizeOverlayShortcut("F8", false), "F8");
+  assert.equal(normalizeOverlayShortcut("Alt+R", false), "Alt+R");
 });

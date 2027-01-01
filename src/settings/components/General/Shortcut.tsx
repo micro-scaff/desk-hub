@@ -1,5 +1,5 @@
 /**
- * 配置全局截图和浮层刷新快捷键。
+ * 配置全局截图与窗口内的快捷键。
  */
 import {
   useId,
@@ -17,9 +17,7 @@ import t from "@/i18";
 import shortcutLabel from "@/shared/utils/shortcutLabel";
 
 import type IProps from "./IPropsShortcut";
-import defaultSettings from "../../schema/defaultSettings";
-import normalizeShortcut from "../../schema/normalizeShortcut";
-import normalizeRefreshShortcut from "../../schema/normalizeRefreshShortcut";
+import shortcutError from "./shortcutError";
 import settings from "../../Settings.module.css";
 import useShortcutRecorder from "./useShortcutRecorder";
 import needsConfirmation from "./needsConfirmation";
@@ -27,13 +25,13 @@ import ManualShortcut from "./ManualShortcut";
 import styles from "./General.module.css";
 
 /**
- * 录制或手动设置截图和刷新快捷键。
- * @param props 当前快捷键、冲突检测所需的另一快捷键和保存操作。
+ * 录制或手动设置单个截图操作的快捷键。
+ * @param props 当前快捷键、已用按键、提示及保存操作。
  * @returns 带校验提示的快捷键设置行。
  */
 export default function Shortcut(props: IProps): React.JSX.Element {
   const {
-    shortcut, other, refresh = false, screenshot, busy, save
+    shortcut, label, standard, tip, local, busy, save
   } = props;
 
   const hintId = useId();
@@ -49,42 +47,27 @@ export default function Shortcut(props: IProps): React.JSX.Element {
     mac
   } = window.deskHub;
 
-  const label = t(refresh ? "common:refreshCaptureKey" : "common:captureKey");
-
-  const restore = t(refresh ? "common:resetRefreshKey" : "common:resetCaptureKey");
-
-  const standard = defaultSettings(mac)[refresh ? "refreshShortcut" : "shortcut"];
+  const restore = t("common:resetBinding", {
+    label
+  });
 
   const parts = shortcut.split("+").map(key => {
     return shortcutLabel(key, mac);
   });
 
   const labelParams = {
-    modifier: parts[0],
     value1: label,
     value2: parts.join("+")
   };
 
-  const tip = t(refresh ? "common:refreshHint" : (shortcut === standard ? "common:defaultCaptureHint" : "common:keyHint"), labelParams);
-
-  function validate(value: string): string {
-    if (value === other) {
-      return t(refresh ? "common:takenByCapture" : "common:takenByRefresh");
-    }
-
-    if (refresh) {
-      return normalizeRefreshShortcut(value, mac) ? "" : t("common:unsupportedRefresh");
-    }
-
-    return normalizeShortcut(value, mac) ? "" : t("common:fnKeys");
-  }
+  const validate = shortcutError.bind(null, props, mac);
 
   const recorder = useShortcutRecorder({
     busy,
-    refresh,
+    local,
     validate,
     accept: next => {
-      if (!refresh && needsConfirmation(next)) {
+      if (!local && needsConfirmation(next)) {
         setDraft(next);
       } else if (next !== shortcut) {
         void save(next);
@@ -92,8 +75,12 @@ export default function Shortcut(props: IProps): React.JSX.Element {
     }
   });
 
-  const hint = recorder.recording ? t("common:pressANewShortcutOrEscToCancel") : (screenshot ? tip : t("common:appliesWhenScreenshotIsEnabled"));
+  const hint = recorder.recording ? t("common:pressANewShortcutOrEscToCancel") : tip;
 
+  /**
+   * 关闭手动设置并让焦点返回触发按钮。
+   * @returns {void} 无返回值。
+   */
   function close(): void {
     setDraft(undefined);
     requestAnimationFrame(() => {
@@ -186,7 +173,7 @@ export default function Shortcut(props: IProps): React.JSX.Element {
       {draft && (
         <ManualShortcut
           label={label}
-          refresh={refresh}
+          local={local}
           validate={validate}
           value={draft}
           change={setDraft}

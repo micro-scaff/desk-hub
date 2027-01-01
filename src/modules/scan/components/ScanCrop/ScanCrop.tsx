@@ -1,3 +1,6 @@
+/**
+ * 显示扫描原图和可拖动的纸张裁剪角点。
+ */
 import type {
   ReactElement
 } from "react";
@@ -131,7 +134,7 @@ export default function ScanCrop(props: ICropProps): ReactElement {
             <button
               key={labels[index]}
               aria-label={label}
-              title={t("scan:dragOrUseArrowKeysToFineTune", {
+              title={t("scan:dragCorner", {
                 value1: String(label)
               })}
               disabled={disabled}
@@ -155,20 +158,6 @@ export default function ScanCrop(props: ICropProps): ReactElement {
                   );
 
                   move(index, offset.x + 0.5, offset.y + 0.5);
-                }
-              }}
-              onKeyDown={event => {
-                const dx = Number(event.key === "ArrowRight") - Number(event.key === "ArrowLeft");
-
-                const dy = Number(event.key === "ArrowDown") - Number(event.key === "ArrowUp");
-
-                if (dx || dy) {
-                  event.preventDefault();
-                  const step = event.shiftKey ? 10 : 1;
-
-                  const offset = toSourceOffset(dx, dy, turns);
-
-                  move(index, x + offset.x * step / asset.width, y + offset.y * step / asset.height);
                 }
               }} />
           );

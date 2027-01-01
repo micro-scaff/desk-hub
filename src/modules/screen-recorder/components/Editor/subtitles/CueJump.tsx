@@ -1,3 +1,6 @@
+/**
+ * 提供字幕编号输入与前后句切换按钮。
+ */
 import {
   useState
 } from "react";
@@ -53,13 +56,6 @@ export default function CueJump(props:IProps):React.JSX.Element {
           value={value ?? selected + 1}
           onChange={event => {
             setValue(event.target.value);
-          }}
-          onKeyDown={event => {
-            if(event.key === "Enter") {
-              event.currentTarget.blur();
-            }else if(event.key === "Escape") {
-              setValue(undefined);
-            }
           }}
           onBlur={() => {
             const num = Number(value);

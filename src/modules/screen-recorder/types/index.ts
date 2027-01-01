@@ -1,5 +1,10 @@
+/**
+ * 汇总屏幕录制的设置、会话和媒体类型。
+ */
 export type { default as TTrack } from "./TTrack";
 export type { default as IBox } from "./IBox";
+export type { default as IMaskEditor } from "./IMaskEditor";
+export type { default as IMask } from "./IMask";
 export type { default as IOptions } from "./IOptions";
 export type { default as IFrame } from "./IFrame";
 export type { default as ICallbacks } from "./ICallbacks";

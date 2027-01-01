@@ -1,3 +1,6 @@
+/**
+ * 应用贴图窗口的缩放、置顶和透明度设置。
+ */
 import {
   screen
 } from "electron";
@@ -17,10 +20,10 @@ import {
 } from "./geometry";
 
 /**
- * 调整贴图窗口的缩放、透明度或置顶状态，滚轮缩放以光标为中心。
+ * 调整贴图窗口视图，增量缩放以光标为中心。
  * @param pin 待调整的贴图。
  * @param action 要执行的窗口命令。
- * @param delta 滚轮传入的缩放或透明度增量。
+ * @param delta 缩放或透明度增量。
  * @returns 调整后的贴图视图状态。
  */
 export default function adjustPin(pin: IPin, action: TPinCommand, delta: number): IPinView {

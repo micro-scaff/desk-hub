@@ -1,6 +1,11 @@
+/**
+ * 验证浮层选窗、框选与可配置的精确取点行为。
+ */
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import selectionDefaults from "@/settings/schema/selectionDefaults";
+import resolveCursorDirection from "@/shared/capture/components/Selection/resolveCursorDirection";
 import moveCursor from "@/shared/capture/components/Selection/moveCursor";
 import {
   beginDrag,
@@ -140,18 +145,68 @@ test("正式选区仍优先移动和缩放，点击外部不会被其他候选�
   assert.equal(selectionAt(action, back, image, true), front);
 });
 
-test("精确取点以鼠标为起点，保留单像素、Shift 加速及无鼠标时从中心取点", () => {
-  assert.deepEqual(moveCursor(start, {
-    key: "ArrowLeft"
-  }, 1920, 1080), {
+test("精确取点每次移动一个原图像素，无鼠标时从中心开始，边缘不会越界", () => {
+  assert.deepEqual(moveCursor(start, "left", 1920, 1080), {
     x: 299,
     y: 150
   });
-  assert.deepEqual(moveCursor(undefined, {
-    key: "ArrowDown",
-    shiftKey: true
-  }, 1920, 1080), {
+  assert.deepEqual(moveCursor(undefined, "down", 1920, 1080), {
     x: 960,
-    y: 550
+    y: 541
   });
+  assert.deepEqual(moveCursor(start, "up", 1920, 1080), {
+    x: 300,
+    y: 149
+  });
+  assert.deepEqual(moveCursor(start, "right", 300, 150), start);
+});
+
+test("自定义方向键支持长按且只匹配完整按键，替换后的方向键和旧加速键失效", t => {
+  const element = Object.getOwnPropertyDescriptor(globalThis, "HTMLElement");
+
+  Object.defineProperty(globalThis, "HTMLElement", {
+    configurable: true,
+    value: class {}
+  });
+  t.after(() => {
+    if (element) {
+      Object.defineProperty(globalThis, "HTMLElement", element);
+    } else {
+      delete globalThis.HTMLElement;
+    }
+  });
+  const keys = {
+    ...selectionDefaults,
+    left: "Alt+Shift+J"
+  };
+
+  const press = {
+    code: "KeyJ",
+    shiftKey: true,
+    altKey: true,
+    repeat: true
+  };
+
+  assert.equal(resolveCursorDirection(press, keys, true), "left");
+  assert.equal(resolveCursorDirection({
+    ...press,
+    ctrlKey: true
+  }, keys, true), undefined);
+  assert.equal(resolveCursorDirection({
+    code: "ArrowDown"
+  }, keys, false), "down");
+  assert.equal(resolveCursorDirection({
+    code: "ArrowDown",
+    shiftKey: true
+  }, keys, false), undefined);
+
+  for (const code of [
+    "ArrowLeft",
+    "Enter",
+    "Space"
+  ]) {
+    assert.equal(resolveCursorDirection({
+      code
+    }, keys, false), undefined);
+  }
 });

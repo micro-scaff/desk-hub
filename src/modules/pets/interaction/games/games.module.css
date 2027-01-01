@@ -1,0 +1,89 @@
+/* 共用浮窗、操作栏和透明玩具区。 */
+.hub {
+  position: fixed;
+  z-index: 8;
+  padding: 9px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  width: min(292px, 100vw - 16px);
+  color: var(--text);
+  pointer-events: none;
+}
+
+.hub header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 5px;
+}
+
+.hub strong {
+  flex: 1;
+}
+
+.hub p {
+  padding: 3px 5px 1px;
+  line-height: 1.45;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.hub button {
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.hub :where(header) button,
+.choices button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  gap: 7px;
+}
+
+.hub :where(header) button {
+  width: 32px;
+  height: 32px;
+  color: var(--muted);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.choices button {
+  background: var(--bg);
+  min-height: 39px;
+  font-size: 13px;
+}
+
+.choices button:last-child {
+  grid-column: 1 / -1;
+}
+
+.choices svg,
+.hub header > svg {
+  color: var(--accent-text);
+}
+
+.choices button:hover,
+.hub :where(header) button:hover {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.hub button:active:enabled {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.board {
+  position: fixed;
+  height: 120px;
+  pointer-events: none;
+}

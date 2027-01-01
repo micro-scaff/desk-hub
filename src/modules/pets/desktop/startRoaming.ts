@@ -1,10 +1,11 @@
+/** 桌面漫游与临时演出分别控制暂停和恢复。 */
 import type {
   IPoint
 } from "@/shared/utils/geometry";
 
 import type TPetKind from "../types/TPetKind";
 import type IAvatarProps from "../contracts/IAvatarProps";
-import careDuration from "../domain/careDuration";
+import reactionClock from "./reactionClock";
 import animateRoute from "./animateRoute";
 import initialPosition from "./initialPosition";
 import type IRoamingController from "./IRoamingController";
@@ -18,16 +19,19 @@ import roamTransform from "./roamTransform";
  * @param kind 宠物身份。
  * @param update 切换角色姿势与朝向。
  * @param initialMode 初始漫游方式，减少动态时只允许手动移动。
+ * @param home 多次拖放后记住的落点。
  * @returns 本次漫游的交互与释放接口。
  */
 export default function startRoaming(
     element: HTMLElement, kind: TPetKind,
     update: (motion: Pick<IAvatarProps, "pose" | "facing" | "paused" | "gait">) => void,
-    initialMode: "quiet" | "active" | "fixed" = "quiet"
+    initialMode: "quiet" | "active" | "fixed" = "quiet", home?: IPoint
 ): IRoamingController {
   let mode = initialMode;
 
-  let position = initialPosition(kind, window.innerWidth, window.innerHeight);
+  let held = false;
+
+  let position = home ?? initialPosition(kind, window.innerWidth, window.innerHeight);
 
   let facing: "left" | "right" = position.x < 0.5 ? "right" : "left";
 
@@ -35,15 +39,13 @@ export default function startRoaming(
 
   let departure: number | undefined;
 
-  let feedback: number | undefined;
+  const feedback = reactionClock(sync);
 
   let inside: boolean | "hold" = false;
 
   let dragging = false;
 
   let anchor = position.x;
-
-  let reaction: IAvatarProps["pose"] | undefined;
 
   function wait(first = false): void {
     departure = window.setTimeout(() => {
@@ -91,7 +93,7 @@ export default function startRoaming(
   }
 
   function sync(): void {
-    const blocked = dragging || inside === "hold" || (inside && !route?.directed) || Boolean(reaction) || mode === "fixed";
+    const blocked = held || dragging || inside === "hold" || (inside && !route?.directed) || Boolean(feedback.pose) || mode === "fixed";
 
     const movement = route?.movement;
 
@@ -108,8 +110,8 @@ export default function startRoaming(
     update({
       facing,
       gait: route?.gait,
-      pose: reaction ?? (route && !blocked ? "run" : "idle"),
-      paused: blocked && !reaction && Boolean(dragging || inside)
+      pose: feedback.pose ?? (route && !blocked ? "run" : "idle"),
+      paused: blocked && !feedback.pose && Boolean(dragging || inside)
     });
   }
 
@@ -122,6 +124,13 @@ export default function startRoaming(
   sync();
 
   return {
+    get directed() {
+      return Boolean(route?.directed);
+    },
+    hold: next => {
+      held = next;
+      sync();
+    },
     setMode: next => {
       if (mode === next) {
         return;
@@ -140,7 +149,7 @@ export default function startRoaming(
       sync();
     },
     moveTo: target => {
-      if (mode !== "active" || dragging || reaction || inside === "hold") {
+      if (mode !== "active" || dragging || feedback.pose || inside === "hold") {
         return;
       }
 
@@ -179,22 +188,10 @@ export default function startRoaming(
       inside = next;
       sync();
     },
-    react: (pose, duration = careDuration(pose)) => {
-      if (pose === "pet" && reaction && reaction !== "pet") {
-        return;
-      }
-
-      window.clearTimeout(feedback);
-      reaction = pose;
-      sync();
-      feedback = window.setTimeout(() => {
-        reaction = undefined;
-        sync();
-      }, duration);
-    },
+    react: feedback.react,
     stop: () => {
       clearRoute();
-      window.clearTimeout(feedback);
+      feedback.stop();
     }
   };
 }

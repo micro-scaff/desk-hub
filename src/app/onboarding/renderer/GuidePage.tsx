@@ -1,3 +1,6 @@
+/**
+ * 根据当前引导步骤装配文案、配图和截图快捷键。
+ */
 import {
   Settings2
 } from "lucide-react";
@@ -99,12 +102,7 @@ export default function GuidePage(props: IProps): React.JSX.Element {
       </div>
 
       {keyboard && <ShortcutList {...shortcuts} />}
-
-      {(step === "capture" || step === "search") && (
-        <ShortcutHint
-          {...shortcuts}
-          scope={step} />
-      )}
+      {step === "capture" && <ShortcutHint {...shortcuts} />}
 
       {disabled.length > 0 && (
         <span className={styles.disabled}>

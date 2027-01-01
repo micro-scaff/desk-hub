@@ -127,6 +127,8 @@
 }
 
 :root[data-sidebar-mode="labels"] .sidebar button[data-tip] {
+  --hint: none;
+
   justify-content: flex-start;
   padding: 0 6px 0 11px;
   width: calc(100% - 20px);
@@ -157,10 +159,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-:root[data-sidebar-mode="labels"] .sidebar button[data-tip]:not([aria-keyshortcuts]) {
-  --hint: none;
 }
 
 .update {

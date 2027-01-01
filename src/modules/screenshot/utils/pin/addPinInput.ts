@@ -1,6 +1,8 @@
+/**
+ * 将拖入贴图窗口或管理面板的内容转换为贴图。
+ */
 import type {
-  DragEvent,
-  ClipboardEvent as ReactClipboardEvent
+  DragEvent
 } from "react";
 
 import {
@@ -10,22 +12,22 @@ import {
 import parsePinColor from "./parsePinColor";
 
 /**
- * 从拖放或粘贴事件添加贴图，优先使用已有文件字节，网页地址交主进程确认。
- * @param event 提供文件、图像或文字的拖放或剪贴板事件。
+ * 仅使用拖放事件中的内容，网页地址交主进程确认。
+ * @param event 提供文件、图像或文字的拖放事件。
  * @param notice 向用户报告导入结果或问题的回调。
  * @returns 事件内容处理完成的信号。
  */
-export default async function addPinInput(event: DragEvent | ReactClipboardEvent | ClipboardEvent, notice: (message: string) => void): Promise<void> {
-  if (event.target instanceof Element && event.target.closest("textarea,input")) {
+export default async function addPinInput(event: DragEvent, notice: (message: string) => void): Promise<void> {
+  if (event.type !== "drop" || (event.target instanceof Element && event.target.closest("textarea,input"))) {
     return;
   }
 
   event.stopPropagation();
   event.preventDefault();
-  const data = "dataTransfer" in event ? event.dataTransfer : event.clipboardData;
+  const data = event.dataTransfer;
 
   if (!data) {
-    notice("无法读取拖放或粘贴内容。");
+    notice("无法读取拖放内容。");
 
     return;
   }
@@ -103,16 +105,7 @@ export default async function addPinInput(event: DragEvent | ReactClipboardEvent
 
     if (!url || image || (/^(?:blob|data|file):/i).test(url)) {
 
-      // 拖放与剪贴板无关。只有系统粘贴事件才可尝试读取系统专用文件格式。
-      if (event.type !== "paste" || !event.isTrusted) {
-        throw new Error("无法读取该内容，请直接拖入图片文件或复制后粘贴。");
-      }
-
-      await pin.add({
-        kind: "clipboard"
-      });
-
-      return;
+      throw new Error("无法读取该内容，请直接拖入图片文件或点击「从剪贴板新建」。");
     }
 
     const color = parsePinColor(text);

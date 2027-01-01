@@ -68,6 +68,11 @@ const png = await sharp({
   }
 }).png().toBuffer();
 
+/**
+ * 建立使用临时系统图片目录和真实归档逻辑的截图测试环境。
+ * @param t 测试上下文，用于模拟窗口和回收临时目录。
+ * @returns 保存路径、重启方法与输出操作。
+ */
 async function setup(t) {
   const root = await mkdtemp(join(tmpdir(), "deskhub-backup-"));
 
@@ -108,7 +113,7 @@ async function setup(t) {
   return {
     root,
     restart,
-    folder: join(root, "desk-hub"),
+    folder: join(root, "DeskHub"),
     history: join(root, "modules", "screenshot", "history"),
     output: (action, bytes = png) => {
       return handlers["output:finish"]({

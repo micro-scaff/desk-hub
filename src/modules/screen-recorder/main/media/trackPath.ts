@@ -1,21 +1,26 @@
+/**
+ * 解析录制、回放、封装和删除操作使用的固定轨道文件路径。
+ */
 import {
-  join,
-  isAbsolute
+  join
 } from "node:path";
 
 import type {
   TTrack
 } from "../../types";
+import recordingFolder from "./recordingFolder";
 
 /**
- * 只解析录制程序签发的标识与已知媒体轨道。
+ * 只解析录制服务创建的时间目录与已知媒体轨道。
  * @param directory 主进程记录的保存目录。
- * @param id 录制标识。
+ * @param fileStem 录制开始时分配的磁盘名称，含可能的重名序号。
  * @param track 轨道名。
  * @returns 轨道文件的绝对路径。
  */
-export default function trackPath(directory: string, id: string, track: TTrack): string {
-  if (!isAbsolute(directory) || typeof id !== "string" || !(/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/u).test(id) || ![
+export default function trackPath(directory: string, fileStem: string, track: TTrack): string {
+  const folder = recordingFolder(directory, fileStem);
+
+  if (!folder || ![
     "video",
     "mic",
     "system"
@@ -23,5 +28,5 @@ export default function trackPath(directory: string, id: string, track: TTrack):
     throw new Error("无效的录制或轨道。");
   }
 
-  return join(directory, id, `${track}.webm`);
+  return join(folder, `${track}.webm`);
 }

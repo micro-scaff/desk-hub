@@ -1,3 +1,6 @@
+/**
+ * 使用文本框与增减按钮编辑时分。
+ */
 import {
   useState
 } from "react";
@@ -27,6 +30,16 @@ interface IPartProps extends IProps {
   unit: string;
 }
 
+/**
+ * 处理单个时分数值的输入和增减。
+ * @param props 当前数值、范围、单位和修改回调。
+ * @param props.value 当前两位数值。
+ * @param props.onChange 提交有效的两位数值。
+ * @param props.disabled 是否禁用控件。
+ * @param props.unit 时或分的显示名称。
+ * @param props.limit 进位时的上限，不含上限本身。
+ * @returns 对应的输入框和增减按钮。
+ */
 function TimePart({
   value, onChange, disabled, unit, limit
 }: IPartProps): JSX.Element {
@@ -44,10 +57,7 @@ function TimePart({
     <span className={styles.part}>
       <input
         aria-label={unit}
-        role="spinbutton"
-        aria-valuemin={0}
-        aria-valuemax={limit - 1}
-        aria-valuenow={Number(value)}
+        data-time-part
         type="text"
         inputMode="numeric"
         maxLength={2}
@@ -62,15 +72,6 @@ function TimePart({
         onBlur={() => {
           setDraft(undefined);
         }}
-        onKeyDown={event => {
-          if (event.key !== "ArrowUp" && event.key !== "ArrowDown") {
-            return;
-          }
-
-          event.preventDefault();
-          step(event.key === "ArrowUp" ? 1 : -1);
-          event.currentTarget.select();
-        }}
         onChange={event => {
           const next = event.target.value;
 
@@ -83,7 +84,6 @@ function TimePart({
       <span className={styles.steps}>
         <button
           type="button"
-          tabIndex={-1}
           disabled={disabled}
           aria-label={t("common:increase", {
             value1: String(unit)
@@ -98,7 +98,6 @@ function TimePart({
 
         <button
           type="button"
-          tabIndex={-1}
           disabled={disabled}
           aria-label={t("common:decrease", {
             value1: String(unit)
@@ -116,7 +115,7 @@ function TimePart({
 }
 
 /**
- * 时间始终以 HH:mm 回传，点击数字后可直接输入，或使用上下键逐步调整。
+ * 时间始终以 HH:mm 回传，点击数字后可直接输入，或使用增减按钮逐步调整。
  * @param props 时间输入配置。
  * @param props.value 当前时分文本。
  * @param props.onChange 提交新时间的回调。

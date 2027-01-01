@@ -1,3 +1,6 @@
+/**
+ * 组合颜色预设、指针取色和色值输入。
+ */
 import {
   useState
 } from "react";
@@ -75,7 +78,7 @@ export default function ColorEditor({
         style={{
           backgroundColor: `hsl(${hue}, 100%, 50%)`
         }}
-        aria-label={t("common:leftRightAdjustsSaturationUpDownAdjustsBrightness")}
+        aria-label={t("common:pickSaturationAndBrightness")}
         aria-description={color}
         onPointerDown={event => {
           event.currentTarget.setPointerCapture(event.pointerId);
@@ -84,18 +87,6 @@ export default function ColorEditor({
         onPointerMove={event => {
           if (event.currentTarget.hasPointerCapture(event.pointerId)) {
             point(event);
-          }
-        }}
-        onKeyDown={event => {
-          const dx = Number(event.key === "ArrowRight") - Number(event.key === "ArrowLeft");
-
-          const dy = Number(event.key === "ArrowUp") - Number(event.key === "ArrowDown");
-
-          if (dx || dy) {
-            event.preventDefault();
-            const step = event.shiftKey ? 0.1 : 0.01;
-
-            change(hue, clamp(saturation + dx * step), clamp(light + dy * step));
           }
         }}>
         <i style={{
@@ -159,17 +150,6 @@ export default function ColorEditor({
 
             if (isHex(hex)) {
               setHsv(parseColor(hex));
-            }
-          }}
-          onKeyDown={event => {
-            if (!(event.key === "Enter" && !event.nativeEvent.isComposing)) {
-              return;
-            }
-
-            event.preventDefault();
-
-            if (valid) {
-              apply(color);
             }
           }} />
 

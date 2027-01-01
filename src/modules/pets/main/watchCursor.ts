@@ -1,3 +1,4 @@
+/** 同步桌面指针和截图时的被动状态。 */
 import {
   screen
 } from "electron";
@@ -5,6 +6,9 @@ import type {
   BrowserWindow
 } from "electron";
 
+import kinds from "../species/kinds";
+import careStatus from "../reminders/main/careStatus";
+import readIdle from "./readIdle";
 import watchDestination from "./watchDestination";
 
 interface ICursor {
@@ -24,6 +28,10 @@ export default function watchCursor(win: BrowserWindow, initiallyPassive: boolea
   let passive = initiallyPassive;
 
   let hit = false;
+
+  let checkAt = 0;
+
+  let resting = false;
 
   function syncMouse(): void {
     win.setIgnoreMouseEvents(passive || !hit, {
@@ -45,9 +53,30 @@ export default function watchCursor(win: BrowserWindow, initiallyPassive: boolea
     syncMouse();
   });
 
+  win.webContents.ipc.on("pets:ready", () => {
+    if (passive) {
+      win.webContents.send("pets:passive", true);
+    }
+  });
   const timer = setInterval(() => {
     if (passive || !win.isVisible()) {
       return;
+    }
+
+    if (Date.now() >= checkAt) {
+      checkAt = Date.now() + 2000;
+      const enabled = kinds.some(kind => {
+        return careStatus.roaming(kind) && careStatus.home?.[kind]?.interaction;
+      });
+
+      const idle = enabled ? readIdle() : 0;
+
+      const away = idle !== undefined && idle >= 300_000;
+
+      if (idle !== undefined && away !== resting) {
+        resting = !resting;
+        win.webContents.send("pets:idle", resting);
+      }
     }
 
     syncDestination();
@@ -67,6 +96,10 @@ export default function watchCursor(win: BrowserWindow, initiallyPassive: boolea
       return !passive && hit && !win.isDestroyed() && win.isVisible();
     },
     setPassive(value) {
+      if (passive !== value) {
+        win.webContents.send("pets:passive", value);
+      }
+
       passive = value;
       syncMouse();
 

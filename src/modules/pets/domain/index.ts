@@ -4,6 +4,7 @@
 export { default as parseHome } from "./parseHome";
 export { default as createPet } from "./createPet";
 export { default as adoptedPets } from "./adoptedPets";
+export { default as desktopRoster } from "./desktopRoster";
 export { default as settleHome } from "./settleHome";
 export { default as hasRoaming } from "./hasRoaming";
 export { default as settlePet } from "./settlePet";

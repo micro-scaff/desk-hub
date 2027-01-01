@@ -1,3 +1,6 @@
+/**
+ * 维护 Markdown 正文、预览和图片插入状态。
+ */
 import {
   useRef,
   useState
@@ -89,7 +92,6 @@ export default function useMarkdown(initial: string, previewFirst: boolean, disa
   }
 
   const images = useMarkdownImages({
-    textareaRef,
     disabled,
     onInsert: insert
   });

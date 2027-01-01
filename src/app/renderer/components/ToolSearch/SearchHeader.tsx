@@ -1,5 +1,5 @@
 /**
- * 组合工具搜索框、窗口内快捷键提示和关闭按钮。
+ * 组合工具搜索框、清空和关闭按钮。
  */
 import {
   Search,
@@ -11,23 +11,21 @@ import t from "@/i18";
 import styles from "./ToolSearch.module.css";
 
 interface IProps {
-  shortcut: string;
   query: string;
   setQuery: (value: string) => void;
   close: () => void;
 }
 
 /**
- * 展示工具搜索框，并在没有关键词时提示唤起快捷键。
+ * 展示工具搜索框，有关键词时允许清空。
  * @param props 搜索栏状态和操作。
- * @param props.shortcut 唤起工具搜索的快捷键文案。
  * @param props.query 当前搜索词。
  * @param props.setQuery 更新搜索词的回调。
  * @param props.close 关闭搜索弹窗的回调。
  * @returns 弹窗顶部的搜索栏。
  */
 export default function SearchHeader({
-  shortcut, query, setQuery, close
+  query, setQuery, close
 }: IProps): React.JSX.Element {
   return (
     <header className={styles.header}>
@@ -52,7 +50,7 @@ export default function SearchHeader({
             return setQuery(event.target.value);
           }} />
 
-        {query ? (
+        {query && (
           <button
             title={t("common:clearSearch")}
             aria-label={t("common:clearSearch")}
@@ -63,15 +61,11 @@ export default function SearchHeader({
               size={15}
               aria-hidden />
           </button>
-        ) : (
-          <kbd>
-            {shortcut}
-          </kbd>
         )}
       </div>
 
       <button
-        title={t("common:closeEsc")}
+        title={t("common:close")}
         aria-label={t("common:closeAllTools")}
         onClick={close}>
         <X

@@ -27,6 +27,7 @@ interface IOptions {
   hideMainWindow?: boolean;
   detectWindows?: boolean;
   getPetWindow?: () => BrowserWindow | undefined;
+  getOverlays?: () => BrowserWindow[];
   onHide?: () => void;
   overlayHidden?: boolean;
   tray: boolean;
@@ -52,13 +53,20 @@ function refreshDelay(main: BrowserWindow, twoFrames: boolean): number {
   return twoFrames ? Math.max(34, frame * 2) : frame;
 }
 
-async function readDesktop({
-  signal, scroll, mark, main, hideMainWindow, detectWindows, getPetWindow
-}: IOptions): Promise<IScreenImage[]> {
+/**
+ * 通过 Electron 采集普通或滚动截图，首帧无需等待自动选窗。
+ * @param options 本轮截图的取屏及窗口配置。
+ * @returns 通过权限检查的各屏画面。
+ */
+async function readDesktop(options: IOptions): Promise<IScreenImage[]> {
+  const {
+    signal, scroll, mark, main, hideMainWindow, detectWindows, getPetWindow
+  } = options;
+
   mark?.("electron");
   const screens = await withWindows(detectWindows, hideMainWindow ? [
     main
-  ] : [], signal, readScreens(signal, undefined, !scroll), getPetWindow);
+  ] : [], signal, readScreens(signal, undefined, !scroll), getPetWindow, options);
 
   signal.throwIfAborted();
 
@@ -147,6 +155,9 @@ export default async function takeScreens(options: IOptions): Promise<IScreenIma
   const binding = scroll ? undefined : loadMacCapture();
 
   if ((tray || overlayHidden) && (binding || !hide)) {
+    if (binding && !hide && overlayHidden && !tray) {
+      macScreens.prepareDisplays(binding, signal);
+    }
 
     // 需要实际隐藏主窗时，托盘和桌宠可以同主窗一起等待。
     await delay(tray ? 140 : refreshDelay(main, mac), undefined, {
@@ -160,7 +171,7 @@ export default async function takeScreens(options: IOptions): Promise<IScreenIma
       main
     ] : [];
 
-    const images = await withWindows(options.detectWindows, exclude, signal, macScreens(binding, signal, exclude), options.getPetWindow);
+    const images = await withWindows(options.detectWindows, exclude, signal, macScreens(binding, signal, exclude), options.getPetWindow, options);
 
     signal.throwIfAborted();
 

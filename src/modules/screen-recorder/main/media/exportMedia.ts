@@ -1,3 +1,6 @@
+/**
+ * 按录制目录的时间名称建议导出路径，并保护原始媒体轨道。
+ */
 import {
   dialog
 } from "electron";
@@ -53,7 +56,7 @@ async function target(path: string): Promise<string> {
 }
 
 /**
- * 用户指定目标后在同一目录编码，完整写入且目标未变才替换。
+ * 以创建录制时确定的文件名和同秒序号建议导出位置，用户确认后编码并安全写入。
  * @param main 发起导出的主窗口。
  * @param store 本地录制索引。
  * @param id 录制标识。
@@ -90,7 +93,7 @@ export default async function exportMedia(main: BrowserWindow, store: ReturnType
     canceled, filePath
   } = await dialog.showSaveDialog(main, {
     title: "导出录制",
-    defaultPath: join(parent, suggestedFileName(`${record.name}.${ext}`, true)),
+    defaultPath: join(parent, suggestedFileName(`${record.fileStem}.${ext}`, false)),
     filters: [
       {
         name: ext.toUpperCase(),

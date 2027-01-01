@@ -1,3 +1,6 @@
+/**
+ * 组合贴图标注工具栏、历史操作和画布。
+ */
 import {
   useRef
 } from "react";
@@ -20,7 +23,6 @@ import {
   imageBounds
 } from "@/shared/capture/utils/geometry";
 import CanvasStage from "@/shared/capture/components/Editor/CanvasStage";
-import navigateAnnotationBar from "@/shared/capture/components/Toolbar/navigateAnnotationBar";
 import toolbarStyles from "@/shared/capture/components/Toolbar/Toolbar.module.css";
 import InkPanel from "@/shared/capture/components/ToolPicker/InkPanel";
 import ToolPicker from "@/shared/capture/components/ToolPicker/ToolPicker";
@@ -68,8 +70,6 @@ export default function PinEditor({
   } = usePinEditor({
     canvas: canvasRef,
     revision,
-    undo,
-    redo,
     changed: marks.length > 0,
     pending: Boolean(tools.polyline.line),
     close: cancel,
@@ -94,8 +94,7 @@ export default function PinEditor({
           <div
             className={toolbarStyles.row}
             role="toolbar"
-            aria-label={t("screenshot:annotationTools")}
-            onKeyDown={navigateAnnotationBar}>
+            aria-label={t("screenshot:annotationTools")}>
             <ToolPicker
               {...tools}
               floating={false}

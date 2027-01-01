@@ -1,3 +1,6 @@
+/**
+ * 展示画布、选区和缩放状态并提供恢复原图选区按钮。
+ */
 import type {
   JSX
 } from "react";
@@ -74,8 +77,6 @@ export default function CanvasStatus({
 
   const cropped = selection && (selection.width !== bounds.width || selection.height !== bounds.height);
 
-  const shortcut = window.deskHub.mac ? "⌘ A" : "Ctrl + A";
-
   return (
     <footer className={styles.status}>
       <div className={styles.metadata}>
@@ -99,9 +100,7 @@ export default function CanvasStatus({
         {cropped && (
           <button
             className={styles.restore}
-            title={tool === "select" ? t("common:restoreOriginalSelection", {
-              value1: shortcut
-            }) : t("common:restoreOriginalSelection2")}
+            title={t("common:restoreOriginalSelection2")}
             onClick={() => {
               select(bounds);
             }}>

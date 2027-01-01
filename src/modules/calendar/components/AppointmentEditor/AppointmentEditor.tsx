@@ -1,3 +1,6 @@
+/**
+ * 组织日程编辑表单和删除确认界面。
+ */
 import {
   useState
 } from "react";
@@ -17,7 +20,6 @@ import {
   titleLimit
 } from "../../utils";
 import DiscardChanges from "./DiscardChanges";
-import useEditorKeys from "./useEditorKeys";
 import styles from "./AppointmentEditor.module.css";
 
 /**
@@ -80,8 +82,6 @@ export default function AppointmentEditor(props: IEditorProps): ReactElement {
     }
   }
 
-  const ref = useEditorKeys(busy, deleting, leave);
-
   async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();
 
@@ -108,7 +108,6 @@ export default function AppointmentEditor(props: IEditorProps): ReactElement {
     <form
       className={styles.editor}
       data-delete={deleting}
-      ref={ref}
       aria-labelledby="appointment-title"
       onSubmit={submit}>
       <h2 id="appointment-title">
@@ -162,11 +161,9 @@ export default function AppointmentEditor(props: IEditorProps): ReactElement {
           cancel={cancel} />
       ) : (
         <footer>
-          {!deleting && (
+          {!deleting && markdown.images.busy && (
             <span>
-              {markdown.images.busy ? t("calendar:savingImage") : t("calendar:sToSave", {
-                value1: (window.deskHub.mac ? "⌘" : "Ctrl")
-              })}
+              {t("calendar:savingImage")}
             </span>
           )}
 
@@ -174,7 +171,6 @@ export default function AppointmentEditor(props: IEditorProps): ReactElement {
             type="button"
             className="btn"
             autoFocus={deleting}
-            title={t("calendar:cancelEsc")}
             onClick={leave}
             disabled={busy}>
             {t("calendar:cancel")}

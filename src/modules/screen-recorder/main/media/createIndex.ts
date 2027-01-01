@@ -1,10 +1,13 @@
+/**
+ * 通过私有录制编号管理索引，读取素材时校验时间目录的身份。
+ */
 import {
   lstat,
   readFile
 } from "node:fs/promises";
 import {
-  join,
-  dirname
+  isAbsolute,
+  join
 } from "node:path";
 
 import saveExport from "@/platform/files/saveExport";
@@ -15,6 +18,9 @@ import type {
 } from "../../types";
 import trackPath from "./trackPath";
 import finalize from "./finalize";
+import folderKey from "./folderKey";
+import recordingFolder from "./recordingFolder";
+import recordingId from "./recordingId";
 import type TEntry from "./TEntry";
 
 interface IIndex {
@@ -54,8 +60,15 @@ export default function createIndex(root: string, active: Map<string, TEntry>): 
     return result;
   }
 
+  /**
+   * 只接受内部生成的 UUID，避免文件夹名或外部路径进入私有索引。
+   * @param id 录制编号。
+   * @returns 索引文件的绝对路径。
+   */
   const index = (id: string): string => {
-    trackPath(root, id, "video");
+    if (!isAbsolute(root) || !recordingId(id)) {
+      throw new Error("无效的录制编号。");
+    }
 
     return join(root, `${id}.json`);
   };
@@ -64,24 +77,33 @@ export default function createIndex(root: string, active: Map<string, TEntry>): 
     return saveExport(index(entry.id), Buffer.from(JSON.stringify(entry)));
   };
 
+  /**
+   * 校验索引中的目录名及目录标识，拒绝读取已被替换的同名目录。
+   * @param id 录制编号。
+   * @returns 当前录制的私有索引。
+   */
   const read = async (id: string): Promise<TEntry> => {
     const data = JSON.parse(await readFile(index(id), "utf8")) as TEntry;
 
-    const folder = dirname(trackPath(data.directory, id, "video"));
+    const folder = recordingFolder(data.directory, data.fileStem);
 
-    const stat = await lstat(folder);
-
-    if (data.id !== id || !stat.isDirectory()) {
+    if (data.id !== id || !folder || !data.folderKey || data.folderKey !== await folderKey(folder)) {
       throw new Error("录制目录已移动。");
     }
 
     return data;
   };
 
+  /**
+   * 使用录制时写入索引的目录名解析媒体，不依赖当前时区。
+   * @param id 录制编号。
+   * @param track 需要读取的轨道。
+   * @returns 已确认存在的媒体路径及录音模式。
+   */
   const file: IIndex["file"] = async (id, track) => {
     const entry = await read(id);
 
-    const path = trackPath(entry.directory, id, track);
+    const path = trackPath(entry.directory, entry.fileStem, track);
 
     const stat = await lstat(path);
 

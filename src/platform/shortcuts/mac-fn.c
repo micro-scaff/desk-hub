@@ -1,5 +1,5 @@
 /**
- * 为 Electron 注册 macOS 的 Fn 组合热键，仅在录制或命中时读取按键状态。
+ * 为 Electron 注册 macOS 的 Fn 组合热键，仅在录制或命中时读取按键状态，按需诊断分发耗时。
  */
 #define NAPI_VERSION 8
 #include <node_api.h>
@@ -7,6 +7,7 @@
 #include <ApplicationServices/ApplicationServices.h>
 #include <stdbool.h>
 #include <string.h>
+#include "mac-fn-timing.h"
 
 typedef struct {
     EventHotKeyRef ref;
@@ -72,8 +73,16 @@ static OSStatus pressed(EventHandlerCallRef call, EventRef event, void *context)
     }
     for (int i = 0; i < 2; i++) {
         if (slots[i].ref && slots[i].id == hotkey.id) {
-            if (slots[i].code == kVK_F1 && !physicalFnDown()) return eventNotHandledErr;
-            napi_call_threadsafe_function(slots[i].notify, NULL, napi_tsfn_nonblocking);
+            EventTime handled = timingEnabled ? GetCurrentEventTime() : 0;
+            if (slots[i].code == kVK_F1 && !physicalFnDown()) {
+                if (timingEnabled) reportSkipped(true, handled);
+                return eventNotHandledErr;
+            }
+            if (timingEnabled) {
+                enqueueTimed(slots[i].notify, event, handled);
+            } else {
+                napi_call_threadsafe_function(slots[i].notify, NULL, napi_tsfn_nonblocking);
+            }
             return noErr;
         }
     }
@@ -126,7 +135,7 @@ static napi_value bindKey(napi_env env, napi_callback_info info) {
     napi_create_string_utf8(env, "DeskHub Fn", NAPI_AUTO_LENGTH, &name);
     napi_threadsafe_function notify;
     if (napi_create_threadsafe_function(env, args[1], NULL, name, 1, 1, NULL, NULL,
-                                        NULL, NULL, &notify) != napi_ok) {
+                                        NULL, timingEnabled ? deliverTimed : NULL, &notify) != napi_ok) {
         UnregisterEventHotKey(ref);
         return result;
     }
@@ -171,7 +180,14 @@ static void cleanup(void *unused) {
     handler = NULL;
 }
 
+/**
+ * 初始化可选计时开关并安装热键接口和退出清理钩子。
+ * @param env Node 原生模块环境。
+ * @param exports 当前模块的导出对象。
+ * @returns 已安装热键接口的模块对象。
+ */
 NAPI_MODULE_INIT() {
+    initShortcutTiming();
     napi_property_descriptor api[] = {
         {"register", NULL, bindKey, NULL, NULL, NULL, napi_default, NULL},
         {"unregister", NULL, unbindKey, NULL, NULL, NULL, napi_default, NULL},

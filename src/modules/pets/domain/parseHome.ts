@@ -7,7 +7,10 @@ import type {
   IPet,
   IPetHome
 } from "../types";
+import frequencies from "../interaction/memory/frequencies";
+import validMemory from "../interaction/memory/validMemory";
 import createPet from "./createPet";
+import desktopRoster from "./desktopRoster";
 import parseUsage from "./parseUsage";
 import petStats from "./petStats";
 import petRules from "./petRules";
@@ -54,7 +57,7 @@ function validPet(input: unknown): input is IPet {
  * 解析宠物存档，缺失文件时使用独立的新档案，格式异常时中止以保护原数据。
  * @param input 读取的本地数据，文件不存在时为 null。
  * @param now 当前时间戳，单位为毫秒。
- * @returns 结算到当前时间的已领养宠物档案。
+ * @returns 已结算自然消耗并按桌面名额恢复漫游的宠物档案。
  */
 export default function parseHome(input: unknown, now: number): IPetHome {
   if (input === null) {
@@ -69,7 +72,8 @@ export default function parseHome(input: unknown, now: number): IPetHome {
 
   const home = input as IPetHome;
 
-  if (!home || typeof home !== "object" || Array.isArray(home)) {
+  if (!home || typeof home !== "object" || Array.isArray(home)
+    || (home.frequency !== undefined && !frequencies.includes(home.frequency))) {
     throw new Error("宠物数据格式有误，请检查本地存档。");
   }
 
@@ -112,12 +116,12 @@ export default function parseHome(input: unknown, now: number): IPetHome {
       continue;
     }
 
-    if (!validPet(pet)) {
+    if (!validPet(pet) || !validMemory(kind, pet.memory)) {
       throw new Error("宠物数据格式有误，请检查本地存档。");
     }
 
     result[kind] = migrate(pet);
   }
 
-  return result;
+  return desktopRoster(result).home;
 }

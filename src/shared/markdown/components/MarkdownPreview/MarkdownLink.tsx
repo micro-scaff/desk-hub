@@ -1,3 +1,6 @@
+/**
+ * 展示 Markdown 链接及打开前的确认操作。
+ */
 import {
   useRef,
   useState
@@ -55,15 +58,6 @@ export default function MarkdownLink({
         if (!event.currentTarget.contains(event.relatedTarget)) {
           setVisible(false);
         }
-      }}
-      onKeyDown={event => {
-        if (!(visible && event.key === "Escape")) {
-          return;
-        }
-
-        event.preventDefault();
-        event.stopPropagation();
-        close();
       }}>
       <button
         className={styles.link}

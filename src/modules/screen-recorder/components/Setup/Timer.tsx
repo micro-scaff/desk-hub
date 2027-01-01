@@ -1,3 +1,6 @@
+/**
+ * 展示录屏时间设置和控制条恢复说明。
+ */
 import {
   Select
 } from "@/shared/components";
@@ -17,8 +20,6 @@ export default function Timer(props:IControls): React.JSX.Element {
   const {
     value: v, change, check
   } = props;
-
-  const modifier = window.deskHub.mac ? "⌘ ⇧ " : "Ctrl+Shift+";
 
   return (
     <>
@@ -85,49 +86,9 @@ export default function Timer(props:IControls): React.JSX.Element {
         {message("warning")}
       </small>
 
-      <div className={styles.shortcuts}>
-        <strong>
-          {message("keepShortcuts")}
-        </strong>
-
-        {[
-          [
-            "pause",
-            "P"
-          ],
-          [
-            "stop",
-            "R"
-          ],
-          [
-            "restore",
-            "H"
-          ],
-          [
-            "mic",
-            "M"
-          ],
-          [
-            "draw",
-            "D"
-          ]
-        ].map(([
-          name,
-          key
-        ]) => {
-          return (
-            <small key={key}>
-              {message(name)}
-
-              <kbd>
-                {modifier}
-                {key}
-              </kbd>
-            </small>
-          );
-        })}
-      </div>
+      <small>
+        {message("restoreHint")}
+      </small>
     </>
-
   );
 }

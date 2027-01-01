@@ -1,163 +1,19 @@
-// ScreenCaptureKit 单次取屏。只按本进程窗口编号过滤，保留贴图、便签和其他应用。
+/**
+ * 对接 ScreenCaptureKit 单次取屏与 Node 异步任务，保留贴图、便签和其他应用。
+ */
 #define NAPI_VERSION 8
 #include <node_api.h>
 #include <unistd.h>
 #import <Foundation/Foundation.h>
 #import <ScreenCaptureKit/ScreenCaptureKit.h>
+#import "macFrames.h"
 
-@interface DHScreenFrame : NSObject {
-@public
-    uint32_t displayID, width, height;
-    uint8_t *bytes;
-    id pixels;
-}
-@end
-@implementation DHScreenFrame
-@end
-
-@interface DHScreenRequest : NSObject {
-@public
-    NSMutableSet<NSNumber *> *excluded;
-    NSMutableArray<DHScreenFrame *> *frames;
-    NSUInteger generation;
-    NSArray *displays;
-    napi_async_work work;
-    napi_deferred deferred;
-    napi_ref buffers;
-    BOOL success;
-}
-@end
-@implementation DHScreenRequest
-@end
-
-// 只复用最近一次枚举的显示器对象，不保留 SCShareableContent、窗口、滤镜或像素。
-static NSArray *recentDisplays;
-static NSTimeInterval validUntil;
-static NSUInteger generation;
-
-static napi_value invalidateDisplays(napi_env env, napi_callback_info info) {
-    (void)env;
-    (void)info;
-    @synchronized([DHScreenRequest class]) {
-        recentDisplays = nil;
-        generation++;
-    }
-    return NULL;
-}
-
-static SCShareableContent *contentForCapture(dispatch_time_t deadline) API_AVAILABLE(macos(14.0)) {
-    dispatch_semaphore_t ready = dispatch_semaphore_create(0);
-    __block SCShareableContent *result = nil;
-    void (^receive)(SCShareableContent *, NSError *) = ^(SCShareableContent *content, NSError *error) {
-        if (!error) result = content;
-        dispatch_semaphore_signal(ready);
-    };
-#if DESKHUB_CAPTURE_SELF_TEST
-    if (@available(macOS 14.4, *)) {
-        [SCShareableContent getCurrentProcessShareableContentWithCompletionHandler:receive];
-    } else {
-        return nil;
-    }
-#else
-    [SCShareableContent getShareableContentExcludingDesktopWindows:YES onScreenWindowsOnly:YES
-                                               completionHandler:receive];
-#endif
-    return dispatch_semaphore_wait(ready, deadline) == 0 ? result : nil;
-}
-
-// 采集回调只保留系统像素缓冲。即使已超时，晚到的回调也不会碰 JS 的内存。
-static BOOL copyPixels(DHScreenFrame *frame) {
-    CVPixelBufferRef buffer = (__bridge CVPixelBufferRef)frame->pixels;
-    size_t row = (size_t)frame->width * 4;
-    if (!buffer || CVPixelBufferGetWidth(buffer) != frame->width ||
-        CVPixelBufferGetHeight(buffer) != frame->height || CVPixelBufferIsPlanar(buffer) ||
-        CVPixelBufferGetPixelFormatType(buffer) != kCVPixelFormatType_32BGRA ||
-        CVPixelBufferLockBaseAddress(buffer, kCVPixelBufferLock_ReadOnly) != kCVReturnSuccess) return NO;
-    const uint8_t *source = CVPixelBufferGetBaseAddress(buffer);
-    size_t stride = CVPixelBufferGetBytesPerRow(buffer);
-    BOOL valid = source && stride >= row;
-    if (valid && stride == row) {
-        memcpy(frame->bytes, source, row * frame->height);
-    } else if (valid) {
-        for (size_t y = 0; y < frame->height; y++) {
-            memcpy(frame->bytes + y * row, source + y * stride, row);
-        }
-    }
-    CVPixelBufferUnlockBaseAddress(buffer, kCVPixelBufferLock_ReadOnly);
-    return valid;
-}
-
-static BOOL collect(DHScreenRequest *job) API_AVAILABLE(macos(14.0)) {
-    // 枚举及各屏采集共用一次预算，原生接口停滞时尽早交给 Electron。
-    dispatch_time_t deadline = dispatch_time(DISPATCH_TIME_NOW, 600 * NSEC_PER_MSEC);
-    SCShareableContent *content = job->displays ? nil : contentForCapture(deadline);
-    NSArray<SCDisplay *> *displays = job->displays ?: content.displays;
-    if (!displays.count) return NO;
-    NSMutableArray<SCWindow *> *excluded = [NSMutableArray array];
-#if DESKHUB_CAPTURE_SELF_TEST
-    NSMutableArray<SCWindow *> *included = [NSMutableArray array];
-    NSArray<SCWindow *> *windows = content.windows;
-#else
-    NSArray<SCWindow *> *windows = job->excluded.count ? content.windows : nil;
-#endif
-    for (SCWindow *window in windows) {
-        if (!window.isOnScreen || window.owningApplication.processID != getpid()) continue;
-        if ([job->excluded containsObject:@(window.windowID)]) {
-            [excluded addObject:window];
-        }
-#if DESKHUB_CAPTURE_SELF_TEST
-        else [included addObject:window];
-#endif
-    }
-    if (excluded.count != job->excluded.count) return NO;
-
-    dispatch_group_t group = dispatch_group_create();
-    for (DHScreenFrame *frame in job->frames) {
-        SCDisplay *display = nil;
-        for (SCDisplay *candidate in displays) {
-            if (candidate.displayID == frame->displayID) {
-                display = candidate;
-                break;
-            }
-        }
-        if (!display) return NO;
-#if DESKHUB_CAPTURE_SELF_TEST
-        if (!included.count) return NO;
-        SCContentFilter *filter = [[SCContentFilter alloc] initWithDisplay:display includingWindows:included];
-#else
-        SCContentFilter *filter = [[SCContentFilter alloc] initWithDisplay:display excludingWindows:excluded];
-#endif
-        SCStreamConfiguration *config = [SCStreamConfiguration new];
-        config.width = frame->width;
-        config.height = frame->height;
-        config.showsCursor = NO;
-        config.captureResolution = SCCaptureResolutionBest;
-        config.pixelFormat = kCVPixelFormatType_32BGRA;
-        config.colorSpaceName = kCGColorSpaceSRGB;
-        dispatch_group_enter(group);
-        [SCScreenshotManager captureSampleBufferWithFilter:filter configuration:config
-                                        completionHandler:^(CMSampleBufferRef sample, NSError *error) {
-            if (sample && !error) frame->pixels = (__bridge id)CMSampleBufferGetImageBuffer(sample);
-            dispatch_group_leave(group);
-        }];
-    }
-    if (dispatch_group_wait(group, deadline)) return NO;
-    for (DHScreenFrame *frame in job->frames) {
-        if (!copyPixels(frame)) return NO;
-        frame->pixels = nil;
-    }
-    if (content) {
-        @synchronized([DHScreenRequest class]) {
-            // 热插拔或唤醒前提交的旧请求不能再填充缓存。命中时不延长有效期。
-            if (job->generation == generation) {
-                recentDisplays = [displays copy];
-                validUntil = NSProcessInfo.processInfo.systemUptime + 10;
-            }
-        }
-    }
-    return YES;
-}
-
+/**
+ * 在工作线程枚举并采集，不在 JS 线程等待系统返回像素。
+ * @param env 当前 Node 环境。
+ * @param data 当前取屏任务的指针。
+ * @returns 无返回值。
+ */
 static void execute(napi_env env, void *data) {
     (void)env;
     @autoreleasepool {
@@ -166,10 +22,21 @@ static void execute(napi_env env, void *data) {
     }
 }
 
+/**
+ * 返回通过检查的图像，仅当布局未失效时才允许本轮更新显示器缓存。
+ * @param env 当前 Node 环境。
+ * @param status 异步任务执行状态。
+ * @param data 当前取屏任务的指针。
+ * @returns 无返回值。
+ */
 static void complete(napi_env env, napi_status status, void *data) {
     DHScreenRequest *job = (__bridge_transfer DHScreenRequest *)data;
-    @synchronized([DHScreenRequest class]) {
-        if (job->generation != generation) job->success = NO;
+    @synchronized([DHDisplayLookup class]) {
+        if (job->generation != generation) {
+            job->success = NO;
+        } else if (status == napi_ok && job->success) {
+            recentDisplays = job->displays;
+        }
     }
     napi_value result;
     if (status != napi_ok || !job->success || napi_get_reference_value(env, job->buffers, &result)) {
@@ -180,6 +47,13 @@ static void complete(napi_env env, napi_status status, void *data) {
     if (job->work) napi_delete_async_work(env, job->work);
 }
 
+/**
+ * 读取严格的正整数参数。
+ * @param env 当前 Node 环境。
+ * @param value 待检查的 JS 数值。
+ * @param out 有效时写入的整数指针。
+ * @returns 是否为 32 位无符号正整数。
+ */
 static BOOL positive(napi_env env, napi_value value, uint32_t *out) {
     double n;
     if (napi_get_value_double(env, value, &n) || !(n >= 1 && n <= UINT32_MAX) || (uint32_t)n != n) return NO;
@@ -187,25 +61,45 @@ static BOOL positive(napi_env env, napi_value value, uint32_t *out) {
     return YES;
 }
 
+/**
+ * 读取显示器参数对象中的正整数字段。
+ * @param env 当前 Node 环境。
+ * @param obj 参数对象。
+ * @param key 字段名。
+ * @param out 接收字段值的指针。
+ * @returns 字段存在且为合法正整数时返回 true。
+ */
 static BOOL field(napi_env env, napi_value obj, const char *key, uint32_t *out) {
     napi_value value;
     return !napi_get_named_property(env, obj, key, &value) && positive(env, value, out);
 }
 
+/**
+ * 校验目标屏幕、分配缓冲区并异步提交单次取屏。
+ * @param env 当前 Node 环境。
+ * @param info 排除的窗口编号、显示器尺寸和可选的预枚举句柄。
+ * @returns 采集结果的 Promise，参数无效时返回 undefined。
+ */
 static napi_value capture(napi_env env, napi_callback_info info) {
-    size_t argc = 2;
-    napi_value args[2], value, buffers, name, promise;
+    size_t argc = 3;
+    napi_value args[3], value, buffers, name, promise;
     uint32_t count, displays;
-    if (napi_get_cb_info(env, info, &argc, args, NULL, NULL) || argc != 2 ||
+    if (napi_get_cb_info(env, info, &argc, args, NULL, NULL) || argc < 2 ||
         napi_get_array_length(env, args[0], &count) || napi_get_array_length(env, args[1], &displays) ||
         !displays || displays > 64 || count > 256 || napi_create_array_with_length(env, displays, &buffers)) return NULL;
 
     DHScreenRequest *job = [DHScreenRequest new];
-    @synchronized([DHScreenRequest class]) {
+    @synchronized([DHDisplayLookup class]) {
         job->generation = generation;
 #if !DESKHUB_CAPTURE_SELF_TEST
-        // 排除主窗或刷新浮层时必须重新枚举窗口。自测也总是重新校验本进程窗口。
-        if (!count && NSProcessInfo.processInfo.systemUptime < validUntil) job->displays = recentDisplays;
+        // 只有普通首帧不需要校验排除列表。所有路径仍按当前显示器编号逐屏核对。
+        if (!count) {
+            job->displays = recentDisplays;
+            if (!job->displays && argc == 3) {
+                DHDisplayLookup *lookup = unwrapLookup(env, args[2]);
+                if (lookup && lookup->generation == generation) job->lookup = lookup;
+            }
+        }
 #endif
     }
     job->excluded = [NSMutableSet set];
@@ -237,11 +131,16 @@ static napi_value capture(napi_env env, napi_callback_info info) {
     return promise;
 }
 
+/**
+ * 注册单次取屏、只读元数据准备及失效通知接口。
+ * @returns 当前原生模块的公开接口。
+ */
 NAPI_MODULE_INIT() {
     napi_property_descriptor api[] = {
+        {"prepareDisplays", NULL, prepareDisplays, NULL, NULL, NULL, napi_default, NULL},
         {"capture", NULL, capture, NULL, NULL, NULL, napi_default, NULL},
         {"invalidateDisplays", NULL, invalidateDisplays, NULL, NULL, NULL, napi_default, NULL}
     };
-    napi_define_properties(env, exports, 2, api);
+    napi_define_properties(env, exports, sizeof(api) / sizeof(*api), api);
     return exports;
 }

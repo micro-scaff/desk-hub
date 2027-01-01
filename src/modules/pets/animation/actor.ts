@@ -1,7 +1,9 @@
+/** 协调骨架姿态、互动表情及动作过渡。 */
 import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
 
 import catalog from "../species/catalog";
 import models from "../model/models";
+import express from "./express";
 import placeFeet from "./placeFeet";
 import transition from "./transition";
 
@@ -65,7 +67,7 @@ export default function actor(): IActor {
 
       // 悬停时宿主会暂发待机，路线和动作都应停在当前迈步位置。
       if (same && input.paused && !input.reduced && previous && !previous.reduced
-        && input.stage === previous.stage && input.petting === previous.petting
+        && input.gesture === previous.gesture && input.stage === previous.stage && input.petting === previous.petting
         && (input.pose === previous.pose || (input.pose === "idle" && previous.pose === "run" && input.gait === previous.gait))) {
         return frame;
       }
@@ -76,7 +78,7 @@ export default function actor(): IActor {
 
       const reset = !same || still;
 
-      if (reset || previous?.pose !== input.pose) {
+      if (reset || previous?.pose !== input.pose || previous?.gesture !== input.gesture) {
         before = frame;
         progress = reset ? 1 : 0;
         time = 0;
@@ -125,6 +127,7 @@ export default function actor(): IActor {
         current.ParamAngleZ += (input.pose === "idle" ? 5 : 2) * Math.sin(time * 5.6) * touch;
       }
 
+      express(input, current, time);
       current.ParamHeadScale -= 0.035 * input.stage;
 
       // 小蛇需要先舒展盘起的身体，停下时再缓慢收尾。

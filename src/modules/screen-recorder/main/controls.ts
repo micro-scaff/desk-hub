@@ -1,9 +1,8 @@
 /**
- * 管理录屏悬浮窗口、标注和录制期间的全局快捷键。
+ * 管理录屏悬浮控制条和标注窗口，转发按钮发出的录制命令。
  */
 import {
   BrowserWindow,
-  globalShortcut,
   screen
 } from "electron";
 import type {
@@ -26,7 +25,7 @@ interface IHost {
 }
 
 /**
- * 按需创建悬浮控制条与选区标注层，录制结束后注销本次快捷键。
+ * 按需创建悬浮控制条与选区标注层，录制结束后销毁临时窗口。
  * @param main 主窗口。
  * @param host 应用提供的窗口隔离和装载方法。
  * @param bounds 查询当前录制区域的桌面坐标。
@@ -42,8 +41,6 @@ stop: ()=>void;} {
   let layer: BrowserWindow | undefined;
 
   let marks:IMark[] = [];
-
-  const shortcuts:string[] = [];
 
   /**
    * 打开选区或标注窗口，仅转发当前标注窗口的绘制事件。
@@ -89,6 +86,11 @@ stop: ()=>void;} {
     });
   }
 
+  /**
+   * 处理窗口命令，将录制操作交给主窗口。
+   * @param name 主窗口或悬浮控制条发出的命令。
+   * @returns {void} 无返回值。
+   */
   function action(name:TAction):void {
     switch (name) {
       case "draw": {
@@ -120,6 +122,10 @@ stop: ()=>void;} {
     }
   }
 
+  /**
+   * 在指针所在屏幕创建悬浮控制条。
+   * @returns {void} 无返回值。
+   */
   function open():void {
     const {
       workArea
@@ -155,41 +161,26 @@ stop: ()=>void;} {
 
   return {
     overlay,
+
+    /**
+     * 开始接收录制命令，隐藏启动时仍可从录屏页显示控制条。
+     * @param hidden 是否在开始时隐藏悬浮控制条。
+     * @returns {void} 无返回值。
+     */
     start(hidden:boolean) {
       running = true;
-      const commands:Record<string, TAction> = {
-        P: "pause",
-        R: "stop",
-        H: "restore",
-        D: "draw",
-        M: "mic"
-      };
 
-      for(const [
-        key,
-        name
-      ] of Object.entries(commands)) {
-        const shortcut = `CommandOrControl+Shift+${ key}`;
-
-        if(globalShortcut.register(shortcut, () => {
-          action(name);
-        })) {
-          shortcuts.push(shortcut);
-        }
-      }
-
-      if(!hidden || shortcuts.length !== Object.keys(commands).length) {
+      if(!hidden) {
         open();
       }
     },
+
+    /**
+     * 结束录制，清除这次录制使用的窗口和标注。
+     * @returns {void} 无返回值。
+     */
     stop() {
       running = false;
-
-      for(const key of shortcuts) {
-        globalShortcut.unregister(key);
-      }
-
-      shortcuts.length = 0;
       toolbar?.destroy();
       layer?.destroy();
       marks = [];

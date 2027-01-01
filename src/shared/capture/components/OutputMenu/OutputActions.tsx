@@ -1,3 +1,10 @@
+/**
+ * 提供截图的保存、复制、贴图和关闭按钮。
+ */
+import {
+  use
+} from "react";
+
 import {
   Check,
   Copy,
@@ -12,7 +19,9 @@ import {
 } from "lucide-react";
 
 import t from "@/i18";
+import formatShortcut from "@/shared/utils/formatShortcut";
 
+import SelectionKeysContext from "../../SelectionKeysContext";
 import type {
   TOutput
 } from "../../types";
@@ -38,7 +47,7 @@ export default function OutputActions(props: IProps): React.JSX.Element {
     overlay, disabled, canExtract, output, read, editStyle, confirmDraft
   } = props;
 
-  const command = window.deskHub.mac ? "⌘ " : "Ctrl + ";
+  const keys = use(SelectionKeysContext);
 
   return (
     <div
@@ -75,10 +84,7 @@ export default function OutputActions(props: IProps): React.JSX.Element {
 
       <button
         aria-label={t("common:pinToDesktop")}
-        title={t("common:pinToDesktopPOrF3", {
-          value1: command
-        })}
-        aria-keyshortcuts="Meta+P Control+P F3"
+        title={t("common:pinToDesktop")}
         disabled={disabled}
         onClick={() => {
           void output("pin");
@@ -119,7 +125,7 @@ export default function OutputActions(props: IProps): React.JSX.Element {
       </button>
 
       <button
-        title={t((window.deskHub.mac) ? "common:quickSaveS" : "common:quickSaveCtrlShiftS")}
+        title={t("common:quickSave")}
         aria-label={t("common:quickSave")}
         disabled={disabled}
         onClick={() => {
@@ -135,9 +141,7 @@ export default function OutputActions(props: IProps): React.JSX.Element {
       <button
         className={styles.save}
         aria-label={t("common:saveImage")}
-        title={t("common:saveImageS", {
-          value1: command
-        })}
+        title={t("common:saveImage")}
         disabled={disabled}
         onClick={() => {
           void output("save");
@@ -151,7 +155,7 @@ export default function OutputActions(props: IProps): React.JSX.Element {
 
       {overlay && (
         <button
-          title={t("common:cancelCaptureEsc")}
+          title={`${t("common:cancelCapture")} (${formatShortcut(keys.cancel, window.deskHub.mac)})`}
           aria-label={t("common:cancelCapture")}
           disabled={disabled}
           onClick={() => {
@@ -164,9 +168,7 @@ export default function OutputActions(props: IProps): React.JSX.Element {
       <button
         className={styles.copy}
         aria-label={t("common:copyImage")}
-        title={t("common:copyImageC", {
-          value1: command
-        })}
+        title={t("common:copyImage")}
         disabled={disabled}
         onClick={() => {
           void output("copy");

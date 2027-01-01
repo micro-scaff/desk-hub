@@ -1,0 +1,29 @@
+/* 绳身从宠物向手柄延伸，只有绳结接收拖动。 */
+.rope {
+  position: absolute;
+  border: 1px solid #783d1b;
+  border-radius: 6px;
+  box-shadow: 0 2px 4px #2f1a0b4d;
+  background: repeating-linear-gradient(60deg, #f9c887 0 5px, #bb7d45 5px 9px);
+  height: 10px;
+  transform-origin: 0 50%;
+}
+
+.grip {
+  display: grid;
+  position: absolute;
+  top: 36px;
+  border: 2px solid #fff2de;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px #44281348;
+  background: #ffce85;
+  width: 48px;
+  height: 48px;
+  cursor: grab;
+  color: #653213;
+  place-items: center;
+}
+
+.grip:active {
+  cursor: grabbing;
+}

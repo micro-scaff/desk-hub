@@ -1,3 +1,6 @@
+/**
+ * 组合主窗口和截图浮层的画板、标注状态与输出操作。
+ */
 import {
   useRef,
   useState
@@ -8,10 +11,8 @@ import {
 } from "@/shared/components";
 
 import EditorLayout from "./EditorLayout";
-import {
-  imageBounds
-} from "../../utils/geometry";
 import cancelContext from "./cancelContext";
+import useSelectionCancel from "../../hooks/useSelectionCancel";
 import type IEditorProps from "./IEditorProps";
 import OutputMenu from "../OutputMenu/OutputMenu";
 import useAnnotationTools from "../../hooks/useAnnotationTools";
@@ -81,18 +82,20 @@ export default function Editor(props: IEditorProps): React.JSX.Element {
     image,
     marks,
     selection,
-    undo,
-    redo,
-    selectAll: () => {
-      if (!image) {
-        return;
-      }
-
-      setSelection(imageBounds(image));
-      tools.setTool("select");
-    },
     onExtractText,
     setNotice
+  });
+
+  useSelectionCancel(overlay && !busy, () => {
+    if (tools.polyline.line) {
+      tools.polyline.finish(true);
+    } else if (tools.objects.length > 0) {
+      tools.choose([]);
+    } else if (tools.tool === "select") {
+      void output("backup");
+    } else {
+      tools.setTool("select");
+    }
   });
 
   const board = image

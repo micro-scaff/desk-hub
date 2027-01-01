@@ -2,20 +2,18 @@
  * 管理录制目录、分轨写入和历史记录。
  */
 import {
-  appendFile,
-  lstat,
   mkdir,
   readdir,
   rm,
   rmdir
 } from "node:fs/promises";
 import {
-  join,
-  dirname
+  join
 } from "node:path";
 
 import availableSpace from "./availableSpace";
 import beginEntry from "./beginEntry";
+import appendChunk from "./appendChunk";
 import type {
   TTrack,
   IMedia,
@@ -39,7 +37,7 @@ const tracks: TTrack[] = [
 ];
 
 /**
- * 按录制编号分目录保存媒体，元数据只记录用户确认的磁盘位置和编辑状态。
+ * 按录制时间分目录保存媒体，内部编号继续关联索引、播放地址和编辑草稿。
  * @param root 私有索引目录。
  * @param preferred 查询用户选择的存储位置。
  * @returns 录制存储、恢复、草稿与受限文件解析服务。
@@ -74,6 +72,14 @@ export default function recordingStore(root: string, preferred: () => Promise<st
         return entry.id;
       });
     },
+
+    /**
+     * 向已分配的录制目录按顺序写入分段。
+     * @param id 当前录制编号。
+     * @param track 轨道名称。
+     * @param bytes 编码分段内容。
+     * @returns 完成写入时结束。
+     */
     chunk(id, track, bytes) {
       return serialize(id, async () => {
         const entry = active.get(id);
@@ -82,21 +88,7 @@ export default function recordingStore(root: string, preferred: () => Promise<st
           throw new Error("录制任务或分段无效。");
         }
 
-        const path = trackPath(entry.directory, id, track);
-
-        const parent = await lstat(dirname(path));
-
-        const old = await lstat(path).catch(() => {
-          return undefined;
-        });
-
-        if (!parent.isDirectory() || (old && !old.isFile())) {
-          throw new Error("录制目录已改变。");
-        }
-
-        await appendFile(path, bytes, {
-          mode: 0o600
-        });
+        await appendChunk(entry, track, bytes);
       });
     },
     finish(id, duration, cues, systemVolume, micVolume) {
@@ -165,15 +157,21 @@ export default function recordingStore(root: string, preferred: () => Promise<st
         await save(entry);
       });
     },
+
+    /**
+     * 按索引清理该次录制的轨道，保留用户另存的文件。
+     * @param id 要删除的录制编号。
+     * @returns 轨道及私有索引清理完成后结束。
+     */
     remove(id) {
       return serialize(id, async () => {
         const {
-          directory
+          directory, fileStem
         } = await read(id);
 
         active.delete(id);
         await Promise.all(tracks.map(async track => {
-          const path = trackPath(directory, id, track);
+          const path = trackPath(directory, fileStem, track);
 
           await rm(path, {
             force: true
@@ -182,7 +180,7 @@ export default function recordingStore(root: string, preferred: () => Promise<st
             force: true
           });
         }));
-        await rmdir(join(directory, id)).catch(() => {
+        await rmdir(join(directory, fileStem)).catch(() => {
           return undefined;
         });
         await rm(index(id));

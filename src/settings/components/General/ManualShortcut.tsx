@@ -1,5 +1,5 @@
 /**
- * 手动编辑截图与刷新快捷键，提供当前平台的默认截图组合。
+ * 手动编辑截图快捷键，提供当前平台的默认截图组合。
  */
 import {
   useLayoutEffect,
@@ -27,7 +27,7 @@ import styles from "./ManualShortcut.module.css";
  */
 export default function ManualShortcut(props: IProps): React.JSX.Element {
   const {
-    label, refresh, validate, value, change, saved, busy, save, close
+    label, local, validate, value, change, saved, busy, save, close
   } = props;
 
   const ref = useRef<HTMLDivElement>(null);
@@ -36,14 +36,14 @@ export default function ManualShortcut(props: IProps): React.JSX.Element {
     mac
   } = window.deskHub;
 
-  const preset = refresh ? undefined : defaultSettings(mac).shortcut;
+  const preset = local ? undefined : defaultSettings(mac).shortcut;
 
   const labelParams = {
     value1: label
   };
 
   const modifiers = shortcutModifiers(mac).filter(item => {
-    return !refresh || item !== "Fn";
+    return !local || item !== "Fn";
   });
 
   const parts = value.split("+");
@@ -56,7 +56,7 @@ export default function ManualShortcut(props: IProps): React.JSX.Element {
 
   const error = validate(value);
 
-  const warning = !refresh && needsConfirmation(value);
+  const warning = !local && needsConfirmation(value);
 
   useLayoutEffect(() => {
     ref.current?.focus({
@@ -138,6 +138,7 @@ export default function ManualShortcut(props: IProps): React.JSX.Element {
           </span>
 
           <ShortcutOptions
+            local={local}
             label={t("common:primaryKey2", labelParams)}
             current={key}
             modifiers={parts.slice(0, -1)}

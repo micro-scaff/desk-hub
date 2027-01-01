@@ -1,5 +1,7 @@
+/**
+ * 统一管理截图会话，确保当次显示后即可为下一次准备空白页面。
+ */
 import {
-  app,
   screen
 } from "electron";
 
@@ -9,7 +11,7 @@ import type ICaptureHost from "./ICaptureHost";
 import type ICaptureService from "./ICaptureService";
 import config from "./output/config";
 import saveCaptured from "./output/saveCaptured";
-import overlayPool from "./overlayPool";
+import captureWindows from "./captureWindows";
 import registerActions from "./registerActions";
 import capturePlan from "./screens/capturePlan";
 import captureTiming from "./screens/captureTiming";
@@ -20,13 +22,9 @@ import {
 import restoreMain from "./screens/restoreMain";
 import createSelection from "./screens/createSelection";
 import {
-  createOverlays
-} from "./overlays";
-import {
   needsPermission,
   takeScreens,
-  requestPermission,
-  watchDisplays
+  requestPermission
 } from "./screens";
 
 /**
@@ -35,17 +33,9 @@ import {
  * @returns 截图服务。
  */
 export function registerCapture(host: ICaptureHost): ICaptureService {
-  const pool = overlayPool(host.createOverlay);
-
-  const overlays = createOverlays(pool.take);
-
   const plan = capturePlan();
 
-  let enabled = false;
-
   let active: AbortController | undefined;
-
-  let quitting = false;
 
   const session = {
     pinned: false,
@@ -53,21 +43,30 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
     hideMainWindow: false
   };
 
+  const windows = captureWindows(host.createOverlay, session, () => {
+    return active;
+  }, plan.reset);
+
+  const {
+    overlays
+  } = windows;
+
   const selection = createSelection(overlays, session);
 
-  function cancel(): void {
-    active?.abort();
-    overlays.finish();
-  }
+  /**
+   * 调度本轮截图，倒计时与系统采集分别计时。
+   * @param run 滚动截图回调。
+   * @param tray 是否需要等待托盘收起。
+   * @param options 当前截图的选区与倒计时选项。
+   * @param start 应用收到快捷键的时刻，单位为毫秒。
+   * @returns 交付的成图，取消或未提交时为空。
+   */
+  async function capture(run?: TScrollHandler, tray = false, options: ICaptureOptions = {}, start?: number): Promise<Uint8Array | undefined> {
+    let mark = captureTiming(start);
 
-  function prepare(): void {
-    if (enabled && !quitting && !active) {
-      pool.prepare();
-    }
-  }
+    if (active || windows.quitting) {
+      mark?.("busy");
 
-  async function capture(run?: TScrollHandler, tray = false, options: ICaptureOptions = {}): Promise<Uint8Array | undefined> {
-    if (active || quitting) {
       return;
     }
 
@@ -94,10 +93,11 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
             main.webContents.send("capture:countdown", value);
           }
         }, options.delay);
+        mark = captureTiming();
       }
 
       signal.throwIfAborted();
-      const mark = captureTiming();
+      mark?.("start");
 
       const pending = takeScreens({
         ...session,
@@ -105,6 +105,7 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
         mark,
         detectWindows: prefs.detectWindows && !run && !options.repeat && options.size === undefined,
         getPetWindow: host.getPetWindow,
+        getOverlays: overlays.windows,
         overlayHidden: host.prepareForCapture?.(signal, prefs.keepDesktopPets),
         onHide: () => {
           wasFocused = main.isFocused();
@@ -133,6 +134,8 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
         return;
       }
 
+      mark?.("failed");
+
       if (needsPermission()) {
         await requestPermission();
 
@@ -144,27 +147,14 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
       active.abort();
       active = undefined;
 
-      if (!quitting) {
+      if (!windows.quitting) {
         restoreMain(main, wasFocused, session.pinned);
       }
 
-      prepare();
+      windows.prepare();
     }
   }
 
-  const stopWatching = watchDisplays(() => {
-    plan.reset();
-    cancel();
-    pool.clear();
-    prepare();
-  });
-
-  app.once("before-quit", () => {
-    quitting = true;
-    stopWatching();
-    pool.clear();
-    cancel();
-  });
   registerPins({
     create: host.createPin,
     getMainWindow: host.getMainWindow,
@@ -181,20 +171,24 @@ export function registerCapture(host: ICaptureHost): ICaptureService {
     signal: () => {
       return active?.signal;
     },
-    waitForActivation: pool.waitForActivation,
+    waitForActivation: windows.waitForActivation,
     capture: capture.bind(undefined, undefined, false),
     session
   });
 
   return {
-    async start(tray) {
-      await capture(undefined, tray);
+
+    /**
+     * 保留普通截图入口的调用方式和完成时机。
+     * @param tray 是否从托盘启动。
+     * @param start 本轮计时起点，单位为毫秒。
+     * @returns 已完成本轮截图的信号。
+     */
+    async start(tray, start) {
+      await capture(undefined, tray, undefined, start);
     },
     startScroll: capture,
     selectRegion: selection.select,
-    setEnabled: next => {
-      enabled = next;
-      next ? prepare() : pool.clear();
-    }
+    setEnabled: windows.setEnabled
   };
 }

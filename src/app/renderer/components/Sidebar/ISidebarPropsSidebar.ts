@@ -15,7 +15,6 @@ import type {
 interface ISidebarProps {
   visible: TToolId[];
   favoriteState: ReturnType<typeof useFavorites>;
-  alternateSearch: boolean;
   update: boolean;
   page: TPage;
 

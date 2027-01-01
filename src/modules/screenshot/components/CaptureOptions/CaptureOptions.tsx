@@ -1,4 +1,8 @@
+/**
+ * 组合截图启动方式和倒计时取消入口。
+ */
 import {
+  use,
   useEffect,
   useId,
   useRef,
@@ -14,6 +18,9 @@ import {
 } from "lucide-react";
 
 import t from "@/i18";
+import SelectionKeysContext from "@/shared/capture/SelectionKeysContext";
+import matchesSelectionKey from "@/shared/capture/matchesSelectionKey";
+import formatShortcut from "@/shared/utils/formatShortcut";
 import {
   FloatingPanel
 } from "@/shared/components";
@@ -43,6 +50,10 @@ export default function CaptureOptions({
 
   const id = useId();
 
+  const {
+    cancel: cancelKey
+  } = use(SelectionKeysContext);
+
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   const [
@@ -64,8 +75,13 @@ export default function CaptureOptions({
       return;
     }
 
+    /**
+     * 倒计时按当前取消键终止，避免干扰正在编辑的表单。
+     * @param event 主窗口的键盘事件。
+     * @returns {void} 无返回值。
+     */
     function cancel(event: KeyboardEvent): void {
-      if (event.isComposing || event.key !== "Escape" || document.querySelector("dialog[open], [data-floating-panel]")) {
+      if (!matchesSelectionKey(event, cancelKey, window.deskHub.mac) || document.querySelector("dialog[open], [data-floating-panel]")) {
         return;
       }
 
@@ -79,7 +95,8 @@ export default function CaptureOptions({
       return window.removeEventListener("keydown", cancel);
     };
   }, [
-    seconds
+    seconds,
+    cancelKey
   ]);
 
   function close(): void {
@@ -94,7 +111,9 @@ export default function CaptureOptions({
         <button
           type="button"
           className="btn"
-          title={t("screenshot:cancelCountdownEsc")}
+          title={t("screenshot:cancelCountdownEsc", {
+            value1: formatShortcut(cancelKey, window.deskHub.mac)
+          })}
           onClick={() => {
             return window.deskHub.capture.abortDelay();
           }}>

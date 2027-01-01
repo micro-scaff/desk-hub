@@ -1,3 +1,6 @@
+/**
+ * 管理庭院工具栏与其互斥的对话框。
+ */
 import {
   useEffect,
   useRef,
@@ -8,6 +11,7 @@ import type {
 } from "react";
 
 import {
+  Gift,
   Palette,
   Settings2
 } from "lucide-react";
@@ -22,6 +26,7 @@ import {
   getGrowth
 } from "../domain";
 import PetSettings from "../settings/PetSettings";
+import MemoryBox from "../interaction/memory/MemoryBox";
 import useStatus from "./hooks/useStatus";
 import AvatarEditor from "./AvatarEditor";
 import styles from "./Dialog.module.css";
@@ -36,7 +41,7 @@ interface IProps {
 }
 
 /**
- * 庭院提供形象草稿与提醒设置，桌面主动导航时定位对应宠物。
+ * 庭院提供形象草稿、礼物收藏和陪伴设置，桌面主动导航时定位对应宠物。
  * @param props 宠物档案和交互入口。
  * @returns 工具按钮和独立对话框。
  */
@@ -48,7 +53,7 @@ export default function GardenTools(props:IProps): JSX.Element {
   const [
     panel,
     setPanel
-  ] = useState<"settings" | "look">();
+  ] = useState<"settings" | "look" | "memory">();
 
   const status = useStatus(active, select);
 
@@ -69,6 +74,10 @@ export default function GardenTools(props:IProps): JSX.Element {
     active
   ]);
 
+  /**
+   * 关闭工具面板，焦点交还给原按钮。
+   * @returns {void} 无返回值。
+   */
   const close = (): void => {
     setPanel(undefined);
   };
@@ -110,6 +119,18 @@ export default function GardenTools(props:IProps): JSX.Element {
       <button
         className="btn"
         type="button"
+        aria-label={t("pets:memoryBox")}
+        aria-haspopup="dialog"
+        title={t("pets:memoryBox")}
+        onClick={() => {
+          setPanel("memory");
+        }}>
+        <Gift />
+      </button>
+
+      <button
+        className="btn"
+        type="button"
         aria-label={t("pets:preferences")}
         title={t("pets:preferences")}
         onClick={() => {
@@ -122,7 +143,7 @@ export default function GardenTools(props:IProps): JSX.Element {
         className={styles.dialog}
         data-panel={panel}
         ref={ref}
-        aria-label={t(panel === "look" ? "pets:editLook" : "pets:preferences")}
+        aria-label={t(panel === "look" ? "pets:editLook" : (panel === "memory" ? "pets:memoryBox" : "pets:preferences"))}
         onCancel={event => {
           event.preventDefault();
 
@@ -136,6 +157,13 @@ export default function GardenTools(props:IProps): JSX.Element {
             kind={kind}
             pet={pet}
             stage={getGrowth(pet, home.usage).stage}
+            close={close} />
+        )}
+
+        {panel === "memory" && (
+          <MemoryBox
+            home={home}
+            kind={kind}
             close={close} />
         )}
 
