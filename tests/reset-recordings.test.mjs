@@ -1,3 +1,6 @@
+/**
+ * 验证录制重置的删除范围、路径保护和占用后重试行为。
+ */
 import assert from "node:assert/strict";
 import {
   randomUUID
@@ -25,6 +28,12 @@ import clearRecordings from "@/modules/screen-recorder/main/media/clearRecording
 import recordingStore from "@/modules/screen-recorder/main/media/recordingStore";
 import scratch from "@/modules/screen-recorder/main/media/scratch";
 
+/**
+ * 通过录制服务创建可供重置的真实索引和空素材目录。
+ * @param root 私有索引目录。
+ * @param directory 素材保存位置。
+ * @returns 录制编号、项目目录、索引和视频路径。
+ */
 async function create(root, directory) {
   const {
     methods
@@ -87,6 +96,100 @@ test("重置只删除各录制位置中已登记的轨道、修复备份和未�
       "video.webm-test.webm",
       "导出.webm"
     ]));
+  });
+});
+
+/**
+ * 模拟被占用的轨道，验证清理会报告失败并在重试前解除占用。
+ * @param t 当前测试上下文。
+ * @param root 私有索引目录。
+ * @returns {Promise<void>} 占用错误验证完成并恢复删除操作。
+ */
+async function assertBusy(t, root) {
+  const blocked = t.mock.method(fs, "unlink", () => {
+    throw Object.assign(new Error("轨道被占用"), {
+      code: "EBUSY"
+    });
+  });
+
+  syncBuiltinESMExports();
+
+  try {
+    await assert.rejects(clearRecordings(root), {
+      code: "EBUSY"
+    });
+  } finally {
+    blocked.mock.restore();
+    syncBuiltinESMExports();
+  }
+}
+
+test("Windows 短路径展开后仍能报告轨道占用并按原索引重试清理", async t => {
+  await scratch(async temp => {
+    const dir = await fs.realpath(temp);
+
+    const full = join(dir, "runneradmin");
+
+    const short = join(dir, "RUNNER~9");
+
+    const root = join(short, "index");
+
+    await mkdir(full);
+    await symlink(full, short, "junction");
+    const item = await create(root, join(short, "录制"));
+
+    await writeFile(item.video, "录制");
+
+    // 借助目录联接让系统展开路径，仅模拟短名本身与长名具有相同的普通目录属性。
+    t.mock.property(process, "platform", "win32");
+    const inspect = fs.lstat;
+
+    const alias = t.mock.method(fs, "lstat", (path, options) => {
+      return inspect(path === short ? full : path, options);
+    });
+
+    syncBuiltinESMExports();
+
+    try {
+      await assertBusy(t, root);
+      await clearRecordings(root);
+    } finally {
+      alias.mock.restore();
+      syncBuiltinESMExports();
+    }
+
+    await assert.rejects(lstat(item.folder), {
+      code: "ENOENT"
+    });
+    const index = await lstat(item.index);
+
+    assert.ok(index.isFile());
+  });
+});
+
+test("Windows 父目录联接即使使用短名也不能用于读取索引或清理素材", async t => {
+  await scratch(async temp => {
+    const dir = await fs.realpath(temp);
+
+    const full = join(dir, "runneradmin");
+
+    const alias = join(dir, "RUNNER~9");
+
+    const root = join(dir, "index");
+
+    await mkdir(full);
+    await symlink(full, alias, "junction");
+    const first = await create(join(full, "index"), dir);
+
+    const second = await create(root, join(alias, "录制"));
+
+    await writeFile(first.video, "保留");
+    await writeFile(second.video, "保留");
+    t.mock.property(process, "platform", "win32");
+    await clearRecordings(join(alias, "index"));
+    await clearRecordings(root);
+    assert.equal(await readFile(first.video, "utf8"), "保留");
+    assert.equal(await readFile(second.video, "utf8"), "保留");
   });
 });
 
@@ -177,23 +280,7 @@ test("轨道被占用时报告错误，解除占用后可用原索引重试", as
     const item = await create(root, dir);
 
     await writeFile(item.video, "录制");
-    const blocked = t.mock.method(fs, "unlink", () => {
-      throw Object.assign(new Error("轨道被占用"), {
-        code: "EBUSY"
-      });
-    });
-
-    syncBuiltinESMExports();
-
-    try {
-      await assert.rejects(clearRecordings(root), {
-        code: "EBUSY"
-      });
-    } finally {
-      blocked.mock.restore();
-      syncBuiltinESMExports();
-    }
-
+    await assertBusy(t, root);
     await clearRecordings(root);
     const index = await lstat(item.index);
 

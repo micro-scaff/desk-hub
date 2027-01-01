@@ -1,3 +1,6 @@
+/**
+ * 按私有索引清理录制素材，限制可访问的目录和可删除的文件。
+ */
 import {
   constants
 } from "node:fs";
@@ -16,6 +19,7 @@ import {
   relative
 } from "node:path";
 
+import sameWindowsDirectory from "./sameWindowsDirectory";
 import type TEntry from "./TEntry";
 
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/u;
@@ -38,6 +42,11 @@ function ignoreMissing(error: unknown): void {
   }
 }
 
+/**
+ * 校验录制目录及父路径，拒绝通过链接访问其他位置。
+ * @param path 待检查的索引目录或素材目录。
+ * @returns 路径为可安全清理的普通目录时返回 true。
+ */
 async function directory(path: string): Promise<boolean> {
   const info = await lstat(path);
 
@@ -47,6 +56,10 @@ async function directory(path: string): Promise<boolean> {
 
   // 同时检查父目录。macOS 的 /var 和 /tmp 是系统提供的 /private 别名。
   const actual = await realpath(path);
+
+  if (process.platform === "win32") {
+    return sameWindowsDirectory(path, actual);
+  }
 
   return relative(path, actual) === "" ||
     (process.platform === "darwin" && (/^\/(?:var|tmp)\//u).test(path) && actual === `/private${path}`);
