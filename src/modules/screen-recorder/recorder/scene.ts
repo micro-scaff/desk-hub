@@ -1,13 +1,18 @@
+/**
+ * 管理录屏期间的摄像头和水印资源。
+ */
 import type {
   IOptions
 } from "../types";
+import cameraFrames from "./cameraFrames";
+import openCamera from "./openCamera";
 import playVideo from "./playVideo";
 
 interface IScene {
   options: IOptions;
   camera?: HTMLVideoElement;
   watermark?: HTMLImageElement;
-  update: (next: IOptions) => Promise<void>;
+  update: (next: IOptions, source?: HTMLVideoElement) => Promise<void>;
   close: () => void;
 }
 
@@ -33,8 +38,13 @@ export default function scene(initial: IOptions, warning: (message: string) => v
     }
   };
 
+  /**
+   * 取消旧摄像头的帧通知并释放采集设备。
+   * @returns {void} 无返回值。
+   */
   function release(): void {
     if (current.camera) {
+      cameraFrames.release(current.camera);
       current.camera.srcObject = null;
       current.camera = undefined;
     }
@@ -48,7 +58,13 @@ export default function scene(initial: IOptions, warning: (message: string) => v
     cameraStream = undefined;
   }
 
-  async function update(next: IOptions): Promise<void> {
+  /**
+   * 更新叠加资源，仅在首次启用或切换设备时重新申请摄像头。
+   * @param next 新的录制设置。
+   * @param source 已解码的录制源，用于推算画中画的实际像素尺寸。
+   * @returns 新资源可用并替换旧资源后完成。
+   */
+  async function update(next: IOptions, source?: HTMLVideoElement): Promise<void> {
     if (initial.mode === "audio") {
       return;
     }
@@ -72,24 +88,18 @@ export default function scene(initial: IOptions, warning: (message: string) => v
     if (!next.camera) {
       release();
     } else if (!closed && (!cameraStream?.active || cameraId !== next.cameraId)) {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          deviceId: next.cameraId ? {
-            exact: next.cameraId
-          } : undefined,
-          width: {
-            ideal: 1280
-          },
-          height: {
-            ideal: 720
-          }
-        }
-      });
+      const stream = await openCamera(next, source);
 
       try {
+        if (closed) {
+          throw new Error("录制已结束。");
+        }
+
         const video = await playVideo(stream);
 
         if (closed) {
+          video.srcObject = null;
+
           throw new Error("录制已结束。");
         }
 

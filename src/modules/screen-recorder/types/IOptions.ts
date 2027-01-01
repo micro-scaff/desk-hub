@@ -1,3 +1,6 @@
+/**
+ * 描述采集设备、输出画质和画面覆盖层的配置。
+ */
 import type IBox from "./IBox";
 
 /**
@@ -31,6 +34,15 @@ interface IOptions {
   watermarkTime: boolean;
   watermarkBox: IBox;
   masks: IBox[];
+
+  /**
+   * 首次框选遮挡时所用的完整来源缩略图，宽高均为未裁剪的图像像素。
+   */
+  maskSource?: {
+    id: string;
+    width: number;
+    height: number;
+  };
   live: boolean;
   burnLive: boolean;
 }

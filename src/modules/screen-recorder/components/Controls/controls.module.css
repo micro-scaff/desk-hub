@@ -1,3 +1,6 @@
+/**
+ * 录制控制条、标注画布与原地文字编辑器样式。
+ */
 .wrapper {
   padding: 3px;
   text-align: center;
@@ -74,7 +77,25 @@
 }
 
 .overlay canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
   cursor: crosshair;
+}
+
+.overlay canvas[aria-hidden],
+.editor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.editor textarea {
+  padding: calc(0.2em - 1px);
+  font-size: inherit;
+  white-space: pre;
+  pointer-events: auto;
 }
 
 .hint,
@@ -90,8 +111,4 @@
 
 .hint {
   pointer-events: none;
-}
-
-.tools input[type="text"] {
-  width: 128px;
 }

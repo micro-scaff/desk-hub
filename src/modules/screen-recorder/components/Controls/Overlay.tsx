@@ -1,5 +1,7 @@
+/**
+ * 在目标窗口或录制区域上框选画面、绘制标注和输入文字。
+ */
 import {
-  useEffect,
   useRef,
   useState
 } from "react";
@@ -7,34 +9,41 @@ import type {
   PointerEvent
 } from "react";
 
+import {
+  clamp,
+  rectangle
+} from "@/shared/capture/utils/geometry";
+import type IPoint from "@/shared/utils/geometry/IPoint";
+
 import Ink from "./Ink";
+import InkText from "./InkText";
+import inkStroke from "./inkStroke";
 import type {
   IMark
 } from "../../types";
 import message from "../../utils/message";
-import paint from "../../utils/paint";
+import useInkHistory from "./useInkHistory";
 import styles from "./controls.module.css";
 
 const api = window.deskHub.recorder;
 
-function point(event:PointerEvent):{x: number;
-y: number;} {
+/**
+ * 将指针约束在浮层范围内，捕获后移出窗口也能在边缘结束笔迹。
+ * @param event 当前指针事件。
+ * @returns 相对录制区域的归一化坐标。
+ */
+function point(event: PointerEvent): IPoint {
   return {
-    x: Math.max(0, Math.min(1, event.clientX / innerWidth)),
-    y: Math.max(0, Math.min(1, event.clientY / innerHeight))
+    x: clamp(event.clientX / innerWidth, 0, 1),
+    y: clamp(event.clientY / innerHeight, 0, 1)
   };
 }
 
 /**
- * 在指定屏幕上框选区域，或在录制期间绘制后续视频帧需要的标注。
- * @returns 支持撤销、清空和退出的透明叠加层。
+ * 保持已提交画布不变，在独立图层预览一次手势。
+ * @returns 支持撤销、清空和退出的透明标注窗口。
  */
 export default function Overlay(): React.JSX.Element {
-  const [
-    select,
-    setSelect
-  ] = useState(false);
-
   const [
     tool,
     setTool
@@ -46,98 +55,90 @@ export default function Overlay(): React.JSX.Element {
   ] = useState("#fb394c");
 
   const [
-    text,
-    setText
-  ] = useState("");
+    label,
+    setLabel
+  ] = useState<IMark>();
 
-  const listRef = useRef<IMark[]>([]);
+  const layerRef = useRef<HTMLCanvasElement>(null);
 
-  const currentRef = useRef<IMark | undefined>(undefined);
+  const strokeRef = useRef<ReturnType<typeof inkStroke> | undefined>(undefined);
 
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    document.body.style.background = "transparent";
-    void api.overlay().then(value => {
-      setSelect(value.select);
-      listRef.current = value.marks;
-
-      if(canvasRef.current) {
-        paint(canvasRef.current, value.marks);
-      }
-    });
-
-    function key(event:KeyboardEvent):void {
-      if(event.key === "Escape") {
-        api.submit();
-      }
+  /**
+   * 中断尚未提交的笔迹，忽略其他指针的取消事件。
+   * @param event 取消手势的指针，主动关闭时省略。
+   * @returns {void} 无返回值。
+   */
+  function cancel(event?: PointerEvent): void {
+    if (event && strokeRef.current?.pointerId !== event.pointerId) {
+      return;
     }
 
-    window.addEventListener("keydown", key);
+    strokeRef.current?.cancel();
+    strokeRef.current = undefined;
+  }
 
-    return () => {
-      window.removeEventListener("keydown", key);
+  const {
+    select, canvasRef, commit, done, undo, clear
+  } = useInkHistory(cancel);
+
+  /**
+   * 文字单击即编辑，其他工具捕获当前指针直到松开。
+   * @param event 主指针按下事件。
+   * @returns {void} 无返回值。
+   */
+  function start(event: PointerEvent<HTMLCanvasElement>): void {
+    if (event.button !== 0) {
+      done();
+
+      return;
+    }
+
+    if (!event.isPrimary || select === undefined || !layerRef.current || label || strokeRef.current) {
+      return;
+    }
+
+    const mark: IMark = {
+      tool: select ? "box" : tool,
+      color: select ? "#37ccf5" : color,
+      text: "",
+      points: [
+        point(event)
+      ]
     };
-  }, []);
 
-  function send():void {
-    if(canvasRef.current) {
-      paint(canvasRef.current, listRef.current);
-    }
+    if (mark.tool === "text") {
+      event.preventDefault();
+      setLabel(mark);
 
-    api.submit(listRef.current);
-  }
-
-  function move(event:PointerEvent<HTMLCanvasElement>):void {
-    const mark = currentRef.current;
-
-    if(!mark) {
       return;
     }
 
-    if(mark.tool === "pen") {
-      mark.points.push(point(event));
-    } else{
-      mark.points[1] = point(event);
-    }
-
-    paint(event.currentTarget, [
-      ...listRef.current,
-      mark
-    ]);
+    event.currentTarget.setPointerCapture(event.pointerId);
+    strokeRef.current = inkStroke(event.currentTarget, layerRef.current, mark, event.pointerId, select ? undefined : api.draft);
   }
 
-  function finish(event:PointerEvent<HTMLCanvasElement>):void {
-    const mark = currentRef.current;
-
-    if(!mark) {
+  /**
+   * 松手时只发送最终结果，过小的录制选区可重新框选。
+   * @param event 主指针松开事件。
+   * @returns {void} 无返回值。
+   */
+  function finish(event: PointerEvent<HTMLCanvasElement>): void {
+    if (strokeRef.current?.pointerId !== event.pointerId) {
       return;
     }
 
-    move(event);
-    currentRef.current = undefined;
+    const mark = strokeRef.current.finish(point(event));
 
-    if(select) {
-      const [
-        a,
-        b
-      ] = mark.points;
+    strokeRef.current = undefined;
 
-      const width = Math.abs(a.x - b.x);
+    if (select) {
+      const box = rectangle(mark.points[0], mark.points[1]);
 
-      const height = Math.abs(a.y - b.y);
-
-      if(width * innerWidth >= 16 && height * innerHeight >= 16) {
-        api.submit({
-          x: Math.min(a.x, b.x),
-          y: Math.min(a.y, b.y),
-          width,
-          height
-        });
+      if (box.width * innerWidth >= 16 && box.height * innerHeight >= 16) {
+        api.submit(box);
       }
-    }else{
-      listRef.current.push(mark);
-      send();
+    } else {
+      commit(mark);
     }
   }
 
@@ -149,47 +150,48 @@ export default function Overlay(): React.JSX.Element {
         ref={canvasRef}
         width={innerWidth}
         height={innerHeight}
-        onPointerDown={event => {
-          if(event.button !== 0) {
-            api.submit();
-
-            return;
+        onPointerDown={start}
+        onPointerMove={event => {
+          if (strokeRef.current?.pointerId === event.pointerId) {
+            strokeRef.current.move(point(event));
           }
-
-          event.currentTarget.setPointerCapture(event.pointerId);
-          currentRef.current = {
-            tool: select ? "box" : tool,
-            color: select ? "#37ccf5" : color,
-            text,
-            points: [
-              point(event)
-            ]
-          };
         }}
-        onPointerMove={move}
+        onPointerCancel={cancel}
+        onLostPointerCapture={cancel}
         onPointerUp={finish} />
 
-      {select ? (
+      <canvas
+        ref={layerRef}
+        width={0}
+        height={0}
+        aria-hidden />
+
+      {select && (
         <div className={styles.hint}>
           {message("pick")}
         </div>
-      ) : (
+      )}
+
+      {select === false && (
         <Ink
-          {...{
-            tool,
-            setTool,
-            color,
-            setColor,
-            text,
-            setText
-          }}
-          undo={() => {
-            listRef.current.pop();
-            send();
-          }}
-          clear={() => {
-            listRef.current = [];
-            send();
+          tool={tool}
+          setTool={setTool}
+          color={color}
+          setColor={setColor}
+          done={done}
+          undo={undo}
+          clear={clear} />
+      )}
+
+      {label && (
+        <InkText
+          mark={label}
+          finish={mark => {
+            setLabel(undefined);
+
+            if (mark) {
+              commit(mark);
+            }
           }} />
       )}
     </div>

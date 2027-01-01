@@ -1,3 +1,6 @@
+/**
+ * 声明主窗口、录制控制条和标注浮层的通信接口。
+ */
 import type ISource from "./ISource";
 import type IBox from "./IBox";
 import type IMark from "./IMark";
@@ -29,6 +32,8 @@ interface IControl {
     marks: IMark[];
   }>;
   submit: (data?: IBox | IMark[]) => void;
+  draft: (mark?: IMark) => void;
+  onDraft: (callback: (mark?: IMark) => void) => () => void;
   marks: (callback: (data: IMark[]) => void) => () => void;
   signal: (callback: (value: Pick<IFrame, "pointer" | "shortcut">) => void) => () => void;
   update: (state: IStatus) => void;

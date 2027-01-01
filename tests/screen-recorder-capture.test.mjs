@@ -1,3 +1,6 @@
+/**
+ * 验证录制合成、遮挡、分轨写入和设备释放。
+ */
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -261,7 +264,7 @@ test("实时字幕单声道按 48k 到 16k 连续跨块抽取，拆除节点后�
   assert.equal(node.onaudioprocess, null);
 });
 
-test("合成器在所有叠加层之后以整数边界覆盖敏感区域，缺失选区不回退全屏", t => {
+test("合成器只提交完成遮挡的画面，采集尺寸变化时停止，缺失选区不回退全屏", t => {
   const log = [];
 
   const track = {
@@ -289,8 +292,21 @@ test("合成器在所有叠加层之后以整数边界覆盖敏感区域，缺�
   };
 
   const canvas = {
+    kind: "composed",
     getContext() {
       return ctx;
+    },
+    captureStream: assert.fail
+  };
+
+  const output = {
+    getContext() {
+      return {
+        drawImage(image) {
+          assert.equal(image, canvas);
+          log.push("masked");
+        }
+      };
     },
     captureStream() {
       return {
@@ -304,9 +320,11 @@ test("合成器在所有叠加层之后以整数边界覆盖敏感区域，缺�
   };
 
   ctx.canvas = canvas;
+  let created = 0;
+
   replaceGlobal(t, "document", {
     createElement: () => {
-      return canvas;
+      return created++ % 2 === 0 ? canvas : output;
     }
   });
   replaceGlobal(t, "window", {
@@ -323,6 +341,12 @@ test("合成器在所有叠加层之后以整数边界覆盖敏感区域，缺�
   const scene = {
     options: {
       mode: "screen",
+      sourceId: "screen:1",
+      maskSource: {
+        id: "screen:1",
+        width: 500,
+        height: 300
+      },
       height: 0,
       fps: 30,
       watermarkBox: {
@@ -353,7 +377,7 @@ test("合成器在所有叠加层之后以整数边界覆盖敏感区域，缺�
   const active = composite(source, scene, frame, assert.fail);
 
   active.close();
-  assert.deepEqual(log.slice(-4), [
+  assert.deepEqual(log.slice(-5), [
     "restore",
     [
       100,
@@ -361,6 +385,7 @@ test("合成器在所有叠加层之后以整数边界覆盖敏感区域，缺�
       201,
       181
     ],
+    "masked",
     "frame",
     "stop"
   ]);
@@ -370,6 +395,7 @@ test("合成器在所有叠加层之后以整数边界覆盖敏感区域，缺�
 
   const masked = composite(source, scene, frame, fail);
 
+  scene.options.masks = [];
   const before = log.length;
 
   source.videoWidth = 2000;

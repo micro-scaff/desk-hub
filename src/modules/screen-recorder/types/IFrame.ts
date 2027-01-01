@@ -8,6 +8,7 @@ button?: "left" | "right";};
   shortcut?: string;
   subtitle?: string;
   overlay?: HTMLCanvasElement;
+  draft?: HTMLCanvasElement;
 }
 
 export default IFrame;

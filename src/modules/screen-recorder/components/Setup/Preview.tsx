@@ -1,3 +1,6 @@
+/**
+ * 显示录制预览、来源切换和隐私遮挡操作。
+ */
 import {
   useEffect,
   useRef,
@@ -77,6 +80,8 @@ export default function Preview(props: IProps): React.JSX.Element {
   const muted = !inputs;
 
   const showSource = !audio || (v.system && !source);
+
+  const MaskIcon = mask ? Check : Shield;
 
   return (
     <div
@@ -169,17 +174,15 @@ export default function Preview(props: IProps): React.JSX.Element {
                   type="button"
                   aria-pressed={mask}
                   onClick={() => {
+                    if (mask && v.masks.length === 0) {
+                      props.warn(message("maskEmpty"));
+                    }
+
                     setMask(!mask);
                   }}>
-                  {mask ? (
-                    <Check
-                      size={16}
-                      aria-hidden />
-                  ) : (
-                    <Shield
-                      size={16}
-                      aria-hidden />
-                  )}
+                  <MaskIcon
+                    size={16}
+                    aria-hidden />
 
                   {message(mask ? "maskDone" : "masks")}
                   {v.masks.length > 0 && ` (${v.masks.length})`}

@@ -1,3 +1,6 @@
+/**
+ * 暴露录屏窗口所需的受限 IPC 接口。
+ */
 import {
   ipcRenderer
 } from "electron";
@@ -91,6 +94,24 @@ const recorder: IControl & IMedia = {
   },
   submit: (...args) => {
     ipcRenderer.send("recorder:submit", ...args);
+  },
+
+  /**
+   * 将正在绘制的笔迹增量或最新图形转交录制端。
+   * @param mark 本帧草稿，省略时取消。
+   * @returns {void} 无返回值。
+   */
+  draft(mark) {
+    ipcRenderer.send("recorder:draft", mark);
+  },
+
+  /**
+   * 接收尚未提交的标注，不改变撤销记录。
+   * @param callback 更新临时画布。
+   * @returns 取消订阅的函数。
+   */
+  onDraft(callback) {
+    return listen("draft", callback);
   },
   marks: callback => {
     return listen("marks", callback);

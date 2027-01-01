@@ -1,3 +1,6 @@
+/**
+ * 管理录屏悬浮窗口、标注和录制期间的全局快捷键。
+ */
 import {
   BrowserWindow,
   globalShortcut,
@@ -9,6 +12,7 @@ import type {
 } from "electron";
 
 import create from "./createFloating";
+import relayDraft from "./relayDraft";
 import type {
   IBox,
   IStatus,
@@ -41,6 +45,12 @@ stop: ()=>void;} {
 
   const shortcuts:string[] = [];
 
+  /**
+   * 打开选区或标注窗口，仅转发当前标注窗口的绘制事件。
+   * @param box 窗口在桌面上的边界。
+   * @param select 是否只框选录制区域。
+   * @returns 选中的区域，取消或完成标注时为空。
+   */
   function overlay(box:Rectangle, select:boolean):Promise<IBox | undefined> {
     if(layer) {
       layer.focus();
@@ -51,6 +61,9 @@ stop: ()=>void;} {
     const win = create(box, true, host.webPreferences);
 
     layer = win;
+    relayDraft(win, main, () => {
+      return !select && running && layer === win;
+    });
     win.webContents.ipc.handle("recorder:overlay", () => {
       return {
         select,
@@ -64,7 +77,7 @@ stop: ()=>void;} {
         resolve(undefined);
       });
       win.webContents.ipc.on("recorder:submit", (_event, value?:IBox | IMark[]) => {
-        if(Array.isArray(value) && !select) {
+        if(Array.isArray(value) && !select && running && layer === win) {
           marks = value;
           main.webContents.send("recorder:marks", value);
         }else{

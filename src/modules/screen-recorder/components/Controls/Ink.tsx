@@ -1,3 +1,6 @@
+/**
+ * 提供录屏画笔、颜色和历史操作，文字内容在画面中输入。
+ */
 import type {
   IMark
 } from "../../types";
@@ -12,32 +15,30 @@ const names = [
 ] as const;
 
 interface IProps {
-tool: IMark["tool"];
-setTool: (name:IMark["tool"])=>void;
-color: string;
-setColor: (value:string)=>void;
-text: string;
-setText: (value:string)=>void;
-undo: ()=>void;
-clear: ()=>void;
+  tool: IMark["tool"];
+  setTool: (name: IMark["tool"]) => void;
+  color: string;
+  setColor: (value: string) => void;
+  undo: () => void;
+  clear: () => void;
+  done: () => void;
 }
 
 /**
- * 选择标注类型、内容和颜色，随时撤销或结束本轮标注。
+ * 选择标注类型和颜色，随时撤销或结束本轮标注。
  * @param props 标注状态与操作。
  * @param props.tool 当前笔刷。
  * @param props.setTool 切换笔刷。
  * @param props.color 标注颜色。
  * @param props.setColor 设置颜色。
- * @param props.text 待添加文字。
- * @param props.setText 设置文字。
  * @param props.undo 撤销上一步。
  * @param props.clear 移除所有标注。
+ * @param props.done 结束标注并关闭浮层。
  * @returns 画笔工具条。
  */
 export default function Ink({
-  tool, setTool, color, setColor, text, setText, undo, clear
-}:IProps): React.JSX.Element {
+  tool, setTool, color, setColor, undo, clear, done
+}: IProps): React.JSX.Element {
   return (
     <div className={styles.tools}>
       {names.map(name => {
@@ -45,6 +46,7 @@ export default function Ink({
           <button
             className={tool === name ? "btn primary" : "btn"}
             key={name}
+            aria-pressed={tool === name}
             onClick={() => {
               setTool(name);
             }}>
@@ -52,17 +54,6 @@ export default function Ink({
           </button>
         );
       })}
-
-      {tool === "text" && (
-        <input
-          type="text"
-          value={text}
-          placeholder={message("text")}
-          aria-label={message("text")}
-          onChange={event => {
-            setText(event.target.value);
-          }} />
-      )}
 
       <input
         type="color"
@@ -92,7 +83,7 @@ export default function Ink({
         className="btn primary"
         title={message("hint")}
         onClick={() => {
-          window.deskHub.recorder.submit();
+          done();
         }}>
         {message("done")}
       </button>

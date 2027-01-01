@@ -1,3 +1,6 @@
+/**
+ * 将标注和实时效果合成到当前视频帧。
+ */
 import type IRect from "@/shared/utils/geometry/IRect";
 
 import type {
@@ -31,7 +34,7 @@ export default function drawEffects(ctx: CanvasRenderingContext2D, options: IOpt
   } = ctx.canvas;
 
   const {
-    pointer, shortcut, subtitle, overlay
+    pointer, shortcut, subtitle, overlay, draft
   } = frame;
 
   const scale = Math.min(width / 1280, height / 720);
@@ -40,6 +43,10 @@ export default function drawEffects(ctx: CanvasRenderingContext2D, options: IOpt
 
   if (overlay?.width && overlay.height) {
     ctx.drawImage(overlay, area.x, area.y, area.width, area.height);
+  }
+
+  if (draft?.width && draft.height) {
+    ctx.drawImage(draft, area.x, area.y, area.width, area.height);
   }
 
   if (pointer && pointer.x >= 0 && pointer.x <= 1 && pointer.y >= 0 && pointer.y <= 1) {

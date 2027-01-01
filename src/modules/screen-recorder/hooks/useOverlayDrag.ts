@@ -1,3 +1,6 @@
+/**
+ * 管理录制预览上的遮挡框选及画中画、水印拖动。
+ */
 import {
   useRef,
   useState
@@ -10,17 +13,19 @@ import type {
 
 import type {
   ISetup,
+  IOptions,
   IBox
 } from "../types";
+import message from "../utils/message";
+import maskIssue from "../utils/setup/maskIssue";
 
 type TLayer = "cameraBox" | "watermarkBox";
 
-interface IDrag {
-  x: number;
-  y: number;
+interface IDrag extends Pick<IBox, "x" | "y"> {
   id: number;
   key: TLayer | "masks";
   initial?: IBox;
+  source?: IOptions["maskSource"];
 }
 
 interface IResult {
@@ -60,9 +65,10 @@ function selection(drag:IDrag, event:PointerEvent<HTMLDivElement>): IBox {
  * 以预览图为参照，移动画中画、水印或框选遮挡，指针取消时不写入未完成的遮挡。
  * @param props 对当前录制选项的访问与更新。
  * @param mask 是否处于框选遮挡状态。
+ * @param source 已载入的完整来源缩略图尺寸。
  * @returns 实时选区、容器事件和键盘微调方法。
  */
-export default function useOverlayDrag(props:ISetup, mask:boolean):IResult {
+export default function useOverlayDrag(props: ISetup, mask: boolean, source?: IOptions["maskSource"]): IResult {
   const dragRef = useRef<IDrag | undefined>(undefined);
 
   const [
@@ -85,7 +91,12 @@ export default function useOverlayDrag(props:ISetup, mask:boolean):IResult {
     setBox(undefined);
   }
 
-  function start(event:PointerEvent<HTMLDivElement>):void {
+  /**
+   * 仅在来源就绪且与已有遮挡相符时开始框选。
+   * @param event 按下的指针事件。
+   * @returns {void} 无返回值。
+   */
+  function start(event: PointerEvent<HTMLDivElement>): void {
     if (!event.isPrimary || event.button !== 0) {
       return;
     }
@@ -93,8 +104,15 @@ export default function useOverlayDrag(props:ISetup, mask:boolean):IResult {
     const name = (event.target as Element).closest<HTMLElement>("[data-move]")?.dataset.move;
 
     if (mask) {
+      const issue = maskIssue(props.value, source);
+
+      if (issue) {
+        return void props.warn(message(issue));
+      }
+
       dragRef.current = {
         ...point(event),
+        source,
         id: event.pointerId,
         key: "masks"
       };
@@ -128,14 +146,21 @@ export default function useOverlayDrag(props:ISetup, mask:boolean):IResult {
     }
   }
 
-  function finish(event:PointerEvent<HTMLDivElement>):void {
+  /**
+   * 仅提交基于同一张已加载缩略图完成的遮挡。
+   * @param event 松开的指针事件。
+   * @returns {void} 无返回值。
+   */
+  function finish(event: PointerEvent<HTMLDivElement>): void {
     const drag = dragRef.current;
 
-    if (drag?.key === "masks" && drag.id === event.pointerId) {
+    if (mask && drag?.key === "masks" && drag.id === event.pointerId && drag.source === source) {
       const rect = selection(drag, event);
 
       if (rect.width > 0 && rect.height > 0) {
+        props.warn("");
         props.change({
+          maskSource: source,
           masks: [
             ...props.value.masks,
             rect

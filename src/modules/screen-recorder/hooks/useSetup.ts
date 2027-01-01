@@ -1,3 +1,6 @@
+/**
+ * 协调录制选项、录制来源及预览配置的更新。
+ */
 import {
   useEffect,
   useCallback,
@@ -12,6 +15,7 @@ import type {
 } from "../types";
 import presetOptions from "../utils/setup/presetOptions";
 import config from "../utils/setup/config";
+import mergeSetup from "../utils/setup/mergeSetup";
 import devices from "../services/audio/devices";
 import useAudioSettings from "./useAudioSettings";
 import message from "../utils/message";
@@ -56,10 +60,32 @@ export default function useSetup(warn:ISetup["warn"]):ISettingsState {
 
   const requestRef = useRef(0);
 
+  const previousRef = useRef(options);
+
+  useEffect(() => {
+    const old = previousRef.current;
+
+    previousRef.current = options;
+    const changed = old.sourceId !== options.sourceId || old.region !== options.region || old.mode !== options.mode;
+
+    if (changed && old.masks.length > 0 && options.masks.length === 0) {
+      warn(message("maskSourceChanged"));
+    }
+  }, [
+    options,
+    warn
+  ]);
+
   const source = sources.find(s => {
     return s.id === value.sourceId;
   });
 
+  /**
+   * 重新枚举来源，原来源丢失时同步清除其选区与遮挡。
+   * @param windows 是否枚举窗口。
+   * @param initial 首次加载时是否自动选择第一项。
+   * @returns 来源列表更新完成。
+   */
   const refresh = useCallback(async (windows:boolean, initial = false):Promise<void> => {
     const id = ++requestRef.current;
 
@@ -77,12 +103,9 @@ export default function useSetup(warn:ISetup["warn"]):ISettingsState {
         return old;
       }
 
-      return {
-        ...old,
-        sourceId: initial ? list[0]?.id ?? "" : "",
-        masks: [],
-        region: undefined
-      };
+      return mergeSetup(old, {
+        sourceId: initial ? list[0]?.id ?? "" : ""
+      });
     });
 
     if(list.length === 0) {
@@ -102,43 +125,15 @@ export default function useSetup(warn:ISetup["warn"]):ISettingsState {
     warn
   ]);
 
-  function change(patch:Partial<typeof value>):void {
-    const next = {
-      ...value,
-      ...patch
-    };
-
-    if (!patch.preset && [
-      patch.fps,
-      patch.height,
-      patch.bitrate,
-      patch.mic,
-      patch.system,
-      patch.duck,
-      patch.auto,
-      patch.highlight,
-      patch.clicks
-    ].some(item => {
-      return item !== undefined;
-    })) {
-      next.preset = "custom";
-    }
-
-    if(next.mode !== value.mode) {
-      next.region = undefined;
-      next.masks = [];
-
-      if(next.mode === "window" || value.mode === "window") {
-        next.sourceId = "";
-        setSources([]);
-      }
-
-      next.appAudio = false;
-    }
-
-    if(next.mode === "audio") {
-      next.camera = false;
-      next.burnLive = false;
+  /**
+   * 将局部操作合并到最新状态，防止图片解码等旧回调覆盖已绘制的遮挡。
+   * @param patch 本次修改的配置字段。
+   * @returns {void} 无返回值。
+   */
+  function change(patch: Partial<typeof value>): void {
+    if (patch.mode !== undefined && (patch.mode === "window") !== windows) {
+      requestRef.current++;
+      setSources([]);
     }
 
     if (patch.micId !== undefined && patch.micId !== micId) {
@@ -147,7 +142,9 @@ export default function useSetup(warn:ISetup["warn"]):ISettingsState {
       });
     }
 
-    setOptions(next);
+    setOptions(current => {
+      return mergeSetup(current, patch, value);
+    });
   }
 
   function preset(name:string):void {

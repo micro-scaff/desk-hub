@@ -1,3 +1,6 @@
+/**
+ * 统一管理录屏采集、画面合成、分轨编码与设备释放。
+ */
 import type {
   ICallbacks,
   IOptions,
@@ -39,6 +42,11 @@ export default async function createRecorder(options: IOptions, callbacks: ICall
 
   let updates = Promise.resolve();
 
+  /**
+   * 在画面失效或编码出错时只收尾一次，将停止原因带到回放界面。
+   * @param error 采集或合成失败的原因。
+   * @returns {void} 无返回值。
+   */
   function ended(error?: Error): void {
     if (closing || interrupted) {
       return;
@@ -50,7 +58,7 @@ export default async function createRecorder(options: IOptions, callbacks: ICall
       callbacks.warning(error.message);
     }
 
-    callbacks.ended();
+    callbacks.ended(error?.message);
   }
 
   async function close(): Promise<void> {
@@ -90,7 +98,7 @@ export default async function createRecorder(options: IOptions, callbacks: ICall
 
     await context.resume();
     await audio.update(options, display);
-    await layers.update(options);
+    await layers.update(options, video);
     const preview = new MediaStream(audio.combined.getAudioTracks());
 
     if (video && display) {
@@ -152,7 +160,7 @@ export default async function createRecorder(options: IOptions, callbacks: ICall
           await audio.update(next);
 
           if (!closing) {
-            await layers.update(next);
+            await layers.update(next, video);
           }
         });
 

@@ -1,3 +1,6 @@
+/**
+ * 录制来源选择、刷新和区域框选入口。
+ */
 import {
   useState
 } from "react";
@@ -72,14 +75,17 @@ disabled?: boolean;}[] = sources.map(source => {
     }
   }
 
+  /**
+   * 在当前显示器上重新框选录制范围，取消时保留原有遮挡。
+   * @returns 结束选区操作后完成。
+   */
   async function region(): Promise<void> {
     const next = await window.deskHub.recorder.region(value.sourceId);
 
     if (next) {
       warn("");
       change({
-        region: next,
-        masks: []
+        region: next
       });
     }
   }
@@ -99,9 +105,7 @@ disabled?: boolean;}[] = sources.map(source => {
           onChange={sourceId => {
             warn("");
             change({
-              sourceId,
-              region: undefined,
-              masks: []
+              sourceId
             });
           }} />
       </div>

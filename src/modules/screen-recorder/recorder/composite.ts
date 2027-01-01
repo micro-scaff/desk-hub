@@ -1,8 +1,14 @@
+/**
+ * 以固定帧率合成录制画面，隐私遮挡完成后才提交给预览和编码器。
+ */
 import type {
   ICallbacks,
   IOptions
 } from "../types";
 import geometry from "../utils/geometry";
+import message from "../utils/message";
+import maskRects from "./maskRects";
+import videoArea from "./videoArea";
 import drawEffects from "./drawEffects";
 import drawCamera from "./drawCamera";
 import drawWatermark from "./drawWatermark";
@@ -41,57 +47,65 @@ export default function composite(video: HTMLVideoElement, scene: IScene, frame:
     videoWidth, videoHeight
   } = video;
 
+  const initial = geometry(videoWidth, videoHeight, limit, region);
+
   const {
     width, height
-  } = geometry(videoWidth, videoHeight, limit, region);
+  } = initial;
+
+  const initialArea = videoArea(initial, initial);
+
+  const masks = maskRects(scene.options, video, initial, initialArea);
 
   canvas.width = width;
   canvas.height = height;
+
+  // 只有开启遮挡时才单独分配输出画布，预览和编码器均不会接触合成中的未遮挡帧。
+  const output = masks.length > 0 ? document.createElement("canvas") : canvas;
+
+  if (output !== canvas) {
+    output.width = width;
+    output.height = height;
+  }
 
   const ctx = canvas.getContext("2d", {
     alpha: false
   });
 
-  if (!ctx) {
+  const target = output === canvas ? ctx : output.getContext("2d", {
+    alpha: false
+  });
+
+  if (!ctx || !target) {
     throw new Error("无法创建录制画布，请降低分辨率后再试。");
   }
 
   const [
     track
-  ] = canvas.captureStream(0).getVideoTracks() as CanvasCaptureMediaStreamTrack[];
+  ] = output.captureStream(0).getVideoTracks() as CanvasCaptureMediaStreamTrack[];
 
-  function render(context: CanvasRenderingContext2D): void {
+  /**
+   * 所有叠加层绘制结束后覆盖敏感区域并提交完整帧。
+   * @param context 合成画布的绘图上下文。
+   * @returns {void} 无返回值。
+   */
+  const render = (context: CanvasRenderingContext2D): void => {
     const {
       options, camera, watermark
     } = scene;
 
-    const area = {
-      x: 0,
-      y: 0,
-      width,
-      height
-    };
+    const unchanged = video.videoWidth === videoWidth && video.videoHeight === videoHeight;
+
+    let area = initialArea;
 
     context.fillStyle = "#000";
     context.fillRect(0, 0, width, height);
 
     if (video.readyState >= 2 && video.videoWidth >= 2 && video.videoHeight >= 2) {
-      const {
-        x, y, w, h
-      } = geometry(video.videoWidth, video.videoHeight, limit, region);
+      const crop = unchanged ? initial : geometry(video.videoWidth, video.videoHeight, limit, region);
 
-      // 窗口尺寸变化时维持原来的输出尺寸，等比缩放，避免拉伸。
-      const scale = Math.min(width / w, height / h);
-
-      const dw = Math.round(w * scale);
-
-      const dh = Math.round(h * scale);
-
-      area.x = Math.floor((width - dw) / 2);
-      area.y = Math.floor((height - dh) / 2);
-      area.width = dw;
-      area.height = dh;
-      context.drawImage(video, x, y, w, h, area.x, area.y, dw, dh);
+      area = unchanged ? initialArea : videoArea(crop, initial);
+      context.drawImage(video, crop.x, crop.y, crop.w, crop.h, area.x, area.y, area.width, area.height);
     }
 
     if (camera && options.camera) {
@@ -99,40 +113,43 @@ export default function composite(video: HTMLVideoElement, scene: IScene, frame:
     }
 
     drawWatermark(context, options, watermark);
-    drawEffects(context, options, frame(), area);
+    drawEffects(context, options, frame(area.width, area.height), area);
 
-    // 最后覆盖，向外取整以避免边缘半透明像素暴露内容。
-    context.fillStyle = "#111827";
+    if (masks.length > 0) {
+      context.fillStyle = "#000";
+      context.globalAlpha = 1;
 
-    for (const box of options.masks) {
-      const left = Math.floor(box.x * area.width);
+      for (const mask of masks) {
+        context.fillRect(mask.x, mask.y, mask.width, mask.height);
+      }
 
-      const top = Math.floor(box.y * area.height);
-
-      const right = Math.ceil((box.x + box.width) * area.width);
-
-      const bottom = Math.ceil((box.y + box.height) * area.height);
-
-      context.fillRect(area.x + left, area.y + top, right - left, bottom - top);
+      target.drawImage(canvas, 0, 0);
     }
 
     track.requestFrame();
-  }
+  };
 
   // 后台最小化时不依赖 requestAnimationFrame，主进程仅在会话期间关闭定时器限流。
   let timer: number | undefined;
 
+  /**
+   * 停止采样，避免后续尺寸事件再次触发停止。
+   * @returns {void} 无返回值。
+   */
   function halt(): void {
     window.clearInterval(timer);
     video.removeEventListener("resize", verifySize);
     track.stop();
   }
 
-  // 调整窗口或切换显示器分辨率后，原选区可能不再盖住敏感内容。首个新尺寸帧也不能写入。
+  /**
+   * 首个尺寸变化的画面也不能进入已启用遮挡的录制。
+   * @returns 是否可以继续合成。
+   */
   function verifySize(): boolean {
-    if (scene.options.masks.length > 0 && (video.videoWidth !== videoWidth || video.videoHeight !== videoHeight)) {
+    if (masks.length > 0 && (video.videoWidth !== videoWidth || video.videoHeight !== videoHeight)) {
       halt();
-      fail(new Error("录制源尺寸已变化，为防止隐私遮挡错位，已停止录制。请重新设置遮挡区域。"));
+      fail(new Error(message("maskResized")));
 
       return false;
     }
@@ -140,6 +157,10 @@ export default function composite(video: HTMLVideoElement, scene: IScene, frame:
     return true;
   }
 
+  /**
+   * 使用最新画面合成一帧，绘制失败时禁止继续编码。
+   * @returns {void} 无返回值。
+   */
   const tick = (): void => {
     try {
       if (verifySize()) {
@@ -157,10 +178,20 @@ export default function composite(video: HTMLVideoElement, scene: IScene, frame:
 
   return {
     track,
+
+    /**
+     * 回收合成和输出画布。
+     * @returns {void} 无返回值。
+     */
     close(): void {
       halt();
       canvas.width = 0;
       canvas.height = 0;
+
+      if (output !== canvas) {
+        output.width = 0;
+        output.height = 0;
+      }
     }
   };
 }

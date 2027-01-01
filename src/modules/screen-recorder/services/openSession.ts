@@ -1,3 +1,6 @@
+/**
+ * 连接采集会话与指针、标注、应用声音和字幕。
+ */
 import type {
   IFrame,
   ISession,
@@ -5,7 +8,7 @@ import type {
   IOptions
 } from "../types";
 import appStream from "./appStream";
-import paint from "../utils/paint";
+import annotationLayers from "./annotationLayers";
 import createRecorder from "../recorder";
 
 const api = window.deskHub.recorder;
@@ -21,25 +24,28 @@ export default async function openSession(options:IOptions, callbacks:Omit<ICall
 release: ()=>void;}> {
   let application:Awaited<ReturnType<typeof appStream>> | undefined;
 
-  const overlay = document.createElement("canvas");
+  const annotations = annotationLayers();
 
-  overlay.width = 1920;
-  overlay.height = 1080;
   let pointer:IFrame = {};
 
   const unwatch = api.signal(data => {
     pointer = data;
   });
 
-  const unmark = api.marks(marks => {
-    paint(overlay, marks);
-  });
+  const unmark = api.marks(annotations.commit);
 
+  const undraft = api.onDraft(annotations.update);
+
+  /**
+   * 结束本次录制的声音采集及所有画面事件监听。
+   * @returns {void} 无返回值。
+   */
   function release():void {
     application?.close();
 
     unwatch();
     unmark();
+    undraft();
   }
 
   try{
@@ -54,10 +60,17 @@ release: ()=>void;}> {
         return application.stream;
       },
       ...callbacks,
-      frame() {
+
+      /**
+       * 在实际合成时读取最新的笔迹、鼠标和字幕。
+       * @param width 有效画面宽度，单位为像素。
+       * @param height 有效画面高度，单位为像素。
+       * @returns 当前帧的叠加内容。
+       */
+      frame(width, height) {
         return {
           ...pointer,
-          overlay,
+          ...annotations.frame(width, height),
           subtitle: subtitle()
         };
       }
