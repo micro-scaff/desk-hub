@@ -1,3 +1,6 @@
+/**
+ * 观察录制特效输入，只在画面所需的指针或快捷键状态变化时通知渲染端。
+ */
 import {
   screen
 } from "electron";
@@ -41,6 +44,8 @@ export default function monitor(main:BrowserWindow, options:Parameters<IControl[
   let shortcut = "";
 
   let querying = false;
+
+  let previous: Pick<IFrame, "pointer" | "shortcut"> | undefined;
 
   async function refresh():Promise<void> {
     if(querying) {
@@ -105,6 +110,14 @@ export default function monitor(main:BrowserWindow, options:Parameters<IControl[
       }
     }
 
+    // 接收端持续使用最近一次状态，点击或按键过期时仍会发送清空通知。
+    if (previous && previous.shortcut === value.shortcut &&
+        previous.pointer?.x === value.pointer?.x && previous.pointer?.y === value.pointer?.y &&
+        previous.pointer?.button === value.pointer?.button) {
+      return;
+    }
+
+    previous = value;
     main.webContents.send("recorder:signal", value);
   }, 25);
 

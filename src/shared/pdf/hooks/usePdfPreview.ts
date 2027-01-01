@@ -1,3 +1,6 @@
+/**
+ * 复用当前预览文档，将单页渲染结果用于旋转和水印展示。
+ */
 import {
   useEffect,
   useRef,
@@ -15,12 +18,10 @@ import {
   getCanvasContext
 } from "@/shared/utils/image";
 
-import {
-  previewPage
-} from "../utils";
 import type {
   IQueueItem
 } from "../types";
+import usePreviewDocument from "./usePreviewDocument";
 
 interface IPreview {
   canvas?: HTMLCanvasElement;
@@ -42,6 +43,8 @@ interface IPage {
  * @returns 当前画布、加载状态和编辑底图
  */
 export default function usePdfPreview(item: IQueueItem, page: number, active: boolean, decorate?: (context: CanvasRenderingContext2D, page: number) => void): IPreview {
+  const render = usePreviewDocument(item.file, active);
+
   const [
     preview,
     setPreview
@@ -93,7 +96,7 @@ export default function usePdfPreview(item: IQueueItem, page: number, active: bo
 
     const controller = new AbortController();
 
-    previewPage(item.file, page, controller.signal).then(image => {
+    render(page, controller.signal).then(image => {
       if (controller.signal.aborted) {
         return;
       }
@@ -114,7 +117,7 @@ export default function usePdfPreview(item: IQueueItem, page: number, active: bo
       controller.abort();
     };
   }, [
-    item.file,
+    render,
     active,
     preview?.page,
     page

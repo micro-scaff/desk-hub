@@ -1,9 +1,9 @@
+/** 组合待办表单、搜索筛选和随时间更新的列表。 */
 import {
   useRef,
   useState
 } from "react";
 
-import i18next from "i18next";
 import {
   CalendarDays
 } from "lucide-react";
@@ -22,22 +22,16 @@ import {
   useTasks,
   useTaskTime
 } from "./hooks";
-import {
-  sortTasks
-} from "./utils";
+import useTaskView from "./hooks/useTaskView";
 import styles from "./tasks.module.css";
-
-const dateLabel = new Intl.DateTimeFormat(i18next.language ?? "zh-CN", {
-  month: "long",
-  day: "numeric",
-  weekday: "long"
-});
 
 /**
  * 按状态和关键词筛选待办，支持快速新增、编辑和删除。
+ * @param props 工具页显示状态。
+ * @param props.active 待办页面是否可见。
  * @returns 待办事项页面。
  */
-export default function Tasks(): React.JSX.Element {
+export default function Tasks(props: { active?: boolean } = {}): React.JSX.Element {
   const [
     filter,
     setFilter
@@ -48,7 +42,7 @@ export default function Tasks(): React.JSX.Element {
     setQuery
   ] = useState("");
 
-  const now = useTaskTime();
+  const now = useTaskTime(props.active);
 
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -62,17 +56,9 @@ export default function Tasks(): React.JSX.Element {
 
   const keyword = query.trim().toLowerCase();
 
-  const matches = keyword ? items.filter(item => {
-    return item.title.toLowerCase().includes(keyword) || item.description?.toLowerCase().includes(keyword);
-  }) : items;
-
-  const done = matches.filter(item => {
-    return item.done;
-  }).length;
-
-  const visible = sortTasks(matches.filter(item => {
-    return filter === "全部" || filter === (item.done ? "已完成" : "待完成");
-  }));
+  const {
+    total, done, visible, dateLabel
+  } = useTaskView(items, keyword, filter);
 
   async function submit(next: ITask): Promise<void> {
     const ok = await save(next);
@@ -160,7 +146,7 @@ export default function Tasks(): React.JSX.Element {
           filter={filter}
           query={query}
           searchRef={searchRef}
-          total={matches.length}
+          total={total}
           done={done}
           setFilter={setFilter}
           setQuery={setQuery} />
@@ -183,9 +169,9 @@ export default function Tasks(): React.JSX.Element {
           <TaskEmpty
             filter={filter}
             searching={Boolean(keyword)}
-            otherMatches={matches.length}
+            otherMatches={total}
             clear={() => {
-              if (matches.length > 0) {
+              if (total > 0) {
                 setFilter("全部");
               } else {
                 setQuery("");

@@ -1,3 +1,6 @@
+/**
+ * 装配录制会话和媒体服务，向画面合成端同步主窗口的实际可见性。
+ */
 import {
   app,
   powerSaveBlocker
@@ -78,9 +81,24 @@ export default function registerRecorder(main:BrowserWindow, host:Parameters<typ
 
     web.setBackgroundThrottling(false);
     main.hide();
+
+    /**
+     * 关闭后台限流时页面自身的可见性可能始终为真，使用原生窗口状态判断。
+     * @returns {void} 无返回值。
+     */
+    function syncVisibility(): void {
+      if (!main.isDestroyed() && !web.isDestroyed()) {
+        web.send("recorder:visibility", main.isVisible() && !main.isMinimized());
+      }
+    }
+
     let stop:(()=>void) | undefined;
 
     cleanup = () => {
+      main.off("show", syncVisibility);
+      main.off("hide", syncVisibility);
+      main.off("minimize", syncVisibility);
+      main.off("restore", syncVisibility);
       stop?.();
       restore?.();
 
@@ -95,6 +113,14 @@ export default function registerRecorder(main:BrowserWindow, host:Parameters<typ
     };
 
     try{
+      if (!options.audioOnly) {
+        main.on("show", syncVisibility);
+        main.on("hide", syncVisibility);
+        main.on("minimize", syncVisibility);
+        main.on("restore", syncVisibility);
+        syncVisibility();
+      }
+
       stop = monitor(main, options, bounds);
       ui.start(options.hideBar);
     }catch(error) {

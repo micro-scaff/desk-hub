@@ -4,9 +4,6 @@
 import {
   ipcRenderer
 } from "electron";
-import type {
-  IpcRendererEvent
-} from "electron";
 
 import type {
   IPetHome,
@@ -15,6 +12,8 @@ import type {
   TPetKind
 } from "./types";
 import type IAvatarSelection from "./contracts/IAvatarSelection";
+import type IAvatarProps from "./contracts/IAvatarProps";
+import subscribe from "./subscribe";
 import reminders from "./reminders/preload";
 import interaction from "./interaction/memory/preload";
 
@@ -26,23 +25,7 @@ interface IStatus {
 
 type TChange = (home: IPetHome, kind: TPetKind, action: TPetAction, reaction?: IPetReaction) => void;
 
-/**
- * 注册仅由内部调用指定的频道，隔离原始 IPC 事件。
- * @param channel 订阅的桌宠频道。
- * @param callback 接收有效载荷的方法。
- * @returns 取消订阅的方法。
- */
-function subscribe<T extends unknown[]>(channel: string, callback: (...args: T) => void): () => void {
-  const handler = (_event: IpcRendererEvent, ...args: T): void => {
-    callback(...args);
-  };
-
-  ipcRenderer.on(channel, handler);
-
-  return () => {
-    ipcRenderer.off(channel, handler);
-  };
-}
+type TPreview = IAvatarProps["stage"] | null;
 
 /**
  * 庭院和桌面共用的受限操作。
@@ -58,6 +41,28 @@ export const pets = {
      */
     save: (kind: TPetKind, selection: IAvatarSelection): Promise<void> => {
       return ipcRenderer.invoke("pets:avatar", kind, selection);
+    },
+
+    /**
+     * 临时在已打开的桌面浮层上预览猫咪。
+     * @param stage 成长阶段，传入 null 结束预览。
+     * @returns {void} 无返回值。
+     */
+    previewCat: (stage: TPreview): void => {
+      ipcRenderer.send("pets:previewCat", stage);
+    },
+
+    /**
+     * 先订阅再请求当前阶段，覆盖浮层重载和重新打开的情况。
+     * @param callback 同步当前预览阶段，null 表示使用原外观。
+     * @returns 取消订阅的方法。
+     */
+    onCatPreview: (callback: (stage: TPreview) => void): (() => void) => {
+      const off = subscribe("pets:catPreview", callback);
+
+      void ipcRenderer.invoke("pets:syncCatPreview").catch(console.warn);
+
+      return off;
     }
   },
   reminders,

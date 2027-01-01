@@ -2,16 +2,21 @@
  * 注册按需加载的工具页面，并由应用层协调跨工具操作。
  */
 import {
-  lazy
+  lazy,
+  memo
 } from "react";
 import type {
   ComponentType,
   ReactNode
 } from "react";
+import {
+  useTranslation
+} from "react-i18next";
 
 import type {
   TToolId
 } from "@/shared/contracts/tools";
+import TextWorkerContext from "@/shared/components/TextWorkspace/TextWorkerContext";
 import type {
   IImageInput
 } from "@/shared/utils/image";
@@ -99,24 +104,64 @@ const pages: Record<TToolId, ComponentType<IPageProps>> = {
 };
 
 /**
- * 渲染工具页面并向文字识别工具转发截图。
+ * 延迟加载文字规则，避免在主窗口启动时加载四个工具的处理代码。
+ * @returns 使用本地资源的文字处理线程。
+ */
+function createWorker(): Worker {
+  return new Worker(new URL("textWorker.ts", import.meta.url), {
+    type: "module"
+  });
+}
+
+/**
+ * 保留工具的内部状态和语言订阅，跳过无关的侧栏、引导及其他工具更新。
+ * @param page 当前工具实际使用的页面参数。
+ * @returns 由工具编号决定的懒加载页面。
+ */
+function ToolPage(page: IPageProps & { id: TToolId }): ReactNode {
+  const {
+    id, ...props
+  } = page;
+
+  // 使用全局取词函数的工具也需要在切换语言和更新本地翻译后重绘。
+  useTranslation("common", {
+    bindI18nStore: "added removed"
+  });
+  const Page = pages[id];
+
+  return (
+    <TextWorkerContext value={{
+      id,
+      createWorker
+    }}>
+      <Page {...props} />
+    </TextWorkerContext>
+  );
+}
+
+const MemoToolPage = memo(ToolPage);
+
+/**
+ * 只把快捷键、待办开关和跨工具操作的变化传给使用它们的页面。
  * @param page 工具编号和页面参数。
  * @returns 保留独立编辑状态的工具页面。
  */
 export function renderTool(page: IPageProps & { id: TToolId }): ReactNode {
   const {
-    id, incoming, ...props
+    id, incoming, shortcut, tasksEnabled, onExtractText, ...props
   } = page;
-
-  const Page = pages[id];
 
   // 收到新截图时只重置 OCR，其他工具保留未完成的编辑。
   const image = id === "ocr" ? incoming : undefined;
 
   return (
-    <Page
+    <MemoToolPage
       key={image?.id}
+      id={id}
       {...props}
+      shortcut={id === "screenshot" ? shortcut : ""}
+      tasksEnabled={id === "calendar" && tasksEnabled}
+      onExtractText={id === "screenshot" || id === "scroll" ? onExtractText : undefined}
       incoming={image} />
   );
 }

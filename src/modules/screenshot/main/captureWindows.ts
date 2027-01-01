@@ -50,13 +50,14 @@ export default function captureWindows(
   });
 
   /**
-   * 普通截图显示后逐屏预热，启动或截图结束时一次补齐缺少的窗口。
+   * 启动和普通截图显示后逐屏预热，截图结束时一次补齐缺少的窗口。
    * @param shown 是否刚完成本次显示，仍需优先处理第一轮交互。
+   * @param background 是否在每次创建窗口后让出主进程。
    * @returns {void} 无返回值。
    */
-  function prepare(shown = false): void {
+  function prepare(shown = false, background = shown): void {
     if (enabled && !quitting && (shown || !current())) {
-      pool.prepare(shown);
+      pool.prepare(background);
     }
   }
 
@@ -98,7 +99,7 @@ export default function captureWindows(
      */
     setEnabled(next: boolean): void {
       enabled = next;
-      next ? prepare() : pool.clear();
+      next ? prepare(false, true) : pool.clear();
     }
   };
 }

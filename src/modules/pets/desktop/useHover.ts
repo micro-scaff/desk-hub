@@ -9,6 +9,7 @@ import type {
 } from "react";
 
 import type startRoaming from "./startRoaming";
+import onCursorHit from "./onCursorHit";
 
 interface IMenuPoint {
   left: number;
@@ -73,22 +74,28 @@ export default function useHover(
 
     let prior: Pick<IMenuPoint, "left" | "top"> | undefined;
 
-    const hover = (x: number, y: number): void => {
-      if (document.querySelector("[data-pet-grab]")) {
+    /**
+     * 仅在准备展开菜单时测量宠物边界，多只宠物复用本轮命中结果。
+     * @param x 指针横坐标。
+     * @param y 指针纵坐标。
+     * @param held 是否正在抓取宠物。
+     * @param body 指针下的宠物元素。
+     * @returns {void} 无返回值。
+     */
+    const hover = (x: number, y: number, held: boolean, body: Element | null): void => {
+      if (held) {
         clear();
 
         return;
       }
 
-      const rect = anchor?.getBoundingClientRect();
-
-      if (!rect) {
+      if (!anchor) {
         return;
       }
 
       const box = menuRef.current?.getBoundingClientRect();
 
-      const over = document.elementFromPoint(x, y)?.closest("[data-pet-body]") === anchor;
+      const over = body === anchor;
 
       const near = box && x >= box.left - 8 && x <= box.right + 8 && y >= box.top - 12 && y <= box.bottom + 12;
 
@@ -115,6 +122,8 @@ export default function useHover(
       if (dragging || !enabled || notice || (!over && !near)) {
         clear();
       } else if (!box && timer === undefined) {
+        const rect = anchor.getBoundingClientRect();
+
         timer = window.setTimeout(() => {
           setPoint({
             left: Math.max(6, Math.min(window.innerWidth - 310, rect.left + (rect.width - 304) / 2)),
@@ -132,7 +141,7 @@ export default function useHover(
 
     document.addEventListener("visibilitychange", refresh);
     controllerRef.current?.hover(document.hidden || notice ? "hold" : false);
-    const off = window.deskHub.pets.onCursor(hover);
+    const off = onCursorHit(hover);
 
     const unwatch = window.deskHub.pets.onPassive(clear);
 

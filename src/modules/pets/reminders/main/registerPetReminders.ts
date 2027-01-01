@@ -1,3 +1,4 @@
+/** 驱动桌宠事务、休息和照顾提醒，统一分配气泡。 */
 import {
   app
 } from "electron";
@@ -7,9 +8,7 @@ import {
   writeData
 } from "@/platform/storage";
 
-import {
-  parseHome
-} from "../../domain";
+import parseHome from "../../domain/parseHome";
 import type ICard from "../domain/ICard";
 import notifyWindows from "./notifyWindows";
 import registerDecisions from "./registerDecisions";
@@ -53,6 +52,10 @@ export default function registerPetReminders(host: IReminderHost): IService {
     notifyWindows(host, next);
   }
 
+  /**
+   * 按现有提醒节拍检查事务与照顾状态，未变化的事务直接复用。
+   * @returns {void} 无返回值。
+   */
   function tick(): void {
     const enabled = host.enabled();
 
@@ -68,14 +71,11 @@ export default function registerPetReminders(host: IReminderHost): IService {
       idle.clock.reset();
     }
 
-    const available = active ? [
-      ...(enabled.tasks && options.tasks ? host.items.tasks : []),
-      ...(enabled.calendar && options.calendar ? host.items.calendar : [])
-    ] : [];
+    const tasks = enabled.tasks && options.tasks ? host.items.tasks : undefined;
 
-    const now = Date.now();
+    const calendar = enabled.calendar && options.calendar ? host.items.calendar : undefined;
 
-    const due = queue.poll(available, now, active);
+    const due = queue.pollSources(tasks, calendar, Date.now(), active);
 
     const sleeping = idle.sleeping();
 
@@ -96,18 +96,20 @@ export default function registerPetReminders(host: IReminderHost): IService {
       prompts.pause();
       const previous = current?.mode === "agenda" && careStatus.roaming(current.kind) ? current : undefined;
 
-      display({
-        token: previous?.token ?? ++sequence,
-        mode: "agenda",
-        kind: previous?.kind ?? companion,
-        later: true,
-        items: options.showTitle ? due : due.map(item => {
-          return {
-            ...item,
-            title: ""
-          };
-        })
-      });
+      if (!options.showTitle || previous?.items !== due) {
+        display({
+          token: previous?.token ?? ++sequence,
+          mode: "agenda",
+          kind: previous?.kind ?? companion,
+          later: true,
+          items: options.showTitle ? due : due.map(item => {
+            return {
+              ...item,
+              title: ""
+            };
+          })
+        });
+      }
 
       return;
     }

@@ -1,3 +1,6 @@
+/**
+ * 管理工具激活、设置入口、跨工具识别和已打开的页面。
+ */
 import {
   useState,
   useCallback,
@@ -33,6 +36,8 @@ interface IToolNavigation {
   visible: TToolId[];
   image?: IImageInput & { id: string };
   navigate: (page: TPage, section?: ISettingsEntry["section"]) => void;
+  openGeneral: () => void;
+  openAudio: () => void;
   extract: (blob: Blob) => void;
 }
 
@@ -49,8 +54,6 @@ export function useToolNavigation(enabled: ISettings["enabled"]): IToolNavigatio
   // 关闭全部工具后仍可进入设置，重新启用需要的工具。
   const home = visible.at(0);
 
-  const first = home ?? "settings";
-
   // 进入设置时保留当前工具，即使从托盘再次打开设置也能原路返回。
   const [
     tool,
@@ -60,7 +63,7 @@ export function useToolNavigation(enabled: ISettings["enabled"]): IToolNavigatio
   const [
     settings,
     setSettings
-  ] = useState<ISettingsEntry | undefined>(first === "settings" ? {
+  ] = useState<ISettingsEntry | undefined>(home === undefined ? {
     revision: 0
   } : undefined);
 
@@ -72,7 +75,7 @@ export function useToolNavigation(enabled: ISettings["enabled"]): IToolNavigatio
     setOpened
   ] = useState<Set<TPage>>(() => {
     return new Set([
-      first
+      home ?? "settings"
     ]);
   });
 
@@ -112,6 +115,26 @@ export function useToolNavigation(enabled: ISettings["enabled"]): IToolNavigatio
       ]));
     });
   }, []);
+
+  /**
+   * 由截图和引导进入常规设置。
+   * @returns {void} 无返回值。
+   */
+  const openGeneral = useCallback(() => {
+    navigate("settings", "general");
+  }, [
+    navigate
+  ]);
+
+  /**
+   * 由录屏进入音频设备设置。
+   * @returns {void} 无返回值。
+   */
+  const openAudio = useCallback(() => {
+    navigate("settings", "audio");
+  }, [
+    navigate
+  ]);
 
   const extract = useCallback((blob: Blob) => {
     setImage({
@@ -153,7 +176,7 @@ export function useToolNavigation(enabled: ISettings["enabled"]): IToolNavigatio
   ]);
 
   if (page !== "settings" && enabled[page] === false) {
-    navigate(first);
+    navigate(home ?? "settings");
   }
 
   if (image && !enabled.ocr) {
@@ -168,6 +191,8 @@ export function useToolNavigation(enabled: ISettings["enabled"]): IToolNavigatio
     backTarget: tool && visible.includes(tool) ? tool : home,
     opened,
     visible,
+    openGeneral,
+    openAudio,
     image,
     navigate,
     extract

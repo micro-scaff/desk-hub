@@ -1,3 +1,6 @@
+/**
+ * 验证 PDF 预览、批量导入和导出中的工作线程、页面及取消生命周期。
+ */
 import {
   unzipSync
 } from "fflate";
@@ -25,6 +28,7 @@ import {
   readSelection
 } from "@/modules/pdf/services";
 import previewPage from "@/shared/pdf/utils/previewPage";
+import createPreviewDocument from "@/shared/pdf/utils/createPreviewDocument";
 
 const fake = `data:text/javascript,${encodeURIComponent(`
   export default "worker-url";
@@ -189,6 +193,167 @@ test("PDF.js 在销毁中报错时结束任务，不继续等待工作线程回�
   });
 
   await assert.rejects(withPdf(file, new AbortController().signal, Number), /本地 PDF 解析器/);
+  assert.equal(stopped.mock.callCount(), 1);
+});
+
+test("预览连续翻页复用文档，空闲关闭后可重新打开，重复关闭只释放一次", async t => {
+  t.mock.timers.enable({
+    apis: [
+      "setTimeout"
+    ]
+  });
+  const item = renderedPages(t);
+
+  const read = t.mock.method(item.file, "arrayBuffer");
+
+  const preview = createPreviewDocument(item.file);
+
+  const {
+    signal
+  } = new AbortController();
+
+  assert.equal(read.mock.callCount(), 0);
+  const first = await preview.render(1, signal);
+
+  t.mock.timers.tick(10_000);
+  const second = await preview.render(2, signal);
+
+  assert.notEqual(first, second);
+  assert.equal(read.mock.callCount(), 1);
+  assert.equal(getEventListeners(signal, "abort").length, 0);
+  t.mock.timers.tick(15_000);
+  await setImmediate();
+  await preview.render(1, signal);
+  assert.equal(read.mock.callCount(), 2);
+  preview.close();
+  preview.close();
+  await setImmediate();
+  await preview.render(2, signal);
+  assert.equal(read.mock.callCount(), 3);
+  preview.close();
+});
+
+test("预览首屏尚未打开就翻页，取消旧页并复用正在打开的文档", async t => {
+  const pending = Promise.withResolvers();
+
+  const started = Promise.withResolvers();
+
+  const {
+    ports, stopped
+  } = fixture(t, () => {
+    started.resolve();
+
+    return {
+      promise: pending.promise,
+      destroy: t.mock.fn()
+    };
+  });
+
+  const preview = createPreviewDocument(file);
+
+  const first = new AbortController();
+
+  const old = preview.render(1, first.signal);
+
+  await started.promise;
+  first.abort();
+  await assert.rejects(old, {
+    name: "AbortError"
+  });
+  const next = preview.render(2, new AbortController().signal);
+
+  const getPage = t.mock.fn(() => {
+    return Promise.withResolvers().promise;
+  });
+
+  pending.resolve({
+    getPage
+  });
+  await setImmediate();
+  assert.equal(ports.length, 1);
+  assert.equal(getPage.mock.callCount(), 1);
+  assert.equal(getPage.mock.calls[0].arguments[0], 2);
+  ports[0].dispatchEvent(new Event("error"));
+  await assert.rejects(next, /本地 PDF 解析器/);
+  assert.equal(stopped.mock.callCount(), 1);
+  const reopened = preview.render(1, new AbortController().signal);
+
+  await setImmediate();
+  assert.equal(ports.length, 2);
+  preview.close();
+  await assert.rejects(reopened, {
+    name: "AbortError"
+  });
+  await setImmediate();
+  assert.equal(stopped.mock.callCount(), 2);
+});
+
+test("翻页取消正在绘制的任务，释放单页及画布且不关闭文档", async t => {
+  const pending = Promise.withResolvers();
+
+  const started = Promise.withResolvers();
+
+  const cleanup = t.mock.fn();
+
+  const cancel = t.mock.fn(() => {
+    pending.reject(new Error("旧页停止绘制"));
+  });
+
+  const page = {
+    getViewport: () => {
+      return {
+        width: 500,
+        height: 600
+      };
+    },
+    render: () => {
+      started.resolve();
+
+      return {
+        promise: pending.promise,
+        cancel
+      };
+    },
+    cleanup
+  };
+
+  const {
+    stopped
+  } = fixture(t, () => {
+    return {
+      promise: Promise.resolve({
+        getPage: () => {
+          return page;
+        }
+      }),
+      destroy: t.mock.fn()
+    };
+  });
+
+  const canvas = {};
+
+  document.createElement = () => {
+    return canvas;
+  };
+
+  const preview = createPreviewDocument(file);
+
+  const controller = new AbortController();
+
+  const rendering = preview.render(1, controller.signal);
+
+  await started.promise;
+  controller.abort();
+  await assert.rejects(rendering, {
+    name: "AbortError"
+  });
+  await setImmediate();
+  assert.equal(cancel.mock.callCount(), 1);
+  assert.equal(cleanup.mock.callCount(), 1);
+  assert.equal(canvas.width, 0);
+  assert.equal(stopped.mock.callCount(), 0);
+  preview.close();
+  await setImmediate();
   assert.equal(stopped.mock.callCount(), 1);
 });
 

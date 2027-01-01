@@ -1,3 +1,4 @@
+/** 检查宠物定义、图集及庭院展示资源的完整性。 */
 import sharp from "sharp";
 
 import assert from "node:assert/strict";
@@ -191,4 +192,31 @@ test("所有宠物全身预览保留透明边距，头像允许切近但必须�
 
 test("庭院的照顾图标保留三个独立透明区域", async () => {
   await check("src/modules/pets/assets/garden/care.webp", 3, 46);
+});
+
+test("奶糖每个成长阶段都有独立的透明原画，缩小后仍能区分轮廓", async () => {
+  const outlines = await Promise.all([
+    "kitten",
+    "junior",
+    "adult"
+  ].map(async age => {
+    const file = `src/modules/pets/assets/cat/${age}.webp`;
+
+    await check(file);
+
+    return sharp(file).resize(69).extractChannel("alpha").raw().toBuffer();
+  }));
+
+  for (const [
+    index,
+    outline
+  ] of outlines.entries()) {
+    for (const previous of outlines.slice(0, index)) {
+      const different = outline.filter((alpha, pixel) => {
+        return Math.abs(alpha - previous[pixel]) > 128;
+      });
+
+      assert.ok(different.length > outline.length * 0.1);
+    }
+  }
 });

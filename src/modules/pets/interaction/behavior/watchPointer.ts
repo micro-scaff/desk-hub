@@ -1,6 +1,7 @@
 /** 复用原有指针采样。只有离光标最近的宠物参与一次手势。 */
 import type World from "../stage/World";
 import type IPlayer from "../stage/IPlayer";
+import onCursorHit from "../../desktop/onCursorHit";
 import snapshot from "../stage/snapshot";
 import answer from "./answer";
 import recognize from "./recognize";
@@ -21,7 +22,7 @@ export default function watchPointer(world: World): () => void {
 
   let lastMotion = 0;
 
-  return window.deskHub.pets.onCursor((x, y) => {
+  return onCursorHit((x, y) => {
     const now = Date.now();
 
     const previous = world.point;

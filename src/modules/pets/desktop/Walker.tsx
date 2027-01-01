@@ -1,4 +1,4 @@
-/** 单只桌宠的挂载、漫游、照顾与互动视图。 */
+/** 单只桌宠的挂载、漫游、照顾、互动与临时原画视图。 */
 import {
   useLayoutEffect,
   useState,
@@ -41,11 +41,12 @@ interface IWalker {
   kind: TPetKind;
   pet: IPet;
   stage: IAvatarProps["stage"];
+  illustrated: boolean;
   world: World;
 }
 
 /**
- * 提醒和照顾覆盖临时动作，手动抓取与右键定位随时可接管路线。
+ * 提醒和照顾覆盖临时动作，原画试看时停在当前位置，仍可拖动。
  * @param props 角色档案、成长阶段与同一桌面的互动调度器。
  * @returns 带有互动菜单和提醒的桌面角色。
  */
@@ -87,7 +88,7 @@ export default function Walker(props: IWalker): JSX.Element {
     pose: "idle"
   });
 
-  const mode = pet.roamingMode ?? "quiet";
+  const mode = props.illustrated ? "fixed" : pet.roamingMode ?? "quiet";
 
   useLayoutEffect(() => {
     const element = anchorRef.current;
@@ -167,6 +168,7 @@ export default function Walker(props: IWalker): JSX.Element {
       }}>
       <AvatarHost
         grouped
+        illustrated={props.illustrated}
         scene="desktop"
         selection={pet.avatar}
         kind={kind}

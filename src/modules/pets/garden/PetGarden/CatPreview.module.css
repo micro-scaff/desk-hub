@@ -1,0 +1,79 @@
+/* 庭院左侧保留阶段对照，中央留给宠物，桌面尺寸切换位于右下角。 */
+.toggle,
+.stages,
+.size {
+  position: absolute;
+  z-index: 1;
+  border: 1px solid #fffc;
+  border-radius: 22px;
+  box-shadow: 0 3px 10px #40422616;
+  background: #fffffff0;
+  color: #383642;
+}
+
+.toggle,
+.size,
+.stages button {
+  display: flex;
+  align-items: center;
+  padding: 4px 14px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 550;
+  gap: 8px;
+}
+
+.toggle {
+  top: 16px;
+  left: 16px;
+}
+
+.toggle img,
+.stages img {
+  width: 34px;
+  height: 34px;
+}
+
+.toggle:has(img) {
+  padding-left: 7px;
+}
+
+.toggle:hover,
+.size:hover {
+  background: white;
+}
+
+.stages {
+  top: max(70px, 50% - 74px);
+  left: 16px;
+  padding: 5px;
+  border-radius: 18px;
+}
+
+.stages button {
+  display: grid;
+  grid-template-columns: 34px 1fr 14px;
+  padding-inline: 7px;
+  border-radius: 13px;
+  width: 100%;
+  text-align: left;
+}
+
+.stages button + button {
+  margin-top: 4px;
+}
+
+.stages button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.stages button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.size {
+  right: 16px;
+  bottom: 16px;
+}

@@ -38,7 +38,10 @@ const fake = `data:text/javascript,${encodeURIComponent(`
   export const timing = () => () => {};
   export const pool = () => ({
     take(){},
-    prepare(){state.prepared.push(Boolean(state.frames.at(-1) && !state.frames.at(-1).signal.aborted));},
+    prepare(split){
+      state.split = split;
+      state.prepared.push(Boolean(state.frames.at(-1) && !state.frames.at(-1).signal.aborted));
+    },
     clear(){}
   });
   export const plan = () => ({begin(){},prepare:v=>v,confirm(){},reset(){}});
@@ -193,6 +196,7 @@ test("普通截图显示后即可预热下一次，滚动截图在结束后预�
   } = await setup(t, []);
 
   service.setEnabled(true);
+  assert.equal(state.split, true);
   assert.deepEqual(state.prepared, [
     false
   ]);

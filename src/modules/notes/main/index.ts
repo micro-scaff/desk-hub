@@ -1,3 +1,4 @@
+/** 绑定便签窗口与存档，处理便签增删、编辑和置顶。 */
 import {
   ipcMain
 } from "electron";
@@ -11,7 +12,6 @@ import {
 } from "node:crypto";
 
 import {
-  readData,
   writeData
 } from "@/platform/storage";
 
@@ -22,6 +22,7 @@ import {
   validNotes
 } from "../utils";
 import type INoteHost from "./INoteHost";
+import list from "./readNotes";
 
 interface INoteWindows {
   isNoteOpen: (id: string) => boolean;
@@ -43,16 +44,6 @@ export function registerNotes({
 
   const edited = new WeakSet<WebContents>();
 
-  function list(): INote[] {
-    const items = readData("notes") ?? [];
-
-    if (!validNotes(items)) {
-      throw new Error("便签存档格式有误，请检查本地数据。");
-    }
-
-    return items;
-  }
-
   function save(items: INote[]): void {
     writeData("notes", items);
 
@@ -61,8 +52,14 @@ export function registerNotes({
     }
   }
 
-  function current(sender: WebContents): INote {
-    const item = list().find(note => {
+  /**
+   * 用本次请求的同一份存档查找发送窗口对应的便签。
+   * @param sender 请求所属的窗口内容。
+   * @param items 已校验的便签快照，读取单张时按需加载。
+   * @returns 发送窗口正在编辑的便签。
+   */
+  function current(sender: WebContents, items = list()): INote {
+    const item = items.find(note => {
       return windows.get(note.id)?.webContents === sender;
     });
 
@@ -131,7 +128,9 @@ export function registerNotes({
     return current(event.sender);
   });
   ipcMain.handle("notes:update", (event, patch: INote) => {
-    const note = current(event.sender);
+    const items = list();
+
+    const note = current(event.sender, items);
 
     if (!validNotes([
       patch
@@ -147,7 +146,7 @@ export function registerNotes({
       modified: Date.now()
     };
 
-    save(list().map(item => {
+    save(items.map(item => {
       return item.id === note.id ? updated : item;
     }));
 

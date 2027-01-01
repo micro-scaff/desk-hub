@@ -1,7 +1,7 @@
-import {
-  zipSync
-} from "fflate";
-
+/**
+ * 将源文档按指定页码拆成一份 PDF 或逐页打包。
+ */
+import createZip from "@/shared/utils/createZip";
 import type {
   IFileResult,
   IQueueItem
@@ -42,7 +42,7 @@ export default async function splitFile(item: IQueueItem, range: string, individ
     };
   }
 
-  const entries: Record<string, Uint8Array> = {};
+  const archive = await createZip(task.signal);
 
   const digits = String(source.getPageCount()).length;
 
@@ -54,16 +54,17 @@ export default async function splitFile(item: IQueueItem, range: string, individ
     task.progress(`正在拆分 ${index + 1} / ${pages.length} 页`);
 
     // eslint-disable-next-line no-await-in-loop -- 逐页生成，避免同时构建整堆文档。
-    entries[`第${String(number).padStart(digits, "0")}页.pdf`] = await copyPages(source, [
+    const bytes = await copyPages(source, [
       number
     ]);
+
+    // eslint-disable-next-line no-await-in-loop -- 写完当前页再生成下一页，保持选页顺序。
+    await archive.add(`第${String(number).padStart(digits, "0")}页.pdf`, bytes);
   }
 
   // PDF 中的图像和内容流已经压缩，避免重复压缩阻塞界面。
   return {
-    bytes: zipSync(entries, {
-      level: 0
-    }),
+    bytes: await archive.finish(),
     name: `${name}.zip`
   };
 }

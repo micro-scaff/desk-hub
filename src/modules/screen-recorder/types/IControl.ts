@@ -36,6 +36,7 @@ interface IControl {
   onDraft: (callback: (mark?: IMark) => void) => () => void;
   marks: (callback: (data: IMark[]) => void) => () => void;
   signal: (callback: (value: Pick<IFrame, "pointer" | "shortcut">) => void) => () => void;
+  onVisibility: (callback: (visible: boolean) => void) => () => void;
   update: (state: IStatus) => void;
   status: (callback: (state: IStatus) => void) => () => void;
   action: (name: TAction) => void;

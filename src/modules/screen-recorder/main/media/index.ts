@@ -21,6 +21,7 @@ import recordingStore from "./recordingStore";
 import registerPlayback from "./registerPlayback";
 import silences from "./silences";
 import waveform from "./waveform";
+import waveformCache from "./waveformCache";
 import speech from "./speech";
 import exportMedia from "./exportMedia";
 
@@ -45,6 +46,8 @@ export default function registerMedia(main: BrowserWindow): void {
   const dispose = registerPlayback(web.session.protocol, store.file);
 
   const guard = guardExit(main);
+
+  const peaks = waveformCache(waveform);
 
   const api: IMedia = {
     ...store.methods,
@@ -99,6 +102,13 @@ export default function registerMedia(main: BrowserWindow): void {
         return cue.text;
       }).join(" ");
     },
+
+    /**
+     * 缓存命中前仍校验素材编号和轨道，避免返回已删除的内容。
+     * @param id 录制编号。
+     * @param track 要查看的音轨。
+     * @returns 该音轨的波形峰值。
+     */
     async waveform(id, track) {
       const {
         path
@@ -108,7 +118,7 @@ export default function registerMedia(main: BrowserWindow): void {
         duration
       } = await store.get(id);
 
-      return waveform(path, duration);
+      return peaks(path, duration);
     },
     async detectSilence(id, minimum) {
       const {

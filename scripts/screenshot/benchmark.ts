@@ -20,6 +20,8 @@ import {
   resolve
 } from "node:path";
 
+import selectionDefaults from "../../src/settings/schema/selectionDefaults.ts";
+
 const build = resolve(process.argv[2] ?? "out");
 
 const root = mkdtempSync(join(tmpdir(), "desk-hub-benchmark-"));
@@ -51,6 +53,7 @@ app.whenReady().then(async () => {
   });
   ipcMain.handle("settings:read", () => {
     return {
+      selectionKeys: selectionDefaults,
       appearance: {
         mode: "system",
         primaryColor: "#8050C7"
@@ -87,6 +90,12 @@ app.whenReady().then(async () => {
     });
 
     const ready = new Promise<void>((resolveReady, reject) => {
+      win.webContents.on("console-message", event => {
+        if (event.level === "error") {
+          console.error(event.message);
+        }
+      });
+
       const timer = setTimeout(() => {
         return reject(new Error("截图浮层未就绪"));
       }, 15_000);

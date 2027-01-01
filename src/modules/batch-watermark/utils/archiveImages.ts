@@ -1,3 +1,7 @@
+/**
+ * 逐张生成带水印的 PNG 并打包，文件名按导出时间依次递增。
+ */
+import createZip from "@/shared/utils/createZip";
 import {
   encodeTemporaryCanvas
 } from "@/shared/utils/image";
@@ -18,11 +22,9 @@ import markImage from "./markImage";
  * @returns 含全部 PNG 图片的 ZIP 字节。
  */
 export default async function archiveImages(items: IAsset[], mark: IWatermark): Promise<Uint8Array> {
-  const {
-    zipSync
-  } = await import("fflate");
+  const archive = await createZip();
 
-  const files: Record<string, Uint8Array> = {};
+  const names = new Set<string>();
 
   const start = new Date();
 
@@ -49,13 +51,13 @@ export default async function archiveImages(items: IAsset[], mark: IWatermark): 
     do {
       name = imageFileName("png", start, offset);
       offset += 1;
-    } while (Object.hasOwn(files, name));
+    } while (names.has(name));
 
-    files[name] = bytes;
+    names.add(name);
+    // eslint-disable-next-line no-await-in-loop -- 依次写入，避免同时保留整批 PNG 字节。
+    await archive.add(name, bytes);
   }
 
   // PNG 已压缩，直接存储到 ZIP，避免二次压缩阻塞界面。
-  return zipSync(files, {
-    level: 0
-  });
+  return archive.finish();
 }

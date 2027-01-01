@@ -1,3 +1,4 @@
+/** 验证宠物帧调度、共享绘制及暂停和恢复。 */
 import assert from "node:assert/strict";
 import {
   registerHooks
@@ -155,6 +156,44 @@ function fixture(t, engine, cost = 0) {
     }
   };
 }
+
+test("同窗两只宠物共享刷新请求，隐藏时停绘并在恢复后独立释放", t => {
+  const {
+    tick, frames, pending, update
+  } = fixture(t, "Pixi");
+
+  const draw = t.mock.fn(() => {
+    return true;
+  });
+
+  const second = schedule({
+    clientWidth: 69
+  }, () => {
+    return {
+      pose: "run"
+    };
+  }, draw);
+
+  try {
+    assert.equal(pending.size, 1);
+    tick(0);
+    assert.equal(draw.mock.callCount(), 1);
+    assert.equal(frames.length, 1);
+    assert.equal(pending.size, 1);
+    document.hidden = true;
+    update({});
+    assert.equal(pending.size, 0);
+    document.hidden = false;
+    update({});
+    assert.equal(pending.size, 1);
+    second.dispose();
+    tick(100);
+    assert.equal(draw.mock.callCount(), 1);
+    assert.equal(frames.length, 2);
+  } finally {
+    second.dispose();
+  }
+});
 
 for (const engine of [
   "Pixi",

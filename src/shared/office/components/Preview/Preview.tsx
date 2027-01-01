@@ -21,9 +21,7 @@ import {
   CanvasPreview
 } from "@/shared/components";
 import useImageResult from "@/shared/hooks/useImageResult";
-import {
-  previewPage
-} from "@/shared/pdf/utils";
+import usePreviewDocument from "@/shared/pdf/hooks/usePreviewDocument";
 
 import type {
   IOfficeItem
@@ -59,10 +57,12 @@ export default function Preview({
     setZoom
   ] = useState(false);
 
+  const renderPage = usePreviewDocument(file, active);
+
   const render = useCallback((signal: AbortSignal) => {
-    return previewPage(file, page, signal);
+    return renderPage(page, signal);
   }, [
-    file,
+    renderPage,
     page
   ]);
 

@@ -1,3 +1,6 @@
+/**
+ * 读写数据迁移工作簿，用户确认文件后再加载 Excel 编解码器。
+ */
 import {
   dialog,
   app
@@ -15,10 +18,6 @@ import {
   join
 } from "node:path";
 
-import {
-  decodeExcel,
-  encodeExcel
-} from "./excel";
 import type IImportSnapshot from "./IImportSnapshot";
 import type ISnapshot from "./ISnapshot";
 import replaceFiles from "./replaceFiles";
@@ -73,6 +72,10 @@ const transferFile = {
   async encode(snapshot: ISnapshot): Promise<Uint8Array> {
     const images = await collectImages(snapshot, join(app.getPath("userData"), "resources"));
 
+    const {
+      encodeExcel
+    } = await import("./excel");
+
     return encodeExcel(snapshot, images);
   },
 
@@ -107,6 +110,10 @@ const transferFile = {
     const data = await read(path);
 
     try {
+      const {
+        decodeExcel
+      } = await import("./excel");
+
       return {
         name: basename(path),
         data: await decodeExcel(data)

@@ -1,5 +1,8 @@
+/** 管理便签列表订阅与操作状态，隐藏期间保留最近一次推送。 */
 import {
   useEffect,
+  useLayoutEffect,
+  useRef,
   useState
 } from "react";
 
@@ -25,9 +28,10 @@ interface INotes {
 
 /**
  * 订阅编辑窗口推送的便签变更，避免迟到的初始读取结果覆盖新内容。
+ * @param active 便签列表是否在当前工具页显示。
  * @returns 便签列表、加载及错误状态、重试方法和操作执行器。
  */
-export default function useNotes(): INotes {
+export default function useNotes(active = true): INotes {
   const [
     items,
     setItems
@@ -50,12 +54,47 @@ export default function useNotes(): INotes {
 
   const api = window.deskHub;
 
+  const visibleRef = useRef(active);
+
+  const pendingRef = useRef<INote[]>(undefined);
+
+  useLayoutEffect(() => {
+
+    /**
+     * 恢复展示时一次提交最新完整列表，编辑窗口仍逐次保存和接收结果。
+     * @returns {void} 无返回值。
+     */
+    function refresh(): void {
+      visibleRef.current = active && !document.hidden;
+
+      if (visibleRef.current && pendingRef.current) {
+        setItems(pendingRef.current);
+        pendingRef.current = undefined;
+      }
+    }
+
+    refresh();
+    document.addEventListener("visibilitychange", refresh);
+
+    return () => {
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [
+    active
+  ]);
+
   useEffect(() => {
     let current = true;
 
     const off = api.onNotes(next => {
       current = false;
-      setItems(next);
+
+      if (visibleRef.current) {
+        setItems(next);
+      } else {
+        pendingRef.current = next;
+      }
+
       setMessage("");
     });
 

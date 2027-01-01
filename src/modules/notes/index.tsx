@@ -1,3 +1,4 @@
+/** 管理桌面便签卡片、搜索和删除后的焦点。 */
 import * as React from "react";
 
 import {
@@ -14,17 +15,19 @@ import {
 import {
   useNotes
 } from "./hooks";
-import noteExcerpt from "./utils/noteExcerpt";
+import noteCards from "./utils/noteCards";
 import styles from "./notes.module.css";
 
 /**
  * 显示便签列表，按正文搜索并管理桌面便签。
+ * @param props 页面显示状态。
+ * @param props.active 是否为当前工具页。
  * @returns 便签管理页面。
  */
-export default function Notes(): React.JSX.Element {
+export default function Notes(props: { active?: boolean } = {}): React.JSX.Element {
   const {
     items, message, ready, busy, run, retry
-  } = useNotes();
+  } = useNotes(props.active);
 
   const [
     query,
@@ -41,19 +44,12 @@ export default function Notes(): React.JSX.Element {
 
   const keyword = query.trim().toLowerCase();
 
-  const filtered = items.
-      map(item => {
-        return {
-          item,
-          text: noteExcerpt(item.text, keyword)
-        };
-      }).
-      filter(card => {
-        return card.text;
-      }).
-      toSorted((a, b) => {
-        return b.item.modified - a.item.modified;
-      });
+  const filtered = React.useMemo(() => {
+    return noteCards(items, keyword);
+  }, [
+    items,
+    keyword
+  ]);
 
   // IPC 可能先推送列表、再完成删除。按钮恢复可用后，把焦点留在相邻便签。
   React.useLayoutEffect(() => {

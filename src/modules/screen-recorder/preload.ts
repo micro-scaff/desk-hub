@@ -119,6 +119,15 @@ const recorder: IControl & IMedia = {
   signal: callback => {
     return listen("signal", callback);
   },
+
+  /**
+   * 监听主窗口是否可显示录制预览。
+   * @param callback 窗口可见性变化时执行的函数。
+   * @returns 解除监听的函数。
+   */
+  onVisibility(callback) {
+    return listen("visibility", callback);
+  },
   update: (...args) => {
     ipcRenderer.send("recorder:update", ...args);
   },

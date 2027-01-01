@@ -1,5 +1,12 @@
+/** 合并当次运行期间到期、延后及已处理的桌宠事务。 */
 import type IDueItem from "./IDueItem";
 import policy from "./policy";
+
+interface ISnapshot {
+  tasks?: readonly IDueItem[];
+  calendar?: readonly IDueItem[];
+  due: IDueItem[];
+}
 
 /**
  * 事项改期后是新的到期事件，不能复用上次延后的截止时间。
@@ -18,12 +25,54 @@ class AgendaQueue {
 
   private waiting = new Map<string, number>();
 
+  private snapshot?: ISnapshot;
+
+  private next = -Infinity;
+
   /**
    * 初始化到期检查起点。
    * @param startedAt 本次启动时的毫秒时间戳。
    */
   constructor(startedAt: number) {
     this.last = startedAt;
+  }
+
+  /**
+   * 宿主在保存及导入时替换来源数组。来源未变且未跨过下一个期限时，
+   * 只推进检查时间，保留延后、改期和禁用期间不补发的行为。
+   * @param tasks 已启用的待办快照，关闭时为空。
+   * @param calendar 已启用的日程快照，关闭时为空。
+   * @param now 系统时间戳。
+   * @param available 是否有可承载提醒的宠物。
+   * @returns 当前应展示的所有事务。
+   */
+  pollSources(tasks: readonly IDueItem[] | undefined, calendar: readonly IDueItem[] | undefined, now: number, available: boolean): IDueItem[] {
+    const cached = this.snapshot;
+
+    if (available && cached && tasks === cached.tasks && calendar === cached.calendar && now >= this.last && now < this.next) {
+      this.last = now;
+
+      return cached.due;
+    }
+
+    if (!available) {
+      return this.poll([], now, false);
+    }
+
+    const items = tasks && calendar ? [
+      ...tasks,
+      ...calendar
+    ] : tasks ?? calendar ?? [];
+
+    const due = this.poll(items, now, true);
+
+    this.snapshot = {
+      tasks,
+      calendar,
+      due
+    };
+
+    return due;
   }
 
   /**
@@ -36,6 +85,8 @@ class AgendaQueue {
   poll(items: readonly IDueItem[], now: number, available: boolean): IDueItem[] {
     const previous = this.last;
 
+    this.snapshot = undefined;
+    this.next = Infinity;
     this.last = Math.max(this.last, now);
 
     if (!available) {
@@ -48,7 +99,13 @@ class AgendaQueue {
     const pending = new Set(this.waiting.keys());
 
     const due = items.filter(item => {
-      if (item.at > now || (pending.size === 0 && item.at <= previous)) {
+      if (item.at > now) {
+        this.next = Math.min(this.next, item.at);
+
+        return false;
+      }
+
+      if (pending.size === 0 && item.at <= previous) {
         return false;
       }
 
@@ -60,7 +117,13 @@ class AgendaQueue {
         this.waiting.set(id, item.at);
       }
 
-      return (this.waiting.get(id) ?? Infinity) <= now;
+      const deadline = this.waiting.get(id) ?? Infinity;
+
+      if (deadline > now) {
+        this.next = Math.min(this.next, deadline);
+      }
+
+      return deadline <= now;
     });
 
     for (const id of pending) {
@@ -78,6 +141,8 @@ class AgendaQueue {
    * @returns {void} 无返回值。
    */
   decide(items: IDueItem[], now: number, later: boolean): void {
+    this.snapshot = undefined;
+
     for (const item of items) {
       if (later) {
         this.waiting.set(key(item), now + policy.laterMs);

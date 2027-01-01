@@ -1,8 +1,8 @@
-import {
-  zipSync
-} from "fflate";
-
+/**
+ * 调度办公文档导出，按目标保存单文件、目录或 ZIP。
+ */
 import t from "@/i18";
+import createZip from "@/shared/utils/createZip";
 
 import type {
   IOfficeItem,
@@ -40,25 +40,31 @@ export default async function exportOffice(items: IOfficeItem[], output: IOffice
     return false;
   }
 
-  const entries: Record<string, Uint8Array> = {};
+  const archive = multiple && !folder ? await createZip(task.signal) : undefined;
 
   let size = 0;
 
   let saved = false;
 
+  /**
+   * 在写入压缩包前按原始文件字节数校验批次上限。
+   * @param name 当前输出文件名。
+   * @param bytes 当前文件的编码结果。
+   * @returns {Promise<void>} 当前结果交给保存目标后完成。
+   */
   async function write(name: string, bytes: Uint8Array): Promise<void> {
     task.signal.throwIfAborted();
 
     if (folder) {
       await office.write(folder, name, bytes);
-    } else if (multiple) {
+    } else if (archive) {
       size += bytes.byteLength;
 
       if (size >= 240 * 1024 * 1024) {
         throw new Error(t("common:documentZipLimit"));
       }
 
-      entries[name] = bytes;
+      await archive.add(name, bytes);
     } else {
       saved = await office.save(name, bytes);
     }
@@ -95,7 +101,7 @@ export default async function exportOffice(items: IOfficeItem[], output: IOffice
       saved = true;
     }
 
-    if (!multiple || folder) {
+    if (!archive) {
       return saved;
     }
 
@@ -104,9 +110,11 @@ export default async function exportOffice(items: IOfficeItem[], output: IOffice
 
     const suffix = t(asPdf ? "common:documentsZipSuffix" : "common:imagesZipSuffix");
 
-    return await office.save(`${plan[0].stem}-${suffix}.zip`, zipSync(entries, {
-      level: 0
-    }));
+    const bytes = await archive.finish();
+
+    task.signal.throwIfAborted();
+
+    return await office.save(`${plan[0].stem}-${suffix}.zip`, bytes);
   } finally {
     if (folder) {
       await office.endFolder(folder, saved);

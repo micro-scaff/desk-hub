@@ -1,3 +1,6 @@
+/** 管理桌宠浮层穿透和外部拖选。 */
+import onCursorHit from "./onCursorHit";
+
 /**
  * 只在指针命中宠物或按钮时接收输入。抓住宠物后持续接收鼠标，直到松手或取消。
  * @returns 解除事件监听并恢复浮层穿透。
@@ -51,7 +54,9 @@ export default function watchDesktopInput(): () => void {
     set(false);
   }
 
-  const off = pets.onCursor(check);
+  const off = onCursorHit((_x, _y, held, body, button) => {
+    set(!document.hidden && (held || (!externalDrag && Boolean(body || button))));
+  });
 
   window.addEventListener("mousemove", move);
   window.addEventListener("pointerdown", checkPointer);

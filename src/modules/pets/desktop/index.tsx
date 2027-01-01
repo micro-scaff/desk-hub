@@ -1,5 +1,5 @@
 /**
- * 独立桌面浮层只订阅已保存的宠物档案，不在渲染进程重复结算养成状态。
+ * 桌面浮层订阅已保存的档案，庭院试看的年龄单独保存到退出预览为止。
  */
 import {
   useLayoutEffect,
@@ -13,6 +13,7 @@ import type {
 import type {
   IPetHome
 } from "../types";
+import type IAvatarProps from "../contracts/IAvatarProps";
 import {
   desktopRoster,
   getGrowth
@@ -24,7 +25,7 @@ import watchDesktopInput from "./watchDesktopInput";
 import styles from "./desktop.module.css";
 
 /**
- * 首次拿到档案并挂载透明浮层后再通知主进程显示，避免闪过空白窗口。
+ * 首次挂载后通知主进程显示，原画仅覆盖已在桌面上的猫咪。
  * @returns 与桌面工作区等大的透明图层。
  */
 export default function PetDesktop(): JSX.Element {
@@ -32,6 +33,11 @@ export default function PetDesktop(): JSX.Element {
     home,
     setHome
   ] = useState<IPetHome>();
+
+  const [
+    catPreview,
+    setCatPreview
+  ] = useState<IAvatarProps["stage"] | null>(null);
 
   const [
     overlay,
@@ -45,6 +51,9 @@ export default function PetDesktop(): JSX.Element {
   });
 
   useLayoutEffect(watchDesktopInput, []);
+  useLayoutEffect(() => {
+    return window.deskHub.pets.avatars.onCatPreview(setCatPreview);
+  }, []);
   useLayoutEffect(() => {
     return watchWorld(world);
   }, [
@@ -103,12 +112,15 @@ export default function PetDesktop(): JSX.Element {
         kind,
         pet
       ]) => {
+        const preview = kind === "cat" ? catPreview : null;
+
         return (
           <Walker
             key={kind}
             kind={kind}
             world={world}
-            stage={getGrowth(pet, home.usage).stage}
+            illustrated={preview !== null}
+            stage={preview ?? getGrowth(pet, home.usage).stage}
             pet={pet} />
         );
       })}

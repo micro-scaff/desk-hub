@@ -1,8 +1,5 @@
-/**
- * 在庭院中展示当前宠物、互动反馈及独立的桌面漫游开关。
- */
+/** 在庭院中展示当前宠物、临时原画、互动反馈及桌面漫游开关。 */
 import {
-  useEffect,
   useState
 } from "react";
 import type {
@@ -28,6 +25,9 @@ import {
   petRules
 } from "../../domain";
 import useReaction from "../hooks/useReaction";
+import usePetting from "../hooks/usePetting";
+import CatPreview from "./CatPreview";
+import type ICatPreview from "./ICatPreview";
 import styles from "./PetGarden.module.css";
 
 interface IGarden {
@@ -43,7 +43,7 @@ interface IGarden {
 }
 
 /**
- * 轻触宠物会显示爱心，照顾动作由档案写入成功后触发。
+ * 轻触宠物会显示爱心，试看年龄与真实成长和照顾反馈分开维护。
  * @param props 当前庭院与互动信息。
  * @param props.kind 选中的宠物。
  * @param props.pet 包含名字、成长值和漫游状态的档案。
@@ -61,6 +61,15 @@ export default function PetGarden({
 }: IGarden): JSX.Element {
   const reaction = useReaction(kind, stageLabel);
 
+  const [
+    preview,
+    setPreview
+  ] = useState<ICatPreview>();
+
+  const age = preview?.stage ?? stage;
+
+  const size = petRules.desktopSize(age, pet.desktopScale);
+
   const limited = desktopFull && !pet.roaming;
 
   const hint = limited ? t("pets:desktopFull", {
@@ -76,46 +85,45 @@ export default function PetGarden({
 
   const [
     touch,
-    setTouch
-  ] = useState(0);
-
-  useEffect(() => {
-    if (touch === 0) {
-      return;
-    }
-
-    const timer = window.setTimeout(() => {
-      setTouch(0);
-    }, 1250);
-
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [
-    touch
-  ]);
+    petting
+  ] = usePetting();
 
   return (
     <div className={styles.garden}>
+      {kind === "cat" && (
+        <CatPreview
+          preview={preview}
+          stage={age}
+          sync={active && pet.roaming}
+          size={size}
+          change={setPreview} />
+      )}
+
       <div className={styles.controls}>
-        <Select
-          className={styles.mode}
-          label={t("pets:roamingMode")}
-          disabled={busy}
-          value={pet.roamingMode ?? "quiet"}
-          options={[
-            "quiet",
-            "active",
-            "fixed"
-          ].map(value => {
-            return {
-              value,
-              label: t(`pets:${value}Mode`)
-            };
-          })}
-          onChange={value => {
-            changeMode(value as NonNullable<IPet["roamingMode"]>);
-          }} />
+        {preview ? (
+          <span className={styles.roam}>
+            {t("pets:stillPreview")}
+          </span>
+        ) : (
+          <Select
+            className={styles.mode}
+            label={t("pets:roamingMode")}
+            disabled={busy}
+            value={pet.roamingMode ?? "quiet"}
+            options={[
+              "quiet",
+              "active",
+              "fixed"
+            ].map(value => {
+              return {
+                value,
+                label: t(`pets:${value}Mode`)
+              };
+            })}
+            onChange={value => {
+              changeMode(value as NonNullable<IPet["roamingMode"]>);
+            }} />
+        )}
 
         <button
           type="button"
@@ -149,12 +157,11 @@ export default function PetGarden({
         aria-label={t("pets:pet", {
           value1: String(pet.name)
         })}
-        data-stage={stage}
-        onClick={() => {
-          setTouch(value => {
-            return value + 1;
-          });
-        }}>
+        data-stage={age}
+        style={preview?.actual ? {
+          width: size
+        } : undefined}
+        onClick={petting}>
         <AvatarHost
           scene="garden"
           paused={!active}
@@ -164,7 +171,8 @@ export default function PetGarden({
           }}
           selection={pet.avatar}
           kind={kind}
-          stage={stage}
+          illustrated={Boolean(preview)}
+          stage={age}
           petting={touch > 0}
           pose={reaction?.pose ?? (touch ? "pet" : "idle")} />
 

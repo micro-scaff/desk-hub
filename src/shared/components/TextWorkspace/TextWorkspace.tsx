@@ -1,14 +1,13 @@
+/**
+ * 统一渲染文字工具的选项、输入、实时结果与文件操作。
+ */
 import {
-  useMemo,
   useRef,
   useState
 } from "react";
 import type {
   JSX
 } from "react";
-import {
-  useTranslation
-} from "react-i18next";
 
 import {
   Copy,
@@ -19,11 +18,13 @@ import {
   CircleCheck
 } from "lucide-react";
 
+import t from "@/i18";
 import useTextActions from "@/shared/hooks/useTextActions";
 import type ITextResult from "@/shared/utils/text/ITextResult";
 
 import TextOptions from "./TextOptions/TextOptions";
 import TextPanel from "./TextPanel/TextPanel";
+import useTextResult from "./useTextResult";
 import styles from "./TextWorkspace.module.css";
 
 interface IProps {
@@ -46,12 +47,6 @@ export default function TextWorkspace(props: IProps): JSX.Element {
     title, options, defaults, hint, placeholder, exclusive, processText
   } = props;
 
-  const {
-    t
-  } = useTranslation("common", {
-    bindI18nStore: "added removed"
-  });
-
   const pickerRef = useRef<HTMLInputElement>(null);
 
   const [
@@ -68,19 +63,7 @@ export default function TextWorkspace(props: IProps): JSX.Element {
 
   const {
     output, summary, resultPlaceholder
-  } = useMemo(() => {
-    const result = processText(input, selected);
-
-    return {
-      ...result,
-      resultPlaceholder: input ? (result.emptyHint ?? t("common:noTextResults")) : t("common:resultsAppearHereAsYouEnterText")
-    };
-  }, [
-    t,
-    processText,
-    input,
-    selected
-  ]);
+  } = useTextResult(input, selected, processText);
 
   const {
     busy, message, error, update, clear, undo, resetStatus, act, importFiles

@@ -13,6 +13,7 @@ import videoArea from "./videoArea";
 import drawEffects from "./drawEffects";
 import drawCamera from "./drawCamera";
 import drawWatermark from "./drawWatermark";
+import frameClock from "./frameClock";
 
 interface IScene {
   options: IOptions;
@@ -26,10 +27,12 @@ interface IScene {
  * @param scene 可随录制更新的画中画、水印和特效。
  * @param frame 读取本帧的鼠标位置、标注及字幕。
  * @param fail 合成失败后终止录制。
- * @returns 固定尺寸的视频轨和回收定时器的函数。
+ * @returns 固定尺寸的视频轨、预览调度和回收函数。
  */
 export default function composite(video: HTMLVideoElement, scene: IScene, frame: ICallbacks["frame"], fail: (error: Error) => void): {
   track: MediaStreamTrack;
+  pause: () => void;
+  resume: () => boolean;
   close: () => void;
 } {
   const canvas = document.createElement("canvas");
@@ -126,15 +129,14 @@ export default function composite(video: HTMLVideoElement, scene: IScene, frame:
     track.requestFrame();
   };
 
-  // 后台最小化时不依赖 requestAnimationFrame，主进程仅在会话期间关闭定时器限流。
-  let timer: number | undefined;
+  let clock: ReturnType<typeof frameClock>;
 
   /**
    * 停止采样，避免后续尺寸事件再次触发停止。
    * @returns {void} 无返回值。
    */
   function halt(): void {
-    window.clearInterval(timer);
+    clock.close();
     video.removeEventListener("resize", verifySize);
     track.stop();
   }
@@ -169,12 +171,15 @@ export default function composite(video: HTMLVideoElement, scene: IScene, frame:
     }
   };
 
+  clock = frameClock(fps, tick, window.deskHub?.recorder.onVisibility);
+
   video.addEventListener("resize", verifySize);
-  timer = window.setInterval(tick, 1000 / fps);
   tick();
 
   return {
     track,
+    pause: clock.pause,
+    resume: clock.resume,
 
     /**
      * 回收合成和输出画布。

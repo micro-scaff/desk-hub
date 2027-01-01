@@ -1,3 +1,4 @@
+/** 协调日历、待办和桌宠提醒的加载与更新。 */
 import {
   dialog
 } from "electron";
@@ -46,11 +47,12 @@ export default function createAgenda(showMain: (type: TSource) => void, desktop:
 
   let service: ReturnType<typeof registerPetReminders> | undefined;
 
+  // start 在同一轮启动中统一读取两类存档，系统通知无需再读一遍待办。
   const updateTasks = registerReminders(() => {
     showMain("tasks");
   }, () => {
     return enabled.tasks;
-  });
+  }, false);
 
   function update(type: TSource, value: unknown): void {
     if (type === "tasks") {

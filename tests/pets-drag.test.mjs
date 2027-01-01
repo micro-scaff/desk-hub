@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import attachPetDrag from "@/modules/pets/desktop/attachPetDrag";
+import onCursorHit from "@/modules/pets/desktop/onCursorHit";
 import watchDesktopInput from "@/modules/pets/desktop/watchDesktopInput";
 
 function fixture(t) {
@@ -125,6 +126,41 @@ function fixture(t) {
     detach
   };
 }
+
+test("多位监听者共享一次命中查询，指针不动时仍会重新检查移动中的宠物", t => {
+  const {
+    cursor, changes
+  } = fixture(t);
+
+  const target = t.mock.method(document, "elementFromPoint");
+
+  const hover = t.mock.fn();
+
+  const off = onCursorHit(hover);
+
+  try {
+    cursor(75, 100);
+    assert.equal(target.mock.callCount(), 1);
+    assert.deepEqual(changes, [
+      true
+    ]);
+    target.mock.mockImplementation(() => {
+      return null;
+    });
+    cursor(75, 100);
+    assert.equal(target.mock.callCount(), 2);
+    assert.equal(hover.mock.callCount(), 2);
+    assert.deepEqual(changes, [
+      true,
+      false
+    ]);
+  } finally {
+    off();
+  }
+
+  cursor(75, 100);
+  assert.equal(hover.mock.callCount(), 2);
+});
 
 test("拖动保留抓取点，跨出本体继续接收输入，松手后空白处穿透，按钮仍可点击", t => {
   const {

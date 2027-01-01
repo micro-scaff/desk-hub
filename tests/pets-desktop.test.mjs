@@ -739,6 +739,125 @@ test("庭院启用桌面互动，主动打开定位到狗狗，免打扰期间�
   });
 });
 
+test("临时猫咪预览只接受主窗口的合法阶段，浮层在新建及重载后可重新同步，不打开窗口或写档", t => {
+  const {
+    service, windows, event, main, update
+  } = fixture(t);
+
+  const sender = main.webContents.ipc;
+
+  const sync = ipcMain["pets:syncCatPreview"];
+
+  service.setEnabled(true);
+  sender.emit("pets:previewCat", event, 0);
+  assert.equal(windows.length, 0);
+  assert.equal(data.pets, null);
+  update("cat", "toggle");
+  const saved = structuredClone(data.pets);
+
+  data.readOnly = true;
+  const contents = windows[0].webContents;
+
+  const layer = {
+    sender: contents
+  };
+
+  contents.send.mock.resetCalls();
+  sync(layer);
+  sender.emit("pets:previewCat", event, 1);
+  sender.emit("pets:previewCat", layer, 2);
+  sender.emit("pets:previewCat", {
+    ...event,
+    senderFrame: {}
+  }, 2);
+  sync(event);
+
+  for (const invalid of [
+    -1,
+    3,
+    0.5,
+    "1",
+    true,
+    undefined,
+    {}
+  ]) {
+    sender.emit("pets:previewCat", event, invalid);
+  }
+
+  contents.emit("did-start-navigation", {}, "file:///pets.html", false, true);
+  sync(layer);
+  sender.emit("pets:previewCat", event, 2);
+  sender.emit("pets:previewCat", event, null);
+  assert.deepEqual(contents.send.mock.calls.map(call => {
+    return call.arguments;
+  }), [
+    0,
+    1,
+    1,
+    2,
+    null
+  ].map(stage => {
+    return [
+      "pets:catPreview",
+      stage
+    ];
+  }));
+  assert.deepEqual(data.pets, saved);
+});
+
+test("主文档重载、渲染进程崩溃和停用宠物均结束预览，失效窗口不能请求同步", t => {
+  const {
+    service, windows, event, main, update
+  } = fixture(t);
+
+  const contents = main.webContents;
+
+  service.setEnabled(true);
+  update("cat", "toggle");
+  const first = windows[0].webContents;
+
+  first.send.mock.resetCalls();
+  contents.ipc.emit("pets:previewCat", event, 1);
+  contents.emit("did-start-navigation", {
+    isMainFrame: true,
+    isSameDocument: true
+  });
+  assert.equal(first.send.mock.callCount(), 1);
+  contents.emit("did-start-navigation", {
+    isMainFrame: true,
+    isSameDocument: false
+  });
+  contents.ipc.emit("pets:previewCat", event, 0);
+  contents.emit("render-process-gone");
+  contents.ipc.emit("pets:previewCat", event, 2);
+  service.setEnabled(false);
+  assert.deepEqual(first.send.mock.calls.map(call => {
+    return call.arguments[1];
+  }), [
+    1,
+    null,
+    0,
+    null,
+    2,
+    null
+  ]);
+  contents.ipc.emit("pets:previewCat", event, 2);
+  service.setEnabled(true);
+  const second = windows[1].webContents;
+
+  ipcMain["pets:syncCatPreview"]({
+    sender: first
+  });
+  assert.equal(second.send.mock.callCount(), 0);
+  ipcMain["pets:syncCatPreview"]({
+    sender: second
+  });
+  assert.deepEqual(second.send.mock.calls.at(-1).arguments, [
+    "pets:catPreview",
+    null
+  ]);
+});
+
 test("未授权浮层不能提交外观，保存失败保持原档", async t => {
   const {
     service, windows, event, update

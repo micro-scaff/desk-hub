@@ -11,6 +11,52 @@ import readOptions from "@/modules/pets/settings/readOptions";
 
 const minute = 60_000;
 
+test("远期事项只扫描一次，变更来源、禁用、重新启用和延后仍按原时点检查", t => {
+  const queue = new AgendaQueue(0);
+
+  const scan = t.mock.method(queue, "poll");
+
+  const tasks = [
+    {
+      id: "a",
+      type: "tasks",
+      at: minute,
+      title: "提交"
+    }
+  ];
+
+  for (let now = 0; now < minute; now += 1000) {
+    assert.deepEqual(queue.pollSources(tasks, undefined, now, true), []);
+  }
+
+  assert.equal(scan.mock.callCount(), 1);
+  assert.deepEqual(queue.pollSources(tasks, undefined, minute, true), tasks);
+  queue.decide(tasks, minute, true);
+  const renamed = [
+    {
+      ...tasks[0],
+      title: "改名"
+    }
+  ];
+
+  assert.deepEqual(queue.pollSources(renamed, undefined, 10 * minute, true), []);
+  const before = scan.mock.callCount();
+
+  assert.deepEqual(queue.pollSources(renamed, undefined, 11 * minute - 1, true), []);
+  assert.equal(scan.mock.callCount(), before);
+  assert.deepEqual(queue.pollSources(renamed, undefined, 11 * minute, true), renamed);
+  assert.deepEqual(queue.pollSources(renamed, undefined, 12 * minute, false), []);
+  assert.deepEqual(queue.pollSources(renamed, undefined, 13 * minute, true), []);
+  const moved = [
+    {
+      ...renamed[0],
+      at: 14 * minute
+    }
+  ];
+
+  assert.deepEqual(queue.pollSources(moved, undefined, 14 * minute, true), moved);
+});
+
 test("待办使用设备时间，日程使用北京时间，排除全天、已完成和未指定时间的记录", () => {
   const appointment = {
     id: "a",

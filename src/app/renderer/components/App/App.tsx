@@ -57,7 +57,7 @@ export default function App(props: { prefs: ISettings }): React.JSX.Element {
   const navigation = useToolNavigation(prefs.enabled);
 
   const {
-    page, opened, visible, image, navigate, extract, expanded, setExpanded
+    page, opened, visible, image, navigate, extract, expanded, setExpanded, openGeneral, openAudio
   } = navigation;
 
   const [
@@ -77,14 +77,6 @@ export default function App(props: { prefs: ISettings }): React.JSX.Element {
 
   function replayGuide(): void {
     guide.request("replay");
-  }
-
-  function openGeneral(): void {
-    navigate("settings", "general");
-  }
-
-  function openAudio(): void {
-    navigate("settings", "audio");
   }
 
   const loading = (

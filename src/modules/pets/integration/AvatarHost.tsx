@@ -1,3 +1,4 @@
+/** 统一动态形象、静态缩略图与临时原画的渲染入口。 */
 import {
   useCallback,
   useEffect,
@@ -19,6 +20,7 @@ import catalog from "../species/catalog";
 import images from "./images";
 import mesh from "./mesh";
 import StaticAvatar from "./StaticAvatar";
+import CatIllustration from "./CatIllustration";
 import PixiAvatar from "../pixi/PixiAvatar";
 import resolveConfig from "./resolveConfig";
 import type IAvatarProps from "../contracts/IAvatarProps";
@@ -27,10 +29,18 @@ import styles from "./AvatarHost.module.css";
 
 interface IProps extends IAvatarProps {
   grouped?: boolean;
+  illustrated?: boolean;
   selection?: IAvatarSelection;
   image?: "avatar" | "preview";
 }
 
+/**
+ * 依次尝试图形加速、二维和静态渲染。
+ * @param props 宠物档案及当前姿态。
+ * @param props.grouped 是否与其他桌宠共用绘制调度。
+ * @param props.selection 已保存或正在调整的外观。
+ * @returns 当前可用的渲染表面。
+ */
 function View({
   grouped, selection, ...props
 }: IProps): JSX.Element {
@@ -169,9 +179,18 @@ export default function AvatarHost(props: IProps): JSX.Element {
     );
   }
 
-  return (
+  const avatar = (
     <View
       key={props.kind}
       {...props} />
   );
+
+  return props.kind === "cat" && props.illustrated ? (
+    <CatIllustration
+      key={props.stage}
+      stage={props.stage}
+      facing={props.facing}>
+      {avatar}
+    </CatIllustration>
+  ) : avatar;
 }

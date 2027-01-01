@@ -1,7 +1,11 @@
+/**
+ * 逐页编码扫描结果，按导出格式生成图片、ZIP 或 PDF。
+ */
 import type {
   PDFDocument as PdfDocument
 } from "pdf-lib";
 
+import createZip from "@/shared/utils/createZip";
 import {
   encodeTemporaryCanvas
 } from "@/shared/utils/image";
@@ -82,7 +86,7 @@ export default async function exportScans({
     pdf = await Pdf.create();
   }
 
-  const files: Record<string, Uint8Array> = {};
+  const archive = !pdf && count !== 1 ? await createZip(signal) : undefined;
 
   let total = 0;
 
@@ -104,24 +108,23 @@ export default async function exportScans({
     if (pdf) {
       // eslint-disable-next-line no-await-in-loop -- PDF 页面顺序与列表一致。
       await addPage(pdf, bytes);
-    } else if (count === 1) {
-      return bytes;
+    } else if (archive) {
+      // eslint-disable-next-line no-await-in-loop -- 按扫描顺序写入并及时释放本页编码结果。
+      await archive.add(`扫描件-${String(index + 1).padStart(3, "0")}.${format}`, bytes);
     } else {
-      files[`扫描件-${String(index + 1).padStart(3, "0")}.${format}`] = bytes;
+      return bytes;
     }
   }
 
-  signal.throwIfAborted();
-
   if (pdf) {
+    signal.throwIfAborted();
+
     return pdf.save();
   }
 
-  const {
-    zipSync
-  } = await import("fflate");
+  if (archive) {
+    return archive.finish();
+  }
 
-  return zipSync(files, {
-    level: 0
-  });
+  throw new Error("请先添加需要扫描的图片。");
 }

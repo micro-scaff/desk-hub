@@ -28,6 +28,7 @@ import {
   createUsageRecorder
 } from "../growth";
 import markCare from "../reminders/markCare";
+import registerCatPreview from "./registerCatPreview";
 import registerHome from "./registerHome";
 import registerDesktopCommands from "./registerDesktopCommands";
 import createDesktop from "./createDesktop";
@@ -143,6 +144,13 @@ export function registerPets(main: BrowserWindow, host: IPetWindowHost): IPetSer
     }
   }
 
+  const clearPreview = registerCatPreview(main, current, active);
+
+  /**
+   * 根据工具开关恢复桌宠或结束预览并关闭浮层。
+   * @param next 宠物工具是否启用。
+   * @returns {void} 无返回值。
+   */
   const setEnabled = (next: boolean): void => {
     if (next === enabled) {
       return;
@@ -153,6 +161,7 @@ export function registerPets(main: BrowserWindow, host: IPetWindowHost): IPetSer
     if (enabled) {
       start();
     } else {
+      clearPreview();
       commands.stop();
       desktop.close();
     }

@@ -3,6 +3,7 @@
  */
 import {
   useEffect,
+  useMemo,
   useState
 } from "react";
 
@@ -87,10 +88,17 @@ export default function usePetHome(active: boolean): IHomeView {
         setMessage(describeError(error));
       }
     });
-    let timer: number;
+    let timer: number | undefined;
 
-    // 临近午夜时提前刷新，普通时段仍按半分钟更新自然消耗。
+    /**
+     * 可见时每半分钟刷新自然消耗，临近午夜时提前刷新。
+     * @returns {void} 无返回值。
+     */
     const schedule = (): void => {
+      if (document.hidden) {
+        return;
+      }
+
       const instant = Date.now();
 
       const midnight = new Date(instant).setHours(24, 0, 0, 0);
@@ -101,12 +109,27 @@ export default function usePetHome(active: boolean): IHomeView {
       }, Math.min(midnight - instant, 30_000));
     };
 
+    /**
+     * 隐藏时暂停展示时钟，恢复时根据真实时间补算自然消耗。
+     * @returns {void} 无返回值。
+     */
+    function refresh(): void {
+      window.clearTimeout(timer);
+
+      if (!document.hidden) {
+        setNow(Date.now());
+        schedule();
+      }
+    }
+
     schedule();
+    document.addEventListener("visibilitychange", refresh);
 
     return () => {
       pending = false;
       off();
       window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", refresh);
     };
   }, [
     active,
@@ -138,8 +161,15 @@ export default function usePetHome(active: boolean): IHomeView {
     }
   }
 
+  const settled = useMemo(() => {
+    return home && settleHome(home, now);
+  }, [
+    home,
+    now
+  ]);
+
   return {
-    home: home && settleHome(home, now),
+    home: settled,
     now,
     busy,
     error: message,

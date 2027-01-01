@@ -1,6 +1,8 @@
+/**
+ * 调度离线图片推理，共用一个按需启动、空闲回收的模型进程。
+ */
 import {
   app,
-  ipcMain,
   utilityProcess
 } from "electron";
 import type {
@@ -11,69 +13,13 @@ import {
   join
 } from "node:path";
 
-import {
-  validateImage
-} from "@/platform/images";
+import registerChannel from "./registerVisionChannel";
 
 type TVisionTool = "ocr" | "id-photo";
 type TResult = string | Uint8Array;
 interface IJob {
   resolve: (value: TResult) => void;
   reject: (error: Error) => void;
-}
-
-interface IRequest extends IJob {
-  bytes: Uint8Array;
-}
-
-/**
- * 每个工具同时只执行一次推理。连续换图时只保留最后一个等待中的请求。
- * @param channel 工具对应的图像处理通道。
- * @param processImage 将图片字节交给模型处理的异步函数。
- * @returns {void} 无返回值。
- */
-function registerChannel(channel: string, processImage: (bytes: Uint8Array) => Promise<TResult>): void {
-  let running = false;
-
-  let pending: IRequest | undefined;
-
-  async function start(request: IRequest): Promise<void> {
-    running = true;
-
-    try {
-      request.resolve(await processImage(request.bytes));
-    } catch (error) {
-      request.reject(error instanceof Error ? error : new Error("图像处理失败。"));
-    } finally {
-      running = false;
-      const next = pending;
-
-      pending = undefined;
-
-      if (next) {
-        void start(next);
-      }
-    }
-  }
-
-  ipcMain.handle(channel, (_event, bytes: Uint8Array) => {
-    validateImage(bytes);
-
-    return new Promise<TResult>((resolve, reject) => {
-      const request = {
-        bytes,
-        resolve,
-        reject
-      };
-
-      if (running) {
-        pending?.reject(new Error("已切换到更新的图片。"));
-        pending = request;
-      } else {
-        void start(request);
-      }
-    });
-  });
 }
 
 /**
@@ -88,12 +34,43 @@ export function registerVision(enabled: (tool: TVisionTool) => boolean): void {
 
   let worker: UtilityProcess | undefined;
 
+  let idle: NodeJS.Timeout | undefined;
+
   let quitting = false;
 
   const jobs = new Map<number, IJob>();
 
   let nextId = 0;
 
+  /**
+   * 空闲五分钟后释放模型。终止失败时保留引用，避免遗留进程并重复加载模型。
+   * @param child 刚完成任务或未能提交请求的进程。
+   * @returns {void} 无返回值。
+   */
+  function releaseLater(child: UtilityProcess): void {
+    if (quitting || child !== worker || jobs.size > 0) {
+      return;
+    }
+
+    clearTimeout(idle);
+    idle = setTimeout(() => {
+      if (worker !== child || jobs.size > 0) {
+        return;
+      }
+
+      if (!child.kill()) {
+        releaseLater(child);
+      } else if (worker === child) {
+        worker = undefined;
+      }
+    }, 300_000);
+    idle.unref();
+  }
+
+  /**
+   * 创建独立推理进程，隔离已回收进程迟到的退出事件。
+   * @returns 共用的推理进程。
+   */
   function startWorker(): UtilityProcess {
     const child = utilityProcess.fork(join(__dirname, "inference.js"), [], {
       serviceName: "DeskHub 图像处理"
@@ -109,6 +86,7 @@ export function registerVision(enabled: (tool: TVisionTool) => boolean): void {
       }
 
       jobs.delete(id);
+      releaseLater(child);
 
       if (error) {
         job.reject(new Error(error));
@@ -119,6 +97,12 @@ export function registerVision(enabled: (tool: TVisionTool) => boolean): void {
 
     // 子进程异常退出时结束所有未完成的请求，下次调用时再启动新进程。
     child.on("exit", () => {
+      if (worker !== child) {
+        return;
+      }
+
+      clearTimeout(idle);
+
       for (const job of jobs.values()) {
         job.reject(new Error("图像处理已中断，请重试。"));
       }
@@ -130,11 +114,18 @@ export function registerVision(enabled: (tool: TVisionTool) => boolean): void {
     return child;
   }
 
+  /**
+   * 复用活跃的模型，并在发送失败时恢复空闲回收。
+   * @param tool 目标工具。
+   * @param bytes 待处理的图片。
+   * @returns 文本或抠图结果。
+   */
   function run(tool: TVisionTool, bytes: Uint8Array): Promise<TResult> {
     if (quitting || !enabled(tool)) {
       throw new Error("工具已停用");
     }
 
+    clearTimeout(idle);
     worker ??= startWorker();
     const child = worker;
 
@@ -143,16 +134,23 @@ export function registerVision(enabled: (tool: TVisionTool) => boolean): void {
       // 两个工具复用一个进程，结果可能乱序返回，必须按请求编号匹配。
       const id = ++nextId;
 
-      child.postMessage({
-        id,
-        bytes,
-        tool,
-        modelDir
-      });
       jobs.set(id, {
         resolve,
         reject
       });
+
+      try {
+        child.postMessage({
+          id,
+          bytes,
+          tool,
+          modelDir
+        });
+      } catch (error) {
+        jobs.delete(id);
+        releaseLater(child);
+        reject(error);
+      }
     });
   }
 
@@ -164,6 +162,7 @@ export function registerVision(enabled: (tool: TVisionTool) => boolean): void {
   });
   app.on("before-quit", () => {
     quitting = true;
+    clearTimeout(idle);
 
     return worker?.kill();
   });

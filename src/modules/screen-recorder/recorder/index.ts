@@ -134,16 +134,27 @@ export default async function createRecorder(options: IOptions, callbacks: ICall
         encoders.start();
         audio.record(true);
       },
+
+      /**
+       * 暂停各编码轨后允许隐藏窗口停止画面合成。
+       * @returns {void} 无返回值。
+       */
       pause() {
         if (!encoders || closing) {
           return;
         }
 
         encoders.pause();
+        output?.pause();
         audio.record(false);
       },
+
+      /**
+       * 遮挡和尺寸检查通过后才能继续编码。
+       * @returns {void} 无返回值。
+       */
       resume() {
-        if (!encoders || closing) {
+        if (!encoders || closing || (output && !output.resume())) {
           return;
         }
 
