@@ -1,12 +1,11 @@
 /** 为单个物种绑定物种自己的关节、动作时钟、年龄和染色配置。 */
-import type ICoat from "@/shared/avatar/types/ICoat";
-
+import type ICoat from "../../renderer/avatar/types/ICoat";
 import clock from "../../animation/clock";
-import type IAvatarProps from "../../contracts/IAvatarProps";
+import type IAvatarProps from "../../types/avatar/IAvatarProps";
 import palette from "../appearance/palette";
-import type IPart from "./IPart";
-import type IModel from "./IModel";
-import neutral from "./neutral";
+import type IPart from "./types/IPart";
+import type IModel from "./types/IModel";
+import neutral from "./joints/neutral";
 
 type TFrame = Record<string, number>;
 

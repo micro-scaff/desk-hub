@@ -1,6 +1,6 @@
 /** 记录最近一次有效的光标移动，避免操作面板中的静止指针锁住猫咪视线。 */
-import type IAvatarProps from "../../../contracts/IAvatarProps";
-import ease from "../../ease";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import ease from "../../../utils/math/ease";
 
 /**
  * 跨帧记录坐标值。庭院和桌面会就地更新同一个视线对象。

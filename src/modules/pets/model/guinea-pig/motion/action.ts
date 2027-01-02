@@ -1,6 +1,6 @@
 /** 芋圆的贴地碎步、侧滚收掌和团睡。 */
-import type IActionSurface from "../../rig/IActionSurface";
-import type IActionPose from "../../rig/IActionPose";
+import type IActionSurface from "../../rig/types/IActionSurface";
+import type IActionPose from "../../rig/types/IActionPose";
 
 /**
  * 由短脚和重心的交替偏移表现小跑，保持低垂腹线。

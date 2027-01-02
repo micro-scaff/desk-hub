@@ -3,7 +3,8 @@
   display: flex;
   flex-direction: column;
   margin: 0 auto;
-  padding: var(--page-padding);
+  padding: var(--pet-page-padding);
+  background: var(--pet-bg);
   max-width: 1260px;
   height: 100%;
   min-height: 600px;
@@ -19,7 +20,7 @@
 }
 
 .error {
-  color: var(--danger);
+  color: var(--pet-danger);
 }
 
 @media (max-height: 700px) {

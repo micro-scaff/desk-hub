@@ -1,7 +1,5 @@
 /** 从本次拖放中提取有意画出的曲线，直线重新定位不触发模仿。 */
-import type {
-  IPoint
-} from "@/shared/utils/geometry";
+import type IPoint from "../../types/geometry/IPoint";
 
 /**
  * 以等弧长采样再按身位缩小，结果为相对落点的位移。

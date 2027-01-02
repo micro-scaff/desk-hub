@@ -1,5 +1,5 @@
 /** 伏睡、装睡时头部与前掌保持接触。翻身由后肢发力，腰背带动肩胛。 */
-import ease from "../../ease";
+import ease from "../../../utils/math/ease";
 import type TCatAction from "../TCatAction";
 import pulse from "./pulse";
 

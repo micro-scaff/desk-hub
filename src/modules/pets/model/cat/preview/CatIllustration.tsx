@@ -6,7 +6,7 @@ import type {
   JSX
 } from "react";
 
-import type IAvatarProps from "../../../contracts/IAvatarProps";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
 import catArt from "../runtime/catArt";
 import styles from "./CatIllustration.module.css";
 

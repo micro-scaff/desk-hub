@@ -1,5 +1,5 @@
 /** 在动作交接时校正两掌的相对运动，靠近时绕过对方，远离时交回原步态。 */
-import ease from "../../ease";
+import ease from "../../../utils/math/ease";
 import stanceOffset from "./stanceOffset";
 
 type TFrame = Record<string, number>;

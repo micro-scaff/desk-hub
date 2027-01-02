@@ -1,7 +1,6 @@
 /** 企鹅直立时双鳍维持平衡，滑行时收腿，玩雪与进食分别跟随雪团和鱼。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 import display from "./display";
 import feed from "./feed";
 import play from "./play";

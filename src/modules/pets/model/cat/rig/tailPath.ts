@@ -1,5 +1,5 @@
 /** 以尾根为轴依次落向身体外侧、贴地再卷向前掌，保持尾根和尾尖的先后关系。 */
-import ease from "../../ease";
+import ease from "../../../utils/math/ease";
 import type skeleton from "./skeleton";
 
 interface ITailPath {

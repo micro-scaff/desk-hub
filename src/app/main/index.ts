@@ -16,6 +16,7 @@ import type {
 } from "@/shared/contracts/tools";
 import registerMarkdown from "@/shared/markdown/main";
 
+import "../petLanguage";
 import createAgenda from "./createAgenda";
 import showCaptureError from "./showCaptureError";
 import registerCaptureTools from "./registerCaptureTools";

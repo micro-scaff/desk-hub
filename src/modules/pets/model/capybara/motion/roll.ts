@@ -1,5 +1,5 @@
 /** 柚子降低肩膀，以背部宽面缓慢过顶，四肢贴身再撑地。 */
-import type IRoll from "../../rig/IRoll";
+import type IRoll from "../../rig/types/IRoll";
 
 /** 三龄时长、各视角在翻滚中的角度、关节随动和独立发力曲线。 */
 const roll: IRoll = {

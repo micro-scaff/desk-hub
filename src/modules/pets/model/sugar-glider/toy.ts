@@ -1,6 +1,6 @@
 /** 蜜袋鼯的一爪攀枝和另一爪摘星。 */
 import type IToy from "../rig/canopy/IToy";
-import joint from "../rig/joint";
+import joint from "../rig/joints/joint";
 
 /** 左爪沿树枝上下交替支撑，右爪探向星星。 */
 const toy: IToy = {

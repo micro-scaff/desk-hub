@@ -6,7 +6,7 @@ import {
 import test from "node:test";
 
 import actor from "@/modules/pets/animation/actor";
-import schedule from "@/modules/pets/pixi/runtime/schedule";
+import schedule from "@/modules/pets/renderer/pixi/runtime/schedule";
 
 // 只模拟画布挂载，实际的绘制循环、步态和过渡都由源码执行。
 const host = `data:text/javascript,${encodeURIComponent(`
@@ -26,7 +26,7 @@ const loader = registerHooks({
 
 const {
   default: mountCanvas
-} = await import("@/shared/avatar2d/useAvatarCanvas");
+} = await import("@/modules/pets/renderer/canvas2d/useAvatarCanvas");
 
 const {
   effects

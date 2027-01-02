@@ -1,13 +1,8 @@
 /**
  * 木头人的单次对局，只有指针真正远离后才允许下一次抓包。
  */
-import {
-  clamp
-} from "@/shared/utils/geometry";
-import type {
-  IPoint
-} from "@/shared/utils/geometry";
-
+import clamp from "../../utils/math/clamp";
+import type IPoint from "../../types/geometry/IPoint";
 import type IActor from "../stage/IActor";
 import type Scene from "../stage/Scene";
 import nearby from "./nearby";

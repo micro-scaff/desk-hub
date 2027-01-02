@@ -1,7 +1,8 @@
+/** 检查双宠渲染的上下文复用、分帧提交和最后一次资源释放。 */
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import surface from "@/modules/pets/pixi/runtime/surface";
+import surface from "@/modules/pets/renderer/pixi/runtime/surface";
 import kinds from "@/modules/pets/species/kinds";
 
 test("桌面所有角色共用一个图形上下文，分别提交帧，最后一只关闭时才释放", t => {

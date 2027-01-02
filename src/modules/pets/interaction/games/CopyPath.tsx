@@ -15,11 +15,8 @@ import {
   PawPrint
 } from "lucide-react";
 
-import t from "@/i18";
-import type {
-  IPoint
-} from "@/shared/utils/geometry";
-
+import t from "../../i18";
+import type IPoint from "../../types/geometry/IPoint";
 import Field from "./Field";
 import type IRound from "./IRound";
 import copyRoute from "./copyRoute";

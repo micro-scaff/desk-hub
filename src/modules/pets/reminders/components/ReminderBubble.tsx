@@ -1,3 +1,4 @@
+/** 在桌宠旁展示当前提醒并跟随目标位置。 */
 import {
   useLayoutEffect,
   useRef,
@@ -11,12 +12,14 @@ import {
   createPortal
 } from "react-dom";
 
+import bridge from "../../ipc/bridge";
 import type {
   TPetKind
 } from "../../types";
 import type ICard from "../domain/ICard";
 import policy from "../domain/policy";
 import CardContent from "./CardContent";
+import ui from "../../styles";
 import styles from "./reminder.module.css";
 
 interface IProps {
@@ -48,7 +51,7 @@ export default function ReminderBubble({
   const mode = card?.mode;
 
   useLayoutEffect(() => {
-    return window.deskHub.pets.reminders.subscribe(next => {
+    return bridge.pets.reminders.subscribe(next => {
       setCard(next?.kind === kind ? next : undefined);
     });
   }, [
@@ -105,11 +108,11 @@ export default function ReminderBubble({
 
     let focused = false;
 
-    const release = window.deskHub.pets.reminders.onHold((held, active) => {
+    const release = bridge.pets.reminders.onHold((held, active) => {
       focused = held === token && active;
     });
 
-    const off = window.deskHub.pets.onCursor((x, y) => {
+    const off = bridge.pets.onCursor((x, y) => {
       const bounds = bubble.getBoundingClientRect();
 
       hovering = x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom;
@@ -125,7 +128,7 @@ export default function ReminderBubble({
       remaining -= 250;
 
       if (remaining <= 0) {
-        window.deskHub.pets.reminders.decide(token, "dismiss");
+        bridge.pets.reminders.decide(token, "dismiss");
         window.clearInterval(timer);
       }
     }, 250);
@@ -153,7 +156,7 @@ export default function ReminderBubble({
       event.preventDefault();
     }}
     data-mode={mode}
-    className={styles.bubble}
+    className={`${ui.scope} ${styles.bubble}`}
     ref={panelRef}
     role="status">
     <CardContent card={card} />

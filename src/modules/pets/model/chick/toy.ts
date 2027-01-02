@@ -1,6 +1,6 @@
 /** 小鸡追逐的蝴蝶及其振翅投影。 */
-import type IPart from "../rig/IPart";
-import joint from "../rig/joint";
+import type IPart from "../rig/types/IPart";
+import joint from "../rig/joints/joint";
 
 /**
  * 将振翅形变投影到接近喙尖或离开小鸡的飞行轨迹上。

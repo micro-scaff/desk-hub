@@ -1,5 +1,5 @@
 /** 松子用尾巴带起髋关节，前爪贴胸，落地后蓬尾继续向前。 */
-import type IRoll from "../../rig/IRoll";
+import type IRoll from "../../rig/types/IRoll";
 
 /** 三龄时长、各视角在翻滚中的角度、关节随动和独立发力曲线。 */
 const roll: IRoll = {

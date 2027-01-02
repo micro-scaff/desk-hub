@@ -1,5 +1,5 @@
 /** 桌宠专属的视线、伸手和眨眼反馈。 */
-import type IAvatarProps from "../contracts/IAvatarProps";
+import type IAvatarProps from "../types/avatar/IAvatarProps";
 
 /**
  * 在各个物种姿势的基础上叠加交互关节，保持正常进食与休息不受光标打扰。

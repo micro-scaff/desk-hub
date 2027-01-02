@@ -4,8 +4,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import walkCycle from "@/shared/avatar/walkCycle";
-import poseFrame from "@/shared/avatar/poseFrame";
+import walkCycle from "@/modules/pets/renderer/avatar/walkCycle";
+import poseFrame from "@/modules/pets/renderer/avatar/poseFrame";
 
 function gait(turns, period) {
   return walkCycle(poseFrame("run", 0, undefined, 1, turns * 2 * Math.PI, false, period));

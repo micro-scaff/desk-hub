@@ -1,5 +1,5 @@
 /** 豚鼠左右往返弹跳，在跃过雏菊时摆动后腿。 */
-import pulse from "../../pulse";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 豚鼠左右往返弹跳，在跃过雏菊时摆动后腿。

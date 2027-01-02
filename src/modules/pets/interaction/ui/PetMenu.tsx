@@ -19,8 +19,8 @@ import {
   Sparkles
 } from "lucide-react";
 
-import t from "@/i18";
-
+import bridge from "../../ipc/bridge";
+import t from "../../i18";
 import type {
   TPetKind
 } from "../../types";
@@ -30,6 +30,7 @@ import type World from "../stage/World";
 import openGames from "./openGames";
 import CareButtons from "./CareButtons";
 import StoryButtons from "./StoryButtons";
+import ui from "../../styles";
 import styles from "./menu.module.css";
 
 interface IProps {
@@ -109,7 +110,7 @@ export default function PetMenu(props: IProps): JSX.Element | null {
    */
   function choose(id: keyof typeof icons): void {
     if (id === "funGarden") {
-      void window.deskHub.pets.garden(kind);
+      void bridge.pets.garden(kind);
 
       return;
     }
@@ -131,7 +132,7 @@ export default function PetMenu(props: IProps): JSX.Element | null {
 
   return (
     <div
-      className={styles.menu}
+      className={`${ui.scope} ${styles.menu}`}
       ref={menuRef}
       data-below={point.below}
       aria-busy={busy}

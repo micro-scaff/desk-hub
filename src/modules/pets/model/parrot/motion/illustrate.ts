@@ -1,5 +1,5 @@
 /** 青柠的单爪栖息、起飞收趾和主翼扇动。 */
-import pin from "../../rig/pin";
+import pin from "../../rig/joints/pin";
 import landmarks from "../art/landmarks.json" with { type: "json" };
 
 /**

@@ -15,8 +15,7 @@ import {
   X
 } from "lucide-react";
 
-import t from "@/i18";
-
+import t from "../../i18";
 import {
   games
 } from "../memory";

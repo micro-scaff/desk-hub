@@ -6,10 +6,7 @@ import type {
   ReactNode
 } from "react";
 
-import type {
-  IPoint
-} from "@/shared/utils/geometry";
-
+import type IPoint from "../../types/geometry/IPoint";
 import type {
   TPetKind
 } from "../../types";

@@ -1,5 +1,5 @@
 /** 雪貂的两只前掌跟随纸袋上沿起伏。 */
-import type IPart from "../rig/IPart";
+import type IPart from "../rig/types/IPart";
 import type TToy from "../rig/forest/TToy";
 
 /**

@@ -1,6 +1,6 @@
 /** 让 PixiJS、二维降级和静态缩略图使用同一套角色骨架与动作时钟。 */
 import createAnimator from "../../animation/createAnimator";
-import type IAvatarProps from "../../contracts/IAvatarProps";
+import type IAvatarProps from "../../types/avatar/IAvatarProps";
 import registry from "../registry";
 import createRig from "./createRig";
 

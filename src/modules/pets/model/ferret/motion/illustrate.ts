@@ -1,5 +1,5 @@
 /** 麦芽钻袋时的弓腰、沿地面探嗅和四爪支撑。 */
-import pin from "../../rig/pin";
+import pin from "../../rig/joints/pin";
 import landmarks from "../art/landmarks.json" with {type: "json"};
 
 /**

@@ -1,9 +1,6 @@
 /** 互动姿势与相对位置描述。 */
-import type {
-  IPoint
-} from "@/shared/utils/geometry";
-
-import type IAvatarProps from "../../contracts/IAvatarProps";
+import type IPoint from "../../types/geometry/IPoint";
+import type IAvatarProps from "../../types/avatar/IAvatarProps";
 
 /** 单次动作的目标位移以像素表示，旋转以度表示。 */
 interface ICue {

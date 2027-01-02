@@ -1,9 +1,8 @@
 /** 小鸭左右脚蹼交替落地，腰侧移重心，换脚时后移鸭尾保持平衡。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import ease from "../../ease";
-import gait from "../../gait";
-import step from "../../step";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import ease from "../../../utils/math/ease";
+import gait from "../../motion/gait";
+import step from "../../motion/step";
 import pet from "../definition";
 
 /**

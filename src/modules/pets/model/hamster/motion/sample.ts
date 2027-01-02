@@ -1,7 +1,6 @@
 /** 豆豆的短步、捧食、跑轮和颊囊表情。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 import feed from "./feed";
 import play from "./play";
 import stride from "./stride";

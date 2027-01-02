@@ -1,6 +1,6 @@
 /** 水豚的浴桶、泡沫和柚子。 */
-import type IPart from "../rig/IPart";
-import joint from "../rig/joint";
+import type IPart from "../rig/types/IPart";
+import joint from "../rig/joints/joint";
 
 /**
  * 让头顶的柚子随呼吸浮动，左右交替升起热气。

@@ -5,9 +5,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import preset from "@/modules/pets/species/preset";
-import valid from "@/shared/avatar/config/valid";
-import markings from "@/shared/avatar2d/generation/markings";
-import poseFrame from "@/shared/avatar/poseFrame";
+import valid from "@/modules/pets/renderer/avatar/config/valid";
+import markings from "@/modules/pets/renderer/canvas2d/generation/markings";
+import poseFrame from "@/modules/pets/renderer/avatar/poseFrame";
 
 test("卡通猫狗的四类预设均能复现，切换种子仅修改局部花纹", () => {
   for (const kind of [

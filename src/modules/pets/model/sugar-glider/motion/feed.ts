@@ -1,5 +1,5 @@
 /** 蜜袋鼯捧蜜杯，舔到花蜜后收舌吞咽。 */
-import pulse from "../../pulse";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 同步口鼻与前爪的食物接触点。

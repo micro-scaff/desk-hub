@@ -1,10 +1,9 @@
 /** 刺猬小步探路，嗅到气味后鼻尖先下探，肩背跟着前压。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
 import pet from "../definition";
-import gait from "../../gait";
-import step from "../../step";
-import pulse from "../../pulse";
+import gait from "../../motion/gait";
+import step from "../../motion/step";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 左右错开半个周期，同侧后掌略早于前掌支撑。

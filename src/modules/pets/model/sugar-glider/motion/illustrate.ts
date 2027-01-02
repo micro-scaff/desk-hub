@@ -1,6 +1,6 @@
 /** 星星的探路、蹬离、收膜和空中平衡。 */
 import marks from "../art/landmarks.json" with {type: "json"};
-import pin from "../../rig/pin";
+import pin from "../../rig/joints/pin";
 
 /**
  * 起跳由后足承重，飞膜在离地后舒展。幼年贴地爬行，成长期伸手攀附，成年期展膜转向。

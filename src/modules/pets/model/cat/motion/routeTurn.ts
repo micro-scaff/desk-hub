@@ -1,5 +1,5 @@
 /** 桌面路线临时改变方向时，沿当前步相交换支撑侧。 */
-import ease from "../../ease";
+import ease from "../../../utils/math/ease";
 import pulse from "./pulse";
 
 type TFrame = Record<string, number>;

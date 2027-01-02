@@ -1,5 +1,5 @@
 /** 冰糖以鳍翼平衡蹒跚的小步，伏身后以腹部滑行。 */
-import pin from "../../rig/pin";
+import pin from "../../rig/joints/pin";
 import landmarks from "../art/landmarks.json" with { type: "json" };
 
 /**

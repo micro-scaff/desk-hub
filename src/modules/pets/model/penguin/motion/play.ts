@@ -1,5 +1,5 @@
 /** 企鹅短暂腹滑，用喙顶住雪团，松开后雪花四散。 */
-import ease from "../../ease";
+import ease from "../../../utils/math/ease";
 
 /**
  * 用同一进度求身体、翅膀和玩具的接触时机。

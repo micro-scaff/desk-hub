@@ -1,5 +1,5 @@
 /** 奶糖的四拍慢走、常步、潜行、对角小跑和后腿蹬地的双腾空奔跑。 */
-import type IAvatarProps from "../../../contracts/IAvatarProps";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
 import profiles from "../stages/profiles";
 import pawPath from "./pawPath";
 import rhythm from "./rhythm";

@@ -1,10 +1,9 @@
 /** 仓鼠短步快跑和轮内奔跑，前脚与异侧后脚交替接力。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
 import pet from "../definition";
-import gait from "../../gait";
-import step from "../../step";
-import pulse from "../../pulse";
+import gait from "../../motion/gait";
+import step from "../../motion/step";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 着地脚抵消地面位移，轮内降低抬爪高度，颊囊随冲击轻轻回弹。

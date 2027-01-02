@@ -1,6 +1,6 @@
 /** 小熊猫举起布偶时，双掌从两侧收拢到布偶腰间。 */
 import type TToy from "../rig/forest/TToy";
-import joint from "../rig/joint";
+import joint from "../rig/joints/joint";
 
 /**
  * 小熊猫举起布偶时，双掌从两侧收拢到布偶腰间。

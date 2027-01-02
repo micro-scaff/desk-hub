@@ -3,7 +3,7 @@ import bind from "../rig/bind";
 import action from "./motion/action";
 import roll from "./motion/roll";
 import illustrate from "./motion/illustrate";
-import project from "./parts";
+import project from "./rig/parts";
 import definition from "./definition";
 import sample from "./motion/sample";
 import stages from "./stages";

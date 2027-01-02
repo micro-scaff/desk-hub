@@ -1,12 +1,8 @@
 /**
  * 将玩具区和标题区限制在当前显示器内，开局后不跟随宠物临时动作移动。
  */
-import {
-  clamp
-} from "@/shared/utils/geometry";
-import type {
-  IPoint
-} from "@/shared/utils/geometry";
+import clamp from "../../utils/math/clamp";
+import type IPoint from "../../types/geometry/IPoint";
 
 interface IPosition {
   left: number;

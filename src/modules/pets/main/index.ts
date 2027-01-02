@@ -9,11 +9,10 @@ import type {
 } from "electron";
 
 import {
-  readData,
-  writeData
-} from "@/platform/storage";
-import kinds from "@/modules/pets/species/kinds";
-
+  readHome,
+  writeHome
+} from "../services/storage";
+import kinds from "../species/kinds";
 import type {
   IPetHome,
   IPetReaction,
@@ -26,13 +25,13 @@ import {
 } from "../domain";
 import {
   createUsageRecorder
-} from "../growth";
+} from "./usage";
 import markCare from "../reminders/markCare";
-import registerStagePreview from "./registerStagePreview";
-import registerHome from "./registerHome";
-import registerDesktopCommands from "./registerDesktopCommands";
-import createDesktop from "./createDesktop";
-import type IPetWindowHost from "./IPetWindowHost";
+import registerStagePreview from "./ipc/registerStagePreview";
+import registerHome from "./ipc/registerHome";
+import registerDesktopCommands from "./ipc/registerDesktopCommands";
+import createDesktop from "./window/createDesktop";
+import type IPetWindowHost from "../types/host/IPetWindowHost";
 
 interface IPetService {
   care: ReturnType<typeof registerHome>;
@@ -88,7 +87,7 @@ export function registerPets(main: BrowserWindow, host: IPetWindowHost): IPetSer
     }
 
     try {
-      writeData("pets", home);
+      writeHome(home);
     } catch (error) {
       if (opening) {
         desktop.close();
@@ -131,7 +130,7 @@ export function registerPets(main: BrowserWindow, host: IPetWindowHost): IPetSer
     }
 
     try {
-      const home = parseHome(readData("pets"), Date.now());
+      const home = parseHome(readHome(), Date.now());
 
       markCare(home);
 

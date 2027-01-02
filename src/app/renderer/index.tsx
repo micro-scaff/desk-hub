@@ -18,6 +18,7 @@ import {
 } from "react-dom/client";
 
 import prepareRendererLanguage from "@/i18/renderer";
+import petBridge from "@/modules/pets/ipc/bridge";
 import SelectionKeysContext from "@/shared/capture/SelectionKeysContext";
 import preferencesKey from "@/shared/capture/utils/palette/preferencesKey";
 import {
@@ -28,6 +29,7 @@ import type {
 } from "@/settings/schema";
 import "@/theme/tokens.css";
 import "@/theme/controls.css";
+import "../petLanguage";
 
 type TView = ComponentType<{ prefs: ISettings }>;
 
@@ -169,6 +171,7 @@ if (!container) {
 // 开发热更新可能再次执行入口。先标记当前文档，避免异步读取设置时再挂载一套页面。
 if (!container.dataset.mounted && !container.hasChildNodes()) {
   container.dataset.mounted = "true";
+  petBridge.connect(window.deskHub.pets);
   void Promise.all([
     window.deskHub.settings(),
     prepareRendererLanguage().then(loadView)

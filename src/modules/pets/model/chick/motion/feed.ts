@@ -1,5 +1,5 @@
 /** 雏鸡快速连啄四粒谷物，颗粒随喙抬起。 */
-import ease from "../../ease";
+import ease from "../../../utils/math/ease";
 
 /**
  * 按食物的位置联动头颈、喙和眼睛。

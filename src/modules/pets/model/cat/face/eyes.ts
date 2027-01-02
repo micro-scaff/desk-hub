@@ -1,8 +1,8 @@
 /** 按原画的眼眶裁切虹膜，瞳孔与水光随视线移动，闭眼由独立眼睑遮挡。 */
-import type IPart from "../../rig/IPart";
+import type IPart from "../../rig/types/IPart";
 import type skeleton from "../rig/skeleton";
 import orbits from "./orbits.json" with {type: "json"};
-import ease from "../../ease";
+import ease from "../../../utils/math/ease";
 import features from "./features";
 import edge from "./edge.mts";
 

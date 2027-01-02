@@ -1,5 +1,5 @@
 /** 麦芽从头到尾逐段弓背，腰椎先屈后伸，尾尖延迟扫过。 */
-import type IRoll from "../../rig/IRoll";
+import type IRoll from "../../rig/types/IRoll";
 
 /** 三龄时长、各视角在翻滚中的角度、关节随动和独立发力曲线。 */
 const roll: IRoll = {

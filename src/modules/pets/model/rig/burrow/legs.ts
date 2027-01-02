@@ -1,7 +1,7 @@
 /** 为刺猬与水豚投影短腿、着地脚掌和举到脸前的爪子。 */
-import type IPart from "../IPart";
-import joint from "../joint";
-import legCurve from "../../legCurve";
+import type IPart from "../types/IPart";
+import joint from "../joints/joint";
+import legCurve from "../joints/legCurve";
 
 /**
  * 固定支撑脚底，回摆时膝部先弯曲，蜷缩时把脚藏入背刺内。

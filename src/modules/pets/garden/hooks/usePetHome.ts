@@ -7,10 +7,8 @@ import {
   useState
 } from "react";
 
-import {
-  describeError
-} from "@/shared/utils/image";
-
+import bridge from "../../ipc/bridge";
+import describeError from "../../utils/error/describeError";
 import type {
   IPetHome,
   TPetAction,
@@ -67,7 +65,7 @@ export default function usePetHome(active: boolean): IHomeView {
 
     let pending = true;
 
-    const api = window.deskHub.pets;
+    const api = bridge.pets;
 
     const off = api.onChange(next => {
       pending = false;
@@ -152,7 +150,7 @@ export default function usePetHome(active: boolean): IHomeView {
     setMessage("");
 
     try {
-      return await window.deskHub.pets.update(kind, action, name);
+      return await bridge.pets.update(kind, action, name);
     } catch (error) {
       setMessage(describeError(error));
     } finally {

@@ -1,7 +1,6 @@
 /** 雏鸡下蹲时膝部蓄力，抬头后额羽和短尾接着轻颤。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 import display from "./display";
 import feed from "./feed";
 import play from "./play";

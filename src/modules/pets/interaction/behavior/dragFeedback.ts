@@ -1,8 +1,5 @@
 /** 仅在本体主键拖动时收集当次曲线，取消或松开后释放。 */
-import type {
-  IPoint
-} from "@/shared/utils/geometry";
-
+import type IPoint from "../../types/geometry/IPoint";
 import type IPlayer from "../stage/IPlayer";
 import snapshot from "../stage/snapshot";
 import type World from "../stage/World";

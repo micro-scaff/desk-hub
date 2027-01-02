@@ -1,7 +1,7 @@
-import kinds from "@/modules/pets/species/kinds";
-
+/** 保存最近一次成功结算的照顾状态和临时反馈。 */
+import kinds from "../../species/kinds";
 import policy from "../domain/policy";
-import type IReminderHost from "./IReminderHost";
+import type IReminderHost from "../../types/host/IReminderHost";
 import type {
   IPetHome,
   IPetReaction,

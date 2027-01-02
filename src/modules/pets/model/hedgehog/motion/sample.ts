@@ -1,7 +1,6 @@
 /** 栗子的嗅闻、啃食、抱团和探鼻拱栗子。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 import stride from "./stride";
 import display from "./display";
 

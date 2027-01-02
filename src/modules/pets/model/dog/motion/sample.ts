@@ -1,7 +1,6 @@
 /** 狗狗的专属动作采样。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 import detail from "./detail";
 import fetchDisc from "./fetchDisc";
 import meal from "./meal";

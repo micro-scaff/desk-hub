@@ -1,5 +1,5 @@
 /** 以肩髋和掌底为约束，让整条腿的原画沿同一条柔性骨轴弯曲。 */
-import type IPart from "../../rig/IPart";
+import type IPart from "../../rig/types/IPart";
 import type solve from "./solve";
 import type skeleton from "./skeleton";
 

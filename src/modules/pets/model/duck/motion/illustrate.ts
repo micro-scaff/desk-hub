@@ -1,5 +1,5 @@
 /** 蛋黄的蹼掌换重、摇尾和扁喙扫食。 */
-import pin from "../../rig/pin";
+import pin from "../../rig/joints/pin";
 import landmarks from "../art/landmarks.json" with { type: "json" };
 
 /**

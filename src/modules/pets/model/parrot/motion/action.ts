@@ -1,7 +1,7 @@
 /** 青柠走动时交替抓握，振翅时翼腕发力、飞羽和长尾滞后。 */
-import step from "../../step";
-import type IActionSurface from "../../rig/IActionSurface";
-import type IActionPose from "../../rig/IActionPose";
+import step from "../../motion/step";
+import type IActionSurface from "../../rig/types/IActionSurface";
+import type IActionPose from "../../rig/types/IActionPose";
 
 /**
  * 地面短步与飞行分别取自同一振翅相位，减少离地和落地时的节拍跳动。

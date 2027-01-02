@@ -1,5 +1,5 @@
 /** 小蛇进食时的道具接触和重心变化。 */
-import ease from "../../ease";
+import ease from "../../../utils/math/ease";
 
 /**
  * 探信、含蛋、抬头、吞咽依次衔接。

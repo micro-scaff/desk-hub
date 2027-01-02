@@ -13,8 +13,7 @@ import {
   HandFist
 } from "lucide-react";
 
-import t from "@/i18";
-
+import t from "../../i18";
 import Field from "./Field";
 import type IRound from "./IRound";
 import useGrip from "./useGrip";

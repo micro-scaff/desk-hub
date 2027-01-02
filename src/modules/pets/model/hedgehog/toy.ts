@@ -1,6 +1,6 @@
 /** 刺猬推板栗时的道具投影。 */
-import type IPart from "../rig/IPart";
-import joint from "../rig/joint";
+import type IPart from "../rig/types/IPart";
+import joint from "../rig/joints/joint";
 
 /**
  * 板栗沿地面翻滚，弹起时缩小地面的影子。

@@ -1,5 +1,5 @@
 /** 小蛇玩耍时的道具接触和重心变化。 */
-import ease from "../../ease";
+import ease from "../../../utils/math/ease";
 
 /**
  * 蛇信触到叶片后风车开始转动。

@@ -1,7 +1,6 @@
 /** 豆豆用颊囊、短爪和耳根表达好奇与亲昵。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 import interaction from "./interaction";
 
 /**

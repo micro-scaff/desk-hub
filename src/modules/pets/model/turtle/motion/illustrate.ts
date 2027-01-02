@@ -1,5 +1,5 @@
 /** 慢慢的背甲刚性支撑、四足攀行与颈根回缩。 */
-import pin from "../../rig/pin";
+import pin from "../../rig/joints/pin";
 import landmarks from "../art/landmarks.json" with { type: "json" };
 
 /**

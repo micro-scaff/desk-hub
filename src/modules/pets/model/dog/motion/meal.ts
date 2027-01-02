@@ -1,7 +1,6 @@
 /** 狗狗的叼食与吞咽动作。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 犬只抬头咬碎颗粒，嘴、耳、尾随吞咽停顿。

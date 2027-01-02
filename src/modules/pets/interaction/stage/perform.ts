@@ -1,8 +1,5 @@
 /** 合成器负责独立位移，角色内部骨架继续驱动步伐和神态。 */
-import {
-  clamp
-} from "@/shared/utils/geometry";
-
+import clamp from "../../utils/math/clamp";
 import type ICue from "./ICue";
 import type IActor from "./IActor";
 import type IPlayer from "./IPlayer";

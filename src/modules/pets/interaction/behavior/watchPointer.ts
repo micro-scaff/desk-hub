@@ -1,7 +1,7 @@
 /** 复用原有指针采样。只有离光标最近的宠物参与一次手势。 */
 import type World from "../stage/World";
 import type IPlayer from "../stage/IPlayer";
-import onCursorHit from "../../desktop/onCursorHit";
+import onCursorHit from "../../desktop/input/onCursorHit";
 import snapshot from "../stage/snapshot";
 import answer from "./answer";
 import recognize from "./recognize";

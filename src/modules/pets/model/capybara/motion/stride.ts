@@ -1,10 +1,9 @@
 /** 水豚四拍缓步，宽背先换重心，头部略微滞后。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
 import pet from "../definition";
-import gait from "../../gait";
-import step from "../../step";
-import pulse from "../../pulse";
+import gait from "../../motion/gait";
+import step from "../../motion/step";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 四掌按四分之一周期依次支撑，停步时肩背先下沉，耳朵后甩。

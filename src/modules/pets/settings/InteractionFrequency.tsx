@@ -8,11 +8,9 @@ import type {
   JSX
 } from "react";
 
-import t from "@/i18";
-import {
-  Select
-} from "@/shared/components";
-
+import bridge from "../ipc/bridge";
+import t from "../i18";
+import Select from "../components/Select";
 import frequencies from "../interaction/memory/frequencies";
 import type {
   IPetHome
@@ -57,7 +55,7 @@ export default function InteractionFrequency({
             onChange={value => {
               setBusy(true);
               setError(false);
-              void window.deskHub.pets.interaction.frequency(value as typeof frequency).catch(() => {
+              void bridge.pets.interaction.frequency(value as typeof frequency).catch(() => {
                 setError(true);
               }).finally(() => {
                 setBusy(false);

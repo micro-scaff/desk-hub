@@ -1,5 +1,5 @@
 /** 按动作分派姿势采样，并叠加来自桌面互动的瞬时表情。 */
-import type IAvatarProps from "../../../contracts/IAvatarProps";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
 import type TCatAction from "../TCatAction";
 import ambient from "./ambient";
 import care from "./care";

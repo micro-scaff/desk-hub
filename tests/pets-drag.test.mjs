@@ -4,9 +4,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import attachPetDrag from "@/modules/pets/desktop/attachPetDrag";
-import onCursorHit from "@/modules/pets/desktop/onCursorHit";
-import watchDesktopInput from "@/modules/pets/desktop/watchDesktopInput";
+import attachPetDrag from "@/modules/pets/desktop/input/attachPetDrag";
+import onCursorHit from "@/modules/pets/desktop/input/onCursorHit";
+import watchDesktopInput from "@/modules/pets/desktop/input/watchDesktopInput";
+import bridge from "@/modules/pets/ipc/bridge";
 
 function fixture(t) {
   let captured;
@@ -56,10 +57,8 @@ function fixture(t) {
     }
   };
 
+  bridge.connect(pets);
   const overlay = Object.assign(new EventTarget(), {
-    deskHub: {
-      pets
-    },
     innerWidth: 900,
     innerHeight: 700
   });
@@ -95,6 +94,7 @@ function fixture(t) {
   t.after(() => {
     detach();
     off();
+    bridge.connect(undefined);
     delete globalThis.window;
     delete globalThis.document;
   });

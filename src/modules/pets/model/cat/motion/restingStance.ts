@@ -1,6 +1,6 @@
 /** 给基础表情提供分龄站姿和稳定的支点，按肩髋运动补偿接地脚的位置。 */
 import type TCatAction from "../TCatAction";
-import ease from "../../ease";
+import ease from "../../../utils/math/ease";
 import pulse from "./pulse";
 import stanceOffset from "./stanceOffset";
 

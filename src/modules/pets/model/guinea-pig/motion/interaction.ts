@@ -1,7 +1,6 @@
 /** 豚鼠的悬挂、梳洗和亲昵动作。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 后掌比前掌慢半拍，扭腰时两侧的幅度相反。

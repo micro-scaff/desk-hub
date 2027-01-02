@@ -1,9 +1,7 @@
 /**
  * 将拔河操作换算为拉力进度，拖动和点按都可以完成。
  */
-import {
-  clamp
-} from "@/shared/utils/geometry";
+import clamp from "../../utils/math/clamp";
 
 /**
  * 按当前角色所在一侧校正拉动方向，一次拖动最多赢得一半进度。

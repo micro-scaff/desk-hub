@@ -1,6 +1,5 @@
 /** 宠物外观与当前家庭存档共用版本号，颜色由物种自身的预设提供。 */
-import valid from "@/shared/avatar/config/valid";
-
+import valid from "../renderer/avatar/config/valid";
 import rules from "../config/rules.json" with { type: "json" };
 import defaults from "./preset";
 

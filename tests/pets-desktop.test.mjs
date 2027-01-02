@@ -2,13 +2,11 @@
  * 用内存存档与模拟窗口覆盖宠物浮层生命周期，不访问用户桌面。
  */
 import assert from "node:assert/strict";
-import {
-  registerHooks
-} from "node:module";
 import test from "node:test";
 
 import kinds from "@/modules/pets/species/kinds";
 
+import mockPetMain from "./helpers/mockPetMain.mjs";
 import petAvatar from "./helpers/petAvatar.mjs";
 import configureMacPanel, {
   app,
@@ -21,29 +19,7 @@ import configureMacPanel, {
   BrowserWindow
 } from "./helpers/petDesktop.mjs";
 
-const fake = new URL("helpers/petDesktop.mjs", import.meta.url).href;
-
-const mockedModules = new Set([
-  "electron",
-  "@/platform/storage",
-  "@/platform/windows/configureMacPanel"
-]);
-
-const loader = registerHooks({
-  resolve(id, context, next) {
-    if (id === "@/platform/pointer/watchRightClick") {
-      return {
-        shortCircuit: true,
-        url: `data:text/javascript,${encodeURIComponent(`export {watchRightClick as default} from ${JSON.stringify(fake)};`)}`
-      };
-    }
-
-    return mockedModules.has(id) ? {
-      shortCircuit: true,
-      url: fake
-    } : next(id, context);
-  }
-});
+const loader = mockPetMain();
 
 const {
   registerPets

@@ -1,7 +1,6 @@
 /** 小熊猫从环尾后抬起手掌，配合转头与咀嚼。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 在原地姿态上叠加分龄试播动作，抬爪前后由另一侧支撑。

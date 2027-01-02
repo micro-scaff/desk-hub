@@ -9,7 +9,7 @@ import type {
   WebContents
 } from "electron";
 
-import type IAvatarProps from "../../../contracts/IAvatarProps";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
 
 type TStage = IAvatarProps["stage"] | null;
 

@@ -9,8 +9,8 @@ import {
   X
 } from "lucide-react";
 
-import t from "@/i18";
-
+import bridge from "../ipc/bridge";
+import t from "../i18";
 import type {
   IPetHome,
   TPetKind
@@ -21,6 +21,7 @@ import {
 import DesktopSize from "./DesktopSize";
 import InteractionFrequency from "./InteractionFrequency";
 import ReminderSettings from "./ReminderSettings";
+import ui from "../styles";
 import styles from "./PetSettings.module.css";
 
 interface IProps {
@@ -110,9 +111,9 @@ export default function PetSettings(props: IProps): JSX.Element | null {
 
       <button
         type="button"
-        className="btn"
+        className={ui.button}
         onClick={() => {
-          void window.deskHub.pets.quiet(!until);
+          void bridge.pets.quiet(!until);
         }}>
         {t(until ? "pets:resume" : "pets:silence")}
       </button>

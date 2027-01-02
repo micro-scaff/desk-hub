@@ -1,10 +1,9 @@
 /** 蛇身向前展开后传递侧向波，吻部与脊线取同一截面。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import ease from "../../ease";
-import gait from "../../gait";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import ease from "../../../utils/math/ease";
+import gait from "../../motion/gait";
 import pet from "../definition";
-import slither from "../slither";
+import slither from "./slither";
 
 /**
  * 途中变速不改变蛇身波长。启动从颈部展开，结束时收拢腹部后再垂尾。

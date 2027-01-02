@@ -1,5 +1,5 @@
 /** 松子的蓬尾、抛接松果、捧食与弹跳。 */
-import pin from "../../rig/pin";
+import pin from "../../rig/joints/pin";
 import landmarks from "../art/landmarks.json" with {type: "json"};
 
 /**

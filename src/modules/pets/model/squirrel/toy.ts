@@ -1,6 +1,6 @@
 /** 松鼠的双掌抛接和松果投影。 */
 import type IToy from "../rig/canopy/IToy";
-import joint from "../rig/joint";
+import joint from "../rig/joints/joint";
 
 /** 抛接时压低肩线，双掌从胸前向外展开。 */
 const toy: IToy = {

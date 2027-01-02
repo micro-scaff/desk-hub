@@ -1,5 +1,5 @@
 /** 将桌面、庭院和动作演示映射到猫咪的动作名称。 */
-import type IAvatarProps from "../../../contracts/IAvatarProps";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
 import type TCatAction from "../TCatAction";
 
 const care = {

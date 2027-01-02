@@ -1,9 +1,6 @@
 /** 按演出中的线性走位计算脚掌落点，让模仿和追逐沿用桌宠的关节定位。 */
-import type {
-  IPoint
-} from "@/shared/utils/geometry";
-
-import type IAvatarProps from "../../contracts/IAvatarProps";
+import type IPoint from "../../types/geometry/IPoint";
+import type IAvatarProps from "../../types/avatar/IAvatarProps";
 
 /**
  * 上一段走完的相位传给下一段。快速扑跳时限制步频，直走和转弯都不重置迈步脚。

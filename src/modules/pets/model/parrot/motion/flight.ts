@@ -1,8 +1,7 @@
 /** 鹦鹉悬飞时翼根先发力，飞羽、胸腹、冠羽与尾羽依次跟随。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import ease from "../../ease";
-import gait from "../../gait";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import ease from "../../../utils/math/ease";
+import gait from "../../motion/gait";
 import pet from "../definition";
 
 /**

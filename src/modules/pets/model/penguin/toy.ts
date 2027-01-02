@@ -1,6 +1,6 @@
 /** 企鹅在冰面推雪团时的道具和雪沫投影。 */
-import type IPart from "../rig/IPart";
-import joint from "../rig/joint";
+import type IPart from "../rig/types/IPart";
+import joint from "../rig/joints/joint";
 
 /**
  * 雪团随喙尖推进而滚动，雪沫离开冰面后消散。

@@ -7,11 +7,8 @@ import {
   RotateCcw
 } from "lucide-react";
 
-import t from "@/i18";
-import {
-  Slider
-} from "@/shared/components";
-
+import t from "../../../i18";
+import Slider from "../../../components/Slider";
 import type IModelPreview from "../../../garden/preview/IModelPreview";
 import styles from "./CatParts.module.css";
 

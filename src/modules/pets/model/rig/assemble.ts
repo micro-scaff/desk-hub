@@ -1,15 +1,14 @@
 /** 绑定图集与局部骨架，按角色外观生成可重复提交的网格。 */
-import type ICoat from "@/shared/avatar/types/ICoat";
-import schema from "@/modules/pets/species/config";
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
+import type ICoat from "../../renderer/avatar/types/ICoat";
+import schema from "../../species/config";
+import type IAvatarProps from "../../types/avatar/IAvatarProps";
 import type registry from "../registry";
-import type IPart from "./IPart";
-import layers from "./layers";
-import projectActions from "./projectActions";
-import projectSkin from "./projectSkin";
-import paintVertices from "./paintVertices";
-import orderLayers from "./orderLayers";
+import type IPart from "./types/IPart";
+import layers from "./mesh/layers";
+import projectActions from "./actions/projectActions";
+import projectSkin from "./mesh/projectSkin";
+import paintVertices from "./mesh/paintVertices";
+import orderLayers from "./mesh/orderLayers";
 
 interface IRange {
   id: string;

@@ -1,5 +1,5 @@
 /** 以吻部为接盘点，让飞盘和狗狗在起落途中同步。 */
-import pulse from "../../pulse";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 小狗先盯住飞盘，后足起跳衔住边缘，落地后左右甩头再松口。

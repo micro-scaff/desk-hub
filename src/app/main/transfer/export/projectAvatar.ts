@@ -1,7 +1,7 @@
 /** 导出当前版本支持的宠物外观参数。 */
 import schema from "@/modules/pets/species/config";
-import resolveConfig from "@/modules/pets/integration/resolveConfig";
-import type IAvatarSelection from "@/modules/pets/contracts/IAvatarSelection";
+import resolveConfig from "@/modules/pets/config/resolveConfig";
+import type IAvatarSelection from "@/modules/pets/types/avatar/IAvatarSelection";
 
 import pickFields from "./pickFields";
 

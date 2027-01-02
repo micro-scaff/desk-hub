@@ -1,6 +1,6 @@
 /** 星星的抓握步、蹬腿展膜、团尾侧翻和裹膜安睡。 */
-import type IActionSurface from "../../rig/IActionSurface";
-import type IActionPose from "../../rig/IActionPose";
+import type IActionSurface from "../../rig/types/IActionSurface";
+import type IActionPose from "../../rig/types/IActionPose";
 
 /**
  * 起跳后展开腕踝之间的翼膜，着陆时下缘随趾尖回收。

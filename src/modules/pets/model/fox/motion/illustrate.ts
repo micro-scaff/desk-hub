@@ -1,5 +1,5 @@
 /** 枫叶的斜支撑、低伏扑叶与包身尾巴。 */
-import pin from "../../rig/pin";
+import pin from "../../rig/joints/pin";
 import landmarks from "../art/landmarks.json" with {type: "json"};
 
 /**

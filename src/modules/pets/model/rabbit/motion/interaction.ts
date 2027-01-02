@@ -1,7 +1,6 @@
 /** 兔子的悬挂、梳洗和亲昵动作。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 抱起时后腿放松，受惊时前短后长交替蹬伸。

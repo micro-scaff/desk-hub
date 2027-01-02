@@ -1,9 +1,6 @@
 /** 让桌宠随光标转头、回应招手，或在近处停留时主动蹭手。 */
 
-import type {
-  IPoint
-} from "@/shared/utils/geometry";
-
+import type IPoint from "../../types/geometry/IPoint";
 import type ICue from "../stage/ICue";
 import type IActor from "../stage/IActor";
 

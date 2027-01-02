@@ -1,6 +1,6 @@
 /** 将物种采样出的局部关节转换为分层贴图的几何投影。 */
-import type IPart from "../IPart";
-import joint from "../joint";
+import type IPart from "../types/IPart";
+import joint from "../joints/joint";
 import type TKind from "../../TKind";
 
 /**

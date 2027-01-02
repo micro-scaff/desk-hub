@@ -1,10 +1,7 @@
 /**
  * 为两只尺寸不同的角色计算相遇落点，统一对齐脚下的地面。
  */
-import {
-  clamp
-} from "@/shared/utils/geometry";
-
+import clamp from "../../utils/math/clamp";
 import type Performer from "./Performer";
 
 interface ISpace {

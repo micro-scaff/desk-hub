@@ -1,9 +1,9 @@
 /** 同类身体结构的局部关节和贴图投影，接受独立物种的骨架参数。 */
 import type TPetDefinition from "../../../species/TPetDefinition";
-import type IPart from "../IPart";
+import type IPart from "../types/IPart";
 import type IToy from "./IToy";
-import joint from "../joint";
-import eyes from "../../eyes";
+import joint from "../joints/joint";
+import eyes from "../joints/eyes";
 
 /**
  * 用独立下颌关节带动食物和前爪，眼圈跟随视线所在的面部平面。

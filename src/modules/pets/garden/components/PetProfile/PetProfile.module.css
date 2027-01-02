@@ -1,0 +1,153 @@
+/* 名字与成长进度共享一行，改名时保留进度区域的位置。 */
+.profile {
+  display: grid;
+  grid-template-columns: minmax(328px, 36%) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding: 0 4px;
+}
+
+.title,
+.profile form,
+.title span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.profile h2 {
+  min-width: 2em;
+  overflow: hidden;
+  font-size: 19px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile p,
+.title small,
+.growth span {
+  font-size: 13px;
+  color: var(--pet-muted);
+}
+
+.profile p {
+  margin-top: 3px;
+}
+
+.title small {
+  flex: none;
+  white-space: nowrap;
+}
+
+.profile:has(input[aria-invalid="true"]) p[role="status"] {
+  color: var(--pet-danger);
+}
+
+.profile button {
+  display: grid;
+  flex: none;
+  border-radius: 8px;
+  width: 26px;
+  height: 26px;
+  color: var(--pet-muted);
+  place-items: center;
+}
+
+.profile button:hover {
+  background: var(--pet-hover);
+}
+
+.profile button[type="submit"] {
+  background: var(--pet-accent-soft);
+  color: var(--pet-accent-text);
+}
+
+.profile input {
+  padding: 0 10px;
+  border: 1px solid var(--pet-border);
+  border-radius: 8px;
+  background: var(--pet-surface);
+  width: 200px;
+  min-width: 0;
+  height: 33px;
+}
+
+.title span {
+  padding: 2px 8px;
+  border-radius: 15px;
+  background: var(--pet-accent-soft);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--pet-accent-text);
+  gap: 4px;
+}
+
+.title svg {
+  flex: none;
+}
+
+.meters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+}
+
+.meters label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 4px;
+}
+
+.growth p {
+  margin-top: 5px;
+}
+
+.growth span {
+  margin-left: auto;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.growth progress {
+  display: block;
+  margin-top: 0;
+  border: none;
+  width: 100%;
+  height: 6px;
+  appearance: none;
+}
+
+.growth progress::-webkit-progress-bar {
+  border-radius: 8px;
+  background: var(--pet-hover);
+}
+
+.growth progress::-webkit-progress-value {
+  border-radius: 8px;
+  background: var(--pet-accent);
+  transition: width 0.35s ease-out;
+}
+
+@media (max-width: 1020px) {
+  .profile {
+    gap: 12px;
+  }
+
+  .meters {
+    column-gap: 12px;
+  }
+
+  .title {
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .growth progress::-webkit-progress-value {
+    transition: none;
+  }
+}

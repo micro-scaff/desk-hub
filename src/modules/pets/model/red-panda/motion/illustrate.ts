@@ -1,5 +1,5 @@
 /** 团子的宽掌负重、小臂环抱、错相移重及环尾摆动。 */
-import pin from "../../rig/pin";
+import pin from "../../rig/joints/pin";
 import landmarks from "../art/landmarks.json" with {type: "json"};
 
 /**

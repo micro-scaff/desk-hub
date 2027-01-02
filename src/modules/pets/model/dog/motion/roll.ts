@@ -1,5 +1,5 @@
 /** 布丁先低头压肩，后腿蹬出，垂耳和尾尖滞后，落地时前掌回弹。 */
-import type IRoll from "../../rig/IRoll";
+import type IRoll from "../../rig/types/IRoll";
 
 /** 三龄时长、各视角在翻滚中的角度、关节随动和独立发力曲线。 */
 const roll: IRoll = {

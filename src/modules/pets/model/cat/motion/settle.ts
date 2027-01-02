@@ -1,5 +1,5 @@
 /** 坐下和起身的换脚与重心转移，足端移动只发生在抬脚时。 */
-import ease from "../../ease";
+import ease from "../../../utils/math/ease";
 import type TCatAction from "../TCatAction";
 import pulse from "./pulse";
 

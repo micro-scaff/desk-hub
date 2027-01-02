@@ -1,5 +1,5 @@
 /** 让眼球先找目标，再由脖颈追随，耳尖和尾梢在反向时有短暂滞后。 */
-import type IAvatarProps from "../../../contracts/IAvatarProps";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
 import type TCatAction from "../TCatAction";
 
 /**

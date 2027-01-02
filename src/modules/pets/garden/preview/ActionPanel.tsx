@@ -17,13 +17,12 @@ import {
   X
 } from "lucide-react";
 
-import t from "@/i18";
-
+import t from "../../i18";
 import actions from "../../animation/actions";
 import type IModelPreview from "./IModelPreview";
 import CatParts from "../../model/cat/preview/CatParts";
 import tourStep from "./tourStep";
-import type IAvatarProps from "../../contracts/IAvatarProps";
+import type IAvatarProps from "../../types/avatar/IAvatarProps";
 import profiles from "./profiles";
 import styles from "./ActionPanel.module.css";
 

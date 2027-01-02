@@ -41,8 +41,8 @@
 }
 
 .size[aria-pressed="true"] {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  border-color: var(--pet-accent);
+  box-shadow: inset 0 0 0 1px var(--pet-accent);
 }
 
 .toggle:hover,
@@ -77,8 +77,8 @@
 }
 
 .stages button[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--pet-accent);
+  color: var(--pet-on-accent);
 }
 
 @container (width < 790px) {

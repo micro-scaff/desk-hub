@@ -1,6 +1,6 @@
 /** 让新的动作从上一帧的真实关节位置过渡，处理中断、落地和翻滚收尾。 */
 import type TCatAction from "../TCatAction";
-import ease from "../../ease";
+import ease from "../../../utils/math/ease";
 import changeSupport from "./changeSupport";
 import type crossStep from "./crossStep";
 import pulse from "./pulse";

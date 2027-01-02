@@ -1,7 +1,6 @@
 /** 小鸭通过轻摇扁喙、短暂扇翅和脚蹼换重表现探看与休息。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 import display from "./display";
 import feed from "./feed";
 import play from "./play";

@@ -1,7 +1,6 @@
 /** 为独立物种保存时钟、过渡快照和耳尾的惯性状态。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import actionSource from "../model/rig/actionSource";
+import type IAvatarProps from "../types/avatar/IAvatarProps";
+import actionSource from "../model/rig/actions/actionSource";
 import catalog from "../species/catalog";
 import resolveAction from "./resolveAction";
 import poster from "./poster";

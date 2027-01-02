@@ -1,3 +1,4 @@
+/* 桌面尺寸和主动互动频率的设置行。 */
 .size label {
   display: flex;
   align-items: center;
@@ -8,5 +9,5 @@
 .size small {
   display: block;
   margin-top: 6px;
-  color: var(--danger);
+  color: var(--pet-danger);
 }

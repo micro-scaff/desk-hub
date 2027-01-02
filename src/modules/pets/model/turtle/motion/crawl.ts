@@ -1,9 +1,8 @@
 /** 龟足四拍慢爬，腹甲和颈部随各支撑脚的落点微微起伏。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import ease from "../../ease";
-import gait from "../../gait";
-import step from "../../step";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import ease from "../../../utils/math/ease";
+import gait from "../../motion/gait";
+import step from "../../motion/step";
 import pet from "../definition";
 
 /**

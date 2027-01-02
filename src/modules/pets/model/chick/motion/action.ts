@@ -1,6 +1,6 @@
 /** 米粒的快踏小跳、翼尖扑动、蹬腿翻肚和蓬羽睡眠。 */
-import type IActionSurface from "../../rig/IActionSurface";
-import type IActionPose from "../../rig/IActionPose";
+import type IActionSurface from "../../rig/types/IActionSurface";
+import type IActionPose from "../../rig/types/IActionPose";
 
 /**
  * 短跗部抬脚收趾，悬空瞬间提升翅根，鸡冠稍晚回落。

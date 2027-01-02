@@ -1,5 +1,5 @@
 /** 芋圆先把下巴藏入胸口，以厚实的肩背过渡，短足收紧再探出。 */
-import type IRoll from "../../rig/IRoll";
+import type IRoll from "../../rig/types/IRoll";
 
 /** 三龄时长、各视角在翻滚中的角度、关节随动和独立发力曲线。 */
 const roll: IRoll = {

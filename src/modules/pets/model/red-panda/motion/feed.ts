@@ -1,5 +1,5 @@
 /** 小熊猫双掌握竹，先转竹节再落齿，咀嚼后放下前爪。 */
-import pulse from "../../pulse";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 小熊猫双掌握竹，先转竹节再落齿，咀嚼后放下前爪。

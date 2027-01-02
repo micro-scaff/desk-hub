@@ -1,5 +1,5 @@
 /** 定义奶糖模型接收的试播动作和调试参数。 */
-import type IPart from "../../rig/IPart";
+import type IPart from "../../rig/types/IPart";
 import type TCatAction from "../TCatAction";
 
 /** 这些值只在本次渲染会话内生效。 */

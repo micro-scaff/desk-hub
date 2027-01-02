@@ -1,6 +1,6 @@
 /** 布丁的四拍跨步、追逐时的悬身、蹬腿翻身和伏睡。 */
-import type IActionSurface from "../../rig/IActionSurface";
-import type IActionPose from "../../rig/IActionPose";
+import type IActionSurface from "../../rig/types/IActionSurface";
+import type IActionPose from "../../rig/types/IActionPose";
 
 /**
  * 垂耳跟随肩峰下沉，翻身时后掌先踢，睡眠时以前掌为固定支撑。

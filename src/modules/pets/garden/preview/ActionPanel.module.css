@@ -107,8 +107,8 @@
 
 .panel button[aria-pressed="true"],
 .panel button[aria-expanded="true"] {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--pet-accent);
+  color: var(--pet-on-accent);
 }
 
 @container (width < 840px) {

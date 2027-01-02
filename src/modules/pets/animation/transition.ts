@@ -1,5 +1,5 @@
 /** 对关节做连续插值，切换不同道具时先松开旧道具。 */
-import ease from "../model/ease";
+import ease from "../utils/math/ease";
 
 type TFrame = Record<string, number>;
 

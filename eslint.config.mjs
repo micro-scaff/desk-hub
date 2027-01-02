@@ -9,13 +9,18 @@ import {
   resolve
 } from "node:path";
 
-// 先解析相对路径和 @ 别名，避免同一模块因导入写法不同而绕过边界检查。
+/** 先解析相对路径和 @ 别名，避免同一模块因导入写法不同而绕过边界检查。 */
 const boundaries = {
   create(context) {
     const from = relative(resolve("src"), context.filename).split(/[\\/]/);
 
+    /**
+     * 校验静态导入、动态导入和转出声明的模块边界。
+     * @param node 包含模块路径的语法节点。
+     * @returns {void} 无返回值。
+     */
     function check(node) {
-      const specifier = node.source?.value;
+      const specifier = node.source?.value ?? node.argument?.value;
 
       if (!specifier || !(/^(?:@\/|\.)/).test(specifier)) {
         return;
@@ -29,6 +34,17 @@ const boundaries = {
         layer,
         name
       ] = relative(resolve("src"), path).split(/[\\/]/);
+
+      if (from[0] === "modules" && from[1] === "pets") {
+        if (!specifier.startsWith(".") || layer !== "modules" || name !== "pets") {
+          context.report({
+            node,
+            message: "宠物模块只能用相对路径引用自身源码，宿主能力由应用入口注入。"
+          });
+        }
+
+        return;
+      }
 
       if (from[0] === "app") {
         return;
@@ -51,6 +67,7 @@ const boundaries = {
     return {
       ImportDeclaration: check,
       ImportExpression: check,
+      TSImportType: check,
       ExportNamedDeclaration: check,
       ExportAllDeclaration: check
     };
@@ -124,7 +141,7 @@ export default [
   },
   {
     files: [
-      "src/**/*.{ts,tsx}"
+      "src/**/*.{ts,tsx,mts}"
     ],
     plugins: {
       deskhub: {

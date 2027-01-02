@@ -1,6 +1,6 @@
 /** 狗狗的待机视线与侧耳联动。 */
-import ease from "../../ease";
-import pulse from "../../pulse";
+import ease from "../../../utils/math/ease";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 先向前听脚步声，再回头寻找主人。

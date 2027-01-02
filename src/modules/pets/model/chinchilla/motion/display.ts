@@ -1,7 +1,6 @@
 /** 云朵用蓬尾平衡躯干，耳缘先于头部朝向声音。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 import interaction from "./interaction";
 
 /**

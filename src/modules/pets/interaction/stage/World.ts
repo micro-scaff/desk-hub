@@ -3,10 +3,9 @@ import type {
   ReactNode
 } from "react";
 
-import type {
-  IPoint
-} from "@/shared/utils/geometry";
-
+import type TMemoryEvent from "../memory/TMemoryEvent";
+import bridge from "../../ipc/bridge";
+import type IPoint from "../../types/geometry/IPoint";
 import type {
   IPet,
   IPetHome,
@@ -152,8 +151,8 @@ export default class World {
    * @param event 已完成的互动。
    * @returns {void} 无返回值。
    */
-  remember(kind: TPetKind, event: Parameters<typeof window.deskHub.pets.interaction.remember>[1]): void {
-    void window.deskHub.pets.interaction.remember(kind, event).catch(error => {
+  remember(kind: TPetKind, event: TMemoryEvent): void {
+    void bridge.pets.interaction.remember(kind, event).catch(error => {
       console.warn(error);
     });
   }

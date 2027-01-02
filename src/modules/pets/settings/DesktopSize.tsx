@@ -1,3 +1,4 @@
+/** 为当前宠物设置桌面显示尺寸。 */
 import {
   useState
 } from "react";
@@ -5,12 +6,10 @@ import type {
   JSX
 } from "react";
 
-import t from "@/i18";
-import {
-  Select
-} from "@/shared/components";
-
-import petRules from "../domain/petRules";
+import bridge from "../ipc/bridge";
+import t from "../i18";
+import Select from "../components/Select";
+import petRules from "../config/petRules";
 import type {
   IPet,
   TPetKind
@@ -69,7 +68,7 @@ pet: IPet;}):JSX.Element {
           onChange={value => {
             setBusy(true);
             setError(false);
-            void window.deskHub.pets.scale(kind, Number(value)).catch(() => {
+            void bridge.pets.scale(kind, Number(value)).catch(() => {
               setError(true);
             }).finally(() => {
               setBusy(false);

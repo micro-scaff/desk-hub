@@ -1,7 +1,6 @@
 /** 布丁展示垂耳、伸舌和招手动作时的关节细节。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 从坐姿开始，眼神抢先于肩颈，垂耳在头部之后回落。

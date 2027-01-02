@@ -1,5 +1,5 @@
 /** 仓鼠把籽仁偏向一侧颊囊，再鼓腮吞咽。 */
-import pulse from "../../pulse";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 仓鼠把籽仁偏向一侧颊囊，再鼓腮吞咽。

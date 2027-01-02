@@ -5,9 +5,9 @@ import test from "node:test";
 import createAnimator from "@/modules/pets/animation/createAnimator";
 import registry from "@/modules/pets/model/registry";
 import createRig from "@/modules/pets/model/rig/createRig";
-import rollBeat from "@/modules/pets/model/rig/rollBeat";
-import rollFrame from "@/modules/pets/model/rig/rollFrame";
-import rollPeriod from "@/modules/pets/model/rig/rollPeriod";
+import rollBeat from "@/modules/pets/model/rig/roll/rollBeat";
+import rollFrame from "@/modules/pets/model/rig/roll/rollFrame";
+import rollPeriod from "@/modules/pets/model/rig/roll/rollPeriod";
 import kinds from "@/modules/pets/species/kinds";
 
 import petAtlas from "./helpers/petAtlas.mjs";

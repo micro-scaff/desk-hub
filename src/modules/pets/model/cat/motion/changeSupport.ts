@@ -1,5 +1,5 @@
 /** 在站、坐、卧和梳洗之间换脚。按掌心实际位移安排离地，避免四只爪子同时滑动。 */
-import ease from "../../ease";
+import ease from "../../../utils/math/ease";
 import stanceOffset from "./stanceOffset";
 
 type TFrame = Record<string, number>;

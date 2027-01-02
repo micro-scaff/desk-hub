@@ -1,6 +1,6 @@
 /** 柚子的重心前送、肩背缓落、头颈惯性与泡澡。 */
 import marks from "../art/landmarks.json" with {type: "json"};
-import pin from "../../rig/pin";
+import pin from "../../rig/joints/pin";
 
 /**
  * 轻抬宽大的头部，成长期高举的远掌先落稳，幼年曲起的近掌随肩向前探。

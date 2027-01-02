@@ -1,10 +1,9 @@
 /** 豚鼠腹部贴地，两侧脚掌轮流跨过支撑脚，躯干左右摆动。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
 import pet from "../definition";
-import gait from "../../gait";
-import step from "../../step";
-import pulse from "../../pulse";
+import gait from "../../motion/gait";
+import step from "../../motion/step";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 先以鼻尖辨别方向，再压低肩膀快走；刹停时重心落到前掌。

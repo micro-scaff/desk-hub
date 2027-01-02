@@ -1,6 +1,6 @@
 /** 龙猫的浴沙盆和飞沙。 */
-import type IPart from "../rig/IPart";
-import joint from "../rig/joint";
+import type IPart from "../rig/types/IPart";
+import joint from "../rig/joints/joint";
 
 /**
  * 在盆沿两侧交替扬沙，各颗粒按各自的弧线起落。

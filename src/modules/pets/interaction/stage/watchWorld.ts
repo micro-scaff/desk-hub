@@ -1,4 +1,5 @@
 /** 统一处理全局中断、主动互动节奏及空闲唤醒。 */
+import bridge from "../../ipc/bridge";
 import watchPointer from "../behavior/watchPointer";
 import schedule from "../behavior/schedule";
 import daily from "../behavior/daily";
@@ -12,7 +13,7 @@ import type World from "./World";
 export default function watchWorld(world: World): () => void {
   const {
     pets
-  } = window.deskHub;
+  } = bridge;
 
   let idle = false;
 

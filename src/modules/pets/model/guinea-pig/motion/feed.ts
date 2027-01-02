@@ -1,5 +1,5 @@
 /** 豚鼠咬住叶片横向拉扯，两只前掌随下颌晃动。 */
-import pulse from "../../pulse";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 豚鼠咬住叶片横向拉扯，两只前掌随下颌晃动。

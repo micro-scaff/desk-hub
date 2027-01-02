@@ -1,3 +1,4 @@
+/** 在桌面提醒中展示当前宠物的照顾请求与操作。 */
 import type {
   JSX
 } from "react";
@@ -8,8 +9,7 @@ import {
   Utensils
 } from "lucide-react";
 
-import t from "@/i18";
-
+import t from "../../i18";
 import type ICard from "../domain/ICard";
 import policy from "../domain/policy";
 import styles from "./reminder.module.css";

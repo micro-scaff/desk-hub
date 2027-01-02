@@ -1,0 +1,189 @@
+/* 照顾卡片分别采用食盆、玩具和枕头的主题色。 */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.card {
+  --tone: #ff9946;
+  --ink: light-dark(#a6470a, #ffbd80);
+  --icon-x: 0%;
+
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 9px 14px;
+  border: 1px solid color-mix(in srgb, var(--tone) 24%, var(--pet-surface));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tone) 9%, var(--pet-surface));
+  min-height: 74px;
+  gap: 4px 12px;
+}
+
+.card[data-action="play"] {
+  --tone: #f26a98;
+  --ink: light-dark(#b72c5b, #ff9fc1);
+  --icon-x: 50%;
+}
+
+.card[data-action="rest"] {
+  --tone: #9a7ae9;
+  --ink: light-dark(#6741ae, #cbb3ff);
+  --icon-x: 100%;
+}
+
+.picture {
+  display: block;
+  background: url("../../../assets/garden/care.webp") var(--icon-x) center / 300% 100% no-repeat;
+  width: 100%;
+  aspect-ratio: 1;
+  justify-self: center;
+  filter: drop-shadow(0 4px 4px color-mix(in srgb, var(--tone) 22%, transparent));
+}
+
+.meter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  font-size: 13px;
+  font-weight: 550;
+  row-gap: 6px;
+}
+
+.meter strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.meter progress {
+  border: 0;
+  width: 100%;
+  height: 6px;
+  grid-column: 1 / -1;
+  appearance: none;
+}
+
+.meter progress::-webkit-progress-bar {
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--tone) 23%, var(--pet-surface));
+}
+
+.meter progress::-webkit-progress-value {
+  border-radius: 6px;
+  background: var(--tone);
+  transition: width 0.35s ease-out;
+}
+
+.card button {
+  padding: 0 14px;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--tone) 14%, transparent);
+  background: var(--pet-surface);
+  min-height: 38px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+
+.card[data-blocked="true"] {
+  grid-template-columns: 46px minmax(0, 1fr);
+  align-content: center;
+}
+
+.card[data-blocked="true"] .picture {
+  grid-row: 1 / 3;
+}
+
+.card[data-blocked="true"] button {
+  opacity: 1;
+  padding: 0;
+  box-shadow: none;
+  background: transparent;
+  min-height: 0;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.card button:hover:enabled {
+  box-shadow: 0 4px 9px color-mix(in srgb, var(--tone) 25%, transparent);
+  transform: translateY(-2px);
+}
+
+.card button:active:enabled {
+  transform: translateY(1px);
+}
+
+/* 用透明色叠在表面色上，旧版 Chromium 也能保留三种照顾操作的色调。 */
+@supports not (color: color-mix(in srgb, black, white)) {
+  .card {
+    --channels: 255 153 70;
+    --ink: #a6470a;
+    --tint: rgb(var(--channels) / 9%);
+
+    border: 1px solid rgb(var(--channels) / 24%);
+    background: linear-gradient(var(--tint), var(--tint)), var(--pet-surface);
+  }
+
+  .card[data-action="play"] {
+    --channels: 242 106 152;
+    --ink: #b72c5b;
+  }
+
+  .card[data-action="rest"] {
+    --channels: 154 122 233;
+    --ink: #6741ae;
+  }
+
+  :root[data-palette="dark"] .card {
+    --ink: #ffbd80;
+  }
+
+  :root[data-palette="dark"] .card[data-action="play"] {
+    --ink: #ff9fc1;
+  }
+
+  :root[data-palette="dark"] .card[data-action="rest"] {
+    --ink: #cbb3ff;
+  }
+
+  .picture {
+    filter: drop-shadow(0 4px 4px rgb(var(--channels) / 22%));
+  }
+
+  .meter progress::-webkit-progress-bar {
+    background: rgb(var(--channels) / 23%);
+  }
+
+  .card button {
+    box-shadow: 0 2px 5px rgb(var(--channels) / 14%);
+  }
+
+  .card button:hover:enabled {
+    box-shadow: 0 4px 9px rgb(var(--channels) / 25%);
+  }
+}
+
+@media (max-width: 1080px) {
+  .cards {
+    gap: 8px;
+  }
+
+  .card {
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    column-gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .card[data-blocked="true"] {
+    grid-template-columns: 38px minmax(0, 1fr);
+  }
+
+  .card button {
+    padding: 0 10px;
+  }
+}

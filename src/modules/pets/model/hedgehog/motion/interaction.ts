@@ -1,7 +1,6 @@
 /** 刺猬的悬挂、梳洗和亲昵动作。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 先收背刺再收掌，身体扭动的同时保持小腿与躯干连接。

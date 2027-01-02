@@ -10,14 +10,14 @@ import {
 } from "node:module";
 import test from "node:test";
 
-import raster from "@/shared/avatar2d/mesh/raster";
+import raster from "@/modules/pets/renderer/canvas2d/mesh/raster";
 import actions from "@/modules/pets/model/cat/actions";
 import cat from "@/modules/pets/model/cat/definition";
 import desktop from "@/modules/pets/model/cat/behavior/desktop";
 import bonePaths from "@/modules/pets/model/cat/preview/bonePaths";
 import parts from "@/modules/pets/model/cat/parts";
 import profiles from "@/modules/pets/model/cat/stages/profiles";
-import modelStage from "@/modules/pets/integration/modelStage";
+import modelStage from "@/modules/pets/renderer/assets/modelStage";
 
 // 只替换由 Vite 解析的资源地址，保留真实的资源缓存、图集清单和角色构造过程。
 const assets = `data:text/javascript,${encodeURIComponent(`
@@ -35,7 +35,7 @@ const hooks = registerHooks({
   resolve(id, context, next) {
     const result = next(id, context);
 
-    return result.url.endsWith("/modules/pets/integration/modelAssets.ts") ? {
+    return result.url.endsWith("/modules/pets/renderer/assets/modelAssets.ts") ? {
       shortCircuit: true,
       url: assets
     } : result;
@@ -44,11 +44,11 @@ const hooks = registerHooks({
 
 const {
   default: acquire
-} = await import("@/modules/pets/pixi/runtime/acquire");
+} = await import("@/modules/pets/renderer/pixi/runtime/acquire");
 
 const {
   default: mesh
-} = await import("@/modules/pets/integration/mesh");
+} = await import("@/modules/pets/renderer/assets/mesh");
 
 hooks.deregister();
 

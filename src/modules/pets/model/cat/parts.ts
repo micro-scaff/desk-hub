@@ -1,5 +1,5 @@
 /** 奶糖独立骨架的动作参数、外观选项与透明网格装配。 */
-import type IPart from "../rig/IPart";
+import type IPart from "../rig/types/IPart";
 import ambient from "./motion/ambient";
 import skeleton from "./rig/skeleton";
 import torso from "./rig/torso";

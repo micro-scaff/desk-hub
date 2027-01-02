@@ -1,7 +1,6 @@
 /** 柚子的慢嚼、泡澡、大幅度伸展与伏卧。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 import stride from "./stride";
 import display from "./display";
 

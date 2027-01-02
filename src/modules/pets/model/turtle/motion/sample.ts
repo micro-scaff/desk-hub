@@ -1,7 +1,6 @@
 /** 小龟缩头、伏甲与伸颈节奏由壳内空间限制，四足始终围绕背甲运动。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 import display from "./display";
 import feed from "./feed";
 import play from "./play";

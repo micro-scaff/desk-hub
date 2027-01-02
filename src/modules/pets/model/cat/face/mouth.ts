@@ -1,5 +1,5 @@
 /** 从原画的鼻下沟出发，按嘴角和下颌位置驱动上唇、口腔、犬齿、舌尖和胡须垫。 */
-import type IPart from "../../rig/IPart";
+import type IPart from "../../rig/types/IPart";
 import type skeleton from "../rig/skeleton";
 import features from "./features";
 

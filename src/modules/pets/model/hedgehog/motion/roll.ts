@@ -1,5 +1,5 @@
 /** 栗子收成刺球，翻过背部后逐渐舒展，鼻尖最后探出。 */
-import type IRoll from "../../rig/IRoll";
+import type IRoll from "../../rig/types/IRoll";
 
 /** 三龄时长、各视角在翻滚中的角度、关节随动和独立发力曲线。 */
 const roll: IRoll = {

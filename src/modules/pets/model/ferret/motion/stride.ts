@@ -1,9 +1,8 @@
 /** 雪貂的前爪探路、双后掌扣地和脊柱屈伸。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import gait from "../../gait";
-import pulse from "../../pulse";
-import step from "../../step";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import gait from "../../motion/gait";
+import pulse from "../../../utils/math/pulse";
+import step from "../../motion/step";
 import pet from "../definition";
 
 /**

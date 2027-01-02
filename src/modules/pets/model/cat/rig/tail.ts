@@ -1,7 +1,7 @@
 /** 通过多段切线和独立尾尖控制抬尾、落尾与环绕脚边的姿态。 */
 import tailPath from "./tailPath";
 import type skeleton from "./skeleton";
-import type IPart from "../../rig/IPart";
+import type IPart from "../../rig/types/IPart";
 
 /**
  * 让尾巴从骨盆向外依次弯曲，沿毛发生长方向保持纹理连续。

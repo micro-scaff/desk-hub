@@ -1,6 +1,5 @@
 /** 为当前物种读取一份可独立调整的配色。 */
-import type ICoat from "@/shared/avatar/types/ICoat";
-
+import type ICoat from "../renderer/avatar/types/ICoat";
 import catalog from "./catalog";
 
 /**

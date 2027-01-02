@@ -1,15 +1,15 @@
+/** 订阅照顾行为并生成庭院中的短时反馈。 */
 import {
   useEffect,
   useState
 } from "react";
 
-import t from "@/i18";
-
+import t from "../../i18";
 import type {
   IPetReaction,
   TPetKind
 } from "../../types";
-import watchReaction from "../../utils/watchReaction";
+import watchReaction from "../../services/watchReaction";
 
 /**
  * 显示当前角色的照顾动作与奖励，包括从桌面气泡发起的互动。

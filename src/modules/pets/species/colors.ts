@@ -1,4 +1,5 @@
-import type ICoat from "@/shared/avatar/types/ICoat";
+/** 根据物种预设生成可供编辑和存档的配色。 */
+import type ICoat from "../renderer/avatar/types/ICoat";
 
 /**
  * 使用存档字段定义一套可编辑配色，未指定的浅色部位沿用原有默认值。

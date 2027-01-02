@@ -14,8 +14,7 @@ import {
   Feather
 } from "lucide-react";
 
-import t from "@/i18";
-
+import t from "../../i18";
 import type IRound from "./IRound";
 import Field from "./Field";
 import useGrip from "./useGrip";

@@ -1,6 +1,5 @@
 /** 按部件绑定手绘纹理的染色通道，保留原画毛尖的亮度变化。 */
-import type ICoat from "@/shared/avatar/types/ICoat";
-
+import type ICoat from "../../../renderer/avatar/types/ICoat";
 import preset from "../../../species/preset";
 import orbits from "../face/orbits.json" with { type: "json" };
 

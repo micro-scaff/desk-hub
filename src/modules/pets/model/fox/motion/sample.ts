@@ -1,7 +1,6 @@
 /** 狐狸的竖耳定位、尾尖反摆、扑叶和三次舔果。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 import detail from "./detail";
 import feed from "./feed";
 import play from "./play";

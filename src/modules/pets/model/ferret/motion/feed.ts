@@ -1,5 +1,5 @@
 /** 雪貂先咬住肉干，再左右撕扯，双掌随口鼻移动。 */
-import pulse from "../../pulse";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 雪貂先咬住肉干，再左右撕扯，双掌随口鼻移动。

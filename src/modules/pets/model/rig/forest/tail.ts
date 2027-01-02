@@ -1,5 +1,5 @@
 /** 同类身体结构的局部关节和贴图投影，接受独立物种的骨架参数。 */
-import type IPart from "../IPart";
+import type IPart from "../types/IPart";
 import type TPetDefinition from "../../../species/TPetDefinition";
 
 /**

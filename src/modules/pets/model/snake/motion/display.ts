@@ -1,8 +1,7 @@
 /** 小蛇的探信、缩颈、侧卷和受惊扭动，波峰从吻部传向颈根。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import ease from "../../ease";
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import ease from "../../../utils/math/ease";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 将动作分为预备、发力、停留和回落，眼神与重心先于末端移动。

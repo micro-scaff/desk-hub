@@ -1,10 +1,10 @@
 /** 同类身体结构的局部关节和贴图投影，接受独立物种的骨架参数。 */
 import type TPetDefinition from "../../../species/TPetDefinition";
-import type IPart from "../IPart";
+import type IPart from "../types/IPart";
 import type IToy from "./IToy";
-import joint from "../joint";
-import placeLeg from "../../limb";
-import legCurve from "../../legCurve";
+import joint from "../joints/joint";
+import placeLeg from "../joints/limb";
+import legCurve from "../joints/legCurve";
 
 type TPoint = [number, number];
 

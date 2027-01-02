@@ -1,5 +1,5 @@
 /** 将奶糖当前已求解的骨架、眼睑和嘴部边界转换为调试路径。 */
-import type IPart from "../../rig/IPart";
+import type IPart from "../../rig/types/IPart";
 import type ILegPart from "../rig/ILegPart";
 
 type TPoint = ReturnType<IPart["point"]>;

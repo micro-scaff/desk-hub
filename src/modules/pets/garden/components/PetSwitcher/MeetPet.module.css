@@ -1,0 +1,89 @@
+/* 宠物领养详情、原画与确认操作。 */
+.meet {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 28px;
+}
+
+.scene {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12% 16% 5%;
+  border-radius: 16px;
+  background: #c7eec0 url("../../../assets/garden/garden.webp") center / cover no-repeat;
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.detail h3 {
+  font-size: 23px;
+}
+
+.detail h3 small,
+.detail p {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--pet-muted);
+}
+
+.detail [role="alert"] {
+  color: var(--pet-danger);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.actions button {
+  padding: 8px 2px;
+  border: 1px solid var(--pet-border);
+  border-radius: var(--pet-control-radius);
+  font-size: 13px;
+}
+
+.actions button:last-child {
+  grid-column: span 2;
+}
+
+.actions button:hover,
+.actions button[aria-pressed="true"] {
+  border-color: var(--pet-accent);
+  background: var(--pet-accent-soft);
+  color: var(--pet-accent-text);
+}
+
+.adopt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+  border-radius: 12px;
+  background: var(--pet-accent);
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--pet-on-accent);
+  gap: 6px;
+}
+
+.adopt:enabled:hover {
+  filter: brightness(1.06);
+}
+
+@media (width < 650px) {
+  .meet {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .scene {
+    padding: 5% 25%;
+  }
+}

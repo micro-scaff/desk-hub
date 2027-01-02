@@ -1,6 +1,6 @@
 /** 糯米的长后足并蹬、短跳、扭身和蜷睡。 */
-import type IActionSurface from "../../rig/IActionSurface";
-import type IActionPose from "../../rig/IActionPose";
+import type IActionSurface from "../../rig/types/IActionSurface";
+import type IActionPose from "../../rig/types/IActionPose";
 
 /**
  * 前掌先承重，后蹬时腰腹展开，双耳对俯仰的响应有相位差。

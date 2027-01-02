@@ -2,9 +2,6 @@
  * 按本地日历自测计次、双条件成长、版本隔离与 Excel 合并。
  */
 import assert from "node:assert/strict";
-import {
-  registerHooks
-} from "node:module";
 import test from "node:test";
 
 import {
@@ -25,6 +22,7 @@ import {
   defaultSettings
 } from "@/settings/schema";
 
+import mockPetMain from "./helpers/mockPetMain.mjs";
 import petAvatar from "./helpers/petAvatar.mjs";
 import {
   BrowserWindow,
@@ -33,20 +31,11 @@ import {
   writeData
 } from "./helpers/petDesktop.mjs";
 
-const fake = new URL("helpers/petDesktop.mjs", import.meta.url).href;
-
-const hooks = registerHooks({
-  resolve(id, context, next) {
-    return id === "@/platform/storage" || id === "electron" ? {
-      shortCircuit: true,
-      url: fake
-    } : next(id, context);
-  }
-});
+const hooks = mockPetMain();
 
 const {
   createUsageRecorder
-} = await import("@/modules/pets/growth");
+} = await import("@/modules/pets/main/usage");
 
 const {
   registerNotes
@@ -54,7 +43,7 @@ const {
 
 const {
   default: registerHome
-} = await import("@/modules/pets/main/registerHome");
+} = await import("@/modules/pets/main/ipc/registerHome");
 
 hooks.deregister();
 const saturday = new Date(2026, 11, 19, 23, 59, 59).getTime();

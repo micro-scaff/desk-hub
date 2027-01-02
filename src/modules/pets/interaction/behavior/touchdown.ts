@@ -3,7 +3,7 @@ import {
   Stars
 } from "lucide-react";
 
-import rollPeriod from "../../model/rig/rollPeriod";
+import rollPeriod from "../../model/rig/roll/rollPeriod";
 import type IActor from "../stage/IActor";
 import type IStage from "../stage/IStage";
 import type World from "../stage/World";

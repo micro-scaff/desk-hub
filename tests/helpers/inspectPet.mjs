@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import createAnimator from "@/modules/pets/animation/createAnimator";
 import createRig from "@/modules/pets/model/rig/createRig";
 import schema from "@/modules/pets/species/config";
-import raster from "@/shared/avatar2d/mesh/raster";
+import raster from "@/modules/pets/renderer/canvas2d/mesh/raster";
 
 import petAtlas from "./petAtlas.mjs";
 

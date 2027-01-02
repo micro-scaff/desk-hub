@@ -4,10 +4,7 @@ import type {
   ReactNode
 } from "react";
 
-import {
-  clamp
-} from "@/shared/utils/geometry";
-
+import clamp from "../../utils/math/clamp";
 import type IActor from "../stage/IActor";
 import styles from "./menu.module.css";
 

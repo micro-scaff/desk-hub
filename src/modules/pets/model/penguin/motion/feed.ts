@@ -1,5 +1,5 @@
 /** 企鹅从冰盘衔鱼并抛起，视线追随小鱼直至仰头接住。 */
-import ease from "../../ease";
+import ease from "../../../utils/math/ease";
 
 /**
  * 按食物的位置联动头颈、喙和眼睛。

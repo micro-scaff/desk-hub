@@ -3,8 +3,8 @@ import {
   ipcRenderer
 } from "electron";
 
-import type IAvatarProps from "../../../contracts/IAvatarProps";
-import subscribe from "../../../subscribe";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import subscribe from "../../../ipc/subscribe";
 
 type TPreview = IAvatarProps["stage"] | null;
 

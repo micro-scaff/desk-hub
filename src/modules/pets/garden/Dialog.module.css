@@ -14,18 +14,18 @@
 
 .dialog {
   padding: 22px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--pet-border);
   border-radius: 20px;
-  box-shadow: var(--shadow);
-  background: var(--surface);
+  box-shadow: var(--pet-shadow);
+  background: var(--pet-surface);
   width: min(940px, 95vw);
   max-height: 94vh;
   overflow: auto;
-  color: var(--text);
+  color: var(--pet-text);
 }
 
 .dialog::backdrop {
-  background: var(--scrim);
+  background: var(--pet-scrim, #19173352);
 }
 
 .dialog[open],
@@ -68,11 +68,11 @@
 .dialog small {
   line-height: 1.6;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--pet-muted);
 }
 
 .dialog [role="alert"] {
-  color: var(--danger);
+  color: var(--pet-danger);
 }
 
 .body {
@@ -94,7 +94,7 @@
   justify-content: center;
   padding: 18px;
   border-radius: 16px;
-  background: var(--bg);
+  background: var(--pet-bg);
 }
 
 .showcase {
@@ -130,7 +130,7 @@
 }
 
 .dialog :where(header) button:hover {
-  background: var(--hover);
+  background: var(--pet-hover);
 }
 
 .dialog footer button:first-child {
@@ -140,9 +140,9 @@
 .save {
   padding: 8px 18px;
   border-radius: 9px;
-  background: var(--accent);
+  background: var(--pet-accent);
   font-weight: 600;
-  color: var(--on-accent);
+  color: var(--pet-on-accent);
 }
 
 @media (width <= 800px) {

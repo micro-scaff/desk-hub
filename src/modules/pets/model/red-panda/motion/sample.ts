@@ -1,7 +1,6 @@
 /** 小熊猫的环尾缓摆、举掌、咬竹与抱布偶。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 import detail from "./detail";
 import feed from "./feed";
 import play from "./play";

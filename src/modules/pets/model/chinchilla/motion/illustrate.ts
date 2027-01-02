@@ -1,6 +1,6 @@
 /** 云朵用后臀蓄力，蓬尾抵消俯仰，成年个体缩小甩尾幅度。 */
 import marks from "../art/landmarks.json" with {type: "json"};
-import pin from "../../rig/pin";
+import pin from "../../rig/joints/pin";
 
 /**
  * 逐龄反解后掌支撑，成长期坐姿洗脸时托腮的前掌留在口鼻附近。

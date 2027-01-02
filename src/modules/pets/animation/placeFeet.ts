@@ -1,5 +1,6 @@
-import type IAvatarProps from "../contracts/IAvatarProps";
-import ease from "../model/ease";
+/** 在路线变化时维持支撑脚的地面落点。 */
+import type IAvatarProps from "../types/avatar/IAvatarProps";
+import ease from "../utils/math/ease";
 
 type TFrame = Record<string, number>;
 type TGait = IAvatarProps["gait"];

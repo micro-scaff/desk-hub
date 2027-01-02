@@ -1,5 +1,5 @@
 /** 豚鼠跳跃时的雏菊投影。 */
-import type IPart from "../rig/IPart";
+import type IPart from "../rig/types/IPart";
 
 /**
  * 随豚鼠横移调整花朵位置，茎部受气流影响弯曲。

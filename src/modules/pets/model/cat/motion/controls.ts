@@ -1,5 +1,5 @@
 /** 将预览面板的手动输入最后叠加到动画，并约束各关节可转动范围。 */
-import type IAvatarProps from "../../../contracts/IAvatarProps";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
 
 const unit = [
   "eyeL",

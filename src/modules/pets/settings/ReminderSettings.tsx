@@ -1,3 +1,4 @@
+/** 管理桌面提醒的开关与当前消息。 */
 import {
   useEffect,
   useId,
@@ -7,8 +8,8 @@ import type {
   JSX
 } from "react";
 
-import t from "@/i18";
-
+import bridge from "../ipc/bridge";
+import t from "../i18";
 import type IReminderSettings from "./IReminderSettings";
 import type ICard from "../reminders/domain/ICard";
 import policy from "../reminders/domain/policy";
@@ -33,7 +34,7 @@ const fields = {
 export default function ReminderSettings({
   roaming
 }: { roaming: boolean }): JSX.Element {
-  const api = window.deskHub.pets.reminders;
+  const api = bridge.pets.reminders;
 
   const ruleId = useId();
 

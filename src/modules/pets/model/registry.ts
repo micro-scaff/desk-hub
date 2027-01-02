@@ -1,7 +1,7 @@
 /** 注册独立模型，让图集装配和动画时钟按同一份静态定义分发。 */
-import type IAvatarProps from "../contracts/IAvatarProps";
+import type IAvatarProps from "../types/avatar/IAvatarProps";
 import * as cat from "./cat";
-import type IModel from "./rig/IModel";
+import type IModel from "./rig/types/IModel";
 import type TSkeleton from "./TSkeleton";
 import {
   model as dog

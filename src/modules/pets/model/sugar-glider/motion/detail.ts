@@ -1,7 +1,6 @@
 /** 蜜袋鼯以转耳定位，攀附时收拢四掌，静止时保持飞膜闭合。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 在原地姿态上叠加分龄试播动作，抬爪前后由另一侧支撑。

@@ -103,6 +103,23 @@ function writeData(key, home) {
 }
 
 /**
+ * 从测试内存读取当前宠物档案。
+ * @returns 宠物档案副本或未创建时的空值。
+ */
+function readHome() {
+  return readData("pets");
+}
+
+/**
+ * 保存到与测试窗口共用的内存档案，同时保留只读故障模拟。
+ * @param home 待写入的完整档案。
+ * @returns {void} 无返回值。
+ */
+function writeHome(home) {
+  writeData("pets", home);
+}
+
+/**
  * 模拟独立消息通道和窗口关闭，并记录是否显示与当前工作区。
  * @param options 主窗口边界或宠物窗口的完整构造参数。
  * @returns 独立的模拟窗口。
@@ -174,5 +191,7 @@ export {
   data,
   readData,
   writeData,
+  readHome,
+  writeHome,
   BrowserWindow
 };

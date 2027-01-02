@@ -6,9 +6,9 @@ import {
 import preset from "@/modules/pets/species/preset";
 import registry from "@/modules/pets/model/registry";
 import assemble from "@/modules/pets/model/rig/assemble";
+import ageLayers from "@/modules/pets/scripts/art/layers/ageLayers";
+import atlas from "@/modules/pets/scripts/art/atlas/atlas";
 
-import ageLayers from "../../scripts/pets/art/ageLayers.ts";
-import atlas from "../../scripts/pets/art/atlas.ts";
 import inspect from "./inspectPet.mjs";
 
 const fixtures = new Map();

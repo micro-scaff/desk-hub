@@ -1,7 +1,6 @@
 /** 雪貂的短距探嗅、纸袋嬉戏和屈伸节律。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 import detail from "./detail";
 import feed from "./feed";
 import play from "./play";

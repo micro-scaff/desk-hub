@@ -1,5 +1,5 @@
 /** 慢慢缩颈收足，硬壳承重，伸出后肢推动龟壳越过重心。 */
-import type IRoll from "../../rig/IRoll";
+import type IRoll from "../../rig/types/IRoll";
 
 /** 三龄时长、各视角在翻滚中的角度、关节随动和独立发力曲线。 */
 const roll: IRoll = {

@@ -1,5 +1,5 @@
 /** 兔子以门牙连续轻啃胡萝卜，吞咽前先放低食物。 */
-import pulse from "../../pulse";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 兔子以门牙连续轻啃胡萝卜，吞咽前先放低食物。

@@ -1,5 +1,5 @@
 /** 小鸭用近侧翼尖拍破泡泡，再等下一颗浮起。 */
-import ease from "../../ease";
+import ease from "../../../utils/math/ease";
 
 /**
  * 用同一进度求身体、翅膀和玩具的接触时机。

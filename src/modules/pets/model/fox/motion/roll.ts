@@ -1,5 +1,5 @@
 /** 枫叶低伏收起前掌，尾巴随身体翻转，后足发力回到伏姿。 */
-import type IRoll from "../../rig/IRoll";
+import type IRoll from "../../rig/types/IRoll";
 
 /** 三龄时长、各视角在翻滚中的角度、关节随动和独立发力曲线。 */
 const roll: IRoll = {

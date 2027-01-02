@@ -10,10 +10,10 @@ import type {
 } from "react";
 
 import type ICatInput from "../../model/cat/runtime/ICatInput";
-import type IGardenPreview from "../PetGarden/IGardenPreview";
-import petRules from "../../domain/petRules";
+import type IGardenPreview from "../components/PetGarden/IGardenPreview";
+import petRules from "../../config/petRules";
 import CatBones from "../../model/cat/preview/CatBones";
-import modelArt from "../../integration/modelArt";
+import modelArt from "../../renderer/assets/modelArt";
 import styles from "./PreviewControls.module.css";
 import CatIllustration from "../../model/cat/preview/CatIllustration";
 import PreviewControls from "./PreviewControls";

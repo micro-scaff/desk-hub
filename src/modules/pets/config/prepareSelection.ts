@@ -1,8 +1,7 @@
 /** 存档读取与主进程外观保存共用同一套校验。 */
-import config from "@/modules/pets/species/config";
-
-import type IAvatarSelection from "../contracts/IAvatarSelection";
-import resolveConfig from "../integration/resolveConfig";
+import config from "../species/config";
+import type IAvatarSelection from "../types/avatar/IAvatarSelection";
+import resolveConfig from "./resolveConfig";
 
 /**
  * 校验单一绘制器的外观，只接收当前版本的参数。

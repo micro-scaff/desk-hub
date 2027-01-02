@@ -1,13 +1,8 @@
 /**
  * 对拖放和点击采用相同的落点限制，保证宠物能追上玩具。
  */
-import {
-  clamp
-} from "@/shared/utils/geometry";
-import type {
-  IPoint
-} from "@/shared/utils/geometry";
-
+import clamp from "../../utils/math/clamp";
+import type IPoint from "../../types/geometry/IPoint";
 import type IRound from "./IRound";
 
 /**

@@ -1,5 +1,5 @@
 /** 狐狸盯住飘落的枫叶，压肩起跳，右爪伸向叶柄后缓冲落地。 */
-import pulse from "../../pulse";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 狐狸盯住飘落的枫叶，压肩起跳，右爪伸向叶柄后缓冲落地。

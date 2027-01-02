@@ -1,8 +1,7 @@
 /** 小鸭抖尾、回望、探喙理羽和脚蹼划水的不同重心轨迹。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import ease from "../../ease";
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import ease from "../../../utils/math/ease";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 将动作分为预备、发力、停留和回落，眼神与重心先于末端移动。

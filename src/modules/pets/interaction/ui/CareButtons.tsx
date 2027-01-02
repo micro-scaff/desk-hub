@@ -14,8 +14,8 @@ import {
   Volleyball
 } from "lucide-react";
 
-import t from "@/i18";
-
+import bridge from "../../ipc/bridge";
+import t from "../../i18";
 import {
   careLimits,
   settlePet
@@ -79,7 +79,7 @@ export default function CareButtons(props: IProps): JSX.Element {
     setSaving(true);
 
     try {
-      await window.deskHub.pets.interaction.care(player.kind, action);
+      await bridge.pets.interaction.care(player.kind, action);
     } catch {
       setMessage(t("pets:careUnavailable"));
     } finally {

@@ -3,10 +3,7 @@ import type {
   LucideIcon
 } from "lucide-react";
 
-import type {
-  IPoint
-} from "@/shared/utils/geometry";
-
+import type IPoint from "../../types/geometry/IPoint";
 import type IActor from "./IActor";
 import type ICue from "./ICue";
 

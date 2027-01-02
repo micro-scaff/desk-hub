@@ -1,6 +1,6 @@
 /** 青团的沿脊行波、加速游弋、盘旋翻颈和安睡。 */
-import type IActionSurface from "../../rig/IActionSurface";
-import type IActionPose from "../../rig/IActionPose";
+import type IActionSurface from "../../rig/types/IActionSurface";
+import type IActionPose from "../../rig/types/IActionPose";
 
 /**
  * 让吻部的朝向抵消颈部行波的切线角，甩尾晚于腹部转向。

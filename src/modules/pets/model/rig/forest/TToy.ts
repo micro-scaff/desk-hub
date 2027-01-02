@@ -1,5 +1,5 @@
 /** 林地四足模型接收本物种玩具投影与接触点的接口。 */
-import type IPart from "../IPart";
+import type IPart from "../types/IPart";
 
 /** 支撑脚的展开距离、参与抓握的手掌和旋转角均由物种决定。 */
 interface IGrip {

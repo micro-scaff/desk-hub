@@ -1,0 +1,170 @@
+/* 只在庭院、桌面和独立挂载的弹层内应用控件与键盘焦点规则。 */
+:where(.scope, .scope *) {
+  box-sizing: border-box;
+}
+
+:where(.scope) {
+  font:
+    14px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: var(--pet-text);
+  user-select: none;
+}
+
+:where(.scope) :is(button, input, textarea) {
+  font: inherit;
+  color: inherit;
+  -webkit-app-region: no-drag;
+}
+
+:where(.scope) button {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+:where(.scope) button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+:where(.scope) :is(button, input, textarea, summary, a):focus-visible {
+  outline: 2px solid var(--pet-focus);
+  outline-offset: 2px;
+}
+
+:where(.scope) :is(h1, h2, h3, p) {
+  margin: 0;
+}
+
+:where(.scope) h1 {
+  line-height: 1.45;
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+}
+
+:where(.scope) svg {
+  flex-shrink: 0;
+}
+
+:where(.scope input:is([type="checkbox"], [type="range"])):enabled {
+  cursor: pointer;
+}
+
+:where(.scope) ::placeholder {
+  color: var(--pet-muted);
+}
+
+:where(.scope) ::selection {
+  background: var(--pet-selection);
+}
+
+:where(.scope button:active:enabled) {
+  box-shadow: inset 0 0 0 2px var(--pet-selection);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 14px;
+  border: 1px solid var(--pet-control-border);
+  border-radius: var(--pet-control-radius);
+  box-shadow: var(--pet-panel-shadow);
+  background: var(--pet-surface);
+  min-height: 36px;
+  line-height: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  gap: 8px;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--pet-hover);
+}
+
+.button svg {
+  width: 17px;
+  height: 17px;
+}
+
+.button:active:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--pet-selection);
+}
+
+@media (forced-colors: none) {
+  :where(.scope input[type="checkbox"]:not([role="switch"], [aria-disabled])) {
+    display: inline-grid;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--pet-drop-border);
+    border-radius: 5px;
+    background: var(--pet-surface);
+    width: 16px;
+    height: 16px;
+    vertical-align: middle;
+    place-items: center;
+    appearance: none;
+  }
+
+  :where(.scope input[type="checkbox"]:not([role="switch"], [aria-disabled])):checked {
+    border-color: transparent;
+    background: var(--pet-accent);
+    color: var(--pet-on-accent);
+  }
+
+  :where(.scope input[type="checkbox"]:not([role="switch"], [aria-disabled])):checked::after {
+    content: "";
+    border-bottom: 2px solid currentcolor;
+    border-left: 2px solid currentcolor;
+    width: 8px;
+    height: 4px;
+    transform: translateY(-1px) rotate(-45deg);
+  }
+
+  :where(.scope input[type="checkbox"]:not([role="switch"], [aria-disabled])):hover:enabled {
+    border-color: var(--pet-accent-text);
+    box-shadow: 0 0 0 3px var(--pet-accent-soft);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(.scope) dialog[open]:modal {
+    animation: reveal var(--pet-standard);
+  }
+
+  :where(.scope :is(button, input, textarea)) {
+    transition:
+      background-color var(--pet-fast),
+      color var(--pet-fast),
+      border-color var(--pet-fast),
+      box-shadow var(--pet-fast);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.scope, .scope *),
+  :where(.scope, .scope *)::before,
+  :where(.scope, .scope *)::after {
+    transition-duration: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -15,9 +15,8 @@ import {
   Star
 } from "lucide-react";
 
-import t from "@/i18";
-
-import images from "../../integration/images";
+import t from "../../i18";
+import images from "../../renderer/assets/images";
 import Field from "./Field";
 import type IRound from "./IRound";
 import styles from "./choose.module.css";

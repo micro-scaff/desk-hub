@@ -2,9 +2,6 @@
  * 使用模拟时钟和窗口验证照顾提示到落盘的完整链路。
  */
 import assert from "node:assert/strict";
-import {
-  registerHooks
-} from "node:module";
 import test from "node:test";
 
 import {
@@ -12,6 +9,7 @@ import {
 } from "@/modules/pets/domain";
 import markCare from "@/modules/pets/reminders/markCare";
 
+import mockPetMain from "./helpers/mockPetMain.mjs";
 import {
   app,
   BrowserWindow,
@@ -21,16 +19,7 @@ import {
   writeData
 } from "./helpers/petReminders.mjs";
 
-const fake = new URL("helpers/petReminders.mjs", import.meta.url).href;
-
-const loader = registerHooks({
-  resolve(id, context, next) {
-    return id === "electron" || id === "@/platform/storage" ? {
-      shortCircuit: true,
-      url: fake
-    } : next(id, context);
-  }
-});
+const loader = mockPetMain(true);
 
 const {
   default: registerPetReminders
@@ -38,7 +27,7 @@ const {
 
 const {
   default: registerHome
-} = await import("@/modules/pets/main/registerHome");
+} = await import("@/modules/pets/main/ipc/registerHome");
 
 loader.deregister();
 

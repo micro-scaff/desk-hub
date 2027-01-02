@@ -8,7 +8,7 @@ import type {
   Ref
 } from "react";
 
-import type IAvatarProps from "../../../contracts/IAvatarProps";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
 import bonePaths from "./bonePaths";
 import styles from "./CatBones.module.css";
 

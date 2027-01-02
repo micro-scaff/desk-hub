@@ -10,6 +10,7 @@ import type {
   ReactNode
 } from "react";
 
+import bridge from "../ipc/bridge";
 import type {
   IPetHome
 } from "../types";
@@ -19,8 +20,9 @@ import {
 } from "../domain";
 import World from "../interaction/stage/World";
 import watchWorld from "../interaction/stage/watchWorld";
-import Walker from "./Walker";
-import watchDesktopInput from "./watchDesktopInput";
+import Walker from "./components/Walker";
+import watchDesktopInput from "./input/watchDesktopInput";
+import ui from "../styles";
 import styles from "./desktop.module.css";
 
 /**
@@ -62,7 +64,7 @@ export default function PetDesktop(): JSX.Element {
   useLayoutEffect(() => {
     const {
       pets
-    } = window.deskHub;
+    } = bridge;
 
     let pending = true;
 
@@ -91,14 +93,14 @@ export default function PetDesktop(): JSX.Element {
 
   useLayoutEffect(() => {
     if (loaded) {
-      window.deskHub.pets.ready();
+      bridge.pets.ready();
     }
   }, [
     loaded
   ]);
 
   return (
-    <div className={styles.desktop}>
+    <div className={`${ui.scope} ${styles.desktop}`}>
       {home && desktopRoster(home).pets.map(([
         kind,
         pet

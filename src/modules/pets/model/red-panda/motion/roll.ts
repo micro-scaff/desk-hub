@@ -1,5 +1,5 @@
 /** 团子以环尾护背，前爪抱胸，仰卧时短暂停顿再蹬腿起来。 */
-import type IRoll from "../../rig/IRoll";
+import type IRoll from "../../rig/types/IRoll";
 
 /** 三龄时长、各视角在翻滚中的角度、关节随动和独立发力曲线。 */
 const roll: IRoll = {

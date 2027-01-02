@@ -5,13 +5,8 @@ import {
   Sparkles
 } from "lucide-react";
 
-import {
-  clamp
-} from "@/shared/utils/geometry";
-import type {
-  IPoint
-} from "@/shared/utils/geometry";
-
+import clamp from "../../utils/math/clamp";
+import type IPoint from "../../types/geometry/IPoint";
 import {
   socialize
 } from "../social";

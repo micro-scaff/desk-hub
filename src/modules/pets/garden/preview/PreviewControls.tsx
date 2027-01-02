@@ -16,10 +16,10 @@ import {
   X
 } from "lucide-react";
 
-import t from "@/i18";
-
-import modelArt from "../../integration/modelArt";
-import type IAvatarProps from "../../contracts/IAvatarProps";
+import bridge from "../../ipc/bridge";
+import t from "../../i18";
+import modelArt from "../../renderer/assets/modelArt";
+import type IAvatarProps from "../../types/avatar/IAvatarProps";
 import ActionPanel from "./ActionPanel";
 import type IModelPreview from "./IModelPreview";
 import styles from "./PreviewControls.module.css";
@@ -50,7 +50,7 @@ export default function PreviewControls(props: IProps): JSX.Element {
 
   useEffect(() => {
     if (live) {
-      window.deskHub.pets.avatars.previewStage(kind, stage);
+      bridge.pets.avatars.previewStage(kind, stage);
     }
   }, [
     kind,
@@ -60,7 +60,7 @@ export default function PreviewControls(props: IProps): JSX.Element {
   useEffect(() => {
     if (live) {
       return () => {
-        window.deskHub.pets.avatars.previewStage(kind, null);
+        bridge.pets.avatars.previewStage(kind, null);
       };
     }
   }, [

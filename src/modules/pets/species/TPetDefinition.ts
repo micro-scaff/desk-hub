@@ -1,9 +1,8 @@
 /** 物种静态定义及独立分阶段模型的图集约束。 */
-import type ICoat from "@/shared/avatar/types/ICoat";
-
+import type ICoat from "../renderer/avatar/types/ICoat";
 import type TKind from "../model/TKind";
 import type TSkeleton from "../model/TSkeleton";
-import type IPetStats from "../types/IPetStats";
+import type IPetStats from "../types/pet/IPetStats";
 
 interface IForestShape {
   bodyLength: number;

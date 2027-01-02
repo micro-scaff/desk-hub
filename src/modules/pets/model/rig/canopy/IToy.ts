@@ -1,5 +1,5 @@
 /** 树栖宠物为玩具动作提供局部重心、握点和道具投影。 */
-import type IPart from "../IPart";
+import type IPart from "../types/IPart";
 
 /** 由支撑位置到目标位置的插值参数和攀爬偏移。 */
 interface IContact {

@@ -1,6 +1,6 @@
 /** 团子的宽掌慢踏、负重小跑、收爪翻身和环尾蜷睡。 */
-import type IActionSurface from "../../rig/IActionSurface";
-import type IActionPose from "../../rig/IActionPose";
+import type IActionSurface from "../../rig/types/IActionSurface";
+import type IActionPose from "../../rig/types/IActionPose";
 
 /**
  * 重心沿掌底左右迁移，粗尾分两节滞后摆动，头部保持稳定。

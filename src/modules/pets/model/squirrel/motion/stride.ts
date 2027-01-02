@@ -1,9 +1,8 @@
 /** 松鼠前掌先接地，重心移向后足后蹬伸。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import gait from "../../gait";
-import pulse from "../../pulse";
-import step from "../../step";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import gait from "../../motion/gait";
+import pulse from "../../../utils/math/pulse";
+import step from "../../motion/step";
 import pet from "../definition";
 
 /**

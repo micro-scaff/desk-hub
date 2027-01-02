@@ -4,7 +4,7 @@ import {
   powerMonitor
 } from "electron";
 
-import readIdle from "../../main/readIdle";
+import readIdle from "../../main/watchers/readIdle";
 import RestClock from "../domain/RestClock";
 
 interface IIdle {

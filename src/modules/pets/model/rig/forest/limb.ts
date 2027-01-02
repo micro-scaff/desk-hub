@@ -1,9 +1,9 @@
 /** 同类身体结构的局部关节和贴图投影，接受独立物种的骨架参数。 */
 import type TPetDefinition from "../../../species/TPetDefinition";
-import type IPart from "../IPart";
-import joint from "../joint";
+import type IPart from "../types/IPart";
+import joint from "../joints/joint";
 import type TToy from "./TToy";
-import legCurve from "../../legCurve";
+import legCurve from "../joints/legCurve";
 
 /**
  * 依据动作重建腕、膝关节和掌心。接地时脚掌压扁，不改变足底的路线坐标。

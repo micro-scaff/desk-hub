@@ -1,5 +1,5 @@
 /** 云朵借尾巴配重翻过肩头，后足在仰卧时蹬两下，耳根缓慢复位。 */
-import type IRoll from "../../rig/IRoll";
+import type IRoll from "../../rig/types/IRoll";
 
 /** 三龄时长、各视角在翻滚中的角度、关节随动和独立发力曲线。 */
 const roll: IRoll = {

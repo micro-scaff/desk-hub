@@ -1,5 +1,5 @@
 /** 布丁的垂耳、肩胛、前后爪支点和羽状尾随动。 */
-import pin from "../../rig/pin";
+import pin from "../../rig/joints/pin";
 import landmarks from "../art/landmarks.json" with {type: "json"};
 
 /**

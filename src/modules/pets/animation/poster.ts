@@ -1,5 +1,5 @@
 /** 降低动态效果时展示各动作最具辨识度的时刻，单位为秒。 */
-import type TModelAction from "../contracts/TModelAction";
+import type TModelAction from "../types/action/TModelAction";
 
 const poster: Record<TModelAction, number> = {
   idle: 0,

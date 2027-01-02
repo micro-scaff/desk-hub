@@ -1,5 +1,5 @@
 /** 小鸭的扁喙没入浅碗后左右横扫，仰颈吞咽玉米。 */
-import ease from "../../ease";
+import ease from "../../../utils/math/ease";
 
 /**
  * 按食物的位置联动头颈、喙和眼睛。

@@ -1,5 +1,5 @@
 /** 松鼠双掌转动橡果，吞咽时放下。 */
-import pulse from "../../pulse";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 同步口鼻与前爪的食物接触点。

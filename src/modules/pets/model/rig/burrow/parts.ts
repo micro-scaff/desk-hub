@@ -1,8 +1,8 @@
 /** 同类身体结构的局部关节和贴图投影，接受独立物种的骨架参数。 */
 import type TPetDefinition from "../../../species/TPetDefinition";
-import type IPart from "../IPart";
-import joint from "../joint";
-import eyes from "../../eyes";
+import type IPart from "../types/IPart";
+import joint from "../joints/joint";
+import eyes from "../joints/eyes";
 import legs from "./legs";
 
 /**

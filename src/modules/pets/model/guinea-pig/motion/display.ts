@@ -1,7 +1,6 @@
 /** 芋圆以宽腰、下颌和耳垂带动各种日常动作。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 import interaction from "./interaction";
 
 /**

@@ -1,10 +1,9 @@
 /** 企鹅左右交替换重，先蹲身再俯冲腹滑，收脚时鳍肢向两侧稳定平衡。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import ease from "../../ease";
-import gait from "../../gait";
-import pulse from "../../pulse";
-import step from "../../step";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import ease from "../../../utils/math/ease";
+import gait from "../../motion/gait";
+import pulse from "../../../utils/math/pulse";
+import step from "../../motion/step";
 import pet from "../definition";
 
 /**

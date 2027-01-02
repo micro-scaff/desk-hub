@@ -1,5 +1,5 @@
 /** 冰糖压低腹部，用鳍肢引导肩部翻转，脚蹼在后半程帮助坐起。 */
-import type IRoll from "../../rig/IRoll";
+import type IRoll from "../../rig/types/IRoll";
 
 /** 三龄时长、各视角在翻滚中的角度、关节随动和独立发力曲线。 */
 const roll: IRoll = {

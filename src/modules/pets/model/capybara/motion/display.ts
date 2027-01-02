@@ -1,7 +1,6 @@
 /** 柚子抬肩再起身，耳朵回应呼唤，侧卧时收掌。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 import interaction from "./interaction";
 
 /**

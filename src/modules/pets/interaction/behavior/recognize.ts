@@ -1,7 +1,5 @@
 /** 靠近宠物后的短距离手势识别，使用按身位归一化的采样点。 */
-import type {
-  IPoint
-} from "@/shared/utils/geometry";
+import type IPoint from "../../types/geometry/IPoint";
 
 type TSample = IPoint & {at: number};
 

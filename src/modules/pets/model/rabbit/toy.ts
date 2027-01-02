@@ -1,6 +1,6 @@
 /** 兔子的柳草圈和落地投影。 */
-import type IPart from "../rig/IPart";
-import joint from "../rig/joint";
+import type IPart from "../rig/types/IPart";
+import joint from "../rig/joints/joint";
 
 /**
  * 从口鼻位置抛出草圈，腾空后按高度缩小地面投影。

@@ -1,6 +1,6 @@
 /** 松子的弹簧后肢、舒展跃步、抱尾和侧翻。 */
-import type IActionSurface from "../../rig/IActionSurface";
-import type IActionPose from "../../rig/IActionPose";
+import type IActionSurface from "../../rig/types/IActionSurface";
+import type IActionPose from "../../rig/types/IActionPose";
 
 /**
  * 从后踝蹬地到肩带接重，躯干俯仰与宽尾形成相反力矩。

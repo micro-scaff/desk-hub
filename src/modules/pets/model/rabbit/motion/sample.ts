@@ -1,7 +1,6 @@
 /** 糯米的双耳、鼻尖、前爪和后腿有各自的运动节拍。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 import feed from "./feed";
 import play from "./play";
 import stride from "./stride";

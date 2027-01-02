@@ -1,3 +1,4 @@
+/** 检查应用源码的文件长度，包含独立制图使用的 TypeScript ES 模块。 */
 import {
   globSync,
   readFileSync
@@ -5,7 +6,7 @@ import {
 
 const limit = 200;
 
-for (const file of globSync("src/**/*.{ts,tsx,js,jsx,mjs,css,html}")) {
+for (const file of globSync("src/**/*.{ts,tsx,mts,js,jsx,mjs,css,html}")) {
   const source = readFileSync(file, "utf8");
 
   const lines = source ? source.split(/\r?\n/).length - Number(source.endsWith("\n")) : 0;

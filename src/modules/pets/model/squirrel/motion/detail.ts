@@ -1,7 +1,6 @@
 /** 松鼠观察、坐起、收掌和侧身梳理时的平衡姿势。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 在原地姿态上叠加分龄试播动作，抬爪前后由另一侧支撑。

@@ -11,9 +11,7 @@ import type {
   LucideIcon
 } from "lucide-react";
 
-import type {
-  IPoint
-} from "@/shared/utils/geometry";
+import type IPoint from "../../types/geometry/IPoint";
 
 interface IProps {
   icon: LucideIcon;

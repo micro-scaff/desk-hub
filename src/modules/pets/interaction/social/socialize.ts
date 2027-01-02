@@ -1,10 +1,7 @@
 /**
  * 用同一舞台排演一组桌面小故事，来源宠物的照顾、手势和成长状态保持不变。
  */
-import {
-  clamp
-} from "@/shared/utils/geometry";
-
+import clamp from "../../utils/math/clamp";
 import type {
   TPetKind
 } from "../../types";

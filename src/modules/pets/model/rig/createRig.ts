@@ -1,5 +1,5 @@
 /** 按物种注册表为当前年龄装配角色骨架。 */
-import type IAvatarProps from "../../contracts/IAvatarProps";
+import type IAvatarProps from "../../types/avatar/IAvatarProps";
 import registry from "../registry";
 import assemble from "./assemble";
 

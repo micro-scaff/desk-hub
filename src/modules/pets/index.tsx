@@ -8,8 +8,7 @@ import type {
   JSX
 } from "react";
 
-import t from "@/i18";
-
+import t from "./i18";
 import {
   PetCare,
   PetGarden,
@@ -26,7 +25,8 @@ import {
   desktopRoster,
   getGrowth
 } from "./domain";
-import GardenTools from "./garden/GardenTools";
+import GardenTools from "./garden/components/GardenTools";
+import ui from "./styles";
 import styles from "./pets.module.css";
 
 /**
@@ -59,7 +59,7 @@ export default function Pets({
   const growth = home && pet && getGrowth(pet, home.usage);
 
   return (
-    <section className={styles.page}>
+    <section className={`${ui.scope} ${styles.page}`}>
       <header className={styles.header}>
         <h1>
           {t("pets:desktopPets")}
@@ -103,7 +103,7 @@ export default function Pets({
           {!home && (
             <button
               type="button"
-              className="btn"
+              className={ui.button}
               onClick={retry}>
               {t("pets:retry")}
             </button>

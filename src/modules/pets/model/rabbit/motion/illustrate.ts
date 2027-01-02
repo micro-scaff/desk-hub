@@ -1,5 +1,5 @@
 /** 糯米的后腿蹬伸、洗脸、鼻尖和长耳惯性。 */
-import pin from "../../rig/pin";
+import pin from "../../rig/joints/pin";
 import landmarks from "../art/landmarks.json" with {type: "json"};
 
 /**

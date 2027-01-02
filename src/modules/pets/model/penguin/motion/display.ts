@@ -1,8 +1,7 @@
 /** 企鹅以双鳍调节重心，低头擦喙时内收一侧鳍，另一侧向外展开。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import ease from "../../ease";
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import ease from "../../../utils/math/ease";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 将动作分为预备、发力、停留和回落，眼神与重心先于末端移动。

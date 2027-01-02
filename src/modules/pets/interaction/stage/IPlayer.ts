@@ -3,8 +3,8 @@ import type {
   IPet,
   TPetKind
 } from "../../types";
-import type IRoamingController from "../../desktop/IRoamingController";
-import type IAvatarProps from "../../contracts/IAvatarProps";
+import type IRoamingController from "../../desktop/types/IRoamingController";
+import type IAvatarProps from "../../types/avatar/IAvatarProps";
 import type ICue from "./ICue";
 
 /** 当前桌面实例，照顾和提醒始终优先于演出。 */

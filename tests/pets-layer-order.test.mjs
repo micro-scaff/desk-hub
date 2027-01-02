@@ -4,7 +4,7 @@ import test from "node:test";
 
 import assemble from "@/modules/pets/model/rig/assemble";
 import createCharacter from "@/modules/pets/model/rig/createCharacter";
-import raster from "@/shared/avatar2d/mesh/raster";
+import raster from "@/modules/pets/renderer/canvas2d/mesh/raster";
 
 import petAtlas from "./helpers/petAtlas.mjs";
 

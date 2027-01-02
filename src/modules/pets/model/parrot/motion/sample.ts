@@ -1,7 +1,6 @@
 /** 鹦鹉以羽冠传达情绪，先侧目再偏头，准备起飞时才展开主翼。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 import display from "./display";
 import feed from "./feed";
 import play from "./play";

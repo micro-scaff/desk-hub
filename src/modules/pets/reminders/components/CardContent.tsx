@@ -1,3 +1,4 @@
+/** 按提醒类型显示内容与可用的处理操作。 */
 import type {
   JSX
 } from "react";
@@ -7,8 +8,8 @@ import {
   Coffee
 } from "lucide-react";
 
-import t from "@/i18";
-
+import bridge from "../../ipc/bridge";
+import t from "../../i18";
 import type ICard from "../domain/ICard";
 import type IDueItem from "../domain/IDueItem";
 import type TDecision from "../domain/TDecision";
@@ -60,7 +61,7 @@ export default function CardContent({
   const agenda = mode === "agenda";
 
   function choose(action: TDecision): void {
-    window.deskHub.pets.reminders.decide(card.token, action);
+    bridge.pets.reminders.decide(card.token, action);
   }
 
   if (mode === "accepted") {

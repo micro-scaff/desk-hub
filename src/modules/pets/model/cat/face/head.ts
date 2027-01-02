@@ -1,5 +1,5 @@
 /** 将耳根、眉弓、眼眶和口鼻绑定到同一头部透视网格。 */
-import type IPart from "../../rig/IPart";
+import type IPart from "../../rig/types/IPart";
 import type skeleton from "../rig/skeleton";
 import orbits from "./orbits.json" with { type: "json" };
 import features from "./features";

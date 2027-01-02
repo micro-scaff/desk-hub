@@ -1,7 +1,6 @@
 /** 龙猫的悬挂、梳洗和亲昵动作。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 悬空时以尾尖平衡躯干，挣扎时后腿加大蹬伸。

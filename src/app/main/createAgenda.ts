@@ -6,7 +6,7 @@ import type {
   BrowserWindow
 } from "electron";
 
-import type IReminderHost from "@/modules/pets/reminders/main/IReminderHost";
+import type IReminderHost from "@/modules/pets/types/host/IReminderHost";
 import type IDueItem from "@/modules/pets/reminders/domain/IDueItem";
 import registerPetReminders from "@/modules/pets/reminders/main/registerPetReminders";
 import {

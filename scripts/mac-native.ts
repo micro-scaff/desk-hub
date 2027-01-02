@@ -20,10 +20,6 @@ import {
 export default function macNative(): Plugin {
   let enabled = false;
 
-  const pointer = resolve("src/platform/pointer/macRightClick.m");
-
-  const panel = resolve("src/platform/windows/macPanel.m");
-
   const source = resolve("src/platform/shortcuts/mac-fn.c");
 
   const capture = resolve("src/modules/screenshot/main/screens/macCapture.m");
@@ -56,10 +52,6 @@ export default function macNative(): Plugin {
 
       // eslint-disable-next-line unicorn/no-this-outside-of-class -- 窗口枚举与原生取屏独立加载。
       this.addWatchFile(windows);
-      // eslint-disable-next-line unicorn/no-this-outside-of-class -- 右键观察器随主进程重新构建。
-      this.addWatchFile(pointer);
-      // eslint-disable-next-line unicorn/no-this-outside-of-class -- 同步监听浮层点击保护模块。
-      this.addWatchFile(panel);
     },
     writeBundle(output) {
       if (!enabled || !output.dir) {
@@ -121,31 +113,6 @@ export default function macNative(): Plugin {
         windows,
         "-o",
         resolve(output.dir, "mac-windows.node")
-      ], {
-        stdio: "inherit"
-      });
-      execFileSync("xcrun", [
-        ...options,
-        "-fobjc-arc",
-        "-framework",
-        "AppKit",
-        panel,
-        "-o",
-        resolve(output.dir, "mac-panel.node")
-      ], {
-        stdio: "inherit"
-      });
-      execFileSync("xcrun", [
-        ...options,
-        "-fobjc-arc",
-        "-fblocks",
-        "-framework",
-        "AppKit",
-        "-framework",
-        "CoreGraphics",
-        pointer,
-        "-o",
-        resolve(output.dir, "mac-right-click.node")
       ], {
         stdio: "inherit"
       });

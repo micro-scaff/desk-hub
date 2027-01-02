@@ -1,5 +1,5 @@
 /** 将整腿原画的四个连续色区绑定到同一套关节与掌底阴影。 */
-import type IPart from "../../rig/IPart";
+import type IPart from "../../rig/types/IPart";
 import type ILegPart from "./ILegPart";
 import type skeleton from "./skeleton";
 import skin from "./skin";

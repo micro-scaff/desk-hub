@@ -1,3 +1,4 @@
+/* 宠物陪伴设置与提醒开关。 */
 .check {
   display: flex;
   align-items: center;
@@ -19,7 +20,7 @@
 }
 
 .settings input {
-  accent-color: var(--accent);
+  accent-color: var(--pet-accent);
 }
 
 .settings > p,

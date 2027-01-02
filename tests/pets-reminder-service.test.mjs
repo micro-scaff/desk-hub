@@ -2,9 +2,6 @@
  * 模拟系统时间、电源与浮层，验证同一条 IPC 操作不会影响新的气泡。
  */
 import assert from "node:assert/strict";
-import {
-  registerHooks
-} from "node:module";
 import test from "node:test";
 
 import {
@@ -13,6 +10,7 @@ import {
 } from "@/modules/pets/domain";
 import markCare from "@/modules/pets/reminders/markCare";
 
+import mockPetMain from "./helpers/mockPetMain.mjs";
 import {
   app,
   data,
@@ -21,16 +19,7 @@ import {
   powerMonitor
 } from "./helpers/petReminders.mjs";
 
-const fake = new URL("helpers/petReminders.mjs", import.meta.url).href;
-
-const loader = registerHooks({
-  resolve(id, context, next) {
-    return id === "electron" || id === "@/platform/storage" ? {
-      shortCircuit: true,
-      url: fake
-    } : next(id, context);
-  }
-});
+const loader = mockPetMain(true);
 
 const {
   default: registerPetReminders

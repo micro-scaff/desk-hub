@@ -9,8 +9,7 @@ import {
   X
 } from "lucide-react";
 
-import t from "@/i18";
-
+import t from "../../i18";
 import {
   adoptedPets,
   getGrowth
@@ -19,7 +18,7 @@ import type {
   IPetHome,
   TPetKind
 } from "../../types";
-import AvatarHost from "../../integration/AvatarHost";
+import AvatarHost from "../../renderer/components/AvatarHost";
 import GiftIcon from "./GiftIcon";
 import favorite from "./favorite";
 import gifts from "./gifts";

@@ -1,5 +1,5 @@
 /** 青团先盘紧再沿脊柱滚过腹鳞，头颈和尾端依次伸展。 */
-import type IRoll from "../../rig/IRoll";
+import type IRoll from "../../rig/types/IRoll";
 
 /** 三龄时长、各视角在翻滚中的角度、关节随动和独立发力曲线。 */
 const roll: IRoll = {

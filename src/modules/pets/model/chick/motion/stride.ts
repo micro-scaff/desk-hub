@@ -1,9 +1,8 @@
 /** 雏鸡以一短一长的蹬地步相向前跳，落地时短暂弯腿、收拢翅膀。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import ease from "../../ease";
-import gait from "../../gait";
-import step from "../../step";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import ease from "../../../utils/math/ease";
+import gait from "../../motion/gait";
+import step from "../../motion/step";
 import pet from "../definition";
 
 /**

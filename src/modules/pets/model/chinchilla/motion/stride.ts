@@ -1,10 +1,9 @@
 /** 龙猫靠后腿急蹬腾空，蓬尾逆着躯干的俯仰摆动。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
 import pet from "../definition";
-import gait from "../../gait";
-import step from "../../step";
-import pulse from "../../pulse";
+import gait from "../../motion/gait";
+import step from "../../motion/step";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 前掌先触地，短暂压低肩膀接住体重，尾尖比髋根晚一拍。

@@ -1,9 +1,8 @@
 /** 小熊猫始终保留支点，左右移重时环尾反向保持平衡。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import gait from "../../gait";
-import pulse from "../../pulse";
-import step from "../../step";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import gait from "../../motion/gait";
+import pulse from "../../../utils/math/pulse";
+import step from "../../motion/step";
 import pet from "../definition";
 
 /**

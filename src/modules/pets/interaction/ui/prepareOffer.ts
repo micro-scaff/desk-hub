@@ -1,10 +1,7 @@
 /**
  * 赠礼前的寻找、取回动作与面板出现位置共用同一段位移。
  */
-import {
-  clamp
-} from "@/shared/utils/geometry";
-
+import clamp from "../../utils/math/clamp";
 import nearby from "../behavior/nearby";
 import type IActor from "../stage/IActor";
 import type Scene from "../stage/Scene";

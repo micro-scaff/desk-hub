@@ -1,8 +1,7 @@
 /** 仓鼠在滚轮内沿交替落地，按实际步幅同步轮辐。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
 import pet from "../definition";
-import pulse from "../../pulse";
+import pulse from "../../../utils/math/pulse";
 import stride from "./stride";
 
 /**

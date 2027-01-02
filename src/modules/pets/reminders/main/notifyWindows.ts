@@ -1,5 +1,6 @@
+/** 向仍然可用的庭院和桌面窗口分发提醒。 */
 import type ICard from "../domain/ICard";
-import type IReminderHost from "./IReminderHost";
+import type IReminderHost from "../../types/host/IReminderHost";
 
 /**
  * 同步庭院与桌面提示，一个窗口已关闭时仍通知另一个窗口。

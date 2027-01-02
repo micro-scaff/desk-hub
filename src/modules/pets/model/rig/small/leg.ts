@@ -1,9 +1,9 @@
 /** 为兔子、仓鼠、豚鼠和龙猫投影足掌，按活动类型解算肩腕与膝部。 */
 import type TPetDefinition from "../../../species/TPetDefinition";
-import type IPart from "../IPart";
-import joint from "../joint";
-import placeLeg from "../../limb";
-import legCurve from "../../legCurve";
+import type IPart from "../types/IPart";
+import joint from "../joints/joint";
+import placeLeg from "../joints/limb";
+import legCurve from "../joints/legCurve";
 
 /**
  * 拟合前臂与后膝，落地时以脚底为支点；进食时前爪跟随口鼻捧住食物。

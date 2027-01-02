@@ -3,6 +3,10 @@ import sharp from "sharp";
 
 import assert from "node:assert/strict";
 import {
+  execFileSync
+} from "node:child_process";
+import {
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -14,17 +18,122 @@ import {
   tmpdir
 } from "node:os";
 import {
-  join
+  join,
+  resolve
 } from "node:path";
 import test from "node:test";
 
 import catalog from "@/modules/pets/species/catalog";
 import preset from "@/modules/pets/species/preset";
-import petRules from "@/modules/pets/domain/petRules";
-import valid from "@/shared/avatar/config/valid";
+import petRules from "@/modules/pets/config/petRules";
+import valid from "@/modules/pets/renderer/avatar/config/valid";
 import kinds from "@/modules/pets/species/kinds";
+import prepare from "@/modules/pets/scripts/prepare";
 
-import cleanup from "../scripts/pets/art/cleanup.ts";
+import artPlugin from "../src/modules/pets/scripts/artPlugin.mts";
+import cleanup from "./pets/cleanup.ts";
+
+test("制图命令先校验全部物种，再按图鉴顺序调用独立的 TypeScript 入口", () => {
+  const entries = [];
+
+  assert.throws(() => {
+    prepare([
+      "dog",
+      "unknown"
+    ], assert.fail);
+  }, /未知宠物 unknown/u);
+
+  prepare([
+    "dog",
+    "cat",
+    "dog"
+  ], entry => {
+    assert.ok(existsSync(entry));
+    entries.push(entry);
+  });
+  assert.deepEqual(entries, [
+    resolve("src/modules/pets/model/cat/art/generate.ts"),
+    resolve("src/modules/pets/model/dog/art/generate.ts")
+  ]);
+});
+
+test("独立制图命令和物种子进程都能在模块外启动，不依赖宿主路径和测试加载器", t => {
+  const root = mkdtempSync(join(tmpdir(), "宠物 制图#"));
+
+  t.after(() => {
+    rmSync(root, {
+      force: true,
+      recursive: true
+    });
+  });
+
+  // 只保留调度脚本和最小图鉴，子进程读取相对导入即可确认路径解析是否生效。
+  const petsDir = "src/modules/pets";
+
+  cpSync(join(petsDir, "package.json"), join(root, "package.json"));
+  cpSync(join(petsDir, "scripts"), join(root, "scripts"), {
+    recursive: true
+  });
+  mkdirSync(join(root, "species"));
+  cpSync(join(petsDir, "species/kinds.ts"), join(root, "species/kinds.ts"));
+  writeFileSync(join(root, "species/catalog.ts"), "export default { dog: { skeleton: \"dog\", atlasStages: [\"young\"] } };");
+
+  const art = join(root, "model/dog/art");
+
+  mkdirSync(art, {
+    recursive: true
+  });
+  writeFileSync(join(art, "generate.ts"), "import kinds from \"../../../species/kinds\";\nconsole.info(kinds[0]);");
+
+  const output = execFileSync(process.execPath, [
+    join(root, "scripts/generate.ts")
+  ], {
+    cwd: tmpdir(),
+    encoding: "utf8"
+  });
+
+  assert.match(output, /^dog$/mu);
+});
+
+test("构建前检查全部资源，热更新只重建原稿对应的物种，忽略制图产物", () => {
+  const requests = [];
+
+  const plugin = artPlugin(id => {
+    requests.push(id);
+  });
+
+  const root = resolve("src/modules/pets/model").replaceAll("\\", "/");
+
+  plugin.buildStart();
+  plugin.configureServer({
+    watcher: {
+      add: dir => {
+        assert.equal(dir, root);
+      }
+    }
+  });
+
+  for (const file of [
+    `${root}/dog/art/actions.png`,
+    `${root}/red-panda/assets/young/original/source.png`,
+    `${root}/rabbit/art/landmarks.json`.replaceAll("/", "\\"),
+    `${root}/dog/assets/adult/atlas/texture.webp`,
+    `${root}/dog/assets/adult/atlas/atlas.json`,
+    `${root}/dog/assets/adult/original/art.webp`,
+    `${root}-backup/dog/art/actions.png`
+  ]) {
+    plugin.handleHotUpdate({
+      file
+    });
+  }
+
+  assert.deepEqual(requests, [
+    undefined,
+    "dog",
+    "red-panda",
+    "rabbit"
+  ]);
+});
 
 test("图鉴顺序、默认档案、动作节奏与头像范围均由同一份定义提供", () => {
   assert.deepEqual(kinds, Object.keys(catalog));
@@ -162,6 +271,13 @@ function measure(pixels, width, size, start) {
   };
 }
 
+/**
+ * 校验静态原画的尺寸和每格有效内容占比。
+ * @param file 原画路径。
+ * @param columns 等宽的画格数量。
+ * @param minimum 单格最小高度，单位为像素。
+ * @returns {Promise<void>} 全部画格校验完成时兑现。
+ */
 async function check(file, columns = 1, minimum = 480) {
   const input = sharp(file);
 

@@ -1,6 +1,6 @@
 /** 冰糖的左右换重、腹滑划水、翻身和低头入睡。 */
-import type IActionSurface from "../../rig/IActionSurface";
-import type IActionPose from "../../rig/IActionPose";
+import type IActionSurface from "../../rig/types/IActionSurface";
+import type IActionPose from "../../rig/types/IActionPose";
 
 /**
  * 行走时双鳍反向稳定重心，滑行时重心压向腹部，后蹼交替划动。

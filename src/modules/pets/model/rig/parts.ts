@@ -1,7 +1,7 @@
 /** 从同一注册入口检查真实物种网格和相对落点。 */
-import type IAvatarProps from "../../contracts/IAvatarProps";
+import type IAvatarProps from "../../types/avatar/IAvatarProps";
 import registry from "../registry";
-import type IPart from "./IPart";
+import type IPart from "./types/IPart";
 
 /**
  * 对已经含有成长权重的采样帧装配网格。

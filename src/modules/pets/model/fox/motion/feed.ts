@@ -1,5 +1,5 @@
 /** 狐狸左右寻找落果，舌尖连续三次触果，随后收舌抬头。 */
-import pulse from "../../pulse";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 狐狸左右寻找落果，舌尖连续三次触果，随后收舌抬头。

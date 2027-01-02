@@ -5,10 +5,7 @@ import {
   CloudLightning
 } from "lucide-react";
 
-import type {
-  IPoint
-} from "@/shared/utils/geometry";
-
+import type IPoint from "../../types/geometry/IPoint";
 import type IActor from "../stage/IActor";
 import type World from "../stage/World";
 import nearby from "./nearby";

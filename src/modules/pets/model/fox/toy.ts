@@ -1,6 +1,6 @@
 /** 狐狸抬右掌触碰飘落的枫叶，影子随落叶下沉加深。 */
 import type TToy from "../rig/forest/TToy";
-import joint from "../rig/joint";
+import joint from "../rig/joints/joint";
 
 /**
  * 狐狸抬右掌触碰飘落的枫叶，影子随落叶下沉加深。

@@ -1,6 +1,6 @@
 /** 奶糖独立动作时钟，庭院、桌面和二维降级共用相同的姿态求解。 */
-import type IAvatarProps from "../../contracts/IAvatarProps";
-import ease from "../ease";
+import type IAvatarProps from "../../types/avatar/IAvatarProps";
+import ease from "../../utils/math/ease";
 import type TCatAction from "./TCatAction";
 import attention from "./motion/attention";
 import blend from "./motion/blend";

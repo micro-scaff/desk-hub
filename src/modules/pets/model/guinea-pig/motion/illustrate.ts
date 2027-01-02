@@ -1,6 +1,6 @@
 /** 芋圆靠近地面的胸腹、耳缘回弹和跳花落地。 */
 import marks from "../art/landmarks.json" with {type: "json"};
-import pin from "../../rig/pin";
+import pin from "../../rig/joints/pin";
 
 /**
  * 肩前移时将重量交给两前掌，幼年只露出一只后掌，跳花时整组着地点横移。

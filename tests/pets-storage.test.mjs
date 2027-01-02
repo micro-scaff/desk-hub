@@ -61,6 +61,10 @@ const {
 } = await import("@/platform/storage");
 
 const {
+  readHome, writeHome
+} = await import("@/modules/pets/services/storage");
+
+const {
   default: readSnapshot
 } = await import("@/app/main/transfer/readSnapshot");
 
@@ -68,8 +72,17 @@ const {
   default: windowsPath
 } = await import("../src/platform/storage/pathFor.ts?windows");
 
+const {
+  default: windowsHome
+} = await import("../src/modules/pets/services/storage/path.ts?windows");
+
 loader.deregister();
 
+/**
+ * 在独立临时目录模拟宿主与宠物共用的用户目录。
+ * @param t Node 测试上下文，结束时清理临时文件。
+ * @returns 用户根目录以及新旧三份存档的位置。
+ */
 function setup(t) {
   const root = fs.mkdtempSync(join(tmpdir(), "桌面 宠物-"));
 
@@ -112,6 +125,7 @@ test("Windows 使用本机分隔符，普通工具和设置位置不变", () => 
   };
 
   assert.equal(windowsPath("pets"), root + String.raw `\resources\pets\v2\home.json`);
+  assert.equal(windowsHome(), windowsPath("pets"));
   assert.equal(windowsPath("notes"), root + String.raw `\modules\notes\data.json`);
   assert.equal(windowsPath("settings"), root + String.raw `\settings.json`);
 });
@@ -145,10 +159,15 @@ test("新版只读取独立档案，两个旧位置及其他文件按原始字�
   assert.equal(readData("pets"), null);
   fs.writeFileSync(previous, text);
   assert.equal(readData("pets"), null);
+  assert.equal(readHome(), null);
   assert.equal(fs.existsSync(file), false);
   assert.deepEqual(parseHome(readData("pets"), 123), home);
   home.cat.name = "新档";
   writeData("pets", home);
+  assert.deepEqual(readData("pets"), home);
+  assert.deepEqual(readHome(), home);
+  home.dog.name = "新名字";
+  writeHome(home);
   assert.deepEqual(readData("pets"), home);
   assert.equal(JSON.parse(fs.readFileSync(file, "utf8")).version, 2);
   assert.equal(fs.readFileSync(old, "utf8"), text);
@@ -173,6 +192,7 @@ test("损坏的旧档不阻止新建，当前目录冲突、空文件和损坏�
 
   fs.writeFileSync(old, text);
   fs.writeFileSync(dirname(file), "blocked");
+  assert.throws(readHome, /无法读取/u);
   assert.throws(() => {
     return readData("pets");
   }, /无法读取/u);
@@ -186,6 +206,7 @@ test("损坏的旧档不阻止新建，当前目录冲突、空文件和损坏�
     ""
   ]) {
     fs.writeFileSync(file, content);
+    assert.throws(readHome, /无法读取/u);
     assert.throws(() => {
       return readData("pets");
     }, /无法读取/u);
@@ -194,6 +215,36 @@ test("损坏的旧档不阻止新建，当前目录冲突、空文件和损坏�
 
   assert.equal(fs.readFileSync(previous, "utf8"), "{");
   assert.equal(fs.readFileSync(old, "utf8"), text);
+});
+
+test("宠物独立写入服务在首次使用时创建目录，替换失败仅清理本次临时文件", t => {
+  const {
+    file
+  } = setup(t);
+
+  const home = parseHome(null, 123);
+
+  writeHome(home);
+  assert.deepEqual(readData("pets"), home);
+  assert.deepEqual(fs.readdirSync(dirname(file)), [
+    "home.json"
+  ]);
+  fs.unlinkSync(file);
+  fs.mkdirSync(file);
+  const other = join(dirname(file), ".other.tmp");
+
+  fs.writeFileSync(other, "保留");
+  assert.throws(() => {
+    writeHome(home);
+  });
+  assert.ok(fs.statSync(file).isDirectory());
+  assert.equal(fs.readFileSync(other, "utf8"), "保留");
+  const remaining = new Set(fs.readdirSync(dirname(file)));
+
+  assert.deepEqual(remaining, new Set([
+    ".other.tmp",
+    "home.json"
+  ]));
 });
 
 test("拒绝把旧档案复制到新位置或通过 Excel 导入，失败时保留当前文件", async t => {

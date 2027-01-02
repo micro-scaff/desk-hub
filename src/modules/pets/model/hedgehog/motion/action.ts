@@ -1,6 +1,6 @@
 /** 栗子的嗅探碎步、收刺滚动和蜷伏呼吸。 */
-import type IActionSurface from "../../rig/IActionSurface";
-import type IActionPose from "../../rig/IActionPose";
+import type IActionSurface from "../../rig/types/IActionSurface";
+import type IActionPose from "../../rig/types/IActionPose";
 
 /**
  * 刺背由颈根向后收拢，鼻尖独立轻动，脚尖贴近身体。

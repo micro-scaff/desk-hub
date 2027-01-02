@@ -1,3 +1,4 @@
+/** 核对提醒来源和令牌并处理用户选择。 */
 import {
   ipcMain
 } from "electron";
@@ -7,7 +8,7 @@ import type TDecision from "../domain/TDecision";
 import type RestClock from "../domain/RestClock";
 import type AgendaQueue from "../domain/AgendaQueue";
 import careStatus from "./careStatus";
-import type IReminderHost from "./IReminderHost";
+import type IReminderHost from "../../types/host/IReminderHost";
 
 interface IProps {
   host: IReminderHost;

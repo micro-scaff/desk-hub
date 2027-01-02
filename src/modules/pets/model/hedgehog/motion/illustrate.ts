@@ -1,6 +1,6 @@
 /** 栗子的抱团、探鼻和短足落点，按年龄区分胸前蜷足与触地足。 */
 import marks from "../art/landmarks.json" with {type: "json"};
-import pin from "../../rig/pin";
+import pin from "../../rig/joints/pin";
 
 /**
  * 背刺随躯干整体起伏。成年吻部离地很近，限制下探并用颈部后撤表现收身。

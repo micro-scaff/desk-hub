@@ -1,0 +1,144 @@
+/* 图鉴内的物种卡片和选择状态。 */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: 4px;
+  max-height: calc(92vh - 92px);
+  overflow: auto;
+  gap: 10px;
+  overscroll-behavior: contain;
+  scroll-padding: 4px;
+}
+
+.card {
+  --sky: #ffe2b8;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  padding: 6px 5px 10px;
+  border: 1px solid var(--pet-border);
+  border-radius: 17px;
+  gap: 3px;
+  transition: border-color var(--pet-fast);
+}
+
+.card[data-theme="mint"] {
+  --sky: #cbefdf;
+}
+
+.card[data-theme="rose"] {
+  --sky: #ffd7e4;
+}
+
+.card[data-theme="lilac"] {
+  --sky: #d6dbfe;
+}
+
+.card[data-theme="lemon"] {
+  --sky: #fff3af;
+}
+
+.card:enabled:hover,
+.card[aria-pressed="true"] {
+  border-color: var(--pet-accent);
+  background-color: var(--pet-accent-soft);
+}
+
+.card[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--pet-accent);
+}
+
+.picture {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 88%;
+  max-width: clamp(88px, calc(30vh - 104px), 122px);
+  aspect-ratio: 1;
+}
+
+.picture::before {
+  content: "";
+  position: absolute;
+  opacity: 0.7;
+  border-radius: 50%;
+  background: linear-gradient(var(--sky), transparent);
+  inset: 8% 5% 2%;
+}
+
+.picture img {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.card strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card small {
+  font-size: 12px;
+  color: var(--pet-muted);
+}
+
+.card .invite {
+  font-weight: 550;
+  color: var(--pet-accent-text);
+}
+
+.roaming,
+.check {
+  display: grid;
+  position: absolute;
+  top: 9px;
+  padding: 3px;
+  border-radius: 50%;
+}
+
+.check {
+  right: 9px;
+  background: var(--pet-accent);
+  color: var(--pet-on-accent);
+}
+
+.roaming {
+  left: 9px;
+  background: var(--pet-surface);
+  color: var(--pet-accent-text);
+}
+
+@media (width < 900px) {
+  .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (width < 760px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (width < 665px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (width < 480px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

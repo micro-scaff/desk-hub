@@ -9,7 +9,7 @@ import createAnimator from "@/modules/pets/animation/createAnimator";
 import createRig from "@/modules/pets/model/rig/createRig";
 import catalog from "@/modules/pets/species/catalog";
 import schema from "@/modules/pets/species/config";
-import raster from "@/shared/avatar2d/mesh/raster";
+import raster from "@/modules/pets/renderer/canvas2d/mesh/raster";
 
 import petAtlas from "./helpers/petAtlas.mjs";
 

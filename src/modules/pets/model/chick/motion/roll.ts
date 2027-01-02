@@ -1,5 +1,5 @@
 /** 米粒轻啄地面后蹬腿，绒羽随双翼轻拍，脚趾在落地前伸开。 */
-import type IRoll from "../../rig/IRoll";
+import type IRoll from "../../rig/types/IRoll";
 
 /** 三龄时长、各视角在翻滚中的角度、关节随动和独立发力曲线。 */
 const roll: IRoll = {

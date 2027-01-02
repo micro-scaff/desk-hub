@@ -1,5 +1,5 @@
 /** 奶糖在长时间无指令时偶尔梳毛、打哈欠或嬉戏。 */
-import type IAvatarProps from "../../../contracts/IAvatarProps";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
 import type TCatAction from "../TCatAction";
 
 const habits: readonly (readonly TCatAction[])[] = [

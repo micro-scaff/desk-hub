@@ -1,7 +1,6 @@
 /** 糯米以长耳传递注意力，贴地时后腿向侧面收拢。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 import interaction from "./interaction";
 
 /**

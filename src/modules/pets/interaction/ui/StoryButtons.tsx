@@ -12,8 +12,7 @@ import {
   Snowflake
 } from "lucide-react";
 
-import t from "@/i18";
-
+import t from "../../i18";
 import playChase from "../behavior/playChase";
 import type IPlayer from "../stage/IPlayer";
 import snapshot from "../stage/snapshot";

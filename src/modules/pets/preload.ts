@@ -11,10 +11,10 @@ import type {
   TPetAction,
   TPetKind
 } from "./types";
-import type IAvatarSelection from "./contracts/IAvatarSelection";
+import type IAvatarSelection from "./types/avatar/IAvatarSelection";
 import preview from "./model/cat/main/preload";
-import stages from "./stagePreview";
-import subscribe from "./subscribe";
+import stages from "./ipc/stagePreview";
+import subscribe from "./ipc/subscribe";
 import reminders from "./reminders/preload";
 import interaction from "./interaction/memory/preload";
 

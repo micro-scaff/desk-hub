@@ -1,9 +1,7 @@
 /**
  * 从折线、回转和之字形中选一条示范路径，点位同时可供逐个点击。
  */
-import type {
-  IPoint
-} from "@/shared/utils/geometry";
+import type IPoint from "../../types/geometry/IPoint";
 
 const paths = [
   [

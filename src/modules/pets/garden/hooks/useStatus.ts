@@ -1,8 +1,10 @@
+/** 让庭院跟随桌面状态和主动导航目标更新。 */
 import {
   useEffect,
   useState
 } from "react";
 
+import bridge from "../../ipc/bridge";
 import type {
   TPetKind
 } from "../../types";
@@ -15,7 +17,7 @@ import type {
  */
 export default function useStatus(active:boolean, select:(id:TPetKind)=>void): {failed: boolean;
 until: number;} | undefined {
-  const api = window.deskHub.pets;
+  const api = bridge.pets;
 
   const [
     status,

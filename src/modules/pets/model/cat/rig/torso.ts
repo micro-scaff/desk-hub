@@ -1,5 +1,5 @@
 /** 以骨盆和肩胛为约束求解胸腹、背部、翻身与道具。 */
-import type IPart from "../../rig/IPart";
+import type IPart from "../../rig/types/IPart";
 import type skeleton from "./skeleton";
 
 /**

@@ -5,10 +5,7 @@ import {
   Music2
 } from "lucide-react";
 
-import {
-  clamp
-} from "@/shared/utils/geometry";
-
+import clamp from "../../utils/math/clamp";
 import type Performer from "./Performer";
 
 /**

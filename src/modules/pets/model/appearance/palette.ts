@@ -1,8 +1,7 @@
 /** 将用户外观映射到分件表面，原画默认配色无需叠加染色纹理。 */
-import schema from "@/modules/pets/species/config";
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-import type ICoat from "@/shared/avatar/types/ICoat";
-
+import schema from "../../species/config";
+import type IAvatarProps from "../../types/avatar/IAvatarProps";
+import type ICoat from "../../renderer/avatar/types/ICoat";
 import catalog from "../../species/catalog";
 
 interface IPalette {

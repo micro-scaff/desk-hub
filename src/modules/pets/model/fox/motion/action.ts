@@ -1,6 +1,6 @@
 /** 枫叶的斜向踏步、轻跃疾行、踢腿滚身与埋鼻睡眠。 */
-import type IActionSurface from "../../rig/IActionSurface";
-import type IActionPose from "../../rig/IActionPose";
+import type IActionSurface from "../../rig/types/IActionSurface";
+import type IActionPose from "../../rig/types/IActionPose";
 
 /**
  * 肩胛伸展接住躯干，后肢延迟推地，长尾在髋部转向后追随。

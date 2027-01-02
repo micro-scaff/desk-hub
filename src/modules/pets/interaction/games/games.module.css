@@ -3,12 +3,12 @@
   position: fixed;
   z-index: 8;
   padding: 9px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--pet-border);
   border-radius: 17px;
-  box-shadow: var(--shadow);
-  background: var(--surface);
+  box-shadow: var(--pet-shadow);
+  background: var(--pet-surface);
   width: min(292px, 100vw - 16px);
-  color: var(--text);
+  color: var(--pet-text);
   pointer-events: none;
 }
 
@@ -27,7 +27,7 @@
   padding: 3px 5px 1px;
   line-height: 1.45;
   font-size: 13px;
-  color: var(--muted);
+  color: var(--pet-muted);
 }
 
 .hub button {
@@ -47,7 +47,7 @@
 .hub :where(header) button {
   width: 32px;
   height: 32px;
-  color: var(--muted);
+  color: var(--pet-muted);
 }
 
 .choices {
@@ -58,7 +58,7 @@
 }
 
 .choices button {
-  background: var(--bg);
+  background: var(--pet-bg);
   min-height: 39px;
   font-size: 13px;
 }
@@ -69,17 +69,17 @@
 
 .choices svg,
 .hub header > svg {
-  color: var(--accent-text);
+  color: var(--pet-accent-text);
 }
 
 .choices button:hover,
 .hub :where(header) button:hover {
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  background: var(--pet-accent-soft);
+  color: var(--pet-accent-text);
 }
 
 .hub button:active:enabled {
-  box-shadow: inset 0 0 0 2px var(--accent);
+  box-shadow: inset 0 0 0 2px var(--pet-accent);
 }
 
 .board {

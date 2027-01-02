@@ -4,11 +4,10 @@ import {
 } from "electron";
 
 import {
-  readData,
-  writeData
-} from "@/platform/storage";
-
-import parseHome from "../../domain/parseHome";
+  readHome,
+  writeHome
+} from "../../services/storage";
+import parseHome from "../../domain/home/parseHome";
 import type ICard from "../domain/ICard";
 import notifyWindows from "./notifyWindows";
 import registerDecisions from "./registerDecisions";
@@ -16,7 +15,7 @@ import type IReminderSettings from "../../settings/IReminderSettings";
 import AgendaQueue from "../domain/AgendaQueue";
 import CarePrompts from "./CarePrompts";
 import careStatus from "./careStatus";
-import type IReminderHost from "./IReminderHost";
+import type IReminderHost from "../../types/host/IReminderHost";
 import registerIdle from "./registerIdle";
 import readOptions from "../../settings/readOptions";
 
@@ -157,10 +156,10 @@ export default function registerPetReminders(host: IReminderHost): IService {
 
   host.main.webContents.ipc.handle("pets:options", (_event, next?: IReminderSettings) => {
     if (next && host.enabled().pets) {
-      const home = parseHome(readData("pets"), Date.now());
+      const home = parseHome(readHome(), Date.now());
 
       home.reminders = readOptions(next);
-      writeData("pets", home);
+      writeHome(home);
       options = home.reminders;
       tick();
     }
@@ -185,7 +184,7 @@ export default function registerPetReminders(host: IReminderHost): IService {
       display();
 
       try {
-        const home = parseHome(readData("pets"), Date.now());
+        const home = parseHome(readHome(), Date.now());
 
         options = readOptions(home.reminders);
         careStatus.home = home;

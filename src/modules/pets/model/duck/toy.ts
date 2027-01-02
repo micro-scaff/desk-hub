@@ -1,6 +1,6 @@
 /** 小鸭的池塘、泡泡和水花投影。 */
-import type IPart from "../rig/IPart";
-import joint from "../rig/joint";
+import type IPart from "../rig/types/IPart";
+import joint from "../rig/joints/joint";
 
 /**
  * 泡泡升至翼尖后破裂，水面在原地等待下一颗泡泡。

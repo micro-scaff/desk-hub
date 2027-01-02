@@ -1,5 +1,5 @@
 /** 每个绘制会话按物种创建独立的动作控制器。 */
-import type TPetKind from "../types/TPetKind";
+import type TPetKind from "../types/pet/TPetKind";
 import registry from "../model/registry";
 import type clock from "./clock";
 

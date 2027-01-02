@@ -1,7 +1,6 @@
 /** 云朵的蓬尾平衡、起跳着地、侧卧休息与理毛。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 import feed from "./feed";
 import play from "./play";
 import stride from "./stride";

@@ -1,10 +1,9 @@
 /** 兔子由前掌接地、腰背压低、长后腿并拢蹬伸构成一次跳步。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
 import pet from "../definition";
-import gait from "../../gait";
-import step from "../../step";
-import pulse from "../../pulse";
+import gait from "../../motion/gait";
+import step from "../../motion/step";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 起步先收后掌，耳根后压，身体离地后再把后脚收到腹下。

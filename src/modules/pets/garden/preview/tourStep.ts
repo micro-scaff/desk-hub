@@ -1,5 +1,5 @@
 /** 按物种的动作节拍安排巡演，暂停、手动改选和退出后废弃上一次计时。 */
-import type IAvatarProps from "../../contracts/IAvatarProps";
+import type IAvatarProps from "../../types/avatar/IAvatarProps";
 import actions from "../../animation/actions";
 import catTour from "../../model/cat/preview/tourStep";
 import type IModelPreview from "./IModelPreview";

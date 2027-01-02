@@ -1,8 +1,7 @@
 /** 小龟四足轮流支撑甲壳，探头、缩回与玩闹各自控制颈部伸缩。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import ease from "../../ease";
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import ease from "../../../utils/math/ease";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 将动作分为预备、发力、停留和回落，眼神与重心先于末端移动。

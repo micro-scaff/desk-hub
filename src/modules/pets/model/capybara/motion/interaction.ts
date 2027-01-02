@@ -1,7 +1,6 @@
 /** 水豚的悬挂、梳洗和亲昵动作。 */
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-
-import pulse from "../../pulse";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 悬空时宽背起伏缓慢，后脚稍晚于前脚弯曲。

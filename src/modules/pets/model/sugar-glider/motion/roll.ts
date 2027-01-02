@@ -1,5 +1,5 @@
 /** 星星收拢飞膜，尾巴贴背，过顶后前掌先展开。 */
-import type IRoll from "../../rig/IRoll";
+import type IRoll from "../../rig/types/IRoll";
 
 /** 三龄时长、各视角在翻滚中的角度、关节随动和独立发力曲线。 */
 const roll: IRoll = {

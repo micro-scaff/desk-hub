@@ -1,5 +1,5 @@
 /** 龙猫轮换前掌理草，咀嚼时耳尖跟随。 */
-import pulse from "../../pulse";
+import pulse from "../../../utils/math/pulse";
 
 /**
  * 龙猫轮换前掌理草，咀嚼时耳尖跟随。

@@ -1,5 +1,5 @@
 /** 米粒以快速蹬跳、探头啄食及肩翅抖动表现轻盈重心。 */
-import pin from "../../rig/pin";
+import pin from "../../rig/joints/pin";
 import landmarks from "../art/landmarks.json" with { type: "json" };
 
 /**

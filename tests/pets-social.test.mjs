@@ -21,7 +21,7 @@ import landingSite from "@/modules/pets/interaction/behavior/landingSite";
 import playChase from "@/modules/pets/interaction/behavior/playChase";
 import touchdown from "@/modules/pets/interaction/behavior/touchdown";
 import performCue from "@/modules/pets/interaction/stage/perform";
-import rollPeriod from "@/modules/pets/model/rig/rollPeriod";
+import rollPeriod from "@/modules/pets/model/rig/roll/rollPeriod";
 import catalog from "@/modules/pets/species/catalog";
 import {
   socialize

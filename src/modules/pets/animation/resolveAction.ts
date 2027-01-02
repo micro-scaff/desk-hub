@@ -1,6 +1,6 @@
 /** 将庭院动作槽位转换为养成场景，同时保留物种自己的动作指令。 */
-import type TModelAction from "../contracts/TModelAction";
-import type IAvatarProps from "../contracts/IAvatarProps";
+import type TModelAction from "../types/action/TModelAction";
+import type IAvatarProps from "../types/avatar/IAvatarProps";
 
 const gestures: Partial<Record<NonNullable<IAvatarProps["gesture"]>, TModelAction>> = {
   carry: "struggle",

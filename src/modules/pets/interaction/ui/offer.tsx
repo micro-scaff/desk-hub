@@ -5,8 +5,8 @@ import {
   X
 } from "lucide-react";
 
-import t from "@/i18";
-
+import bridge from "../../ipc/bridge";
+import t from "../../i18";
 import type IActor from "../stage/IActor";
 import type World from "../stage/World";
 import {
@@ -72,7 +72,7 @@ export default function offer(world: World, actor: IActor, present: boolean): vo
     }
 
     scene.display(null);
-    void window.deskHub.pets.interaction.remember(kind, {
+    void bridge.pets.interaction.remember(kind, {
       type: "gift",
       gift
     }).then(() => {

@@ -8,11 +8,8 @@ import type {
   RefObject
 } from "react";
 
-import {
-  clamp
-} from "@/shared/utils/geometry";
-
-import type IAvatarProps from "../../contracts/IAvatarProps";
+import clamp from "../../utils/math/clamp";
+import type IAvatarProps from "../../types/avatar/IAvatarProps";
 
 interface IGaze {
   gardenRef: RefObject<HTMLDivElement | null>;

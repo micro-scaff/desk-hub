@@ -1,5 +1,5 @@
 /** 用于依次采样多个物种的会话，切换物种时丢弃上一套骨架的状态。 */
-import type IAvatarProps from "../contracts/IAvatarProps";
+import type IAvatarProps from "../types/avatar/IAvatarProps";
 import createAnimator from "./createAnimator";
 
 /**

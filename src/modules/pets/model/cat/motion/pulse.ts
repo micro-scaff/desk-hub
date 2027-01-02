@@ -1,5 +1,5 @@
 /** 让不同关节用独立的起止时刻和加速区间到达同一个关键姿势。 */
-import ease from "../../ease";
+import ease from "../../../utils/math/ease";
 
 /**
  * 在一次动作内先平滑进入、短暂停留，再平滑退出。

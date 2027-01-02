@@ -17,5 +17,5 @@
     "noEmit": true
   },
   "files": [],
-  "include": ["src", "electron.vite.config.ts", "scripts/**/*.ts"]
+  "include": ["src", "electron.vite.config.ts", "scripts/**/*.ts", "tests/pets/**/*.ts"]
 }

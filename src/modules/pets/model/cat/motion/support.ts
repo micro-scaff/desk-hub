@@ -1,6 +1,6 @@
 /** 在投影后的路线中记住每个支撑点，改道时持爪，只有脚抬起后才向新方向追赶。 */
-import type IAvatarProps from "../../../contracts/IAvatarProps";
-import ease from "../../ease";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
+import ease from "../../../utils/math/ease";
 
 type TGait = IAvatarProps["gait"];
 

@@ -1,3 +1,4 @@
+/** 组装应用的主进程、预加载、渲染入口和各工具提供的构建插件。 */
 import {
   defineConfig,
   externalizeDepsPlugin
@@ -22,6 +23,7 @@ import {
 
 import macNative from "./scripts/mac-native";
 import petArt from "./scripts/pets/petArt";
+import petMacNative from "./src/modules/pets/scripts/macNative.mts";
 
 // 主进程、预加载和渲染进程共用这份映射，与 tsconfig.json 的 paths 保持一致。
 const alias = [
@@ -60,6 +62,7 @@ const config = defineConfig({
     },
     plugins: [
       macNative(),
+      petMacNative(),
       {
         name: "windows-snapshot",
         writeBundle(output) {

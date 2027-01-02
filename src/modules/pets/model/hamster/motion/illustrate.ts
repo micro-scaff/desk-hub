@@ -1,6 +1,6 @@
 /** 豆豆的颊囊呼吸、捧食前掌与轮内小跑。 */
 import marks from "../art/landmarks.json" with {type: "json"};
-import pin from "../../rig/pin";
+import pin from "../../rig/joints/pin";
 
 /**
  * 幼鼠按低伏四足姿态着地，直立和坐姿保留双掌捧食，跑轮时按后足水平位置修正轮缘高度。

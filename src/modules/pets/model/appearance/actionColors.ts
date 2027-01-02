@@ -1,6 +1,5 @@
 /** 将局部染色烘入补绘网格的顶点乘色，主渲染和兼容路径共享同一份结果。 */
-import type ICoat from "@/shared/avatar/types/ICoat";
-
+import type ICoat from "../../renderer/avatar/types/ICoat";
 import type IMaterial from "./IMaterial";
 
 interface IView {

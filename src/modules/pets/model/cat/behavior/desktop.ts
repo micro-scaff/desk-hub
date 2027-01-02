@@ -1,5 +1,6 @@
 /** 将桌面互动的语义与临时年龄同步映射到奶糖模型。 */
-import type IAvatarProps from "../../../contracts/IAvatarProps";
+import bridge from "../../../ipc/bridge";
+import type IAvatarProps from "../../../types/avatar/IAvatarProps";
 import type {
   ICue
 } from "../../../interaction";
@@ -13,7 +14,7 @@ const desktop = {
    * @returns 取消订阅的函数。
    */
   subscribe(update: (stage: IAvatarProps["stage"] | null) => void): () => void {
-    return window.deskHub.pets.avatars.onCatPreview(update);
+    return bridge.pets.avatars.onCatPreview(update);
   },
 
   /**

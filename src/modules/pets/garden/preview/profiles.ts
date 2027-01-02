@@ -1,6 +1,6 @@
 /** 登记各物种的试播配置，控制面板不导入物种的运动实现。 */
-import type IAvatarProps from "../../contracts/IAvatarProps";
-import type TModelAction from "../../contracts/TModelAction";
+import type IAvatarProps from "../../types/avatar/IAvatarProps";
+import type TModelAction from "../../types/action/TModelAction";
 import dog from "../../model/dog/preview";
 import rabbit from "../../model/rabbit/preview";
 import hamster from "../../model/hamster/preview";
