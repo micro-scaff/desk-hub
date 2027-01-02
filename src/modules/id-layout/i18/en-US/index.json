@@ -5,7 +5,5 @@
   "theCardFrameIs85654Mm": "The card frame is 85.6 × 54 mm with proportional fit. Print the PDF at actual size.",
   "frontAndBackLayout": "Front and back layout",
   "selectTheFrontThenTheBackReorderingIs": "Select the front, then the back. Reordering is supported.",
-  "twoIDImagesAreRequired": "Two ID images are required",
-  "rotateClockwise": "Rotate clockwise",
-  "rotate": "Rotate {{value1}}"
+  "twoIDImagesAreRequired": "Two ID images are required"
 }

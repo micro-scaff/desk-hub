@@ -16,8 +16,6 @@
   "workspaceBody": "Enable tools and reorder favorites in Settings → Tool management. Plan events in Calendar, keep sticky notes on your desktop and set due dates for tasks.",
   "petsTitle": "Meet your desktop companions",
   "petsBody": "Feed your cat or play with your dog in Desktop Pets. Turn on desktop roaming to let them wander around while you work.",
-  "companionsTitle": "Give your pets a new look",
-  "companionsBody": "Choose from eight pets in Desktop Pets. Preview their movements, customize their colors and turn on desktop roaming to keep them nearby.",
   "updateTitle": "DeskHub is up to date",
   "updateBody": "You’re running version {{version}}. You can check your version in Settings → About.",
   "skip": "Skip",

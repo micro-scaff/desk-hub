@@ -24,7 +24,7 @@ export default function patchSettings(prefs: ISettings, patch: TSettingsPatch, m
     annotation: prefs.annotation
   };
 
-  if (!value.selectionKeys || !value.refreshShortcut || !parseSettings.validShortcuts(value, mac)) {
+  if (!parseSettings.validShortcuts(value, mac)) {
     throw new Error("截图快捷键不受支持或存在重复。");
   }
 

@@ -1,3 +1,4 @@
+/** 校验迁移工作表的格式和列顺序。 */
 import type ExcelJS from "exceljs";
 
 import type {
@@ -10,10 +11,9 @@ import format from "./format";
  * 校验迁移工作表的版本及列定义，仅接受最新逐行图片格式。
  * @param sheet 来源工作表。
  * @param key 所属数据类别。
- * @returns 文件版本及业务数据列数。
+ * @returns 业务数据列数，不含图片列。
  */
-export default function readHeader(sheet: ExcelJS.Worksheet, key: TTransferKey): { version: string;
-columns: number; } {
+export default function readHeader(sheet: ExcelJS.Worksheet, key: TTransferKey): number {
   const schema = format.sheets[key];
 
   const version = sheet.getCell(1, 2).value;
@@ -47,8 +47,5 @@ columns: number; } {
     throw new Error(`${sheet.name}第 2 行表头无效，请保留原有列顺序。`);
   }
 
-  return {
-    version,
-    columns
-  };
+  return columns;
 }

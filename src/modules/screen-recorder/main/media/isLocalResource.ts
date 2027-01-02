@@ -1,3 +1,6 @@
+/**
+ * 校验本地字幕模型和媒体处理程序的可用性。
+ */
 import {
   accessSync,
   constants,
@@ -8,7 +11,7 @@ import {
 } from "node:path";
 
 /**
- * 过滤旧版配置和搜索目录中失效、空白或不可读的文件。
+ * 过滤搜索路径中失效、空白或不可读的文件。
  * @param path 候选资源绝对路径。
  * @param executable 是否还需当前用户拥有执行权限。
  * @returns 路径指向当前可用的本地文件时为真。

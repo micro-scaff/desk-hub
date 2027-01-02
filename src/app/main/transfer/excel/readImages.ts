@@ -1,3 +1,4 @@
+/** 校验迁移工作簿正文中的本地地址与嵌入图片。 */
 import type ExcelJS from "exceljs";
 
 import markdownPng from "@/shared/markdown/main/markdownPng";
@@ -14,10 +15,10 @@ import format from "./format";
 /**
  * 按路径列和图片锚点读取嵌入的 PNG，拒绝无引用资源、重复映射及缺失原图。
  * @param book 来源工作簿。
- * @param owners 新版文件中每个 Excel 行对应的业务记录。
+ * @param owners 每个 Excel 行对应的业务记录。
  * @returns 原图及实际引用类别。
  */
-export default async function readImages(book: ExcelJS.Workbook, owners: Map<TTransferKey, TRecordRows> = new Map()): Promise<ITransferImage[]> {
+export default async function readImages(book: ExcelJS.Workbook, owners: Map<TTransferKey, TRecordRows>): Promise<ITransferImage[]> {
   const images = new Map<string, ITransferImage>();
 
   for (const key of [
@@ -41,6 +42,19 @@ export default async function readImages(book: ExcelJS.Workbook, owners: Map<TTr
 
     const allowed = new Map<object, Set<string>>();
 
+    const records = owners.get(key);
+
+    const uniqueRecords = new Set(records?.values());
+
+    // 同一记录可有多段正文或多行图片。即使没有嵌入图片，也要检查正文引用是否合法。
+    for (const owner of uniqueRecords) {
+      const paths = recordImagePaths(owner, key);
+
+      if (paths.length > 0) {
+        allowed.set(owner, new Set(paths));
+      }
+    }
+
     const rows: number[] = [];
 
     sheet.getColumn(column).eachCell((cell, row) => {
@@ -52,22 +66,15 @@ export default async function readImages(book: ExcelJS.Workbook, owners: Map<TTr
     for (const row of rows) {
       const path = sheet.getCell(row, column).value;
 
-      const owner = owners.get(key)?.get(row);
+      const owner = records?.get(row);
 
       if (!owner) {
         throw new Error(`${sheet.name}第 ${row} 行的图片未归属业务记录。`);
       }
 
-      let paths = allowed.get(owner);
-
-      if (!paths) {
-        paths = new Set(recordImagePaths(owner, key));
-        allowed.set(owner, paths);
-      }
-
       const seen = used.get(owner) ?? new Set<string>();
 
-      if (!isMarkdownImage(path) || !paths.has(path) || seen.has(path)) {
+      if (!isMarkdownImage(path) || !allowed.get(owner)?.has(path) || seen.has(path)) {
         throw new Error(`${sheet.name}第 ${row} 行的图片路径无效、重复或未被所属记录的正文引用。`);
       }
 

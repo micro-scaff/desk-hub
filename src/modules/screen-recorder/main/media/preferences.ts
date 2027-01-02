@@ -1,3 +1,6 @@
+/**
+ * 只持久化录制目录，按需检测本地字幕资源和补齐缺失模型。
+ */
 import type {
   BrowserWindow
 } from "electron";
@@ -23,12 +26,8 @@ import type {
 import localEngine from "./localEngine";
 import download from "./download";
 
-interface ISettings extends IEngine {
-  directory: string;
-}
-
 /**
- * 管理录制保存位置，自动复用本地字幕资源和旧版设置。
+ * 管理录制保存位置和本地字幕资源。
  * @param main 录屏主窗口。
  * @param root 配置与模型所在目录。
  * @param movies 用户视频文件夹。
@@ -37,55 +36,59 @@ interface ISettings extends IEngine {
 export default function preferences(main: BrowserWindow, root: string, movies: string): Pick<IMedia, "directory" | "engine" | "configure"> {
   const config = join(root, "settings.json");
 
-  const defaults = {
-    cli: "",
-    model: "",
-    directory: join(movies, "DeskHub")
-  };
+  const defaultDirectory = join(movies, "DeskHub");
 
-  const load = async (): Promise<ISettings> => {
+  /**
+   * 只读取录制目录，忽略无效路径和无关配置。
+   * @returns 已保存的绝对路径或系统默认视频目录下的应用目录。
+   */
+  async function load(): Promise<string> {
     try {
-      const saved = JSON.parse(await readFile(config, "utf8"));
+      const saved = JSON.parse(await readFile(config, "utf8")) as { directory?: unknown } | null;
 
-      if (saved && typeof saved === "object" && !Array.isArray(saved)) {
-        const {
-          directory
-        } = saved;
-
-        return {
-          ...defaults,
-          ...saved,
-          directory: typeof directory === "string" && isAbsolute(directory) ? directory : defaults.directory
-        };
+      if (typeof saved?.directory === "string" && isAbsolute(saved.directory)) {
+        return saved.directory;
       }
     } catch {
 
       // 首次启动无需配置文件。
     }
 
-    return defaults;
-  };
+    return defaultDirectory;
+  }
 
-  const save = async (directory: string): Promise<string> => {
+  /**
+   * 原子保存用户确认的录制目录。
+   * @param directory 新选择的目录或恢复后的默认目录。
+   * @returns 已保存的目录。
+   */
+  async function save(directory: string): Promise<string> {
     await mkdir(root, {
       recursive: true
     });
     const settings = JSON.stringify({
-      ...await load(),
       directory
     });
 
     await saveExport(config, Buffer.from(settings));
 
     return directory;
-  };
+  }
 
+  /**
+   * 查询当前可用的本地字幕资源，不读取录制目录配置。
+   * @returns 本地转写程序和模型的可用路径。
+   */
   async function engine(): Promise<IEngine> {
-    return localEngine(root, await load());
+    return localEngine(root);
   }
 
   let pending: Promise<string> | undefined;
 
+  /**
+   * 创建资源目录并下载通过校验的多语言模型。
+   * @returns 已保存的模型文件路径。
+   */
   async function install(): Promise<string> {
     await mkdir(root, {
       recursive: true
@@ -94,10 +97,12 @@ export default function preferences(main: BrowserWindow, root: string, movies: s
     return download(root);
   }
 
+  /**
+   * 使用系统选择框更改录制目录。
+   * @returns 选定的新目录，取消时返回原目录。
+   */
   async function select(): Promise<string> {
-    const {
-      directory
-    } = await load();
+    const directory = await load();
 
     const {
       canceled, filePaths
@@ -122,14 +127,20 @@ export default function preferences(main: BrowserWindow, root: string, movies: s
 
   return {
     engine,
+
+    /**
+     * 串行处理录制目录的选择和重置。
+     * @param action 读取当前值、查询默认值、选择目录或重置目录。
+     * @returns 本次操作对应的录制目录。
+     */
     async directory(action) {
       if (action === "default") {
-        return defaults.directory;
+        return defaultDirectory;
       }
 
       if (action === true || action === "reset") {
         const next = writes.then(() => {
-          return action === true ? select() : save(defaults.directory);
+          return action === true ? select() : save(defaultDirectory);
         });
 
         writes = next.catch(() => {
@@ -140,17 +151,23 @@ export default function preferences(main: BrowserWindow, root: string, movies: s
       }
 
       await writes;
-      const {
-        directory
-      } = await load();
 
-      return directory;
+      return load();
     },
+
+    /**
+     * 仅在已有转写程序且缺少模型时补齐资源，并发请求共用下载任务。
+     * @param kind 仅接受下载模型的操作。
+     * @returns 检测或下载完成后的本地字幕资源。
+     */
     async configure(kind) {
+      if (kind !== "download") {
+        throw new TypeError("无效的字幕资源操作。");
+      }
+
       const current = await engine();
 
-      // 保留旧版 IPC 的调用兼容，任何操作都不会弹出选择模型或可执行文件的对话框。
-      if (kind !== "download" || current.model || !current.cli) {
+      if (current.model || !current.cli) {
         return current;
       }
 

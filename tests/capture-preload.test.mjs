@@ -1,3 +1,6 @@
+/**
+ * 验证首帧和刷新时的图像格式、资源交接与自动选窗数据。
+ */
 import assert from "node:assert/strict";
 import {
   resolveObjectURL
@@ -128,9 +131,9 @@ test("滚动截图、F5 和不符合格式的位图跳过画布转换", async t 
     putImageData, payload
   } = fixture(t);
 
-  const refresh = await capture.refresh();
+  const refresh = await capture.refreshFrame();
 
-  URL.revokeObjectURL(refresh);
+  URL.revokeObjectURL(refresh.source);
   payload.scrolling = true;
   const scroll = await capture.frame();
 
@@ -202,12 +205,12 @@ test("回退和刷新只传递图片地址和元数据，保留原图字节及�
     scrolling: false,
     canExtract: true
   });
-  const next = await capture.refresh();
+  const next = await capture.refreshFrame();
 
   t.after(() => {
-    URL.revokeObjectURL(next);
+    URL.revokeObjectURL(next.source);
   });
-  const image = resolveObjectURL(next);
+  const image = resolveObjectURL(next.source);
 
   assert.equal(image.type, "image/png");
   assert.equal(await image.text(), "PNG");
@@ -227,7 +230,7 @@ test("窗口关闭或刷新失败时不创建图片地址", async t => {
   };
 
   assert.equal(await capture.frame(), undefined);
-  await assert.rejects(capture.refresh(), /刷新失败/u);
+  await assert.rejects(capture.refreshFrame(), /刷新失败/u);
   assert.equal(create.mock.callCount(), 0);
 });
 

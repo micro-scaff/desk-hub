@@ -1,3 +1,4 @@
+/** 核对本机设置和迁移文件中的文档工具编号。 */
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -21,7 +22,7 @@ function snapshot() {
   };
 }
 
-test("本地忽略旧文档开关和收藏，保留现有工具的开关和收藏顺序", () => {
+test("本机保留有效工具的开关，收藏含无效编号时仅恢复默认收藏", () => {
   const parsed = parseSettings({
     enabled: {
       "word-pdf": false,
@@ -44,11 +45,7 @@ test("本地忽略旧文档开关和收藏，保留现有工具的开关和收�
     ...defaultSettings(true).enabled,
     "images-pdf": false
   });
-  assert.deepEqual(parsed.favorites, [
-    "notes",
-    "images-pdf",
-    "calendar"
-  ]);
+  assert.deepEqual(parsed.favorites, defaultSettings(true).favorites);
 });
 
 test("当前文档工具的开关和收藏在本地、JSON 和 Excel 中保持一致", async () => {

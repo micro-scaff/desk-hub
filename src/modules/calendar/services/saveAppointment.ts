@@ -1,10 +1,8 @@
+/** 按日程编辑动作校验并保存完整列表。 */
 import type {
   IAppointment,
   IEditor
 } from "../types";
-import {
-  titleLimit
-} from "../utils";
 import isAppointment from "./isAppointment";
 
 /**
@@ -26,23 +24,15 @@ export default async function saveAppointment(appointments: IAppointment[], edit
   const expectedMatches = action === "create" ? 0 : 1;
 
   if (!isAppointment(item) || appointments.length - next.length !== expectedMatches) {
-    throw new Error("日程内容或编号有误，请重新加载。");
+    throw new Error("日程标题、内容或编号有误，请检查后重试。");
   }
 
   if (action !== "delete") {
-
-    // 只限制新写入的标题，旧存档中超长或空白的记录仍能读取、修正和删除。
-    const title = item.title.trim();
-
-    if (!title || title.length > titleLimit) {
-      throw new Error(`日程标题不能为空，且不能超过 ${titleLimit} 个字符。`);
-    }
-
     const saved: IAppointment = {
       id: item.id,
       date: item.date,
       time: item.time,
-      title
+      title: item.title.trim()
     };
 
     // 保留缩进、换行和行尾空格，这些字符在 Markdown 中可能影响排版。

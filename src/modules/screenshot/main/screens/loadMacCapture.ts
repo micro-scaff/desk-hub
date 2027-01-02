@@ -1,5 +1,5 @@
 /**
- * 按需加载 macOS 单帧取屏接口，兼容没有显示器预枚举能力的旧版本。
+ * 按需加载 macOS 单帧取屏接口，原生能力不完整时交给 Electron 取屏。
  */
 import {
   createRequire
@@ -15,9 +15,9 @@ interface ITarget {
 }
 
 interface IMacCapture {
-  prepareDisplays?: () => object | undefined;
+  prepareDisplays: () => object | undefined;
   capture: (excluded: number[], displays: ITarget[], prepared?: object) => Promise<Buffer[] | undefined> | undefined;
-  invalidateDisplays?: () => void;
+  invalidateDisplays: () => void;
 }
 
 const state: { binding?: IMacCapture } = {};
@@ -42,9 +42,13 @@ function loadMacCapture(): IMacCapture | undefined {
   }
 
   try {
-    state.binding = createRequire(__filename)(join(__dirname, "mac-capture.node")) as IMacCapture;
+    const binding = createRequire(__filename)(join(__dirname, "mac-capture.node")) as IMacCapture;
 
-    return state.binding;
+    if (typeof binding.capture === "function" && typeof binding.prepareDisplays === "function" && typeof binding.invalidateDisplays === "function") {
+      state.binding = binding;
+
+      return binding;
+    }
   } catch {}
 }
 
@@ -53,7 +57,7 @@ function loadMacCapture(): IMacCapture | undefined {
  * @returns {void} 无返回值。
  */
 loadMacCapture.invalidateDisplays = (): void => {
-  state.binding?.invalidateDisplays?.();
+  state.binding?.invalidateDisplays();
 };
 
 export default loadMacCapture;

@@ -1,3 +1,4 @@
+/** 验证日历日期、日程读写与异常存档保护。 */
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -103,7 +104,7 @@ test("新建、跨天编辑和删除日程，保存前的列表保持不变", as
   assert.deepEqual(await readAppointments(), []);
 });
 
-test("拒绝非法日期、时间与标题，仍能清理旧日程", async t => {
+test("拒绝非法日期、时间与标题，损坏的日程不能被覆盖", async t => {
   const draft = newAppointment("2026-12-01");
 
   const item = {
@@ -127,11 +128,11 @@ test("拒绝非法日期、时间与标题，仍能清理旧日程", async t => 
     action: "create",
     item
   }));
-  await saveAppointment(await readAppointments(), {
-    action: "delete",
-    item
-  });
-  assert.deepEqual(await readAppointments(), []);
+  await assert.rejects(readAppointments(), /日程数据格式/u);
+  assert.equal(isAppointment({
+    ...item,
+    title: " ".repeat(3)
+  }), false);
   draft.item.title = "会".repeat(100);
   const items = await saveAppointment([], draft);
 
@@ -174,7 +175,7 @@ test("重复编号和写入失败不会静默覆盖日程", async t => {
   ]);
 });
 
-test("旧日程可以补写长篇 Markdown、保留原始换行与插图路径并主动清空", async t => {
+test("未填写正文的日程可以补写长篇 Markdown、保留原始换行与插图路径并主动清空", async t => {
   const draft = newAppointment("2026-12-21");
 
   draft.item.title = "  会议纪要  ";

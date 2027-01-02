@@ -43,7 +43,7 @@ import petAvatar from "./helpers/petAvatar.mjs";
 
 const path = "images/20261228123456.png";
 
-const legacy = "imges/20261228123456.png";
+const secondPath = "images/20261228123457.png";
 
 const red = new Uint8Array(await sharp({
   create: {
@@ -128,10 +128,10 @@ function write(root, relative, bytes) {
   fs.writeFileSync(target, bytes);
 }
 
-test("只收集真实本地图片节点，支持引用式图片和旧路径，排除代码、普通链接和远程资源", () => {
-  assert.deepEqual(markdownPaths(`![a](${path})\n![b][ref]\n\n[ref]: ${legacy}\n\n\`![code](images/20260101010101.png)\`\n[普通](images/20260102010101.png)\n![远程](https://example.com/a.png)`), [
+test("只收集真实本地图片节点，支持引用式图片，排除代码、普通链接和远程资源", () => {
+  assert.deepEqual(markdownPaths(`![a](${path})\n![b][ref]\n\n[ref]: ${secondPath}\n\n\`![code](images/20260101010101.png)\`\n[普通](images/20260102010101.png)\n![远程](https://example.com/a.png)`), [
     path,
-    legacy
+    secondPath
   ]);
   assert.deepEqual(imageReferences(withImages()).get(path), [
     "tasks",
@@ -282,6 +282,9 @@ test("导入冲突重命名只改 Markdown 图片目标，保留同名正文、�
 
   const original = `${path} [链接](${path})\r\n![远程](https://example.org/${path})\r\n\`![代码](${path})\`\r\n`;
 
+  const escaped = path.replace("/", "\\/").replace(".", "\\.");
+
+  data.tasks[0].description = `![转义](${escaped}) [链接](${escaped})`;
   data.notes[0].text = `${original}![${path}](<${path}> "图片")`;
   data.calendar[0].subtitle = `![图][${path}]\n\n[${path}]: ${path}`;
   data.images = [
@@ -301,6 +304,9 @@ test("导入冲突重命名只改 Markdown 图片目标，保留同名正文、�
   const next = plan.images[0].path;
 
   assert.notEqual(next, path);
+  const renamed = next.replace("/", "\\/").replace(".", "\\.");
+
+  assert.equal(plan.next.tasks[0].description, `![转义](${renamed}) [链接](${escaped})`);
   assert.equal(plan.next.notes[0].text, `${original}![${path}](<${next}> "图片")`);
   assert.equal(plan.next.calendar[0].subtitle, `![图][${path}]\n\n[${path}]: ${next}`);
 });
@@ -351,23 +357,31 @@ test("正文相同但本机缺图时仍可勾选补图，涉及已打开的便�
   }, /正在桌面打开/);
 });
 
-test("导入兼容旧 imges 图片，缺失原图继续保留引用", async t => {
+test("迁移拒绝旧图片目录，缺少当前目录的原图时仍保留正文引用", async t => {
   const root = setup(t);
 
   const data = withImages();
 
-  data.tasks[0].description = `![旧图](${legacy})\n![丢失](${path})`;
   data.calendar = [];
   data.notes = [];
-  write(root, legacy, red);
+  data.tasks[0].description = "![旧图](imges/20261228123456.png)";
+  await assert.rejects(collectImages(data, root), /不支持的图片路径/u);
+  data.tasks[0].description = `![丢失](${path})\n![普通外部路径](imges/banner.jpg)`;
   const images = await collectImages(data, root);
 
-  assert.equal(images.length, 1);
-  assert.equal(images[0].path, legacy);
-  const file = await decodeExcel(await encodeExcel(data, images));
+  assert.deepEqual(images, []);
+  const workbook = await encodeExcel(data, images);
+
+  const file = await decodeExcel(workbook);
 
   assert.equal(file.tasks[0].description, data.tasks[0].description);
-  assert.deepEqual(file.images, images);
+  assert.equal(file.images, undefined);
+  const invalid = await editWorkbook(workbook, book => {
+    book.getWorksheet("待办").getCell("E3").value = "![旧图](imges/20261228123456.png)";
+  });
+
+  await assert.rejects(decodeExcel(invalid), /不支持的图片路径/u);
+  assert.deepEqual(markdownPaths("`![代码](imges/20261228123456.png)`"), []);
 });
 
 test("提交时同名图片已出现则回滚存档并保留新出现的原图", t => {

@@ -43,9 +43,6 @@ const related: Partial<Record<TGuideStep, TToolId[]>> = {
   ],
   pets: [
     "pets"
-  ],
-  companions: [
-    "pets"
   ]
 };
 

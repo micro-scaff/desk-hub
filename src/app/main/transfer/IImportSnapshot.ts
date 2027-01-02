@@ -1,23 +1,14 @@
 /**
- * 定义迁移文件中允许缺省的设置和工具数据。
+ * 描述已校验的迁移文件，允许只携带部分工作表。
  */
-import type {
-  ISettings
-} from "@/settings/schema";
-
 import type ISnapshot from "./ISnapshot";
 import type ITransferImage from "./ITransferImage";
 
-type TOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
-
 /**
- * 迁移文件可省略工作表或可选设置，合并时保留对应的本机数据。
+ * 已提供的工作表采用完整的当前结构，未提供的类别保留本机数据。
  */
-interface IImportSnapshot extends Partial<Omit<ISnapshot, "settings">> {
+interface IImportSnapshot extends Partial<ISnapshot> {
   images?: ITransferImage[];
-  settings?: TOptional<Omit<ISettings, "appearance">, "autoCheckUpdates" | "favorites" | "refreshShortcut" | "selectionKeys"> & {
-    appearance: TOptional<ISettings["appearance"], "sidebarMode">;
-  };
 }
 
 export type { IImportSnapshot as default };

@@ -1,4 +1,4 @@
-/* 引导插图按工具选择场景，庭院使用奶糖的成长期定稿与狗狗的离线预览。 */
+/* 庭院使用仓库中的猫狗成长期原画与庭院背景。 */
 .scene {
   display: grid;
   position: relative;
@@ -16,7 +16,7 @@
 .scene[data-garden="true"] {
   background:
     url("../../../modules/pets/model/cat/assets/junior/original/art.webp") calc(50% - 82px) 80% / 152px no-repeat,
-    url("../../../../.cache/pets/dog/preview.png") calc(50% + 82px) 80% / 152px no-repeat,
+    url("../../../modules/pets/model/dog/assets/junior/original/art.webp") calc(50% + 82px) 80% / 152px no-repeat,
     url("../../../modules/pets/assets/garden/garden.webp") center / cover no-repeat var(--accent-faint);
 }
 

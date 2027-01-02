@@ -1,3 +1,4 @@
+/** 管理正文图片在本机资源目录中的读写。 */
 import {
   constants
 } from "node:fs";
@@ -35,12 +36,11 @@ async function directory(path: string, create: boolean): Promise<void> {
  * 逐级检查资源目录和图片目录，拒绝跟随符号链接。
  * @param root 应用的本地资源根目录。
  * @param create 是否创建缺失的目录。
- * @param folder 图片所在的子目录，读取旧存档时可指定 imges。
  * @returns {Promise<void>} 两级目录均通过检查后完成。
  */
-async function checkDirectories(root: string, create: boolean, folder: "images" | "imges" = "images"): Promise<void> {
+async function checkDirectories(root: string, create: boolean): Promise<void> {
   await directory(root, create);
-  await directory(join(root, folder), create);
+  await directory(join(root, "images"), create);
 }
 
 /**
@@ -123,7 +123,7 @@ async function read(root: string, path: string): Promise<Uint8Array> {
   }
 
   try {
-    await checkDirectories(root, false, path.startsWith("imges/") ? "imges" : "images");
+    await checkDirectories(root, false);
     const target = join(root, path);
 
     const entry = await lstat(target);

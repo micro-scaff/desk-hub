@@ -1,3 +1,6 @@
+/**
+ * 装配截图保存、历史记录和输出目录的主进程操作。
+ */
 import {
   app,
   BrowserWindow,
@@ -22,7 +25,6 @@ import pngSize from "./pngSize";
 import hideForSave from "./hideForSave";
 import quickSave from "./quickSave";
 import archiveOutput from "./archiveOutput";
-import cleanupLegacyOutbox from "./cleanupLegacyOutbox";
 import recordOutput from "./recordOutput";
 import outputDirectory from "./outputDirectory";
 import registerDirectory from "./registerDirectory";
@@ -37,7 +39,6 @@ export default function registerOutput(main: () => BrowserWindow, overlay: (id: 
   const root = join(app.getPath("userData"), "modules", "screenshot");
 
   config.open(root);
-  cleanupLegacyOutbox(root);
   const history = new History(join(root, "history"));
 
   let pending = history.open(config.get().days).catch(() => {

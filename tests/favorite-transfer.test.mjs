@@ -1,3 +1,4 @@
+/** 验证完整设置表的收藏和自动更新字段。 */
 /* eslint-disable no-await-in-loop -- 逐项读写工作簿，限制内存占用并按顺序验证存档。 */
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -64,6 +65,10 @@ test("非法或重复的收藏编号在本地回退到初始值，导入文件�
       "unknown"
     ],
     [
+      "tasks",
+      "unknown"
+    ],
+    [
       1
     ],
     [
@@ -80,7 +85,7 @@ test("非法或重复的收藏编号在本地回退到初始值，导入文件�
     }, /收藏列表无效/);
   }
 });
-test("旧 Excel 未提供收藏时保留本机顺序，含收藏的备份能改变顺序或主动清空", async () => {
+test("工作簿必须提供收藏列表，允许改变顺序或主动清空", async () => {
   const local = snapshot([
     "notes",
     "tasks"
@@ -90,13 +95,7 @@ test("旧 Excel 未提供收藏时保留本机顺序，含收藏的备份能改�
     return planImport(local, await decodeExcel(await encodeExcel(incoming)), "DeskHub.xlsx", true);
   }
 
-  const old = snapshot(undefined);
-
-  old.settings.closeToTray = false;
-  const legacy = await preview(old);
-
-  assert.deepEqual(legacy.next.settings.favorites, local.settings.favorites);
-  assert.equal(legacy.next.settings.closeToTray, false);
+  await assert.rejects(preview(snapshot(undefined)), /收藏列表无效/u);
   const cleared = await preview(snapshot([]));
 
   assert.deepEqual(cleared.next.settings.favorites, []);
@@ -120,16 +119,14 @@ test("旧 Excel 未提供收藏时保留本机顺序，含收藏的备份能改�
   }, /本机数据已变化/);
 });
 
-test("导入只覆盖明确提供的自动更新偏好，拒绝非布尔值", async () => {
+test("导入设置要求明确提供布尔型自动更新偏好", async () => {
   const local = snapshot([]);
 
   local.settings.autoCheckUpdates = false;
   const incoming = snapshot([]);
 
   delete incoming.settings.autoCheckUpdates;
-  const old = await decodeExcel(await encodeExcel(incoming));
-
-  assert.equal(planImport(local, old, "旧版.xlsx", true).next.settings.autoCheckUpdates, false);
+  await assert.rejects(decodeExcel(await encodeExcel(incoming)), /自动检查更新设置无效/u);
   incoming.settings.autoCheckUpdates = true;
   const current = await decodeExcel(await encodeExcel(incoming));
 

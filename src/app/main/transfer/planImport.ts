@@ -111,10 +111,6 @@ export default function planImport(base: ISnapshot, file: IImportSnapshot, name:
   const settings = {
     ...base.settings,
     ...incomingSettings,
-    appearance: {
-      ...base.settings.appearance,
-      ...incomingSettings.appearance
-    },
     ...bindings
   };
 

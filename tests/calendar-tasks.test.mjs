@@ -1,9 +1,11 @@
+/** 验证待办期限格式、时区换算和日历分组。 */
 import assert from "node:assert/strict";
 import test from "node:test";
 
 import groupTasks from "@/modules/calendar/utils/groupTasks";
 import formatDeadline from "@/modules/tasks/utils/formatDeadline";
 import localDeadline from "@/modules/tasks/utils/localDeadline";
+import parseTasks from "@/modules/tasks/utils/parseTasks";
 import quickDeadline from "@/modules/tasks/utils/quickDeadline";
 
 function task(id, due, done = false) {
@@ -90,20 +92,27 @@ test("跨年时分别处理本地时间、UTC 和偏移时区，日期与待办�
   assert.equal(formatDeadline(next.items[0].task.due, now), `明天 ${next.items[0].time}`);
 });
 
-test("旧版纯日期按 Date 解析为 UTC 零点，西半球仍显示在本地前一日", t => {
-  timezone(t, "America/Los_Angeles");
-  const legacy = task("old", "2027-01-01");
+test("拒绝纯日期和不存在的日期，保留分钟、秒和时区偏移", () => {
+  for (const due of [
+    "2027-01-01",
+    "2027-02-29T10:00",
+    "2027-01-01T24:00",
+    "2027/01/01 10:00"
+  ]) {
+    assert.throws(() => {
+      parseTasks([
+        task("invalid", due)
+      ]);
+    }, /待办数据格式/u);
+  }
 
-  const days = groupTasks([
-    legacy
-  ]);
+  const valid = [
+    task("local", "2028-02-29T10:00"),
+    task("utc", "2027-01-01T00:00:00.000Z"),
+    task("offset", "2026-11-01T01:10-05:00")
+  ];
 
-  const [
-    entry
-  ] = days.get("2026-12-31").items;
-
-  assert.equal(entry.time, "16:00");
-  assert.equal(formatDeadline(legacy.due, Date.parse("2027-01-01T08:00")), `昨天 ${entry.time}`);
+  assert.deepEqual(parseTasks(valid), valid);
 });
 
 test("夏令时回拨后时钟显示较早的待办可能实际更晚到期", t => {

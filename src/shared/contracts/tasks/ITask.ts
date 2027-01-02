@@ -1,5 +1,5 @@
 /**
- * 截止时间使用本地日历时间。旧待办可以没有 Markdown 描述。
+ * 截止时间包含日期及时分，未填写 Markdown 描述时可省略正文。
  */
 interface ITask {
   id: string;

@@ -1,4 +1,4 @@
-/** 将三阶段原画和 ImageGen 补绘的部件打包为独立的透明网格图集。 */
+/** 打包三阶段的透明网格图集，仅在指定导出目录时写出独立分件和蒙版。 */
 import sharp from "sharp";
 import {
   format
@@ -111,20 +111,19 @@ async function generate(stage: IAvatarProps["stage"]): Promise<void> {
 
   const exports = process.env.CAT_LAYER_DIR && join(process.env.CAT_LAYER_DIR, name);
 
-  await Promise.all([
-    "atlas",
-    "layers",
-    "masks"
-  ].map(dir => {
-    return mkdir(join(root, name, dir), {
-      recursive: true
-    });
-  }));
+  await mkdir(folder, {
+    recursive: true
+  });
 
   if (exports) {
-    await mkdir(exports, {
-      recursive: true
-    });
+    await Promise.all([
+      "layers",
+      "masks"
+    ].map(dir => {
+      return mkdir(join(exports, dir), {
+        recursive: true
+      });
+    }));
   }
 
   const sprites = await Promise.all(ordered.map(async ({
@@ -137,16 +136,17 @@ async function generate(stage: IAvatarProps["stage"]): Promise<void> {
       h
     ] = frame;
 
+    // 保留原有 PNG 路径，并在同一阶段下分目录导出无损 WebP。
     if (exports) {
       await writeFile(join(exports, `${id}.png`), data);
+      const dir = (/(?:Dye|Ink|^shade|^spots|^patch)$/u).test(id) ? "masks" : "layers";
+
+      await sharp(data).webp({
+        lossless: true,
+        effort: 2
+      }).toFile(join(exports, dir, `${id}.webp`));
     }
 
-    const dir = (/(?:Dye|Ink|^shade|^spots|^patch)$/u).test(id) ? "masks" : "layers";
-
-    await sharp(data).webp({
-      lossless: true,
-      effort: 2
-    }).toFile(join(root, name, dir, `${id}.webp`));
     const input = await sharp(data).resize(w, h, {
       fit: "fill"
     }).png().toBuffer();

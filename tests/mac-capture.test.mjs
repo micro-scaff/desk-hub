@@ -43,7 +43,7 @@ const fake =
     return data;
   }
   export default function loadMacCapture() { return binding; }
-  loadMacCapture.invalidateDisplays = () => binding.invalidateDisplays?.();
+  loadMacCapture.invalidateDisplays = () => binding.invalidateDisplays();
   export async function setTimeout(ms, _, {signal} = {}) {
     events.push(ms);
     signal?.throwIfAborted();
@@ -110,6 +110,7 @@ const {
 function fixture(t) {
   t.mock.property(process, "platform", "darwin");
   events.length = 0;
+  binding.prepareDisplays = t.mock.fn();
   binding.invalidateDisplays = t.mock.fn();
   binding.capture = t.mock.fn(async (_excluded, targets) => {
     return targets.map(({
@@ -215,23 +216,6 @@ test("唤醒清除显示器缓存，插拔、缩放或旋转还会取消当前�
   assert.deepEqual(screen.eventNames(), []);
 });
 
-test("旧原生模块的纯 BGRA 与预留头的原生位图逐字节一致", async t => {
-  const {
-    options
-  } = fixture(t);
-
-  const prepared = await takeScreens(options);
-
-  binding.capture.mock.mockImplementation(async () => {
-    return [
-      Buffer.alloc(32, 21),
-      Buffer.alloc(24, 22)
-    ];
-  });
-  assert.deepEqual(await takeScreens(options), prepared);
-  assert.deepEqual(events, []);
-});
-
 test("取屏期间撤销录屏权限会丢弃画面和显示器缓存，再次触发时不调用原生模块", async t => {
   const {
     options
@@ -256,13 +240,20 @@ for (const [
     [
       "少一屏",
       [
-        Buffer.alloc(32)
+        Buffer.alloc(86)
+      ]
+    ],
+    [
+      "缺少位图头预留空间",
+      [
+        Buffer.alloc(32),
+        Buffer.alloc(78)
       ]
     ],
     [
       "第二屏字节数错误",
       [
-        Buffer.alloc(32),
+        Buffer.alloc(86),
         Buffer.alloc(12)
       ]
     ]

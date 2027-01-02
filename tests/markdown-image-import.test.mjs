@@ -1,3 +1,4 @@
+/** 验证 Markdown 图片导入的顺序、格式和取消行为。 */
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -117,7 +118,7 @@ test("离开编辑器后停止保存批次中的后续图片", async () => {
   ]);
 });
 
-test("旧拼写仅兼容读取，不能插入新上传的图片", async () => {
+test("不接受保存服务返回的非标准图片路径", async () => {
   const result = await importMarkdownImages([
     image("计划.png", 1)
   ], async () => {

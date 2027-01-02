@@ -106,16 +106,8 @@ export const capture = {
   },
 
   /**
-   * 重新获取当前屏幕的图像并生成临时图片地址。
-   * @returns 由调用方负责释放的图片地址。
-   */
-  refresh: async (): Promise<string> => {
-    return imageSource(await ipcRenderer.invoke("capture:refresh"));
-  },
-
-  /**
    * 同时刷新当前屏幕的图像和自动选窗数据。
-   * @returns 新图片的临时地址及同帧的窗口和光标信息。
+   * @returns 由调用方释放的图片临时地址及同帧的窗口和光标信息。
    */
   refreshFrame: async (): Promise<IWindowHints & { source: string }> => {
     const data: IFrameImage & IWindowHints = await ipcRenderer.invoke("capture:refresh");

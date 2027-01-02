@@ -1,3 +1,6 @@
+/**
+ * 验证首次引导、通用升级提示、重播与本机确认记录的生命周期。
+ */
 import assert from "node:assert/strict";
 import {
   EventEmitter
@@ -17,6 +20,8 @@ import test from "node:test";
 import {
   defaultSettings
 } from "@/settings/schema";
+
+const testVersion = "1.4.0";
 
 const fake = `data:text/javascript,${encodeURIComponent(`
   import { EventEmitter } from "node:events";
@@ -71,7 +76,15 @@ function setup(t) {
   return join(root, "onboarding.json");
 }
 
-function launch(version = "1.2.0", development = false, packaged = !development, additional = []) {
+/**
+ * 在独立的消息总线上启动引导服务。
+ * @param version 模拟安装的版本。
+ * @param development 是否为开发模式。
+ * @param packaged 是否模拟已打包的应用。
+ * @param additional 可选的额外展示来源。
+ * @returns 模拟窗口、事件、展示状态及消息接口。
+ */
+function launch(version = testVersion, development = false, packaged = !development, additional = []) {
   app.getVersion = () => {
     return version;
   };
@@ -157,12 +170,12 @@ for (const outcome of [
     assert.equal(await api.get("startup"), null);
     assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")), {
       welcomeCompleted: true,
-      lastConfirmedVersion: "1.2.0"
+      lastConfirmedVersion: testVersion
     });
   });
 }
 
-test("按数字比较跨版升级，仅展示当前版本内容，未配置时提供通用提示，降级保留最高版本", async t => {
+test("按数字比较跨版升级，每次升级只展示通用提示，降级保留最高版本", async t => {
   const file = setup(t);
 
   launch("1.0.9");
@@ -173,9 +186,9 @@ test("按数字比较跨版升级，仅展示当前版本内容，未配置时�
   const update = await api.get("startup");
 
   assert.equal(update.type, "update");
-  assert.equal(update.version, "1.2.0");
+  assert.equal(update.version, testVersion);
   assert.deepEqual(update.steps, [
-    "companions"
+    "update"
   ]);
   launch();
   const retry = await api.get("startup");
@@ -256,9 +269,9 @@ test("正式和预览构建拒绝重播，开发重播可反复执行且不改�
   await api.complete(welcome.id, "completed");
   const original = fs.readFileSync(file, "utf8");
 
-  launch("1.2.0", true, true);
+  launch(testVersion, true, true);
   assert.equal(await api.get("replay"), null);
-  launch("1.2.0", true);
+  launch(testVersion, true);
   const replay = await api.get("replay");
 
   assert.equal(replay.type, "welcome");
@@ -368,7 +381,7 @@ test("其他来源可按每次回首页独立展示，不能覆盖未确认的�
 
   const {
     presenting
-  } = launch("1.2.0", false, true, [
+  } = launch(testVersion, false, true, [
     provide
   ]);
 

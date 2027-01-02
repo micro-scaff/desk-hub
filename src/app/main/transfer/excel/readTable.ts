@@ -1,3 +1,4 @@
+/** 按校验过的工作表结构还原业务记录和图片续行。 */
 import type ExcelJS from "exceljs";
 
 import type {
@@ -24,9 +25,7 @@ export default function readTable(
     validate?: (record: Record<string, unknown>) => void,
     rows?: TRecordRows
 ): Record<string, unknown>[] {
-  const {
-    version, columns
-  } = readHeader(sheet, key);
+  const columns = readHeader(sheet, key);
 
   const schema = format.sheets[key];
 
@@ -97,7 +96,7 @@ export default function readTable(
 
     const parts = cell(row, 2);
 
-    if (version === format.version && typeof parts === "string" && parts.startsWith("图片 ")) {
+    if (typeof parts === "string" && parts.startsWith("图片 ")) {
       if (!current || segment !== expected) {
         throw new Error(`${sheet.name}第 ${row} 行的图片续行缺少完整业务记录。`);
       }

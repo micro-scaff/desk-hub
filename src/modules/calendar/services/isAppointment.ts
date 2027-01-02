@@ -1,8 +1,10 @@
+/** 校验日程存档与迁移工作表中的记录。 */
 import type {
   IAppointment
 } from "../types";
 import {
-  dateRange
+  dateRange,
+  titleLimit
 } from "../utils";
 
 function isCalendarDate(value: unknown): boolean {
@@ -17,7 +19,7 @@ function isCalendarDate(value: unknown): boolean {
 }
 
 /**
- * 检查日程记录的字段类型、日期范围和时间格式，兼容旧版标题。
+ * 校验日程的标题长度、正文类型和日期时间。
  * @param value 待校验的日程记录。
  * @returns 记录是否符合日程存档格式。
  */
@@ -30,8 +32,11 @@ export default function isAppointment(value: unknown): value is IAppointment {
     id, date, title, subtitle, time
   } = value as Partial<IAppointment>;
 
+  const length = typeof title === "string" ? title.trim().length : 0;
+
   return typeof id === "string" && id.trim().length > 0 &&
-    typeof title === "string" && (subtitle === undefined || typeof subtitle === "string") &&
+    length > 0 && length <= titleLimit &&
+    (subtitle === undefined || typeof subtitle === "string") &&
     isCalendarDate(date) &&
     typeof time === "string" && (!time || (/^(?:[01]\d|2[0-3]):[0-5]\d$/).test(time));
 }

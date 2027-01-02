@@ -1,3 +1,4 @@
+/** 解析并校验当前版本的 Excel 迁移工作簿。 */
 import ExcelJS from "exceljs";
 
 import {
@@ -8,6 +9,7 @@ import type {
 } from "@/shared/contracts/transfer";
 
 import type IImportSnapshot from "../IImportSnapshot";
+import validateSettings from "../validateSettings";
 import checkArchive from "./checkArchive";
 import configRows from "./configRows";
 import format from "./format";
@@ -15,7 +17,6 @@ import readTable from "./readTable";
 import readImages from "./readImages";
 import type TRecordRows from "./TRecordRows";
 import validateRecord from "./validateRecord";
-import validateSettings from "./validateSettings";
 
 /**
  * 读取 Excel 并校验所有已提供的工作表；缺少的类别不参与导入。

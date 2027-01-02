@@ -1,3 +1,4 @@
+/** 校验并依次导入 Markdown 编辑器中的图片。 */
 import describeError from "@/shared/utils/image/describeError";
 
 import markdownImageLimit from "../utils/markdownImageLimit";
@@ -19,6 +20,13 @@ function safeName(name: string): string {
   ].slice(0, 80).join("") || "图片";
 }
 
+/**
+ * 校验图片并确认保存结果可作为本地图片路径。
+ * @param file 选择的图片文件。
+ * @param save 保存图片并返回相对路径。
+ * @param signal 批量导入任务的取消信号。
+ * @returns 校验通过的图片相对路径。
+ */
 async function saveOne(file: File, save: (bytes: Uint8Array) => Promise<string>, signal?: AbortSignal): Promise<string> {
   const image = file.type && file.type !== "application/octet-stream"
     ? (/^image\/(?:png|jpe?g|webp)$/iu).test(file.type)
@@ -43,7 +51,7 @@ async function saveOne(file: File, save: (bytes: Uint8Array) => Promise<string>,
   signal?.throwIfAborted();
   const path = await save(new Uint8Array(buffer));
 
-  if (!isMarkdownImage(path) || !path.startsWith("images/")) {
+  if (!isMarkdownImage(path)) {
     throw new Error("保存后的图片路径无效，请重试。");
   }
 

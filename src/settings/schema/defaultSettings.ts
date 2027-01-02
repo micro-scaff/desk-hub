@@ -46,7 +46,7 @@ function defaultSettings(mac: boolean): ISettings {
 }
 
 /**
- * 旧版可能已用 F5 唤起全局截图，保留该快捷键，避免刷新被全局注册抢占。
+ * 当 F5 用于全局截图时，避免刷新快捷键被全局注册抢占。
  * @param shortcut 已配置的全局截图快捷键。
  * @returns 避开截图快捷键的默认刷新按键。
  */

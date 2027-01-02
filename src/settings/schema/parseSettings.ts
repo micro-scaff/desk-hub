@@ -1,5 +1,5 @@
 /**
- * 读取应用偏好，区分旧存档兼容与主动保存校验。
+ * 读取应用偏好，区分本机异常恢复与主动保存校验。
  */
 import parsePreferences from "@/shared/contracts/capture/parsePreferences";
 import {
@@ -17,7 +17,7 @@ import normalizeShortcut from "./normalizeShortcut";
 import validFavorites from "./validFavorites";
 
 /**
- * 仅使用通过校验的字段覆盖默认值。旧存档缺少新工具开关时沿用默认设置。
+ * 仅使用通过校验的字段覆盖默认值。本机字段损坏时不影响其他有效设置。
  * @param input 本地存档或迁移文件中的设置。
  * @param mac 是否按 macOS 快捷键规则解析。
  * @returns 当前版本的完整设置。
@@ -74,15 +74,10 @@ function parseSettings(input: unknown, mac: boolean): ISettings {
     prefs.refreshShortcut
   ]).keys;
 
-  // 只读取当前工具。个别入口下线不影响其他收藏的位置。
-  if (Array.isArray(saved.favorites)) {
-    const favorites = saved.favorites.filter(id => {
-      return toolIds.includes(id);
-    });
-
-    if ((favorites.length > 0 || saved.favorites.length === 0) && validFavorites(favorites)) {
-      prefs.favorites = favorites;
-    }
+  if (validFavorites(saved.favorites)) {
+    prefs.favorites = [
+      ...saved.favorites
+    ];
   }
 
   for (const id of toolIds) {
@@ -109,7 +104,7 @@ parseSettings.validShortcuts = (input: Partial<ISettings> | undefined, mac: bool
     return false;
   }
 
-  const refresh = input?.refreshShortcut === undefined ? defaultSettings.refreshShortcut(capture) : normalizeOverlayShortcut(input.refreshShortcut, mac);
+  const refresh = normalizeOverlayShortcut(input?.refreshShortcut, mac);
 
   return Boolean(refresh && refresh !== capture && resolveSelectionKeys(input?.selectionKeys, mac, [
     capture,

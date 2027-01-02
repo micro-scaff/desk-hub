@@ -11,8 +11,6 @@ import type {
   ISettings
 } from "@/settings/schema";
 
-import type IImportSnapshot from "./IImportSnapshot";
-
 type TBindings = Pick<ISettings, "shortcut" | "refreshShortcut" | "selectionKeys">;
 
 interface IResult {
@@ -27,7 +25,7 @@ interface IResult {
  * @param mac 当前平台是否为 macOS。
  * @returns 合并后的绑定和是否需要提示保留本机按键。
  */
-export default function importShortcuts(base: ISettings, incomingSettings: NonNullable<IImportSnapshot["settings"]>, mac: boolean): IResult {
+export default function importShortcuts(base: ISettings, incomingSettings: ISettings, mac: boolean): IResult {
   const shortcut = normalizeShortcut(incomingSettings.shortcut, mac);
 
   const capture = shortcut ?? base.shortcut;
@@ -44,7 +42,7 @@ export default function importShortcuts(base: ISettings, incomingSettings: NonNu
     refreshShortcut
   ], base.selectionKeys);
 
-  const kept = !shortcut || !selection.valid || (incomingSettings.refreshShortcut !== undefined && refresh !== refreshShortcut);
+  const kept = !shortcut || !selection.valid || refresh !== refreshShortcut;
 
   return {
     kept,

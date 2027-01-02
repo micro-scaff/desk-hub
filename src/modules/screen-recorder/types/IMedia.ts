@@ -1,3 +1,6 @@
+/**
+ * 定义录制媒体、离线字幕和保存目录的主窗口接口。
+ */
 import type TTrack from "./TTrack";
 import type ICue from "./ICue";
 import type IRecording from "./IRecording";
@@ -22,7 +25,7 @@ interface IMedia {
 end: number;}[]>;
   live: (data: Float32Array) => Promise<string>;
   engine: () => Promise<IEngine>;
-  configure: (kind: "cli" | "model" | "download") => Promise<IEngine>;
+  configure: (kind: "download") => Promise<IEngine>;
   directory: (action: boolean | "default" | "reset") => Promise<string>;
   space: () => Promise<number>;
 }

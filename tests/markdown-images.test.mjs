@@ -1,3 +1,4 @@
+/** 验证本地 Markdown 图片的命名、转换和目录校验。 */
 import sharp from "sharp";
 
 import assert from "node:assert/strict";
@@ -41,7 +42,7 @@ function source(width = 8, height = 4) {
   });
 }
 
-test("并行保存在 images 下跨年顺延，保留原文件并兼容旧 imges 引用", async t => {
+test("并行保存在 images 下跨年顺延，保留原文件并拒绝非标准子目录", async t => {
   const root = await resources(t);
 
   t.mock.timers.enable({
@@ -78,7 +79,8 @@ test("并行保存在 images 下跨年顺延，保留原文件并兼容旧 imges
 
   await fs.mkdir(join(root, "imges"));
   await fs.writeFile(join(root, legacy), png);
-  assert.deepEqual(await images.read(root, legacy), png);
+  await assert.rejects(images.read(root, legacy), /路径无效/u);
+  assert.deepEqual(await fs.readFile(join(root, legacy)), png);
 });
 
 test("JPEG 应用 EXIF 方向、丢弃元数据，WebP 转 PNG 后保留透明通道", async t => {

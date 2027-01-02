@@ -31,7 +31,6 @@ import kinds from "@/modules/pets/species/kinds";
 import prepare from "@/modules/pets/scripts/prepare";
 
 import artPlugin from "../src/modules/pets/scripts/artPlugin.mts";
-import cleanup from "./pets/cleanup.ts";
 
 test("制图命令先校验全部物种，再按图鉴顺序调用独立的 TypeScript 入口", () => {
   const entries = [];
@@ -355,52 +354,10 @@ test("奶糖每个成长阶段都有独立的透明原画，缩小后仍能区�
   }
 });
 
-test("清理旧模板图集时保留现用物种、未标记目录、清单错配的缓存和自定义文件", t => {
-  const root = mkdtempSync(join(tmpdir(), "deskhub-art-"));
+test("运行时图集齐全时普通制图无需为猫咪导出分件和蒙版", () => {
+  const entry = resolve("src/modules/pets/model/cat/art/generate.ts");
 
-  t.after(() => {
-    rmSync(root, {
-      force: true,
-      recursive: true
-    });
+  prepare([], file => {
+    assert.notEqual(file, entry);
   });
-
-  for (const kind of [
-    "cat",
-    "dog",
-    "draft",
-    "custom"
-  ]) {
-    const dir = join(root, kind);
-
-    mkdirSync(dir);
-    writeFileSync(join(dir, "atlas.json"), JSON.stringify({
-      kind: kind === "custom" ? "collage" : kind,
-      size: 2048,
-      layers: []
-    }));
-
-    if (kind !== "draft") {
-      writeFileSync(`${dir}.sha256`, "a".repeat(64));
-    }
-
-    writeFileSync(join(dir, "notes.md"), "独立记录");
-  }
-
-  cleanup(root, new Set([
-    "dog"
-  ]), [
-    "atlas.json"
-  ]);
-  assert.ok(!existsSync(join(root, "cat", "atlas.json")));
-  assert.ok(!existsSync(join(root, "cat.sha256")));
-  assert.equal(readFileSync(join(root, "cat", "notes.md"), "utf8"), "独立记录");
-
-  for (const kind of [
-    "dog",
-    "draft",
-    "custom"
-  ]) {
-    assert.ok(existsSync(join(root, kind, "atlas.json")), kind);
-  }
 });

@@ -5,7 +5,5 @@
   "theCardFrameIs85654Mm": "卡片框为 85.6 × 54 mm，等比适应。打印 PDF 时请选择实际大小。",
   "frontAndBackLayout": "正反面排版",
   "selectTheFrontThenTheBackReorderingIs": "先选正面，再选背面，支持调整顺序",
-  "twoIDImagesAreRequired": "需要两张证件图片",
-  "rotateClockwise": "顺时针旋转",
-  "rotate": "旋转{{value1}}"
+  "twoIDImagesAreRequired": "需要两张证件图片"
 }

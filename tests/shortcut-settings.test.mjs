@@ -203,7 +203,7 @@ test("Windows 默认只注册 Alt + F1，刷新键保存后同步给浮层，冲
   assert.equal(register.mock.callCount(), 1);
   assert.equal(register.mock.calls[0].arguments[0], initial);
 });
-test("刷新默认 F5，旧存档已将 F5 用于全局截图时避让，异常设置不覆盖截图键", () => {
+test("刷新默认 F5，F5 用于全局截图时自动避让，异常设置不覆盖截图键", () => {
   for (const mac of [
     true,
     false
@@ -288,22 +288,11 @@ test("Excel 保留来源系统的专用组合键，目标系统不支持时保�
     assert.equal(plan.next.settings.shortcut, "F2");
   }
 });
-test("旧 Excel 无刷新键时保留本地记录，遇到与全局截图键冲突时自动避让", async () => {
-  const local = snapshot(false, "F2");
+test("设置工作表缺少刷新键时拒绝导入", async () => {
+  const file = snapshot(false, "F4");
 
-  local.settings.refreshShortcut = "F8";
-  const old = snapshot(false, "F4");
-
-  delete old.settings.refreshShortcut;
-  const file = await decodeExcel(await encodeExcel(old));
-
-  assert.equal(file.settings.refreshShortcut, undefined);
-  assert.equal(planImport(local, file, "旧版.xlsx", false).next.settings.refreshShortcut, "F8");
-  old.settings.shortcut = "F8";
-  const conflict = planImport(local, await decodeExcel(await encodeExcel(old)), "旧版.xlsx", false);
-
-  assert.equal(conflict.next.settings.shortcut, "F8");
-  assert.equal(conflict.next.settings.refreshShortcut, "F5");
+  delete file.settings.refreshShortcut;
+  await assert.rejects(decodeExcel(await encodeExcel(file)), /设置数据不完整/u);
 });
 test("Excel 单独识别刷新键的来源平台，导入时只回退目标平台不支持的按键", async () => {
   for (const mac of [
@@ -402,7 +391,7 @@ test("选区自定义键独立保存，拒绝按键重复、缺失、非法和�
   }
 });
 
-test("旧设置即使已占用方向键，所有选区操作仍有独立按键", () => {
+test("当全局截图键占用方向键时，所有选区操作仍有独立按键", () => {
   const saved = parseSettings({
     shortcut: "Left",
     refreshShortcut: "F6"
@@ -419,7 +408,7 @@ test("旧设置即使已占用方向键，所有选区操作仍有独立按键",
   assert.ok(parseSettings.validShortcuts(saved, false));
 });
 
-test("Excel 保留自定义选区键，跨平台回退仅替换不受支持项，旧文件沿用本机配置", async () => {
+test("Excel 保留自定义选区键，跨平台回退仅替换不受支持项，缺少整组选区键时拒绝导入", async () => {
   const local = snapshot(false, "F2");
 
   local.settings.selectionKeys.up = "W";
@@ -436,8 +425,5 @@ test("Excel 保留自定义选区键，跨平台回退仅替换不受支持项�
   assert.equal(plan.next.settings.selectionKeys.up, "W");
   assert.equal(plan.next.settings.selectionKeys.cancel, "F8");
   delete incoming.settings.selectionKeys;
-  const legacy = await decodeExcel(await encodeExcel(incoming));
-
-  assert.equal(legacy.settings.selectionKeys, undefined);
-  assert.deepEqual(planImport(local, legacy, "旧版.xlsx", false).next.settings.selectionKeys, local.settings.selectionKeys);
+  await assert.rejects(decodeExcel(await encodeExcel(incoming)), /设置数据不完整/u);
 });

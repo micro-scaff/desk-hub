@@ -1,3 +1,6 @@
+/**
+ * 按首次引导或升级步骤展示对应的静态插图。
+ */
 import {
   CircleCheck,
   MousePointer2,
@@ -86,12 +89,10 @@ function SearchPreview(): React.JSX.Element {
 export default function Illustration({
   step
 }: { step: Exclude<TGuideStep, "shortcuts"> }): React.JSX.Element {
-  const garden = step === "pets" || step === "companions";
-
   return (
     <div
       className={styles.scene}
-      data-garden={garden}
+      data-garden={step === "pets"}
       aria-hidden>
       {step === "welcome" && <Toolkit />}
       {step === "search" && <SearchPreview />}

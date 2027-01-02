@@ -1,3 +1,6 @@
+/**
+ * 根据本机引导记录与安装版本决定是否展示引导，确认后保存进度。
+ */
 import {
   randomUUID
 } from "node:crypto";
@@ -65,7 +68,7 @@ export default function guideFor(context: THomeContext, version: string): IPendi
       id: randomUUID(),
       type,
       version,
-      steps: guideSteps(type, version)
+      steps: guideSteps(type)
     },
     complete() {
 

@@ -78,7 +78,7 @@ function bitmapSize(width: number, height: number, bytes: number): Size | undefi
 
 /**
  * 用于浮层预览和滚动续帧。macOS 和 Windows 的屏幕 BGRA 像素可以直接装入 32 位 BMP。
- * @param thumbnail 系统返回的屏幕图像或原生像素缓冲区。
+ * @param thumbnail Electron 屏幕图像或已预留 BMP 头的原生像素缓冲区。
  * @param display 提供逻辑尺寸与缩放比例的显示器。
  * @returns 可直接解码的 BMP 数据，无法安全转换时返回 undefined。
  */
@@ -97,19 +97,10 @@ export default function overlayBitmap(thumbnail: NativeImage | Buffer, display: 
 
   try {
     if (Buffer.isBuffer(thumbnail)) {
-      const bytes = width * height * 4;
-
-      if (thumbnail.length === bytes + headerSize) {
-        return writeHeader(thumbnail, width, height);
-      }
-
-      // 旧原生模块只返回 BGRA，尺寸必须完全一致。
-      if (thumbnail.length !== bytes) {
-        return;
-      }
+      return thumbnail.length === headerSize + width * height * 4 ? writeHeader(thumbnail, width, height) : undefined;
     }
 
-    const bitmap = Buffer.isBuffer(thumbnail) ? thumbnail : thumbnail.toBitmap({
+    const bitmap = thumbnail.toBitmap({
       scaleFactor
     });
 

@@ -1,3 +1,6 @@
+/**
+ * 用已知像素的模拟长图验证接缝、回滚与跨格式取屏。
+ */
 import sharp from "sharp";
 
 import assert from "node:assert/strict";
@@ -143,6 +146,11 @@ async function flicker(image, row) {
   ]).png().toBuffer();
 }
 
+/**
+ * 使用 Electron 续帧接口提供的 BGRA 像素，模拟高分屏位图。
+ * @param png 选定的屏幕原图。
+ * @returns 供拼接器读取的 BMP 数据。
+ */
 async function bitmap(png) {
   const pixels = await sharp(png).ensureAlpha().raw().toBuffer();
 
@@ -153,7 +161,11 @@ async function bitmap(png) {
     pixels[i + 2] = red;
   }
 
-  return overlayBitmap(pixels, {
+  return overlayBitmap({
+    toBitmap: () => {
+      return pixels;
+    }
+  }, {
     size: {
       width: 80,
       height: 140

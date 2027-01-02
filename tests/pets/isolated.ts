@@ -22,6 +22,7 @@ import {
 } from "node:path";
 
 import bundle from "./bundle.ts";
+import checkCatLayers from "./checkCatLayers.ts";
 
 const [
   mode,
@@ -38,17 +39,19 @@ const root = mkdtempSync(join(tmpdir(), "pets-isolated-"));
 
 const pets = join(root, "src/modules/pets");
 
+const layers = join(root, "cat-layers");
+
 /**
  * 从模块外启动子进程，避免继承额外的猫咪分件导出路径。
  * @param args 传给 Node 的入口及参数。
  * @returns {void} 无返回值。
  */
 function run(...args: string[]): void {
-  const env = {
-    ...process.env
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    CAT_LAYER_DIR: layers
   };
 
-  delete env.CAT_LAYER_DIR;
   delete env.NODE_PATH;
   execFileSync(process.execPath, args, {
     cwd: root,
@@ -58,12 +61,12 @@ function run(...args: string[]): void {
 }
 
 /**
- * 从目录实际内容枚举每龄图集、分件、蒙版、展示图和头像。
+ * 从目录实际内容枚举每龄图集、展示图和头像。猫咪分件在临时目录单独校验。
  * @param cwd 原模块或隔离副本目录。
  * @returns 各文件的相对路径。
  */
 function artwork(cwd: string): string[] {
-  return globSync("model/*/assets/*/{atlas/*,layers/*,masks/*,original/{art,avatar}.webp}", {
+  return globSync("model/*/assets/*/{atlas/*,original/{art,avatar}.webp}", {
     cwd
   });
 }
@@ -82,11 +85,16 @@ function rebuild(): void {
   cpSync(source, pets, {
     recursive: true,
     filter: file => {
-      return !generated.has(relative(source, file));
+      const path = relative(source, file);
+
+      return !generated.has(path) && !(/^model\/cat\/assets\/[^/]+\/(?:layers|masks)$/u).test(path.replaceAll("\\", "/"));
     }
   });
   assert.equal(artwork(pets).length, expected.length - generated.size, "隔离目录中混入了已生成的素材");
   run(join(pets, "scripts/generate.ts"));
+  assert.deepEqual(globSync("model/cat/assets/*/{layers,masks}", {
+    cwd: pets
+  }), [], "猫咪分件不应写回模型目录");
 
   const actual = artwork(pets);
 
@@ -150,6 +158,7 @@ function typecheck(): void {
 try {
   symlinkSync(resolve("node_modules"), join(root, "node_modules"), process.platform === "win32" ? "junction" : "dir");
   rebuild();
+  await checkCatLayers(layers);
   typecheck();
   await bundle(root, pets);
 

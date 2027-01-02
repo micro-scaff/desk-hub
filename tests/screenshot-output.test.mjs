@@ -1,3 +1,6 @@
+/**
+ * 验证截图历史、保存目录、文件命名和设置的读写边界。
+ */
 import sharp from "sharp";
 
 import assert from "node:assert/strict";
@@ -6,7 +9,6 @@ import {
   syncBuiltinESMExports
 } from "node:module";
 import {
-  mkdir,
   mkdtemp,
   rm,
   writeFile,
@@ -26,7 +28,6 @@ import test from "node:test";
 
 import History from "@/modules/screenshot/main/output/History";
 import saveUnique from "@/modules/screenshot/main/output/saveUnique";
-import cleanupLegacyOutbox from "@/modules/screenshot/main/output/cleanupLegacyOutbox";
 import config from "@/modules/screenshot/main/output/config";
 import pngSize from "@/modules/screenshot/main/output/pngSize";
 
@@ -237,49 +238,6 @@ test("本地时间命名，同秒并发保存跨年顺延，已保存的文件�
   ]));
   assert.deepEqual(await readFile(first), png);
   await assert.rejects(saveUnique(join(dir, "missing"), png));
-});
-
-const legacyName = "DeskHub-88ba2d8a-b66b-4d02-b6b0-78a20426bc45.png";
-
-test("升级时只清理旧版临时目录中符合专属命名的 PNG", async t => {
-  const dir = await temp(t);
-
-  const outbox = join(dir, "outbox");
-
-  cleanupLegacyOutbox(dir);
-  await mkdir(outbox);
-  await writeFile(join(outbox, legacyName), png);
-  await writeFile(join(outbox, "DeskHub-notes.png"), png);
-  cleanupLegacyOutbox(dir);
-  assert.deepEqual(await readdir(outbox), [
-    "DeskHub-notes.png"
-  ]);
-});
-
-test("清理旧版临时图片跳过符号链接，不跟随重定向的目录", {
-  skip: process.platform === "win32"
-}, async t => {
-  const dir = await temp(t);
-
-  const outbox = join(dir, "outbox");
-
-  const other = join(dir, "other");
-
-  await mkdir(other);
-  const file = join(other, legacyName);
-
-  await writeFile(file, png);
-  await symlink(other, outbox, "dir");
-  cleanupLegacyOutbox(dir);
-  assert.deepEqual(await readFile(file), png);
-
-  await rm(outbox);
-  await mkdir(outbox);
-  const link = join(outbox, legacyName);
-
-  await symlink(file, link);
-  cleanupLegacyOutbox(dir);
-  assert.deepEqual(await readFile(link), png);
 });
 
 test("截图设置写入失败时不更新内存或旧配置，重试不覆盖同名临时文件", async t => {

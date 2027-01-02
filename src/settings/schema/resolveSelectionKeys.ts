@@ -1,5 +1,5 @@
 /**
- * 恢复截图选区的快捷键，兼容旧存档与跨平台导入。
+ * 恢复截图选区的快捷键，处理本机按键冲突和跨平台导入。
  */
 import normalizeOverlayShortcut from "./normalizeOverlayShortcut";
 import selectionDefaults from "./selectionDefaults";
@@ -15,7 +15,7 @@ const actions = Object.keys(selectionDefaults) as (keyof TKeys)[];
 
 /**
  * 优先保留有效的自定义按键，再对缺失或冲突的项逐一尝试本机值、默认值和备用键。
- * @param input 存档中的五个按键，旧版存档可省略此项。
+ * @param input 存档中的五个按键，缺失时返回修复值并标记无效。
  * @param mac 是否按 macOS 的按键规则校验。
  * @param reserved 已经用于唤起和刷新的按键。
  * @param local 跨平台导入时的本机按键，默认使用出厂值。
@@ -48,7 +48,7 @@ export default function resolveSelectionKeys(input: unknown, mac: boolean, reser
 
     let value = used.has(local[action]) ? standard : local[action];
 
-    // 旧全局截图键可能已占用 Esc 或方向键。最多六个其他动作，不会用尽备用键。
+    // 全局截图键可能已占用 Esc 或方向键。最多六个其他动作，不会用尽备用键。
     for (let index = 6; used.has(value); index++) {
       value = `F${index}`;
     }
@@ -59,6 +59,6 @@ export default function resolveSelectionKeys(input: unknown, mac: boolean, reser
 
   return {
     keys,
-    valid: input === undefined || missing.length === 0
+    valid: missing.length === 0
   };
 }

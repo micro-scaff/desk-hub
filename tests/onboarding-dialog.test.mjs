@@ -1,4 +1,11 @@
+/**
+ * 验证引导键盘操作、双语文案及打包使用的本地插图资源。
+ */
 import assert from "node:assert/strict";
+import {
+  readFileSync,
+  statSync
+} from "node:fs";
 import test from "node:test";
 
 import {
@@ -115,17 +122,45 @@ test("Tab 与 Shift+Tab 只在引导内循环，长内容支持键盘滚动", t 
   ]);
 });
 
-test("欢迎、当前更新与兜底更新的所有步骤都配有中英文标题和说明", () => {
+test("首次引导和通用升级步骤与中英文标题及说明一一对应", () => {
   const steps = [
-    ...guideSteps("welcome", "1.2.0"),
-    ...guideSteps("update", "1.2.0"),
-    ...guideSteps("update", "9.9.9")
+    ...guideSteps("welcome"),
+    ...guideSteps("update")
   ];
 
-  for (const id of steps) {
-    for (const language of Object.values(resources)) {
-      assert.ok(language.onboarding[`${id}Title`]);
-      assert.ok(language.onboarding[`${id}Body`]);
+  for (const language of Object.values(resources)) {
+    const keys = Object.keys(language.onboarding).filter(key => {
+      return key.endsWith("Title") || key.endsWith("Body");
+    });
+
+    assert.equal(keys.length, steps.length * 2);
+
+    for (const step of steps) {
+      assert.ok(language.onboarding[`${step}Title`]);
+      assert.ok(language.onboarding[`${step}Body`]);
     }
   }
+});
+
+test("首次引导庭院插图只引用随源码分发的双宠原画和庭院背景", () => {
+  const css = new URL("../src/app/onboarding/illustrations/Illustration.module.css", import.meta.url);
+
+  const source = readFileSync(css, "utf8");
+
+  const assets = new Set();
+
+  for (const match of source.matchAll(/url\(\s*["']?([^"')\s]+)["']?\s*\)/gu)) {
+    const file = new URL(match[1], css);
+
+    assert.ok(statSync(file).isFile(), file.href);
+    assets.add(file.href);
+  }
+
+  const pets = new URL("../src/modules/pets/", import.meta.url);
+
+  assert.deepEqual(assets, new Set([
+    new URL("model/cat/assets/junior/original/art.webp", pets).href,
+    new URL("model/dog/assets/junior/original/art.webp", pets).href,
+    new URL("assets/garden/garden.webp", pets).href
+  ]));
 });

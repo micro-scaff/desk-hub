@@ -1,3 +1,6 @@
+/**
+ * 使用临时资源验证本地字幕程序和模型的探测顺序。
+ */
 import assert from "node:assert/strict";
 import {
   mkdir,
@@ -12,7 +15,7 @@ import checkEngine from "@/modules/screen-recorder/services/checkEngine";
 import localEngine from "@/modules/screen-recorder/main/media/localEngine";
 import scratch from "@/modules/screen-recorder/main/media/scratch";
 
-test("本机字幕自动复用已有配置，路径失效时回退到安装包，忽略空文件和目录", async t => {
+test("本机字幕优先采用显式环境路径和已下载模型，忽略空文件和目录并保留安装包回退", async t => {
   const prior = {
     ...process.env
   };
@@ -49,9 +52,9 @@ test("本机字幕自动复用已有配置，路径失效时回退到安装包�
 
     const local = join(root, "ggml-base.bin");
 
-    const saved = {
+    const override = {
       cli: process.execPath,
-      model: join(root, "prior.bin")
+      model: join(root, "custom.bin")
     };
 
     await mkdir(resources, {
@@ -64,18 +67,29 @@ test("本机字幕自动复用已有配置，路径失效时回退到安装包�
     await writeFile(local, "");
     process.env.DESKHUB_WHISPER = root;
     process.env.DESKHUB_WHISPER_MODEL = root;
-    assert.deepEqual(localEngine(root, {}), app);
-    assert.deepEqual(localEngine(root, {
-      cli: "whisper-cli",
-      model: saved.model
-    }), app);
+    assert.deepEqual(localEngine(root), app);
 
     await writeFile(local, "downloaded");
-    assert.equal(localEngine(root, {}).model, local);
-    await writeFile(saved.model, "existing");
-    assert.deepEqual(localEngine(root, saved), saved);
-    process.env.DESKHUB_WHISPER_MODEL = saved.model;
-    assert.equal(localEngine(root, {}).model, saved.model);
+    assert.equal(localEngine(root).model, local);
+    await writeFile(override.model, "existing");
+    process.env.DESKHUB_WHISPER = override.cli;
+    process.env.DESKHUB_WHISPER_MODEL = override.model;
+    assert.deepEqual(localEngine(root), override);
+
+    delete process.resourcesPath;
+    delete process.env.DESKHUB_WHISPER_MODEL;
+    t.mock.method(process, "cwd", () => {
+      return root;
+    });
+    const cache = join(root, ".cache", "recorder");
+
+    const cached = join(cache, "ggml-base.bin");
+
+    await mkdir(cache, {
+      recursive: true
+    });
+    await writeFile(cached, "cached");
+    assert.equal(localEngine(join(root, "profile")).model, cached);
   });
 });
 

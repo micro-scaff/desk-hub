@@ -44,7 +44,7 @@ async function macScreens(binding: TMacCapture, signal: AbortSignal, exclude: Br
   preparations.delete(signal);
 
   if (process.platform !== "darwin" || needsPermission()) {
-    binding.invalidateDisplays?.();
+    binding.invalidateDisplays();
 
     return;
   }
@@ -65,7 +65,7 @@ async function macScreens(binding: TMacCapture, signal: AbortSignal, exclude: Br
     });
 
     if (displays.length === 0) {
-      binding.invalidateDisplays?.();
+      binding.invalidateDisplays();
 
       return;
     }
@@ -89,7 +89,7 @@ async function macScreens(binding: TMacCapture, signal: AbortSignal, exclude: Br
     signal.throwIfAborted();
 
     if (!frames || frames.length !== targets.length || needsPermission()) {
-      binding.invalidateDisplays?.();
+      binding.invalidateDisplays();
 
       return;
     }
@@ -113,7 +113,7 @@ async function macScreens(binding: TMacCapture, signal: AbortSignal, exclude: Br
 
     // 取消后迟到的结果不能使下一轮取屏失效，也不能再次取屏。
     signal.throwIfAborted();
-    binding.invalidateDisplays?.();
+    binding.invalidateDisplays();
   }
 }
 
@@ -124,13 +124,13 @@ async function macScreens(binding: TMacCapture, signal: AbortSignal, exclude: Br
  * @returns {void} 无返回值。
  */
 macScreens.prepareDisplays = (binding: TMacCapture, signal: AbortSignal): void => {
-  if (process.platform !== "darwin" || signal.aborted || !binding.prepareDisplays || preparations.has(signal)) {
+  if (process.platform !== "darwin" || signal.aborted || preparations.has(signal)) {
     return;
   }
 
   try {
     if (needsPermission()) {
-      binding.invalidateDisplays?.();
+      binding.invalidateDisplays();
 
       return;
     }
@@ -142,7 +142,7 @@ macScreens.prepareDisplays = (binding: TMacCapture, signal: AbortSignal): void =
     }
   } catch {
 
-    // 可选的预枚举失败不影响隐藏结束后的正常取屏。
+    // 预枚举失败不影响隐藏结束后的正常取屏。
   }
 };
 

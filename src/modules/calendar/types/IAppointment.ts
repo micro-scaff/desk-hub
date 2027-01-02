@@ -7,7 +7,7 @@ interface IAppointment {
   title: string;
 
   /**
-   * 包含图片相对路径的 Markdown 原文。旧记录可省略该字段，空字符串表示已清空。
+   * 包含图片相对路径的 Markdown 原文。未填写正文时可省略该字段，空字符串表示已清空。
    */
   subtitle?: string;
 

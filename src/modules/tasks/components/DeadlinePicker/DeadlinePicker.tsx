@@ -34,7 +34,11 @@ interface IPickerProps {
   change: (due: string, focus: boolean) => void;
 }
 
-// 旧存档也可能包含日期或带时区的 ISO 字符串，先转为本地年月日和时分。
+/**
+ * 将已保存的截止时刻换算为本地时间，未设置时预填一小时后。
+ * @param value 截止时间，可含时区偏移。
+ * @returns 用于编辑的本地日期和时分。
+ */
 function initialDeadline(value: string): string {
   const date = new Date(value);
 
