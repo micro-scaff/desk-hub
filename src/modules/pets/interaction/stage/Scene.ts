@@ -76,10 +76,11 @@ export default class Scene extends Timeline implements IStage {
    * @param from 起点。
    * @param to 终点。
    * @param color 颜色。
-   * @param size 尺寸。
+   * @param size 图案宽度，单位像素。
+   * @param via 可选的等时间隔途经点。
    * @returns {void} 无返回值。
    */
-  prop: IStage["prop"] = (icon, at, duration, from, to, color, size) => {
+  prop: IStage["prop"] = (icon, at, duration, from, to, color, size, via) => {
     this.keep(at + duration);
     this.after(at, () => {
       const key = ++this.serial;
@@ -89,6 +90,7 @@ export default class Scene extends Timeline implements IStage {
         icon,
         from,
         to,
+        via,
         size,
         color,
         duration,

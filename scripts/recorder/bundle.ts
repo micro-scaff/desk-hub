@@ -1,3 +1,4 @@
+/** 准备并校验安装包中的录屏引擎、字幕资源和许可文件。 */
 import {
   execFileSync
 } from "node:child_process";
@@ -27,6 +28,7 @@ import {
 import {
   checkExecutable
 } from "../check-win.ts";
+import cleanupBuildTemp from "../cleanup-build-temp.ts";
 import transfer from "../office/transfer.ts";
 import bundleCaptions from "./bundle-captions.ts";
 
@@ -79,6 +81,14 @@ async function archive(name: string, url: string): Promise<string> {
   }
 }
 
+/**
+ * 从已校验的发行包中提取录屏引擎，并写入对应的许可证和来源信息。
+ * @param target 录屏资源输出目录。
+ * @param key 目标平台与架构组成的资源标识。
+ * @param binary 目标平台的 FFmpeg 可执行文件名。
+ * @param legacy 是否使用兼容 Win7 或 32 位系统的发行包。
+ * @returns {Promise<void>} 引擎和说明文件复制完成后结束。
+ */
 async function install(target: string, key: string, binary: string, legacy: boolean): Promise<void> {
   const version = legacy ? "4.1.0" : "9.0.2";
 
@@ -124,10 +134,7 @@ async function install(target: string, key: string, binary: string, legacy: bool
       ""
     ].join("\n"));
   } finally {
-    rmSync(temp, {
-      recursive: true,
-      force: true
-    });
+    cleanupBuildTemp(temp);
   }
 }
 

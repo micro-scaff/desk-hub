@@ -77,6 +77,15 @@ const recorder: IControl & IMedia = {
   sources: (...args) => {
     return ipcRenderer.invoke("recorder:sources", ...args);
   },
+
+  /**
+   * 查询录屏权限，只在用户点击设置入口时请求打开系统设置。
+   * @param openSettings 是否打开 macOS 屏幕录制设置。
+   * @returns 当前应用是否已获录屏权限。
+   */
+  screenAccess(openSettings) {
+    return ipcRenderer.invoke("recorder:screenAccess", openSettings);
+  },
   select: (...args) => {
     return ipcRenderer.invoke("recorder:select", ...args);
   },

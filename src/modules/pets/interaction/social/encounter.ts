@@ -76,12 +76,19 @@ export default function encounter(a: Performer, b: Performer, story: "share" | "
       break;
     }
     default: {
-      a.act(650, "idle", "nod");
+      a.emote(Heart, "#fa6388", 780);
+      a.act(650, "idle", "nod", {
+        gesture: "reach"
+      });
       b.act(480, "idle", "peek");
-      b.act(650, "idle", "nod");
-      a.act(480, "idle", "peek");
       b.emote(Sparkles, "#f4b64e");
-      a.act(980, "pet", "sway");
+      b.act(650, "idle", "nod", {
+        gesture: "reach"
+      });
+      a.act(480, "idle", "peek");
+      a.act(980, "pet", "sway", {
+        gesture: "wink"
+      });
       b.act(980, "pet", "sway");
 
       break;

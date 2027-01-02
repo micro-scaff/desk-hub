@@ -1,8 +1,11 @@
-// 异步读取当前桌面的窗口层级。系统字典仅在工作线程内使用，不传出窗口名称等信息。
+/**
+ * 提供桌面窗口层级快照及独立的录屏选窗接口。普通快照仍只返回编号与边界。
+ */
 #define NAPI_VERSION 8
 #include <node_api.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <Foundation/Foundation.h>
+#import "macShareable.h"
 
 typedef struct {
     napi_deferred deferred;
@@ -65,9 +68,17 @@ static napi_value snapshot(napi_env env, napi_callback_info info) {
     return promise;
 }
 
+/**
+ * 保留可调用的快照入口，仅在显式调用附加方法时枚举可分享窗口。
+ * @returns 带有 shareableWindows 方法的快照函数。
+ */
 NAPI_MODULE_INIT() {
     (void)exports;
     napi_value result;
     if (napi_create_function(env, "snapshot", NAPI_AUTO_LENGTH, snapshot, NULL, &result)) return NULL;
+    napi_property_descriptor api = {
+        "shareableWindows", NULL, shareableWindows, NULL, NULL, NULL, napi_default, NULL
+    };
+    if (napi_define_properties(env, result, 1, &api)) return NULL;
     return result;
 }

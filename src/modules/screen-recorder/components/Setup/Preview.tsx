@@ -8,7 +8,6 @@ import {
 
 import {
   Check,
-  MonitorPlay,
   Shield,
   Undo2
 } from "lucide-react";
@@ -21,6 +20,7 @@ import type {
 } from "../../types";
 import message from "../../utils/message";
 import Source from "./Source";
+import EmptyPreview from "./EmptyPreview";
 import AudioStage from "./AudioStage";
 import SourceFrame from "./SourceFrame";
 import styles from "./preview.module.css";
@@ -29,6 +29,7 @@ interface IProps extends ISetup {
   source?: ISource;
   editor: IMaskEditor;
   sources: ISource[];
+  needsAccess: boolean;
   reload: () => Promise<void>;
   stream?: MediaStream;
   status?: IStatus;
@@ -90,18 +91,15 @@ export default function Preview(props: IProps): React.JSX.Element {
             muted={muted} />
         )}
 
-        {!audio && !source && (
-          <div className={styles.empty}>
-            <MonitorPlay
-              size={40}
-              strokeWidth={1.5}
-              aria-hidden />
-
-            {message("emptyPreview")}
-          </div>
+        {!audio && !stream && !source?.image && (
+          <EmptyPreview
+            needsAccess={props.needsAccess}
+            selected={Boolean(source)}
+            reload={props.reload}
+            warn={props.warn} />
         )}
 
-        {!audio && source && (stream ? (
+        {!audio && source && (stream || source.image) && (stream ? (
           <video
             ref={videoRef}
             autoPlay
@@ -143,7 +141,7 @@ export default function Preview(props: IProps): React.JSX.Element {
               </span>
             )}
 
-            {!audio && source && (v.mode !== "region" || v.region) && (
+            {!audio && source?.image && (v.mode !== "region" || v.region) && (
               <>
                 {v.masks.length > 0 && (
                   <button

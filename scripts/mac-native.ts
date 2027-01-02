@@ -31,6 +31,11 @@ export default function macNative(): Plugin {
     configResolved(config) {
       enabled = process.platform === "darwin" && config.mode !== "win7";
     },
+
+    /**
+     * 监听原生源文件及其头文件，变更后重新编译对应的桌面扩展。
+     * @returns {void} 无返回值。
+     */
     buildStart() {
       if (!enabled) {
         return;
@@ -43,6 +48,7 @@ export default function macNative(): Plugin {
 
       for (const file of [
         "src/platform/shortcuts/mac-fn-timing.h",
+        "src/platform/screens/macShareable.h",
         "src/modules/screenshot/main/screens/macFrames.h",
         "src/modules/screenshot/main/screens/macDisplays.h"
       ]) {
@@ -53,6 +59,12 @@ export default function macNative(): Plugin {
       // eslint-disable-next-line unicorn/no-this-outside-of-class -- 窗口枚举与原生取屏独立加载。
       this.addWatchFile(windows);
     },
+
+    /**
+     * 将本地扩展写入主进程构建目录，弱链接可选的屏幕采集能力。
+     * @param output 当前构建的输出配置。
+     * @returns {void} 无返回值。
+     */
     writeBundle(output) {
       if (!enabled || !output.dir) {
         return;
@@ -106,8 +118,11 @@ export default function macNative(): Plugin {
       execFileSync("xcrun", [
         ...options,
         "-fobjc-arc",
+        "-fblocks",
         "-framework",
         "Foundation",
+        "-weak_framework",
+        "ScreenCaptureKit",
         "-framework",
         "CoreGraphics",
         windows,

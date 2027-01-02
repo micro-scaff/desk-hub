@@ -28,10 +28,11 @@ interface IStage {
    * @param from 起点。
    * @param to 终点。
    * @param color 主题色。
-   * @param size 直径像素。
+   * @param size 图案宽度，单位像素。
+   * @param via 可选的等时间隔途经点，重复同一点可以停留。
    * @returns {void} 无返回值。
    */
-  prop: (icon: LucideIcon, at: number, duration: number, from: IPoint, to: IPoint, color: string, size: number) => void;
+  prop: (icon: LucideIcon | "winged-heart", at: number, duration: number, from: IPoint, to: IPoint, color: string, size: number, via?: IPoint[]) => void;
 }
 
 export type { IStage as default };

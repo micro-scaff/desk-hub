@@ -61,8 +61,11 @@ export default function action(p: Record<string, number>, stage: number, surface
   if (surface.action === "Run") {
     const up = (young ? 13 : 16) * stroke;
 
+    // 幼鸟的翼尖在上拍时伸出静态轮廓，预留两侧和头顶的振翅空间。
+    const size = young ? .95 : 1;
+
     return {
-      body: Array.of(1.6 * sweep, .82 * p.ParamJump, .53 * (p.ParamPitch - 22), 1 - .02 * stroke, 1 + .021 * sweep),
+      body: Array.of(1.6 * sweep, .82 * p.ParamJump, .53 * (p.ParamPitch - 22), size - .02 * stroke, size + .021 * sweep),
       bones: [
         Array.of(.48, .55, .24, .31, .214, -2.4 * sweep, -.51 * up, 13 * stroke, 2 * sweep),
         Array.of(.32, .42, .061, .096, .24, -4.1 * sweep, -up, 16 * stroke - 6 * sweep, 2.5 * fan),

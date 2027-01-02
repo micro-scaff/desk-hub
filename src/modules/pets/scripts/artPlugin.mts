@@ -71,7 +71,7 @@ export default function artPlugin(prepare = generate): Plugin {
 
       const source = file.slice(root.length + 1);
 
-      const changed = (/^([a-z-]+)\/(?:art\/(?:(?:actions|roll)\.png|layers\.svg|(?:landmarks|props|materials|rollCuts)\.json)|assets\/[a-z]+\/original\/source\.png|motion\/illustrate\.ts|stages\.ts|definition\.ts)$/u).exec(source);
+      const changed = (/^([a-z-]+)\/(?:art\/(?:(?:actions|locomotion|roll)\.png|layers\.svg|(?:landmarks|props|materials|rollCuts)\.json)|assets\/[a-z]+\/original\/source\.png|motion\/illustrate\.ts|stages\.ts|definition\.ts)$/u).exec(source);
 
       if (changed) {
         prepare(changed[1]);

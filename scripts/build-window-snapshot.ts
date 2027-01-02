@@ -1,3 +1,4 @@
+/** 为普通 Windows 和 Win7 构建对应架构的窗口枚举助手。 */
 import {
   execFileSync
 } from "node:child_process";
@@ -19,6 +20,7 @@ import {
 import {
   checkExecutable
 } from "./check-win.ts";
+import cleanupBuildTemp from "./cleanup-build-temp.ts";
 
 type TArchitecture = "ia32" | "x64";
 
@@ -160,10 +162,7 @@ function buildWindowSnapshot(arch: string, directory: string): void {
     checkExecutable(file, arch, true);
     copyFileSync(file, output);
   } finally {
-    rmSync(cwd, {
-      recursive: true,
-      force: true
-    });
+    cleanupBuildTemp(cwd);
   }
 }
 

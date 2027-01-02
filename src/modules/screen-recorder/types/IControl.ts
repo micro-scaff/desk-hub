@@ -1,6 +1,7 @@
 /**
  * 声明主窗口、录制控制条和标注浮层的通信接口。
  */
+/** 录制工作区和悬浮窗口共用的控制接口。 */
 import type ISource from "./ISource";
 import type IBox from "./IBox";
 import type IMark from "./IMark";
@@ -14,6 +15,7 @@ import type TAction from "./TAction";
 interface IControl {
   probe: (token: string, start: boolean) => Promise<void>;
   sources: (windows: boolean) => Promise<ISource[]>;
+  screenAccess: (openSettings: boolean) => Promise<boolean>;
   select: (sourceId: string) => Promise<void>;
   prepare: (settings: {
     sourceId: string;

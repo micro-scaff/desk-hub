@@ -58,6 +58,11 @@ export default function useSetup(warn:ISetup["warn"]):ISettingsState {
     setSources
   ] = useState<ISource[]>([]);
 
+  const [
+    needsAccess,
+    setNeedsAccess
+  ] = useState(false);
+
   const requestRef = useRef(0);
 
   const previousRef = useRef(options);
@@ -89,12 +94,26 @@ export default function useSetup(warn:ISetup["warn"]):ISettingsState {
   const refresh = useCallback(async (windows:boolean, initial = false):Promise<void> => {
     const id = ++requestRef.current;
 
-    const list = await api.sources(windows);
+    let list: ISource[];
 
-    if(id !== requestRef.current) {
+    let denied: boolean;
+
+    try {
+      list = await api.sources(windows);
+      denied = windows && list.length === 0 && !await api.screenAccess(false);
+    } catch (error) {
+      if (id === requestRef.current) {
+        warn(error);
+      }
+
       return;
     }
 
+    if (id !== requestRef.current) {
+      return;
+    }
+
+    setNeedsAccess(denied);
     setSources(list);
     setOptions(old => {
       if(list.some(s => {
@@ -108,7 +127,7 @@ export default function useSetup(warn:ISetup["warn"]):ISettingsState {
       });
     });
 
-    if(list.length === 0) {
+    if (!denied && list.length === 0) {
       warn(message("unknown"));
     }
   }, [
@@ -133,6 +152,8 @@ export default function useSetup(warn:ISetup["warn"]):ISettingsState {
   function change(patch: Partial<typeof value>): void {
     if (patch.mode !== undefined && (patch.mode === "window") !== windows) {
       requestRef.current++;
+      setNeedsAccess(false);
+      warn("");
       setSources([]);
     }
 
@@ -156,6 +177,7 @@ export default function useSetup(warn:ISetup["warn"]):ISettingsState {
     change,
     source,
     sources,
+    needsAccess,
     refresh,
     preset
   };

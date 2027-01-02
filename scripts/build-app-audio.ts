@@ -1,3 +1,4 @@
+/** 编译并校验 Windows 指定应用音频采集助手。 */
 import {
   execFileSync
 } from "node:child_process";
@@ -19,6 +20,7 @@ import {
 import {
   checkExecutable
 } from "./check-win.ts";
+import cleanupBuildTemp from "./cleanup-build-temp.ts";
 
 function toolchain(): string | undefined {
   const root = process.env["ProgramFiles(x86)"] ?? process.env.ProgramFiles;
@@ -101,10 +103,7 @@ function buildAppAudio(arch: string, directory: string): void {
     checkExecutable(file, arch);
     copyFileSync(file, output);
   } finally {
-    rmSync(cwd, {
-      recursive: true,
-      force: true
-    });
+    cleanupBuildTemp(cwd);
   }
 }
 

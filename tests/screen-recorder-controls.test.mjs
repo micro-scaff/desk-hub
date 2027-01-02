@@ -1,5 +1,5 @@
 /**
- * 在不提供系统快捷键接口的环境中验证录屏控制条及主窗恢复入口。
+ * 在不提供系统快捷键接口的环境中验证录屏控制条及不同录制模式下的主窗可见性。
  */
 import assert from "node:assert/strict";
 import {
@@ -12,6 +12,8 @@ import test from "node:test";
 import {
   setImmediate
 } from "node:timers/promises";
+
+import prepareCapture from "@/modules/screen-recorder/services/prepareCapture";
 
 // 只模拟创建悬浮窗口需要的 Electron 能力，避免测试碰到系统桌面。
 const electron = `data:text/javascript,${encodeURIComponent(`
@@ -112,6 +114,16 @@ function recorder(t) {
     return false;
   };
 
+  powerSaveBlocker.start = t.mock.fn(() => {
+    return 0;
+  });
+
+  powerSaveBlocker.isStarted = () => {
+    return true;
+  };
+
+  powerSaveBlocker.stop = t.mock.fn();
+
   const loadWindow = t.mock.fn();
 
   const restore = t.mock.fn();
@@ -168,6 +180,60 @@ test("录屏框选只响应当前文档的一次请求，重复点击和上一�
   assert.equal(main.show.mock.callCount(), 1);
 });
 
+test("仅录音保持主窗状态，录制画面才隐藏主窗并等待切换，结束后恢复", async t => {
+  const {
+    main, handlers
+  } = recorder(t);
+
+  main.webContents.send = t.mock.fn();
+  main.webContents.isDestroyed = main.isDestroyed;
+
+  main.isVisible = () => {
+    return false;
+  };
+
+  const wait = t.mock.fn(done => {
+    done();
+  });
+
+  const release = handlers.get("recorder:release");
+
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: {
+      deskHub: {
+        recorder: {
+          prepare: handlers.get("recorder:prepare").bind(undefined, {})
+        }
+      },
+      setTimeout: wait
+    }
+  });
+  t.after(() => {
+    delete globalThis.window;
+  });
+
+  await prepareCapture({
+    mode: "audio",
+    hideBar: true
+  });
+  release();
+  assert.equal(main.hide.mock.callCount(), 0);
+  assert.equal(main.show.mock.callCount(), 0);
+  assert.equal(wait.mock.callCount(), 0);
+  assert.equal(powerSaveBlocker.stop.mock.callCount(), 1);
+
+  await prepareCapture({
+    mode: "screen",
+    hideBar: true
+  });
+  assert.equal(main.hide.mock.callCount(), 1);
+  assert.equal(main.show.mock.callCount(), 0);
+  assert.equal(wait.mock.callCount(), 1);
+  release();
+  assert.equal(main.show.mock.callCount(), 1);
+});
+
 test("阻止系统休眠失败时恢复临时隐藏的窗口，下一次录制可以立即开始", t => {
   const {
     handlers, restore
@@ -181,24 +247,15 @@ test("阻止系统休眠失败时恢复临时隐藏的窗口，下一次录制�
     hideBar: true
   };
 
-  powerSaveBlocker.start = () => {
+  powerSaveBlocker.start.mock.mockImplementationOnce(() => {
     throw new Error("系统拒绝");
-  };
+  });
 
   assert.throws(() => {
     prepare({}, options);
   }, /系统拒绝/u);
   assert.equal(restore.mock.callCount(), 1);
 
-  powerSaveBlocker.start = () => {
-    return 0;
-  };
-
-  powerSaveBlocker.isStarted = () => {
-    return true;
-  };
-
-  powerSaveBlocker.stop = t.mock.fn();
   prepare({}, options);
   handlers.get("recorder:release")();
   assert.equal(restore.mock.callCount(), 2);

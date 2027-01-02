@@ -1,9 +1,10 @@
+/** 截图前提示用户检查屏幕录制权限。 */
 import {
-  dialog,
-  shell
+  dialog
 } from "electron";
 
 import t from "@/i18";
+import openScreenSettings from "@/platform/screens/openScreenSettings";
 
 /**
  * 提示用户授予录屏权限，确认后打开 macOS 屏幕录制设置。
@@ -23,6 +24,6 @@ export default async function requestPermission(): Promise<void> {
   });
 
   if (result.response === 0) {
-    await shell.openExternal("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture");
+    await openScreenSettings();
   }
 }

@@ -1,3 +1,4 @@
+/** 按目标架构准备独立的应用目录并生成 Windows 安装包。 */
 import * as builder from "electron-builder";
 
 import {
@@ -7,7 +8,6 @@ import {
   copyFileSync,
   cpSync,
   mkdtempSync,
-  rmSync,
   writeFileSync
 } from "node:fs";
 import {
@@ -20,6 +20,7 @@ import {
 import pkg from "../package.json" with { type: "json" };
 import buildAppAudio from "./build-app-audio.ts";
 import buildWindowSnapshot from "./build-window-snapshot.ts";
+import cleanupBuildTemp from "./cleanup-build-temp.ts";
 import prepareWin7Sharp from "./prepare-win7-sharp.ts";
 import win7Runtime from "./win7/package.json" with { type: "json" };
 
@@ -183,10 +184,7 @@ if (import.meta.main) {
     });
     await builder.build(options);
   } finally {
-    rmSync(app, {
-      recursive: true,
-      force: true
-    });
+    cleanupBuildTemp(app);
   }
 }
 

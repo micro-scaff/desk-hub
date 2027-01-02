@@ -154,17 +154,20 @@ export default function projectSkin(model: IModel, atlas: unknown, stage: 0 | 1 
 
       const point = joints[bone];
 
-      const density = bone === "body" || bone === "head" ? 12 : 7;
+      let density = bone === "body" || bone === "head" ? 12 : 7;
 
-      const cols = Math.max(3, Math.ceil(box[2] / density));
+      // 短腿随体型缩小时也要给足端保留足够的采样点，避免承重时脚掌滑动。
+      if ((/^(?:Foot|[FH][LR])/u).test(bone)) {
+        const limb = skin.bones[bone];
 
-      const rows = Math.max(3, Math.ceil(box[3] / density));
+        density = Math.min(7, Math.max(3, Math.hypot(limb[2] - limb[0], limb[3] - limb[1]) / 6));
+      }
 
       const alpha = part.dye ? motion[`dye_${part.dye}`] ?? 0 : 1;
 
       result[id] = {
-        columns: cols,
-        rows,
+        columns: Math.max(3, Math.ceil(box[2] / density)),
+        rows: Math.max(3, Math.ceil(box[3] / density)),
         point,
         alpha: part.action ? 0 : alpha
       };

@@ -1,5 +1,5 @@
 /**
- * 装配录制会话和媒体服务，向画面合成端同步主窗口的实际可见性。
+ * 装配录制会话和媒体服务，仅在录制画面时隐藏主窗口并向合成端同步可见性。
  */
 import {
   app,
@@ -22,7 +22,7 @@ import monitor from "./monitor";
 import appAudio from "./appAudio";
 
 /**
- * 装配录屏来源、分轨存储和独立控制条，在会话结束时恢复工作区。
+ * 装配录屏来源、分轨存储和独立控制条，仅录音时保留用户对主窗口的显示选择。
  * @param main 主窗口。
  * @param host 窗口装配与跨工具临时隐藏接口。
  * @returns {void} 无返回值。
@@ -145,7 +145,10 @@ export default function registerRecorder(main:BrowserWindow, host:Parameters<typ
 
       if(blocker !== undefined && !main.isDestroyed()) {
         web.setBackgroundThrottling(true);
-        main.show();
+
+        if (!options.audioOnly) {
+          main.show();
+        }
       }
     };
 
@@ -153,9 +156,9 @@ export default function registerRecorder(main:BrowserWindow, host:Parameters<typ
       restore = options.hideExtras ? host.hideExtras() : undefined;
       blocker = powerSaveBlocker.start("prevent-display-sleep");
       web.setBackgroundThrottling(false);
-      main.hide();
 
       if (!options.audioOnly) {
+        main.hide();
         main.on("show", syncVisibility);
         main.on("hide", syncVisibility);
         main.on("minimize", syncVisibility);

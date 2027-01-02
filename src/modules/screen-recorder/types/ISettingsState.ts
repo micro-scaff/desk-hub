@@ -1,3 +1,4 @@
+/** 录制设置和本轮来源枚举状态。 */
 import type IConfig from "./IConfig";
 import type ISource from "./ISource";
 
@@ -9,6 +10,7 @@ interface ISettingsState {
   change: (options: Partial<IConfig>) => void;
   source?: ISource;
   sources: ISource[];
+  needsAccess: boolean;
   refresh: (windows: boolean) => Promise<void>;
   preset: (name: string) => void;
 }

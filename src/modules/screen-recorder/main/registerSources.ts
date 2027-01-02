@@ -1,5 +1,5 @@
+/** 管理录制来源的枚举、选择授权和实时画面边界。 */
 import {
-  desktopCapturer,
   screen
 } from "electron";
 import type {
@@ -8,6 +8,8 @@ import type {
   Rectangle
 } from "electron";
 
+import needsScreenPermission from "@/platform/screens/needsScreenPermission";
+import openScreenSettings from "@/platform/screens/openScreenSettings";
 import readWindowBounds from "@/platform/screens/readWindowBounds";
 
 import type {
@@ -15,6 +17,7 @@ import type {
   ISource
 } from "../types";
 import appAudioPath from "./appAudioPath";
+import listSources from "./listSources";
 import registerProbe from "./registerProbe";
 
 async function windowBox(id:string):Promise<Rectangle | undefined> {
@@ -77,25 +80,35 @@ clear: ()=>void;} {
     return Boolean(selected);
   });
 
-  web.ipc.handle("recorder:sources", async (_event, windows:boolean):Promise<ISource[]> => {
-    const request = ++serial;
+  web.ipc.handle("recorder:screenAccess", async (event, open: unknown): Promise<boolean> => {
+    if (event.senderFrame !== web.mainFrame) {
+      return false;
+    }
 
-    const list = await desktopCapturer.getSources({
-      types: [
-        windows ? "window" : "screen"
-      ],
-      thumbnailSize: {
-        width: 900,
-        height: 540
-      }
-    });
+    const granted = !needsScreenPermission();
 
-    if(request !== serial) {
+    if (!granted && open === true) {
+      await openScreenSettings();
+    }
+
+    return granted;
+  });
+  web.ipc.handle("recorder:sources", async (event, windows: boolean): Promise<ISource[]> => {
+    if (event.senderFrame !== web.mainFrame) {
       return [];
     }
 
-    choices = list.filter(source => {
-      return source.id !== main.getMediaSourceId();
+    const request = ++serial;
+
+    const list = await listSources(windows, main.getMediaSourceId());
+
+    if (request !== serial) {
+      return [];
+    }
+
+    choices = list;
+    selected = choices.find(source => {
+      return source.id === selected?.id;
     });
 
     const appSupported = windows && Boolean(appAudioPath());
@@ -104,13 +117,17 @@ clear: ()=>void;} {
       return {
         id: source.id,
         appSupported,
-        name: source.name,
+        name: source.name.trim() || source.id,
         displayId: source.display_id,
-        image: source.thumbnail.toDataURL()
+        image: source.thumbnail.isEmpty() ? "" : source.thumbnail.toDataURL()
       };
     });
   });
-  web.ipc.handle("recorder:select", (_event, id:string) => {
+  web.ipc.handle("recorder:select", (event, id: string) => {
+    if (event.senderFrame !== web.mainFrame) {
+      throw new Error("无效的录制来源请求。");
+    }
+
     probe.clear();
     selected = choices.find(source => {
       return source.id === id;

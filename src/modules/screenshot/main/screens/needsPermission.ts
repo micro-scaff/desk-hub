@@ -1,11 +1,2 @@
-import {
-  systemPreferences
-} from "electron";
-
-/**
- * 检查 macOS 的屏幕录制授权状态。
- * @returns 仅在 macOS 尚未授予录屏权限时返回 true。
- */
-export default function needsPermission(): boolean {
-  return process.platform === "darwin" && systemPreferences.getMediaAccessStatus("screen") !== "granted";
-}
+/** 截图流程沿用平台层的屏幕录制权限检查。 */
+export { default } from "@/platform/screens/needsScreenPermission";

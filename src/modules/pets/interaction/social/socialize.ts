@@ -1,7 +1,6 @@
 /**
  * 用同一舞台排演一组桌面小故事，来源宠物的照顾、手势和成长状态保持不变。
  */
-import clamp from "../../utils/math/clamp";
 import type {
   TPetKind
 } from "../../types";
@@ -9,28 +8,24 @@ import type {
   IActor,
   IStage
 } from "../index";
-import type TStory from "./TStory";
 import Performer from "./Performer";
 import ball from "./ball";
-import choosePair from "./choosePair";
-import chooseStory from "./chooseStory";
+import castStory from "./castStory";
 import chorus from "./chorus";
 import encounter from "./encounter";
 import forage from "./forage";
+import meet from "./meet";
 import parade from "./parade";
 import travel from "./travel";
+import travelTime from "./travelTime";
+import welcome from "./welcome";
 
-const reactions = {
-  pet: "jealous",
-  feed: "share",
-  rest: "nap",
-  stretch: "copy"
-} as const satisfies Record<string, TStory>;
-
-interface ISource {
-  kind: TPetKind;
-  action: keyof typeof reactions;
-}
+const stationaryStarts = new Set([
+  "copy",
+  "echo",
+  "parade",
+  "waddle"
+]);
 
 /**
  * 按距离邀请另外一到两只伙伴。排队时固定角色留在原位。
@@ -80,7 +75,7 @@ function returnHome(performer: Performer): void {
   const steps = Math.hypot(actor.x - x, actor.y - y) / actor.size;
 
   if (steps > .2) {
-    performer.act(Math.round(clamp(steps * 710, 450, 2250)), "run", undefined, {
+    performer.act(travelTime(steps, true), "run", undefined, {
       x: actor.x,
       y: actor.y
     });
@@ -89,16 +84,16 @@ function returnHome(performer: Performer): void {
 }
 
 /**
- * 选择邻近同伴并同步安排动作，只把实际参与演出的宠物交给调用方记录。
+ * 同步编排各角色的动作，只把实际参与演出的宠物交给调用方记录。
  * @param actors 已过滤冲突状态的角色，包含可选的事件来源。
  * @param stage 当前桌面的场景时钟。
- * @param source 可选的外部事件；发起者仅提供位置，不接管其姿态。
+ * @param source 自动结伴类型或外部事件，外部事件的发起者只提供位置。
  * @returns 参与者标识，首个为主角。没有邻居时返回空数组。
  */
-export default function socialize(actors: IActor[], stage: IStage, source?: ISource): TPetKind[] {
-  const pair = choosePair(actors, source?.kind);
+export default function socialize(actors: IActor[], stage: IStage, source?: Parameters<typeof castStory>[1]): TPetKind[] {
+  const selected = castStory(actors, source);
 
-  if (!pair) {
+  if (!selected) {
     return [];
   }
 
@@ -106,12 +101,9 @@ export default function socialize(actors: IActor[], stage: IStage, source?: ISou
     story,
     first,
     second
-  ] = source ? [
-    reactions[source.action],
-    ...pair
-  ] as const : chooseStory(...pair);
+  ] = selected;
 
-  const a = new Performer(stage, first, Boolean(source));
+  const a = new Performer(stage, first, typeof source === "object");
 
   const b = new Performer(stage, second);
 
@@ -122,6 +114,12 @@ export default function socialize(actors: IActor[], stage: IStage, source?: ISou
 
   if (story === "parade" || story === "copy") {
     invite(actors, cast, story === "parade");
+  }
+
+  // 模仿和排队本来从站位直接开始，远处的伙伴先走到一起。
+  if (source === "visit" && (first.movable || second.movable) && stationaryStarts.has(story)
+    && Math.hypot(a.x - b.x, a.y - b.y) > a.size + b.size) {
+    meet(a, b, 1);
   }
 
   switch (story) {
@@ -158,7 +156,11 @@ export default function socialize(actors: IActor[], stage: IStage, source?: ISou
       break;
     }
     default: {
-      encounter(a, b, story);
+      if (story === "greet" && (source === "welcome" || source === "visit")) {
+        welcome(a, b);
+      } else {
+        encounter(a, b, story);
+      }
     }
   }
 

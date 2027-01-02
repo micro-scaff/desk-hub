@@ -86,6 +86,7 @@ export default function Setup(props: IProps): React.JSX.Element {
               source={source}
               editor={editor}
               sources={sources}
+              needsAccess={state.needsAccess}
               stream={stream}
               status={status}
               reload={() => {

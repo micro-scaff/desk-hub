@@ -108,13 +108,16 @@ function extract(plate: ISheetPlate, index: number): ISheetPiece {
 }
 
 /**
- * 从物种自己的动作画板输出三行原画。标注与装箱共用此入口和相同的透明边距。
+ * 读取一张分龄动作画板，只有翻滚图需要额外处理半透明底色和手动分格。
  * @param dir 物种制图目录。
- * @param roll 是否读取多视角翻滚。
- * @returns 每个年龄从左到右的 RGBA 像素、尺寸、色调和下沿采样。
+ * @param name 画板文件名。
+ * @param columns 每行的姿势数，传零时自动识别翻滚视角。
+ * @returns 按年龄行和姿势列排好的原画。
  */
-export default async function actionSheet(dir: string, roll = false): Promise<ISheetPiece[][]> {
-  const file = join(dir, roll ? "roll.png" : "actions.png");
+async function readSheet(dir: string, name: string, columns: number): Promise<ISheetPiece[][]> {
+  const file = join(dir, name);
+
+  const roll = columns === 0;
 
   const {
     data, info
@@ -130,7 +133,7 @@ export default async function actionSheet(dir: string, roll = false): Promise<IS
 
   const regions = roll && existsSync(cuts)
     ? sheetCuts(data, info.width, JSON.parse(await readFile(cuts, "utf8")))
-    : sheetRegions(data, info.width, roll ? 0 : 4, file);
+    : sheetRegions(data, info.width, columns, file);
 
   const plate = {
     data,
@@ -153,4 +156,31 @@ export default async function actionSheet(dir: string, roll = false): Promise<IS
       return part;
     });
   });
+}
+
+/**
+ * 从物种自己的动作画板输出三行原画。有独立行进补绘时只替换行走和奔跑两列。
+ * @param dir 物种制图目录。
+ * @param roll 是否读取多视角翻滚。
+ * @returns 每个年龄从左到右的 RGBA 像素、尺寸、色调和下沿采样。
+ */
+export default async function actionSheet(dir: string, roll = false): Promise<ISheetPiece[][]> {
+  if (roll) {
+    return readSheet(dir, "roll.png", 0);
+  }
+
+  const rows = await readSheet(dir, "actions.png", 4);
+
+  if (existsSync(join(dir, "locomotion.png"))) {
+    const movement = await readSheet(dir, "locomotion.png", 2);
+
+    for (const [
+      stage,
+      row
+    ] of rows.entries()) {
+      row.splice(0, 2, ...movement[stage]);
+    }
+  }
+
+  return rows;
 }

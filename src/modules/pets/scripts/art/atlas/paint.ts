@@ -65,9 +65,20 @@ export default async function paint(dir: string, stage: IAvatarProps["stage"], o
 
   const plate = await cut(join(original, "source.png"), plan);
 
+  const {
+    pieces: actions, scale
+  } = await actionTiles(dir, stage, plate.area * plate.unit ** 2);
+
+  // 以脚下中心为锚点，分件、五官、关节和静态预览共用校准后的坐标。
+  if (scale < 1) {
+    plate.unit *= scale;
+    plate.origin[0] = 128 + (plate.origin[0] - 128) * scale;
+    plate.origin[1] = 231 + (plate.origin[1] - 231) * scale;
+  }
+
   const entries = tiles(plate, plan);
 
-  entries.push(...await actionTiles(dir, stage, plate.area * plate.unit ** 2));
+  entries.push(...actions);
 
   const skin = geometry(plan, plate);
 

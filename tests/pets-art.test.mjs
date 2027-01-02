@@ -114,6 +114,7 @@ test("构建前检查全部资源，热更新只重建原稿对应的物种，�
 
   for (const file of [
     `${root}/dog/art/actions.png`,
+    `${root}/snake/art/locomotion.png`,
     `${root}/red-panda/assets/young/original/source.png`,
     `${root}/rabbit/art/landmarks.json`.replaceAll("/", "\\"),
     `${root}/dog/assets/adult/atlas/texture.webp`,
@@ -129,6 +130,7 @@ test("构建前检查全部资源，热更新只重建原稿对应的物种，�
   assert.deepEqual(requests, [
     undefined,
     "dog",
+    "snake",
     "red-panda",
     "rabbit"
   ]);

@@ -3,11 +3,13 @@
  */
 import clamp from "../../utils/math/clamp";
 import type Performer from "./Performer";
+import travelTime from "./travelTime";
 
 interface ISpace {
   behindA?: number;
   behindB?: number;
   depth?: number;
+  headroom?: number;
 }
 
 /**
@@ -51,7 +53,9 @@ export default function meet(a: Performer, b: Performer, spacing: number, space:
     const after = Math.min(room - before, space.behindB ?? 0);
 
     firstX = clamp(target, left + (direction > 0 ? before : after), right - (direction > 0 ? after : before));
-    base = Math.min(Math.max(base, b.y + b.size / 2), window.innerHeight - (space.depth ?? 0));
+    const floor = Math.max(base, b.y + b.size / 2, Math.max(a.size, b.size) + (space.headroom ?? 0));
+
+    base = Math.min(floor, window.innerHeight - (space.depth ?? 0));
   } else if (!b.fixed && (direction > 0 ? width - a.x : a.x) < distance + b.size / 2) {
     direction *= -1;
   }
@@ -88,7 +92,7 @@ export default function meet(a: Performer, b: Performer, spacing: number, space:
     return item.steps;
   }));
 
-  const duration = Math.round(clamp(longest * 850, 320, 2300));
+  const duration = travelTime(longest);
 
   for (const {
     pet, x, y, steps

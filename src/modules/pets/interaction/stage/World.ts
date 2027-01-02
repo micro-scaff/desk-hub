@@ -38,6 +38,8 @@ export default class World {
 
   nextStory = 0;
 
+  greetingAt = 0;
+
   /**
    * 创建当前工作区的调度器。
    * @param update 绘制附加界面。
@@ -72,6 +74,7 @@ export default class World {
     this.scene?.stop();
     this.frequency = frequency;
     this.nextInvite = 0;
+    this.greetingAt = Date.now() + 3200;
   }
 
   /**
@@ -93,6 +96,11 @@ export default class World {
     const changed = pet.roamingMode !== player.pet.roamingMode || pet.desktopScale !== player.pet.desktopScale || pet.interaction !== player.pet.interaction
       || (kind !== "cat" && player.stage !== undefined && player.stage !== stage && this.scene?.has(kind));
 
+    // 新伙伴上桌或重新允许互动时才安排问候，普通档案更新不重复播放。
+    if (this.players.size === 2 && (player.stage === undefined || pet.interaction !== player.pet.interaction)) {
+      this.greetingAt = Date.now() + 3200;
+    }
+
     player.pet = pet;
     player.stage = stage;
     player.notice = notice;
@@ -107,23 +115,27 @@ export default class World {
   /**
    * 排除照顾、提醒和右键定位中的角色。
    * @param player 待检查的宠物。
+   * @param companion 是否仅参加同伴表演，不启用手势、菜单或记忆。
    * @returns 当前是否能加入一段新互动。
    */
-  free(player: IPlayer): boolean {
-    return Boolean(player.pet.interaction && !player.notice && player.busyUntil <= Date.now()
+  free(player: IPlayer, companion = false): boolean {
+    const enabled = player.pet.interaction ?? companion;
+
+    return Boolean(enabled && !player.notice && player.busyUntil <= Date.now()
       && !player.element.dataset.petGrab && !player.controller.directed);
   }
 
   /**
    * 筛选全场可参与的角色。照顾来源只作为旁观目标。
    * @param source 用户主动指定的宠物。
+   * @param companion 是否仅筛选自动同伴表演中的角色。
    * @returns 可用角色快照。
    */
-  actors(source?:TPetKind): IActor[] {
+  actors(source?: TPetKind, companion = false): IActor[] {
     const actors: IActor[] = [];
 
     for (const player of this.players.values()) {
-      if (player.pet.interaction && (player.kind === source || (!player.menu && this.free(player)))) {
+      if (player.kind === source ? player.pet.interaction : !player.menu && this.free(player, companion)) {
         actors.push(snapshot(player, this.preference.matches));
       }
     }
