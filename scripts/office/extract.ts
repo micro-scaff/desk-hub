@@ -1,3 +1,4 @@
+/** 提取 LibreOffice 管理镜像或挂载卷，清理仅由本次解包产生的临时目录。 */
 import {
   execFileSync
 } from "node:child_process";
@@ -18,6 +19,7 @@ import {
   join
 } from "node:path";
 
+import cleanupBuildTemp from "../cleanup-build-temp.ts";
 import windowsRuntime from "./windowsRuntime.ts";
 
 function macBundle(source: string, target: string, temp: string): void {
@@ -105,16 +107,16 @@ async function windowsBundle(source: string, target: string, temp: string): Prom
  * @param source 安装包路径。
  * @param target 引擎输出目录。
  * @param mac 是否按 macOS 磁盘镜像解包，其他情况按 Windows MSI 解包。
- * @returns 解包完成并清理临时目录后结束。
+ * @returns 解包完成并尝试清理临时目录后结束，Windows 临时文件被占用时保留原始解包结果。
  */
 export default async function extractOffice(source: string, target: string, mac: boolean): Promise<void> {
   const temp = mkdtempSync(join(tmpdir(), "deskhub-engine-"));
 
-  mkdirSync(target, {
-    recursive: true
-  });
-
   try {
+    mkdirSync(target, {
+      recursive: true
+    });
+
     if (mac) {
       macBundle(source, target, temp);
     } else {
@@ -122,8 +124,10 @@ export default async function extractOffice(source: string, target: string, mac:
     }
   } finally {
 
-    // 若卸载卷失败，绝不递归操作仍在挂载的镜像。
-    if (!existsSync(join(temp, "volume", "LibreOffice.app"))) {
+    // MSI 临时目录可以重试清理。macOS 卸载失败时不能递归操作仍在挂载的镜像。
+    if (!mac) {
+      cleanupBuildTemp(temp);
+    } else if (!existsSync(join(temp, "volume", "LibreOffice.app"))) {
       rmSync(temp, {
         recursive: true,
         force: true,

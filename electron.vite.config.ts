@@ -65,12 +65,20 @@ const config = defineConfig({
       petMacNative(),
       {
         name: "windows-snapshot",
+
+        /**
+         * 使用当前构建目标选择窗口助手工具集，兼容版省略应用音频助手。
+         * @param output 主进程的输出配置。
+         * @returns {void} 无返回值。
+         */
         writeBundle(output) {
           if (!(process.platform === "win32" && output.dir)) {
             return;
           }
 
-          if (!output.dir.includes("win7")) {
+          const win7 = resolve(output.dir) === resolve("dist/win7/main");
+
+          if (!win7) {
             execFileSync(process.execPath, [
               resolve("scripts/build-app-audio.ts"),
               process.arch,
@@ -83,7 +91,10 @@ const config = defineConfig({
           execFileSync(process.execPath, [
             resolve("scripts/build-window-snapshot.ts"),
             process.arch,
-            output.dir
+            output.dir,
+            ...win7 ? [
+              "--win7"
+            ] : []
           ], {
             stdio: "inherit"
           });

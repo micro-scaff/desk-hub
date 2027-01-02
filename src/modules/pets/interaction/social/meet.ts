@@ -56,8 +56,12 @@ export default function meet(a: Performer, b: Performer, spacing: number, space:
     const floor = Math.max(base, b.y + b.size / 2, Math.max(a.size, b.size) + (space.headroom ?? 0));
 
     base = Math.min(floor, window.innerHeight - (space.depth ?? 0));
-  } else if (!b.fixed && (direction > 0 ? width - a.x : a.x) < distance + b.size / 2) {
-    direction *= -1;
+  } else if (!b.fixed) {
+    const available = direction > 0 ? width - a.x : a.x;
+
+    if (available < distance + b.size / 2 && available < width / 2) {
+      direction *= -1;
+    }
   }
 
   a.direction = direction;

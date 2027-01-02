@@ -1,5 +1,5 @@
 /**
- * 在独立缓存中模拟 curl，验证下载进度、断点续传、并发保护和备用安装包校验。
+ * 在独立缓存中模拟 curl，验证限时切源、断点续传、并发保护和备用安装包校验。
  */
 import {
   zipSync
@@ -37,7 +37,7 @@ import officeRelease from "../scripts/office/release.ts";
 /**
  * 拦截下载命令，按 curl 的自动续传参数和文件大小确定起始偏移量。
  * @param t 当前用例的测试上下文。
- * @param download 接收来源地址、目标文件路径和续传偏移量（字节）的模拟下载函数。
+ * @param download 接收来源地址、目标文件路径、续传偏移量（字节）和 curl 参数的模拟下载函数。
  * @returns 当前用例独享的临时缓存目录。
  */
 function mockDownload(t, download) {
@@ -57,7 +57,7 @@ function mockDownload(t, download) {
 
     const offset = resume && existsSync(target) ? statSync(target).size : 0;
 
-    download(args.at(-1), target, offset);
+    download(args.at(-1), target, offset, args);
 
     return offset > 0 ? "206" : "200";
   });
@@ -194,6 +194,87 @@ test("curl 报告传输不完整时，同一次调用自动重试并续传", asy
     4
   ]);
   assert.equal(readFileSync(path, "utf8"), "Desk Hub");
+});
+
+test("首选源耗尽时限后，备用地址放宽低速限制并接续同一份 MSI", async t => {
+  let now = 0;
+
+  t.mock.method(performance, "now", () => {
+    return now;
+  });
+  const release = officeRelease("win32", "ia32");
+
+  release.hash = installer.hash;
+  const attempts = [];
+
+  const cache = mockDownload(t, (url, target, offset, args) => {
+    attempts.push({
+      url,
+      offset,
+      seconds: Number(args[args.indexOf("--max-time") + 1]),
+      minimum: Number(args[args.indexOf("--speed-limit") + 1])
+    });
+    assert.equal(args[args.indexOf("--speed-time") + 1], "90");
+
+    if (url === release.urls[0]) {
+      writeFileSync(target, "Desk");
+      now += 600_000;
+
+      throw Object.assign(new Error("传输超时"), {
+        status: 28
+      });
+    }
+
+    appendFileSync(target, " Hub");
+  });
+
+  const path = await downloadOffice(release, cache);
+
+  assert.equal(readFileSync(path, "utf8"), "Desk Hub");
+  assert.deepEqual(attempts, [
+    {
+      url: release.urls[0],
+      offset: 0,
+      seconds: 600,
+      minimum: 128 * 1024
+    },
+    {
+      url: release.urls[1],
+      offset: 4,
+      seconds: 7200,
+      minimum: 8 * 1024
+    }
+  ]);
+});
+
+test("同一来源拒绝续传后从头下载，不能重置总时限", async t => {
+  let now = 0;
+
+  t.mock.method(performance, "now", () => {
+    return now;
+  });
+  const seconds = [];
+
+  const cache = mockDownload(t, (_url, target, offset, args) => {
+    seconds.push(Number(args[args.indexOf("--max-time") + 1]));
+
+    if (offset > 0) {
+      now += 30_000;
+
+      throw Object.assign(new Error("拒绝续传"), {
+        status: 33
+      });
+    }
+
+    writeFileSync(target, "Desk Hub");
+  });
+
+  writeFileSync(join(cache, `${installer.name}.part`), "Desk");
+  await downloadOffice(installer, cache);
+  assert.deepEqual(seconds, [
+    7200,
+    7170
+  ]);
 });
 
 test("同一安装包正在下载时拒绝第二个任务，首个任务完成后只保留校验通过的文件", async t => {

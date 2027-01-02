@@ -29,13 +29,13 @@ export default function createCharacter(kind: IAvatarProps["kind"], stage: IAvat
     indices: rig.indices,
 
     /**
-     * 更新当前帧的关节、网格颜色和朝向。
+     * 更新当前帧的关节、网格颜色、朝向和地面投影。
      * @param input 当前角色的动作与外观。
      * @param delta 距离上一帧的秒数。
      * @returns 本帧调整图层次序且需要刷新索引时返回真。
      */
     advance(input, delta) {
-      return rig.update(motion.advance(input, delta), input.parameters, input.facing === "left", inspect?.(input));
+      return rig.update(motion.advance(input, delta), input.parameters, input.facing === "left", inspect?.(input), input.airborne);
     }
   };
 }

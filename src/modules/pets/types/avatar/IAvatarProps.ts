@@ -9,6 +9,9 @@ import type ICatInput from "../../model/cat/runtime/ICatInput";
  */
 type TAvatarProps = IAvatarInput<TPetKind> & ICatInput & {
 
+  /** 整个画幅在桌面上腾空时暂时隐藏地面投影。 */
+  airborne?: boolean;
+
   /** 选择本物种的动作，供试播和桌面交互使用。 */
   action?: TModelAction;
 

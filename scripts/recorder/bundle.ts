@@ -3,9 +3,6 @@ import {
   execFileSync
 } from "node:child_process";
 import {
-  createHash
-} from "node:crypto";
-import {
   chmodSync,
   copyFileSync,
   cpSync,
@@ -13,14 +10,14 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
-  renameSync,
-  rmSync,
   writeFileSync
 } from "node:fs";
 import {
   tmpdir
 } from "node:os";
 import {
+  basename,
+  dirname,
   join,
   resolve
 } from "node:path";
@@ -29,8 +26,8 @@ import {
   checkExecutable
 } from "../check-win.ts";
 import cleanupBuildTemp from "../cleanup-build-temp.ts";
-import transfer from "../office/transfer.ts";
 import bundleCaptions from "./bundle-captions.ts";
+import download from "./download.ts";
 
 // 固定 npm 发布包的 SHA-512，老系统和 32 位使用不依赖新版 Windows 运行库的构建。
 const packages: Record<string, string | undefined> = {
@@ -39,47 +36,6 @@ const packages: Record<string, string | undefined> = {
   "win32-x64-4.1.0": "Drt5u2vzDnIONf4ZEkKtFlbvwj6rI3kxw1Ck9fpudmtgaZIHD4ucsWB2lCZBXRxJgXR+2IMSti+4rtM4C4rXgg==",
   "win32-ia32-4.1.0": "FV2D7RlaZv/lrtdhaQ4oETwoFUsUjlUiasiZLDxhEUPdNDWcH1OU9K1xTvqz+OXLdsmYelUDuBS/zkMOTtlUAw=="
 };
-
-async function archive(name: string, url: string): Promise<string> {
-  const sha = packages[name];
-
-  if (!sha) {
-    throw new Error(`无对应录屏引擎构建：${name}`);
-  }
-
-  const cache = resolve(".cache/recorder");
-
-  mkdirSync(cache, {
-    recursive: true
-  });
-  const file = join(cache, `${name}.tgz`);
-
-  const part = `${file}.${process.pid}.part`;
-
-  const cached = existsSync(file);
-
-  try {
-    if (!cached) {
-      await transfer(url, part);
-    }
-
-    const digest = createHash("sha512").update(readFileSync(cached ? file : part)).digest("base64");
-
-    if (digest !== sha) {
-      throw new Error(`FFmpeg 归档校验失败：${file}，请清理该构建缓存后重试。`);
-    }
-
-    if (!cached) {
-      renameSync(part, file);
-    }
-
-    return file;
-  } finally {
-    rmSync(part, {
-      force: true
-    });
-  }
-}
 
 /**
  * 从已校验的发行包中提取录屏引擎，并写入对应的许可证和来源信息。
@@ -96,16 +52,29 @@ async function install(target: string, key: string, binary: string, legacy: bool
 
   const url = `https://registry.npmjs.org/${pkg}/-/${pkg.split("/", 2)[1]}-${version}.tgz`;
 
-  const path = await archive(`${key}-${version}`, url);
+  const name = `${key}-${version}`;
+
+  const sha512 = packages[name];
+
+  if (!sha512) {
+    throw new Error(`无对应录屏引擎构建：${name}`);
+  }
+
+  const path = await download({
+    file: `${name}.tgz`,
+    url,
+    sha512
+  });
 
   const temp = mkdtempSync(join(tmpdir(), "deskhub-ffmpeg-"));
 
   try {
     const tool = legacy ? `package/${binary}` : `package/bin/${binary}`;
 
+    // GNU tar 会把归档名中的盘符当成远程主机，因此在缓存目录内只传文件名。
     execFileSync(process.platform === "win32" ? "tar.exe" : "tar", [
       "-xzf",
-      path,
+      basename(path),
       "-C",
       temp,
       tool,
@@ -113,6 +82,7 @@ async function install(target: string, key: string, binary: string, legacy: bool
         "package/BUILDINFO.json"
       ]
     ], {
+      cwd: dirname(path),
       windowsHide: true
     });
     copyFileSync(join(temp, tool), join(target, binary));

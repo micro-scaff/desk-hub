@@ -10,6 +10,7 @@ import type {
 import type IPoint from "../../types/geometry/IPoint";
 import heart from "../assets/winged-heart.webp";
 import type IStage from "./IStage";
+import styles from "./props.module.css";
 
 interface IProps {
   icon: Parameters<IStage["prop"]>[0];
@@ -52,19 +53,23 @@ export default function MovingProp(props: IProps): JSX.Element {
 
       const transform = `translate(${dx}px,${dy}px)`;
 
-      if (Icon !== "winged-heart") {
+      if (typeof Icon !== "string") {
         return {
           transform
         };
       }
 
-      // 接力期间只移动同一个节点。爱心随飞行方向微倾，在两端轻轻浮现和淡出。
-      const tilt = Math.sign(point.x - (path[i - 1] ?? point).x) * 9;
+      // 道具在飞行中顺势倾斜，停在头顶或掌心时回正。
+      const turn = Icon === "blue-butterfly" ? 22 : 9;
+
+      const tilt = Math.sign(point.x - (path[i - 1] ?? point).x) * turn;
 
       const end = i === 0 || i === path.length - 1;
 
+      const scale = end && Icon === "winged-heart" ? .65 : 1;
+
       return {
-        transform: `${transform} rotate(${tilt}deg) scale(${end ? .65 : 1})`,
+        transform: `${transform} rotate(${tilt}deg) scale(${scale})`,
         opacity: end ? 0 : 1
       };
     });
@@ -90,17 +95,12 @@ export default function MovingProp(props: IProps): JSX.Element {
     <span
       ref={ref}
       aria-hidden
+      className={styles.prop}
       style={{
-        position: "fixed",
-        display: "grid",
-        placeItems: "center",
         width: size,
         height: size,
-        pointerEvents: "none",
-        zIndex: 4,
         left: from.x - size / 2,
-        top: from.y - size / 2,
-        filter: "drop-shadow(0 1px 2px #2f294633)"
+        top: from.y - size / 2
       }}>
       {Icon === "winged-heart" ? (
         <img
@@ -108,12 +108,17 @@ export default function MovingProp(props: IProps): JSX.Element {
           alt=""
           width={size}
           draggable={false} />
+      ) : (typeof Icon === "string" ? (
+        <span
+          className={styles.sprite}
+          data-prop={Icon}
+          data-reduced={reduced} />
       ) : (
         <Icon
           size={size}
           color={color}
           fill="white" />
-      )}
+      ))}
     </span>
   );
 }

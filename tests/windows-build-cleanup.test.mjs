@@ -15,7 +15,8 @@ const stub = `data:text/javascript,${encodeURIComponent(`
   export const io = {};
   export const existsSync = () => io.available;
   export const mkdtempSync = () => io.temp;
-  export const writeFileSync = () => {};
+  export const readdirSync = () => io.versions;
+  export const writeFileSync = (_file, command) => { io.command = command; };
   export const execFileSync = file => io.exec(file);
   export const checkExecutable = (...args) => io.check(...args);
   export const copyFileSync = (...args) => io.copy(...args);
@@ -194,4 +195,57 @@ for (const [
       });
     }
   }
+}
+
+for (const arch of [
+  "x64",
+  "ia32"
+]) {
+  test(`Win7 ${arch} 窗口助手指定已安装的 v143 补丁，拒绝切换到新版编译器`, t => {
+    t.mock.property(process, "platform", "win32");
+    t.mock.property(process, "env", {
+      ProgramFiles: "MSVC",
+      GITHUB_ACTIONS: "true"
+    });
+    io.temp = "mock-temp";
+    io.available = true;
+    io.versions = [
+      "14.52.37025",
+      "14.44.35207",
+      "14.44.35233"
+    ];
+
+    io.exec = file => {
+      if (file.endsWith("vswhere.exe")) {
+        return JSON.stringify([
+          {
+            installationPath: "MSVC",
+            installationVersion: "18.13"
+          }
+        ]);
+      }
+
+      if (file !== "cmd.exe") {
+        throw Object.assign(new Error(file), {
+          code: "ENOENT"
+        });
+      }
+    };
+
+    io.copy = t.mock.fn();
+    io.remove = t.mock.fn();
+    io.check = t.mock.fn();
+    buildSnapshot(arch, "mock-output", true);
+    assert.ok(io.command.includes(`"%DESKHUB_VCVARS%" ${arch === "x64" ? "x64" : "x64_x86"} -vcvars_ver=14.44.35233`));
+    assert.equal(io.check.mock.calls[0].arguments[2], true);
+
+    io.versions = [
+      "14.52.37025"
+    ];
+    assert.throws(() => {
+      buildSnapshot(arch, "mock-output", true);
+    }, /v143 14\.44/u);
+    buildSnapshot(arch, "mock-output");
+    assert.ok(!io.command.includes("-vcvars_ver="));
+  });
 }

@@ -1,0 +1,33 @@
+/* 道具由合成器移动，蝴蝶使用图集上排的两幅分镜交替振翅。 */
+.prop {
+  display: grid;
+  position: fixed;
+  z-index: 4;
+  place-items: center;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px #2f294633);
+}
+
+.sprite {
+  background: url("../assets/companions.webp") no-repeat 0 0 / 200% 200%;
+  width: 100%;
+  height: 100%;
+}
+
+.sprite[data-prop="gift-box"] {
+  background-position: 0 100%;
+}
+
+.sprite[data-prop="star-cookie"] {
+  background-position: 100% 100%;
+}
+
+.sprite[data-prop="blue-butterfly"][data-reduced="false"] {
+  animation: flutter 240ms steps(1) infinite;
+}
+
+@keyframes flutter {
+  50% {
+    background-position: 100% 0;
+  }
+}

@@ -59,7 +59,7 @@ function modelInput(kind: IAvatarProps["kind"], cue: ICue): Partial<IAvatarProps
 }
 
 /**
- * 桌宠按物种挂载，离开桌面时释放订阅。试放年龄用于渲染、尺寸及落地时长。
+ * 桌宠按物种挂载，离开桌面时释放订阅。由外层带动整个画幅跳跃、旋转时收起投影。
  * @param kind 宠物标识。
  * @param age 当前存档结算出的年龄。
  * @param cue 未被提醒覆盖的互动指令。
@@ -92,6 +92,9 @@ export default function useModel(kind: IAvatarProps["kind"], age: TStage, cue?: 
 
   return {
     stage: preview?.kind === kind ? preview.stage : age,
-    input: cue ? modelInput(kind, cue) : undefined
+    input: cue ? {
+      ...modelInput(kind, cue),
+      airborne: cue.airborne || cue.effect === "roll" || cue.effect === "bounce"
+    } : undefined
   };
 }

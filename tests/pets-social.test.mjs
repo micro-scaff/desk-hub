@@ -258,7 +258,7 @@ test("抚摸吃醋、喂食围观、结伴休息和伸展接力都不改变触�
   }
 });
 
-test("普通相遇、模仿、结伴、追逐、排队、装摔和抢球各有不同的演出", t => {
+test("十二种通用双宠互动都有各自的动作时间线，并保留性格权重", t => {
   const a = actor("fox", 440);
 
   const b = actor("rabbit", 550);
@@ -270,7 +270,12 @@ test("普通相遇、模仿、结伴、追逐、排队、装摔和抢球各有�
     "tag",
     "parade",
     "flop",
-    "ball"
+    "ball",
+    "duet",
+    "butterfly",
+    "gift",
+    "leapfrog",
+    "peekaboo"
   ];
 
   let n = 0;
@@ -285,7 +290,9 @@ test("普通相遇、模仿、结伴、追逐、排队、装摔和抢球各有�
     i,
     story
   ] of expected.entries()) {
-    n = (i + .1) / 11;
+
+    // 两只黏人的宠物各多两次抽到问候的机会。
+    n = (i + .1) / (expected.length + 4);
     assert.equal(chooseStory(a, b)[0], story);
 
     const {
@@ -490,7 +497,7 @@ test("排队按方向错峰起步，模仿最多四只，固定角色只在原�
   t.mock.method(Math, "random", () => {
     draw++;
 
-    return draw === 2 ? .39 : 0;
+    return draw === 2 ? 4.25 / 16 : 0;
   });
   const queue = perform(actors);
 

@@ -80,7 +80,7 @@ function greet(world: World, scene: Scene, actor: IActor, delay: number): void {
     if (partner?.kind === friend.kind && socialize([
       current,
       partner
-    ], scene).length === 2) {
+    ], scene, undefined, world.recentStories).length === 2) {
       world.remember(current.kind, {
         type: "friend",
         friend: partner.kind

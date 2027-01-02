@@ -261,11 +261,90 @@ test("默认猫狗从两端跑近、传心、碰鼻并回位，不开启用户�
   assert.equal(world.scene, undefined);
   assert.equal(cat.controller.hold.mock.calls.at(-1).arguments[0], false);
   assert.equal(dog.controller.hold.mock.calls.at(-1).arguments[0], false);
-  t.mock.timers.tick(60_000);
+  assert.deepEqual(world.recentStories, [
+    "greet"
+  ]);
+  t.mock.timers.tick(32_000);
   assert.equal(world.scene, undefined);
-  t.mock.timers.tick(8000);
+  t.mock.timers.tick(6000);
   assert.ok(world.scene?.has("cat") && world.scene.has("dog"));
+  assert.deepEqual(world.recentStories, [
+    "greet",
+    "duet"
+  ]);
   assert.equal(remember.mock.callCount(), 0);
+});
+
+test("初次同屏就能送礼，礼盒弹出星星饼干，不写入好友记录", t => {
+  const {
+    mount, world, icons, remember
+  } = desktop(t);
+
+  Math.random.mock.mockImplementation(() => {
+    return .55;
+  });
+  mount("cat");
+  mount("dog");
+  t.mock.timers.tick(4400);
+  assert.deepEqual(world.recentStories, [
+    "gift"
+  ]);
+  t.mock.timers.tick(10_000);
+  assert.ok(icons.has("gift-box") && icons.has("star-cookie"));
+  assert.equal(icons.has("winged-heart"), false);
+  assert.equal(remember.mock.callCount(), 0);
+});
+
+test("同屏轮换六种开场，之后自动结伴与拖放共用最近五种记录，照顾不占名额", t => {
+  const {
+    mount, world
+  } = desktop(t);
+
+  mount("cat");
+  mount("dog");
+  const actors = world.actors(undefined, true);
+
+  actors[0].x = 430;
+  actors[1].x = 520;
+  actors[0].y = actors[1].y;
+  const stage = {
+    act: t.mock.fn(),
+    prop: t.mock.fn()
+  };
+
+  const history = world.recentStories;
+
+  for (const name of [
+    "greet",
+    "duet",
+    "butterfly",
+    "gift",
+    "leapfrog",
+    "peekaboo"
+  ]) {
+    socialize(actors, stage, "welcome", history);
+    assert.equal(history.at(-1), name);
+  }
+
+  for (let i = 0; i < 16; i++) {
+    const previous = [
+      ...history
+    ];
+
+    socialize(actors, stage, i % 2 ? "visit" : undefined, history);
+    assert.equal(history.length, 5);
+    assert.ok(!previous.includes(history.at(-1)));
+  }
+
+  const before = [
+    ...history
+  ];
+
+  socialize(actors, stage, {
+    kind: "dog",
+    action: "feed"
+  }, history);
+  assert.deepEqual(history, before);
 });
 
 test("左右换位、体型悬殊、靠近屏幕上沿时，始终只传递一颗心，在接触点上方停留", t => {
@@ -383,6 +462,49 @@ test("两只均固定在屏幕两端时不移动，保留原地点头回应", t 
   ];
 
   for (const cue of cues) {
+    assert.equal(cue.dx, 0);
+    assert.equal(cue.dy, 0);
+  }
+});
+
+test("固定在两端的宠物轮流对舞、问候和模仿，轮换耗尽时先恢复最早的一项", t => {
+  const {
+    mount, world
+  } = desktop(t);
+
+  Math.random.mock.mockImplementation(() => {
+    return .95;
+  });
+  mount("snake", {
+    roamingMode: "fixed"
+  });
+  mount("cat", {
+    roamingMode: "fixed"
+  });
+  const actors = world.actors(undefined, true);
+
+  const stage = {
+    act: t.mock.fn(),
+    prop: t.mock.fn()
+  };
+
+  const history = world.recentStories;
+
+  for (const expected of [
+    "duet",
+    "greet",
+    "copy",
+    "duet",
+    "greet",
+    "copy"
+  ]) {
+    socialize(actors, stage, history.length === 0 ? "welcome" : "visit", history);
+    assert.equal(history.at(-1), expected);
+  }
+
+  for (const call of stage.act.mock.calls) {
+    const cue = call.arguments.at(3);
+
     assert.equal(cue.dx, 0);
     assert.equal(cue.dy, 0);
   }

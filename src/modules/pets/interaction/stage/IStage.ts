@@ -7,6 +7,9 @@ import type IPoint from "../../types/geometry/IPoint";
 import type IActor from "./IActor";
 import type ICue from "./ICue";
 
+/** 轻量图标和双宠演出使用的透明原画。 */
+type TProp = LucideIcon | "winged-heart" | "blue-butterfly" | "gift-box" | "star-cookie";
+
 /** 排演宠物与装饰道具的统一接口。 */
 interface IStage {
 
@@ -32,7 +35,7 @@ interface IStage {
    * @param via 可选的等时间隔途经点，重复同一点可以停留。
    * @returns {void} 无返回值。
    */
-  prop: (icon: LucideIcon | "winged-heart", at: number, duration: number, from: IPoint, to: IPoint, color: string, size: number, via?: IPoint[]) => void;
+  prop: (icon: TProp, at: number, duration: number, from: IPoint, to: IPoint, color: string, size: number, via?: IPoint[]) => void;
 }
 
 export type { IStage as default };

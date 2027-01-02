@@ -13,6 +13,9 @@ interface ICue {
   tilt?: number;
   effect?: "bounce" | "shake" | "roll" | "nod" | "sway" | "flip" | "peek" | "squash";
   front?: boolean;
+
+  /** 整个画幅随路线离地时暂停绘制脚底投影。 */
+  airborne?: boolean;
   edge?: "left" | "right";
   gait?: IAvatarProps["gait"];
   gesture?: IAvatarProps["gesture"];

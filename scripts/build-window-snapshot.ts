@@ -4,7 +4,6 @@ import {
 } from "node:child_process";
 import {
   copyFileSync,
-  existsSync,
   mkdtempSync,
   rmSync,
   writeFileSync
@@ -21,47 +20,36 @@ import {
   checkExecutable
 } from "./check-win.ts";
 import cleanupBuildTemp from "./cleanup-build-temp.ts";
+import visualStudio from "./visual-studio.ts";
 
 type TArchitecture = "ia32" | "x64";
 
 const target = "window-snapshot.exe";
 
-function visualStudio(arch: TArchitecture, cwd: string): boolean {
-  const root = process.env["ProgramFiles(x86)"] ?? process.env.ProgramFiles;
+/**
+ * 通过 MSVC 编译窗口助手，兼容版显式选择 v143 的完整工具集版本。
+ * @param arch 目标处理器架构。
+ * @param cwd 本次编译使用的临时目录。
+ * @param win7 是否构建 Windows 7 兼容版。
+ * @returns 已使用 MSVC 完成编译时返回 true，缺少工具集时允许尝试其他编译器。
+ */
+function compileWithMsvc(arch: TArchitecture, cwd: string, win7: boolean): boolean {
+  const studio = visualStudio(win7);
 
-  if (process.platform !== "win32" || !root) {
+  if (!studio) {
     return false;
   }
 
-  const where = join(root, "Microsoft Visual Studio", "Installer", "vswhere.exe");
+  const environment = join(studio.installation, "VC", "Auxiliary", "Build", "vcvarsall.bat");
 
-  if (!existsSync(where)) {
-    return false;
-  }
+  const platform = arch === "x64" ? "x64" : (win7 ? "x64_x86" : "x86");
 
-  const installation = execFileSync(where, [
-    "-latest",
-    "-products",
-    "*",
-    "-requires",
-    "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
-    "-property",
-    "installationPath",
-    "-utf8"
-  ], {
-    encoding: "utf8"
-  }).trim();
-
-  if (!installation) {
-    return false;
-  }
-
-  const environment = join(installation, "VC", "Auxiliary", "Build", "vcvarsall.bat");
+  const version = studio.compatible ? ` -vcvars_ver=${studio.compatible.version}` : "";
 
   // 只向命令解释器传递固定的批处理名。工具链路径经环境变量传入，兼容空格。
   writeFileSync(join(cwd, "compile.cmd"), [
     "@echo off",
-    `call "%DESKHUB_VCVARS%" ${arch === "x64" ? "x64" : "x86"} || exit /b 1`,
+    `call "%DESKHUB_VCVARS%" ${platform}${version} || exit /b 1`,
     `cl /nologo /utf-8 /O2 /MT /Fe${target} winWindows.c user32.lib dwmapi.lib /link /SUBSYSTEM:CONSOLE,6.01`
   ].join("\r\n"));
   execFileSync("cmd.exe", [
@@ -125,10 +113,11 @@ function crossCompile(arch: TArchitecture, cwd: string): boolean {
  * 为本次 Windows 构建生成同架构的窗口枚举程序，使用独立目录隔离临时文件。
  * @param arch 目标架构。
  * @param directory 主进程输出目录。
+ * @param win7 是否构建 Windows 7 兼容版，默认使用常规 Windows 工具集。
  * @throws 目标架构不受支持、编译失败或持续集成环境缺少编译器时抛出。
  * @returns {void} 无返回值。
  */
-function buildWindowSnapshot(arch: string, directory: string): void {
+function buildWindowSnapshot(arch: string, directory: string, win7 = false): void {
   if (arch !== "ia32" && arch !== "x64") {
     throw new Error("窗口识别仅支持 Windows x64 和 ia32 构建。");
   }
@@ -140,13 +129,15 @@ function buildWindowSnapshot(arch: string, directory: string): void {
   try {
     copyFileSync(resolve("src/platform/screens/winWindows.c"), join(cwd, "winWindows.c"));
 
-    if (!visualStudio(arch, cwd) && !crossCompile(arch, cwd)) {
+    if (!compileWithMsvc(arch, cwd, win7) && !crossCompile(arch, cwd)) {
 
       // 双架构打包复用输出目录，不能沿用上次生成的其他架构程序。
       rmSync(output, {
         force: true
       });
-      const message = `缺少 ${arch} 编译器。请安装 Visual Studio C++、MinGW-w64 或 Zig 0.13.0 以启用截图窗口识别。`;
+      const tools = win7 ? "Visual Studio C++ v143 14.44（x86/x64）" : "Visual Studio C++";
+
+      const message = `缺少 ${arch} 编译器。请安装 ${tools}、MinGW-w64 或 Zig 0.13.0 以启用截图窗口识别。`;
 
       if (process.env.GITHUB_ACTIONS === "true") {
         throw new Error(message);
@@ -167,7 +158,7 @@ function buildWindowSnapshot(arch: string, directory: string): void {
 }
 
 if (import.meta.main) {
-  buildWindowSnapshot(process.argv[2], process.argv[3]);
+  buildWindowSnapshot(process.argv[2], process.argv[3], process.argv[4] === "--win7");
 }
 
 export default buildWindowSnapshot;

@@ -3,6 +3,7 @@ import type {
   ReactNode
 } from "react";
 
+import type TStory from "../social/TStory";
 import type TMemoryEvent from "../memory/TMemoryEvent";
 import bridge from "../../ipc/bridge";
 import type IPoint from "../../types/geometry/IPoint";
@@ -35,6 +36,8 @@ export default class World {
   external = false;
 
   nextInvite = 0;
+
+  readonly recentStories: TStory[] = [];
 
   nextStory = 0;
 
@@ -145,13 +148,16 @@ export default class World {
 
   /**
    * 建立本次互动，互斥的演出不会同时抢占宠物。
+   * @param companions 是否由同屏的两只宠物主动发起。
    * @returns 本次演出时钟。
    */
-  begin(): Scene {
+  begin(companions = false): Scene {
     this.scene?.stop();
     this.scene = new Scene(this.players, this.preference.matches, this.update, () => {
       this.scene = undefined;
-      this.nextStory = Date.now() + (this.frequency === "active" ? 16_000 : (this.frequency === "quiet" ? 180_000 : 65_000));
+      const normal = companions ? 35_000 : 65_000;
+
+      this.nextStory = Date.now() + (this.frequency === "active" ? 16_000 : (this.frequency === "quiet" ? 180_000 : normal));
     });
 
     return this.scene;

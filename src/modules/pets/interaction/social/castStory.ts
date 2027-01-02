@@ -20,12 +20,13 @@ interface ISource {
 }
 
 /**
- * 首次同屏先互相招呼，后续按性格和物种挑选剧情。只有自动结伴可以跨越邻近距离。
+ * 首次同屏轮换开场，日常按性格和物种挑选剧情。只有自动结伴可以跨越邻近距离。
  * @param actors 本次就绪的角色。
  * @param source 同屏问候、日常结伴或用户指定的事件来源。
+ * @param recent 当前桌面最近演过的剧情。
  * @returns 剧情和两个角色；附近没有合适搭档时返回空。
  */
-export default function castStory(actors: IActor[], source?: ISource | "welcome" | "visit"): ReturnType<typeof chooseStory> | undefined {
+export default function castStory(actors: IActor[], source?: ISource | "welcome" | "visit", recent: readonly TStory[] = []): ReturnType<typeof chooseStory> | undefined {
   if (typeof source === "string") {
     const [
       a,
@@ -36,24 +37,7 @@ export default function castStory(actors: IActor[], source?: ISource | "welcome"
       return;
     }
 
-    if (source === "welcome") {
-      return [
-        "greet",
-        a,
-        b
-      ];
-    }
-
-    // 固定在桌面两端时以隔空模仿呼应，避免横跨整个屏幕抛掷道具。
-    if (!a.movable && !b.movable && Math.hypot(a.x - b.x, a.y - b.y) > 1.35 * (a.size + b.size)) {
-      return [
-        "copy",
-        a,
-        b
-      ];
-    }
-
-    return chooseStory(a, b);
+    return chooseStory(a, b, recent, source === "welcome" || recent.at(-1) === "greet");
   }
 
   const pair = choosePair(actors, source?.kind);
@@ -62,6 +46,6 @@ export default function castStory(actors: IActor[], source?: ISource | "welcome"
     return source ? [
       reactions[source.action],
       ...pair
-    ] : chooseStory(...pair);
+    ] : chooseStory(...pair, recent);
   }
 }

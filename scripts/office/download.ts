@@ -18,6 +18,7 @@ import {
 
 import extractWapt from "./extractWapt.ts";
 import lockDownload from "./lockDownload.ts";
+import releaseDownload from "./releaseDownload.ts";
 import type officeRelease from "./release.ts";
 import transfer from "./transfer.ts";
 
@@ -44,7 +45,7 @@ async function verify(path: string, hash: string): Promise<void> {
 }
 
 /**
- * 只在传输结束后校验内容。续传被拒绝或原有片段损坏时，同一来源可从头再试一次。
+ * 在当前来源的总时限内续传并校验，续传被拒或原有片段损坏时可从头再试一次。
  * @param installer 原始安装包的名称和预期摘要。
  * @param url 当前来源地址。
  * @param path 校验成功后使用的正式缓存路径。
@@ -57,11 +58,16 @@ async function downloadSource(installer: TInstaller, url: string, path: string):
 
   const candidate = archive ? `${path}.extract` : target;
 
+  const source = {
+    startedAt: performance.now(),
+    hasFallback: url !== installer.urls.at(-1)
+  };
+
   console.info(`下载构建依赖 ${url}`);
 
   for (let attempt = 0; ; attempt++) {
     // eslint-disable-next-line no-await-in-loop -- 网络中断的片段留给下次续传，只有内容无效才重新下载。
-    const resumed = await transfer(url, target);
+    const resumed = await transfer(url, target, source);
 
     try {
       if (archive) {
@@ -101,7 +107,7 @@ async function downloadSource(installer: TInstaller, url: string, path: string):
 }
 
 /**
- * 获取 LibreOffice 官方原始安装包，命中缓存时仍重新校验文件摘要。
+ * 优先复用经校验的 LibreOffice 原始安装包，来源超时或内容无效时再切换备用地址。
  * @param installer 安装包文件名、预期摘要与按优先级排列的下载地址。
  * @param cache 原始安装包的缓存目录。
  * @returns 校验成功的本地安装包路径。
@@ -142,12 +148,12 @@ export default async function downloadOffice(installer: TInstaller, cache = reso
         continue;
       }
 
-      rmSync(`${path}.part`, {
-        force: true
-      });
-      rmSync(`${path}.wapt.part`, {
-        force: true
-      });
+      // 校验和改名已成功，释放备用源片段时的短暂占用不影响安装包。
+      // eslint-disable-next-line no-await-in-loop -- 仅在成功的来源返回前释放片段。
+      await Promise.all([
+        releaseDownload(`${path}.part`),
+        releaseDownload(`${path}.wapt.part`)
+      ]);
       console.info(`下载完成，SHA-256 校验通过：${name}`);
 
       return path;
@@ -156,13 +162,9 @@ export default async function downloadOffice(installer: TInstaller, cache = reso
     throw new AggregateError(errors, `无法取得已校验的 ${name}，可重新运行以续传或预先放入 ${cache}`);
   } finally {
     try {
-      rmSync(`${path}.extract`, {
-        force: true
-      });
+      await releaseDownload(`${path}.extract`);
     } finally {
-      rmSync(lock, {
-        force: true
-      });
+      await releaseDownload(lock);
     }
   }
 }

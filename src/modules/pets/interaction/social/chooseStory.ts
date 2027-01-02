@@ -8,6 +8,7 @@ import type {
   IActor
 } from "../index";
 import type TStory from "./TStory";
+import drawStory from "./drawStory";
 
 const small = new Set<TPetKind>([
   "hamster",
@@ -37,10 +38,48 @@ type TCast = [TStory, IActor, IActor];
  * 普通互动按性格增加入选次数。组合彩蛋有独立的抽选机会，先后顺序不影响触发。
  * @param first 第一只宠物。
  * @param second 第二只宠物。
+ * @param recent 同一桌面最近的剧情，按时间从早到晚排列。
+ * @param opening 是否从初次见面的互动中抽选。
  * @returns 场景、主角和配角。
  */
-export default function chooseStory(first: IActor, second: IActor): TCast {
+export default function chooseStory(first: IActor, second: IActor, recent: readonly TStory[] = [], opening = false): TCast {
   const both = first.movable && second.movable;
+
+  const mobile = first.movable || second.movable;
+
+  const games: TStory[] = [
+    "duet"
+  ];
+
+  if (mobile) {
+    games.push("butterfly", "gift");
+  }
+
+  if (both) {
+    games.push("leapfrog", "peekaboo");
+  }
+
+  // 固定后可选的开场较少。玩过一轮后也允许抽到普通剧情，避免反复对舞。
+  if (opening) {
+    const openings: TStory[] = [
+      "greet",
+      ...games
+    ];
+
+    if (openings.some(name => {
+      return !recent.includes(name);
+    })) {
+      return drawStory(first, second, openings, [], recent);
+    }
+  }
+
+  if (!mobile && Math.hypot(first.x - second.x, first.y - second.y) > 1.35 * (first.size + second.size)) {
+    return drawStory(first, second, [
+      "copy",
+      "duet",
+      "greet"
+    ], [], recent);
+  }
 
   const choices: TStory[] = [
     "greet",
@@ -54,9 +93,11 @@ export default function chooseStory(first: IActor, second: IActor): TCast {
     choices.push("tag", "parade", "flop");
   }
 
-  if (both || Math.abs(first.x - second.x) > .5 * (first.size + second.size)) {
+  if (mobile && (both || Math.abs(first.x - second.x) > .5 * (first.size + second.size))) {
     choices.push("ball");
   }
+
+  choices.push(...games);
 
   for (const a of [
     first,
@@ -141,19 +182,5 @@ export default function chooseStory(first: IActor, second: IActor): TCast {
     }
   }
 
-  if (specials.length > 0 && Math.random() < .42) {
-    return specials[Math.floor(Math.random() * specials.length)];
-  }
-
-  const story = choices[Math.floor(Math.random() * choices.length)];
-
-  return Math.random() < .5 ? [
-    story,
-    first,
-    second
-  ] : [
-    story,
-    second,
-    first
-  ];
+  return drawStory(first, second, choices, specials, recent);
 }

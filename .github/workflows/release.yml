@@ -127,6 +127,24 @@ jobs:
       # 两个平台分别执行测试，任一平台失败都会阻止后面的发布任务。
       - run: npm test
 
+      # 仅缓存校验通过的正式文件，命中后仍由构建脚本校验摘要。下载片段和锁文件不跨任务复用。
+      - name: 缓存 Windows 版 LibreOffice 安装文件
+        if: runner.os == 'Windows'
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .cache/libreoffice/*.msi
+          key: windows-office-v1-${{ hashFiles('scripts/office/release.ts') }}
+
+      - name: 缓存 Windows 录屏引擎和字幕模型
+        if: runner.os == 'Windows'
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            .cache/recorder/win32-*.tgz
+            .cache/recorder/ggml-base.bin
+            .cache/recorder/whisper.cpp-*/whisper.tar.gz
+          key: windows-recorder-v1-${{ hashFiles('scripts/recorder/bundle.ts', 'scripts/recorder/prepare-whisper.ts', 'src/modules/screen-recorder/main/media/modelSource.ts') }}
+
       # 编译并试跑离线字幕，Windows 同时准备 x64 和 ia32。打包阶段随应用附带校验过的多语种模型。
       - run: node scripts/recorder/prepare-whisper.ts
 
@@ -147,7 +165,7 @@ jobs:
           # 常规版和兼容版各生成一个 NSIS 安装包，安装时自动选择 x64 或 ia32。
           npm run pack:win:all
           # 常规版已封装完成，释放两套含 LibreOffice 的临时应用目录，给兼容版留出空间。
-          rm -rf release/windows/win-unpacked release/windows/win-ia32-unpacked
+          node scripts/cleanup-windows-output.ts
           # 在同一台现代 Windows 构建机上单独编译 Win7 SP1 兼容版，输出到 dist/win7。
           # 兼容版使用 Electron 22 和 scripts/win7 下锁定的依赖。
           # scripts/check-win.ts 会在打包时检查程序架构、最低系统版本及 sharp 所需文件。

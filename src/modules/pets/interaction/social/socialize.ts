@@ -17,8 +17,22 @@ import forage from "./forage";
 import meet from "./meet";
 import parade from "./parade";
 import travel from "./travel";
-import travelTime from "./travelTime";
+import type TStory from "./TStory";
+import returnHome from "./returnHome";
+import butterfly from "./butterfly";
+import duet from "./duet";
+import gift from "./gift";
+import leapfrog from "./leapfrog";
+import peekaboo from "./peekaboo";
 import welcome from "./welcome";
+
+const games = {
+  butterfly,
+  duet,
+  gift,
+  leapfrog,
+  peekaboo
+};
 
 const stationaryStarts = new Set([
   "copy",
@@ -63,35 +77,15 @@ function invite(actors: IActor[], cast: Performer[], walking: boolean): void {
 }
 
 /**
- * 长距离走位安排独立回程，避免演出结束时瞬移。
- * @param performer 已经排完本次动作的角色。
- * @returns {void} 无返回值。
- */
-function returnHome(performer: Performer): void {
-  const {
-    actor, x, y
-  } = performer;
-
-  const steps = Math.hypot(actor.x - x, actor.y - y) / actor.size;
-
-  if (steps > .2) {
-    performer.act(travelTime(steps, true), "run", undefined, {
-      x: actor.x,
-      y: actor.y
-    });
-    performer.act(270, "idle");
-  }
-}
-
-/**
  * 同步编排各角色的动作，只把实际参与演出的宠物交给调用方记录。
  * @param actors 已过滤冲突状态的角色，包含可选的事件来源。
  * @param stage 当前桌面的场景时钟。
  * @param source 自动结伴类型或外部事件，外部事件的发起者只提供位置。
+ * @param recent 当前桌面的轮换记录，自动结伴和拖放互动共用。
  * @returns 参与者标识，首个为主角。没有邻居时返回空数组。
  */
-export default function socialize(actors: IActor[], stage: IStage, source?: Parameters<typeof castStory>[1]): TPetKind[] {
-  const selected = castStory(actors, source);
+export default function socialize(actors: IActor[], stage: IStage, source?: Parameters<typeof castStory>[1], recent?: TStory[]): TPetKind[] {
+  const selected = castStory(actors, source, recent);
 
   if (!selected) {
     return [];
@@ -123,6 +117,15 @@ export default function socialize(actors: IActor[], stage: IStage, source?: Para
   }
 
   switch (story) {
+    case "butterfly":
+    case "duet":
+    case "gift":
+    case "leapfrog":
+    case "peekaboo": {
+      games[story](a, b);
+
+      break;
+    }
     case "fetch":
     case "ball": {
       ball(a, b, story === "fetch");
@@ -166,6 +169,20 @@ export default function socialize(actors: IActor[], stage: IStage, source?: Para
 
   for (const player of cast) {
     returnHome(player);
+  }
+
+  if (recent && typeof source !== "object") {
+    const previous = recent.indexOf(story);
+
+    if (previous !== -1) {
+      recent.splice(previous, 1);
+    }
+
+    recent.push(story);
+
+    if (recent.length > 5) {
+      recent.shift();
+    }
   }
 
   return cast.map(player => {

@@ -20,14 +20,25 @@ import {
 import pkg from "../package.json" with { type: "json" };
 import buildAppAudio from "./build-app-audio.ts";
 import buildWindowSnapshot from "./build-window-snapshot.ts";
-import cleanupBuildTemp from "./cleanup-build-temp.ts";
+import cleanupBuildTemp, {
+  removeBuildDirectory
+} from "./cleanup-build-temp.ts";
 import prepareWin7Sharp from "./prepare-win7-sharp.ts";
 import win7Runtime from "./win7/package.json" with { type: "json" };
+import {
+  checkWindowsInstaller,
+  checkWindowsSpace
+} from "./windows-artifacts.ts";
 
 interface IInstaller {
   targets: ReturnType<typeof builder.Platform.WINDOWS.createTarget>;
   publish: "never";
-  config: builder.Configuration;
+  config: builder.Configuration & {
+    directories: {
+      app: string;
+      output: string;
+    };
+  };
 }
 
 function windowsArch(arch: string): "x64" | "ia32" {
@@ -63,6 +74,13 @@ function writeManifest(app: string, arch: string, win7: boolean): void {
   }));
 }
 
+/**
+ * 在本次打包独占的应用目录安装目标架构的原生助手和运行时。
+ * @param app 本次打包创建的临时应用目录。
+ * @param arch 目标处理器架构。
+ * @param win7 是否启用 Windows 7 兼容构建。
+ * @returns {Promise<void>} 运行时安装并校验完成后结束。
+ */
 async function installRuntime(app: string, arch: "x64" | "ia32", win7: boolean): Promise<void> {
   const npm = process.env.npm_execpath;
 
@@ -71,7 +89,7 @@ async function installRuntime(app: string, arch: "x64" | "ia32", win7: boolean):
   }
 
   writeManifest(app, arch, win7);
-  buildWindowSnapshot(arch, join(app, "out", "main"));
+  buildWindowSnapshot(arch, join(app, "out", "main"), win7);
 
   if (!win7) {
     buildAppAudio(arch, join(app, "out", "main"));
@@ -117,6 +135,8 @@ function windowsInstaller(app: string, archs: string[], win7: boolean): IInstall
 
   const universal = archs.length === 2;
 
+  let installed = false;
+
   let output: string;
 
   let artifactName: string | undefined;
@@ -145,8 +165,44 @@ function windowsInstaller(app: string, archs: string[], win7: boolean): IInstall
       concurrency: {
         jobs: 1
       },
-      beforePack(context) {
-        return installRuntime(app, windowsArch(builder.Arch[context.arch]), win7);
+
+      /**
+       * 串行切换架构，确保上一套依赖已清空再安装下一套。
+       * @param context electron-builder 当前架构的打包上下文。
+       * @returns {Promise<void>} 当前架构的依赖就绪后结束。
+       */
+      async beforePack(context) {
+        const arch = windowsArch(builder.Arch[context.arch]);
+
+        // npm ci 自行清理旧依赖时不会重试。不可把旧架构的 DLL 带到下一套解包目录。
+        if (installed) {
+          removeBuildDirectory(join(app, "node_modules"));
+        }
+
+        await installRuntime(app, arch, win7);
+        installed = true;
+      },
+
+      /**
+       * 在 NSIS 开始压缩之前再次检查解包后的可用空间。
+       * @param event 即将生成的产物信息。
+       * @returns NSIS 的空间检查任务，其他产物无需检查。
+       */
+      artifactBuildStarted(event) {
+        if (event.targetPresentableName === "nsis") {
+          return checkWindowsSpace("NSIS", output, targets.length);
+        }
+      },
+
+      /**
+       * 仅对最终安装程序执行附件检查，跳过差分更新元数据。
+       * @param event 已完成的产物信息。
+       * @returns {void} 无返回值。
+       */
+      artifactBuildCompleted(event) {
+        if (event.file.endsWith(".exe")) {
+          checkWindowsInstaller(event.file);
+        }
       },
       ...win7 && {
         electronVersion: "22.3.27"
@@ -175,6 +231,8 @@ if (import.meta.main) {
 
   try {
     const options = windowsInstaller(app, archs, win7);
+
+    await checkWindowsSpace(win7 ? "Win7" : "Windows", options.config.directories.output, archs.length);
 
     // electron-builder 会在首次 beforePack 之前读取应用元数据。
     writeManifest(app, archs[0], win7);

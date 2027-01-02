@@ -27,7 +27,7 @@ export default function performSocial(world: World, scene: Scene | undefined, so
     return false;
   }
 
-  const members = socialize(actors, scene ?? world.begin(), source);
+  const members = socialize(actors, scene ?? world.begin(automatic), source, world.recentStories);
 
   // 同伴可在未选择桌面互动时相互问候；两只都主动开启后才能保存好友记录。
   if (automatic && members.some(kind => {

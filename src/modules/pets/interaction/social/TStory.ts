@@ -3,6 +3,7 @@
  */
 type TStory =
   | "greet" | "tag" | "parade" | "nap" | "ball" | "share" | "copy" | "jealous" | "flop" | "ride"
-  | "fetch" | "waddle" | "orbit" | "chestnut" | "slide" | "echo" | "seed";
+  | "fetch" | "waddle" | "orbit" | "chestnut" | "slide" | "echo" | "seed"
+  | "butterfly" | "gift" | "duet" | "leapfrog" | "peekaboo";
 
 export type { TStory as default };

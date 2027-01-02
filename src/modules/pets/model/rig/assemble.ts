@@ -20,7 +20,7 @@ interface IRig {
   vertices: Float32Array<ArrayBuffer>;
   indices: Uint16Array<ArrayBuffer>;
   ranges: IRange[];
-  update: (motion: Record<string, number>, coat: unknown, left: boolean, inspect?: (parts: Record<string, IPart>) => void) => boolean;
+  update: (motion: Record<string, number>, coat: unknown, left: boolean, inspect?: (parts: Record<string, IPart>) => void, airborne?: boolean) => boolean;
 }
 
 /**
@@ -91,6 +91,11 @@ export default function assemble(
     return range.id;
   });
 
+  // 部分模型单独绘制每只爪子的接触投影。道具的投影不在此列。
+  const shadows = ids.filter(id => {
+    return id === "Shadow" || id === "shade" || id.endsWith("Shade");
+  });
+
   const vertices = new Float32Array(local.length * 2);
 
   const indices = new Uint16Array(triangles);
@@ -133,9 +138,10 @@ export default function assemble(
      * @param coat 当前外观配置。
      * @param left 是否水平镜像。
      * @param inspect 可选的独立骨架调试回调。
+     * @param airborne 桌面是否在整体移动画幅模拟腾空。
      * @returns 图层次序发生变化、需向图形设备重新提交索引时返回真。
      */
-    update(motion, coat, left, inspect) {
+    update(motion, coat, left, inspect, airborne) {
       if (coat !== previous) {
         previous = coat;
         style = appearance(coat);
@@ -145,6 +151,15 @@ export default function assemble(
         ...motion,
         ...style.parameters
       });
+
+      if (airborne) {
+        for (const id of shadows) {
+          state[id] = {
+            ...state[id],
+            alpha: 0
+          };
+        }
+      }
 
       for (const [
         index,

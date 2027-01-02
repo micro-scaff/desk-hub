@@ -1,5 +1,5 @@
 /**
- * 通过系统 curl 下载构建依赖，在终端显示传输进度并按落盘字节数续传。
+ * 按来源限制构建依赖的传输时间，显示 curl 进度并按落盘字节数续传。
  */
 import {
   execFileSync
@@ -10,6 +10,16 @@ import {
 import {
   setTimeout
 } from "node:timers/promises";
+
+/** 同一安装包地址的重试状态。 */
+interface ISource {
+
+  /** 当前来源首次下载时的 performance.now() 毫秒值，完整重下时沿用。 */
+  startedAt: number;
+
+  /** 后续是否还有可替代的下载地址。 */
+  hasFallback: boolean;
+}
 
 // DNS、连接失败、响应中断、超时和传输层错误可以从已写入的位置继续。
 const transient = new Set([
@@ -26,13 +36,28 @@ const transient = new Set([
 ]);
 
 /**
- * 每次请求前重新读取文件大小，避免 curl 内部重试回退到首次请求的偏移量。
+ * 同一来源的所有重试共享时限，每次请求前重新读取文件大小，避免丢失已下载的进度。
  * @param url 当前安装包或备用归档的 HTTPS 地址。
  * @param target 当前来源对应的临时文件路径。
+ * @param source 多来源安装包的下载状态，省略时按独立资源计算单次调用的时限。
  * @returns 是否使用了已有数据，供校验失败时判断是否需要完整重下。
  */
-export default async function transfer(url: string, target: string): Promise<boolean> {
+export default async function transfer(url: string, target: string, source?: ISource): Promise<boolean> {
+
+  // 有备用地址时尽快换源，最后一个安装包地址则允许在慢速网络下完整下载。
+  const minutes = source?.hasFallback ? 10 : (source ? 120 : 45);
+
+  const deadline = (source?.startedAt ?? performance.now()) + minutes * 60_000;
+
+  const speedLimit = (source?.hasFallback ? 128 : 8) * 1024;
+
   for (let attempt = 0; ; attempt++) {
+    const remaining = Math.ceil((deadline - performance.now()) / 1000);
+
+    if (remaining <= 0) {
+      throw new Error(`下载超过当前来源的 ${minutes} 分钟时限：${url}`);
+    }
+
     const offset = statSync(target, {
       throwIfNoEntry: false
     })?.size ?? 0;
@@ -51,10 +76,12 @@ export default async function transfer(url: string, target: string): Promise<boo
         "--location",
         "--connect-timeout",
         "20",
+        "--max-time",
+        String(remaining),
         "--speed-limit",
-        "1",
+        String(speedLimit),
         "--speed-time",
-        "120",
+        "90",
         "--write-out",
         "%{http_code}",
         ...resume ? [
@@ -89,13 +116,15 @@ export default async function transfer(url: string, target: string): Promise<boo
 
       const retry = transient.has(status ?? 0) || (/^(?:408|429|5\d\d)$/).test(stdout ?? "");
 
-      if (!retry || attempt >= 2) {
+      const delay = 1000 * (attempt + 1);
+
+      if (!retry || attempt >= 2 || performance.now() + delay >= deadline) {
         throw error;
       }
 
       console.warn(`下载中断，准备第 ${attempt + 1}/2 次重试`);
       // eslint-disable-next-line no-await-in-loop -- 失败后短暂退避，再根据磁盘上的新进度重试。
-      await setTimeout(1000 * (attempt + 1));
+      await setTimeout(delay);
     }
   }
 }

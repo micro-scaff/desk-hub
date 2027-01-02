@@ -13,7 +13,7 @@ import type {
   IStage
 } from "../index";
 
-type TMark = Partial<IPoint> & Pick<ICue, "tilt" | "front" | "facing" | "gesture">;
+type TMark = Partial<IPoint> & Pick<ICue, "tilt" | "front" | "facing" | "gesture" | "airborne">;
 
 /**
  * 保存本场内某一角色的落点和下一段动作的开始时间，只向舞台提交一次性指令。
