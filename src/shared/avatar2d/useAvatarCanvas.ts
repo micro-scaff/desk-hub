@@ -1,3 +1,4 @@
+/** 管理二维形象的帧调度、渲染故障和可见性。 */
 import {
   useLayoutEffect,
   useRef
@@ -16,11 +17,11 @@ type TMount<K extends string> = (canvas: HTMLCanvasElement) => ICanvasSession<K>
 
 /**
  * 管理卡通画布的尺寸、时钟和可见性。暂停时仅响应显式更新。
- * @param props 当前实例的显示和动作输入。
+ * @param props 当前实例的显示和动作输入，附加控制值变动时可更新 refreshKey 刷新静态帧。
  * @param mount 初始化卡通绘制会话的方法。
  * @returns 供渲染组件挂载的画布引用。
  */
-export default function useAvatarCanvas<K extends string>(props: IAvatarProps<K>, mount: TMount<K>): RefObject<HTMLCanvasElement | null> {
+export default function useAvatarCanvas<K extends string>(props: IAvatarProps<K> & { refreshKey?: unknown }, mount: TMount<K>): RefObject<HTMLCanvasElement | null> {
   const ref = useRef<HTMLCanvasElement>(null);
 
   const latestRef = useRef(props);
@@ -35,7 +36,7 @@ export default function useAvatarCanvas<K extends string>(props: IAvatarProps<K>
     // 快速切回同一套参数时，新草稿仍需收到两种尺寸的就绪通知。
     if ((props.preview && last.onReady !== props.onReady) || last.parameters !== props.parameters || last.kind !== props.kind || last.stage !== props.stage
       || last.preview !== props.preview || last.facing !== props.facing || last.paused !== props.paused || last.reduced !== props.reduced
-      || last.pose !== props.pose || last.petting !== props.petting || last.gait !== props.gait) {
+      || last.pose !== props.pose || last.petting !== props.petting || last.gait !== props.gait || last.refreshKey !== props.refreshKey) {
       wakeRef.current?.();
     }
   }, [

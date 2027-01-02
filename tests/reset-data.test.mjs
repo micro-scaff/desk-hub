@@ -1,3 +1,4 @@
+/** 隔离验证应用重置中的档案保留、清理边界和目录链接保护。 */
 import assert from "node:assert/strict";
 import {
   randomUUID
@@ -14,7 +15,9 @@ import test from "node:test";
 
 import clearAppData from "@/app/main/reset/clearAppData";
 
-const archive = join("resources", "pets", "data.json");
+const archive = join("resources", "pets", "v2", "home.json");
+
+const previous = join("resources", "pets", "data.json");
 
 const legacy = join("modules", "pets", "data.json");
 
@@ -71,6 +74,7 @@ test("完整重置删除应用存档、资源、缓存、内部备份和临时�
     `.${randomUUID()}.tmp`,
     ".import-Aa0123/original",
     archive,
+    previous,
     legacy
   ]) {
     write(name);
@@ -88,7 +92,7 @@ test("完整重置删除应用存档、资源、缓存、内部备份和临时�
   assert.equal(fs.readFileSync(exported, "utf8"), "已导出");
 });
 
-test("保留宠物时只保留当前档案的原始字节，清除旧档及同目录的临时副本", async t => {
+test("保留宠物时原位保留各版档案的原始字节，清除同目录中的临时副本", async t => {
   const {
     root, write
   } = setup(t);
@@ -97,7 +101,10 @@ test("保留宠物时只保留当前档案的原始字节，清除旧档及同�
   const content = Buffer.from("{\"cat\": {\"name\": \"奶糖\"");
 
   write(archive, content);
-  write(legacy);
+  write(legacy, "初版");
+  write(previous, "前版");
+  write("resources/pets/v2/home.json.tmp");
+  write("modules/pets/.import-012abc/original");
   write("resources/pets/.import-012abc/original");
   write("resources/images/便签.png");
   write("backups/before-import.xlsx");
@@ -109,21 +116,28 @@ test("保留宠物时只保留当前档案的原始字节，清除旧档及同�
     recursive: true
   })), new Set([
     "resources",
+    dirname(previous),
+    previous,
+    "modules",
+    dirname(legacy),
+    legacy,
     dirname(archive),
     archive
   ]));
   assert.deepEqual(fs.readFileSync(join(root, archive)), content);
+  assert.equal(fs.readFileSync(join(root, previous), "utf8"), "前版");
+  assert.equal(fs.readFileSync(join(root, legacy), "utf8"), "初版");
 });
 
-test("仅有旧宠物档案时先迁移再清理，无档时不创建空档", async t => {
+test("仅有旧宠物档案时原位保留，无档时不创建空档", async t => {
   const {
     root, write
   } = setup(t);
 
   write(legacy, "唯一副本");
   await clearAppData(root, false);
-  assert.equal(fs.readFileSync(join(root, archive), "utf8"), "唯一副本");
-  assert.equal(fs.existsSync(join(root, "modules")), false);
+  assert.equal(fs.readFileSync(join(root, legacy), "utf8"), "唯一副本");
+  assert.equal(fs.existsSync(join(root, "resources")), false);
   await clearAppData(root, true);
   write("resources/pets/data.json.tmp");
   await clearAppData(root, false);
@@ -135,11 +149,13 @@ test("宠物目录链接不能用于保留档案，完整重置只删除链接�
     root, outside, write
   } = setup(t);
 
-  const target = join(outside, "data.json");
+  const target = join(outside, "home.json");
 
   fs.writeFileSync(target, "外部文件");
   write("settings.json");
-  fs.mkdirSync(join(root, "resources"));
+  fs.mkdirSync(join(root, "resources", "pets"), {
+    recursive: true
+  });
   fs.symlinkSync(outside, join(root, dirname(archive)), "junction");
   await assert.rejects(clearAppData(root, false), /宠物存档目录/u);
   assert.ok(fs.existsSync(join(root, "settings.json")));

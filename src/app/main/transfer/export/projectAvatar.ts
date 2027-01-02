@@ -1,3 +1,6 @@
+/** 导出当前版本支持的宠物外观参数。 */
+import schema from "@/modules/pets/species/config";
+import resolveConfig from "@/modules/pets/integration/resolveConfig";
 import type IAvatarSelection from "@/modules/pets/contracts/IAvatarSelection";
 
 import pickFields from "./pickFields";
@@ -8,7 +11,7 @@ import pickFields from "./pickFields";
  * @returns 可迁移的卡通外观，尚未配置时省略该字段。
  */
 export default function projectAvatar(avatar?: IAvatarSelection): IAvatarSelection | undefined {
-  const config = avatar?.configs?.procedural2d;
+  const config = avatar?.active === "procedural2d" ? resolveConfig(schema, avatar.configs?.procedural2d) : undefined;
 
   if (!config) {
     return;

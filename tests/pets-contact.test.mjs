@@ -1,56 +1,104 @@
+/** 核对各物种口鼻、脚掌和互动道具之间的真实像素接触。 */
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import profiles from "@/modules/pets/model/cat/stages/profiles";
+
 import inspect from "./helpers/inspectPet.mjs";
 
-for (const kind of [
-  "cat",
-  "dog"
-]) {
-  test(`${kind} 舌尖越过碗沿接触食物，吞咽时收回；起跳时能接到各自的玩具`, async () => {
+for (const [
+  stage,
+  profile
+] of profiles.entries()) {
+  test(`奶糖阶段 ${stage} 三次舔食均能触及碗中食物，吞咽时收舌，扑球后前掌与球分离`, async () => {
     const {
       sample, mask, layers
-    } = await inspect(kind);
+    } = await inspect("cat", stage);
 
-    assert.ok(layers.get("Bowl").offset < layers.get("Tongue").offset);
+    assert.ok(layers.get("food").offset < layers.get("tongue").offset);
+    const center = stage === 0 ? 167 : 188;
 
-    for (const stage of [
-      0,
-      1,
-      2
+    for(const t of [
+      .8,
+      1.4,
+      2.04
     ]) {
-      for (const time of [
-        0,
-        0.8,
-        1.6
-      ]) {
-        sample(stage, "feed", time);
-        const overlap = mask("Tongue").intersection(mask("Bowl"));
+      sample(stage, "feed", t / profile.tempo);
+      const overlap = mask("tongue").intersection(mask("food"));
 
-        assert.ok([
-          ...overlap
-        ].some(i => {
-          return Math.floor(i / 256) >= 208 && Math.abs(i % 256 - 134) < 35;
-        }));
-      }
+      assert.ok([
+        ...overlap
+      ].some(i => {
+        const y = Math.floor(i / 256);
 
-      sample(stage, "feed", 2.4);
-      assert.equal(mask("Tongue").size, 0);
+        return Math.abs(i % 256 - center) < 13 && y >= 209 && y <= 215;
+      }), `舔食 ${stage} ${t}`);
+      assert.ok(mask("food").isDisjointFrom(mask("eye0", "eye1")));
+    }
 
-      for (const time of [
-        0.37,
-        0.42,
-        0.47,
-        1.92
-      ]) {
-        sample(stage, "play", time);
-        const overlap = kind === "cat" ? mask("Paws_FootFrontFR", "PawLightFrontFR").intersection(mask("Ball")) : mask("Mouth").intersection(mask("Disc"));
+    sample(stage, "feed", 2.85 / profile.tempo);
+    assert.equal(mask("tongue").size, 0);
 
-        assert.equal(overlap.size > 0, time < 1.92, `${kind} ${stage} ${time}`);
-      }
+    for(const t of [
+      .5,
+      .92,
+      .98,
+      1.06,
+      1.83
+    ]) {
+      sample(stage, "play", t / profile.tempo);
+      const overlap = mask("FRPaw").intersection(mask("ball"));
+
+      assert.equal(overlap.size > 0, t > .5 && t < 1.83, `扑球 ${stage} ${t}`);
     }
   });
 }
+
+test("狗狗舌尖越过碗沿接触食物，吞咽时收回，起跳时能接到飞盘", async () => {
+  const kind = "dog";
+
+  const {
+    sample, mask, layers
+  } = await inspect(kind);
+
+  assert.ok(layers.get("Bowl").offset < layers.get("Tongue").offset);
+
+  for (const stage of [
+    0,
+    1,
+    2
+  ]) {
+    for (const time of [
+      0,
+      0.8,
+      1.6
+    ]) {
+      sample(stage, "feed", time);
+      const overlap = mask("Tongue").intersection(mask("Bowl"));
+
+      assert.ok([
+        ...overlap
+      ].some(i => {
+        return Math.floor(i / 256) >= 208 && Math.abs(i % 256 - 134) < 35;
+      }));
+    }
+
+    sample(stage, "feed", 2.4);
+    assert.equal(mask("Tongue").size, 0);
+
+    for (const time of [
+      0.37,
+      0.42,
+      0.47,
+      1.92
+    ]) {
+      sample(stage, "play", time);
+      const overlap = mask("Mouth").intersection(mask("Disc"));
+
+      assert.equal(overlap.size > 0, time < 1.92, `${kind} ${stage} ${time}`);
+    }
+  }
+});
 
 for (const kind of [
   "turtle",

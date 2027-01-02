@@ -1,4 +1,4 @@
-/** 单只桌宠的挂载、漫游、照顾、互动与临时原画视图。 */
+/** 单只桌宠的挂载、漫游、照顾和互动。 */
 import {
   useLayoutEffect,
   useState,
@@ -34,6 +34,7 @@ import PetMenu from "../interaction/ui/PetMenu";
 import attachPetDrag from "./attachPetDrag";
 import startRoaming from "./startRoaming";
 import useHover from "./useHover";
+import useModel from "./useModel";
 import watchRoamingMode from "./watchRoamingMode";
 import styles from "./desktop.module.css";
 
@@ -41,18 +42,17 @@ interface IWalker {
   kind: TPetKind;
   pet: IPet;
   stage: IAvatarProps["stage"];
-  illustrated: boolean;
   world: World;
 }
 
 /**
- * 提醒和照顾覆盖临时动作，原画试看时停在当前位置，仍可拖动。
+ * 提醒和照顾覆盖临时动作，预览年龄时沿用原本的桌面交互。
  * @param props 角色档案、成长阶段与同一桌面的互动调度器。
  * @returns 带有互动菜单和提醒的桌面角色。
  */
 export default function Walker(props: IWalker): JSX.Element {
   const {
-    kind, pet, stage, world
+    kind, pet, world
   } = props;
 
   const anchorRef = useRef<HTMLDivElement>(null);
@@ -88,7 +88,7 @@ export default function Walker(props: IWalker): JSX.Element {
     pose: "idle"
   });
 
-  const mode = props.illustrated ? "fixed" : pet.roamingMode ?? "quiet";
+  const mode = pet.roamingMode ?? "quiet";
 
   useLayoutEffect(() => {
     const element = anchorRef.current;
@@ -158,6 +158,10 @@ export default function Walker(props: IWalker): JSX.Element {
   ]);
   const pose = notice && notice !== "idle" ? notice : cue?.pose ?? (cue ? "idle" : motion.pose);
 
+  const {
+    stage, input
+  } = useModel(kind, props.stage, notice ? undefined : cue);
+
   return (
     <div
       className={styles.walker}
@@ -168,7 +172,7 @@ export default function Walker(props: IWalker): JSX.Element {
       }}>
       <AvatarHost
         grouped
-        illustrated={props.illustrated}
+        {...input}
         scene="desktop"
         selection={pet.avatar}
         kind={kind}

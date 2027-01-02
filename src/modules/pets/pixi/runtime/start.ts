@@ -1,8 +1,8 @@
+/** 管理单个宠物模型的图集、动作时钟和 WebGL 恢复流程。 */
 import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
 
-import actor from "../../animation/actor";
 import type createRenderer from "../renderer/createRenderer";
-import createRig from "../../model/rig/createRig";
+import createCharacter from "../../model/rig/createCharacter";
 import acquire from "./acquire";
 import surface from "./surface";
 import schedule from "./schedule";
@@ -27,19 +27,17 @@ export default function start(canvas: HTMLCanvasElement, read: () => IAvatarProp
   } = surface(canvas, grouped);
 
   const {
-    kind
+    kind, stage
   } = read();
 
-  const assets = acquire(kind);
-
-  const character = actor();
+  const assets = acquire(kind, stage);
 
   const source = Promise.all([
     assets.promise,
     import("../renderer/createRenderer")
   ]);
 
-  let characterRig: ReturnType<typeof createRig> | undefined;
+  let character: ReturnType<typeof createCharacter> | undefined;
 
   let disposed = false;
 
@@ -97,6 +95,11 @@ export default function start(canvas: HTMLCanvasElement, read: () => IAvatarProp
     restoreTimeout = window.setTimeout(fallback, 2000);
   }
 
+  /**
+   * 给最新会话绑定已解码的模型。恢复上下文时保留原来的动作进度。
+   * @param version 本次初始化的序号。
+   * @returns 画布就绪或本次初始化作废时完成。
+   */
   async function mount(version: number): Promise<void> {
     const [
       files,
@@ -109,8 +112,8 @@ export default function start(canvas: HTMLCanvasElement, read: () => IAvatarProp
       return;
     }
 
-    characterRig ??= createRig(kind, files.atlas);
-    const rig = characterRig;
+    character ??= createCharacter(kind, stage, files.atlas);
+    const rig = character;
 
     const pipeline = await create(gl, files.texture, rig.vertices, rig.indices);
 
@@ -131,9 +134,9 @@ export default function start(canvas: HTMLCanvasElement, read: () => IAvatarProp
       }
 
       try {
-        rig.update(character.advance(input, delta), input.parameters, input.facing === "left");
+        const reordered = rig.advance(input, delta);
 
-        pipeline.draw(gl.canvas === canvas ? size : gl.canvas.width);
+        pipeline.draw(gl.canvas === canvas ? size : gl.canvas.width, reordered);
 
         if (!gl.isContextLost()) {
           present();

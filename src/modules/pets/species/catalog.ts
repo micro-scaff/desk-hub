@@ -1,4 +1,5 @@
-import cat from "./cat";
+/** 按存档顺序汇总物种静态定义，主进程和离线制图无需加载动画。 */
+import cat from "../model/cat/definition";
 import dog from "./dog";
 import rabbit from "./rabbit";
 import hamster from "./hamster";

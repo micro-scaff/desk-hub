@@ -1,3 +1,4 @@
+/** 载入分层模型，并在二维降级时复用每个会话的画布与网格。 */
 import {
   useEffect,
   useMemo,
@@ -15,6 +16,7 @@ import prepare from "./prepare";
 
 type TProps<K extends string> = IAvatarProps<K> & {
   load: (kind: K) => Promise<Parameters<typeof prepare<K>>[0]>;
+  refreshKey?: unknown;
 };
 
 type TSession<K extends string> = Awaited<ReturnType<typeof prepare<K>>>;

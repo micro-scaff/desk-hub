@@ -10,6 +10,7 @@
     "dev": "install-electron && node scripts/run-electron.ts dev",
     "start": "install-electron && node scripts/run-electron.ts preview",
     "pets:art": "node --import ./tests/register.mjs scripts/pets/art/generate.ts",
+    "pets:cat": "node src/modules/pets/model/cat/art/generate.mjs",
     "pets:smoke": "node --import ./tests/register.mjs scripts/pets/smoke.ts",
     "pretest": "npm run pets:art",
     "test": "node --import ./tests/register.mjs --test \"tests/*.test.mjs\"",

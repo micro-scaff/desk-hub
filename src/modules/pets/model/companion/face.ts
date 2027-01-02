@@ -1,4 +1,4 @@
-import type TPetDefinition from "../../species/TPetDefinition";
+/** 狗狗的五官、粮粒与飞盘的局部投影。 */
 import type IPart from "../rig/IPart";
 import joint from "../rig/joint";
 
@@ -6,20 +6,17 @@ import joint from "../rig/joint";
  * 转头时压缩远侧五官，眨眼时让瞳孔和高光一起跟随眼睑。
  * @param parts 本帧部件表。
  * @param p 当前表情与姿态参数。
- * @param pet 造型及动作模板。
  * @param skull 头部关节。
  * @returns {void} 无返回值。
  */
-export default function face(parts: Record<string, IPart>, p: Record<string, number>, pet: TPetDefinition<"companion">, skull: IPart["point"]): void {
-  const dog = pet.anatomy === "dog";
-
+export default function face(parts: Record<string, IPart>, p: Record<string, number>, skull: IPart["point"]): void {
   const {
     ParamAngleX: turn, ParamRun: run, ParamMouthOpenY: open, ParamTongue: tongue
   } = p;
 
-  const center = joint(skull, 1 + 19 * turn + (dog ? 7 : 9) * run, 9 + 13 * p.ParamAngleY, 0, 1 - 0.06 * Math.abs(turn));
+  const center = joint(skull, 1 + 19 * turn + 7 * run, 9 + 13 * p.ParamAngleY, 0, 1 - 0.06 * Math.abs(turn));
 
-  const muzzle = joint(center, (dog ? 6 : 5) * turn, (dog ? 3 : 1) + 2 * run, 1.5 * turn, 1 - 0.09 * Math.abs(turn));
+  const muzzle = joint(center, 6 * turn, 3 + 2 * run, 1.5 * turn, 1 - 0.09 * Math.abs(turn));
 
   parts.Cheeks = {
     columns: 6,
@@ -37,7 +34,7 @@ export default function face(parts: Record<string, IPart>, p: Record<string, num
 
     const eye = joint(
         center,
-        s * ((dog ? 30 : 32) - 3 * Math.abs(turn)) - (s > 0 ? 5 * run : 0),
+        s * (30 - 3 * Math.abs(turn)) - (s > 0 ? 5 * run : 0),
         0,
         0,
         1.04 - 0.14 * Math.max(0, turn * s) - (s > 0 ? 0.09 * run : 0)
@@ -96,24 +93,14 @@ export default function face(parts: Record<string, IPart>, p: Record<string, num
       point: (x, y) => {
         return eye(s * x, y - 2 * p.ParamSmile + 4 * (1 - lid));
       },
-      alpha: dog ? 0.12 : 1
+      alpha: 0.12
     };
 
-    if (dog) {
-      parts[`Biscuit${side}`] = {
-        point: (x, y) => {
-          return eye(s * x, y);
-        }
-      };
-    } else {
-      parts[`Whisker${side}`] = {
-        point: (x, y) => {
-          const length = 1 - 0.16 * turn * s - (s > 0 ? 0.19 : 0.07) * run - 0.12 * p.ParamRest;
-
-          return center(s * x * length, y + (x - 38) * (0.04 * p.ParamBreath - 0.09 * p.ParamRest));
-        }
-      };
-    }
+    parts[`Biscuit${side}`] = {
+      point: (x, y) => {
+        return eye(s * x, y);
+      }
+    };
   }
 
   parts.Bib = {
@@ -143,32 +130,28 @@ export default function face(parts: Record<string, IPart>, p: Record<string, num
     }
   };
 
-  if (pet.motion.play === "dog") {
-    const [
-      lipX,
-      lipY
-    ] = muzzle(0, 21);
+  const [
+    lipX,
+    lipY
+  ] = muzzle(0, 21);
 
-    const distance = p.ParamBallX;
+  const distance = p.ParamBallX;
 
-    const x = lipX + 9 + (220 - lipX - 9) * distance;
+  const x = lipX + 9 + (220 - lipX - 9) * distance;
 
-    const y = lipY + 7 + (218 - lipY - 7) * distance - 19 * p.ParamBallY;
+  const y = lipY + 7 + (218 - lipY - 7) * distance - 19 * p.ParamBallY;
 
-    parts.Disc = {
-      point: joint(undefined, x, y, p.ParamAngleZ * (1 - distance) - 19 * p.ParamBallY),
-      alpha: p.ParamPlay
-    };
-    parts.BallShadow = {
-      point: joint(undefined, x, 240, 0, .85 + .32 * distance),
-      alpha: p.ParamPlay * (.35 + .42 * distance + .008 * p.ParamJump)
-    };
-  }
+  parts.Disc = {
+    point: joint(undefined, x, y, p.ParamAngleZ * (1 - distance) - 19 * p.ParamBallY),
+    alpha: p.ParamPlay
+  };
+  parts.BallShadow = {
+    point: joint(undefined, x, 240, 0, .85 + .32 * distance),
+    alpha: p.ParamPlay * (.35 + .42 * distance + .008 * p.ParamJump)
+  };
 
-  if (pet.motion.feed === "dog") {
-    parts.Kibble = {
-      point: joint(muzzle, 5, 21, 28 * (p.ParamChew ?? 0)),
-      alpha: p.ParamChew ?? 0
-    };
-  }
+  parts.Kibble = {
+    point: joint(muzzle, 5, 21, 28 * (p.ParamChew ?? 0)),
+    alpha: p.ParamChew ?? 0
+  };
 }

@@ -1,5 +1,5 @@
 /**
- * 验证桌面互动仅持久化摘要，并覆盖新旧档案迁移和集合边界。
+ * 验证桌面互动仅持久化摘要，并覆盖同版档案合并和集合边界。
  */
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -253,7 +253,7 @@ test("拒绝越权、不存在的伙伴、跨物种礼物和不合法的存档",
   }
 });
 
-test("从旧版恢复时保留礼物和互动频率，新备份只取最大次数，重复导入不累加", () => {
+test("合并同版空档案时保留礼物和互动频率，新备份只取最大次数，重复导入不累加", () => {
   const local = setup();
 
   local.frequency = "quiet";

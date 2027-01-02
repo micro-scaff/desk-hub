@@ -28,7 +28,7 @@ import {
   createUsageRecorder
 } from "../growth";
 import markCare from "../reminders/markCare";
-import registerCatPreview from "./registerCatPreview";
+import registerCatPreview from "../model/cat/main/registerCatPreview";
 import registerHome from "./registerHome";
 import registerDesktopCommands from "./registerDesktopCommands";
 import createDesktop from "./createDesktop";

@@ -2,7 +2,7 @@
 import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
 
 import catalog from "../species/catalog";
-import models from "../model/models";
+import template from "../model/models";
 import express from "./express";
 import placeFeet from "./placeFeet";
 import transition from "./transition";
@@ -13,7 +13,11 @@ interface IActor {
   advance: (input: IAvatarProps, delta: number) => TFrame;
 }
 
-// 求解临界阻尼弹簧的位移差，长帧无需重复积分。
+/**
+ * 求解临界阻尼弹簧的位移差，长帧无需重复积分。
+ * @param frequency 弹簧响应频率。
+ * @returns 跟随目标并计算位移差的函数。
+ */
 function follower(frequency: number): (target: number, dt: number, reset: boolean) => number {
   let position = 0;
 
@@ -62,6 +66,13 @@ export default function actor(): IActor {
   const place = placeFeet();
 
   return {
+
+    /**
+     * 采样当前模板姿态并叠加交互反馈。
+     * @param input 当前物种、姿态与路线信息。
+     * @param delta 距上一帧的秒数。
+     * @returns 当前帧的关节及道具参数。
+     */
     advance(input, delta) {
       const same = previous?.kind === input.kind;
 
@@ -110,7 +121,7 @@ export default function actor(): IActor {
         ParamBallX: 0,
         ParamBallY: 0,
         ParamHeadY: 0,
-        ...models[input.kind].pose(input, time)
+        ...template(input.kind).pose(input, time)
       };
 
       place(current, input.pose === "run" && !still ? input.gait : undefined, dt);

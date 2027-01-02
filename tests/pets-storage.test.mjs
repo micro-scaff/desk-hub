@@ -1,6 +1,6 @@
 /* eslint-disable no-await-in-loop -- 逐项读写工作簿，限制内存占用并按顺序验证存档。 */
 /**
- * 通过真实文件系统和 Excel 编解码器验证宠物档案迁移，用户目录使用独立临时路径。
+ * 通过真实文件系统和 Excel 编解码器验证宠物档案隔离及同版导入导出，用户目录使用独立临时路径。
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -88,7 +88,9 @@ function setup(t) {
 
   const old = join(root, "modules", "pets", "data.json");
 
-  const file = join(root, "resources", "pets", "data.json");
+  const previous = join(root, "resources", "pets", "data.json");
+
+  const file = join(root, "resources", "pets", "v2", "home.json");
 
   fs.mkdirSync(dirname(old), {
     recursive: true
@@ -97,6 +99,7 @@ function setup(t) {
   return {
     root,
     old,
+    previous,
     file
   };
 }
@@ -108,20 +111,28 @@ test("Windows 使用本机分隔符，普通工具和设置位置不变", () => 
     return root;
   };
 
-  assert.equal(windowsPath("pets"), root + String.raw `\resources\pets\data.json`);
+  assert.equal(windowsPath("pets"), root + String.raw `\resources\pets\v2\home.json`);
   assert.equal(windowsPath("notes"), root + String.raw `\modules\notes\data.json`);
   assert.equal(windowsPath("settings"), root + String.raw `\settings.json`);
 });
-test("旧档首次读取时移到资源目录，保留原始内容和其他文件，新档始终优先", t => {
+test("新版只读取独立档案，两个旧位置及其他文件按原始字节保留", t => {
   const {
-    root, old, file
+    root, old, previous, file
   } = setup(t);
 
   const home = parseHome(null, 123);
 
-  const text = JSON.stringify(home, null, 2);
+  const text = JSON.stringify({
+    cat: {
+      ...home.cat,
+      name: "旧宠物",
+      xp: 160,
+      roaming: true
+    },
+    dog: home.dog
+  }, null, 2);
 
-  const backup = join(dirname(file), "备份", "data.json");
+  const backup = join(dirname(previous), "备份", "data.json");
 
   assert.equal(pathFor("pets"), file);
   assert.equal(readData("pets"), null);
@@ -131,31 +142,36 @@ test("旧档首次读取时移到资源目录，保留原始内容和其他文�
   });
   fs.writeFileSync(backup, "original");
   fs.writeFileSync(old, text);
-  assert.deepEqual(readData("pets"), home);
-  assert.equal(fs.existsSync(old), false);
-  assert.equal(fs.readFileSync(file, "utf8"), text);
-  fs.writeFileSync(old, text);
+  assert.equal(readData("pets"), null);
+  fs.writeFileSync(previous, text);
+  assert.equal(readData("pets"), null);
+  assert.equal(fs.existsSync(file), false);
+  assert.deepEqual(parseHome(readData("pets"), 123), home);
   home.cat.name = "新档";
   writeData("pets", home);
   assert.deepEqual(readData("pets"), home);
+  assert.equal(JSON.parse(fs.readFileSync(file, "utf8")).version, 2);
   assert.equal(fs.readFileSync(old, "utf8"), text);
+  assert.equal(fs.readFileSync(previous, "utf8"), text);
   assert.equal(fs.readFileSync(backup, "utf8"), "original");
   assert.equal(pathFor("tasks"), join(root, "modules", "tasks", "data.json"));
 });
-test("损坏的旧档和目录冲突保留原文件，损坏的新档不回退到旧档", t => {
+
+test("损坏的旧档不阻止新建，当前目录冲突、空文件和损坏档案均不回退、不改写", t => {
   const {
-    old, file
+    old, previous, file
   } = setup(t);
 
   fs.writeFileSync(old, "null");
-  assert.throws(() => {
-    return readData("pets");
-  }, /无法读取/u);
+  fs.mkdirSync(dirname(previous), {
+    recursive: true
+  });
+  fs.writeFileSync(previous, "{");
+  assert.equal(readData("pets"), null);
   assert.equal(fs.existsSync(file), false);
   const text = JSON.stringify(parseHome(null, 123));
 
   fs.writeFileSync(old, text);
-  fs.mkdirSync(dirname(dirname(file)));
   fs.writeFileSync(dirname(file), "blocked");
   assert.throws(() => {
     return readData("pets");
@@ -163,12 +179,66 @@ test("损坏的旧档和目录冲突保留原文件，损坏的新档不回退�
   assert.equal(fs.readFileSync(old, "utf8"), text);
   fs.unlinkSync(dirname(file));
   fs.mkdirSync(dirname(file));
-  fs.writeFileSync(file, "{");
-  assert.throws(() => {
-    return readData("pets");
-  }, /无法读取/u);
-  assert.equal(fs.readFileSync(file, "utf8"), "{");
+
+  for (const content of [
+    "{",
+    "null",
+    ""
+  ]) {
+    fs.writeFileSync(file, content);
+    assert.throws(() => {
+      return readData("pets");
+    }, /无法读取/u);
+    assert.equal(fs.readFileSync(file, "utf8"), content);
+  }
+
+  assert.equal(fs.readFileSync(previous, "utf8"), "{");
+  assert.equal(fs.readFileSync(old, "utf8"), text);
 });
+
+test("拒绝把旧档案复制到新位置或通过 Excel 导入，失败时保留当前文件", async t => {
+  const {
+    file
+  } = setup(t);
+
+  const home = parseHome(null, 123);
+
+  writeData("pets", home);
+  const settings = defaultSettings(process.platform === "darwin");
+
+  const saved = readSnapshot(settings);
+
+  for (const version of [
+    1,
+    3
+  ]) {
+    const old = {
+      ...home,
+      version
+    };
+
+    const workbook = await encodeExcel({
+      ...saved,
+      pets: old
+    });
+
+    await assert.rejects(decodeExcel(workbook), /宠物数据格式/u);
+    assert.deepEqual(readData("pets"), home);
+  }
+
+  const text = JSON.stringify({
+    cat: home.cat,
+    dog: home.dog,
+    usage: home.usage
+  });
+
+  fs.writeFileSync(file, text);
+  assert.throws(() => {
+    readSnapshot(settings);
+  }, /宠物数据格式/u);
+  assert.equal(fs.readFileSync(file, "utf8"), text);
+});
+
 test("两份分别合规的档案合并后仍只启用两只，不改写输入档案", () => {
   const local = parseHome(null, 123);
 
@@ -264,10 +334,11 @@ test("双向跨平台 Excel 迁移限制漫游数量，保留全部宠物的成�
     rest: false,
     care: true
   };
-  fs.writeFileSync(old, JSON.stringify(home));
+  fs.writeFileSync(old, "保留旧档");
+  writeData("pets", home);
   const snapshot = readSnapshot(defaultSettings(process.platform === "darwin"));
 
-  // 旧档从第三个物种起隔一只开启漫游，只有原先开启的前两只保留名额。
+  // 当前档案从第三个物种起隔一只开启漫游，只有原先开启的前两只保留名额。
   const expected = structuredClone(home);
 
   for (const kind of kinds.slice(5)) {
@@ -313,7 +384,7 @@ test("双向跨平台 Excel 迁移限制漫游数量，保留全部宠物的成�
     const restored = await decodeExcel(exported);
 
     assert.deepEqual(restored.pets, expected);
-    assert.equal(fs.existsSync(old), false);
+    assert.equal(fs.readFileSync(old, "utf8"), "保留旧档");
     assert.equal(planImport(plan.next, incoming, "再次导入.xlsx", !mac).preview.items.find(item => {
       return item.key === "pets";
     }).updated, 0);

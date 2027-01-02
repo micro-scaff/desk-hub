@@ -1,0 +1,59 @@
+{
+  "version": 2,
+  "maxDesktopPets": 2,
+  "defaultDesktopScale": 50,
+  "stages": [
+    { "label": "幼年期", "minXp": 0, "minActiveDays": 0, "desktopSizePx": 138 },
+    { "label": "成长期", "minXp": 40, "minActiveDays": 0, "desktopSizePx": 165 },
+    { "label": "成年期", "minXp": 160, "minActiveDays": 90, "desktopSizePx": 192 }
+  ],
+  "usage": {
+    "minDailyUses": 2,
+    "creditHoursPerDay": 6,
+    "includeWeekends": true
+  },
+  "reminders": {
+    "tasks": true,
+    "calendar": true,
+    "showTitle": true,
+    "rest": false,
+    "care": true,
+    "careFirstSeconds": [30, 60],
+    "careIntervalMinutes": [10, 20],
+    "careThreshold": 70,
+    "feedGraceSeconds": 60,
+    "missedFeedXp": 1,
+    "workMinutes": 40,
+    "resetMinutes": 5,
+    "displaySeconds": 10,
+    "snoozeMinutes": 10
+  },
+  "stats": {
+    "min": 0,
+    "max": 100,
+    "decay": {
+      "intervalMinutes": 15,
+      "includeOffline": true,
+      "loss": { "fullness": 1, "mood": 1, "energy": 1 }
+    }
+  },
+  "actions": {
+    "feed": {
+      "durationSeconds": 60,
+      "requiresBelowMax": "fullness",
+      "xp": 8,
+      "changes": { "fullness": 28, "mood": 3, "energy": 0 }
+    },
+    "play": {
+      "durationSeconds": 2,
+      "xp": 12,
+      "changes": { "fullness": -12, "mood": 24, "energy": -18 }
+    },
+    "rest": {
+      "durationSeconds": 180,
+      "requiresBelowMax": "energy",
+      "xp": 6,
+      "changes": { "fullness": 0, "mood": 0, "energy": 35 }
+    }
+  }
+}

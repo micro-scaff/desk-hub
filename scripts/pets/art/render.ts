@@ -1,3 +1,4 @@
+/** 通过公共组装器合成模板图集和应用使用的静态缩略图。 */
 import sharp from "sharp";
 import {
   format
@@ -12,7 +13,7 @@ import {
 
 import catalog from "@/modules/pets/species/catalog";
 import actor from "@/modules/pets/animation/actor";
-import createRig from "@/modules/pets/model/rig/createRig";
+import assemble from "@/modules/pets/model/rig/assemble";
 import preset from "@/modules/pets/species/preset";
 import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
 
@@ -54,7 +55,7 @@ export default async function render(kind: IAvatarProps["kind"], folder: string)
     layers: texture.layers
   };
 
-  const batch = createRig(kind, manifest);
+  const batch = assemble(kind, manifest, 0);
 
   const still = actor().advance({
     kind,

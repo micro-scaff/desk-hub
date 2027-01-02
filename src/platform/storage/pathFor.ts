@@ -1,3 +1,4 @@
+/** 为各工具及应用级配置定位唯一的读写文件。 */
 import {
   app
 } from "electron";
@@ -6,6 +7,7 @@ import {
   join
 } from "node:path";
 
+import petPath from "./petPath";
 import type TDataKey from "./TDataKey";
 
 /**
@@ -20,5 +22,9 @@ export default function pathFor(key: TDataKey): string {
     return join(root, `${key}.json`);
   }
 
-  return join(root, key === "pets" ? "resources" : "modules", key, "data.json");
+  if (key === "pets") {
+    return join(root, ...petPath);
+  }
+
+  return join(root, "modules", key, "data.json");
 }

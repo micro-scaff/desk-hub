@@ -1,5 +1,6 @@
+/** 仅处理模板骨架的离线分层绘制。 */
 import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
-import type TSkeleton from "@/modules/pets/model/TSkeleton";
+import type TTemplateSkeleton from "@/modules/pets/model/TTemplateSkeleton";
 import catalog from "@/modules/pets/species/catalog";
 import type TPetDefinition from "@/modules/pets/species/TPetDefinition";
 
@@ -17,7 +18,7 @@ import type {
 import waddle from "./waddle/art.ts";
 
 const templates: {
-  [S in TSkeleton]: (rig: IArt, pet: TPetDefinition<S>) => void;
+  [S in TTemplateSkeleton]: (rig: IArt, pet: TPetDefinition<S>) => void;
 } = {
   burrow,
   canopy,
@@ -30,7 +31,13 @@ const templates: {
   waddle
 };
 
-function draw<S extends TSkeleton>(rig: IArt, pet: TPetDefinition<S>): void {
+/**
+ * 按模板类型选择对应绘制器。
+ * @param rig 图层收集器。
+ * @param pet 已排除独立模型的静态定义。
+ * @returns {void} 无返回值。
+ */
+function draw<S extends TTemplateSkeleton>(rig: IArt, pet: TPetDefinition<S>): void {
   templates[pet.skeleton](rig, pet);
 }
 
@@ -41,5 +48,11 @@ function draw<S extends TSkeleton>(rig: IArt, pet: TPetDefinition<S>): void {
  * @returns {void} 无返回值。
  */
 export default function illustrate(kind: IAvatarProps["kind"], rig: IArt): void {
-  draw(rig, catalog[kind]);
+  const pet = catalog[kind];
+
+  if ("atlasStages" in pet) {
+    throw new Error(`独立模型 ${kind} 需调用自身的制图入口`);
+  }
+
+  draw(rig, pet);
 }

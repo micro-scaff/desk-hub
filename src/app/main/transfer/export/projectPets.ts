@@ -24,6 +24,7 @@ export default function projectPets(home: IPetHome | null): IPetHome | null {
   }
 
   const result = pickFields(home, [
+    "version",
     "usage",
     "frequency",
     "reminders",
@@ -67,7 +68,6 @@ export default function projectPets(home: IPetHome | null): IPetHome | null {
       "energy",
       "createdAt",
       "updatedAt",
-      "legacyAdult",
       "roaming",
       "roamingMode",
       "rightClickMove",

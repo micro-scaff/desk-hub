@@ -1,0 +1,15 @@
+/* 骨架调试层与主画布共享画幅及镜像轴。 */
+.bones {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #332556bc;
+  stroke-width: 1px;
+  pointer-events: none;
+}
+
+.bones[data-left="true"] {
+  transform: scaleX(-1);
+}

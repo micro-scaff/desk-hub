@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import previewPoses from "@/modules/pets/animation/previewPoses";
-import actor from "@/modules/pets/animation/actor";
+import createAnimator from "@/modules/pets/animation/createAnimator";
 import kinds from "@/modules/pets/species/kinds";
 
 const cat = {
@@ -20,10 +20,17 @@ const dog = {
   kind: "dog"
 };
 
+/**
+ * 使用与绘制入口相同的动作工厂推进一段动作。
+ * @param pose 预览姿态。
+ * @param seconds 动作内时间。
+ * @param pet 角色与视图参数。
+ * @returns 指定时刻的关节值。
+ */
 function sample(pose, seconds, pet = cat) {
   const {
     advance
-  } = actor();
+  } = createAnimator(pet.kind);
 
   const input = {
     ...pet,
@@ -45,7 +52,7 @@ test("七种动作都有动态姿态，减少动态后各年龄采用可复现�
     for (const pose of previewPoses) {
       const {
         advance
-      } = actor();
+      } = createAnimator(pet.kind);
 
       const input = {
         ...pet,
@@ -65,7 +72,13 @@ test("七种动作都有动态姿态，减少动态后各年龄采用可复现�
         reduced: true
       };
 
-      assert.deepEqual(advance(still, 2), initial);
+      const poster = advance(still, 2);
+
+      assert.deepEqual(advance(still, 3), poster);
+
+      if (kind !== "cat") {
+        assert.deepEqual(poster, initial);
+      }
 
       for (const stage of [
         1,
@@ -76,10 +89,17 @@ test("七种动作都有动态姿态，减少动态后各年龄采用可复现�
           stage
         }, 0);
 
-        assert.equal(next.ParamHeadScale, initial.ParamHeadScale - stage * 0.035);
-        assert.equal(next.ParamGrow, stage / 2);
-        assert.equal(next.ParamSpring, 0);
-        assert.equal(next.ParamTailLag, 0);
+        if (kind === "cat") {
+          assert.deepEqual(next, createAnimator(kind).advance({
+            ...still,
+            stage
+          }, 0));
+        } else {
+          assert.equal(next.ParamHeadScale, initial.ParamHeadScale - stage * 0.035);
+          assert.equal(next.ParamGrow, stage / 2);
+          assert.equal(next.ParamSpring, 0);
+          assert.equal(next.ParamTailLag, 0);
+        }
       }
     }
   }
@@ -105,13 +125,13 @@ for (const pose of [
         });
 
         return [
-          p.ParamHeadX,
-          p.ParamHeadY,
-          p.ParamAngleZ,
-          p.ParamMouthOpenY,
-          p.ParamTongue,
-          p.ParamBob,
-          p.ParamJump,
+          p.ParamHeadX ?? p.headX,
+          p.ParamHeadY ?? p.headY,
+          p.ParamAngleZ ?? p.tilt,
+          p.ParamMouthOpenY ?? p.mouth,
+          p.ParamTongue ?? p.tongue,
+          p.ParamBob ?? p.bob,
+          p.ParamJump ?? p.jump,
           p.ParamLiftFL,
           p.ParamStepFR,
           p.ParamWing
@@ -134,8 +154,9 @@ test("同屏进食时狗狗抬头偏向两侧嚼粮，蜜袋鼯比猫咪多舔�
   const right = sample("feed", 1.2, dog);
 
   assert.ok(left.ParamHeadX - right.ParamHeadX > 15);
-  assert.ok(left.ParamHeadY < sample("feed", .4).ParamHeadY - 8);
-  assert.equal(sample("feed", .4).ParamTongue, 0);
+  assert.ok(left.ParamHeadY < sample("feed", .8, dog).ParamHeadY - 8);
+  assert.equal(sample("feed", .4).tongue, 0);
+  assert.ok(sample("feed", .7).tongue > .9);
   assert.equal(sample("feed", .4, {
     ...cat,
     kind: "sugar-glider"
@@ -146,6 +167,12 @@ test("同屏进食时狗狗抬头偏向两侧嚼粮，蜜袋鼯比猫咪多舔�
   }).ParamMouthOpenY > .9);
 });
 
+/**
+ * 模拟低帧率的桌面位移，沿四足实际支撑期验证落脚位置。
+ * @param pet 角色参数。
+ * @param period 行进周期，单位毫秒。
+ * @returns {void} 无返回值。
+ */
 function checkRoute(pet, period) {
   let turns = 0;
 
@@ -164,11 +191,11 @@ function checkRoute(pet, period) {
 
   const {
     advance
-  } = actor();
+  } = createAnimator(pet.kind);
 
   const anchor = {};
 
-  const gap = pet.kind === "cat" ? 101 : 99;
+  const independent = pet.kind === "cat";
 
   for (let i = 0; i <= 180; i++) {
     turns = i / 180;
@@ -180,8 +207,12 @@ function checkRoute(pet, period) {
       "L",
       "R"
     ]) {
-      assert.ok(gap + p[`ParamStepF${side}`] - p[`ParamStepH${side}`] >= 30);
-      assert.ok(Math.abs(p[`ParamShoulder${side}`]) <= 1);
+      const gap = independent ? (side === "R" ? 81 : 77) : 99;
+
+      const drive = p[`Param${independent ? "DriveF" : "Shoulder"}${side}`];
+
+      assert.ok(gap + p[`ParamStepF${side}`] - p[`ParamStepH${side}`] >= (independent ? 15 : 30), `${pet.kind} ${side} ${period}`);
+      assert.ok(Math.abs(drive) <= 1);
 
       for (const end of [
         "F",
@@ -217,14 +248,17 @@ test("猫狗在慢走、小跑及中间步频保持脚距，着地脚抵消桌�
     }
   }
 
-  const walk = sample("run", 0);
+  const walk = sample("run", 0, {
+    ...cat,
+    catAction: "walk"
+  });
 
   const trot = sample("run", 0, dog);
 
-  assert.ok(walk.ParamLiftFL > 0 && walk.ParamPressureFR > 0);
+  assert.ok(walk.walk && !walk.sprint && walk.ParamLiftFR > 0);
   assert.equal(walk.ParamLiftHR, 0);
-  assert.ok(trot.ParamLiftHR > 0 && trot.ParamLiftFL > walk.ParamLiftFL);
-  assert.ok(trot.ParamTongue > 0 && walk.ParamTongue === 0);
+  assert.ok(trot.ParamLiftHR > 0 && trot.ParamLiftFL > 0);
+  assert.ok(trot.ParamTongue > 0 && walk.tongue === 0);
 });
 
 test("悬停保留跨步及耳尾惯性，恢复时继续同一路线，收脚过程中也可改做其他动作", () => {
@@ -249,14 +283,14 @@ test("悬停保留跨步及耳尾惯性，恢复时继续同一路线，收脚�
 
     const {
       advance
-    } = actor();
+    } = createAnimator(pet.kind);
 
     advance(run, 0);
     phase = 1.2;
     const frame = advance(run, 0.04);
 
-    assert.notEqual(frame.ParamSpring, 0);
-    assert.notEqual(frame.ParamTailLag, 0);
+    assert.notEqual(frame.ParamSpring ?? frame.earL, 0);
+    assert.notEqual(frame.ParamTailLag ?? frame.tip, 0);
     assert.deepEqual(advance({
       ...pet,
       paused: true,
@@ -265,7 +299,10 @@ test("悬停保留跨步及耳尾惯性，恢复时继续同一路线，收脚�
     assert.deepEqual(advance(run, 0), frame);
     const braking = advance(pet, 0.08);
 
-    assert.ok(braking.ParamRun > 0 && braking.ParamRun < 1 && braking.ParamLiftHR > 0);
+    const runWeight = braking.ParamRun ?? braking.walk;
+
+    assert.ok(runWeight > 0 && runWeight < 1);
+    assert.ok(Math.max(braking.ParamLiftHR, braking.ParamLiftHL) > 0);
     const rest = {
       ...pet,
       pose: "rest"
@@ -273,23 +310,25 @@ test("悬停保留跨步及耳尾惯性，恢复时继续同一路线，收脚�
 
     const changed = advance(rest, 0);
 
-    assert.equal(changed.ParamHeadX, braking.ParamHeadX);
+    assert.equal(changed.ParamHeadX ?? changed.headX, braking.ParamHeadX ?? braking.headX);
     assert.equal(changed.ParamLiftHR, braking.ParamLiftHR);
-    assert.equal(advance(rest, 0.3).ParamRest, 1);
+    const asleep = advance(rest, .41);
+
+    assert.equal(asleep.ParamRest ?? asleep.lie, 1);
   }
 });
 
 test("视线先于头部转动，抚摸时轻蹭，叠加抚摸不打断伸舌和吞咽", () => {
-  const look = sample("idle", 1.34);
+  const look = sample("idle", .48);
 
-  assert.ok(look.ParamEyeBallX > 0 && look.ParamHeadX === 0);
-  const blink = sample("idle", 3.73);
+  assert.ok(look.gazeX > 0 && look.yaw === 0);
+  const blink = sample("idle", 1.66);
 
-  assert.notEqual(blink.ParamEyeLOpen, blink.ParamEyeROpen);
-  assert.ok(sample("pet", 0.15).ParamAngleZ > 0 && sample("pet", 0.7).ParamAngleZ < 0);
+  assert.notEqual(blink.eyeL, blink.eyeR);
+  assert.ok(sample("pet", .15).tilt * sample("pet", .92).tilt < 0);
   const {
     advance
-  } = actor();
+  } = createAnimator(dog.kind);
 
   const feed = {
     ...dog,
@@ -312,45 +351,52 @@ test("视线先于头部转动，抚摸时轻蹭，叠加抚摸不打断伸舌�
   assert.ok(swallow.ParamHeadY < lap.ParamHeadY);
 });
 
-test("玩耍蓄力后腾空伸爪拨球，落地后球再反弹；侧卧交替翻身，伸展时前爪前推", () => {
-  assert.ok(sample("play", 0.15).ParamBob > 8);
-  const hit = sample("play", 0.42);
+test("猫咪扑球有蓄力、腾空和回弹，翻滚经过仰卧，伸展时前爪前推", () => {
+  const junior = {
+    ...cat,
+    stage: 1
+  };
 
-  assert.ok(hit.ParamJump < -12 && hit.ParamLiftFR > 38 && hit.ParamBallY > 0.8);
-  assert.ok(sample("play", 0.73).ParamBob > 6);
-  assert.ok(sample("play", 0.92).ParamBallY < 1e-8);
-  assert.equal(sample("rest", 4).ParamRoll, 1);
-  assert.equal(sample("rest", 16).ParamRoll, -1);
+  assert.ok(sample("play", .53, junior).bob > 6);
+  const hit = sample("play", .97, junior);
+
+  assert.ok(hit.jump > 15 && hit.ParamStepFR > 40 && hit.ballY < 215);
+  assert.ok(sample("play", 1.3, junior).bob > 4);
+  assert.ok(sample("play", 1.88, junior).ballY > 220);
+  const roll = sample("idle", 1.61, {
+    ...junior,
+    catAction: "roll"
+  });
+
+  assert.ok(Math.abs(roll.roll - .5) < .02);
   assert.ok(sample("stretch", 1.5).ParamStepFR > sample("stretch", 0).ParamStepFR);
 });
 
-test("同屏待机时小狗侧耳收舌，猫咪慢眨眼，两者喂食时合眼再睁开", () => {
+test("狗狗侧耳收舌，猫咪慢眨眼，进食时各自完成舔食和吞咽", () => {
   const listen = sample("idle", 2.3, dog);
 
   assert.equal(listen.ParamTongue, 0);
   assert.ok(listen.ParamAngleZ > 7 && listen.ParamEarR > listen.ParamEarL);
   assert.ok(sample("idle", 4, dog).ParamTongue > 0);
-  assert.equal(sample("idle", 7.21, cat).ParamEyeLOpen, 0);
+  assert.equal(sample("idle", 1.72).eyeL, 0);
   assert.equal(sample("idle", 7.21, dog).ParamEyeLOpen, 1);
+  const lick = sample("feed", .8, dog);
 
-  for (const pet of [
-    cat,
-    dog
-  ]) {
-    const lick = sample("feed", 0.8, pet);
+  const raised = sample("feed", 1.2, dog);
 
-    const raised = sample("feed", 1.2, pet);
+  assert.equal(lick.ParamEyeLOpen + lick.ParamEyeROpen, 0);
+  assert.ok(raised.ParamHeadY < lick.ParamHeadY);
+  assert.equal(raised.ParamEyeLOpen + raised.ParamEyeROpen, 2);
+  const swallow = sample("feed", 2.55);
 
-    assert.equal(lick.ParamEyeLOpen + lick.ParamEyeROpen, 0);
-    assert.ok(raised.ParamHeadY < lick.ParamHeadY);
-    assert.equal(raised.ParamEyeLOpen + raised.ParamEyeROpen, 2);
-  }
+  assert.ok(swallow.eyeL < .2 && swallow.eyeR < .2 && swallow.swallow > .9);
+  assert.equal(sample("feed", 3.1).eyeL, 1);
 });
 
 test("玩耍中断时小球停在末帧位置淡出", () => {
   const {
     advance
-  } = actor();
+  } = createAnimator(cat.kind);
 
   const play = {
     ...cat,
@@ -362,10 +408,10 @@ test("玩耍中断时小球停在末帧位置淡出", () => {
 
   const fade = advance(cat, 0.08);
 
-  assert.ok(fade.ParamPlay > 0 && fade.ParamPlay < 1);
-  assert.equal(fade.ParamBallX, hit.ParamBallX);
-  assert.equal(fade.ParamBallY, hit.ParamBallY);
-  assert.equal(advance(cat, 0.2).ParamPlay, 0);
+  assert.ok(fade.ball > 0 && fade.ball < 1);
+  assert.equal(fade.ballX, hit.ballX);
+  assert.equal(fade.ballY, hit.ballY);
+  assert.equal(advance(cat, .4).ball, 0);
 });
 
 test("短步始终有脚落地，跳步有腾空段，龟爬每次只抬一只脚", () => {
@@ -424,7 +470,7 @@ test("鹦鹉拍翼跟随路线，悬停时保持翼尖和尾羽的位置", () =>
     }
   };
 
-  const driver = actor();
+  const driver = createAnimator("parrot");
 
   const up = driver.advance(flight, 0);
 

@@ -39,6 +39,7 @@ export default function PixiAvatar(props: IProps): JSX.Element {
       old.paused !== props.paused ||
       old.pose !== props.pose ||
       old.gesture !== props.gesture ||
+      old.refreshKey !== props.refreshKey ||
       old.petting !== props.petting ||
       old.gait !== props.gait ||
       old.reduced !== props.reduced ||

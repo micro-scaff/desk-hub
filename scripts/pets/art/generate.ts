@@ -1,3 +1,7 @@
+/** 自动复用独立模型图集，按源码指纹增量生成其余物种资源。 */
+import {
+  execFileSync
+} from "node:child_process";
 import {
   createHash
 } from "node:crypto";
@@ -5,7 +9,6 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
-  readdirSync,
   readFileSync,
   renameSync,
   rmSync,
@@ -15,6 +18,7 @@ import {
   join
 } from "node:path";
 
+import cleanup from "./cleanup.ts";
 import sources from "./sources.ts";
 
 // 先开始记录依赖，再加载所有参与制图的业务代码。
@@ -28,10 +32,6 @@ const {
   default: catalog
 } = await import("@/modules/pets/species/catalog");
 
-const {
-  default: render
-} = await import("./render.ts");
-
 const assets = ".cache/pets";
 
 const files = [
@@ -42,6 +42,12 @@ const files = [
   "avatar.png"
 ];
 
+/**
+ * 对模板来源和所有预览文件一起校验，避免误用残缺缓存。
+ * @param folder 图集目录。
+ * @param key 源码指纹。
+ * @returns 该物种所有制图产物的摘要。
+ */
 function digest(folder: string, key: string): string {
   const hash = createHash("sha256").update(key);
 
@@ -62,36 +68,54 @@ for (const id of requested) {
   }
 }
 
+const templates = new Set<string>();
+
+// 已随模型提交的图集在正常构建时直接复用，显式指定物种或缺少文件时委托本地生成器。
+for (const kind of kinds) {
+  const pet = catalog[kind];
+
+  if (!("atlasStages" in pet)) {
+    templates.add(kind);
+
+    continue;
+  }
+
+  const root = join("src/modules/pets/model", pet.skeleton);
+
+  const complete = pet.atlasStages.every(stage => {
+    const folder = join(root, "assets", stage, "atlas");
+
+    return existsSync(join(folder, "atlas.json")) && existsSync(join(folder, "texture.webp"));
+  });
+
+  if (requested.includes(kind) || (requested.length === 0 && !complete)) {
+    console.info(`生成独立模型资源 ${kind}`);
+    execFileSync(process.execPath, [
+      join(root, "art", "generate.mjs")
+    ], {
+      stdio: "inherit"
+    });
+  }
+}
+
 mkdirSync(assets, {
   recursive: true
 });
 
 // 分支切换或下架宠物后，不让 Vite 把旧图集带进安装包。只清理由本脚本写过标记的资源。
 if (requested.length === 0) {
-  const entries = readdirSync(assets, {
-    withFileTypes: true
-  });
-
-  for (const entry of entries) {
-    const stamp = join(assets, `${entry.name}.sha256`);
-
-    if (!entry.isDirectory() || Object.hasOwn(catalog, entry.name) || !existsSync(stamp)) {
-      continue;
-    }
-
-    for (const file of files) {
-      rmSync(join(assets, entry.name, file), {
-        force: true
-      });
-    }
-
-    rmSync(stamp);
-  }
+  cleanup(assets, templates, files);
 }
 
-const queue = kinds.filter(kind => {
-  return requested.length === 0 || requested.includes(kind);
-}).map(kind => {
+const selected = kinds.filter(kind => {
+  return templates.has(kind) && (requested.length === 0 || requested.includes(kind));
+});
+
+const {
+  default: render
+} = await import("./render.ts");
+
+const queue = selected.map(kind => {
   return {
     kind,
     key: fingerprint(kind, catalog)

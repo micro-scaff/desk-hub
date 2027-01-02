@@ -1,3 +1,4 @@
+/** 校验当前档案中的活跃天数与当天未完成的使用记录。 */
 import type {
   IPetUsage
 } from "../types";
@@ -20,16 +21,10 @@ function valid(value: unknown): value is string {
 
 /**
  * 校验并去重达标日期，拒绝无效的未达标计次。
- * @param usage 存档内的进度，旧版未提供。
+ * @param usage 当前存档内必填的使用进度。
  * @returns 清理后的进度。
  */
-export default function parseUsage(usage?: IPetUsage): IPetUsage {
-  if (usage === undefined) {
-    return {
-      days: []
-    };
-  }
-
+export default function parseUsage(usage: IPetUsage): IPetUsage {
   if (!Array.isArray(usage?.days) || !usage.days.every(valid)) {
     throw new Error("宠物存档中的达标日期无效。");
   }

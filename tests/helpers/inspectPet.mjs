@@ -1,30 +1,31 @@
+/** 借助实际图集的透明度检查角色各部件的几何连接。 */
 import sharp from "sharp";
 
 import assert from "node:assert/strict";
-import {
-  readFileSync
-} from "node:fs";
 
-import actor from "@/modules/pets/animation/actor";
+import createAnimator from "@/modules/pets/animation/createAnimator";
 import createRig from "@/modules/pets/model/rig/createRig";
 import schema from "@/modules/pets/species/config";
 import raster from "@/shared/avatar2d/mesh/raster";
 
+import petAtlas from "./petAtlas.mjs";
+
 /**
  * 从实际打包纹理单独投影图层，以透明度判断接触，避免空白边框也算作命中。
  * @param kind 要检查的物种。
+ * @param age 需要装配的图集阶段，模板骨架忽略该字段。
  * @returns 控制姿态、图层取样和查询绘制次序的方法。
  */
-export default async function inspect(kind) {
-  const folder = `.cache/pets/${kind}`;
+export default async function inspect(kind, age = 1) {
+  const {
+    atlas: manifest, texture
+  } = petAtlas(kind, age);
 
-  const manifest = JSON.parse(readFileSync(`${folder}/atlas.json`, "utf8"));
-
-  const rig = createRig(kind, manifest);
+  const rig = createRig(kind, manifest, age);
 
   const coat = schema.defaults(kind);
 
-  const data = await sharp(`${folder}/texture.png`).ensureAlpha().raw().toBuffer();
+  const data = await sharp(texture).ensureAlpha().raw().toBuffer();
 
   const draw = raster(rig, {
     data,
@@ -46,7 +47,7 @@ export default async function inspect(kind) {
   return {
     layers,
     transition(stage, from, to, time, delta) {
-      const driver = actor();
+      const driver = createAnimator(kind);
 
       const input = {
         kind,
@@ -63,7 +64,7 @@ export default async function inspect(kind) {
       }, delta), coat, false);
     },
     sample(stage, pose, time) {
-      const driver = actor();
+      const driver = createAnimator(kind);
 
       const input = {
         kind,

@@ -1,13 +1,6 @@
+/** 按用户的重置选项清理受管数据，保留宠物时原位留下各版本的档案。 */
 import {
-  lstatSync
-} from "node:fs";
-import type {
-  Stats
-} from "node:fs";
-import {
-  mkdir,
   readdir,
-  rename,
   rm
 } from "node:fs/promises";
 import {
@@ -16,6 +9,7 @@ import {
 
 import clearRecordings from "@/modules/screen-recorder/main/media/clearRecordings";
 
+import petArchives from "./petArchives";
 import validateRoot from "./validateRoot";
 
 // 只清理应用管理的存档、内部备份和缓存，不递归删除 Electron 配置目录本身。
@@ -32,61 +26,11 @@ const entries = new Set([
 
 const temporary = /^(?:\.[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\.tmp|\.import-[a-zA-Z0-9]{6}|(?:settings|onboarding)\.json\.tmp)$/u;
 
-function stat(path: string): Stats | undefined {
-  return lstatSync(path, {
-    throwIfNoEntry: false
-  });
-}
-
-function hasArchive(folder: string): boolean {
-  for (const path of [
-    folder,
-    join(folder, "pets")
-  ]) {
-    const info = stat(path);
-
-    if (!info) {
-      return false;
-    }
-
-    if (!info.isDirectory()) {
-      throw new Error("宠物存档目录不可用。");
-    }
-  }
-
-  const archive = stat(join(folder, "pets", "data.json"));
-
-  if (archive && !archive.isFile()) {
-    throw new Error("宠物存档不是普通文件。");
-  }
-
-  return Boolean(archive);
-}
-
-// 保留时不解析、不重写档案。旧位置是唯一副本时先移动，确保清理中断后仍可重试。
-async function preservePets(root: string): Promise<boolean> {
-  const resources = join(root, "resources");
-
-  if (hasArchive(resources)) {
-    return true;
-  }
-
-  const modules = join(root, "modules");
-
-  if (!hasArchive(modules)) {
-    return false;
-  }
-
-  const target = join(resources, "pets");
-
-  await mkdir(target, {
-    recursive: true
-  });
-  await rename(join(modules, "pets", "data.json"), join(target, "data.json"));
-
-  return true;
-}
-
+/**
+ * 仅删除应用管理且没有被保留的路径。
+ * @param path 要清理的文件或目录。
+ * @returns 完成清理的任务。
+ */
 async function remove(path: string): Promise<void> {
   await rm(path, {
     recursive: true,
@@ -95,13 +39,26 @@ async function remove(path: string): Promise<void> {
   });
 }
 
-async function clearExcept(folder: string, keep: string): Promise<void> {
-  const names = await readdir(folder);
+/**
+ * 只进入具有保留档案的子目录，其余同级项目按原规则清除。
+ * @param folder 存在保留档案的目录。
+ * @param keep 要保留的目录和文件的完整路径。
+ * @returns 目录清理完成的任务。
+ */
+async function clearExcept(folder: string, keep: ReadonlySet<string>): Promise<void> {
+  const children = await readdir(folder, {
+    withFileTypes: true
+  });
 
-  for (const name of names) {
-    if (name !== keep) {
-      // eslint-disable-next-line no-await-in-loop -- 发生错误时先停止清理，防止重试时仍有未完成的删除。
-      await remove(join(folder, name));
+  for (const child of children) {
+    const path = join(folder, child.name);
+
+    if (!keep.has(path)) {
+      // eslint-disable-next-line no-await-in-loop -- 发生错误时先停止清理。
+      await remove(path);
+    } else if (child.isDirectory()) {
+      // eslint-disable-next-line no-await-in-loop -- 逐层处理保留目录中的其他内容。
+      await clearExcept(path, keep);
     }
   }
 }
@@ -115,23 +72,21 @@ async function clearExcept(folder: string, keep: string): Promise<void> {
 export default async function clearAppData(root: string, clearPets: boolean): Promise<void> {
   validateRoot(root);
 
-  const keep = !clearPets && await preservePets(root);
+  const keep = clearPets ? new Set<string>() : petArchives(root);
 
   await clearRecordings(join(root, "screen-recorder"));
-
-  if (keep) {
-    const resources = join(root, "resources");
-
-    await clearExcept(resources, "pets");
-    await clearExcept(join(resources, "pets"), "data.json");
-  }
 
   const names = await readdir(root);
 
   for (const name of names) {
-    if ((entries.has(name) || temporary.test(name)) && !(keep && name === "resources")) {
+    const path = join(root, name);
+
+    if (keep.has(path)) {
+      // eslint-disable-next-line no-await-in-loop -- 仅处理保留路径以外的文件。
+      await clearExcept(path, keep);
+    } else if (entries.has(name) || temporary.test(name)) {
       // eslint-disable-next-line no-await-in-loop -- 逐项清理，重试时跳过已经删除的项目。
-      await remove(join(root, name));
+      await remove(path);
     }
   }
 }

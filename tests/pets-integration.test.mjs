@@ -1,5 +1,5 @@
 /**
- * 检查共用外观的集成边界、参数校验及旧档迁移。
+ * 检查共用外观的集成边界、参数校验及版本隔离。
  */
 import ts from "typescript";
 
@@ -18,7 +18,7 @@ import {
 import parseHome from "@/modules/pets/domain/parseHome";
 import petStats from "@/modules/pets/domain/petStats";
 import resolveConfig from "@/modules/pets/integration/resolveConfig";
-import prepareSelection from "@/modules/pets/main/prepareSelection";
+import prepareSelection from "@/modules/pets/config/prepareSelection";
 import schema from "@/modules/pets/species/config";
 
 import petAvatar from "./helpers/petAvatar.mjs";
@@ -34,13 +34,17 @@ test("猫狗的 2D 外观可独立保存，只提交当前配置，拒绝非法�
 
     assert.ok(schema.valid(config.parameters));
     assert.notEqual(schema.defaults(kind), schema.defaults(kind));
+    assert.equal(config.version, 2);
+    assert.deepEqual(prepareSelection(selection), selection);
     const draft = structuredClone(selection);
 
     draft.configs.legacy = {
       version: 1,
       parameters: {}
     };
-    assert.deepEqual(prepareSelection(draft), selection);
+    assert.throws(() => {
+      prepareSelection(draft);
+    }, /配置无效/u);
     assert.throws(() => {
       prepareSelection({
         ...draft,
@@ -59,14 +63,24 @@ test("猫狗的 2D 外观可独立保存，只提交当前配置，拒绝非法�
   }
 });
 
-test("旧存档只恢复已有的卡通配置，缺少卡通配置时使用默认外观，保留养成状态", () => {
-  const original = parseHome(null, 123);
+test("默认奶糖沿用模型的橘白预设，同版外观独立保存，旧版和混合配置不会被转换", () => {
+  const home = parseHome(null, 123);
 
-  const cat = petAvatar("cat", {
+  const defaults = schema.defaults("cat");
+
+  assert.equal(defaults.base, "#ffbc70");
+  assert.equal(defaults.chest, "#fff8ed");
+  assert.equal(defaults.pattern, "stripes");
+  assert.equal(home.cat.avatar, undefined);
+  const current = petAvatar("cat", {
     seed: 99,
     paws: ""
   });
 
+  home.cat.avatar = current;
+  home.dog.roaming = true;
+  home.dog.xp = 86;
+  assert.deepEqual(parseHome(home, 123), home);
   const legacy = {
     active: "legacy",
     configs: {
@@ -77,51 +91,69 @@ test("旧存档只恢复已有的卡通配置，缺少卡通配置时使用默�
     }
   };
 
-  original.cat.avatar = {
-    ...legacy,
-    configs: {
-      ...legacy.configs,
-      ...cat.configs
-    }
-  };
-  original.dog.avatar = legacy;
-  original.dog.roaming = true;
-  original.dog.xp = 86;
-  const restored = parseHome(original, 123);
+  const prior = structuredClone(current);
 
-  assert.deepEqual(restored.cat.avatar, cat);
-  assert.equal(restored.dog.avatar, undefined);
-  assert.equal(restored.dog.roaming, true);
-  assert.equal(restored.dog.xp, 86);
-  assert.equal(original.cat.avatar.active, "legacy");
-  assert.deepEqual(parseHome(restored, 123), restored);
+  prior.configs.procedural2d.version = 1;
+
+  for (const avatar of [
+    legacy,
+    prior,
+    {
+      ...legacy,
+      configs: current.configs
+    },
+    {
+      ...current,
+      configs: {
+        ...current.configs,
+        ...legacy.configs
+      }
+    }
+  ]) {
+    const original = structuredClone(avatar);
+
+    assert.throws(() => {
+      parseHome({
+        ...home,
+        cat: {
+          ...home.cat,
+          avatar
+        }
+      }, 123);
+    }, /配置无效|参数无效/u);
+    assert.throws(() => {
+      prepareSelection(avatar);
+    });
+    assert.deepEqual(avatar, original);
+  }
 });
 
-test("版本转换由模块提供，不改写原存档，转换后必须再次校验", () => {
-  const schema = {
+test("版本校验仅接受当前版本，即使旧配置可转换也不执行迁移", () => {
+  const rules = {
     version: 2,
     valid: value => {
       return Number.isSafeInteger(value);
     },
-    migrate: (version, value) => {
-      return (version === 1 ? Number(value) : undefined);
+    migrate: () => {
+      assert.fail("禁止调用旧版转换");
     }
   };
 
   const saved = Object.freeze({
-    version: 1,
-    parameters: "32"
-  });
-
-  assert.deepEqual(resolveConfig(schema, saved), {
     version: 2,
     parameters: 32
   });
-  assert.equal(resolveConfig(schema, {
+
+  assert.equal(resolveConfig(rules, saved), saved);
+  assert.equal(resolveConfig(rules, {
     version: 1,
+    parameters: 32
+  }), undefined);
+  assert.equal(resolveConfig(rules, {
+    version: 2,
     parameters: "bad"
   }), undefined);
-  assert.equal(resolveConfig(schema, {
+  assert.equal(resolveConfig(rules, {
     version: 3,
     parameters: 32
   }), undefined);

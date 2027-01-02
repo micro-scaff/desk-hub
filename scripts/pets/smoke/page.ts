@@ -1,3 +1,4 @@
+/** 在实际展示页面比对双宠绘制、上下文恢复和静态模式。 */
 import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
 
 import assert from "./assert";
@@ -21,9 +22,20 @@ const durations: Partial<Record<IAvatarProps["pose"], number>> = {
   feed: 800
 };
 
+/**
+ * 采样动作切换后的新帧，阶段切换时从新建画布的首帧重新计数。
+ * @param pose 采样动作。
+ * @param facing 角色朝向。
+ * @returns 双宠已在当前画布绘制并完成采样时结束。
+ */
 async function sample(pose: IAvatarProps["pose"], facing: NonNullable<IAvatarProps["facing"]>): Promise<void> {
   const before = kinds.map(kind => {
-    return probe.read(kind)?.frames ?? 0;
+    const record = probe.read(kind);
+
+    return {
+      record,
+      frames: record?.frames ?? 0
+    };
   });
 
   const start = performance.now();
@@ -32,7 +44,9 @@ async function sample(pose: IAvatarProps["pose"], facing: NonNullable<IAvatarPro
   render(pose, facing);
   await waitFor(() => {
     return both(true) && kinds.every((kind, i) => {
-      return (probe.read(kind)?.frames ?? 0) > before[i];
+      const record = probe.read(kind);
+
+      return !!record && record.frames > (record === before[i].record ? before[i].frames : 0);
     });
   }, "双宠未能使用 WebGL 绘制");
   const duration = durations[pose] ?? 450;

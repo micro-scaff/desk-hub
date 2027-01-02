@@ -1,5 +1,5 @@
 /**
- * 首次使用时初始化猫狗档案，已有存档需完整通过校验后才能结算。
+ * 初始化当前版本的独立档案，已有存档完整通过校验后才能结算。
  */
 import kinds from "@/modules/pets/species/kinds";
 
@@ -7,6 +7,7 @@ import type {
   IPet,
   IPetHome
 } from "../types";
+import prepareSelection from "../config/prepareSelection";
 import frequencies from "../interaction/memory/frequencies";
 import validMemory from "../interaction/memory/validMemory";
 import createPet from "./createPet";
@@ -48,7 +49,7 @@ function validPet(input: unknown): input is IPet {
     && (pet.rightClickMove === undefined || typeof pet.rightClickMove === "boolean")
     && (pet.interaction === undefined || typeof pet.interaction === "boolean")
     && (pet.desktopScale === undefined || (Number.isSafeInteger(pet.desktopScale) && pet.desktopScale >= 50 && pet.desktopScale <= 180))
-    && (pet.legacyAdult === undefined || typeof pet.legacyAdult === "boolean")
+    && !Object.hasOwn(pet, "legacyAdult")
     && validCount(pet.xp, petRules.adult) && petStats.valid(pet)
     && validCount(pet.updatedAt, 8_640_000_000_000_000) && validCount(pet.createdAt, pet.updatedAt);
 }
@@ -62,6 +63,7 @@ function validPet(input: unknown): input is IPet {
 export default function parseHome(input: unknown, now: number): IPetHome {
   if (input === null) {
     return {
+      version: petRules.version,
       usage: {
         days: []
       },
@@ -72,36 +74,9 @@ export default function parseHome(input: unknown, now: number): IPetHome {
 
   const home = input as IPetHome;
 
-  if (!home || typeof home !== "object" || Array.isArray(home)
+  if (!home || typeof home !== "object" || Array.isArray(home) || home.version !== petRules.version
     || (home.frequency !== undefined && !frequencies.includes(home.frequency))) {
     throw new Error("宠物数据格式有误，请检查本地存档。");
-  }
-
-  /**
-   * 旧档只读取卡通外观，保留已经取得的成年资格，不补发达标日期。
-   * @param pet 读入的单只宠物。
-   * @returns 已迁移的宠物。
-   */
-  function migrate(pet: IPet): IPet {
-    const {
-      avatar, ...current
-    } = settlePet(pet, now);
-
-    const coat = avatar?.configs?.procedural2d;
-
-    if (home.usage === undefined && current.xp >= petRules.adult) {
-      current.legacyAdult = true;
-    }
-
-    return coat ? {
-      ...current,
-      avatar: {
-        active: "procedural2d",
-        configs: {
-          procedural2d: coat
-        }
-      }
-    } : current;
   }
 
   const result = {
@@ -120,7 +95,12 @@ export default function parseHome(input: unknown, now: number): IPetHome {
       throw new Error("宠物数据格式有误，请检查本地存档。");
     }
 
-    result[kind] = migrate(pet);
+    const current = settlePet(pet, now);
+
+    result[kind] = pet.avatar === undefined ? current : {
+      ...current,
+      avatar: prepareSelection(pet.avatar)
+    };
   }
 
   return desktopRoster(result).home;

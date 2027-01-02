@@ -1,5 +1,6 @@
+/** 将宠物的交错顶点和可变绘制顺序绑定到同一张 Pixi 网格。 */
 import {
-  Buffer as VertexBuffer,
+  Buffer as MeshBuffer,
   BufferUsage,
   Geometry,
   GlProgram,
@@ -48,7 +49,7 @@ const fragment = `
  * 将所有图层合为一张网格，保留图层顺序和局部毛色。
  * @param image 预先解码的透明图集。
  * @param vertices 按位置、图集坐标、颜色交错存放的顶点。
- * @param indices 固定的三角形索引。
+ * @param indices 原位调整遮挡次序的三角形索引。
  * @returns 当前视图独占的网格、着色器和纹理。
  */
 export default function createMesh(
@@ -56,7 +57,7 @@ export default function createMesh(
     vertices: Float32Array<ArrayBuffer>,
     indices: Uint16Array<ArrayBuffer>
 ): IModel {
-  const buffer = new VertexBuffer({
+  const buffer = new MeshBuffer({
     data: vertices,
     usage: BufferUsage.VERTEX | BufferUsage.COPY_DST
   });
@@ -82,7 +83,10 @@ export default function createMesh(
         offset: 16
       }
     },
-    indexBuffer: indices
+    indexBuffer: new MeshBuffer({
+      data: indices,
+      usage: BufferUsage.INDEX | BufferUsage.COPY_DST
+    })
   });
 
   const source = new ImageSource({

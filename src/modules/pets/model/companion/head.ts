@@ -1,4 +1,4 @@
-import type TPetDefinition from "../../species/TPetDefinition";
+/** 狗狗的头部和垂耳投影。 */
 import face from "./face";
 import type IPart from "../rig/IPart";
 import joint from "../rig/joint";
@@ -7,20 +7,17 @@ import joint from "../rig/joint";
  * 计算头部转向、额纹、两侧绒毛与耳尖的回弹。
  * @param parts 本帧部件表。
  * @param p 姿态及毛发参数。
- * @param pet 造型及动作模板。
  * @param root 角色的根关节。
  * @returns {void} 无返回值。
  */
-export default function head(parts: Record<string, IPart>, p: Record<string, number>, pet: TPetDefinition<"companion">, root: IPart["point"]): void {
-  const dog = pet.anatomy === "dog";
-
+export default function head(parts: Record<string, IPart>, p: Record<string, number>, root: IPart["point"]): void {
   const {
     ParamAngleX: turn, ParamAngleY: nod, ParamFluff: fluff, ParamRun: run, ParamSeed: seed
   } = p;
 
   const upright = 1 - p.ParamStretch - p.ParamPlay - p.ParamFeed - p.ParamRest;
 
-  const scale = p.ParamHeadScale * (1 + upright * (dog ? 0.045 : 0.04));
+  const scale = p.ParamHeadScale * (1 + upright * 0.045);
 
   const skull = joint(root, 133 + p.ParamHeadX, 102 + 6 * (upright - run) + p.ParamHeadY, p.ParamAngleZ, scale);
 
@@ -67,38 +64,33 @@ export default function head(parts: Record<string, IPart>, p: Record<string, num
   ]) {
     const s = side === "L" ? -1 : 1;
 
-    const a = 0.26 * p[`ParamEar${side}`] + (dog ? 0.23 : 0.11) * p.ParamSpring;
+    const a = 0.26 * p[`ParamEar${side}`] + 0.23 * p.ParamSpring;
 
     const ear: IPart = {
       columns: 4,
       rows: 6,
       point(x, y) {
-        const t = (y + 38) / (dog ? 68 : -44);
+        const t = (y + 38) / 68;
 
         // 垂耳随头部转动，远耳收窄，避免眼睛悬在耳朵表面。
-        if (dog) {
-          const far = Math.max(0, s * turn);
+        const far = Math.max(0, s * turn);
 
-          const dx = (91 - x) * 0.31 * far + 6 + t * a * (35 - 20 * far) - (x - 26) * 0.16 * far * run;
+        const dx = (91 - x) * 0.31 * far + 6 + t * a * (35 - 20 * far) - (x - 26) * 0.16 * far * run;
 
-          return skull(s * (x + dx) + turn * 8, y - t * (x - 43) * a + 4 * far);
-        }
+        return skull(s * (x + dx) + turn * 8, y - t * (x - 43) * a + 4 * far);
 
-        const k = s > 0 ? -9 : 15;
-
-        return skull(s * (x + t * a * 39) + turn * 5 + k * run, y + t * (x - 43) * a + (s > 0 ? 6 * run : 0));
       }
     };
 
-    parts[`${dog ? "Ink" : "Base"}_Ear${side}`] = ear;
+    parts[`Ink_Ear${side}`] = ear;
     parts[`Silk${side}`] = ear;
     parts[`Tuft${side}`] = {
       alpha: fluff,
       point: (x, y) => {
-        return shape.point(s * (x - (dog ? 13 : 0)), y);
+        return shape.point(s * (x - 13), y);
       }
     };
   }
 
-  face(parts, p, pet, skull);
+  face(parts, p, skull);
 }

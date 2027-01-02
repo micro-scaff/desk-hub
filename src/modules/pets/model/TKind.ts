@@ -1,7 +1,9 @@
+/** 约束每种骨架可绑定的造型与动作。 */
 import type TSkeleton from "./TSkeleton";
 
 interface ITemplates {
-  companion: "cat" | "dog";
+  cat: "cat";
+  companion: "dog";
   small: "rabbit" | "hamster" | "guinea-pig" | "chinchilla";
   parrot: "parrot";
   turtle: "turtle";

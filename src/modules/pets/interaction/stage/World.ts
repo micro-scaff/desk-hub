@@ -62,7 +62,7 @@ export default class World {
 
   /**
    * 暂停已有邀请并重新应用互动间隔。
-   * @param frequency 共享频率设置，旧档默认自然。
+   * @param frequency 共享频率设置，未指定时默认自然。
    * @returns {void} 无返回值。
    */
   configure(frequency: IPetHome["frequency"] = "natural"): void {

@@ -12,7 +12,8 @@ import {
 import t from "@/i18";
 
 import {
-  adoptedPets
+  adoptedPets,
+  getGrowth
 } from "../../domain";
 import type {
   IPetHome,
@@ -140,7 +141,7 @@ export default function MemoryBox({
           image="avatar"
           kind={kind}
           selection={pet.avatar}
-          stage={0}
+          stage={getGrowth(pet, home.usage).stage}
           scene="garden"
           pose="idle" />
 

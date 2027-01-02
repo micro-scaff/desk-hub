@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import createActor from "@/modules/pets/animation/actor";
+import createAnimator from "@/modules/pets/animation/createAnimator";
 import recognize from "@/modules/pets/interaction/behavior/recognize";
 import nearby from "@/modules/pets/interaction/behavior/nearby";
 import trace from "@/modules/pets/interaction/behavior/trace";
@@ -133,7 +133,7 @@ test("主动靠近为真实光标留出空间，固定与减少动态时不位�
 
 test("全部物种在待机时追随指针，连续伸爪、被举起、眨眼和挠痒保持关节数值有效", () => {
   for (const kind of kinds) {
-    const actor = createActor();
+    const actor = createAnimator(kind);
 
     const input = {
       kind,
@@ -150,8 +150,8 @@ test("全部物种在待机时追随指针，连续伸爪、被举起、眨眼�
 
     const initial = actor.advance(input, .02);
 
-    assert.equal(initial.ParamEyeBallX, -1, kind);
-    assert.equal(initial.ParamEyeBallY, -.5, kind);
+    assert.equal(initial.gazeX ?? initial.ParamEyeBallX, -1, kind);
+    assert.equal(initial.gazeY ?? initial.ParamEyeBallY, -.5, kind);
 
     for (const gesture of [
       "carry",
@@ -175,7 +175,7 @@ test("全部物种在待机时追随指针，连续伸爪、被举起、眨眼�
       if (gesture === "reach") {
         assert.ok(frame.ParamLiftFR > 25);
       } else if (gesture === "wink") {
-        assert.equal(frame.ParamEyeROpen, 0);
+        assert.equal(frame.eyeR ?? frame.ParamEyeROpen, 0);
       }
     }
 
@@ -185,7 +185,14 @@ test("全部物种在待机时追随指针，连续伸爪、被举起、眨眼�
       gesture: "carry"
     }, .05);
 
-    assert.equal(motionless.ParamLiftFR, 0);
+    const still = actor.advance({
+      ...input,
+      reduced: true,
+      gesture: "carry"
+    }, 1.7);
+
+    assert.deepEqual(motionless, still, kind);
+    assert.equal(motionless.ParamLiftFR, kind === "cat" ? 5 : 0);
   }
 });
 

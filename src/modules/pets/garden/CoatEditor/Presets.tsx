@@ -1,3 +1,4 @@
+/** 根据物种定义呈现可应用的外观预设与色样。 */
 import type {
   JSX
 } from "react";
@@ -15,13 +16,6 @@ const channels = [
   "chest"
 ] as const;
 
-const names = [
-  "cream",
-  "tea",
-  "mist",
-  "ginger"
-];
-
 /**
  * 展示当前物种的四套配色及实际色样，选择后替换当前草稿。
  * @param props 物种和更新外观参数的回调。
@@ -34,10 +28,12 @@ export default function Presets({
 }: Pick<ICoatEditorProps, "kind" | "change">): JSX.Element {
   return (
     <div className={styles.grid}>
-      {names.map((name, index) => {
+      {catalog[kind].palette.map((_coat, index) => {
         const preset = schema.defaults(kind, index);
 
-        const label = catalog[kind].skeleton === "companion" ? `avatarArt_${name}` : `palette_${kind}_${index}`;
+        const name = catalog[kind].paletteLabels?.[index];
+
+        const label = name ? `avatarArt_${name}` : `palette_${kind}_${index}`;
 
         return (
           <button

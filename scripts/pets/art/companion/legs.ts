@@ -1,3 +1,4 @@
+/** 狗狗的四肢、脚掌与肉垫绘制。 */
 import hairs from "../fur.ts";
 import type {
   IArt,
@@ -6,9 +7,16 @@ import type {
 
 const line = "#693831";
 
+/**
+ * 绘制犬爪、趾尖和掌垫。
+ * @param rig 图层收集器。
+ * @param rig.add 创建一个可独立变形的图层。
+ * @param id 当前肢体的图层标识。
+ * @returns {void} 无返回值。
+ */
 function paw({
   add
-}: IArt, dog: boolean, id: string): void {
+}: IArt, id: string): void {
   const rect: TBox = [
     -22,
     -18,
@@ -43,9 +51,7 @@ function paw({
     return;
   }
 
-  const sole = dog
-    ? "M-8 6 Q-8 4 -5 2 C-1 -2 1 -2 5 2 Q12 9 5 10 Q0 8 -5 10 Q-9 10 -8 6"
-    : "M-8 5 Q-8 2 -5 2 C-3 -2 3 -2 5 2 C11 3 9 11 4 9 Q0 11 -4 9 Q-9 11 -8 5";
+  const sole = "M-8 6 Q-8 4 -5 2 C-1 -2 1 -2 5 2 Q12 9 5 10 Q0 8 -5 10 Q-9 10 -8 6";
 
   const beans = `<g fill="url(#pink)" stroke="#d37772" stroke-width=".6">
     <path d="${sole}"/>
@@ -60,12 +66,11 @@ function paw({
 /**
  * 分别绘制腿部、脚掌、肉垫和接触地面的投影。
  * @param rig 当前物种的骨骼和图层构造器。
- * @param dog 是否使用犬类脚掌。
  * @param id 前后与左右的足部代号。
  * @param behind 是否仅补绘侧身时由躯干遮挡的远侧前腿。
  * @returns {void} 无返回值。
  */
-export default function leg(rig: IArt, dog: boolean, id: "FL" | "FR" | "HL" | "HR", behind = false): void {
+export default function leg(rig: IArt, id: "FL" | "FR" | "HL" | "HR", behind = false): void {
   const {
     add
   } = rig;
@@ -129,7 +134,7 @@ export default function leg(rig: IArt, dog: boolean, id: "FL" | "FR" | "HL" | "H
   );
 
   if (behind) {
-    paw(rig, dog, id);
+    paw(rig, id);
 
     return;
   }
@@ -140,5 +145,5 @@ export default function leg(rig: IArt, dog: boolean, id: "FL" | "FR" | "HL" | "H
     add(`Joint${id}`, box, `<path d="${joint}" fill="none" stroke="${line}" stroke-width="2.2"/>`);
   }
 
-  paw(rig, dog, id === "FR" ? "FrontFR" : id);
+  paw(rig, id === "FR" ? "FrontFR" : id);
 }

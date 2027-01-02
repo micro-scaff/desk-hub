@@ -1,0 +1,76 @@
+/** 成长期奶糖肩胛灵活，落地后快速回弹，跑动时脊柱收展最明显。 */
+const junior = {
+  hip: 79,
+  shoulder: 150,
+  belly: 136,
+  chest: 132,
+  face: 184,
+  eyes: 82,
+  width: 160,
+  depth: 88,
+  ruff: 70,
+  paw: 32,
+  arm: {
+    axis: [
+      40,
+      40,
+      39,
+      39,
+      39,
+      40,
+      40,
+      40,
+      41,
+      42,
+      44,
+      45,
+      49
+    ],
+    toe: .64,
+    sole: .969,
+    width: 55,
+    palm: 56
+  },
+  haunch: {
+    axis: [
+      52,
+      52,
+      51,
+      51,
+      50,
+      50,
+      49,
+      44,
+      37,
+      33,
+      36,
+      43,
+      51
+    ],
+    toe: .69,
+    sole: .972,
+    width: 65,
+    palm: 64
+  },
+  tailLength: 1,
+  tailWidth: 37,
+  tempo: 1,
+  stride: 0.69,
+  lift: 1,
+  spring: 1.05,
+  shoulderGlide: 1,
+  extension: 1.15,
+  curiosity: 1,
+  top: 74,
+  muzzleLimit: 193,
+  angle: 13,
+  restHeight: 60,
+  upperArm: 38,
+  forearm: 39,
+  wrist: 14,
+  thigh: 35,
+  shin: 37,
+  ankle: 22
+};
+
+export default junior;

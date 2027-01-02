@@ -304,7 +304,7 @@ test("桌面只能放两只，固定和未开启互动也占位，隐藏时仍�
   assert.equal(home.cat.roamingMode, "fixed");
 });
 
-test("恢复超额旧档时仅显示前两只，落选宠物保留档案且不受漏喂扣分影响", t => {
+test("恢复超额档案时仅显示前两只，落选宠物保留档案且不受漏喂扣分影响", t => {
   const {
     service, update, event, windows
   } = fixture(t);

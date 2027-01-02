@@ -1,3 +1,4 @@
+/** 复用图形设备，按当前姿态绘制宠物网格并管理本视图资源。 */
 import {
   Container
 } from "pixi.js";
@@ -9,7 +10,7 @@ import device from "./device";
 import createMesh from "./createMesh";
 
 interface IRenderer {
-  draw: (size: number) => void;
+  draw: (size: number, reordered: boolean) => void;
   dispose: () => void;
 }
 
@@ -105,7 +106,13 @@ export default async function createRenderer(
 
   let first = true;
 
-  const draw = (size: number): void => {
+  /**
+   * 每帧提交顶点，只有发生图层换序时才同步三角形索引。
+   * @param size 目标画布的边长，单位为像素。
+   * @param reordered 是否需要上传新的索引顺序。
+   * @returns {void} 无返回值。
+   */
+  const draw = (size: number, reordered: boolean): void => {
     if (disposed) {
       return;
     }
@@ -115,6 +122,11 @@ export default async function createRenderer(
     }
 
     buffer.update();
+
+    if (reordered) {
+      mesh.geometry.indexBuffer.update();
+    }
+
     renderer.render(stage);
 
     if (first && gl.getError() !== gl.NO_ERROR && !gl.isContextLost()) {

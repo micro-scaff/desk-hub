@@ -1,3 +1,4 @@
+/** 追踪离线制图依赖，隔离独立模型和无关物种的缓存指纹。 */
 import sharp from "sharp";
 import {
   version
@@ -23,6 +24,11 @@ import type catalog from "@/modules/pets/species/catalog";
 
 type TKey = (kind: keyof typeof catalog, definitions: typeof catalog) => string;
 
+/**
+ * 将本地模块地址转换为项目相对路径。
+ * @param url 文件地址。
+ * @returns 统一使用正斜线的路径。
+ */
 function local(url: string): string {
   return relative(".", fileURLToPath(url)).replaceAll("\\", "/");
 }
@@ -60,6 +66,11 @@ export default function sources(): TKey {
       return pet.skeleton;
     }));
 
+    /**
+     * 收集参与当前模板绘制的模块，剔除独立模型注册的运行时代码。
+     * @param file 待追踪的源码相对路径。
+     * @returns {void} 无返回值。
+     */
     function visit(file: string): void {
 
       // 登记或调整其他物种的顺序不影响本物种，只取其定义文件和实际配置。

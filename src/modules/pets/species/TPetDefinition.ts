@@ -1,7 +1,9 @@
+/** 物种静态定义及独立分阶段模型的图集约束。 */
 import type ICoat from "@/shared/avatar/types/ICoat";
 
 import type TKind from "../model/TKind";
 import type TSkeleton from "../model/TSkeleton";
+import type TTemplateSkeleton from "../model/TTemplateSkeleton";
 import type IPetStats from "../types/IPetStats";
 
 interface IForestShape {
@@ -39,6 +41,7 @@ type TPetDefinition<S extends TSkeleton = TSkeleton> = {
     width: number;
   };
   regions: Readonly<Partial<Record<keyof ICoat, string | false>>>;
+  paletteLabels?: readonly [string, string, string, string];
   palette: [ICoat, ICoat, ICoat, ICoat];
   defaultPalette: 0 | 1 | 2 | 3;
   motion: {
@@ -48,9 +51,17 @@ type TPetDefinition<S extends TSkeleton = TSkeleton> = {
     stride: number;
     period: number;
     tempo: number;
+    preparation?: number;
+    minimumPeriod?: {
+      target: number;
+      quiet: number;
+      active: number;
+    };
     rates?: Partial<Record<"feed" | "pet" | "play" | "rest" | "stretch", number>>;
     transitionRate?: number;
   };
-} & (S extends "small" ? { head: IHead } : S extends "forest" ? { shape: IForestShape } : object);
+} & (S extends TTemplateSkeleton ? object : {
+  atlasStages: readonly [string, string, string];
+}) & (S extends "small" ? { head: IHead } : S extends "forest" ? { shape: IForestShape } : object);
 
 export type { TPetDefinition as default };

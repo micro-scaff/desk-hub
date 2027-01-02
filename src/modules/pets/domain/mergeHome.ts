@@ -12,7 +12,7 @@ import localDate from "./localDate";
 import parseUsage from "./parseUsage";
 
 /**
- * 外观和设置跟随导入，保留同槽位已获得的成长值和旧版成年资格。
+ * 外观和设置跟随导入，保留同物种已获得的更高成长值。
  * @param local 本地宠物。
  * @param incoming 导入的宠物。
  * @returns 合并后的宠物。
@@ -22,10 +22,6 @@ function mergePet(local: IPet, incoming: IPet): IPet {
     ...incoming,
     xp: Math.max(local.xp, incoming.xp)
   };
-
-  if (local.legacyAdult) {
-    pet.legacyAdult = true;
-  }
 
   if (local.memory) {
     pet.memory = mergeMemory(local.memory, incoming.memory);
@@ -73,7 +69,7 @@ export default function mergeHome(local: IPetHome | null, incoming: IPetHome | n
     merged.frequency = local.frequency;
   }
 
-  // 从旧版备份恢复猫狗时，保留本地后来领养的物种及其进度。
+  // 从同版备份恢复档案时，保留本地后来领养的物种及其进度。
   for (const [
     kind,
     pet

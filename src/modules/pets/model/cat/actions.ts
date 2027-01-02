@@ -1,0 +1,36 @@
+/** 奶糖试播面板与动作时钟共享的动作顺序。 */
+const actions = [
+  "idle",
+  "breathe",
+  "blink",
+  "look",
+  "tail",
+  "start",
+  "walk",
+  "stroll",
+  "trot",
+  "run",
+  "stalk",
+  "turn",
+  "stop",
+  "sit",
+  "rise",
+  "sleep",
+  "stretch",
+  "yawn",
+  "meow",
+  "pet",
+  "nuzzle",
+  "carry",
+  "struggle",
+  "lick",
+  "wash",
+  "scratch",
+  "roll",
+  "feed",
+  "pounce",
+  "cuddle",
+  "pretend"
+] as const;
+
+export default actions;

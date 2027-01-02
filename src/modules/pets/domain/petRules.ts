@@ -1,4 +1,5 @@
-import config from "../../../../conf/pets.json" with { type: "json" };
+/** 汇总养成规则与各模型自己的基础档案和移动速度。 */
+import config from "../config/rules.json" with { type: "json" };
 import catalog from "../species/catalog";
 import kinds from "../species/kinds";
 import type TPetKind from "../types/TPetKind";
@@ -7,12 +8,16 @@ const {
   actions, stages
 } = config;
 
-// 保留原配置中的按 ID 覆盖能力，未指定时采用宠物自身的默认值。
-function byKind<T>(read: (kind: TPetKind) => T, overrides: Partial<Record<TPetKind, T>>): Record<TPetKind, T> {
+/**
+ * 从物种定义生成供养成和漫游使用的查询表。
+ * @param read 读取物种的目标属性。
+ * @returns 以存档物种标识为键的配置。
+ */
+function byKind<T>(read: (kind: TPetKind) => T): Record<TPetKind, T> {
   return Object.fromEntries(kinds.map(kind => {
     return [
       kind,
-      overrides[kind] ?? read(kind)
+      read(kind)
     ];
   })) as Record<TPetKind, T>;
 }
@@ -34,13 +39,13 @@ const petRules = {
   },
   names: byKind(kind => {
     return catalog[kind].name;
-  }, config.names),
+  }),
   initial: byKind(kind => {
     return catalog[kind].initial;
-  }, config.initial),
+  }),
   roamingSpeed: byKind(kind => {
     return catalog[kind].speed;
-  }, config.roamingSpeed),
+  }),
   growing: stages[1].minXp,
   adult: stages[2].minXp,
   activeDays: stages[2].minActiveDays,

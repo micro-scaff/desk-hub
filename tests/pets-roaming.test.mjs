@@ -1,10 +1,10 @@
 /**
- * 检查宠物跑动边界、转向及连续互动时的动画生命周期。
+ * 检查宠物跑动边界、真实足端落点、转向及连续互动时的动画生命周期。
  */
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import actor from "@/modules/pets/animation/actor";
+import createAnimator from "@/modules/pets/animation/createAnimator";
 import animateRoute from "@/modules/pets/desktop/animateRoute";
 import initialPosition from "@/modules/pets/desktop/initialPosition";
 import planQuiet from "@/modules/pets/desktop/planQuiet";
@@ -13,7 +13,8 @@ import planRun from "@/modules/pets/desktop/planRun";
 import startRoaming from "@/modules/pets/desktop/startRoaming";
 import watchRoamingMode from "@/modules/pets/desktop/watchRoamingMode";
 import petRules from "@/modules/pets/domain/petRules";
-import models from "@/modules/pets/model/models";
+import profiles from "@/modules/pets/model/cat/stages/profiles";
+import registry from "@/modules/pets/model/registry";
 import parts from "@/modules/pets/model/rig/parts";
 import catalog from "@/modules/pets/species/catalog";
 import kinds from "@/modules/pets/species/kinds";
@@ -402,9 +403,34 @@ const walkingKinds = [
   "duck"
 ];
 
-// 跟踪实际足掌的趾端，连续着地的每一帧都需与首次落脚处重合。
-function checkFeet(kind) {
-  const driver = actor();
+/**
+ * 跟踪实际足掌的趾端，连续着地的每一帧都需与首次落脚处重合。
+ * @param kind 待验证的物种。
+ * @param stage 参与当前路线的成长阶段。
+ * @returns 按路线取样并记录落脚点的验证器。
+ */
+function checkFeet(kind, stage = 0) {
+  const driver = createAnimator(kind);
+
+  const independent = registry(kind);
+
+  /**
+   * 新猫模型的掌底位于整腿贴图最后两成，承重时脚掌绕特定的趾心展开。
+   * @param pose 这一帧的网格投影。
+   * @param id 四肢编号。
+   * @returns 原画中实际接地的趾心坐标。
+   */
+  function contact(pose, id) {
+    if (kind !== "cat") {
+      return pose[`Paws_Foot${id}`].point(0, 10);
+    }
+
+    const {
+      toe, sole
+    } = id.startsWith("F") ? profiles[stage].arm : profiles[stage].haunch;
+
+    return pose[`${id}Paw`].point(toe, (sole - .8) / .2);
+  }
 
   const ground = {};
 
@@ -423,13 +449,13 @@ function checkFeet(kind) {
   return (gait, travel = 0, dt = 0) => {
     const frame = driver.advance({
       kind,
-      stage: 0,
+      stage,
       pose: "run",
       scene: "desktop",
       gait
     }, dt);
 
-    const pose = parts(kind, frame, {});
+    const pose = independent ? independent.parts(frame, stage) : parts(kind, frame, {});
 
     for (const id of ids) {
       if (frame[`ParamLift${id}`] > 0) {
@@ -440,7 +466,7 @@ function checkFeet(kind) {
 
       const [
         toe
-      ] = pose[`Paws_Foot${id}`].point(0, 10);
+      ] = contact(pose, id);
 
       if (ground[id] !== undefined) {
         checked.add(id);
@@ -474,13 +500,26 @@ test("猫狗、短足和双足改道后承接原来迈出的脚，缩放也不�
     movement.currentTime = 0;
     const controller = startRoaming(element, kind, update, "active");
 
+    /**
+     * 比较同一弧长下的原始步态，实际投影的落脚点由 checkFeet 校验。
+     * @returns 当前路线的实际关节值。
+     */
     function pose() {
-      return models[kind].pose({
+      const [
+        {
+          gait
+        }
+      ] = update.mock.calls.at(-1).arguments;
+
+      return createAnimator(kind).advance({
         kind,
         stage: 0,
         scene: "desktop",
         pose: "run",
-        gait: update.mock.calls.at(-1).arguments[0].gait
+        gait: {
+          ...gait,
+          project: undefined
+        }
       }, 0);
     }
 
@@ -594,7 +633,7 @@ test("短足宠物在快速行走中放大，四脚继续原来的支撑和回�
     gait
   };
 
-  const before = models[input.kind].pose(input, 0);
+  const before = createAnimator(input.kind).advance(input, 0);
 
   element.offsetWidth = 320;
   element.offsetHeight = 320;
@@ -604,7 +643,7 @@ test("短足宠物在快速行走中放大，四脚继续原来的支撑和回�
   }
 
   assert.ok(gait.period > gait.initialPeriod);
-  const after = models[input.kind].pose(input, 0);
+  const after = createAnimator(input.kind).advance(input, 0);
 
   assert.equal(before.ParamRun, 1);
   assert.ok(Number.isFinite(before.ParamStepFL));
@@ -891,16 +930,20 @@ test("左右走过弯道时，支撑脚跨关键帧保持同一水平落点，�
     assert.ok(Math.abs(route.gait.project(20) - 12) < 1e-8);
 
     for (const kind of walkingKinds) {
-      const sample = checkFeet(kind);
+      const stages = catalog[kind].atlasStages?.length ?? 1;
 
-      let checked = 0;
+      for (let stage = 0; stage < stages; stage++) {
+        const sample = checkFeet(kind, stage);
 
-      for (let distance = 0; distance <= 144; distance++) {
-        movement.currentTime = distance * 10;
-        checked = sample(route.gait, direction * route.current().x * 256, .01);
+        let checked = 0;
+
+        for (let distance = 0; distance <= 144; distance++) {
+          movement.currentTime = distance * 10;
+          checked = sample(route.gait, direction * route.current().x * 256, .01);
+        }
+
+        assert.equal(checked, kind === "duck" ? 2 : 4, `${kind} ${stage} 弯道接地`);
       }
-
-      assert.equal(checked, kind === "duck" ? 2 : 4);
     }
 
     route.cancel();

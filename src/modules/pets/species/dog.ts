@@ -1,3 +1,4 @@
+/** 狗狗的静态档案、漫游步频及外观预设。 */
 import colors from "./colors";
 import type TPetDefinition from "./TPetDefinition";
 
@@ -27,9 +28,21 @@ const dog: TPetDefinition<"companion"> = {
     play: "dog",
     stride: 0.65,
     period: 0.6,
-    tempo: 1
+    tempo: 1,
+    preparation: 165,
+    minimumPeriod: {
+      target: 485,
+      quiet: 660,
+      active: 550
+    }
   },
   defaultPalette: 1,
+  paletteLabels: [
+    "cream",
+    "tea",
+    "mist",
+    "ginger"
+  ],
   palette: [
     colors("#ffebc8", "#da864e", "#6a462f", "#b56860", "patch"),
     colors("#f6cb95", "#a8572f", "#79402e", "#482d30", "patch"),

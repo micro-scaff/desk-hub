@@ -1,3 +1,4 @@
+/** 庭院中当前宠物的头像、图鉴选择和领养入口。 */
 import {
   useEffect,
   useRef,
@@ -21,7 +22,8 @@ import type {
   TPetKind
 } from "../../types";
 import {
-  adoptedPets
+  adoptedPets,
+  getGrowth
 } from "../../domain";
 import AvatarHost from "../../integration/AvatarHost";
 import PetList from "./PetList";
@@ -100,7 +102,7 @@ export default function PetSwitcher(props: ISwitcher): JSX.Element {
           image="avatar"
           kind={kind}
           selection={current?.avatar}
-          stage={0}
+          stage={current ? getGrowth(current, home.usage).stage : 0}
           scene="garden"
           pose="idle" />
 

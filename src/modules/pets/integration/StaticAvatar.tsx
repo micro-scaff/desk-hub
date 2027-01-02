@@ -1,3 +1,4 @@
+/** 按物种、阶段和外观缓存静态预览及头像，不挂载实时绘制会话。 */
 import {
   useEffect,
   useState
@@ -12,12 +13,15 @@ import type IAvatarSelection from "../contracts/IAvatarSelection";
 import type IAvatarProps from "../contracts/IAvatarProps";
 import catalog from "../species/catalog";
 import mesh from "./mesh";
+import modelArt from "./modelArt";
+import modelStage from "./modelStage";
 import images from "./images";
 import resolveConfig from "./resolveConfig";
 
 interface IProps {
   image: "avatar" | "preview";
   kind: IAvatarProps["kind"];
+  stage: IAvatarProps["stage"];
   selection?: IAvatarSelection;
   render: (source: Awaited<ReturnType<typeof mesh>>, props: IAvatarProps, crop?: typeof catalog[IAvatarProps["kind"]]["portrait"]) => Promise<string>;
 }
@@ -27,11 +31,11 @@ interface IThumbnail {
   url: string;
 }
 
-// 每个物种最多保留一个头像和一张全身缩略图，避免重复打开图鉴时重新解码。
+// 每个阶段仅保留最近一次外观，避免重复打开图鉴时重新解码。
 const cache = new Map<string, IThumbnail>();
 
 /**
- * 图鉴只展示静态图片。保存过的外观按实际色区和种子单次生成，默认外观直接使用随包预览。
+ * 独立原画按阶段和已保存配色生成缩略图，通用图集的默认外观使用随包预览。
  * @param props 物种、外观和缩略图渲染函数。
  * @returns 不创建动画会话的图鉴预览。
  */
@@ -40,13 +44,17 @@ export default function StaticAvatar(props: IProps): JSX.Element {
     image, kind, render, selection
   } = props;
 
+  const stage = modelStage(kind, props.stage);
+
   const config = resolveConfig(schema, selection?.configs?.procedural2d);
 
   const parameters = config?.parameters;
 
-  const key = JSON.stringify(parameters);
+  const art = modelArt[kind]?.[stage];
 
-  const slot = `${kind}/${image}`;
+  const key = JSON.stringify(parameters) ?? (art ? "default" : undefined);
+
+  const slot = `${kind}/${stage}/${image}`;
 
   const [
     current,
@@ -62,19 +70,21 @@ export default function StaticAvatar(props: IProps): JSX.Element {
 
     let active = true;
 
-    void mesh(kind).then(async source => {
+    void mesh(kind, stage).then(async source => {
       if (!active) {
         return;
       }
 
+      const portrait = art?.portrait ?? catalog[kind].portrait;
+
       const url = await render(source, {
         kind,
         pose: "idle",
-        stage: 0,
+        stage,
         scene: "garden",
         reduced: true,
         parameters
-      }, image === "avatar" ? catalog[kind].portrait : undefined);
+      }, image === "avatar" ? portrait : undefined);
 
       if (active) {
         const result = {
@@ -94,19 +104,21 @@ export default function StaticAvatar(props: IProps): JSX.Element {
       active = false;
     };
   }, [
+    art,
     current,
     image,
     key,
     kind,
     parameters,
     render,
-    slot
+    slot,
+    stage
   ]);
 
   return (
     <img
       alt=""
       draggable={false}
-      src={current && current.key === key ? current.url : images(kind, image)} />
+      src={current && current.key === key ? current.url : images(kind, image, stage)} />
   );
 }

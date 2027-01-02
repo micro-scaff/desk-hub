@@ -1,7 +1,8 @@
+/** 组装模板骨架的中性姿态与当帧部件。 */
 import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
 
 import catalog from "../../species/catalog";
-import models from "../models";
+import template from "../models";
 import type IPart from "./IPart";
 
 const neutral = {
@@ -55,5 +56,5 @@ export default function parts(kind: IAvatarProps["kind"], motion: Record<string,
     ...coat
   };
 
-  return models[kind].parts(p);
+  return template(kind).parts(p);
 }

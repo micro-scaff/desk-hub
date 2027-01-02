@@ -1,5 +1,7 @@
+/* 角色画布、原画兜底及骨架标记使用相同的正方形坐标范围。 */
 .host {
   display: block;
+  position: relative;
   width: 100%;
   aspect-ratio: 1;
   pointer-events: none;

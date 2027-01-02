@@ -1,0 +1,76 @@
+/** 幼年奶糖四肢短，重心偏低，支撑时间长，动作带试探性。 */
+const kitten = {
+  hip: 85,
+  shoulder: 145,
+  belly: 160,
+  chest: 154,
+  face: 161,
+  eyes: 112,
+  width: 132,
+  depth: 90,
+  ruff: 63,
+  paw: 36,
+  arm: {
+    axis: [
+      46,
+      45,
+      44,
+      44,
+      43,
+      43,
+      44,
+      44,
+      46,
+      48,
+      50,
+      53,
+      60
+    ],
+    toe: .66,
+    sole: .963,
+    width: 42,
+    palm: 51
+  },
+  haunch: {
+    axis: [
+      48,
+      47,
+      47,
+      46,
+      46,
+      46,
+      46,
+      45,
+      45,
+      48,
+      52,
+      55,
+      61
+    ],
+    toe: .68,
+    sole: .98,
+    width: 59,
+    palm: 58
+  },
+  tailLength: 0.52,
+  tailWidth: 29,
+  tempo: 1.13,
+  stride: 0.52,
+  lift: 0.86,
+  spring: 0.73,
+  shoulderGlide: 0.65,
+  extension: 1.04,
+  curiosity: 1.22,
+  top: 86,
+  muzzleLimit: 171,
+  angle: 13,
+  restHeight: 33,
+  upperArm: 30,
+  forearm: 31,
+  wrist: 13,
+  thigh: 28,
+  shin: 32,
+  ankle: 18
+};
+
+export default kitten;

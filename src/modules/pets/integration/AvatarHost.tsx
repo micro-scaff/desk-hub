@@ -1,4 +1,4 @@
-/** 统一动态形象、静态缩略图与临时原画的渲染入口。 */
+/** 统一真实模型的动画、静态缩略图与兼容降级。 */
 import {
   useCallback,
   useEffect,
@@ -20,7 +20,8 @@ import catalog from "../species/catalog";
 import images from "./images";
 import mesh from "./mesh";
 import StaticAvatar from "./StaticAvatar";
-import CatIllustration from "./CatIllustration";
+import modelStage from "./modelStage";
+import useMotionSettings from "./useMotionSettings";
 import PixiAvatar from "../pixi/PixiAvatar";
 import resolveConfig from "./resolveConfig";
 import type IAvatarProps from "../contracts/IAvatarProps";
@@ -29,7 +30,7 @@ import styles from "./AvatarHost.module.css";
 
 interface IProps extends IAvatarProps {
   grouped?: boolean;
-  illustrated?: boolean;
+  overlay?: JSX.Element;
   selection?: IAvatarSelection;
   image?: "avatar" | "preview";
 }
@@ -38,11 +39,12 @@ interface IProps extends IAvatarProps {
  * 依次尝试图形加速、二维和静态渲染。
  * @param props 宠物档案及当前姿态。
  * @param props.grouped 是否与其他桌宠共用绘制调度。
+ * @param props.overlay 与模型共用同一坐标范围的调试图层。
  * @param props.selection 已保存或正在调整的外观。
  * @returns 当前可用的渲染表面。
  */
 function View({
-  grouped, selection, ...props
+  grouped, selection, overlay, ...props
 }: IProps): JSX.Element {
   const {
     kind, onReady, onError
@@ -67,30 +69,18 @@ function View({
     setLoading
   ] = useState(true);
 
-  const [
-    media
-  ] = useState(() => {
-    return window.matchMedia("(prefers-reduced-motion: reduce)");
-  });
+  const {
+    reduced, refreshKey
+  } = useMotionSettings(props);
 
-  const [
-    reduced,
-    setReduced
-  ] = useState(media.matches);
+  const stage = modelStage(kind, props.stage);
 
-  useEffect(() => {
-    const update = (): void => {
-      return setReduced(media.matches);
-    };
-
-    media.addEventListener("change", update);
-
-    return () => {
-      return media.removeEventListener("change", update);
-    };
+  const load = useCallback((id: IAvatarProps["kind"]) => {
+    return mesh(id, stage);
   }, [
-    media
+    stage
   ]);
+
   const ready = useCallback(() => {
     setLoading(false);
     onReady?.();
@@ -136,7 +126,8 @@ function View({
       {!message && engine === "fallback" && (
         <Layered
           {...input}
-          load={mesh}
+          load={load}
+          refreshKey={refreshKey}
           onError={() => {
             setEngine(catalog[kind].skeleton === "companion" ? "legacy" : "image");
           }} />
@@ -151,46 +142,40 @@ function View({
           }} />
       )}
 
+      {!message && overlay}
+
       {message && (
         <img
           alt=""
           title={message}
           data-left={props.facing === "left"}
-          src={images(kind, "preview")} />
+          src={images(kind, "preview", stage)} />
       )}
     </span>
   );
 }
 
 /**
- * 统一庭院、头像、桌面和预览的渲染决策。切换物种重新探测，临时选择不进入存档。
- * @param props 旧版外观配置与当前动作意图。
+ * 独立图集切换阶段时重新绑定骨架，其他宠物沿用原会话更新比例。
+ * @param props 外观、成长阶段、动作及临时对照设置。
  * @returns 一个活动渲染器或静态兜底图。
  */
 export default function AvatarHost(props: IProps): JSX.Element {
+  const key = `${props.kind}/${modelStage(props.kind, props.stage)}`;
+
   if (props.image) {
     return (
       <StaticAvatar
-        key={props.kind}
-        selection={props.selection}
-        kind={props.kind}
+        key={key}
+        {...props}
         image={props.image}
         render={thumbnail} />
     );
   }
 
-  const avatar = (
+  return (
     <View
-      key={props.kind}
+      key={key}
       {...props} />
   );
-
-  return props.kind === "cat" && props.illustrated ? (
-    <CatIllustration
-      key={props.stage}
-      stage={props.stage}
-      facing={props.facing}>
-      {avatar}
-    </CatIllustration>
-  ) : avatar;
 }

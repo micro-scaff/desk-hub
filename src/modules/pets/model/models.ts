@@ -1,10 +1,11 @@
+/** 绑定仍使用模板制图的物种，独立骨架由注册表单独装配。 */
 import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
 
 import type IPart from "./rig/IPart";
 import type TPetDefinition from "../species/TPetDefinition";
 import catalog from "../species/catalog";
 import type TPetKind from "../types/TPetKind";
-import type TSkeleton from "./TSkeleton";
+import type TTemplateSkeleton from "./TTemplateSkeleton";
 import companionParts from "./companion/parts";
 import companionPose from "./companion/pose";
 import smallParts from "./small/parts";
@@ -31,6 +32,12 @@ interface IModel {
   parts: (parameters: TValues) => Record<string, IPart>;
 }
 
+/**
+ * 将骨架、动作与物种节奏绑定，复用模板的时间缩放规则。
+ * @param parts 部件求解器。
+ * @param pose 姿态采样器。
+ * @returns 为物种绑定模型的工厂。
+ */
 function family<D extends TPetDefinition>(
     parts: (parameters: TValues, pet: D) => Record<string, IPart>,
     pose: (input: IAvatarProps, time: number, pet: D, ambient: number) => TValues
@@ -54,7 +61,7 @@ function family<D extends TPetDefinition>(
 }
 
 const families: {
-  [S in TSkeleton]: (pet: TPetDefinition<S>) => IModel;
+  [S in TTemplateSkeleton]: (pet: TPetDefinition<S>) => IModel;
 } = {
   burrow: family(burrowParts, burrowPose),
   canopy: family(canopyParts, canopyPose),
@@ -67,21 +74,37 @@ const families: {
   waddle: family(waddleParts, waddlePose)
 };
 
-function model<S extends TSkeleton>(pet: TPetDefinition<S>): IModel {
+/**
+ * 按静态定义选择传统骨架，保持参数与模板类型对应。
+ * @param pet 已排除独立骨架的物种。
+ * @returns 当前物种的模板模型。
+ */
+function model<S extends TTemplateSkeleton>(pet: TPetDefinition<S>): IModel {
   return families[pet.skeleton](pet);
 }
 
-/**
- * 为每只宠物绑定一次骨架、造型和动作模板，供实时绘制与离线制图复用。
- */
-const models = Object.fromEntries(Object.entries(catalog).map(([
+const models = new Map<string, IModel>();
+
+for (const [
   kind,
   pet
-]) => {
-  return [
-    kind,
-    model(pet)
-  ];
-})) as Record<TPetKind, IModel>;
+] of Object.entries(catalog)) {
+  if (!("atlasStages" in pet)) {
+    models.set(kind, model(pet));
+  }
+}
 
-export default models;
+/**
+ * 获取已绑定的模板模型，禁止独立模型回退到其他物种的姿态。
+ * @param kind 存档中的宠物标识。
+ * @returns 当前物种的模板模型。
+ */
+export default function template(kind: TPetKind): IModel {
+  const resolved = models.get(kind);
+
+  if (!resolved) {
+    throw new Error(`独立模型 ${kind} 不使用模板骨架`);
+  }
+
+  return resolved;
+}

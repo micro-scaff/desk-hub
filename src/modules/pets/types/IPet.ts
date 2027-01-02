@@ -17,7 +17,6 @@ interface IPet extends IPetStats {
   desktopScale?: number;
   name: string;
   xp: number;
-  legacyAdult?: boolean;
   createdAt: number;
   updatedAt: number;
   roaming: boolean;

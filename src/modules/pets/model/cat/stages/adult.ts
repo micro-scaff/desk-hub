@@ -1,0 +1,76 @@
+/** 成年奶糖的肩胸更宽、步幅更大，换重心和收尾更加平稳。 */
+const adult = {
+  hip: 78,
+  shoulder: 152,
+  belly: 133,
+  chest: 121,
+  face: 184,
+  eyes: 75,
+  width: 170,
+  depth: 104,
+  ruff: 93,
+  paw: 37,
+  arm: {
+    axis: [
+      45,
+      44,
+      44,
+      44,
+      44,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      50,
+      53
+    ],
+    toe: .67,
+    sole: .972,
+    width: 57,
+    palm: 64
+  },
+  haunch: {
+    axis: [
+      48,
+      48,
+      48,
+      48,
+      48,
+      46,
+      47,
+      47,
+      48,
+      46,
+      44,
+      44,
+      59
+    ],
+    toe: .7,
+    sole: .97,
+    width: 75,
+    palm: 71
+  },
+  tailLength: 1,
+  tailWidth: 45,
+  tempo: 0.87,
+  stride: 0.75,
+  lift: 0.86,
+  spring: 0.81,
+  shoulderGlide: 1.1,
+  extension: 0.84,
+  curiosity: 0.88,
+  top: 62,
+  muzzleLimit: 193,
+  angle: 6,
+  restHeight: 60,
+  upperArm: 43,
+  forearm: 44,
+  wrist: 15,
+  thigh: 38,
+  shin: 39,
+  ankle: 23
+};
+
+export default adult;

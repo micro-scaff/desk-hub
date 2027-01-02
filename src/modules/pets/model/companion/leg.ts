@@ -1,3 +1,4 @@
+/** 狗狗的四肢与脚掌变形。 */
 import type IPart from "../rig/IPart";
 import joint from "../rig/joint";
 import legCurve from "../legCurve";
@@ -6,12 +7,11 @@ import legCurve from "../legCurve";
  * 以足掌为末端约束，前肘向后收，后膝向前、跗关节向后弯曲。
  * @param parts 本帧部件表。
  * @param p 当前动作及生长阶段。
- * @param dog 是否使用较厚的犬腿和爪掌。
  * @param root 角色根关节。
  * @param id 前后与左右脚代号。
  * @returns {void} 无返回值。
  */
-export default function leg(parts: Record<string, IPart>, p: Record<string, number>, dog: boolean, root: IPart["point"], id: string): void {
+export default function leg(parts: Record<string, IPart>, p: Record<string, number>, root: IPart["point"], id: string): void {
   const fore = id.startsWith("F");
 
   const near = id.endsWith("L");
@@ -30,7 +30,7 @@ export default function leg(parts: Record<string, IPart>, p: Record<string, numb
 
   const pressure = p[`ParamPressure${id}`] ?? 0;
 
-  const standing = (fore ? (dog ? 161 : 163) : 69) + side * 5;
+  const standing = (fore ? 161 : 69) + side * 5;
 
   const plant = p[`ParamPlant${id}`] ?? run;
 
@@ -38,7 +38,7 @@ export default function leg(parts: Record<string, IPart>, p: Record<string, numb
 
   const ground = near ? 228 : 219 + 3 * plant;
 
-  const seated = fore ? 130 + side * (dog ? 21 : 20) : 129 + side * 54;
+  const seated = fore ? 130 + side * 21 : 129 + side * 54;
 
   const footX = seated + (standing - seated) * plant + travel;
 
@@ -94,7 +94,7 @@ export default function leg(parts: Record<string, IPart>, p: Record<string, numb
 
       const hock = Math.sin(2 * Math.PI * t);
 
-      // 坐姿的肘部略向外，腕部内收。拍球时先屈肘再伸掌。
+      // 坐姿的肘部略向外，腕部内收。接飞盘时先屈肘再伸掌。
       const sit = fore ? side * (1.4 * hock + mid) - raised * 0.21 * mid : side * 2 * mid;
 
       const bend = curve.bend(t) + stretch * (fore ? -4 * mid : 8 * knee + 5 * hock) + (1 - standingWeight) * sit;
@@ -104,7 +104,7 @@ export default function leg(parts: Record<string, IPart>, p: Record<string, numb
 
       const width = fore ? 1.05 - 0.28 * t * standingWeight : haunch * (1 - standingWeight) + (1.36 - 0.6 * t) * standingWeight;
 
-      const thickness = width * (1 + 0.06 * grow + (dog ? 0.04 * run : 0) + 0.09 * t * run);
+      const thickness = width * (1 + 0.06 * grow + (0.04 * run) + 0.09 * t * run);
 
       const offset = x * thickness + bend - .1 * reach * mid * t * stretch;
 
@@ -138,10 +138,10 @@ export default function leg(parts: Record<string, IPart>, p: Record<string, numb
 
   const heel = 4 * plant;
 
-  const paw = joint(root, footX - heel, footY, tilt + spread, 1 - (dog ? .15 : .19) * contact);
+  const paw = joint(root, footX - heel, footY, tilt + spread, 1 - .15 * contact);
 
   // 压缩以脚底为轴心，不改变着地期间的水平位移。
-  const squash = (dog ? 0.12 : 0.16) * contact + 0.1 * pressure + 0.1 * stretch;
+  const squash = 0.12 * contact + 0.1 * pressure + 0.1 * stretch;
 
   const toes: IPart = {
     columns: 4,

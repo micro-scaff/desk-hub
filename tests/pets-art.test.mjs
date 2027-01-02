@@ -3,8 +3,19 @@ import sharp from "sharp";
 
 import assert from "node:assert/strict";
 import {
-  readFileSync
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
 } from "node:fs";
+import {
+  tmpdir
+} from "node:os";
+import {
+  join
+} from "node:path";
 import test from "node:test";
 
 import catalog from "@/modules/pets/species/catalog";
@@ -12,6 +23,8 @@ import preset from "@/modules/pets/species/preset";
 import petRules from "@/modules/pets/domain/petRules";
 import valid from "@/shared/avatar/config/valid";
 import kinds from "@/modules/pets/species/kinds";
+
+import cleanup from "../scripts/pets/art/cleanup.ts";
 
 test("图鉴顺序、默认档案、动作节奏与头像范围均由同一份定义提供", () => {
   assert.deepEqual(kinds, Object.keys(catalog));
@@ -86,7 +99,11 @@ test("每种宠物都有四套独立可保存的配色和中英双语动作名�
         keys.push(`intro_${kind}`);
       }
 
-      if (pet.skeleton !== "companion") {
+      if (pet.paletteLabels) {
+        keys.push(...pet.paletteLabels.map(label => {
+          return `avatarArt_${label}`;
+        }));
+      } else {
         keys.push(...pet.palette.map((_color, i) => {
           return `palette_${kind}_${i}`;
         }));
@@ -170,6 +187,16 @@ async function check(file, columns = 1, minimum = 480) {
 
 test("所有宠物全身预览保留透明边距，头像允许切近但必须保留透明区域", async () => {
   await Promise.all(kinds.map(async kind => {
+    const pet = catalog[kind];
+
+    if (pet.atlasStages) {
+      await Promise.all(pet.atlasStages.map(age => {
+        return check(`src/modules/pets/model/${pet.skeleton}/assets/${age}/original/art.webp`);
+      }));
+
+      return;
+    }
+
     await check(`.cache/pets/${kind}/preview.png`);
 
     const icon = sharp(`.cache/pets/${kind}/avatar.png`);
@@ -195,14 +222,8 @@ test("庭院的照顾图标保留三个独立透明区域", async () => {
 });
 
 test("奶糖每个成长阶段都有独立的透明原画，缩小后仍能区分轮廓", async () => {
-  const outlines = await Promise.all([
-    "kitten",
-    "junior",
-    "adult"
-  ].map(async age => {
-    const file = `src/modules/pets/assets/cat/${age}.webp`;
-
-    await check(file);
+  const outlines = await Promise.all(catalog.cat.atlasStages.map(async age => {
+    const file = `src/modules/pets/model/cat/assets/${age}/original/art.webp`;
 
     return sharp(file).resize(69).extractChannel("alpha").raw().toBuffer();
   }));
@@ -218,5 +239,55 @@ test("奶糖每个成长阶段都有独立的透明原画，缩小后仍能区�
 
       assert.ok(different.length > outline.length * 0.1);
     }
+  }
+});
+
+test("清理旧模板图集时保留现用物种、未标记目录、清单错配的缓存和自定义文件", t => {
+  const root = mkdtempSync(join(tmpdir(), "deskhub-art-"));
+
+  t.after(() => {
+    rmSync(root, {
+      force: true,
+      recursive: true
+    });
+  });
+
+  for (const kind of [
+    "cat",
+    "dog",
+    "draft",
+    "custom"
+  ]) {
+    const dir = join(root, kind);
+
+    mkdirSync(dir);
+    writeFileSync(join(dir, "atlas.json"), JSON.stringify({
+      kind: kind === "custom" ? "collage" : kind,
+      size: 2048,
+      layers: []
+    }));
+
+    if (kind !== "draft") {
+      writeFileSync(`${dir}.sha256`, "a".repeat(64));
+    }
+
+    writeFileSync(join(dir, "notes.md"), "独立记录");
+  }
+
+  cleanup(root, new Set([
+    "dog"
+  ]), [
+    "atlas.json"
+  ]);
+  assert.ok(!existsSync(join(root, "cat", "atlas.json")));
+  assert.ok(!existsSync(join(root, "cat.sha256")));
+  assert.equal(readFileSync(join(root, "cat", "notes.md"), "utf8"), "独立记录");
+
+  for (const kind of [
+    "dog",
+    "draft",
+    "custom"
+  ]) {
+    assert.ok(existsSync(join(root, kind, "atlas.json")), kind);
   }
 });

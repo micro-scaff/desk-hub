@@ -1,8 +1,9 @@
+/** 整理宠物提醒开关，缺失的选项沿用当前规则。 */
 import type IReminderSettings from "./IReminderSettings";
 import policy from "../reminders/domain/policy";
 
 /**
- * 读取可兼容旧档的独立提醒偏好，忽略不能识别的字段。
+ * 读取当前庭院的独立提醒偏好，忽略不能识别的字段。
  * @param source 存档中的提醒设置。
  * @returns 只含布尔开关的配置。
  */

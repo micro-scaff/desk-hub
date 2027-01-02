@@ -1,3 +1,4 @@
+/** 混合模板物种的关节和道具，并在狗狗起坐时交替移交支撑。 */
 import type IAvatarProps from "../contracts/IAvatarProps";
 import catalog from "../species/catalog";
 import ease from "../model/ease";
@@ -11,7 +12,12 @@ const order = [
   "HR"
 ];
 
-// 从坐姿到站姿分两次移交体重。停下时反向执行，优先让正在承重的爪子留在原地。
+/**
+ * 从坐姿到站姿分两次移交体重。停下时反向执行，优先让承重的爪子留在原地。
+ * @param running 正在行进的四足参数。
+ * @param progress 从坐姿到站姿的权重。
+ * @returns 当前过渡的脚掌位置与弯曲参数。
+ */
 function turnFeet(running: TFrame, progress: number): TFrame {
   const anchor = order.find(id => {
     return running[`ParamLift${id}`] === 0;
@@ -49,7 +55,7 @@ function turnFeet(running: TFrame, progress: number): TFrame {
 }
 
 /**
- * 混合两个动作的关节姿态，分开处理道具退场和猫狗起坐时的支撑切换。
+ * 混合两个动作的关节姿态，分开处理道具退场和狗狗起坐时的支撑切换。
  * @param result 本次要切换到的动作参数，会原地更新。
  * @param before 上一动作的最后一帧。
  * @param progress 过渡进度，范围为零到一。

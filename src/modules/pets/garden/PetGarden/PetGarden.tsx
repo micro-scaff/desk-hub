@@ -1,4 +1,4 @@
-/** 在庭院中展示当前宠物、临时原画、互动反馈及桌面漫游开关。 */
+/** 在庭院中展示当前宠物、物种专属预览、互动反馈和桌面漫游开关。 */
 import {
   useState
 } from "react";
@@ -7,76 +7,37 @@ import type {
 } from "react";
 
 import {
-  Heart,
-  Monitor
+  Heart
 } from "lucide-react";
 
 import t from "@/i18";
-import {
-  Select
-} from "@/shared/components";
 
-import type {
-  IPet,
-  TPetKind
-} from "../../types";
 import AvatarHost from "../../integration/AvatarHost";
-import {
-  petRules
-} from "../../domain";
+import CatGarden from "../../model/cat/preview/CatGarden";
 import useReaction from "../hooks/useReaction";
 import usePetting from "../hooks/usePetting";
-import CatPreview from "./CatPreview";
-import type ICatPreview from "./ICatPreview";
+import type IGarden from "./IGarden";
+import type IGardenPreview from "./IGardenPreview";
+import RoamingControls from "./RoamingControls";
 import styles from "./PetGarden.module.css";
 
-interface IGarden {
-  kind: TPetKind;
-  pet: IPet;
-  busy: boolean;
-  desktopFull: boolean;
-  stage: 0 | 1 | 2;
-  active: boolean;
-  changeMode: (mode: NonNullable<IPet["roamingMode"]>) => void;
-  toggle: () => void;
-  stageLabel: string;
-}
+const previews: Partial<Record<IGarden["kind"], (props: IGardenPreview) => JSX.Element>> = {
+  cat: CatGarden
+};
 
 /**
  * 轻触宠物会显示爱心，试看年龄与真实成长和照顾反馈分开维护。
  * @param props 当前庭院与互动信息。
- * @param props.kind 选中的宠物。
- * @param props.pet 包含名字、成长值和漫游状态的档案。
- * @param props.stage 当前成长阶段。
- * @param props.active 是否正在浏览庭院。
- * @param props.busy 是否有操作正在保存。
- * @param props.desktopFull 桌面名额是否已用完。
- * @param props.changeMode 保存当前宠物的漫游方式。
- * @param props.toggle 切换当前宠物的桌面显示。
- * @param props.stageLabel 获得成长反馈时使用的阶段名称。
  * @returns 庭院和桌面开关。
  */
-export default function PetGarden({
-  kind, pet, busy, desktopFull, stage, active, toggle, changeMode, stageLabel
-}: IGarden): JSX.Element {
+export default function PetGarden(props: IGarden): JSX.Element {
+  const {
+    kind, pet, stage, active, stageLabel
+  } = props;
+
   const reaction = useReaction(kind, stageLabel);
 
-  const [
-    preview,
-    setPreview
-  ] = useState<ICatPreview>();
-
-  const age = preview?.stage ?? stage;
-
-  const size = petRules.desktopSize(age, pet.desktopScale);
-
-  const limited = desktopFull && !pet.roaming;
-
-  const hint = limited ? t("pets:desktopFull", {
-    limit: petRules.maxDesktopPets
-  }) : t(pet.roaming ? "pets:sendHome" : "pets:letRoamTheDesktop", {
-    value1: pet.name
-  });
+  const Preview = previews[kind];
 
   const [
     error,
@@ -88,110 +49,89 @@ export default function PetGarden({
     petting
   ] = usePetting();
 
-  return (
-    <div className={styles.garden}>
-      {kind === "cat" && (
-        <CatPreview
-          preview={preview}
-          stage={age}
-          sync={active && pet.roaming}
-          size={size}
-          change={setPreview} />
-      )}
+  /**
+   * 保留统一的照顾反馈和漫游设置，允许物种覆盖当前显示参数。
+   * @param display 专属预览传入的临时视图设置。
+   * @returns 具有共同操作区的庭院。
+   */
+  const render: IGardenPreview["children"] = display => {
+    const age = display?.stage ?? stage;
 
-      <div className={styles.controls}>
-        {preview ? (
-          <span className={styles.roam}>
-            {t("pets:stillPreview")}
-          </span>
-        ) : (
-          <Select
-            className={styles.mode}
-            label={t("pets:roamingMode")}
-            disabled={busy}
-            value={pet.roamingMode ?? "quiet"}
-            options={[
-              "quiet",
-              "active",
-              "fixed"
-            ].map(value => {
-              return {
-                value,
-                label: t(`pets:${value}Mode`)
-              };
-            })}
-            onChange={value => {
-              changeMode(value as NonNullable<IPet["roamingMode"]>);
-            }} />
-        )}
+    // 实际像素模式需预留顶部工具栏和原有的 8% 脚底留白，高倍缩放时由页面滚动。
+    const minimum = display?.width ? Math.max(250, Math.ceil((display.width + 64) / .92)) : undefined;
+
+    const avatar = (
+      <AvatarHost
+        {...display?.input}
+        overlay={display?.overlay}
+        scene="garden"
+        paused={!active}
+        onError={setError}
+        onReady={() => {
+          setError("");
+        }}
+        selection={pet.avatar}
+        kind={kind}
+        stage={age}
+        petting={touch > 0}
+        pose={reaction?.pose ?? (touch ? "pet" : "idle")} />
+    );
+
+    return (
+      <div
+        ref={display?.gardenRef}
+        className={styles.garden}
+        style={{
+          minHeight: minimum
+        }}>
+        {display?.controls}
+
+        <RoamingControls
+          {...props}
+          previewing={Boolean(display?.previewing)} />
 
         <button
+          ref={display?.petRef}
+          className={styles.pet}
           type="button"
-          className={styles.roam}
-          role="switch"
-          aria-label={t("pets:desktopRoaming", {
+          aria-label={t("pets:pet", {
             value1: String(pet.name)
           })}
-          title={hint}
-          aria-description={limited ? hint : undefined}
-          aria-checked={pet.roaming}
-          disabled={busy || limited}
-          onClick={toggle}>
-          <Monitor size={16} />
-          {t("pets:desktopRoaming2")}
-          <span />
+          data-stage={age}
+          style={display?.previewing ? {
+            width: display.width,
+            maxWidth: "calc(92cqh - 64px)"
+          } : undefined}
+          onClick={petting}>
+          {display?.decorate ? display.decorate(avatar) : avatar}
+
+          {touch > 0 && (
+            <span
+              className={styles.hearts}
+              key={touch}>
+              <Heart />
+              <Heart />
+              <Heart />
+            </span>
+          )}
         </button>
 
-        {limited && (
-          <small
-            role="status"
-            className={styles.limit}>
-            {hint}
-          </small>
-        )}
+        <span
+          className={styles.bubble}
+          role="status">
+          {reaction?.message ?? error}
+        </span>
       </div>
+    );
+  };
 
-      <button
-        className={styles.pet}
-        type="button"
-        aria-label={t("pets:pet", {
-          value1: String(pet.name)
-        })}
-        data-stage={age}
-        style={preview?.actual ? {
-          width: size
-        } : undefined}
-        onClick={petting}>
-        <AvatarHost
-          scene="garden"
-          paused={!active}
-          onError={setError}
-          onReady={() => {
-            setError("");
-          }}
-          selection={pet.avatar}
-          kind={kind}
-          illustrated={Boolean(preview)}
-          stage={age}
-          petting={touch > 0}
-          pose={reaction?.pose ?? (touch ? "pet" : "idle")} />
-
-        {touch > 0 && (
-          <span
-            className={styles.hearts}
-            key={touch}>
-            <Heart />
-            <Heart />
-            <Heart />
-          </span>
-        )}
-      </button>
-
-      <span
-        className={styles.bubble}
-        role="status">
-        {reaction?.message ?? error}
-      </span>
-    </div>
-  );
+  return Preview ? (
+    <Preview
+      active={active}
+      pet={pet}
+      stage={stage}
+      reacting={Boolean(reaction)}>
+      {render}
+    </Preview>
+  ) : render();
 }

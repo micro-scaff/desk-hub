@@ -8,9 +8,10 @@ import type IPetUsage from "./IPetUsage";
 import type TPetKind from "./TPetKind";
 
 /**
- * 猫狗仍沿用原有固定键，其他物种仅在首次领养后加入，共享日常使用进度。
+ * 新档初始提供奶糖和布丁，其他物种在领养后加入，全家共享日常使用进度。
  */
 interface IPetHome extends Partial<Record<TPetKind, IPet>> {
+  version: number;
   usage: IPetUsage;
   reminders?: IReminderSettings;
   frequency?: typeof frequencies[number];

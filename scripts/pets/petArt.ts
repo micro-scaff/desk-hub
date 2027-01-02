@@ -1,3 +1,4 @@
+/** 在 Vite 打包和模板热更新前检查离线资源。 */
 import type {
   Plugin
 } from "vite";
@@ -9,6 +10,10 @@ import {
   resolve
 } from "node:path";
 
+/**
+ * 让制图入口根据物种定义复用已提交的图集或生成缺失资源。
+ * @returns {void} 无返回值。
+ */
 function prepare(): void {
 
   // 独立进程每次重新加载制图和模型源码，避免开发服务器沿用旧模块。

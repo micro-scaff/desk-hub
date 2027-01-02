@@ -1,4 +1,6 @@
+/** 记录实际渲染与资源回收，并向主图集加载流程注入可重复的故障。 */
 import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
+import modelAssets from "@/modules/pets/integration/modelAssets";
 
 import mount from "./mount";
 import recordDraws from "./recordDraws";
@@ -96,10 +98,36 @@ const {
   decode
 } = HTMLImageElement.prototype;
 
+const rejected = new Set<string>();
+
+// 用实际加载的图集地址注入故障，避免把静态图片或其他格式误当成图集。
+const textures = new Set<string>();
+
+for (const kind of mount.kinds) {
+  for (const stage of [
+    0,
+    1,
+    2
+  ] as const) {
+    const {
+      texture
+    } = modelAssets(kind, stage);
+
+    textures.add(new URL(texture, document.baseURI).href);
+  }
+}
+
+/**
+ * 单次中断每个主图集的解码，允许二维模式重新读取同一份纹理。
+ * @returns 注入故障后的原生解码结果。
+ */
 HTMLImageElement.prototype.decode = async function(this: HTMLImageElement): Promise<void> {
   // eslint-disable-next-line unicorn/no-this-outside-of-class -- 仅拦截图集解码，不改变图片地址和装载方式。
-  if (this.src.endsWith(".png")) {
-    if (probe.mode === "missingAtlas") {
+  const url = this.src;
+
+  if (textures.has(url)) {
+    if (probe.mode === "missingAtlas" && !rejected.has(url)) {
+      rejected.add(url);
       probe.missingAtlases++;
 
       throw new DOMException("图集解码失败", "EncodingError");

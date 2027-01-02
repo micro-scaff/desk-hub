@@ -1,16 +1,7 @@
+/** 读取当前工具存档，只在目标文件不存在时返回空。 */
 import {
-  app
-} from "electron";
-
-import {
-  mkdirSync,
-  readFileSync,
-  renameSync
+  readFileSync
 } from "node:fs";
-import {
-  dirname,
-  join
-} from "node:path";
 
 import pathFor from "./pathFor";
 import type TDataKey from "./TDataKey";
@@ -30,6 +21,12 @@ function read(file: string): string | undefined {
   }
 }
 
+/**
+ * 解析 JSON，禁止用文件内的空值冒充尚未创建的宠物档案。
+ * @param text 文件原文。
+ * @param key 存储标识。
+ * @returns 已解析的记录。
+ */
 function parse(text: string, key: TDataKey): unknown {
   const data: unknown = JSON.parse(text);
 
@@ -41,7 +38,7 @@ function parse(text: string, key: TDataKey): unknown {
 }
 
 /**
- * 首次读取时迁移旧版宠物档案。新档存在时始终优先，迁移失败不初始化空档。
+ * 始终只读取当前路径，其他版本的文件不会被移动或改写。
  * @param key 工具标识或应用设置。
  * @returns 已保存的数据，从未保存时返回空。
  */
@@ -51,28 +48,7 @@ export default function readData(key: TDataKey): unknown {
 
     const text = read(file);
 
-    if (text !== undefined) {
-      return parse(text, key);
-    }
-
-    if (key === "pets") {
-      const previous = join(app.getPath("userData"), "modules", key, "data.json");
-
-      const legacy = read(previous);
-
-      if (legacy !== undefined) {
-        const data = parse(legacy, key);
-
-        mkdirSync(dirname(file), {
-          recursive: true
-        });
-        renameSync(previous, file);
-
-        return data;
-      }
-    }
-
-    return null;
+    return text === undefined ? null : parse(text, key);
   } catch (error) {
     throw new Error("无法读取本地数据，请检查文件格式和访问权限。", {
       cause: error

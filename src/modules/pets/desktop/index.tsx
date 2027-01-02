@@ -13,7 +13,6 @@ import type {
 import type {
   IPetHome
 } from "../types";
-import type IAvatarProps from "../contracts/IAvatarProps";
 import {
   desktopRoster,
   getGrowth
@@ -25,7 +24,7 @@ import watchDesktopInput from "./watchDesktopInput";
 import styles from "./desktop.module.css";
 
 /**
- * 首次挂载后通知主进程显示，原画仅覆盖已在桌面上的猫咪。
+ * 首次挂载后通知主进程显示，已挂载的各物种分别接收试放信息。
  * @returns 与桌面工作区等大的透明图层。
  */
 export default function PetDesktop(): JSX.Element {
@@ -33,11 +32,6 @@ export default function PetDesktop(): JSX.Element {
     home,
     setHome
   ] = useState<IPetHome>();
-
-  const [
-    catPreview,
-    setCatPreview
-  ] = useState<IAvatarProps["stage"] | null>(null);
 
   const [
     overlay,
@@ -51,9 +45,6 @@ export default function PetDesktop(): JSX.Element {
   });
 
   useLayoutEffect(watchDesktopInput, []);
-  useLayoutEffect(() => {
-    return window.deskHub.pets.avatars.onCatPreview(setCatPreview);
-  }, []);
   useLayoutEffect(() => {
     return watchWorld(world);
   }, [
@@ -112,15 +103,12 @@ export default function PetDesktop(): JSX.Element {
         kind,
         pet
       ]) => {
-        const preview = kind === "cat" ? catPreview : null;
-
         return (
           <Walker
             key={kind}
             kind={kind}
             world={world}
-            illustrated={preview !== null}
-            stage={preview ?? getGrowth(pet, home.usage).stage}
+            stage={getGrowth(pet, home.usage).stage}
             pet={pet} />
         );
       })}

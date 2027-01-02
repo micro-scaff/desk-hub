@@ -34,7 +34,7 @@ import {
 import type IReminderHost from "../reminders/main/IReminderHost";
 import careStatus from "../reminders/main/careStatus";
 import type IAvatarSelection from "../contracts/IAvatarSelection";
-import prepareSelection from "./prepareSelection";
+import prepareSelection from "../config/prepareSelection";
 import registerInteraction from "./registerInteraction";
 import requirePet from "./requirePet";
 

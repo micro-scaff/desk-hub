@@ -1,57 +1,37 @@
-import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
+/** 为二维兼容绘制与静态缩略图提供指定阶段的模型。 */
+import type IAvatarProps from "../contracts/IAvatarProps";
+import type createCharacter from "../model/rig/createCharacter";
+import modelAssets from "./modelAssets";
 
-interface IMesh {
-  texture: string;
-  vertices: Float32Array;
-  indices: Uint16Array;
-  advance: (input: IAvatarProps, delta: number) => void;
-}
-
-// 备用清单编入独立模块。即使主渲染器取不到外部 JSON 也能打开静态头像和降级动画。
-const manifests = import.meta.glob("./*/atlas.json", {
-  base: "../../../../.cache/pets",
-  import: "default"
-});
-
-const textures = import.meta.glob<string>("./*/fallback.webp", {
-  base: "../../../../.cache/pets",
-  query: "?url&no-inline",
-  import: "default",
-  eager: true
-});
+type TMesh = ReturnType<typeof createCharacter> & { texture: string };
 
 /**
  * 向兼容渲染和头像提供相同的离线网格，不创建 PixiJS 会话。
  * @param kind 物种标识。
- * @returns 轻量图集、网格缓冲区和独立动作时钟。
+ * @param stage 成长阶段。
+ * @returns 备用图集、网格缓冲区和独立动作时钟。
  */
-export default async function mesh(kind: IAvatarProps["kind"]): Promise<IMesh> {
-  const path = `./${kind}/`;
+export default async function mesh(kind: IAvatarProps["kind"], stage: IAvatarProps["stage"]): Promise<TMesh> {
+  const {
+    manifest, fallback
+  } = modelAssets(kind, stage);
+
+  if (!manifest || !fallback) {
+    throw new Error("缺少宠物备用图集");
+  }
 
   const [
     atlas,
     {
-      default: createRig
-    },
-    {
-      default: actor
+      default: create
     }
   ] = await Promise.all([
-    manifests[`${path}atlas.json`](),
-    import("../model/rig/createRig"),
-    import("../animation/actor")
+    manifest(),
+    import("../model/rig/createCharacter")
   ]);
 
-  const rig = createRig(kind, atlas);
-
-  const motion = actor();
-
   return {
-    texture: textures[`${path}fallback.webp`],
-    vertices: rig.vertices,
-    indices: rig.indices,
-    advance(props, delta) {
-      rig.update(motion.advance(props, delta), props.parameters, props.facing === "left");
-    }
+    texture: fallback,
+    ...create(kind, stage, atlas)
   };
 }

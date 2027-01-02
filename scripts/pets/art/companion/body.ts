@@ -1,3 +1,4 @@
+/** 狗狗的躯干、胸毛与尾巴绘制。 */
 import hairs from "../fur.ts";
 import leg from "./legs.ts";
 import type {
@@ -7,12 +8,16 @@ import type {
 
 const line = "#693831";
 
+/**
+ * 绘制狗狗尾巴、尾环和尾尖。
+ * @param rig 图层收集器。
+ * @param rig.add 创建一个可独立变形的图层。
+ * @returns {void} 无返回值。
+ */
 function tail({
   add
-}: IArt, dog: boolean): void {
-  const d = dog
-    ? "M-31 28 Q-68 37 -90 12 L-85 13 Q-101 2 -100 -21 L-97 -16 Q-100 -42 -83 -54 L-86 -48 Q-75 -62 -61 -60 Q-69 -56 -66 -48 Q-52 -35 -60 -17 L-54 -22 Q-54 -10 -61 -4 Q-56 4 -30 2Z"
-    : "M-28 30 C-74 33 -105 -1 -94 -42 C-90 -60 -74 -68 -62 -60 C-51 -51 -68 -39 -66 -23 Q-65 -1 -30 1Z";
+}: IArt): void {
+  const d = "M-31 28 Q-68 37 -90 12 L-85 13 Q-101 2 -100 -21 L-97 -16 Q-100 -42 -83 -54 L-86 -48 Q-75 -62 -61 -60 Q-69 -56 -66 -48 Q-52 -35 -60 -17 L-54 -22 Q-54 -10 -61 -4 Q-56 4 -30 2Z";
 
   const box: TBox = [
     -104,
@@ -27,9 +32,7 @@ function tail({
       box,
       "<path d=\"M-94 -25 Q-80 -15 -65 -22 L-63 -13 Q-78 -6 -93 -13Z M-90 -5 Q-72 6 -59 -6 L-54 0 Q-69 14 -83 7Z\" fill=\"url(#ink)\"/>"
   );
-  const cap = dog
-    ? "M-96 -16 Q-100 -42 -84 -52 L-87 -46 Q-75 -61 -63 -59 Q-69 -55 -67 -48 Q-54 -35 -60 -20 L-68 -27 L-66 -21 Q-77 -27 -88 -19 L-86 -24Z"
-    : "M-94 -27 Q-96 -61 -73 -62 C-52 -63 -60 -46 -66 -31 Q-73 -34 -82 -30 L-79 -35Z";
+  const cap = "M-96 -16 Q-100 -42 -84 -52 L-87 -46 Q-75 -61 -63 -59 Q-69 -55 -67 -48 Q-54 -35 -60 -20 L-68 -27 L-66 -21 Q-77 -27 -88 -19 L-86 -24Z";
 
   add("Tip_Cap", box, `<path d="${cap}" fill="url(#tip)"/>`);
   add(
@@ -123,10 +126,9 @@ function chest(rig: IArt): void {
 /**
  * 按遮挡顺序绘制投影、尾巴、四肢和躯干，侧身时远侧前腿藏在腹部后方。
  * @param rig 图层收集器。
- * @param dog 是否使用犬类体形。
  * @returns {void} 无返回值。
  */
-export default function body(rig: IArt, dog: boolean): void {
+export default function body(rig: IArt): void {
   const {
     add
   } = rig;
@@ -137,12 +139,12 @@ export default function body(rig: IArt, dog: boolean): void {
     232,
     39
   ], "<ellipse cx=\"130\" cy=\"237\" rx=\"112\" ry=\"15\" fill=\"url(#shadow)\"/>");
-  tail(rig, dog);
-  leg(rig, dog, "HR");
-  leg(rig, dog, "FR", true);
+  tail(rig);
+  leg(rig, "HR");
+  leg(rig, "FR", true);
   torso(rig);
-  leg(rig, dog, "FR");
-  leg(rig, dog, "HL");
-  leg(rig, dog, "FL");
+  leg(rig, "FR");
+  leg(rig, "HL");
+  leg(rig, "FL");
   chest(rig);
 }

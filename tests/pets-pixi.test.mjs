@@ -4,19 +4,17 @@
 import sharp from "sharp";
 
 import assert from "node:assert/strict";
-import {
-  readFileSync
-} from "node:fs";
 import test from "node:test";
 
 import poses from "@/modules/pets/animation/previewPoses";
-import actor from "@/modules/pets/animation/actor";
+import createAnimator from "@/modules/pets/animation/createAnimator";
 import createRig from "@/modules/pets/model/rig/createRig";
 import schema from "@/modules/pets/species/config";
 import catalog from "@/modules/pets/species/catalog";
 import kinds from "@/modules/pets/species/kinds";
 
 import inspect from "./helpers/inspectPet.mjs";
+import petAtlas from "./helpers/petAtlas.mjs";
 
 function layer(rig, id) {
   const range = rig.ranges.find(item => {
@@ -104,14 +102,14 @@ for (const kind of kinds) {
   const biped = skeleton === "waddle";
 
   const dish = {
-    cat: "Bowl",
+    cat: "food",
     dog: "Bowl",
     parrot: "Seeds",
     turtle: "Lettuce"
   }[motion.feed] ?? "Treat";
 
   const toy = {
-    cat: "Ball",
+    cat: "ball",
     dog: "Disc",
     rabbit: "WillowRing",
     hamster: "Wheel",
@@ -132,9 +130,11 @@ for (const kind of kinds) {
     snake: "Pinwheel"
   }[motion.play];
 
-  const dir = `.cache/pets/${kind}`;
+  const {
+    atlas, texture: source, fallback: light
+  } = petAtlas(kind, 0);
 
-  const atlas = JSON.parse(readFileSync(`${dir}/atlas.json`, "utf8"));
+  const independent = Boolean(catalog[kind].atlasStages);
 
   const coat = Object.freeze(schema.defaults(kind));
 
@@ -145,10 +145,10 @@ for (const kind of kinds) {
     pose: "idle"
   };
 
-  const idle = actor().advance(input, 0);
+  const idle = createAnimator(kind).advance(input, 0);
 
   test(`${kind} 的离线图集包含完整透明分层，网格顺序、索引及纹理坐标与清单一致`, async () => {
-    const texture = sharp(`${dir}/texture.png`);
+    const texture = sharp(source);
 
     const {
       width, height, hasAlpha
@@ -165,13 +165,16 @@ for (const kind of kinds) {
       assert.ok(hasPixels(alpha, width, frame), id);
     }
 
-    const rig = createRig(kind, atlas);
+    const rig = createRig(kind, atlas, 0);
 
     rig.update(idle, coat, false);
     checkMesh(rig, atlas);
-    const fallback = await sharp(`${dir}/fallback.webp`).metadata();
 
-    assert.ok(fallback.hasAlpha && fallback.width === atlas.size / 2 && fallback.height === atlas.size / 2);
+    if (light) {
+      const fallback = await sharp(light).metadata();
+
+      assert.ok(fallback.hasAlpha && fallback.width === atlas.size / 2 && fallback.height === atlas.size / 2);
+    }
   });
 
   test(`${kind} 在创建网格前拒绝错误物种、空清单以及越界和重复的图层`, () => {
@@ -196,13 +199,13 @@ for (const kind of kinds) {
       duplicate
     ]) {
       assert.throws(() => {
-        createRig(kind, invalid);
+        createRig(kind, invalid, 0);
       });
     }
   });
 
   test(`${kind} 镜像只翻转可见部件的横坐标，隐藏部件收拢且绘制缓冲区复用`, () => {
-    const rig = createRig(kind, atlas);
+    const rig = createRig(kind, atlas, 0);
 
     const {
       vertices, indices
@@ -228,13 +231,13 @@ for (const kind of kinds) {
     }
   });
 
-  test(`${kind} 的七种动作均驱动网格和对应道具，三阶段头部比例依次变化`, () => {
-    const rig = createRig(kind, atlas);
+  test(`${kind} 的七种动作均驱动网格和对应道具，模板模型保持三阶段头部比例变化`, () => {
+    const rig = createRig(kind, atlas, 0);
 
     for (const pose of poses) {
       const {
         advance
-      } = actor();
+      } = createAnimator(kind);
 
       const props = {
         ...input,
@@ -256,11 +259,15 @@ for (const kind of kinds) {
       assert.equal(layer(rig, toy)[7] > 0, pose === "play");
     }
 
+    if (independent) {
+      return;
+    }
+
     let last = Infinity;
 
     for (let stage = 0; stage < 3; stage++) {
       rig.update(
-          actor().advance(
+          createAnimator(kind).advance(
               {
                 ...input,
                 stage
@@ -280,6 +287,11 @@ for (const kind of kinds) {
       last = width;
     }
   });
+
+  // 独立模型以每阶段的实际图集验证关节连接、落脚和换色，坐标系与模板不同。
+  if (independent) {
+    continue;
+  }
 
   test(`${kind} 三阶段起步、行进和停下时保持头身尺寸`, async () => {
     const {
@@ -324,7 +336,7 @@ for (const kind of kinds) {
 
   if (!bird && skeleton !== "snake") {
     test(`${kind} 左右漫游时每只脚掌的着地顶点均抵消路线位移`, () => {
-      const rig = createRig(kind, atlas);
+      const rig = createRig(kind, atlas, 0);
 
       function checkGround(left, period) {
         let turns = 0;
@@ -344,7 +356,7 @@ for (const kind of kinds) {
 
         const {
           advance
-        } = actor();
+        } = createAnimator(kind);
 
         const ground = {};
 
@@ -420,11 +432,11 @@ for (const kind of kinds) {
 
   if (companion) {
     test(`${kind} 伸展时后脚踩稳，双前爪前伸，胸口和头向地面压低`, () => {
-      const rig = createRig(kind, atlas);
+      const rig = createRig(kind, atlas, 0);
 
       const {
         advance
-      } = actor();
+      } = createAnimator(kind);
 
       const props = {
         ...input,
@@ -461,14 +473,14 @@ for (const kind of kinds) {
     });
 
     test(`${kind} 腾空时宠物和玩具的投影留在地面，落地时投影加深`, () => {
-      const rig = createRig(kind, atlas);
+      const rig = createRig(kind, atlas, 0);
 
       const play = {
         ...input,
         pose: "play"
       };
 
-      const animation = actor();
+      const animation = createAnimator(kind);
 
       function shadows(delta) {
         rig.update(animation.advance(play, delta), coat, false);
@@ -506,7 +518,7 @@ for (const kind of kinds) {
   }
 
   test(`${kind} 的分区染色只更新目标图层，关闭局部颜色后沿用底毛`, () => {
-    const rig = createRig(kind, atlas);
+    const rig = createRig(kind, atlas, 0);
 
     const colors = {
       ...coat,
@@ -580,10 +592,9 @@ for (const kind of kinds) {
   });
 
   test(`${kind} 按种子复现局部斑点，深浅、纯色和蓬松开关独立生效`, () => {
-    const rig = createRig(kind, atlas);
+    const rig = createRig(kind, atlas, 0);
 
     const prefix = {
-      cat: "Ink_Forehead",
       dog: "Ink_Forehead",
       parrot: "Ink_Cap",
       turtle: "Ink_Dome"

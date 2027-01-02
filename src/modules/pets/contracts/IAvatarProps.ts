@@ -2,11 +2,15 @@
 import type IAvatarInput from "@/shared/avatar/IAvatarProps";
 
 import type TPetKind from "../types/TPetKind";
+import type ICatInput from "../model/cat/runtime/ICatInput";
 
 /**
  * 将公共绘制输入限定在宠物图鉴的有效 ID 范围内。
  */
-type TAvatarProps = IAvatarInput<TPetKind> & {
+type TAvatarProps = IAvatarInput<TPetKind> & ICatInput & {
+
+  /** 手动调整专属动作或调试参数后唤醒暂停的渲染会话。 */
+  refreshKey?: unknown;
   gaze?: { x: number;
 y: number;
 weight: number; };

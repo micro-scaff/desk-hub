@@ -52,6 +52,8 @@ export default function PetList({
       {kinds.map(id => {
         const pet = home[id];
 
+        const growth = pet && getGrowth(pet, home.usage);
+
         const label = t(`pets:${id}`);
 
         return (
@@ -74,7 +76,7 @@ export default function PetList({
               <AvatarHost
                 kind={id}
                 selection={pet?.avatar}
-                stage={0}
+                stage={growth?.stage ?? 0}
                 scene="garden"
                 pose="idle"
                 image="preview" />
@@ -102,9 +104,9 @@ export default function PetList({
               {pet?.name ?? label}
             </strong>
 
-            {pet ? (
+            {growth ? (
               <small>
-                {`${label} · ${getGrowth(pet, home.usage).label}`}
+                {`${label} · ${growth.label}`}
               </small>
             ) : (
               <small className={styles.invite}>

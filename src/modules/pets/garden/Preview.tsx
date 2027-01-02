@@ -1,3 +1,4 @@
+/** 同步编辑器中的庭院大图和桌面实际尺寸预览。 */
 import {
   useMemo,
   useState
@@ -11,9 +12,6 @@ import {
   Select
 } from "@/shared/components";
 
-import type {
-  TPetKind
-} from "../types";
 import type IAvatarProps from "../contracts/IAvatarProps";
 import type IAvatarSelection from "../contracts/IAvatarSelection";
 import previewPoses from "../animation/previewPoses";
@@ -21,11 +19,12 @@ import {
   petRules
 } from "../domain";
 import AvatarHost from "../integration/AvatarHost";
+import atlasStage from "../integration/modelStage";
 import poseLabel from "./poseLabel";
 import styles from "./Dialog.module.css";
 
 interface IPreview {
-  kind: TPetKind;
+  kind: IAvatarProps["kind"];
   stage: IAvatarProps["stage"];
   desktopScale?: number;
   draft: IAvatarSelection;
@@ -61,7 +60,10 @@ export default function Preview(props: IPreview): JSX.Element {
     error,
     setError
   ] = useState<{draft: IAvatarSelection;
+stage: IAvatarProps["stage"];
 message: string;}>();
+
+  const modelStage = atlasStage(kind, stage);
 
   const report = useMemo(() => {
     const views = new Set<IAvatarProps["scene"] | "failed">();
@@ -85,6 +87,7 @@ message: string;}>();
         views.add("failed");
         setError({
           draft,
+          stage: modelStage,
           message
         });
         ready();
@@ -92,6 +95,7 @@ message: string;}>();
     };
   }, [
     draft,
+    modelStage,
     ready
   ]);
 
@@ -158,7 +162,14 @@ message: string;}>();
             };
           })}
           onChange={value => {
-            setStage(Number(value) as IAvatarProps["stage"]);
+            const next = Number(value) as IAvatarProps["stage"];
+
+            if (atlasStage(kind, next) !== modelStage) {
+              ready();
+              setError(undefined);
+            }
+
+            setStage(next);
           }} />
 
         <button
@@ -177,7 +188,7 @@ message: string;}>();
         })}
       </small>
 
-      {error?.draft === draft && (
+      {error?.draft === draft && error.stage === modelStage && (
         <p role="alert">
           {error.message}
         </p>

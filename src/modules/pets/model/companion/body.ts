@@ -1,4 +1,4 @@
-import type TPetDefinition from "../../species/TPetDefinition";
+/** 狗狗的躯干、尾巴和地面阴影。 */
 import type IPart from "../rig/IPart";
 import joint from "../rig/joint";
 
@@ -6,13 +6,10 @@ import joint from "../rig/joint";
  * 驱动胸腹和尾巴，尾尖比尾根滞后，影子保持在地面上。
  * @param parts 本帧的部件表。
  * @param p 当前动作与外观。
- * @param pet 造型及动作模板。
  * @param root 随跳跃上下移动的根关节。
  * @returns {void} 无返回值。
  */
-export default function body(parts: Record<string, IPart>, p: Record<string, number>, pet: TPetDefinition<"companion">, root: IPart["point"]): void {
-  const dog = pet.anatomy === "dog";
-
+export default function body(parts: Record<string, IPart>, p: Record<string, number>, root: IPart["point"]): void {
   const {
     ParamRun: run, ParamRest: rest, ParamGrow: grow, ParamBreath: breath, ParamStretch: stretch
   } = p;
@@ -21,9 +18,9 @@ export default function body(parts: Record<string, IPart>, p: Record<string, num
 
   const seated = 1 - run - stretch - rest;
 
-  const raised = (dog ? 0.62 : 1) * run + 0.48 * stretch;
+  const raised = 0.62 * run + 0.48 * stretch;
 
-  const lift = (dog ? 10 * run : 0) + 23 * raised;
+  const lift = (10 * run) + 23 * raised;
 
   const tail: IPart = {
     columns: 6,
@@ -31,14 +28,14 @@ export default function body(parts: Record<string, IPart>, p: Record<string, num
     point(x, y) {
       const t = Math.max(0, (17 - y) / 82);
 
-      const wave = (dog ? 18 : 13) * p.ParamTail * t + (12 * p.ParamTailTip + 7 * p.ParamTailLag) * t * t;
+      const wave = 18 * p.ParamTail * t + (12 * p.ParamTailTip + 7 * p.ParamTailLag) * t * t;
 
       // 坐姿的尾巴沿地面向外绕，转为侧身时逐渐提起，避免尾尖藏在脸后。
       const curl = Math.sin(t * Math.PI);
 
       const swing = wave + 10 * run + 11 * t * rest + raised * (-12 - 11 * curl + 10 * t) - seated * (9 * t + 3 * curl);
 
-      const drop = seated * (19 + (dog ? 2 : 8) * t + 2 * curl) + 40 * t * rest;
+      const drop = seated * (19 + 2 * t + 2 * curl) + 40 * t * rest;
 
       return torso(x + swing, y + drop - t * (12 * p.ParamTail + lift) - Math.max(0, -x - 47) * run * 0.22);
     }
@@ -108,18 +105,5 @@ export default function body(parts: Record<string, IPart>, p: Record<string, num
   parts.Bowl = {
     point: ground,
     alpha: p.ParamFeed
-  };
-
-  if (pet.motion.play === "dog") {
-    return;
-  }
-
-  parts.BallShadow = {
-    point: joint(undefined, 186 + 44 * p.ParamBallX, 240, 0, 1 - 0.42 * p.ParamBallY),
-    alpha: p.ParamPlay * (0.85 - 0.72 * p.ParamBallY)
-  };
-  parts.Ball = {
-    point: joint(undefined, 186 + 44 * p.ParamBallX, 222 - 85 * p.ParamBallY, 100 * (1 - p.ParamBallX)),
-    alpha: p.ParamPlay
   };
 }

@@ -79,21 +79,19 @@ export default function planRoaming(element: HTMLElement, kind: TPetKind, mode: 
   }
 
   const {
-    period, stride
+    period, stride, preparation, minimumPeriod
   } = catalog[kind].motion;
 
   // 将物种的完整步态周期换算成前进 0.6 个身位的毫秒数。散步比追赶目标更从容。
   const pace = target ? .4 : (mode === "quiet" ? .55 : .5);
 
-  // 短距离追赶也给猫狗留出屈腕、跨步和落地的时间。
-  const companion = catalog[kind].skeleton === "companion";
-
-  const minimum = target ? 485 : (mode === "quiet" ? 660 : 550);
+  // 短距离追赶也要为独立模型留够预备与落地的时间。
+  const minimum = minimumPeriod?.[target ? "target" : (mode === "quiet" ? "quiet" : "active")] ?? 0;
 
   return {
     ...path,
-    preparation: companion ? 165 : 0,
+    preparation: preparation ?? 0,
     duration: path.duration / petRules.roamingSpeed[kind],
-    minimumPeriod: Math.max(companion ? minimum : 0, period * 1000 * pace / stride)
+    minimumPeriod: Math.max(minimum, period * 1000 * pace / stride)
   };
 }

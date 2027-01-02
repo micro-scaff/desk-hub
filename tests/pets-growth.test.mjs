@@ -26,7 +26,10 @@ const quarter = 15 * 60 * 1000;
 test("初次照顾猫咪后，狗狗仍保留独立的名称、经验与桌面偏好", () => {
   const home = parseHome(null, now);
 
+  assert.equal(home.version, 2);
   assert.equal(home.cat.name, "奶糖");
+  assert.equal(getGrowth(home.cat, home.usage).stage, 0);
+  assert.equal(getGrowth(home.dog, home.usage).stage, 0);
   assert.equal(home.dog.name, "布丁");
   assert.equal(home.cat.roaming, false);
 
@@ -35,6 +38,7 @@ test("初次照顾猫咪后，狗狗仍保留独立的名称、经验与桌面�
   const named = carePet(fed, "rename", now, "  小橘  ");
 
   const saved = parseHome({
+    ...home,
     cat: carePet(named, "toggle", now),
     dog: home.dog
   }, now);
@@ -47,7 +51,7 @@ test("初次照顾猫咪后，狗狗仍保留独立的名称、经验与桌面�
   assert.equal(home.cat.xp, 0);
 });
 
-test("领养前不扣状态，旧档合并保留新宠物，重复导入按各自成长值取高", () => {
+test("领养前不扣状态，合并同版备份保留新宠物，重复导入按各自成长值取高", () => {
   const old = parseHome(null, now);
 
   const created = now + 8 * quarter;
@@ -200,11 +204,17 @@ test("已满的状态无法重复刷经验，成长进度准确跨越阶段并�
   }, "play", now);
 
   assert.equal(adult.xp, 160);
-  assert.deepEqual(getGrowth({
-    ...adult,
-    legacyAdult: true
-  }, {
+  assert.equal(getGrowth(adult, {
     days: []
+  }).stage, 1);
+  const days = Array.from({
+    length: 90
+  }, (_value, index) => {
+    return new Date(now - index * 86_400_000).toISOString().slice(0, 10);
+  });
+
+  assert.deepEqual(getGrowth(adult, {
+    days
   }), {
     stage: 2,
     label: "成年期",
@@ -260,6 +270,9 @@ test("拒绝未知操作、非法名称与部分损坏的宠物档案", () => {
     },
     {
       roaming: 1
+    },
+    {
+      legacyAdult: true
     }
   ]) {
     assert.throws(() => {
@@ -274,7 +287,7 @@ test("拒绝未知操作、非法名称与部分损坏的宠物档案", () => {
   }
 });
 
-test("旧档无漫游模式也能读取，切换模式独立保存并保留形象和成长", () => {
+test("新档初始漫游模式可留空，切换模式独立保存并保留形象和成长", () => {
   const home = parseHome(null, now);
 
   home.cat.avatar = petAvatar("cat", {

@@ -1,3 +1,6 @@
+/** 在双宠页面模拟资源损坏、设备限制和完整的降级流程。 */
+import images from "@/modules/pets/integration/images";
+
 import assert from "./assert";
 import checks from "./checks";
 import mount from "./mount";
@@ -134,7 +137,9 @@ export default async function fallback(mode: Exclude<typeof probe.mode, "normal"
         return failed.size === 2 && kinds.every(kind => {
           const image = document.querySelector<HTMLImageElement>(`#${kind} img`);
 
-          return image?.complete && image.naturalWidth > 0 && image.currentSrc.endsWith(".png");
+          const fallback = new URL(images(kind, "preview"), document.baseURI);
+
+          return image?.complete && image.naturalWidth > 0 && image.currentSrc === fallback.href;
         });
       }, "两种引擎都不可用时没有显示静态图");
       assert(!document.querySelector("canvas") && probe.frames === before, "静态兜底仍保留画布");
@@ -152,14 +157,21 @@ export default async function fallback(mode: Exclude<typeof probe.mode, "normal"
 
       if (mode === "noWebGL") {
         const idle = kinds.map(kind => {
-          return probe.read(kind)?.frames ?? 0;
+          const record = probe.read(kind);
+
+          return {
+            record,
+            frames: record?.frames ?? 0
+          };
         });
 
         gait.reads = 0;
         render("run", "left");
         await waitFor(() => {
           return both(false) && gait.reads > 0 && kinds.every((kind, index) => {
-            return (probe.read(kind)?.frames ?? 0) >= idle[index] + 2;
+            const record = probe.read(kind);
+
+            return !!record && record.frames >= (record === idle[index].record ? idle[index].frames : 0) + 2;
           });
         }, "降级后没有同步桌面步态或未能持续绘制");
       }

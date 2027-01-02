@@ -1,3 +1,4 @@
+/** 管理当前版本的外观草稿和经过实时渲染确认的保存状态。 */
 import {
   useState
 } from "react";
@@ -52,19 +53,9 @@ export default function useAvatarDraft(kind: TPetKind, initial: IAvatarSelection
     draft,
     setDraft
   ] = useState<IAvatarSelection>(() => {
-    const saved = initial?.configs?.procedural2d;
+    const saved = resolveConfig(schema, initial?.configs?.procedural2d);
 
-    if (!saved) {
-      return createDraft(schema.defaults(kind));
-    }
-
-    // 未知版本保留原值，用户仍可选择恢复默认。
-    return {
-      active: "procedural2d",
-      configs: {
-        procedural2d: resolveConfig(schema, saved) ?? saved
-      }
-    };
+    return createDraft(saved?.parameters ?? schema.defaults(kind));
   });
 
   const [

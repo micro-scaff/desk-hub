@@ -1,5 +1,5 @@
 /**
- * 按本地日历自测计次、双条件成长、旧档兼容与 Excel 合并。
+ * 按本地日历自测计次、双条件成长、版本隔离与 Excel 合并。
  */
 import assert from "node:assert/strict";
 import {
@@ -115,17 +115,36 @@ test("第 90 天第二次使用时同时达到成长值和天数要求，猫狗�
   assert.equal(getGrowth(dog, second).stage, 2);
   assert.equal(usageProgress(fed, second, sunday).hours, 540);
 });
-test("旧版成年宠物继续成年，新宠物须同时达标，不虚构日期", () => {
+test("拒绝旧档和缺少日期记录的存档，两种成长条件都需实际达标", () => {
   const home = parseHome(null, saturday);
 
   home.dog.xp = 160;
-  const migrated = parseHome({
-    cat: home.cat,
-    dog: home.dog
-  }, sunday);
+  assert.throws(() => {
+    parseHome({
+      cat: home.cat,
+      dog: home.dog
+    }, sunday);
+  }, /存档/u);
 
-  assert.equal(getGrowth(migrated.dog, migrated.usage).stage, 2);
-  assert.equal(migrated.usage.days.length, 0);
+  for (const version of [
+    1,
+    3,
+    "2"
+  ]) {
+    assert.throws(() => {
+      parseHome({
+        ...home,
+        version
+      }, sunday);
+    }, /存档/u);
+  }
+
+  assert.throws(() => {
+    parseHome({
+      ...home,
+      usage: undefined
+    }, sunday);
+  }, /达标日期/u);
   assert.equal(getGrowth(parseHome(home, sunday).dog, home.usage).stage, 1);
   assert.throws(() => {
     parseHome({

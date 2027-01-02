@@ -1,3 +1,4 @@
+/** 验证使用模板的四足物种关节与狗狗的专属迈步轨迹。 */
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -117,10 +118,14 @@ for (const [
   });
 }
 
-for (const kind of [
-  "cat",
-  "dog"
-]) {
+for (const [
+  kind,
+  definition
+] of Object.entries(catalog)) {
+  if (definition.skeleton !== "companion") {
+    continue;
+  }
+
   test(`${kind} 迈步时肘部先行，腕部随后展开，翻转的趾尖不穿过地面`, () => {
     for (const period of [
       510,

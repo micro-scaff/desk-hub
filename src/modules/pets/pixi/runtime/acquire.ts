@@ -1,6 +1,7 @@
+/** 按清单地址共享同物种、同模型的纹理解码和请求生命周期。 */
 import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
 
-type TKind = IAvatarProps["kind"];
+import modelAssets from "../../integration/modelAssets";
 
 interface IAssets {
   atlas: unknown;
@@ -18,14 +19,7 @@ interface IHandle {
   release: () => void;
 }
 
-const resources = import.meta.glob<string>("./*/{atlas.json,texture.png}", {
-  base: "../../../../../.cache/pets",
-  query: "?url&no-inline",
-  import: "default",
-  eager: true
-});
-
-const cache = new Map<TKind, IEntry>();
+const cache = new Map<string, IEntry>();
 
 // 一张解码图集占 16 MiB。桌面恢复时分批解码，避免系统同时丢弃多个待上传的图像。
 const slots = {
@@ -86,13 +80,14 @@ async function decode(url: string, signal: AbortSignal): Promise<HTMLImageElemen
   }
 }
 
-async function load(kind: TKind, signal: AbortSignal): Promise<IAssets> {
-  const dir = `./${kind}/`;
-
-  const json = resources[`${dir}atlas.json`];
-
-  const image = resources[`${dir}texture.png`];
-
+/**
+ * 同时加载同一阶段的网格清单和主纹理。
+ * @param json 清单地址。
+ * @param image 主纹理地址。
+ * @param signal 全部使用方退出后触发的取消信号。
+ * @returns 已解析的清单与解码后的纹理。
+ */
+async function load(json: string, image: string, signal: AbortSignal): Promise<IAssets> {
   if (!json || !image) {
     throw new Error("缺少宠物图集");
   }
@@ -112,12 +107,19 @@ async function load(kind: TKind, signal: AbortSignal): Promise<IAssets> {
 }
 
 /**
- * 同物种视图共享图集请求与解码结果，最后一个视图离开时取消未完成的加载。
+ * 同模型视图共享图集请求与解码结果，最后一个视图离开时取消未完成的加载。
  * @param kind 物种标识。
+ * @param stage 成长阶段。
  * @returns 离线资源加载结果和当前视图的释放方法。
  */
-export default function acquire(kind: TKind): IHandle {
-  let entry = cache.get(kind);
+export default function acquire(kind: IAvatarProps["kind"], stage: IAvatarProps["stage"]): IHandle {
+  const {
+    atlas, texture
+  } = modelAssets(kind, stage);
+
+  const key = `${atlas}|${texture}`;
+
+  let entry = cache.get(key);
 
   if (!entry) {
     const controller = new AbortController();
@@ -125,9 +127,9 @@ export default function acquire(kind: TKind): IHandle {
     entry = {
       users: 0,
       controller,
-      promise: load(kind, controller.signal)
+      promise: load(atlas, texture, controller.signal)
     };
-    cache.set(kind, entry);
+    cache.set(key, entry);
   }
 
   const current = entry;
@@ -139,7 +141,7 @@ export default function acquire(kind: TKind): IHandle {
     promise: current.promise,
     release: () => {
       if (active && --current.users === 0) {
-        cache.delete(kind);
+        cache.delete(key);
         current.controller.abort();
       }
 

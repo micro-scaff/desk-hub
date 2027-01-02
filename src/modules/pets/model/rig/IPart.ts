@@ -11,6 +11,9 @@ interface IPart {
    */
   point: (x: number, y: number) => [number, number];
   alpha?: number;
+
+  /** 独立模型的遮挡层级，默认为零。负值后置，正值前置，同层按图集顺序绘制。 */
+  depth?: number;
   columns?: number;
   rows?: number;
 }
