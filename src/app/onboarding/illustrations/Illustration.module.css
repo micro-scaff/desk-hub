@@ -1,4 +1,4 @@
-/* 庭院使用仓库中的猫狗成长期原画与庭院背景。 */
+/* 引导页使用主题色和本地插图，庭院展示新档案中幼年期的猫狗。 */
 .scene {
   display: grid;
   position: relative;
@@ -6,7 +6,7 @@
   background:
     radial-gradient(circle, var(--selection) 0.75px, transparent 1px) center / 18px 18px,
     var(--accent-faint);
-  height: 224px;
+  height: clamp(160px, 34vh, 224px);
   overflow: hidden;
   color: var(--accent-text);
   place-items: center;
@@ -15,8 +15,8 @@
 
 .scene[data-garden="true"] {
   background:
-    url("../../../modules/pets/model/cat/assets/junior/original/art.webp") calc(50% - 82px) 80% / 152px no-repeat,
-    url("../../../modules/pets/model/dog/assets/junior/original/art.webp") calc(50% + 82px) 80% / 152px no-repeat,
+    url("../../../modules/pets/model/cat/assets/kitten/original/art.webp") calc(50% - 82px) 80% / 152px no-repeat,
+    url("../../../modules/pets/model/dog/assets/young/original/art.webp") calc(50% + 82px) 80% / 152px no-repeat,
     url("../../../modules/pets/assets/garden/garden.webp") center / cover no-repeat var(--accent-faint);
 }
 

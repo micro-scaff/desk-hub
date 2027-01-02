@@ -69,6 +69,14 @@
   color: var(--text);
 }
 
+.paused {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--accent-faint);
+  font-size: 13px;
+  color: var(--accent-text);
+}
+
 .status,
 .disabled {
   font-size: 12px;

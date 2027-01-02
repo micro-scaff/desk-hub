@@ -1,5 +1,5 @@
 /**
- * 验证引导页按平台和当前设置展示快捷键。
+ * 验证引导页按平台和当前设置展示快捷键，独立处理截图与录屏状态。
  */
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -117,6 +117,21 @@ test("停用普通截图后仍可在滚动截图时取消和取点", () => {
   assert.equal(scrolling.workspace[1].status, "已停用");
   assert.equal(scrolling.workspace[2].status, undefined);
   assert.equal(scrolling.precision.status, undefined);
+});
+
+test("Windows 自定义截图键与录屏开关互不影响，截图页只提示关联工具的停用状态", () => {
+  const prefs = defaultSettings(false);
+
+  prefs.shortcut = "Super+K";
+  prefs.refreshShortcut = "Alt+F7";
+  prefs.enabled.scroll = true;
+  const enabled = read(false, prefs);
+
+  assert.equal(enabled.capture.actions[0].keys.join("+"), "Win+K");
+  assert.equal(enabled.workspace[1].actions[0].keys.join("+"), "Alt+F7");
+  assert.deepEqual(enabled.disabledTools, []);
+  prefs.enabled["screen-recorder"] = false;
+  assert.deepEqual(read(false, prefs), enabled);
 });
 
 test("英文界面翻译引导分组、媒体按键和小键盘键名", async () => {

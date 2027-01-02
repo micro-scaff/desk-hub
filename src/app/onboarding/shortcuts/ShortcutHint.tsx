@@ -25,11 +25,9 @@ export default function ShortcutHint(props: IShortcutProps): React.JSX.Element {
       {actions[0].name}
       <Keycaps keys={actions[0].keys} />
 
-      {status && (
-        <span className={styles.status}>
-          {status}
-        </span>
-      )}
+      <span className={status ? styles.status : styles.paused}>
+        {status ?? t("onboarding:capturePaused")}
+      </span>
 
       {groups.disabledTools.length > 0 && (
         <span className={styles.disabled}>

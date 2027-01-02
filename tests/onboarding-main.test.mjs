@@ -1,5 +1,5 @@
 /**
- * 验证首次引导、通用升级提示、重播与本机确认记录的生命周期。
+ * 验证七步首次引导、单步升级提示、重播与本机确认记录的生命周期。
  */
 import assert from "node:assert/strict";
 import {
@@ -22,6 +22,16 @@ import {
 } from "@/settings/schema";
 
 const testVersion = "1.4.0";
+
+const welcomeSteps = [
+  "welcome",
+  "capture",
+  "shortcuts",
+  "recorder",
+  "search",
+  "workspace",
+  "pets"
+];
 
 const fake = `data:text/javascript,${encodeURIComponent(`
   import { EventEmitter } from "node:events";
@@ -150,20 +160,18 @@ for (const outcome of [
   test(`首次引导 ${outcome} 后同版重启、重显和返回首页均不再弹出`, async t => {
     const file = setup(t);
 
-    launch();
+    const {
+      presenting
+    } = launch();
+
     const content = await api.get("startup");
 
     assert.equal(content.type, "welcome");
-    assert.deepEqual(content.steps, [
-      "welcome",
-      "capture",
-      "shortcuts",
-      "search",
-      "workspace",
-      "pets"
-    ]);
+    assert.deepEqual(content.steps, welcomeSteps);
+    assert.equal(presenting(), true);
     assert.equal(fs.existsSync(file), false);
     await api.complete(content.id, outcome);
+    assert.equal(presenting(), false);
     assert.equal(await api.get("home"), null);
     assert.equal(await api.get("reopen"), null);
     launch();
@@ -175,7 +183,7 @@ for (const outcome of [
   });
 }
 
-test("按数字比较跨版升级，每次升级只展示通用提示，降级保留最高版本", async t => {
+test("按数字比较跨版升级，每次升级只展示一个更新步骤，降级保留最高版本", async t => {
   const file = setup(t);
 
   launch("1.0.9");
@@ -275,15 +283,20 @@ test("正式和预览构建拒绝重播，开发重播可反复执行且不改�
   const replay = await api.get("replay");
 
   assert.equal(replay.type, "welcome");
+  assert.deepEqual(replay.steps, welcomeSteps);
   await api.complete(replay.id, "completed");
   const again = await api.get("replay");
 
   assert.notEqual(again.id, replay.id);
+  assert.deepEqual(again.steps, welcomeSteps);
   await api.complete(again.id, "closed");
   assert.equal(fs.readFileSync(file, "utf8"), original);
   const update = await api.get("home");
 
   assert.equal(update.type, "update");
+  assert.deepEqual(update.steps, [
+    "update"
+  ]);
 });
 
 test("非法来源、上下文、过期标识和重复确认无法更改记录，主文档重载后重新展示", async t => {

@@ -2,6 +2,7 @@
  * 根据当前引导步骤装配文案、配图和截图快捷键。
  */
 import {
+  Info,
   Settings2
 } from "lucide-react";
 
@@ -33,6 +34,9 @@ interface IProps {
 }
 
 const related: Partial<Record<TGuideStep, TToolId[]>> = {
+  recorder: [
+    "screen-recorder"
+  ],
   workspace: [
     "calendar",
     "notes",
@@ -47,6 +51,18 @@ const related: Partial<Record<TGuideStep, TToolId[]>> = {
 };
 
 /**
+ * 仅按当前平台提示录屏所需权限，展示引导时不查询或请求系统权限。
+ * @returns 当前平台的录屏提示，其他平台不显示。
+ */
+function recorderHint(): string {
+  if (window.deskHub.mac) {
+    return t("onboarding:recorderMacHint");
+  }
+
+  return window.deskHub.windows ? t("onboarding:recorderWindowsHint") : "";
+}
+
+/**
  * 展示本地步骤文案和功能示意，快捷键页单独保留分组阅读空间。
  * @param props 当前步骤、版本、快捷键及设置入口。
  * @returns 可独立滚动的步骤内容。
@@ -58,34 +74,48 @@ export default function GuidePage(props: IProps): React.JSX.Element {
 
   const keyboard = step === "shortcuts";
 
-  const disabled = (related[step] ?? []).filter(id => {
+  // 仅为有明确更新内容的版本替换插图和说明，后续版本继续使用通用提示。
+  const showRecorderUpdate = step === "update" && version === "1.4.0";
+
+  const scene = showRecorderUpdate ? "recorder" : step;
+
+  const disabled = (related[scene] ?? []).filter(id => {
     return shortcuts.prefs.enabled[id] === false;
   }).map(id => {
     return t(`tools:${id}`);
   });
+
+  const hint = scene === "recorder" && disabled.length === 0 ? recorderHint() : "";
 
   return (
     <article
       className={styles.page}
       data-keyboard={keyboard}
       tabIndex={-1}>
-      {!keyboard && <Illustration step={step} />}
+      {scene !== "shortcuts" && <Illustration step={scene} />}
 
       <div className={styles.heading}>
-        <div>
-          <h2 id="guide-title">
-            {t(`onboarding:${step}Title`)}
-          </h2>
+        <h2 id="guide-title">
+          {t(`onboarding:${step}Title`)}
+        </h2>
 
-          <p id="guide-description">
-            {t(`onboarding:${step}Body`, {
-              count: toolIds.length,
-              version
-            })}
-          </p>
-        </div>
+        <p id="guide-description">
+          {t(showRecorderUpdate ? "onboarding:release140" : `onboarding:${step}Body`, {
+            count: toolIds.length,
+            version
+          })}
+        </p>
+      </div>
 
-        {keyboard && (
+      {keyboard && <ShortcutList {...shortcuts} />}
+      {step === "capture" && <ShortcutHint {...shortcuts} />}
+
+      {keyboard && (
+        <div className={styles.configure}>
+          <span>
+            {t("onboarding:shortcutSettings")}
+          </span>
+
           <button
             className="btn"
             disabled={saving}
@@ -95,14 +125,21 @@ export default function GuidePage(props: IProps): React.JSX.Element {
             <Settings2 aria-hidden />
             {t("onboarding:configure")}
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
-      {keyboard && <ShortcutList {...shortcuts} />}
-      {step === "capture" && <ShortcutHint {...shortcuts} />}
+      {hint && (
+        <p className={styles.note}>
+          <Info
+            size={15}
+            aria-hidden />
+
+          {hint}
+        </p>
+      )}
 
       {disabled.length > 0 && (
-        <span className={styles.disabled}>
+        <span className={styles.note}>
           {t("guideKeys:toolDisabled", {
             tool: disabled.join(t("guideKeys:separator"))
           })}

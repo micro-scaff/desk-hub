@@ -1,11 +1,12 @@
 /* eslint-disable no-await-in-loop -- 逐项读写工作簿，限制内存占用并按顺序验证存档。 */
 /**
- * 通过真实文件系统和 Excel 编解码器验证宠物档案隔离及同版导入导出，用户目录使用独立临时路径。
+ * 在临时目录验证宠物档案隔离及同版 Excel 导入导出，并模拟 Windows 目录冲突。
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {
-  registerHooks
+  registerHooks,
+  syncBuiltinESMExports
 } from "node:module";
 import {
   tmpdir
@@ -216,6 +217,63 @@ test("损坏的旧档不阻止新建，当前目录冲突、空文件和损坏�
   assert.equal(fs.readFileSync(previous, "utf8"), "{");
   assert.equal(fs.readFileSync(old, "utf8"), text);
 });
+
+/**
+ * 模拟 Windows 访问普通文件下的路径时返回 ENOENT，保留对占位文件本身的真实检查。
+ * @param t Node 测试上下文，用于恢复文件系统方法。
+ * @param blocked 占用目录位置的普通文件路径。
+ * @param file 当前宠物档案路径。
+ * @returns {void} 无返回值。
+ */
+function simulateWindowsConflict(t, blocked, file) {
+  const missing = join(dirname(blocked), "不存在");
+
+  const parent = dirname(file);
+
+  for (const method of [
+    "readFileSync",
+    "statSync"
+  ]) {
+    const inspect = fs[method];
+
+    t.mock.method(fs, method, (path, ...args) => {
+      const child = path === file || (path === parent && parent !== blocked);
+
+      return inspect(child ? missing : path, ...args);
+    });
+  }
+
+  syncBuiltinESMExports();
+  t.after(() => {
+    t.mock.restoreAll();
+    syncBuiltinESMExports();
+  });
+}
+
+for (const folder of [
+  "v2",
+  "pets"
+]) {
+  test(`Windows 将 ${folder} 目录冲突报为 ENOENT 时，两个读取入口均拒绝新建档案`, t => {
+    const {
+      previous, file
+    } = setup(t);
+
+    const blocked = dirname(folder === "v2" ? file : previous);
+
+    fs.mkdirSync(dirname(blocked), {
+      recursive: true
+    });
+    fs.writeFileSync(blocked, "blocked");
+
+    simulateWindowsConflict(t, blocked, file);
+    assert.throws(readHome, /无法读取/u);
+    assert.throws(() => {
+      return readData("pets");
+    }, /无法读取/u);
+    assert.equal(fs.readFileSync(blocked, "utf8"), "blocked");
+  });
+}
 
 test("宠物独立写入服务在首次使用时创建目录，替换失败仅清理本次临时文件", t => {
   const {

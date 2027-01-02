@@ -18,18 +18,23 @@ import type {
   TGuideStep
 } from "../contracts";
 import CapturePreview from "./CapturePreview";
+import RecorderPreview from "./RecorderPreview";
 import WorkspacePreview from "./WorkspacePreview";
 import styles from "./Illustration.module.css";
 
 const samples = [
   "screenshot",
-  "calendar",
+  "screen-recorder",
   "pdf",
   "notes",
   "ocr",
   "pets"
 ] as const;
 
+/**
+ * 围绕应用标志展示代表性工具，包括初始收藏中的三项工具。
+ * @returns 欢迎页的工具示意图。
+ */
 function Toolkit(): React.JSX.Element {
   return (
     <>
@@ -56,6 +61,10 @@ function Toolkit(): React.JSX.Element {
   );
 }
 
+/**
+ * 示意按 OCR 关键词查找并收藏工具。
+ * @returns 搜索框及带星标的结果。
+ */
 function SearchPreview(): React.JSX.Element {
   return (
     <div className={styles.find}>
@@ -97,6 +106,7 @@ export default function Illustration({
       {step === "welcome" && <Toolkit />}
       {step === "search" && <SearchPreview />}
       {step === "capture" && <CapturePreview />}
+      {step === "recorder" && <RecorderPreview />}
       {step === "workspace" && <WorkspacePreview />}
 
       {step === "update" && (

@@ -1,21 +1,41 @@
 /** 读取当前工具存档，只在目标文件不存在时返回空。 */
 import {
-  readFileSync
+  readFileSync,
+  statSync
 } from "node:fs";
+import {
+  dirname
+} from "node:path";
 
 import pathFor from "./pathFor";
 import type TDataKey from "./TDataKey";
 
 /**
+ * Windows 在父目录被文件占用时也可能返回 ENOENT，需向上找到首个已存在的路径。
+ * @param file 档案或尚未创建的目录路径。
+ * @returns 最近已存在的上级路径是否为目录。
+ */
+function hasValidParent(file: string): boolean {
+  const parent = dirname(file);
+
+  const info = statSync(parent, {
+    throwIfNoEntry: false
+  });
+
+  return info ? info.isDirectory() : parent !== file && hasValidParent(parent);
+}
+
+/**
  * 缺少文件和读取失败必须区分，避免覆盖无权限或已损坏的档案。
  * @param file 存档路径。
+ * @param key 工具标识或应用设置。
  * @returns 文件原文，不存在时返回空。
  */
-function read(file: string): string | undefined {
+function read(file: string, key: TDataKey): string | undefined {
   try {
     return readFileSync(file, "utf8");
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT" || (key === "pets" && !hasValidParent(file))) {
       throw error;
     }
   }
@@ -46,7 +66,7 @@ export default function readData(key: TDataKey): unknown {
   try {
     const file = pathFor(key);
 
-    const text = read(file);
+    const text = read(file, key);
 
     return text === undefined ? null : parse(text, key);
   } catch (error) {

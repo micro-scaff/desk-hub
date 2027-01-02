@@ -1,6 +1,9 @@
+/**
+ * 首次引导中的截图选区与操作示意图。
+ */
 import {
   Check,
-  Copy,
+  Download,
   MousePointer2,
   Pencil,
   Pin,
@@ -13,7 +16,7 @@ const tools = [
   Pencil,
   ScanText,
   Pin,
-  Copy,
+  Download,
   Check
 ];
 

@@ -1,5 +1,5 @@
 /**
- * 验证引导键盘操作、双语文案及打包使用的本地插图资源。
+ * 验证引导键盘操作、双语文案及打包使用的本地幼宠插图资源。
  */
 import assert from "node:assert/strict";
 import {
@@ -12,6 +12,8 @@ import {
   guideSteps
 } from "@/app/onboarding/contracts";
 import guardGuideKeys from "@/app/onboarding/renderer/guardGuideKeys";
+import translate from "@/i18";
+import initialize from "@/i18/initialize";
 import resources from "@/i18/resources";
 
 function press(t, key, options = {}, dialog = {}) {
@@ -122,27 +124,68 @@ test("Tab 与 Shift+Tab 只在引导内循环，长内容支持键盘滚动", t 
   ]);
 });
 
-test("首次引导和通用升级步骤与中英文标题及说明一一对应", () => {
-  const steps = [
-    ...guideSteps("welcome"),
-    ...guideSteps("update")
-  ];
+const localizedGuides = {
+  "zh-CN": resources.zh.onboarding,
+  "en-US": resources.en.onboarding
+};
 
-  for (const language of Object.values(resources)) {
-    const keys = Object.keys(language.onboarding).filter(key => {
-      return key.endsWith("Title") || key.endsWith("Body");
+for (const [
+  locale,
+  messages
+] of Object.entries(localizedGuides)) {
+  test(`${locale} 引导覆盖所有步骤、平台提示和工具数量、进度、版本插值`, async t => {
+    t.after(() => {
+      return initialize("zh-CN");
     });
+    await initialize(locale);
+    const welcome = guideSteps("welcome");
 
-    assert.equal(keys.length, steps.length * 2);
+    const steps = [
+      ...welcome,
+      ...guideSteps("update")
+    ];
 
     for (const step of steps) {
-      assert.ok(language.onboarding[`${step}Title`]);
-      assert.ok(language.onboarding[`${step}Body`]);
+      assert.ok(messages[`${step}Title`]?.trim(), step);
+      assert.ok(messages[`${step}Body`]?.trim(), step);
     }
-  }
-});
 
-test("首次引导庭院插图只引用随源码分发的双宠原画和庭院背景", () => {
+    assert.equal(Object.keys(messages).filter(key => {
+      return key.endsWith("Title") || key.endsWith("Body");
+    }).length, steps.length * 2);
+
+    const current = welcome.indexOf("recorder") + 1;
+
+    const progress = translate("onboarding:step", {
+      current,
+      total: welcome.length
+    });
+
+    assert.ok(progress.includes(String(current)));
+    assert.ok(progress.includes(String(welcome.length)));
+    assert.ok(translate("onboarding:welcomeBody", {
+      count: 37
+    }).includes("37"));
+    assert.ok(translate("onboarding:version", {
+      version: "1.10.2"
+    }).includes("1.10.2"));
+
+    for (const key of [
+      "recorderMacHint",
+      "recorderWindowsHint",
+      "capturePaused",
+      "release140",
+      "shortcutSettings",
+      "configure"
+    ]) {
+      assert.ok(messages[key]?.trim(), key);
+    }
+
+    assert.notEqual(messages.recorderMacHint, messages.recorderWindowsHint);
+  });
+}
+
+test("首次引导庭院插图只引用随源码分发的幼猫、幼犬原画和庭院背景", () => {
   const css = new URL("../src/app/onboarding/illustrations/Illustration.module.css", import.meta.url);
 
   const source = readFileSync(css, "utf8");
@@ -159,8 +202,8 @@ test("首次引导庭院插图只引用随源码分发的双宠原画和庭院�
   const pets = new URL("../src/modules/pets/", import.meta.url);
 
   assert.deepEqual(assets, new Set([
-    new URL("model/cat/assets/junior/original/art.webp", pets).href,
-    new URL("model/dog/assets/junior/original/art.webp", pets).href,
+    new URL("model/cat/assets/kitten/original/art.webp", pets).href,
+    new URL("model/dog/assets/young/original/art.webp", pets).href,
     new URL("assets/garden/garden.webp", pets).href
   ]));
 });

@@ -1,3 +1,4 @@
+/* 七步引导共用的阅读区，快捷键表和设置入口保持在同一滚动范围内。 */
 .page {
   display: flex;
   flex: 1;
@@ -7,7 +8,7 @@
   min-height: 0;
   overflow: auto;
   text-align: center;
-  gap: 16px;
+  gap: 14px;
   overscroll-behavior: contain;
 }
 
@@ -16,12 +17,8 @@
 }
 
 .heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   margin: 4px auto 0;
-  max-width: 500px;
-  gap: 12px;
+  max-width: 548px;
 }
 
 .heading h2 {
@@ -33,7 +30,7 @@
 
 .heading p {
   margin-top: 8px;
-  line-height: 1.7;
+  line-height: 1.6;
   text-wrap: balance;
   font-size: 15px;
   color: var(--muted);
@@ -42,7 +39,7 @@
 .page[data-keyboard="true"] {
   padding-bottom: 8px;
   text-align: left;
-  gap: 20px;
+  gap: 18px;
 }
 
 .page[data-keyboard="true"] .heading {
@@ -55,9 +52,33 @@
   font-size: 14px;
 }
 
-.disabled {
+.configure,
+.note {
+  display: flex;
+  align-items: center;
+  line-height: 1.5;
   font-size: 13px;
   color: var(--muted);
+}
+
+.configure {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: auto;
+  padding: 12px 2px 2px;
+  border-top: 1px solid var(--border);
+  gap: 8px;
+}
+
+.note {
+  align-self: center;
+  justify-content: center;
+  max-width: 100%;
+  gap: 6px;
+}
+
+.note svg {
+  color: var(--accent-text);
 }
 
 @media (prefers-reduced-motion: no-preference) {
