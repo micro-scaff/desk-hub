@@ -1,3 +1,4 @@
+/** 校验月度日期节点，仅采纳真实属性中的节假日参考标记。 */
 import type IHolidayMonth from "../types/IHolidayMonth";
 
 /**
@@ -16,19 +17,20 @@ export default function parseHolidayReference(html: string, year: number, month:
 
   const marks: NonNullable<IHolidayMonth["reference"]> = {};
 
-  for (const match of html.matchAll(/<a\b[^>]+\bid="wnrl_riqi_id_\d+"[^>]*>/gi)) {
+  // 属性名前要求空白，避免把 data-id、data-class 等扩展字段当成真实标记。
+  for (const match of html.matchAll(/<a(?=\s)[^>]*\sid="wnrl_riqi_id_\d+"[^>]*>/gi)) {
     const [
       tag
     ] = match;
 
-    const key = tag.match(/\bonclick="[^"<>]*(\d{4}-\d{2}-\d{2})[^"<>]*"/)?.[1];
+    const key = tag.match(/\sonclick="[^"<>]*(\d{4}-\d{2}-\d{2})[^"<>]*"/i)?.[1];
 
     if (!key?.startsWith(prefix) || Number(key.slice(-2)) < 1 || Number(key.slice(-2)) > count || seen.has(key)) {
       return null;
     }
 
     seen.add(key);
-    const classes = tag.match(/\bclass="([^"]*)"/)?.[1].split(/\s+/) ?? [];
+    const classes = tag.match(/\sclass="([^"]*)"/i)?.[1].split(/\s+/) ?? [];
 
     if (classes.includes("wnrl_riqi_xiu") && classes.includes("wnrl_riqi_ban")) {
       return null;

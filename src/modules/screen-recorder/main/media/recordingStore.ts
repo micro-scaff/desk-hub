@@ -12,7 +12,7 @@ import {
 } from "node:path";
 
 import availableSpace from "./availableSpace";
-import beginEntry from "./beginEntry";
+import startRecording from "./startRecording";
 import appendChunk from "./appendChunk";
 import type {
   TTrack,
@@ -45,9 +45,15 @@ const tracks: TTrack[] = [
 export default function recordingStore(root: string, preferred: () => Promise<string>): TStore {
   const active = new Map<string, TEntry>();
 
+  const storage = createIndex(root, active);
+
   const {
     read, save, serialize, file, get, index
-  } = createIndex(root, active);
+  } = storage;
+
+  const {
+    begin, abandon
+  } = startRecording(root, preferred, active, storage);
 
   const methods: TMethods = {
 
@@ -58,20 +64,7 @@ export default function recordingStore(root: string, preferred: () => Promise<st
     async space() {
       return availableSpace(active.values().next().value?.directory ?? await preferred());
     },
-    begin(audioOnly) {
-      return serialize("begin", async () => {
-        if (active.size > 0) {
-          throw new Error("请先停止当前录制。");
-        }
-
-        const entry = await beginEntry(root, await preferred(), audioOnly);
-
-        await save(entry);
-        active.set(entry.id, entry);
-
-        return entry.id;
-      });
-    },
+    begin,
 
     /**
      * 向已分配的录制目录按顺序写入分段。
@@ -165,11 +158,13 @@ export default function recordingStore(root: string, preferred: () => Promise<st
      */
     remove(id) {
       return serialize(id, async () => {
+
+        // 空录制收尾时磁盘可能已经断开，仍应让下一次录制可以启动。
+        active.delete(id);
         const {
           directory, fileStem
         } = await read(id);
 
-        active.delete(id);
         await Promise.all(tracks.map(async track => {
           const path = trackPath(directory, fileStem, track);
 
@@ -192,6 +187,6 @@ export default function recordingStore(root: string, preferred: () => Promise<st
     methods,
     file,
     get,
-    abandon: active.clear.bind(active)
+    abandon
   };
 }

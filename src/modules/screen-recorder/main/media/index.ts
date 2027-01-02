@@ -12,6 +12,8 @@ import {
   join
 } from "node:path";
 
+import onDocumentNavigation from "@/platform/windows/onDocumentNavigation";
+
 import type {
   IMedia
 } from "../../types";
@@ -52,29 +54,41 @@ export default function registerMedia(main: BrowserWindow): void {
   const api: IMedia = {
     ...store.methods,
     ...prefs,
-    async begin(audioOnly) {
-      guard.start();
 
-      try{
-        return await store.methods.begin(audioOnly);
-      }catch(error) {
-        guard.end();
-
-        throw error;
-      }
+    /**
+     * 在准备目录时开始退出保护，分配编号后将保护绑定到该录制。
+     * @param audioOnly 是否仅录音。
+     * @returns 本次录制的编号。
+     */
+    begin(audioOnly) {
+      return guard.start(() => {
+        return store.methods.begin(audioOnly);
+      });
     },
+
+    /**
+     * 封装录制的各条轨道，完成后解除相应会话的退出保护。
+     * @param args 当前录制编号、时长、字幕和音量。
+     * @returns 供回放的素材信息。
+     */
     async finish(...args) {
       try{
         return await store.methods.finish(...args);
       }finally{
-        guard.end();
+        guard.end(args[0]);
       }
     },
+
+    /**
+     * 移除素材或清理当前空录制，历史记录的删除不影响尚在录制的任务。
+     * @param id 素材编号。
+     * @returns {Promise<void>} 素材已移除。
+     */
     async remove(id) {
       try{
         await store.methods.remove(id);
       }finally{
-        guard.end();
+        guard.end(id);
       }
     },
     async transcribe(id, track) {
@@ -146,10 +160,6 @@ export default function registerMedia(main: BrowserWindow): void {
   }
 
   web.on("render-process-gone", store.abandon);
-  web.on("did-start-navigation", (_event, _url, inPlace, mainFrame) => {
-    if (mainFrame && !inPlace) {
-      store.abandon();
-    }
-  });
+  onDocumentNavigation(web, store.abandon);
   main.once("closed", dispose);
 }

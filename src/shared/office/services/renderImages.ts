@@ -1,3 +1,6 @@
+/**
+ * 按用户选页渲染独立图片或长图，导出取消时停止 PDF.js 的当前绘制。
+ */
 import type {
   PDFDocumentProxy
 } from "pdfjs-dist";
@@ -126,7 +129,7 @@ export default async function renderImages(pdf: PDFDocumentProxy, pages: number[
         task.signal.throwIfAborted();
         const target = strip ? Math.max(strip.canvas.width, strip.heights[index]) : edge;
 
-        canvas = await renderPage(page, target, Infinity);
+        canvas = await renderPage(page, target, Infinity, task.signal);
         task.signal.throwIfAborted();
 
         if (strip) {

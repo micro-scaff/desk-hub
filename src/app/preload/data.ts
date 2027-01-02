@@ -1,3 +1,6 @@
+/**
+ * 桥接工具存档、剪贴板和图像处理请求。
+ */
 import {
   ipcRenderer
 } from "electron";
@@ -69,10 +72,11 @@ const data = {
   /**
    * 请求本地文字识别服务处理图片。
    * @param bytes 待识别的图片字节。
+   * @param source PDF 扫描页传入 pdf，独立图片识别省略。
    * @returns 图片中识别出的文字。
    */
-  recognize: (bytes: Uint8Array): Promise<string> => {
-    return ipcRenderer.invoke("ocr:recognize", bytes);
+  recognize: (bytes: Uint8Array, source?: "pdf"): Promise<string> => {
+    return source === "pdf" ? ipcRenderer.invoke("ocr:recognize", bytes, source) : ipcRenderer.invoke("ocr:recognize", bytes);
   },
 
   /**

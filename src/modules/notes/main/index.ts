@@ -11,10 +11,6 @@ import {
   randomUUID
 } from "node:crypto";
 
-import {
-  writeData
-} from "@/platform/storage";
-
 import type {
   INote
 } from "../types";
@@ -23,6 +19,7 @@ import {
 } from "../utils";
 import type INoteHost from "./INoteHost";
 import list from "./readNotes";
+import saveNotes from "./saveNotes";
 
 interface INoteWindows {
   isNoteOpen: (id: string) => boolean;
@@ -43,14 +40,6 @@ export function registerNotes({
   const windows = new Map<string, BrowserWindow>();
 
   const edited = new WeakSet<WebContents>();
-
-  function save(items: INote[]): void {
-    writeData("notes", items);
-
-    if (!main.isDestroyed()) {
-      main.webContents.send("notes:changed", items);
-    }
-  }
 
   /**
    * 用本次请求的同一份存档查找发送窗口对应的便签。
@@ -102,14 +91,21 @@ export function registerNotes({
       return;
     }
 
-    if (!id) {
-      save([
-        item,
-        ...items
-      ]);
-    }
-
     const win = create(item.pinned);
+
+    // 窗口创建成功后才保存空白便签。首次落盘失败时销毁尚未绑定的隐藏窗口。
+    if (!id) {
+      try {
+        saveNotes(main, [
+          item,
+          ...items
+        ]);
+      } catch (error) {
+        win.destroy();
+
+        throw error;
+      }
+    }
 
     windows.set(item.id, win);
 
@@ -146,7 +142,7 @@ export function registerNotes({
       modified: Date.now()
     };
 
-    save(items.map(item => {
+    saveNotes(main, items.map(item => {
       return item.id === note.id ? updated : item;
     }));
 
@@ -174,7 +170,7 @@ export function registerNotes({
       throw new Error("请在主窗口管理便签。");
     }
 
-    save(list().filter(item => {
+    saveNotes(main, list().filter(item => {
       return item.id !== id;
     }));
     windows.get(id)?.close();

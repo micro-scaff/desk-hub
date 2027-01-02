@@ -1,3 +1,6 @@
+/**
+ * 提取文本中指定的字段，保留原文中的先后次序和网址内部的标点。
+ */
 import t from "@/i18";
 import type ITextResult from "@/shared/utils/text/ITextResult";
 import fieldPatterns from "@/shared/utils/text/fieldPatterns";
@@ -12,6 +15,21 @@ interface IMatch {
   offset: number;
   value: string;
   key: string;
+}
+
+/**
+ * 从末尾单向去掉句末标点，避免对网址中间的长串标点反复回溯。
+ * @param value 匹配到的网址及其后可能紧跟的标点。
+ * @returns 保留原有查询参数和路径的网址。
+ */
+function trimUrl(value: string): string {
+  let end = value.length;
+
+  while (end > 0 && ".,;!?".includes(value[end - 1])) {
+    end--;
+  }
+
+  return value.slice(0, end);
 }
 
 /**
@@ -32,7 +50,7 @@ export default function extractFields(input: string, options: ReadonlySet<string
     }
 
     for (const match of input.matchAll(pattern)) {
-      const value = key === "url" ? match[0].replace(/[.,;!?]+$/u, "") : match[0];
+      const value = key === "url" ? trimUrl(match[0]) : match[0];
 
       matches.push({
         offset: match.index,

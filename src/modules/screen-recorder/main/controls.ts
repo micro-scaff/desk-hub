@@ -36,6 +36,8 @@ start: (hidden:boolean)=>void;
 stop: ()=>void;} {
   let running = false;
 
+  let session = 0;
+
   let toolbar: BrowserWindow | undefined;
 
   let layer: BrowserWindow | undefined;
@@ -94,9 +96,11 @@ stop: ()=>void;} {
   function action(name:TAction):void {
     switch (name) {
       case "draw": {
+        const request = session;
+
         void bounds().then(box => {
-          if(box && running) {
-            void overlay(box, false);
+          if(box && running && request === session) {
+            return overlay(box, false);
           }
         }).catch(console.warn);
 
@@ -140,7 +144,9 @@ stop: ()=>void;} {
 
     toolbar = win;
     win.webContents.ipc.on("recorder:action", (_event, name:TAction) => {
-      action(name);
+      if (running && toolbar === win) {
+        action(name);
+      }
     });
     win.on("closed", () => {
       toolbar = undefined;
@@ -181,6 +187,7 @@ stop: ()=>void;} {
      */
     stop() {
       running = false;
+      session++;
       toolbar?.destroy();
       layer?.destroy();
       marks = [];

@@ -1,3 +1,6 @@
+/**
+ * 通过同目录临时文件提交导出结果，保护生成期间发生变化的目标文件。
+ */
 import {
   constants
 } from "node:fs";
@@ -22,6 +25,8 @@ import {
 } from "node:path";
 
 const saving = new Set<string>();
+
+type TContent = Uint8Array | (() => Promise<Uint8Array>);
 
 async function inspect(path: string): Promise<BigIntStats | undefined> {
   try {
@@ -55,22 +60,31 @@ async function create(pending: string, path: string): Promise<void> {
   }
 }
 
-async function write(path: string, bytes: Uint8Array): Promise<void> {
+/**
+ * 在生成文件前记录目标状态，提交前再次核对，避免覆盖其他程序的修改。
+ * @param path 目标路径。
+ * @param content 就绪的字节或异步生成字节的函数。
+ * @param privateFile 是否只允许当前用户读写导出文件。
+ * @returns 临时文件提交并清理完成的任务。
+ */
+async function write(path: string, content: TContent, privateFile: boolean): Promise<void> {
   const original = await inspect(path);
 
   if (original) {
     await access(path, constants.W_OK);
   }
 
+  const bytes = typeof content === "function" ? await content() : content;
+
   const pending = join(dirname(path), `.export-${randomUUID()}.tmp`);
 
-  const file = await open(pending, "wx", original ? 0o600 : 0o666);
+  const file = await open(pending, "wx", original || privateFile ? 0o600 : 0o666);
 
   try {
     try {
       await file.writeFile(bytes);
 
-      if (original && process.platform !== "win32") {
+      if (original && !privateFile && process.platform !== "win32") {
         await file.chmod(Number(original.mode) & 0o777);
       }
     } finally {
@@ -78,7 +92,17 @@ async function write(path: string, bytes: Uint8Array): Promise<void> {
     }
 
     if (!original) {
-      await create(pending, path);
+      try {
+        await create(pending, path);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "EEXIST") {
+          throw new Error("保存期间目标文件已变化，请重新选择保存位置。", {
+            cause: error
+          });
+        }
+
+        throw error;
+      }
 
       return;
     }
@@ -101,12 +125,13 @@ async function write(path: string, bytes: Uint8Array): Promise<void> {
 }
 
 /**
- * 在目标目录中完整写入再提交，保留旧文件权限，拒绝同时覆盖同一目标。
+ * 在目标目录中完整写入再提交，拒绝同时覆盖同一目标。
  * @param path 用户在保存对话框中确认的目标路径。
- * @param bytes 待保存的二进制内容。
+ * @param content 待保存的字节或锁定目标后调用的异步生成函数。
+ * @param privateFile 迁移存档使用仅本人可读写的权限，其他导出默认沿用原权限。
  * @returns 文件写入并替换成功后完成的任务。
  */
-export default async function saveExport(path: string, bytes: Uint8Array): Promise<void> {
+export default async function saveExport(path: string, content: TContent, privateFile = false): Promise<void> {
   const key = process.platform === "win32" ? path.toLowerCase() : path;
 
   if (saving.has(key)) {
@@ -116,7 +141,7 @@ export default async function saveExport(path: string, bytes: Uint8Array): Promi
   saving.add(key);
 
   try {
-    await write(path, bytes);
+    await write(path, content, privateFile);
   } finally {
     saving.delete(key);
   }

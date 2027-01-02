@@ -1,3 +1,6 @@
+/**
+ * 验证批量命名、预览凭据、文件身份及撤销和回滚边界。
+ */
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import {
@@ -202,6 +205,39 @@ test("允许撤销到本批次的隐藏原名，普通命名仍禁止新增隐�
   const restored = await commitNames(next, change.names, change.previous === undefined);
 
   assert.deepEqual(restored, files);
+});
+
+test("撤销允许恢复本机已有的特殊原名，普通命名及路径越界仍被拒绝", async context => {
+  const files = await prepare(context);
+
+  const original = process.platform === "win32" ? `${"文".repeat(86)}.txt` : "报告?.txt";
+
+  const path = join(files[0].path, "..", original);
+
+  await fs.rename(files[0].path, path);
+  files[0].path = path;
+  const next = await commitNames(files, targets);
+
+  const previous = [
+    original,
+    originals[1]
+  ];
+
+  await assert.rejects(commitNames(next, previous), /无效字符|过长/u);
+  assert.ok(checkName("../越界.txt", targets[0], true));
+  assert.ok(checkName("..", "无扩展名", true));
+  assert.ok(checkName("不同后缀.png", targets[0], true));
+  const plan = createRenamePlan(next, previous);
+
+  const review = await plan.preview("undo", true);
+
+  assert.ok(review.ticket);
+  const change = plan.take(review.ticket);
+
+  const restored = await commitNames(next, change.names, true);
+
+  assert.deepEqual(restored, files);
+  assert.equal(await fs.readFile(path, "utf8"), originals[0]);
 });
 
 test("第二个文件被占用时，第一项可恢复原名并移除临时入口", async context => {

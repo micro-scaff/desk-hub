@@ -10,6 +10,8 @@ import type {
   Rectangle
 } from "electron";
 
+import onDocumentNavigation from "@/platform/windows/onDocumentNavigation";
+
 import type {
   IControl
 } from "../types";
@@ -43,44 +45,79 @@ export default function registerRecorder(main:BrowserWindow, host:Parameters<typ
 
   let cleanup:(()=>void) | undefined;
 
+  let selection: { hidden: boolean } | undefined;
+
+  /**
+   * 结束当前框选，仅恢复由这次框选隐藏的窗口。
+   * @returns {void} 无返回值。
+   */
+  function endSelection(): void {
+    const hidden = selection?.hidden;
+
+    selection = undefined;
+
+    if (hidden && !main.isDestroyed()) {
+      main.show();
+    }
+  }
+
+  /**
+   * 撤销采集和待完成的框选，回收本次录制占用的窗口及系统资源。
+   * @returns {void} 无返回值。
+   */
   function release():void {
     audio();
     sources.clear();
     ui.stop();
+    endSelection();
     current = undefined;
-    cleanup?.();
+    const dispose = cleanup;
+
     cleanup = undefined;
+    dispose?.();
   }
 
   web.ipc.handle("recorder:region", async (_event, id:string) => {
-    const box = await sources.bounds(id);
-
-    if(!box) {
-      throw new Error("显示器不可用，请刷新重选。");
+    if (selection || current) {
+      return;
     }
 
-    main.hide();
+    const request = {
+      hidden: false
+    };
 
-    try{
+    selection = request;
+
+    try {
+      const box = await sources.bounds(id);
+
+      if (selection !== request || main.isDestroyed()) {
+        return;
+      }
+
+      if (!box) {
+        throw new Error("显示器不可用，请刷新重选。");
+      }
+
+      main.hide();
+      request.hidden = true;
+
       return await ui.overlay(box, true);
-    }finally{
-      if(!main.isDestroyed()) {
-        main.show();
+    } finally {
+      if (selection === request) {
+        endSelection();
       }
     }
   });
   web.ipc.handle("recorder:prepare", (_event, options:Parameters<IControl["prepare"]>[0]) => {
-    if(current) {
+    if(current || selection) {
       throw new Error("已有录制正在进行。");
     }
 
     current = options;
-    const restore = options.hideExtras ? host.hideExtras() : undefined;
+    let restore: (() => void) | undefined;
 
-    const blocker = powerSaveBlocker.start("prevent-display-sleep");
-
-    web.setBackgroundThrottling(false);
-    main.hide();
+    let blocker: number | undefined;
 
     /**
      * 关闭后台限流时页面自身的可见性可能始终为真，使用原生窗口状态判断。
@@ -102,17 +139,22 @@ export default function registerRecorder(main:BrowserWindow, host:Parameters<typ
       stop?.();
       restore?.();
 
-      if(powerSaveBlocker.isStarted(blocker)) {
+      if(blocker !== undefined && powerSaveBlocker.isStarted(blocker)) {
         powerSaveBlocker.stop(blocker);
       }
 
-      if(!main.isDestroyed()) {
+      if(blocker !== undefined && !main.isDestroyed()) {
         web.setBackgroundThrottling(true);
         main.show();
       }
     };
 
     try{
+      restore = options.hideExtras ? host.hideExtras() : undefined;
+      blocker = powerSaveBlocker.start("prevent-display-sleep");
+      web.setBackgroundThrottling(false);
+      main.hide();
+
       if (!options.audioOnly) {
         main.on("show", syncVisibility);
         main.on("hide", syncVisibility);
@@ -131,11 +173,7 @@ export default function registerRecorder(main:BrowserWindow, host:Parameters<typ
   });
   web.ipc.handle("recorder:release", release);
   web.on("render-process-gone", release);
-  web.on("did-start-navigation", (_event, _url, isInPlace, isMainFrame) => {
-    if(isMainFrame && !isInPlace) {
-      release();
-    }
-  });
+  onDocumentNavigation(web, release);
   main.on("closed", release);
   app.on("will-quit", release);
 }

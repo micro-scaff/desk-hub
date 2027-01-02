@@ -1,3 +1,6 @@
+/**
+ * 管理主窗口的数据迁移会话，确保预览和提交来自同一份主文档。
+ */
 import {
   app,
   ipcMain
@@ -64,14 +67,30 @@ export default function registerTransfer(main: BrowserWindow, host: IHost): void
     return readSnapshot(host.getSettings());
   }
 
-  onDocumentNavigation(main.webContents, () => {
+  /**
+   * 废弃旧文档创建的导入计划及正在准备的预览。
+   * @returns {void} 无返回值。
+   */
+  function invalidate(): void {
     pending = undefined;
     navigation++;
-  });
-  ipcMain.handle("transfer:export", async ({
-    sender
-  }) => {
-    authorize(sender);
+  }
+
+  /**
+   * 检查异步操作开始后主文档是否仍然有效。
+   * @param revision 开始操作时的导航序号。
+   * @returns {void} 无返回值。
+   */
+  function checkDocument(revision: number): void {
+    if (main.isDestroyed() || revision !== navigation) {
+      throw new Error("导入窗口已变化，请重新选择文件。");
+    }
+  }
+
+  onDocumentNavigation(main.webContents, invalidate);
+  main.webContents.on("render-process-gone", invalidate);
+  ipcMain.handle("transfer:export", async event => {
+    authorize(event.sender);
     choosing = true;
 
     try {
@@ -80,21 +99,25 @@ export default function registerTransfer(main: BrowserWindow, host: IHost): void
       choosing = false;
     }
   });
-  ipcMain.handle("transfer:preview", async ({
-    sender
-  }) => {
-    authorize(sender);
+  ipcMain.handle("transfer:preview", async event => {
+    authorize(event.sender);
     pending = undefined;
     choosing = true;
 
     try {
+      const revision = navigation;
+
       const file = await transferFile.pick(main);
 
       if (!file) {
         return null;
       }
 
-      pending = await prepareImport(snapshot(), file.data, file.name, process.platform === "darwin", join(app.getPath("userData"), "resources"));
+      checkDocument(revision);
+      const plan = await prepareImport(snapshot(), file.data, file.name, process.platform === "darwin", join(app.getPath("userData"), "resources"));
+
+      checkDocument(revision);
+      pending = plan;
 
       return pending.preview;
     } finally {
@@ -108,10 +131,8 @@ export default function registerTransfer(main: BrowserWindow, host: IHost): void
       pending = undefined;
     }
   });
-  ipcMain.handle("transfer:apply", async ({
-    sender
-  }, token: string, keys: TTransferKey[]) => {
-    authorize(sender);
+  ipcMain.handle("transfer:apply", async (event, token: string, keys: TTransferKey[]) => {
+    authorize(event.sender);
     const plan = pending;
 
     if (!plan || plan.preview.token !== token) {
@@ -132,9 +153,7 @@ export default function registerTransfer(main: BrowserWindow, host: IHost): void
 
       await verifyImages(plan.images, keys, join(app.getPath("userData"), "resources"));
 
-      if (main.isDestroyed() || revision !== navigation) {
-        throw new Error("导入窗口已变化，请重新选择文件。");
-      }
+      checkDocument(revision);
 
       if (!isDeepStrictEqual(snapshot(), current)) {
         throw new Error("准备备份期间本机数据已变化，请重新选择文件并确认。");

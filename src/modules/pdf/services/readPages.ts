@@ -1,3 +1,6 @@
+/**
+ * 逐页读取 PDF 文字层，按需渲染扫描页并交给本地 OCR。
+ */
 import {
   Util
 } from "pdfjs-dist";
@@ -57,8 +60,15 @@ async function extractRuns(page: PDFPageProxy): Promise<ITextRun[]> {
   return runs;
 }
 
+/**
+ * 渲染并识别单个扫描页，取消时中止绘制并回收画布。
+ * @param page 当前 PDF 页面。
+ * @param signal 文档任务的取消信号。
+ * @param layout 表格列的还原策略。
+ * @returns 按行和列排列的识别结果。
+ */
 async function scan(page: PDFPageProxy, signal: AbortSignal, layout?: ITextLayout): Promise<string[][]> {
-  const canvas = await renderPage(page, 2200);
+  const canvas = await renderPage(page, 2200, 3, signal);
 
   let bytes: Uint8Array;
 
@@ -70,7 +80,7 @@ async function scan(page: PDFPageProxy, signal: AbortSignal, layout?: ITextLayou
   }
 
   signal.throwIfAborted();
-  const text = await window.deskHub.recognize(bytes);
+  const text = await window.deskHub.recognize(bytes, "pdf");
 
   signal.throwIfAborted();
   const rows = text.trim().split(/\r?\n/).filter(Boolean);

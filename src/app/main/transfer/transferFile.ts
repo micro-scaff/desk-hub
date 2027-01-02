@@ -18,9 +18,10 @@ import {
   join
 } from "node:path";
 
+import saveExport from "@/platform/files/saveExport";
+
 import type IImportSnapshot from "./IImportSnapshot";
 import type ISnapshot from "./ISnapshot";
-import replaceFiles from "./replaceFiles";
 import collectImages from "./images/collectImages";
 
 interface IFile {
@@ -128,7 +129,7 @@ const transferFile = {
   },
 
   /**
-   * 确认保存路径后读取最新存档并导出工作簿。
+   * 确认保存路径后读取最新存档，编码期间目标有变化则终止导出。
    * @param main 保存对话框的父窗口。
    * @param snapshot 在用户确认保存后读取存档的函数。
    * @returns 成功写入时返回 true，用户取消时返回 false。
@@ -160,12 +161,11 @@ const transferFile = {
       throw new Error("请将文件保存为 .xlsx 格式。");
     }
 
-    replaceFiles([
-      {
-        path: filePath,
-        content: await transferFile.encode(snapshot())
-      }
-    ]);
+    const data = snapshot();
+
+    await saveExport(filePath, () => {
+      return transferFile.encode(data);
+    }, true);
 
     return true;
   }

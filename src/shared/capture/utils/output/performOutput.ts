@@ -2,7 +2,10 @@
  * 生成截图成品并执行所选的输出操作。
  */
 import {
-  canvasBytes
+  canvasBytes,
+  createSurface,
+  encodeTemporaryCanvas,
+  getCanvasContext
 } from "@/shared/utils/image";
 
 import type {
@@ -49,12 +52,18 @@ export default async function performOutput(
       return "";
     }
 
-    const base = document.createElement("canvas");
+    const base = createSurface(selection.width, selection.height);
 
-    base.width = selection.width;
-    base.height = selection.height;
-    base.getContext("2d")?.drawImage(image, -selection.x, -selection.y);
-    await api.output.finish(action, await canvasBytes(base), draft.pack(marks, selection));
+    let png: Uint8Array;
+
+    try {
+      getCanvasContext(base).drawImage(image, -selection.x, -selection.y);
+      png = await canvasBytes(base);
+    } finally {
+      base.width = 0;
+    }
+
+    await api.output.finish(action, png, draft.pack(marks, selection));
 
     return "可编辑副本已加入本次历史";
   }
@@ -71,9 +80,7 @@ export default async function performOutput(
 
   const result = compose(canvas, selection, current);
 
-  const bytes = await canvasBytes(result.canvas);
-
-  result.canvas.width = 0;
+  const bytes = await encodeTemporaryCanvas(result.canvas);
 
   if (action === "backup") {
 

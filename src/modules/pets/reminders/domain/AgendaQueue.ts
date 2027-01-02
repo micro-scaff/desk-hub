@@ -102,6 +102,11 @@ class AgendaQueue {
       if (item.at > now) {
         this.next = Math.min(this.next, item.at);
 
+        // 时钟回拨后，已延后的事项可能暂时回到原期限之前。原编号和时间都匹配才保留。
+        if (pending.size > 0 && item.at <= previous) {
+          pending.delete(key(item));
+        }
+
         return false;
       }
 

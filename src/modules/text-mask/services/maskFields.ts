@@ -1,11 +1,14 @@
+/**
+ * 按用户选择遮盖常见联系方式、证件号、银行卡号和名单中的姓名。
+ */
 import t from "@/i18";
 import type ITextResult from "@/shared/utils/text/ITextResult";
 import fieldPatterns from "@/shared/utils/text/fieldPatterns";
 
 const card = /(?<!\d)(?:\d{13,19}|\d{4}(?:[ -]\d{4}){2}[ -]\d{1,4}(?:[ -]\d{1,3})?)(?!\d)/gu;
 
-// 匹配带标签的姓名，以及独立行、顿号名单和表格中单独出现的姓名。
-const names = /((?:姓名|联系人|收件人|申请人|签名)[：:\t ]*|(?:^|(?<=[，、,;；\t])) *)([\p{Script=Han}·]{2,8})(?=$|[\s,，。；;、])/gmu;
+// 姓名也可能是 CSV 中带成对双引号的独立单元格，保留外围引号与分隔符。
+const names = /((?:姓名|联系人|收件人|申请人|签名)[：:\t ]*|(?:^|(?<=[，、,;；\t])) *)("?)([\p{Script=Han}·]{2,8})\2(?=$|[\s,，。；;、])/gmu;
 
 const labels = new Set([
   "序号",
@@ -94,15 +97,15 @@ export default function maskFields(input: string, options: ReadonlySet<string>):
   }
 
   if (options.has("name")) {
-    output = output.replaceAll(names, (match: string, prefix: string, value: string) => {
+    output = output.replaceAll(names, (match: string, prefix: string, quote: string, value: string) => {
       if (labels.has(value)) {
         return match;
       }
 
       // 仅保留姓氏，支持少数民族姓名中的间隔点。
-      return prefix + hide(value, [
+      return prefix + quote + hide(value, [
         ...value
-      ][0].length);
+      ][0].length) + quote;
     });
   }
 

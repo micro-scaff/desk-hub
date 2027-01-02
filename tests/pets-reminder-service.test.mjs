@@ -27,6 +27,100 @@ const {
 
 loader.deregister();
 
+test("提醒合入新事项时拒绝旧气泡的关闭、延后和查看操作", t => {
+  let now = 0;
+
+  t.mock.method(Date, "now", () => {
+    return now;
+  });
+  t.after(() => {
+    app.emit("will-quit");
+    ipcMain.removeAllListeners();
+  });
+  const main = new BrowserWindow({});
+
+  const pet = new BrowserWindow({});
+
+  main.webContents.ipc.handle = t.mock.fn();
+  pet.showInactive();
+  data.pets = parseHome(null, now);
+  data.pets.cat.roaming = true;
+  const items = {
+    tasks: [
+      {
+        id: "a",
+        at: 1000,
+        type: "tasks",
+        title: "提交"
+      }
+    ],
+    calendar: [
+      {
+        id: "b",
+        at: 2000,
+        type: "calendar",
+        title: "开会"
+      }
+    ]
+  };
+
+  const open = t.mock.fn();
+
+  const service = registerPetReminders({
+    main,
+    items,
+    desktop: () => {
+      return pet;
+    },
+    enabled: () => {
+      return {
+        pets: true,
+        tasks: true,
+        calendar: true
+      };
+    },
+    open
+  });
+
+  const card = () => {
+    return pet.webContents.send.mock.calls.at(-1)?.arguments[1];
+  };
+
+  service.reload();
+  now = 1000;
+  service.tick();
+  const first = card();
+
+  assert.equal(first.items.length, 1);
+  now = 2000;
+  service.tick();
+  const merged = card();
+
+  assert.equal(merged.items.length, 2);
+
+  for (const choice of [
+    "tasks",
+    "later",
+    "dismiss"
+  ]) {
+    ipcMain.emit("pets:decide", {
+      sender: pet.webContents
+    }, first.token, choice);
+  }
+
+  assert.equal(open.mock.callCount(), 0);
+  assert.equal(card(), merged);
+  assert.notEqual(merged.token, first.token);
+  items.tasks = structuredClone(items.tasks);
+  service.tick();
+  assert.equal(card(), merged);
+  ipcMain.emit("pets:decide", {
+    sender: pet.webContents
+  }, merged.token, "calendar");
+  assert.equal(open.mock.callCount(), 1);
+  assert.equal(card(), undefined);
+});
+
 test("双宠物只提示一次，截图后事务优先，隐藏标题，延后重检和休眠重置", t => {
   const minute = 60_000;
 

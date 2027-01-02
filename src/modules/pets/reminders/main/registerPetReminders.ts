@@ -13,6 +13,7 @@ import notifyWindows from "./notifyWindows";
 import registerDecisions from "./registerDecisions";
 import type IReminderSettings from "../../settings/IReminderSettings";
 import AgendaQueue from "../domain/AgendaQueue";
+import sameAgenda from "../domain/sameAgenda";
 import CarePrompts from "./CarePrompts";
 import careStatus from "./careStatus";
 import type IReminderHost from "../../types/host/IReminderHost";
@@ -97,7 +98,7 @@ export default function registerPetReminders(host: IReminderHost): IService {
 
       if (!options.showTitle || previous?.items !== due) {
         display({
-          token: previous?.token ?? ++sequence,
+          token: previous && sameAgenda(previous.items, due) ? previous.token : ++sequence,
           mode: "agenda",
           kind: previous?.kind ?? companion,
           later: true,

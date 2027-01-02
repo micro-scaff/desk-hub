@@ -1,3 +1,4 @@
+/** 验证年度公告和月度参考的校验、缓存及失败回退。 */
 import assert from "node:assert/strict";
 import {
   mkdir,
@@ -160,6 +161,16 @@ test("网页月度接口必须完整，不将普通周末误认为法定放假",
   assert.equal(parseHolidayReference(html, 2028, 2), null);
   assert.equal(parseHolidayReference(html.slice(0, -100), 2028, 1), null);
   assert.deepEqual(parseHolidayReference(reference(), 2028, 1), {});
+});
+
+test("月度参考不得把同名自定义属性当成日期、标记或日期节点编号", () => {
+  const html = reference();
+
+  const decorated = html.replace("class=\"\"", "data-class=\"wnrl_riqi_xiu\" class=\"\"");
+
+  assert.deepEqual(parseHolidayReference(decorated, 2028, 1), {});
+  assert.equal(parseHolidayReference(html.replace("onclick=", "data-onclick="), 2028, 1), null);
+  assert.equal(parseHolidayReference(html.replace(" id=", " data-id="), 2028, 1), null);
 });
 
 test("年度公告处理跨年且优先，网页参考仅作估算，本地已知年度保持确定", () => {

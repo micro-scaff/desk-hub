@@ -1,3 +1,6 @@
+/**
+ * 验证图片转 PDF 的输入，并保留原始文件内容和已识别的编码类型。
+ */
 import type {
   IQueueItem
 } from "@/shared/pdf/types";
@@ -20,12 +23,12 @@ export default async function readImages(files: File[], signal: AbortSignal): Pr
     const asset = await readAsset({
       blob: file,
       name: file.name
-    });
+    }, signal);
 
     signal.throwIfAborted();
     items.push({
       id: asset.id,
-      file,
+      file: asset.blob instanceof File ? asset.blob : file,
       pages: 1
     });
   }

@@ -68,6 +68,89 @@ const png = await sharp({
   }
 }).png().toBuffer();
 
+test("截图副本无法取得画布上下文时不写入空白图片，编码失败时也回收临时画布", async t => {
+  const finish = t.mock.fn();
+
+  const temporary = {
+    getContext: () => {
+      return null;
+    },
+    toBlob(done) {
+      done(new Blob([
+        png
+      ]));
+    }
+  };
+
+  Object.defineProperties(globalThis, {
+    document: {
+      configurable: true,
+      value: {
+        createElement: () => {
+          return temporary;
+        }
+      }
+    },
+    window: {
+      configurable: true,
+      value: {
+        deskHub: {
+          output: {
+            finish
+          }
+        }
+      }
+    }
+  });
+  t.after(() => {
+    delete globalThis.window;
+    delete globalThis.document;
+  });
+  const options = {
+    canvas: {
+      width: 100,
+      height: 80
+    },
+    image: {},
+    selection: {
+      x: 5,
+      y: 6,
+      width: 23,
+      height: 12
+    },
+    style: {
+      radius: 0,
+      margin: 0,
+      border: 0,
+      shadow: 0
+    },
+    marks: []
+  };
+
+  await assert.rejects(performOutput("draft", options), /无法创建画布/u);
+  assert.equal(temporary.width, 0);
+
+  temporary.getContext = () => {
+    return {
+      drawImage: t.mock.fn(),
+      scale: t.mock.fn(),
+      translate: t.mock.fn(),
+      beginPath: t.mock.fn(),
+      roundRect: t.mock.fn(),
+      clip: t.mock.fn()
+    };
+  };
+
+  temporary.toBlob = done => {
+    done(null);
+  };
+
+  await assert.rejects(performOutput("save", options), /图片编码失败/u);
+  assert.equal(temporary.width, 0);
+  assert.equal(finish.mock.callCount(), 0);
+  assert.equal(options.canvas.width, 100);
+});
+
 /**
  * 建立使用临时系统图片目录和真实归档逻辑的截图测试环境。
  * @param t 测试上下文，用于模拟窗口和回收临时目录。

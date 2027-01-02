@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import {
   readFile,
   readdir,
+  rename,
   writeFile
 } from "node:fs/promises";
 import {
@@ -16,10 +17,100 @@ import {
 import test from "node:test";
 
 import beginEntry from "@/modules/screen-recorder/main/media/beginEntry";
+import createIndex from "@/modules/screen-recorder/main/media/createIndex";
+import startRecording from "@/modules/screen-recorder/main/media/startRecording";
 import recordingStore from "@/modules/screen-recorder/main/media/recordingStore";
 import scratch from "@/modules/screen-recorder/main/media/scratch";
 import trackPath from "@/modules/screen-recorder/main/media/trackPath";
 import suggestedFileName from "@/platform/files/suggestedFileName";
+
+test("主窗重载时仍在等待目录的旧任务不能占用下一次录制", {
+  timeout: 3000
+}, async () => {
+  await scratch(async dir => {
+    const requested = Promise.withResolvers();
+
+    const selected = Promise.withResolvers();
+
+    let waiting = true;
+
+    const store = recordingStore(join(dir, "index"), () => {
+      if (!waiting) {
+        return dir;
+      }
+
+      waiting = false;
+      requested.resolve();
+
+      return selected.promise;
+    });
+
+    const previous = store.methods.begin(false);
+
+    await requested.promise;
+    store.abandon();
+    const next = await store.methods.begin(true);
+
+    selected.resolve(dir);
+    await assert.rejects(previous, {
+      name: "AbortError"
+    });
+    await store.methods.remove(next);
+    assert.deepEqual(await readdir(dir), [
+      "index"
+    ]);
+  });
+});
+
+test("索引刚写完主窗就退出，只回收未交付的空录制和索引", async () => {
+  await scratch(async dir => {
+    const root = join(dir, "index");
+
+    const active = new Map();
+
+    const storage = createIndex(root, active);
+
+    const pending = startRecording(root, () => {
+      return dir;
+    }, active, {
+      ...storage,
+      async save(entry) {
+        await storage.save(entry);
+        pending.abandon();
+      }
+    });
+
+    await assert.rejects(pending.begin(false), {
+      name: "AbortError"
+    });
+    assert.equal(active.size, 0);
+    assert.deepEqual(await readdir(dir), [
+      "index"
+    ]);
+    assert.deepEqual(await readdir(root), []);
+  });
+});
+
+test("空录制收尾期间目录不可用，清理失败不影响下一次录制", async () => {
+  await scratch(async dir => {
+    const root = join(dir, "index");
+
+    const store = recordingStore(root, () => {
+      return dir;
+    });
+
+    const previous = await store.methods.begin(false);
+
+    const entry = JSON.parse(await readFile(join(root, `${previous}.json`), "utf8"));
+
+    await rename(join(dir, entry.fileStem), join(dir, "临时移走"));
+    await assert.rejects(store.methods.remove(previous));
+    const next = await store.methods.begin(true);
+
+    assert.notEqual(next, previous);
+    await store.methods.remove(next);
+  });
+});
 
 test("录屏和仅录音均以开始时的本地年月日时分秒命名，同秒录制的素材目录相互独立", async t => {
   const now = new Date(2026, 0, 2, 3, 4, 5, 678).getTime();

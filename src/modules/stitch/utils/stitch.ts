@@ -1,11 +1,14 @@
+/**
+ * 按旋转后的图片尺寸布置拼图，并在取消或失败时释放合成资源。
+ */
 import {
-  createSurface,
-  getCanvasContext
+  createSurface
 } from "@/shared/utils/image";
 import type {
   IAsset
 } from "@/shared/utils/image";
 import drawOriented from "@/shared/utils/image/drawOriented";
+import drawAssets from "@/shared/utils/image/drawAssets";
 
 import type IMontage from "../types/IMontage";
 import layout from "./layout";
@@ -18,6 +21,7 @@ import layout from "./layout";
  * @returns 合成全部图片的预览和导出画布。
  */
 export default async function stitch(items: IAsset[], options: IMontage, signal: AbortSignal): Promise<HTMLCanvasElement> {
+  signal.throwIfAborted();
   const {
     width, height, boxes
   } = layout(items.map(item => {
@@ -29,26 +33,7 @@ export default async function stitch(items: IAsset[], options: IMontage, signal:
 
   const output = createSurface(width, height, options.background);
 
-  const context = getCanvasContext(output);
-
-  context.imageSmoothingQuality = "high";
-
-  for (const [
-    index,
-    item
-  ] of items.entries()) {
-    // eslint-disable-next-line no-await-in-loop -- 依次解码以控制大图拼接的内存峰值。
-    const image = await createImageBitmap(item.blob);
-
-    try {
-      signal.throwIfAborted();
-      const box = boxes[index];
-
-      drawOriented(context, image, box, item.turns);
-    } finally {
-      image.close();
-    }
-  }
-
-  return output;
+  return drawAssets(output, items, signal, (context, image, item, index) => {
+    drawOriented(context, image, boxes[index], item.turns);
+  });
 }

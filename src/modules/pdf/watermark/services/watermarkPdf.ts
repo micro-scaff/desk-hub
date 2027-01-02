@@ -1,3 +1,6 @@
+/**
+ * 按页面比例复用水印图层，在取消或完成编码后释放临时画布。
+ */
 import {
   degrees
 } from "pdf-lib";
@@ -7,7 +10,7 @@ import type {
 } from "pdf-lib";
 
 import {
-  canvasBytes,
+  encodeTemporaryCanvas,
   createSurface,
   getCanvasContext
 } from "@/shared/utils/image";
@@ -71,7 +74,8 @@ export default async function watermarkPdf(pdf: PDFDocument, pages: number[], ma
         height: canvas.height
       }, mark);
       // eslint-disable-next-line no-await-in-loop -- 同一时刻只编码一个图层。
-      stamp = await pdf.embedPng(await canvasBytes(canvas));
+      stamp = await pdf.embedPng(await encodeTemporaryCanvas(canvas, "png", task.signal));
+      task.signal.throwIfAborted();
       layers.set(key, stamp);
     }
 
@@ -84,6 +88,8 @@ export default async function watermarkPdf(pdf: PDFDocument, pages: number[], ma
       rotate: degrees(angle)
     });
   }
+
+  task.signal.throwIfAborted();
 
   return pdf.save();
 }

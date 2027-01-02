@@ -486,7 +486,10 @@ test("同一份扫描件在文本中保留空白，Excel 才按空白分列，�
     configurable: true,
     value: {
       deskHub: {
-        recognize: () => {
+        recognize: (bytes, source) => {
+          assert.ok(bytes instanceof Uint8Array);
+          assert.equal(source, "pdf");
+
           return "部门   编号";
         }
       }

@@ -213,6 +213,60 @@ test("系统对话框仅使用 xlsx，导出二进制文件可还原，取消和
   assert.equal(await context.call("preview"), null);
 });
 
+test("Excel 编码期间目标被修改或新建时，导出保留外部写入内容并允许重新选择", async t => {
+  const context = setup(t);
+
+  const target = join(context.root, "saved.xlsx");
+
+  dialog.showSaveDialog = async () => {
+    return {
+      canceled: false,
+      filePath: target
+    };
+  };
+
+  const encoder = t.mock.method(transferFile, "encode", async () => {
+    fs.writeFileSync(target, "其他程序写入的新内容");
+
+    return Buffer.from("迁移数据");
+  });
+
+  await assert.rejects(context.call("export"), /已变化/);
+  assert.equal(fs.readFileSync(target, "utf8"), "其他程序写入的新内容");
+  fs.writeFileSync(target, "旧文件");
+  await assert.rejects(context.call("export"), /已变化/);
+  assert.equal(fs.readFileSync(target, "utf8"), "其他程序写入的新内容");
+  encoder.mock.restore();
+  assert.equal(await context.call("export"), true);
+  assert.deepEqual(await decodeExcel(fs.readFileSync(target)), context.base);
+
+  if (process.platform !== "win32") {
+    assert.equal(fs.statSync(target).mode & 0o077, 0);
+  }
+});
+
+test("切换主文档使未完成的预览失效，渲染进程退出后不能提交此前的令牌", async t => {
+  const context = setup(t);
+
+  const {
+    webContents
+  } = context.main;
+
+  await preview(context);
+  const reading = context.call("preview");
+
+  webContents.emit("did-start-navigation", {}, "file:///new", false, true);
+  await assert.rejects(reading, /导入窗口已变化/);
+  const valid = await context.call("preview");
+
+  webContents.emit("render-process-gone");
+  await assert.rejects(context.call("apply", valid.token, [
+    "tasks"
+  ]), /预览已失效/);
+  assert.deepEqual(readData("tasks"), []);
+  assert.equal(fs.existsSync(join(context.root, "backups")), false);
+});
+
 test("仅提交所选类别并生成可重新导入的 Excel 快照，令牌不可重复使用", async t => {
   const context = setup(t);
 

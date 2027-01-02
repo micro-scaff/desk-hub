@@ -11,6 +11,34 @@ import readOptions from "@/modules/pets/settings/readOptions";
 
 const minute = 60_000;
 
+test("时钟回拨到原截止时间之前仍保留延后的提醒，删除事项后不再补发", () => {
+  const queue = new AgendaQueue(0);
+
+  const tasks = [
+    {
+      type: "tasks",
+      id: "a",
+      at: minute,
+      title: "提交"
+    },
+    {
+      type: "tasks",
+      id: "b",
+      at: minute,
+      title: "后续删除"
+    }
+  ];
+
+  const due = queue.pollSources(tasks, undefined, minute, true);
+
+  queue.decide(due, minute, true);
+  assert.deepEqual(queue.pollSources(tasks, undefined, minute - 1, true), []);
+  const retained = tasks.slice(0, 1);
+
+  assert.deepEqual(queue.pollSources(retained, undefined, minute, true), []);
+  assert.deepEqual(queue.pollSources(retained, undefined, 11 * minute, true), retained);
+});
+
 test("远期事项只扫描一次，变更来源、禁用、重新启用和延后仍按原时点检查", t => {
   const queue = new AgendaQueue(0);
 

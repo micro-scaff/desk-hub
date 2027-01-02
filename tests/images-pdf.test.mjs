@@ -1,3 +1,6 @@
+/**
+ * 验证图片转 PDF 的导入校验、异步取消、方向和资源释放。
+ */
 import {
   PDFDocument as PdfDocument,
   PDFImage as PdfImage,
@@ -93,6 +96,75 @@ test("图片转 PDF 按顺序校验，同名文件独立，损坏或超限时拒
   assert.equal(items[0].file, first);
   assert.equal(items[1].file, last);
   assert.equal(close.mock.callCount(), 4);
+});
+
+test("系统未提供媒体类型时按文件头识别图片，伪装成支持格式的文件仍被拒绝", async t => {
+  const {
+    decode
+  } = setup(t);
+
+  const {
+    signal
+  } = new AbortController();
+
+  const source = await png(12, 20);
+
+  const bytes = new Uint8Array(await source.arrayBuffer());
+
+  const original = new File([
+    bytes
+  ], "原始.PNG");
+
+  const images = await readImages([
+    original,
+    new File([
+      await sharp(bytes).webp().toBuffer()
+    ], "文件.webp"),
+    new File([
+      await sharp(bytes).jpeg().toBuffer()
+    ], "照片.jpg")
+  ], signal);
+
+  assert.deepEqual(images.map(item => {
+    return item.file.type;
+  }), [
+    "image/png",
+    "image/webp",
+    "image/jpeg"
+  ]);
+  assert.equal(images[0].file.name, original.name);
+  assert.equal(images[0].file.lastModified, original.lastModified);
+  assert.deepEqual(new Uint8Array(await images[0].file.arrayBuffer()), bytes);
+  const gif = await sharp(bytes).gif().toBuffer();
+
+  await assert.rejects(readImages([
+    new File([
+      gif
+    ], "假图片.png")
+  ], signal), /PNG/);
+  assert.equal(decode.mock.callCount(), 3);
+});
+
+test("图片转 PDF 在等待文件头时取消，不再启动解码", async t => {
+  const {
+    decode
+  } = setup(t);
+
+  const controller = new AbortController();
+
+  const file = new File([
+    await png(12, 20)
+  ], "照片.png");
+
+  const pending = readImages([
+    file
+  ], controller.signal);
+
+  controller.abort();
+  await assert.rejects(pending, {
+    name: "AbortError"
+  });
+  assert.equal(decode.mock.callCount(), 0);
 });
 
 test("图片转 PDF 在解码期间取消，释放当前位图并跳过后续图片", async t => {

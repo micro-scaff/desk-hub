@@ -15,6 +15,10 @@ import type {
   ITask
 } from "../types";
 
+interface IReminder extends Pick<ITask, "title" | "due"> {
+  checked: number;
+}
+
 /**
  * 按截止时间推送待办通知，休眠恢复后补发应用运行期间到期的提醒。
  * @param open 点击到期通知时打开待办页面的回调。
@@ -23,7 +27,7 @@ import type {
  * @returns 保存或导入待办后用于刷新提醒列表的函数。
  */
 export function registerReminders(open: () => void, enabled: () => boolean, loadOnStart = true): (value: unknown) => void {
-  let tasks: ITask[] = [];
+  let tasks = new Map<string, IReminder>();
 
   let last = Date.now();
 
@@ -32,19 +36,36 @@ export function registerReminders(open: () => void, enabled: () => boolean, load
   let zone = "";
 
   /**
-   * 仅跟踪未完成且指定了截止时间的待办，下一次检查时重算最近期限。
+   * 新增或改期的任务从保存时开始检查。只改标题时仍保留待发送的提醒。
    * @param value 保存或导入后的完整待办存档。
    * @returns {void} 无返回值。
    */
   function update(value: unknown): void {
+    const now = Date.now();
+
+    const updated = new Map<string, IReminder>();
+
     next = -Infinity;
+    last = Math.min(last, now);
 
     try {
-      tasks = parseTasks(value).filter(item => {
-        return !item.done && item.due;
-      });
+      for (const item of parseTasks(value)) {
+        if (item.done || !item.due) {
+          continue;
+        }
+
+        const previous = tasks.get(item.id);
+
+        updated.set(item.id, {
+          title: item.title,
+          due: item.due,
+          checked: previous?.due === item.due ? previous.checked : now
+        });
+      }
+
+      tasks = updated;
     } catch {
-      tasks = [];
+      tasks.clear();
     }
   }
 
@@ -52,7 +73,7 @@ export function registerReminders(open: () => void, enabled: () => boolean, load
     try {
       update(readData("tasks"));
     } catch {
-      tasks = [];
+      tasks.clear();
     }
   }
 
@@ -60,7 +81,7 @@ export function registerReminders(open: () => void, enabled: () => boolean, load
     const now = Date.now();
 
     // 本地截止时间随设备时区解释；时区变化和时钟回拨都要重新确定最近期限。
-    const local = tasks.length > 0 ? new Intl.DateTimeFormat().resolvedOptions().timeZone : "";
+    const local = tasks.size > 0 ? new Intl.DateTimeFormat().resolvedOptions().timeZone : "";
 
     if (now >= last && now < next && local === zone) {
       last = now;
@@ -70,15 +91,20 @@ export function registerReminders(open: () => void, enabled: () => boolean, load
 
     zone = local;
     next = Infinity;
-    const due = tasks.filter(item => {
+    const due: IReminder[] = [];
+
+    for (const item of tasks.values()) {
       const at = Date.parse(item.due);
 
       if (at > now) {
         next = Math.min(next, at);
+      } else if (at > last && at > item.checked) {
+        due.push(item);
       }
 
-      return at > last && at <= now;
-    });
+      // 回拨后只防止原事项重复通知，不能让原来的时间挡住此后新建的提醒。
+      item.checked = Math.max(item.checked, now);
+    }
 
     last = now;
 
