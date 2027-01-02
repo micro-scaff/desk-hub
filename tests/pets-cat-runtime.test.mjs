@@ -52,7 +52,7 @@ const {
 
 hooks.deregister();
 
-test("独立阶段只切换奶糖图集，桌面互动可映射到专属动作", () => {
+test("独立阶段切换各自图集，桌面互动可映射到专属动作", () => {
   assert.deepEqual(cat.atlasStages, [
     "kitten",
     "junior",
@@ -65,7 +65,7 @@ test("独立阶段只切换奶糖图集，桌面互动可映射到专属动作",
     2
   ]) {
     assert.equal(modelStage("cat", stage), stage);
-    assert.equal(modelStage("dog", stage), 0);
+    assert.equal(modelStage("dog", stage), stage);
   }
 
   assert.equal(desktop.input({

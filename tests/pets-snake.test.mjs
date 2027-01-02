@@ -4,7 +4,7 @@ import test from "node:test";
 import actor from "@/modules/pets/animation/actor";
 import parts from "@/modules/pets/model/rig/parts";
 
-import inspect from "./helpers/inspectPet.mjs";
+import inspectControl from "./helpers/inspectControl.mjs";
 
 const stages = [
   0,
@@ -15,7 +15,7 @@ const stages = [
 test("小蛇三阶段在游走、蜷卧及动作切换中尾根、腹部、颈根到头部完整相连", async () => {
   const {
     sample, transition, mask
-  } = await inspect("snake");
+  } = await inspectControl("snake");
 
   function connected(label) {
     const neck = mask("Base_Neck");
@@ -163,7 +163,7 @@ test("游走时头颈贴地前探，鳞片间距稳定，蛇身弯曲随路程�
 test("蛇信碰到风车后收回，叼蛋离地再吞下，食物与风车均不遮眼睛", async () => {
   const {
     sample, mask
-  } = await inspect("snake");
+  } = await inspectControl("snake");
 
   for (const stage of stages) {
     for (const time of [

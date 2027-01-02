@@ -1,4 +1,4 @@
-/** 桌宠专属的视线、抬爪、悬空摆动和表情变化。 */
+/** 桌宠专属的视线、伸手和眨眼反馈。 */
 import type IAvatarProps from "../contracts/IAvatarProps";
 
 /**
@@ -13,7 +13,7 @@ export default function express(input: IAvatarProps, frame: Record<string, numbe
     gaze, gesture, facing, pose
   } = input;
 
-  if (input.reduced) {
+  if (input.reduced || (input.action && input.action !== "idle")) {
     return;
   }
 
@@ -36,67 +36,17 @@ export default function express(input: IAvatarProps, frame: Record<string, numbe
     return;
   }
 
-  const swing = Math.sin(time * 12);
-
   const reach = Math.sin(Math.min(1, time / .95) * Math.PI);
 
-  switch (gesture) {
-    case "carry": {
-      for (const [
-        index,
-        id
-      ] of [
-          "FR",
-          "FL",
-          "HL",
-          "HR",
-          "L",
-          "R"
-        ].entries()) {
-        const wave = index % 2 === 0 ? swing : -swing;
-
-        frame[`ParamStep${id}`] = 13 * wave;
-        frame[`ParamLift${id}`] = 6 + 5 * wave;
-        frame[`ParamTilt${id}`] = 14 * wave;
-      }
-
-      frame.ParamWing = 32 + 23 * swing;
-      frame.ParamAngleZ += 5 * swing;
-      frame.ParamTail = .9 * swing;
-
-      break;
-    }
-    case "reach": {
-      frame.ParamStepFR = 35 * reach;
-      frame.ParamLiftFR = 39 * reach;
-      frame.ParamTiltFR = 38 * reach;
-      frame.ParamWing = 56 * reach;
-      frame.ParamHeadX = (frame.ParamHeadX ?? 0) + 8 * reach;
-      frame.ParamSmile = reach;
-
-      break;
-    }
-    case "tickle": {
-      frame.ParamSmile = 1;
-      frame.ParamMouthOpenY = .55 + .3 * swing;
-      frame.ParamAngleZ += 7 * Math.sin(time * 22);
-      frame.ParamTail = swing;
-      frame.ParamWing = 20 + 18 * swing;
-
-      break;
-    }
-    case "wink": {
-      frame.ParamEyeROpen = 0;
-      frame.ParamEyeLOpen = .68;
-
-      break;
-    }
-    default: {
-      frame.ParamMouthOpenY = Math.sin(Math.min(1, time / 2) * Math.PI);
-      frame.ParamEyeLOpen = .1;
-      frame.ParamEyeROpen = .1;
-
-      break;
-    }
+  if (gesture === "reach") {
+    frame.ParamStepFR = 35 * reach;
+    frame.ParamLiftFR = 39 * reach;
+    frame.ParamTiltFR = 38 * reach;
+    frame.ParamWing = 56 * reach;
+    frame.ParamHeadX = (frame.ParamHeadX ?? 0) + 8 * reach;
+    frame.ParamSmile = reach;
+  } else if (gesture === "wink") {
+    frame.ParamEyeROpen = 0;
+    frame.ParamEyeLOpen = .68;
   }
 }

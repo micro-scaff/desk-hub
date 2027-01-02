@@ -4,6 +4,7 @@ import test from "node:test";
 
 import profiles from "@/modules/pets/model/cat/stages/profiles";
 
+import inspectControl from "./helpers/inspectControl.mjs";
 import inspect from "./helpers/inspectPet.mjs";
 
 for (const [
@@ -59,7 +60,7 @@ test("狗狗舌尖越过碗沿接触食物，吞咽时收回，起跳时能接�
 
   const {
     sample, mask, layers
-  } = await inspect(kind);
+  } = await inspectControl(kind);
 
   assert.ok(layers.get("Bowl").offset < layers.get("Tongue").offset);
 
@@ -107,7 +108,7 @@ for (const kind of [
   test(`${kind} 玩具接触后分离，玩耍和进食时不会遮挡眼睛`, async () => {
     const {
       sample, mask
-    } = await inspect(kind);
+    } = await inspectControl(kind);
 
     const bird = kind === "parrot";
 
@@ -154,7 +155,7 @@ for (const kind of [
   test(`${kind} 跑动时远侧脚在身体后方，吞咽时双爪和食物一起离开嘴边`, async () => {
     const {
       sample, mask, layers
-    } = await inspect(kind);
+    } = await inspectControl(kind);
 
     function height(id) {
       const pixels = mask(id);
@@ -214,7 +215,7 @@ for (const kind of [
 test("狗狗衔飞盘时边缘贴嘴，落地摆头不遮眼，进食抬头能看见嘴边的犬粮", async () => {
   const {
     sample, mask
-  } = await inspect("dog");
+  } = await inspectControl("dog");
 
   for (const stage of [
     0,
@@ -248,7 +249,7 @@ for (const kind of [
   test(`${kind} 食物到嘴后收回，互动道具跟随口鼻或头顶，休息时收拢`, async () => {
     const {
       sample, mask
-    } = await inspect(kind);
+    } = await inspectControl(kind);
 
     for (const stage of [
       0,

@@ -1,3 +1,5 @@
+/** 小蛇盘身、吐信和风车的关节投影。 */
+import lift from "../rig/lift";
 import type IPart from "../rig/IPart";
 import joint from "../rig/joint";
 import eyes from "../eyes";
@@ -111,5 +113,10 @@ export default function parts(p: Record<string, number>): Record<string, IPart> 
     alpha: reach
   };
 
-  return out;
+  return lift(out, p.ParamJump, [
+    "Shadow",
+    "Pinwheel",
+    "Treat",
+    "Stick"
+  ]);
 }

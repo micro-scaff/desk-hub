@@ -1,3 +1,4 @@
+/** 用当前帧纹理坐标和重心插值颜色绘制带透明度的二维网格。 */
 interface IAtlas {
   data: Uint8Array | Uint8ClampedArray;
   width: number;
@@ -75,7 +76,19 @@ function threshold(a: IPoint, b: IPoint): number {
   return b.y < a.y || (b.y === a.y && b.x > a.x) ? 0 : 1;
 }
 
-function triangle(surface: Uint8ClampedArray, atlas: IAtlas, opacity: number, a: IPoint, b: IPoint, c: IPoint, side: number): void {
+/**
+ * 插值三角形像素的颜色和采样位置，反向绕序在光栅化前统一。
+ * @param surface 目标像素缓冲。
+ * @param atlas 已解码纹理。
+ * @param opacity 当前分件的不透明度。
+ * @param a 起点。
+ * @param b 第二个顶点。
+ * @param c 第三个顶点。
+ * @param side 画布边长。
+ * @param tint 各帧复用的颜色缓冲。
+ * @returns {void} 无返回值。
+ */
+function triangle(surface: Uint8ClampedArray, atlas: IAtlas, opacity: number, a: IPoint, b: IPoint, c: IPoint, side: number, tint: Float32Array): void {
   const area = edge(a, b, c.x, c.y);
 
   if (area === 0) {
@@ -83,7 +96,7 @@ function triangle(surface: Uint8ClampedArray, atlas: IAtlas, opacity: number, a:
   }
 
   if (area < 0) {
-    triangle(surface, atlas, opacity, a, c, b, side);
+    triangle(surface, atlas, opacity, a, c, b, side, tint);
 
     return;
   }
@@ -119,7 +132,11 @@ function triangle(surface: Uint8ClampedArray, atlas: IAtlas, opacity: number, a:
 
         const v = (a.v * wa + b.v * wb + c.v * wc) / area;
 
-        blend(surface, 4 * (row * side + col), atlas, u, v, opacity, a.tint);
+        for (let channel = 0; channel < 3; channel++) {
+          tint[channel] = (a.tint[channel] * wa + b.tint[channel] * wb + c.tint[channel] * wc) / area;
+        }
+
+        blend(surface, 4 * (row * side + col), atlas, u, v, opacity, tint);
       }
     }
   }
@@ -143,13 +160,15 @@ export default function raster(mesh: IMesh, atlas: IAtlas): (surface: Uint8Clamp
 
   const points: IPoint[] = [];
 
+  const tint = new Float32Array(3);
+
   for (let i = 0; i < vertices.length; i += 8) {
     points.push({
       x: 0,
       y: 0,
       tint: vertices.subarray(i + 4, i + 7),
-      u: vertices[i + 2] * atlas.width - 0.5,
-      v: vertices[i + 3] * atlas.height - 0.5
+      u: 0,
+      v: 0
     });
   }
 
@@ -160,6 +179,9 @@ export default function raster(mesh: IMesh, atlas: IAtlas): (surface: Uint8Clamp
       i,
       point
     ] of points.entries()) {
+
+      point.u = vertices[i * 8 + 2] * atlas.width - .5;
+      point.v = vertices[i * 8 + 3] * atlas.height - .5;
       point.x = Math.round(vertices[i * 8] * side);
       point.y = Math.round(vertices[i * 8 + 1] * side);
     }
@@ -170,7 +192,7 @@ export default function raster(mesh: IMesh, atlas: IAtlas): (surface: Uint8Clamp
       const alpha = vertices[a * 8 + 7];
 
       if (alpha > 0) {
-        triangle(surface, atlas, alpha, points[a], points[indices[i + 1]], points[indices[i + 2]], side);
+        triangle(surface, atlas, alpha, points[a], points[indices[i + 1]], points[indices[i + 2]], side, tint);
       }
     }
   };

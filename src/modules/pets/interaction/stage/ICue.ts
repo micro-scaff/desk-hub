@@ -8,6 +8,7 @@ import type IAvatarProps from "../../contracts/IAvatarProps";
 /** 单次动作的目标位移以像素表示，旋转以度表示。 */
 interface ICue {
   from?: IPoint;
+  action?: "roll";
   pose?: IAvatarProps["pose"];
   facing?: IAvatarProps["facing"];
   dx?: number;

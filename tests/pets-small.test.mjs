@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import inspect from "./helpers/inspectPet.mjs";
+import inspectControl from "./helpers/inspectControl.mjs";
 
 const stages = [
   0,
@@ -18,7 +18,7 @@ for (const kind of [
   test(`${kind} 咀嚼时两爪捧稳食物，食物碰到嘴且不挡鼻头`, async () => {
     const {
       sample, mask
-    } = await inspect(kind);
+    } = await inspectControl(kind);
 
     for (const stage of stages) {
       for (const time of [
@@ -45,7 +45,7 @@ for (const kind of [
 test("兔子叼住柳草圈，抛出再接回时不遮眼", async () => {
   const {
     sample, mask
-  } = await inspect("rabbit");
+  } = await inspectControl("rabbit");
 
   for (const stage of stages) {
     for (let i = 0; i < 32; i++) {
@@ -64,7 +64,7 @@ test("兔子叼住柳草圈，抛出再接回时不遮眼", async () => {
 test("仓鼠快跑时至少有一只脚掌踏在轮内侧，跑轮旋转且支架静止", async () => {
   const {
     sample, mask
-  } = await inspect("hamster");
+  } = await inspectControl("hamster");
 
   for (const stage of stages) {
     sample(stage, "play", 0);
@@ -93,7 +93,7 @@ test("仓鼠快跑时至少有一只脚掌踏在轮内侧，跑轮旋转且支�
 test("豚鼠往返跳过雏菊，每次腾空时四足从花朵上方通过", async () => {
   const {
     sample, mask
-  } = await inspect("guinea-pig");
+  } = await inspectControl("guinea-pig");
 
   for (const stage of stages) {
     for (const time of [
@@ -125,7 +125,7 @@ test("豚鼠往返跳过雏菊，每次腾空时四足从花朵上方通过", as
 test("龙猫侧身蹭沙会闭眼扬沙，脚掌在盆边以内", async () => {
   const {
     sample, mask, layers
-  } = await inspect("chinchilla");
+  } = await inspectControl("chinchilla");
 
   assert.ok(layers.get("SandBath").offset > layers.get("Paws_FootFL").offset);
 

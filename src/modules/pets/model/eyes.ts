@@ -1,3 +1,4 @@
+/** 将虹膜与高光分别约束在眼睑的可见区间。 */
 import type IPart from "./rig/IPart";
 import joint from "./rig/joint";
 
@@ -53,7 +54,10 @@ export default function eyes(parts: Record<string, IPart>, p: Record<string, num
     };
 
     parts[`Eyes_Iris${side}`] = iris;
-    parts[`Glint${side}`] = iris;
+    parts[`Glint${side}`] = {
+      ...iris,
+      alpha: Math.max(0, Math.min(1, (open - .27) / .39))
+    };
     parts[`Closed${side}`] = {
       columns: 8,
       alpha: 1 - Math.min(1, open * 3),

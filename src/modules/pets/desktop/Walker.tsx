@@ -147,20 +147,21 @@ export default function Walker(props: IWalker): JSX.Element {
     menuRef, point
   } = useHover(anchorRef, controllerRef, Boolean(pet.interaction && !cue), Boolean(notice), mode);
 
+  const {
+    stage, input
+  } = useModel(kind, props.stage, notice ? undefined : cue);
+
   useLayoutEffect(() => {
-    world.sync(kind, pet, Boolean(notice), Boolean(point));
+    world.sync(kind, pet, Boolean(notice), Boolean(point), stage);
   }, [
     kind,
+    stage,
     pet,
     world,
     notice,
     point
   ]);
   const pose = notice && notice !== "idle" ? notice : cue?.pose ?? (cue ? "idle" : motion.pose);
-
-  const {
-    stage, input
-  } = useModel(kind, props.stage, notice ? undefined : cue);
 
   return (
     <div

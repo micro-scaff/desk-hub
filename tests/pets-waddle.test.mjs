@@ -3,7 +3,7 @@ import test from "node:test";
 
 import actor from "@/modules/pets/animation/actor";
 
-import inspect from "./helpers/inspectPet.mjs";
+import inspectControl from "./helpers/inspectControl.mjs";
 
 const stages = [
   0,
@@ -109,7 +109,7 @@ for (const [
   test(meal.description, async () => {
     const {
       sample, mask, layers
-    } = await inspect(kind);
+    } = await inspectControl(kind);
 
     const beak = () => {
       return mask("Nose_Bill", "Nose_Jaw", "Gape");
@@ -172,7 +172,7 @@ for (const [
   test(game.description, async () => {
     const {
       sample, mask
-    } = await inspect(kind);
+    } = await inspectControl(kind);
 
     for (const stage of stages) {
       for (const t of [
@@ -305,7 +305,7 @@ test("企鹅的踏步、腹滑、起身只跟随路线进度，滑行时双脚�
 test("企鹅滑行时胸腹转向地面，头向前探，两脚留在身后", async () => {
   const {
     sample, mask
-  } = await inspect("penguin");
+  } = await inspectControl("penguin");
 
   const top = pixels => {
     return Math.floor(Math.min(...pixels) / 256);

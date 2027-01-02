@@ -4,7 +4,7 @@ import test from "node:test";
 import actor from "@/modules/pets/animation/actor";
 import parts from "@/modules/pets/model/rig/parts";
 
-import inspect from "./helpers/inspectPet.mjs";
+import inspectControl from "./helpers/inspectControl.mjs";
 
 const periods = {
   rabbit: .66,
@@ -29,7 +29,7 @@ for (const [
   test(`${kind} 迈步、洗脸和转身时肩髋与手脚始终有实色连接`, async () => {
     const {
       sample, transition, mask
-    } = await inspect(kind);
+    } = await inspectControl(kind);
 
     function connected(label) {
       const body = mask("Base_Body");

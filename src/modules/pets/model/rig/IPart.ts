@@ -1,7 +1,11 @@
 /**
  * 单层图画的局部坐标投影、透明度和网格密度。刚性部件默认只需两个三角形。
  */
+import type IRollView from "./IRollView";
+
 interface IPart {
+  view?: IRollView;
+  angle?: number;
 
   /**
    * 把部件局部坐标投影到当前姿态下的绘制位置。

@@ -19,6 +19,10 @@ import test from "node:test";
 import dragFeedback from "@/modules/pets/interaction/behavior/dragFeedback";
 import landingSite from "@/modules/pets/interaction/behavior/landingSite";
 import playChase from "@/modules/pets/interaction/behavior/playChase";
+import touchdown from "@/modules/pets/interaction/behavior/touchdown";
+import performCue from "@/modules/pets/interaction/stage/perform";
+import rollPeriod from "@/modules/pets/model/rig/rollPeriod";
+import catalog from "@/modules/pets/species/catalog";
 import {
   socialize
 } from "@/modules/pets/interaction/social";
@@ -624,6 +628,12 @@ function fixture(t) {
 
   const world = {
     scene,
+    players: new Map([
+      [
+        player.kind,
+        player
+      ]
+    ]),
     actors: () => {
       return actors;
     },
@@ -733,10 +743,13 @@ test("快速松手保留翻滚；等待时出现提醒、取消抓取、安静�
   }, false);
   drag.end(true, true);
   t.mock.timers.tick(1160);
-  assert.equal(cues[0].effect, "roll");
+  assert.equal(cues[0].action, "roll");
+  assert.equal(cues[0].effect, undefined);
+  assert.equal(cues[1].at, cues[0].duration);
+  assert.equal(cues[1].pose, "idle");
   assert.equal(events.length, 1);
   world.blocked = true;
-  t.mock.timers.tick(240);
+  t.mock.timers.tick(cues[0].duration);
   world.blocked = false;
   drag.move({
     x: 420,
@@ -887,3 +900,89 @@ for (const mode of [
     assert.equal(fixed.track, undefined);
   });
 }
+
+test("快速落地按当前试放年龄完成一周，左右避让只经模型镜像，中断后交还漫游", t => {
+  const {
+    scene, world, cues
+  } = fixture(t);
+
+  for (const kind of Object.keys(catalog)) {
+    const pet = actor(kind, 420);
+
+    if (kind === "cat") {
+      world.players.set(kind, {
+        stage: 1
+      });
+      assert.equal(touchdown(world, scene, pet, pet, 2), 580);
+      assert.equal(cues.at(-1).effect, "roll");
+      assert.equal(cues.at(-1).action, undefined);
+
+      continue;
+    }
+
+    for (const stage of [
+      0,
+      1,
+      2
+    ]) {
+      world.players.set(kind, {
+        stage
+      });
+      const release = {
+        ...pet,
+        x: stage ? 460 : 380
+      };
+
+      cues.length = 0;
+      const duration = touchdown(world, scene, pet, release, 2);
+
+      assert.equal(duration, Math.round(rollPeriod(kind, stage) * 1000));
+      assert.equal(cues[1].at, duration);
+      assert.equal(cues[1].pose, "idle");
+      const animate = t.mock.fn();
+
+      const hold = t.mock.fn();
+
+      const show = t.mock.fn();
+
+      const member = performCue({
+        show,
+        controller: {
+          hold
+        },
+        element: {
+          firstElementChild: {
+            animate
+          },
+          style: {
+            removeProperty: t.mock.fn()
+          },
+          animate: t.mock.fn(),
+          getBoundingClientRect: t.mock.fn()
+        }
+      }, pet, false);
+
+      member.play(cues[0], duration);
+      const [
+        input
+      ] = show.mock.calls[0].arguments;
+
+      assert.equal(input.action, "roll");
+      assert.equal(input.facing, stage ? "left" : "right");
+      assert.equal(animate.mock.callCount(), 0);
+      member.stop();
+      assert.equal(show.mock.calls.at(-1).arguments.length, 0);
+      assert.equal(hold.mock.calls[0].arguments[0], true);
+      assert.equal(hold.mock.calls.at(-1).arguments[0], false);
+    }
+  }
+
+  const fox = actor("fox", 420);
+
+  touchdown(world, scene, fox, fox, .8);
+  assert.equal(cues.at(-1).effect, "bounce");
+  world.preference.matches = true;
+  touchdown(world, scene, fox, fox, 2);
+  assert.equal(cues.at(-1).action, undefined);
+  assert.equal(cues.at(-1).effect, undefined);
+});

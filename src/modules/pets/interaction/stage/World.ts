@@ -81,18 +81,21 @@ export default class World {
    * @param pet 最新档案。
    * @param notice 是否正在展示通知。
    * @param menu 是否打开了悬停菜单。
+   * @param stage 当前实际绘制的成长阶段，包含临时试放。
    * @returns {void} 无返回值。
    */
-  sync(kind: TPetKind, pet: IPet, notice: boolean, menu: boolean): void {
+  sync(kind: TPetKind, pet: IPet, notice: boolean, menu: boolean, stage: IPlayer["stage"]): void {
     const player = this.players.get(kind);
 
     if (!player) {
       return;
     }
 
-    const changed = pet.roamingMode !== player.pet.roamingMode || pet.desktopScale !== player.pet.desktopScale || pet.interaction !== player.pet.interaction;
+    const changed = pet.roamingMode !== player.pet.roamingMode || pet.desktopScale !== player.pet.desktopScale || pet.interaction !== player.pet.interaction
+      || (kind !== "cat" && player.stage !== undefined && player.stage !== stage && this.scene?.has(kind));
 
     player.pet = pet;
+    player.stage = stage;
     player.notice = notice;
     player.menu = menu;
 

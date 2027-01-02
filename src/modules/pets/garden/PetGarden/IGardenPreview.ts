@@ -20,7 +20,7 @@ interface IDisplay {
 }
 
 /** 预览层只能覆盖本次显示，保存外观和漫游配置仍由庭院处理。 */
-interface IGardenPreview extends Pick<IGarden, "pet" | "stage" | "active"> {
+interface IGardenPreview extends Pick<IGarden, "kind" | "pet" | "stage" | "active"> {
   reacting: boolean;
   children: (display?: IDisplay) => JSX.Element;
 }

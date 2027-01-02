@@ -3,13 +3,10 @@ import type IAvatarProps from "../contracts/IAvatarProps";
 import type {
   TPetKind
 } from "../types";
+import catalog from "../species/catalog";
 import modelArt from "./modelArt";
 
-const resources = import.meta.glob<string>([
-  "./*/{avatar,preview}.png",
-  "!./cat/*"
-], {
-  base: "../../../../.cache/pets",
+const portraits = import.meta.glob<string>("../model/*/assets/*/original/avatar.webp", {
   query: "?url&no-inline",
   import: "default",
   eager: true
@@ -23,5 +20,15 @@ const resources = import.meta.glob<string>([
  * @returns 离线图片地址。
  */
 export default function images(kind: TPetKind, type: "avatar" | "preview", stage: IAvatarProps["stage"] = 0): string {
-  return modelArt[kind]?.[stage].src ?? resources[`./${kind}/${type}.png`];
+  if (type === "avatar") {
+    const age = catalog[kind].atlasStages[stage];
+
+    const url = portraits[`../model/${kind}/assets/${age}/original/avatar.webp`];
+
+    if (url) {
+      return url;
+    }
+  }
+
+  return modelArt[kind][stage].src;
 }

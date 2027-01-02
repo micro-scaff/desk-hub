@@ -12,10 +12,10 @@ import {
   Slider
 } from "@/shared/components";
 
-import type ICatPreview from "./ICatPreview";
+import type IModelPreview from "../../../garden/preview/IModelPreview";
 import styles from "./CatParts.module.css";
 
-type TDebug = NonNullable<ICatPreview["debug"]>;
+type TDebug = NonNullable<IModelPreview["debug"]>;
 
 interface IProps {
   debug: TDebug;

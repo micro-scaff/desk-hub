@@ -6,7 +6,7 @@ import actor from "@/modules/pets/animation/actor";
 import parts from "@/modules/pets/model/rig/parts";
 import catalog from "@/modules/pets/species/catalog";
 
-import inspect from "./helpers/inspectPet.mjs";
+import inspectControl from "./helpers/inspectControl.mjs";
 
 // 沿弯曲后的腿部中心线测量，肩踝直线距离本身会在抬脚时缩短。
 function legLength(part, end) {
@@ -26,11 +26,18 @@ function legLength(part, end) {
 
 // 原画局部坐标中的掌根高度，随骨架变化。
 const ankles = {
-  companion: 63,
-  burrow: 36,
-  forest: 44,
-  small: 44,
-  canopy: 44
+  dog: 63,
+  rabbit: 44,
+  hamster: 44,
+  "guinea-pig": 44,
+  chinchilla: 44,
+  hedgehog: 36,
+  ferret: 44,
+  squirrel: 44,
+  "sugar-glider": 44,
+  fox: 44,
+  "red-panda": 44,
+  capybara: 36
 };
 
 for (const [
@@ -87,7 +94,7 @@ for (const [
           values.push(legLength(pose[`Base_LegFar${id}`] ?? pose[`Base_Leg${id}`], end));
         }
 
-        if (pet.skeleton !== "companion") {
+        if (pet.skeleton !== "dog") {
           return;
         }
 
@@ -122,7 +129,7 @@ for (const [
   kind,
   definition
 ] of Object.entries(catalog)) {
-  if (definition.skeleton !== "companion") {
+  if (definition.skeleton !== "dog") {
     continue;
   }
 
@@ -204,7 +211,7 @@ for (const [
   test(`${kind} 三个成长阶段迈步、伸爪、转身时肩髋与腕踝连续，远侧前掌和前腿一起切换遮挡`, async () => {
     const {
       sample, transition, mask, layers
-    } = await inspect(kind);
+    } = await inspectControl(kind);
 
     assert.ok(layers.get("Paws_FootFR").offset < layers.get("Base_Body").offset);
     assert.ok(layers.get("Paws_FootFrontFR").offset > layers.get("Base_Body").offset);

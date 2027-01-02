@@ -13,17 +13,13 @@ import {
 import t from "@/i18";
 
 import AvatarHost from "../../integration/AvatarHost";
-import CatGarden from "../../model/cat/preview/CatGarden";
+import GardenPreview from "../preview/GardenPreview";
 import useReaction from "../hooks/useReaction";
 import usePetting from "../hooks/usePetting";
 import type IGarden from "./IGarden";
 import type IGardenPreview from "./IGardenPreview";
 import RoamingControls from "./RoamingControls";
 import styles from "./PetGarden.module.css";
-
-const previews: Partial<Record<IGarden["kind"], (props: IGardenPreview) => JSX.Element>> = {
-  cat: CatGarden
-};
 
 /**
  * 轻触宠物会显示爱心，试看年龄与真实成长和照顾反馈分开维护。
@@ -36,8 +32,6 @@ export default function PetGarden(props: IGarden): JSX.Element {
   } = props;
 
   const reaction = useReaction(kind, stageLabel);
-
-  const Preview = previews[kind];
 
   const [
     error,
@@ -125,13 +119,15 @@ export default function PetGarden(props: IGarden): JSX.Element {
     );
   };
 
-  return Preview ? (
-    <Preview
+  return (
+    <GardenPreview
+      key={kind}
+      kind={kind}
       active={active}
       pet={pet}
       stage={stage}
-      reacting={Boolean(reaction)}>
+      reacting={Boolean(reaction || touch)}>
       {render}
-    </Preview>
-  ) : render();
+    </GardenPreview>
+  );
 }

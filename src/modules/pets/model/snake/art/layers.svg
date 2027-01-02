@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<symbol id="Shadow" viewBox="-114 -15 228 30">
+<ellipse rx="112" ry="14" fill="url(#shadow)"/>
+</symbol>
+<symbol id="ChinShadow" viewBox="-50 -11 100 22">
+<ellipse rx="49" ry="10" fill="url(#shadow)"/>
+</symbol>
+<symbol id="GlideOutline" viewBox="-5 -33 181 66">
+<path d="M2 -2 C3 -29 37 -27 80 -27 C131 -27 166 -32 168 -4 C172 25 139 27 87 27 C35 27 0 27 2 -2Z" fill="#523337" stroke="#523337" stroke-width="6.4"/>
+</symbol>
+<symbol id="Base_Tail" viewBox="-6 -26 94 52">
+<path d="M83 -22 Q34 -20 1 -4 Q-6 0 1 5 Q45 22 83 22Z" fill="url(#base)"/>
+</symbol>
+<symbol id="Tip_Cap" viewBox="-6 -26 94 52">
+<path d="M1 -4 Q14 -10 27 -12 Q17 0 27 14 L1 5 Q-5 1 1 -4" fill="url(#tip)"/>
+</symbol>
+<symbol id="TailLight" viewBox="-6 -26 94 52">
+<path d="M83 -22 Q34 -20 1 -4 Q-6 0 1 5 Q45 22 83 22Z" fill="url(#shade)" stroke="#523337" stroke-width="3"/>
+  <path d="M10 -4 L18 -7 M35 -10 Q28 -1 34 10 M44 -11 Q38 0 43 11" fill="none" stroke="#fff9c5" stroke-width="3" opacity=".8"/>
+</symbol>
+<symbol id="Base_Coil" viewBox="-92 -33 184 66">
+<ellipse rx="87" ry="30" stroke="#523337" fill="url(#base)" stroke-width="3"/>
+</symbol>
+<symbol id="CoilLight" viewBox="-92 -33 184 66">
+<ellipse rx="86" ry="29" fill="url(#velvet)"/><path d="M-77 -7 Q-61 -24 -19 -24" stroke="#fff9da" stroke-width="4" opacity=".6" fill="none"/>
+</symbol>
+<symbol id="Base_Neck" viewBox="-36 -5 72 124">
+<path d="M-24 0 Q-21 49 -30 88 Q-36 115 1 114 Q36 115 30 88 Q21 49 24 0Z" fill="url(#base)"/>
+</symbol>
+<symbol id="Chest_Throat" viewBox="-36 -5 72 124">
+<path d="M-17 12 Q-12 46 -19 85 Q-22 111 7 110 Q33 106 24 74 L18 14Z" fill="url(#chest)"/>
+</symbol>
+<symbol id="NeckLight" viewBox="-36 -5 72 124">
+<path d="M-24 0 Q-21 49 -30 88 Q-36 115 1 114 Q36 115 30 88 Q21 49 24 0Z" fill="url(#shade)" stroke="#523337" stroke-width="3.2"/>
+    <path d="M-15 49 Q2 56 20 50 M-17 64 Q0 71 21 64 M-19 80 Q3 86 24 80 M-17 96 Q4 102 23 95" fill="none" stroke="#ae7440" opacity=".54" stroke-width="1.8"/>
+</symbol>
+<symbol id="Base_Body" viewBox="-5 -33 181 66">
+<path d="M2 -2 C3 -29 37 -27 80 -27 C131 -27 166 -32 168 -4 C172 25 139 27 87 27 C35 27 0 27 2 -2Z" fill="url(#base)"/>
+</symbol>
+<symbol id="Belly_Body" viewBox="-5 -33 181 66">
+<path d="M5 6 Q85 25 166 6 Q163 28 86 27 Q18 27 5 6" fill="url(#belly)"/>
+</symbol>
+<symbol id="Paws_Scutes" viewBox="-5 -33 181 66">
+<g fill="url(#paws)"><path transform="translate(20,-6)" d="M-7 0 Q-2 -2 0 -7 Q2 -2 7 0 Q2 2 0 7 Q-2 2 -7 0"/><path transform="translate(41,-6)" d="M-7 0 Q-2 -2 0 -7 Q2 -2 7 0 Q2 2 0 7 Q-2 2 -7 0"/><path transform="translate(62,-6)" d="M-7 0 Q-2 -2 0 -7 Q2 -2 7 0 Q2 2 0 7 Q-2 2 -7 0"/><path transform="translate(83,-6)" d="M-7 0 Q-2 -2 0 -7 Q2 -2 7 0 Q2 2 0 7 Q-2 2 -7 0"/><path transform="translate(104,-6)" d="M-7 0 Q-2 -2 0 -7 Q2 -2 7 0 Q2 2 0 7 Q-2 2 -7 0"/><path transform="translate(125,-6)" d="M-7 0 Q-2 -2 0 -7 Q2 -2 7 0 Q2 2 0 7 Q-2 2 -7 0"/><path transform="translate(146,-6)" d="M-7 0 Q-2 -2 0 -7 Q2 -2 7 0 Q2 2 0 7 Q-2 2 -7 0"/></g>
+</symbol>
+<symbol id="Ink_BackSpots" viewBox="-5 -33 181 66">
+<g fill="url(#ink)"><g transform="translate(31,0)"><circle r="4.6" cy="-14"/><circle cy="4" r="2.8"/></g><g transform="translate(52,0)"><circle r="4.6" cy="-14"/><circle cy="4" r="2.8"/></g><g transform="translate(73,0)"><circle r="4.6" cy="-14"/><circle cy="4" r="2.8"/></g><g transform="translate(94,0)"><circle r="4.6" cy="-14"/><circle cy="4" r="2.8"/></g><g transform="translate(115,0)"><circle r="4.6" cy="-14"/><circle cy="4" r="2.8"/></g><g transform="translate(136,0)"><circle r="4.6" cy="-14"/><circle cy="4" r="2.8"/></g></g>
+</symbol>
+<symbol id="Ink_BackStripes" viewBox="-5 -33 181 66">
+<g fill="url(#ink)"><g transform="translate(31,0)"><path d="M-6 -23 Q-5 -4 6 5 L3 -23Z"/></g><g transform="translate(52,0)"><path d="M-6 -23 Q-5 -4 6 5 L3 -23Z"/></g><g transform="translate(73,0)"><path d="M-6 -23 Q-5 -4 6 5 L3 -23Z"/></g><g transform="translate(94,0)"><path d="M-6 -23 Q-5 -4 6 5 L3 -23Z"/></g><g transform="translate(115,0)"><path d="M-6 -23 Q-5 -4 6 5 L3 -23Z"/></g><g transform="translate(136,0)"><path d="M-6 -23 Q-5 -4 6 5 L3 -23Z"/></g></g>
+</symbol>
+<symbol id="Ink_BackPatch" viewBox="-5 -33 181 66">
+<g fill="url(#ink)"><g transform="translate(31,0)"><ellipse cy="-10" rx="9" ry="12"/></g><g transform="translate(52,0)"><ellipse cy="-10" rx="9" ry="12"/></g><g transform="translate(73,0)"><ellipse cy="-10" rx="9" ry="12"/></g><g transform="translate(94,0)"><ellipse cy="-10" rx="9" ry="12"/></g><g transform="translate(115,0)"><ellipse cy="-10" rx="9" ry="12"/></g><g transform="translate(136,0)"><ellipse cy="-10" rx="9" ry="12"/></g></g>
+</symbol>
+<symbol id="BodyLight" viewBox="-5 -33 181 66">
+<path d="M2 -2 C3 -29 37 -27 80 -27 C131 -27 166 -32 168 -4 C172 25 139 27 87 27 C35 27 0 27 2 -2Z" fill="url(#shade)"/>
+    <path d="M10 -9 Q23 -23 43 -21 M53 -21 h9 M128 -20 Q150 -21 159 -10" stroke="#fffed9" stroke-width="4" fill="none" opacity=".69"/>
+    <path d="M29 12 l3 9 M46 14 l3 10 M64 15 l2 9 M84 16 v9 M104 15 l-2 9 M123 15 l-3 9 M141 12 l-4 10" stroke="#aa713d" fill="none" opacity=".55" stroke-width="1.6"/><path d="M2 -2 C3 -29 37 -27 80 -27 C131 -27 166 -32 168 -4 C172 25 139 27 87 27 C35 27 0 27 2 -2Z" fill="none" stroke="#523337" stroke-width="3.3"/>
+</symbol>
+<symbol id="GlideLight" viewBox="-5 -33 181 66">
+<path d="M2 -2 C3 -29 37 -27 80 -27 C131 -27 166 -32 168 -4 C172 25 139 27 87 27 C35 27 0 27 2 -2Z" fill="url(#shade)"/>
+    <path d="M10 -9 Q23 -23 43 -21 M53 -21 h9 M128 -20 Q150 -21 159 -10" stroke="#fffed9" stroke-width="4" fill="none" opacity=".69"/>
+    <path d="M29 12 l3 9 M46 14 l3 10 M64 15 l2 9 M84 16 v9 M104 15 l-2 9 M123 15 l-3 9 M141 12 l-4 10" stroke="#aa713d" fill="none" opacity=".55" stroke-width="1.6"/>
+</symbol>
+<symbol id="Base_Head" viewBox="-81 -68 162 128">
+<path d="M0 -61 C41 -61 67 -39 72 -8 C86 38 42 55 0 55 C-42 55 -86 38 -72 -8 C-67 -39 -41 -61 0 -61Z" fill="url(#base)"/>
+</symbol>
+<symbol id="Belly_Chin" viewBox="-81 -68 162 128">
+<path d="M-73 16 Q-62 25 -41 23 Q-27 23 -16 17 Q0 10 16 17 Q38 31 73 16 C64 67 -64 67 -73 16" fill="url(#belly)"/>
+</symbol>
+<symbol id="Ink_Spots" viewBox="-81 -68 162 128">
+<g fill="url(#ink)">
+    <ellipse cy="-35" rx="9" ry="8"/><circle cx="-18" cy="-40" r="5"/><circle cx="18" cy="-40" r="5"/>
+    <circle cx="53" cy="-16" r="5"/><circle cx="-53" cy="-16" r="5"/></g>
+</symbol>
+<symbol id="Ink_Stripes" viewBox="-81 -68 162 128">
+<path d="M-10 -54 Q0 -8 10 -54 Q0 -59 -10 -54 M-34 -46 Q-20 -14 -18 -51Z M34 -46 Q20 -14 18 -51Z" fill="url(#ink)"/>
+</symbol>
+<symbol id="Ink_Patch" viewBox="-81 -68 162 128">
+<path d="M-47 -38 Q-13 -69 25 -49 Q57 -37 52 -20 Q26 -29 12 -22 Q-13 -12 -26 -25Z" fill="url(#ink)"/>
+</symbol>
+<symbol id="HeadLight" viewBox="-81 -68 162 128">
+<path d="M0 -61 C41 -61 67 -39 72 -8 C86 38 42 55 0 55 C-42 55 -86 38 -72 -8 C-67 -39 -41 -61 0 -61Z" fill="url(#shade)" stroke="#523337" stroke-width="3.4"/>
+    <path d="M-46 -32 Q-31 -49 -11 -47 M-8 42 Q17 46 34 38" fill="none" stroke="#fffde7" opacity=".66" stroke-width="3.3"/>
+</symbol>
+<symbol id="Brows" viewBox="-53 -28 106 15">
+<path d="M-48 -19 l10 -4 M48 -19 l-10 -4" fill="none" stroke="#55393a" opacity=".65" stroke-width="3.2"/>
+</symbol>
+<symbol id="Sheen" viewBox="-81 -68 162 128">
+<path d="M-59 -25 Q-42 -53 -8 -55 Q-18 -53 -35 -42 Q-49 -34 -59 -25 M41 -43 Q59 -32 64 -13 Q51 -35 41 -43" fill="#ffffe7" opacity=".82"/>
+    <ellipse cx="-52" cy="-35" rx="8" ry="3" transform="rotate(-44 -52 -35)" fill="white"/><circle cx="-61" cy="-24" r="2.4" fill="#fff"/>
+</symbol>
+<symbol id="Cheeks" viewBox="-81 -68 162 128">
+<g transform="scale(-1,1)"><ellipse cx="50" cy="20" rx="21" ry="11" fill="url(#blush)"/><path d="M44 19 l-2 4 M50 18 l-2 4 M56 18 l-2 4" fill="none" stroke="#dc775f" stroke-width="1.7"/></g><g transform="scale(1,1)"><ellipse cx="50" cy="20" rx="21" ry="11" fill="url(#blush)"/><path d="M44 19 l-2 4 M50 18 l-2 4 M56 18 l-2 4" fill="none" stroke="#dc775f" stroke-width="1.7"/></g>
+</symbol>
+<symbol id="LidsL" viewBox="-22 -24 44 48">
+<ellipse ry="20.8" rx="18.7" cy=".5" fill="#fff7d3" opacity=".7"/>
+    <ellipse ry="17.3" rx="15.4" stroke="#422430" stroke-width="3.2" fill="#fffbed"/>
+    <path d="M-16 -3 C-13 -24 13 -24 16 -3" fill="none" stroke="#38212f" stroke-width="2.8"/>
+</symbol>
+<symbol id="Eyes_IrisL" viewBox="-22 -24 44 48">
+<ellipse rx="13.7" ry="16" fill="url(#eyes)"/>
+</symbol>
+<symbol id="GlintL" viewBox="-22 -24 44 48">
+<ellipse rx="13.7" ry="16" fill="url(#pupil)"/>
+    <path d="M-12 5 Q-1 15 12 5 Q0 25 -12 5" fill="#ffe293" opacity=".51"/>
+    <ellipse rx="9.5" ry="11.1" cy="-2" fill="#231b2a"/>
+    <ellipse rx="12.7" ry="8.6" cy="-6.8" fill="url(#gloss)" opacity=".86"/>
+    <ellipse cx="-5" cy="-7" rx="4.7" ry="5" fill="#fff"/>
+    <circle cx="6.6" cy="5.7" r="2.3" fill="#fffce6"/>
+    <circle cx="-3.6" cy="11" r="1.4" fill="#fff8cd"/><circle cx=".8" cy="12" r=".93" fill="#fff8cd"/>
+    <path d="M-8 11 Q0 18 8 11 Q0 20 -8 11" fill="#fffcdc" opacity=".7"/>
+</symbol>
+<symbol id="ClosedL" viewBox="-22 -24 44 48">
+<path d="M-14 5 Q0 -8 14 5" stroke="#4e2c32" stroke-width="3.9" fill="none"/>
+</symbol>
+<symbol id="LidsR" viewBox="-22 -24 44 48">
+<ellipse ry="20.8" rx="18.7" cy=".5" fill="#fff7d3" opacity=".7"/>
+    <ellipse ry="17.3" rx="15.4" stroke="#422430" stroke-width="3.2" fill="#fffbed"/>
+    <path d="M-16 -3 C-13 -24 13 -24 16 -3" fill="none" stroke="#38212f" stroke-width="2.8"/>
+</symbol>
+<symbol id="Eyes_IrisR" viewBox="-22 -24 44 48">
+<ellipse rx="13.7" ry="16" fill="url(#eyes)"/>
+</symbol>
+<symbol id="GlintR" viewBox="-22 -24 44 48">
+<ellipse rx="13.7" ry="16" fill="url(#pupil)"/>
+    <path d="M-12 5 Q-1 15 12 5 Q0 25 -12 5" fill="#ffe293" opacity=".51"/>
+    <ellipse rx="9.5" ry="11.1" cy="-2" fill="#231b2a"/>
+    <ellipse rx="12.7" ry="8.6" cy="-6.8" fill="url(#gloss)" opacity=".86"/>
+    <ellipse cx="-5" cy="-7" rx="4.7" ry="5" fill="#fff"/>
+    <circle cx="6.6" cy="5.7" r="2.3" fill="#fffce6"/>
+    <circle cx="-3.6" cy="11" r="1.4" fill="#fff8cd"/><circle cx=".8" cy="12" r=".93" fill="#fff8cd"/>
+    <path d="M-8 11 Q0 18 8 11 Q0 20 -8 11" fill="#fffcdc" opacity=".7"/>
+</symbol>
+<symbol id="ClosedR" viewBox="-22 -24 44 48">
+<path d="M-14 5 Q0 -8 14 5" stroke="#4e2c32" stroke-width="3.9" fill="none"/>
+</symbol>
+<symbol id="Snout" viewBox="-25 -16 50 29">
+<path d="M-6 -7 l1 3 M6 -7 l-1 3 M-17 5 Q0 16 17 5" stroke="#523337" fill="none" stroke-width="3.2"/>
+</symbol>
+<symbol id="Mouth" viewBox="-19 0 38 28">
+<path d="M-15 7 Q0 9 15 7 C10 31 -10 31 -15 7Z" fill="#863749" stroke="#523337" stroke-width="2.6"/>
+    <path d="M-8 17 Q0 12 8 17 Q0 26 -8 17" fill="#ff9b81"/>
+</symbol>
+<symbol id="Nose_Tongue" viewBox="-14 -4 28 41">
+<path d="M-4 2 Q0 -1 4 2 L3 20 L10 32 L0 25 L-10 32 L-3 20Z" fill="url(#nose)" stroke="#913d4e" stroke-width="1.8"/>
+    <path d="M-1 4 V17" stroke="#ffd9cd" stroke-width="1.6"/>
+</symbol>
+<symbol id="Treat" viewBox="-19 -23 38 46">
+<path d="M0 -20 C14 -20 27 19 0 19 C-27 19 -14 -20 0 -20Z" fill="#fff5d9" stroke="#694031" stroke-width="2.8"/>
+    <path d="M-14 4 Q-4 22 14 4 Q13 18 0 18 Q-13 18 -14 4" fill="#e7ba80"/>
+    <g fill="#946244"><circle cx="-8" cy="2" r="3"/><circle cx="5" cy="-8" r="3.6"/><circle cx="4" cy="9" r="2.4"/><circle cx="10" cy="-1" r="1.6"/><circle cx="-3" cy="-12" r="1.7"/></g>
+</symbol>
+<symbol id="Stick" viewBox="-8 -5 16 96">
+<rect x="-3" width="6" height="88" rx="3" stroke="#774529" stroke-width="2.4" fill="#f8c574"/>
+</symbol>
+<symbol id="Pinwheel" viewBox="-37 -37 74 74">
+<g transform="rotate(0)"><path d="M0 0 Q-8 -22 20 -27 L16 -9 Q16 4 0 0" fill="#ff7954" stroke="#703640" stroke-width="2.2"/><path d="M1 -4 Q3 -14 17 -24 L13 -10 Q10 -16 1 -4" fill="#fff" opacity=".59"/></g><g transform="rotate(90)"><path d="M0 0 Q-8 -22 20 -27 L16 -9 Q16 4 0 0" fill="#58cecd" stroke="#703640" stroke-width="2.2"/><path d="M1 -4 Q3 -14 17 -24 L13 -10 Q10 -16 1 -4" fill="#fff" opacity=".59"/></g><g transform="rotate(180)"><path d="M0 0 Q-8 -22 20 -27 L16 -9 Q16 4 0 0" fill="#ffcb45" stroke="#703640" stroke-width="2.2"/><path d="M1 -4 Q3 -14 17 -24 L13 -10 Q10 -16 1 -4" fill="#fff" opacity=".59"/></g><g transform="rotate(270)"><path d="M0 0 Q-8 -22 20 -27 L16 -9 Q16 4 0 0" fill="#f18ab6" stroke="#703640" stroke-width="2.2"/><path d="M1 -4 Q3 -14 17 -24 L13 -10 Q10 -16 1 -4" fill="#fff" opacity=".59"/></g><circle r="6.4" fill="#fff9b7" stroke="#673433" stroke-width="2.5"/><circle r="2.3" fill="#ef8261"/>
+</symbol>
+</svg>

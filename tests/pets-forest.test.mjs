@@ -3,7 +3,7 @@ import test from "node:test";
 
 import actor from "@/modules/pets/animation/actor";
 
-import inspect from "./helpers/inspectPet.mjs";
+import inspectControl from "./helpers/inspectControl.mjs";
 
 const stages = [
   0,
@@ -30,7 +30,7 @@ for (const kind of [
   test(`${kind} 进食时口鼻与食物位置正确，吞咽时分离`, async () => {
     const {
       sample, mask
-    } = await inspect(kind);
+    } = await inspectControl(kind);
 
     for (const stage of stages) {
       for (const time of [
@@ -72,7 +72,7 @@ for (const kind of [
   test(`${kind} 玩具接触前掌，玩耍和侧睡时不遮眼`, async () => {
     const {
       sample, mask
-    } = await inspect(kind);
+    } = await inspectControl(kind);
 
     for (const stage of stages) {
       for (const time of [
@@ -119,7 +119,7 @@ for (const kind of [
 test("雪貂钻行时背部拱起，头部下探，舒展时还原", async () => {
   const {
     sample, mask
-  } = await inspect("ferret");
+  } = await inspectControl("ferret");
 
   for (const stage of stages) {
     sample(stage, "run", 0);
@@ -136,7 +136,7 @@ test("雪貂钻行时背部拱起，头部下探，舒展时还原", async () =>
 test("狐狸扑叶时后掌离地，睡觉时用尾尖盖住吻部", async () => {
   const {
     sample, mask, layers
-  } = await inspect("fox");
+  } = await inspectControl("fox");
 
   for (const stage of stages) {
     sample(stage, "play", 0);
@@ -153,7 +153,7 @@ test("狐狸扑叶时后掌离地，睡觉时用尾尖盖住吻部", async () =>
 test("小熊猫待机举爪露出肉垫，睡觉时两爪搭在环尾上方", async () => {
   const {
     sample, mask, layers
-  } = await inspect("red-panda");
+  } = await inspectControl("red-panda");
 
   for (const stage of stages) {
     sample(stage, "idle", 0);
@@ -176,7 +176,7 @@ test("小熊猫待机举爪露出肉垫，睡觉时两爪搭在环尾上方", as
 test("雪貂双掌抓住袋沿，探出头后再藏回纸袋", async () => {
   const {
     sample, mask, layers
-  } = await inspect("ferret");
+  } = await inspectControl("ferret");
 
   assert.ok(layers.get("Bag").offset > layers.get("Nose_Button").offset);
 
@@ -191,7 +191,7 @@ test("雪貂双掌抓住袋沿，探出头后再藏回纸袋", async () => {
 test("狐狸连舔三次红果，果子始终放在前掌之间", async () => {
   const {
     sample, mask
-  } = await inspect("fox");
+  } = await inspectControl("fox");
 
   for (const stage of stages) {
     for (const time of [
@@ -211,7 +211,7 @@ test("狐狸连舔三次红果，果子始终放在前掌之间", async () => {
 test("小熊猫举高布偶时抱紧双爪，随后再放回腿上", async () => {
   const {
     sample, mask
-  } = await inspect("red-panda");
+  } = await inspectControl("red-panda");
 
   for (const stage of stages) {
     sample(stage, "play", 0);

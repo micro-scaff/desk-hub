@@ -73,9 +73,10 @@ Object.assign(window, {
  * @param pose 两个宿主共用的动作。
  * @param facing 宠物朝向。
  * @param draft 是否使用统一的外观草稿测试染色。
+ * @param action 专项试播行走或翻滚。
  * @returns {void} 无返回值。
  */
-function render(pose: IAvatarProps["pose"] = "idle", facing: IAvatarProps["facing"] = "right", draft = false): void {
+function render(pose: IAvatarProps["pose"] = "idle", facing: IAvatarProps["facing"] = "right", draft = false, action?: "walk" | "roll"): void {
   root.render(kinds.map((kind, index) => {
     const selection: IAvatarSelection | undefined = draft ? {
       active: "procedural2d",
@@ -99,11 +100,12 @@ function render(pose: IAvatarProps["pose"] = "idle", facing: IAvatarProps["facin
       id: kind
     }, createElement(AvatarHost, {
       kind,
+      action,
       pose,
       facing,
       selection,
       scene: index === 0 ? "garden" : "desktop",
-      stage: draft ? 2 : (pose === "run" ? 1 : 0),
+      stage: draft || action === "roll" ? 2 : (pose === "run" || action === "walk" ? 1 : 0),
       gait: pose === "run" && index === 1 ? gait : undefined,
       preview: true,
       onReady: () => {

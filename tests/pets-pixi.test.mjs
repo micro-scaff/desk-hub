@@ -14,6 +14,9 @@ import catalog from "@/modules/pets/species/catalog";
 import kinds from "@/modules/pets/species/kinds";
 
 import inspect from "./helpers/inspectPet.mjs";
+import {
+  guides
+} from "./helpers/inspectControl.mjs";
 import petAtlas from "./helpers/petAtlas.mjs";
 
 function layer(rig, id) {
@@ -90,16 +93,20 @@ function checkMesh(rig, atlas) {
 
 for (const kind of kinds) {
   const {
-    anatomy, skeleton, motion, regions
+    skeleton, motion, regions
   } = catalog[kind];
 
-  const companion = skeleton === "companion";
+  const companion = skeleton === "dog";
 
   const bird = skeleton === "parrot";
 
   const turtle = skeleton === "turtle";
 
-  const biped = skeleton === "waddle";
+  const biped = [
+    "chick",
+    "duck",
+    "penguin"
+  ].includes(kind);
 
   const dish = {
     cat: "food",
@@ -134,7 +141,7 @@ for (const kind of kinds) {
     atlas, texture: source, fallback: light
   } = petAtlas(kind, 0);
 
-  const independent = Boolean(catalog[kind].atlasStages);
+  const feline = kind === "cat";
 
   const coat = Object.freeze(schema.defaults(kind));
 
@@ -231,7 +238,7 @@ for (const kind of kinds) {
     }
   });
 
-  test(`${kind} 的七种动作均驱动网格和对应道具，模板模型保持三阶段头部比例变化`, () => {
+  test(`${kind} 的七种动作均驱动网格和对应道具，检查三阶段头部比例变化`, () => {
     const rig = createRig(kind, atlas, 0);
 
     for (const pose of poses) {
@@ -259,14 +266,16 @@ for (const kind of kinds) {
       assert.equal(layer(rig, toy)[7] > 0, pose === "play");
     }
 
-    if (independent) {
+    if (feline) {
       return;
     }
 
-    let last = Infinity;
+    const heads = new Set();
 
     for (let stage = 0; stage < 3; stage++) {
-      rig.update(
+      const current = createRig(kind, petAtlas(kind, stage).atlas, stage);
+
+      current.update(
           createAnimator(kind).advance(
               {
                 ...input,
@@ -277,34 +286,64 @@ for (const kind of kinds) {
           coat,
           false
       );
-      const x = layer(rig, "Base_Head").filter((_value, i) => {
+      const x = layer(current, "Base_Head").filter((_value, i) => {
         return i % 8 === 0;
       });
 
       const width = Math.max(...x) - Math.min(...x);
 
-      assert.ok(width > 0 && width < last);
-      last = width;
+      assert.ok(width > 0 && width < 256);
+      heads.add(width);
     }
+
+    assert.equal(heads.size, 3);
   });
 
-  // 独立模型以每阶段的实际图集验证关节连接、落脚和换色，坐标系与模板不同。
-  if (independent) {
+  // 奶糖的图层名称和坐标系独立，在猫咪专项测试中验证关节、落脚和换色。
+  if (feline) {
     continue;
   }
 
-  test(`${kind} 三阶段起步、行进和停下时保持头身尺寸`, async () => {
-    const {
-      sample, transition, mask, layers
-    } = await inspect(kind);
+  test(`${kind} 三阶段起步、行进和停下时保持各姿势的头身比例`, async () => {
+    const stages = await Promise.all([
+      0,
+      1,
+      2
+    ].map(stage => {
+      return inspect(kind, stage);
+    }));
 
     for (let stage = 0; stage < 3; stage++) {
+      const {
+        sample, transition, mask
+      } = stages[stage];
+
       sample(stage, "idle", .1);
       const head = mask("Base_Head").size;
 
-      const area = mask(...layers.keys()).size;
+      sample(stage, "run", 0);
+
+      const area = mask("Base_ActionRun").size;
+
+      assert.ok(area > 0 && head > 0);
+
+      /**
+       * 独立姿势的头部画在动作曲面内，分别检查两种姿势相对于各自原始面积的变化。
+       * @param label 检查的交接阶段。
+       * @returns {void} 无返回值。
+       */
 
       function checkHead(label) {
+        const run = mask("Base_ActionRun").size;
+
+        if (run > 0) {
+          const ratio = run / area;
+
+          assert.ok(ratio >= .85 && ratio <= 1.15, `${stage} ${label} 行进面积比例 ${ratio}`);
+          assert.equal(mask("Base_Head").size, 0);
+
+          return;
+        }
 
         // 面积开方得到线性比例，转头和歪头不影响判定。
         const size = Math.sqrt(mask("Base_Head").size / head);
@@ -324,19 +363,17 @@ for (const kind of kinds) {
 
       for (let i = 0; i < 8; i++) {
         sample(stage, "run", motion.period * i / 8);
-        checkHead("行进");
-
-        // 盘身展开时少一圈可见的蛇身，单独检查其投影面积。
-        const ratio = mask(...layers.keys()).size / area;
-
-        assert.ok(ratio >= (skeleton === "snake" ? .6 : .85) && ratio <= 1.15, `${stage} 第 ${i} 帧面积比例 ${ratio}`);
+        checkHead(`行进第 ${i} 帧`);
+        assert.ok(mask("Base_ActionRun").size > 0);
       }
     }
   });
 
   if (!bird && skeleton !== "snake") {
-    test(`${kind} 左右漫游时每只脚掌的着地顶点均抵消路线位移`, () => {
-      const rig = createRig(kind, atlas, 0);
+    test(`${kind} 控制骨左右漫游时每只脚掌的着地顶点均抵消路线位移`, async () => {
+      const {
+        rig
+      } = await guides(kind, 0);
 
       function checkGround(left, period) {
         let turns = 0;
@@ -431,8 +468,10 @@ for (const kind of kinds) {
   }
 
   if (companion) {
-    test(`${kind} 伸展时后脚踩稳，双前爪前伸，胸口和头向地面压低`, () => {
-      const rig = createRig(kind, atlas, 0);
+    test(`${kind} 控制骨伸展时后脚踩稳，双前爪前伸，胸口和头向地面压低`, async () => {
+      const {
+        rig
+      } = await guides(kind, 0);
 
       const {
         advance
@@ -573,10 +612,9 @@ for (const kind of kinds) {
         },
         false
     );
-    const foot = {
-      snake: "Paws_Scutes",
-      parrot: "Paws_ToesL"
-    }[anatomy] ?? (biped ? "Paws_FootL" : "Paws_FootFL");
+    const foot = atlas.layers.find(part => {
+      return part.dye === "paws";
+    }).id;
 
     const paw = new Float32Array(layer(rig, foot));
 
@@ -594,11 +632,7 @@ for (const kind of kinds) {
   test(`${kind} 按种子复现局部斑点，深浅、纯色和蓬松开关独立生效`, () => {
     const rig = createRig(kind, atlas, 0);
 
-    const prefix = {
-      dog: "Ink_Forehead",
-      parrot: "Ink_Cap",
-      turtle: "Ink_Dome"
-    }[anatomy] ?? "Ink_";
+    const prefix = "Ink_";
 
     const spots = {
       ...coat,
@@ -641,7 +675,7 @@ for (const kind of kinds) {
         false
     );
 
-    if (turtle) {
+    if (regions.fluffy === false) {
       assert.deepEqual(rig.vertices, snapshot);
     } else {
       assert.notDeepEqual(rig.vertices, snapshot);

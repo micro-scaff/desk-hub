@@ -2,8 +2,7 @@
  * 桌面真实松手后落地，曲线模仿优先于主动找邻近伙伴。
  */
 import {
-  Sparkles,
-  Stars
+  Sparkles
 } from "lucide-react";
 
 import {
@@ -20,6 +19,7 @@ import type IActor from "../stage/IActor";
 import type Scene from "../stage/Scene";
 import type World from "../stage/World";
 import landingSite from "./landingSite";
+import touchdown from "./touchdown";
 import trace from "./trace";
 
 /**
@@ -130,28 +130,12 @@ export default function land(world: World, release: IActor, samples: IPoint[], v
   });
   const scene = world.begin();
 
-  const fast = velocity > 1.15;
-
-  scene.act(actor, 0, 580, {
-    from: release,
-    pose: fast ? "rest" : "idle",
-    effect: fast ? "roll" : (velocity > .55 ? "bounce" : "squash")
-  });
-
-  if (fast) {
-    scene.prop(Stars, 360, 830, {
-      x,
-      y: y - size * .3
-    }, {
-      x,
-      y: Math.max(14, y - size * .57)
-    }, "#d59d28", 26);
-  }
+  const duration = touchdown(world, scene, actor, release, velocity);
 
   const curve = trace(samples, size);
 
   if (curve.length === 0) {
-    greet(world, scene, actor, fast ? 1210 : 980);
+    greet(world, scene, actor, duration + (velocity > 1.15 ? 630 : 400));
 
     return;
   }
@@ -160,11 +144,11 @@ export default function land(world: World, release: IActor, samples: IPoint[], v
     return;
   }
 
-  scene.act(actor, 590, 650, {
+  scene.act(actor, duration + 10, 650, {
     tilt: 12,
     effect: "peek"
   });
-  scene.prop(Sparkles, 630, 580, actor, {
+  scene.prop(Sparkles, duration + 50, 580, actor, {
     x,
     y: y - size * .4
   }, "#db9624", 20);
@@ -180,7 +164,7 @@ export default function land(world: World, release: IActor, samples: IPoint[], v
   ];
 
   for (const guest of members) {
-    const delay = guest === actor ? 1250 : 1780;
+    const delay = duration + (guest === actor ? 670 : 1200);
 
     for (const [
       i,

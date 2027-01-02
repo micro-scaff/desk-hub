@@ -1,7 +1,7 @@
 /** 约束每种骨架可绑定的造型与动作。 */
 import type TSkeleton from "./TSkeleton";
 
-interface ITemplates {
+interface IAnatomy {
   cat: "cat";
   companion: "dog";
   small: "rabbit" | "hamster" | "guinea-pig" | "chinchilla";
@@ -15,9 +15,9 @@ interface ITemplates {
 }
 
 /**
- * 取骨架支持的造型或动作模板，模板可被多个宠物 ID 引用。
+ * 限制几何函数可处理的身体结构，各模型自身只能引用本物种。
  * @typeParam S 骨架名称，省略时包含所有骨架。
  */
-type TKind<S extends TSkeleton = TSkeleton> = ITemplates[S];
+type TKind<S extends TSkeleton | keyof IAnatomy = TSkeleton> = S extends keyof IAnatomy ? IAnatomy[S] : S;
 
 export type { TKind as default };

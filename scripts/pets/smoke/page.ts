@@ -16,7 +16,11 @@ const {
   sleep, waitFor, hostState, both, context
 } = checks;
 
-const durations: Partial<Record<IAvatarProps["pose"], number>> = {
+type TSample = NonNullable<Parameters<TExercise>[1]>;
+
+const durations: Partial<Record<TSample, number>> = {
+  walk: 680,
+  roll: 1120,
   play: 435,
   rest: 3550,
   feed: 800
@@ -28,7 +32,7 @@ const durations: Partial<Record<IAvatarProps["pose"], number>> = {
  * @param facing 角色朝向。
  * @returns 双宠已在当前画布绘制并完成采样时结束。
  */
-async function sample(pose: IAvatarProps["pose"], facing: NonNullable<IAvatarProps["facing"]>): Promise<void> {
+async function sample(pose: TSample, facing: NonNullable<IAvatarProps["facing"]>): Promise<void> {
   const before = kinds.map(kind => {
     const record = probe.read(kind);
 
@@ -41,7 +45,13 @@ async function sample(pose: IAvatarProps["pose"], facing: NonNullable<IAvatarPro
   const start = performance.now();
 
   gait.reads = 0;
-  render(pose, facing);
+
+  if (pose === "walk" || pose === "roll") {
+    render("idle", facing, false, pose);
+  } else {
+    render(pose, facing);
+  }
+
   await waitFor(() => {
     return both(true) && kinds.every((kind, i) => {
       const record = probe.read(kind);

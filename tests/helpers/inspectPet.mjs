@@ -14,14 +14,15 @@ import petAtlas from "./petAtlas.mjs";
  * 从实际打包纹理单独投影图层，以透明度判断接触，避免空白边框也算作命中。
  * @param kind 要检查的物种。
  * @param age 需要装配的图集阶段，模板骨架忽略该字段。
+ * @param source 可选的控制器测试夹具。默认通过真实分龄图集装配。
  * @returns 控制姿态、图层取样和查询绘制次序的方法。
  */
-export default async function inspect(kind, age = 1) {
+export default async function inspect(kind, age = 1, source = petAtlas(kind, age)) {
   const {
     atlas: manifest, texture
-  } = petAtlas(kind, age);
+  } = source;
 
-  const rig = createRig(kind, manifest, age);
+  const rig = source.rig ?? createRig(kind, manifest, age);
 
   const coat = schema.defaults(kind);
 

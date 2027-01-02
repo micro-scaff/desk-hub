@@ -1,0 +1,37 @@
+/** 以中立关节为起点，缺少的参数不从旧姿态继承。 */
+const neutral = {
+  ParamAngleX: 0,
+  ParamAngleY: 0,
+  ParamAngleZ: 0,
+  ParamBlush: 0,
+  ParamBob: 0,
+  ParamBreath: 0,
+  ParamEarL: 0,
+  ParamEarR: 0,
+  ParamEyeBallX: 0,
+  ParamEyeBallY: 0,
+  ParamEyeLOpen: 1,
+  ParamEyeROpen: 1,
+  ParamGrow: 0,
+  ParamHeadScale: 1,
+  ParamHeadX: 0,
+  ParamHeadY: 0,
+  ParamJump: 0,
+  ParamPitch: 0,
+  ParamReach: 0,
+  ParamRest: 0,
+  ParamRoll: 0,
+  ParamRun: 0,
+  ParamSmile: 0,
+  ParamSpring: 0,
+  ParamStretch: 0,
+  ParamTail: 0,
+  ParamTailLag: 0,
+  ParamTailTip: 0,
+  ParamBallX: 0,
+  ParamBallY: 0,
+  ParamFeed: 0,
+  ParamPlay: 0
+};
+
+export default neutral;

@@ -22,6 +22,9 @@ function events() {
  */
 const app = events();
 
+/** 通过内存事件验证隔离桥的消息传递和解除订阅。 */
+const ipcRenderer = events();
+
 /**
  * 记录桌面宠物窗口的 macOS 面板配置请求。
  */
@@ -167,6 +170,7 @@ export {
   powerMonitor,
   screen,
   ipcMain,
+  ipcRenderer,
   data,
   readData,
   writeData,

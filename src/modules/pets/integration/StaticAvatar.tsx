@@ -35,7 +35,7 @@ interface IThumbnail {
 const cache = new Map<string, IThumbnail>();
 
 /**
- * 独立原画按阶段和已保存配色生成缩略图，通用图集的默认外观使用随包预览。
+ * 只有实绘原画和自定义外观需要渲染离线缩略图。
  * @param props 物种、外观和缩略图渲染函数。
  * @returns 不创建动画会话的图鉴预览。
  */
@@ -50,9 +50,9 @@ export default function StaticAvatar(props: IProps): JSX.Element {
 
   const parameters = config?.parameters;
 
-  const art = modelArt[kind]?.[stage];
+  const art = modelArt[kind][stage];
 
-  const key = JSON.stringify(parameters) ?? (art ? "default" : undefined);
+  const key = JSON.stringify(parameters) ?? (kind === "cat" ? "default" : undefined);
 
   const slot = `${kind}/${stage}/${image}`;
 
@@ -75,7 +75,9 @@ export default function StaticAvatar(props: IProps): JSX.Element {
         return;
       }
 
-      const portrait = art?.portrait ?? catalog[kind].portrait;
+      const {
+        portrait
+      } = art;
 
       const url = await render(source, {
         kind,

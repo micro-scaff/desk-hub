@@ -1,3 +1,4 @@
+/** 鹦鹉头部、冠羽和喙边种子的局部投影。 */
 import type IPart from "../rig/IPart";
 import joint from "../rig/joint";
 import eyes from "../eyes";
@@ -90,6 +91,6 @@ export default function face(out: Record<string, IPart>, p: Record<string, numbe
 
   out.Grain = {
     point: joint(bill, 4 + 3 * bite, 18 + 11 * bite, -38 + 56 * bite, 0.55 + 0.55 * bite),
-    alpha: Math.min(1, 2 * bite)
+    alpha: p.ParamFeed * Math.min(1, 2 * bite)
   };
 }

@@ -13,6 +13,7 @@ import type {
 } from "./types";
 import type IAvatarSelection from "./contracts/IAvatarSelection";
 import preview from "./model/cat/main/preload";
+import stages from "./stagePreview";
 import subscribe from "./subscribe";
 import reminders from "./reminders/preload";
 import interaction from "./interaction/memory/preload";
@@ -41,7 +42,8 @@ export const pets = {
       return ipcRenderer.invoke("pets:avatar", kind, selection);
     },
 
-    ...preview
+    ...preview,
+    ...stages
   },
   reminders,
   interaction,

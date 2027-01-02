@@ -3,7 +3,6 @@ import type ICoat from "@/shared/avatar/types/ICoat";
 
 import type TKind from "../model/TKind";
 import type TSkeleton from "../model/TSkeleton";
-import type TTemplateSkeleton from "../model/TTemplateSkeleton";
 import type IPetStats from "../types/IPetStats";
 
 interface IForestShape {
@@ -30,6 +29,7 @@ interface IHead {
  */
 type TPetDefinition<S extends TSkeleton = TSkeleton> = {
   skeleton: S;
+  atlasStages: readonly [string, string, string];
   anatomy: TKind<S>;
   name: string;
   initial: IPetStats;
@@ -60,8 +60,6 @@ type TPetDefinition<S extends TSkeleton = TSkeleton> = {
     rates?: Partial<Record<"feed" | "pet" | "play" | "rest" | "stretch", number>>;
     transitionRate?: number;
   };
-} & (S extends TTemplateSkeleton ? object : {
-  atlasStages: readonly [string, string, string];
-}) & (S extends "small" ? { head: IHead } : S extends "forest" ? { shape: IForestShape } : object);
+} & (S extends TKind<"small"> ? { head: IHead } : S extends TKind<"forest"> ? { shape: IForestShape } : object);
 
 export type { TPetDefinition as default };

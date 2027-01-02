@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import inspect from "./helpers/inspectPet.mjs";
+import inspectControl from "./helpers/inspectControl.mjs";
 
 const stages = [
   0,
@@ -18,7 +18,7 @@ for (const kind of [
   test(glider ? "蜜袋鼯捧蜜杯，舔到花蜜后收舌吞咽" : "松鼠双掌转动橡果，吞咽时放下", async () => {
     const {
       sample, mask
-    } = await inspect(kind);
+    } = await inspectControl(kind);
 
     for (const stage of stages) {
       for (const time of [
@@ -43,7 +43,7 @@ for (const kind of [
   test(glider ? "蜜袋鼯攀援摘星时一爪始终握住树枝" : "松鼠跳起抛出松果再双掌接回", async () => {
     const {
       sample, mask
-    } = await inspect(kind);
+    } = await inspectControl(kind);
 
     for (const stage of stages) {
       let contact = 0;
@@ -94,7 +94,7 @@ for (const kind of [
 test("蜜袋鼯起跳后两侧飞膜连到手脚，落地时完全折起", async () => {
   const {
     sample, mask
-  } = await inspect("sugar-glider");
+  } = await inspectControl("sugar-glider");
 
   for (const stage of stages) {
     for (const side of [
@@ -120,7 +120,7 @@ test("蜜袋鼯起跳后两侧飞膜连到手脚，落地时完全折起", async
 test("松鼠后足蹬离地面进入腾空，落地时前掌先承重", async () => {
   const {
     sample, mask
-  } = await inspect("squirrel");
+  } = await inspectControl("squirrel");
 
   function lowest(id) {
     const pixels = mask(`Paws_Foot${id}`);

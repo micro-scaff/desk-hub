@@ -5,7 +5,7 @@ import test from "node:test";
 import createAnimator from "@/modules/pets/animation/createAnimator";
 import * as cat from "@/modules/pets/model/cat";
 import profiles from "@/modules/pets/model/cat/stages/profiles";
-import template from "@/modules/pets/model/models";
+import * as dog from "@/modules/pets/model/dog";
 import registry from "@/modules/pets/model/registry";
 import createRig from "@/modules/pets/model/rig/createRig";
 import catalog from "@/modules/pets/species/catalog";
@@ -39,13 +39,13 @@ function adjacent(upper, lower) {
   return count;
 }
 
-test("独立模型的定义、控制器和网格来自同一注册入口，无法借用狗狗的模板骨架", () => {
+test("独立模型的定义、控制器和网格来自同一注册入口，无法借用狗狗的分层图集", () => {
   assert.equal(catalog.cat, cat.definition);
   assert.equal(registry("cat"), cat);
-  assert.equal(registry("dog"), undefined);
+  assert.equal(registry("dog"), dog.model);
   assert.throws(() => {
-    template("cat");
-  }, /独立模型/u);
+    createRig("cat", petAtlas("dog").atlas, 1);
+  });
   assert.notEqual(createAnimator("cat"), createAnimator("cat"));
   assert.notEqual(createAnimator("cat").advance, createAnimator("dog").advance);
   const {

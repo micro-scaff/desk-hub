@@ -12,6 +12,7 @@ interface IPlayer {
   element: HTMLElement;
   kind: TPetKind;
   pet: IPet;
+  stage?: IAvatarProps["stage"];
   controller: IRoamingController;
   notice: boolean;
   menu: boolean;

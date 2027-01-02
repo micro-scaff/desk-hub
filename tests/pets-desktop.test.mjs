@@ -16,6 +16,7 @@ import configureMacPanel, {
   powerMonitor,
   screen,
   ipcMain,
+  ipcRenderer,
   data,
   BrowserWindow
 } from "./helpers/petDesktop.mjs";
@@ -47,6 +48,10 @@ const loader = registerHooks({
 const {
   registerPets
 } = await import("@/modules/pets/main");
+
+const {
+  pets
+} = await import("@/modules/pets/preload");
 
 loader.deregister();
 
@@ -854,6 +859,195 @@ test("主文档重载、渲染进程崩溃和停用宠物均结束预览，失�
   });
   assert.deepEqual(second.send.mock.calls.at(-1).arguments, [
     "pets:catPreview",
+    null
+  ]);
+});
+
+test("双宠试放经隔离桥按物种同步，切换和退出时恢复原年龄，延迟撤回不覆盖新选择", t => {
+  const {
+    service, main, event, windows, update
+  } = fixture(t);
+
+  service.setEnabled(true);
+
+  ipcRenderer.send = (channel, ...args) => {
+    main.webContents.ipc.emit(channel, event, ...args);
+  };
+
+  t.after(() => {
+    ipcRenderer.removeAllListeners();
+    delete ipcRenderer.send;
+    delete ipcRenderer.invoke;
+  });
+  const {
+    previewStage, onStagePreview
+  } = pets.avatars;
+
+  previewStage("dog", 0);
+  assert.equal(windows.length, 0);
+  assert.equal(data.pets, null);
+  update("dog", "toggle");
+  update("fox", "adopt");
+  update("fox", "toggle");
+  const saved = structuredClone(data.pets);
+
+  data.readOnly = true;
+  const layer = windows[0].webContents;
+
+  ipcRenderer.invoke = async (channel, ...args) => {
+    return ipcMain[channel]({
+      sender: layer
+    }, ...args);
+  };
+
+  layer.send.mock.mockImplementation((channel, ...args) => {
+    ipcRenderer.emit(channel, {}, ...args);
+  });
+
+  const dog = [];
+
+  const fox = [];
+
+  const offDog = onStagePreview("dog", stage => {
+    dog.push(stage);
+  });
+
+  const offFox = onStagePreview("fox", stage => {
+    fox.push(stage);
+  });
+
+  previewStage("dog", 2);
+  previewStage("dog", 2);
+  previewStage("fox", 1);
+  previewStage("dog", null);
+  assert.deepEqual(dog, [
+    0,
+    2,
+    null
+  ]);
+  assert.deepEqual(fox, [
+    null,
+    1
+  ]);
+  previewStage("cat", 2);
+  assert.deepEqual(layer.send.mock.calls.at(-1).arguments, [
+    "pets:catPreview",
+    2
+  ]);
+  assert.deepEqual(fox, [
+    null,
+    1,
+    null
+  ]);
+  previewStage("fox", 0);
+  assert.deepEqual(layer.send.mock.calls.at(-2).arguments, [
+    "pets:catPreview",
+    null
+  ]);
+  previewStage("fox", null);
+  offDog();
+  offFox();
+  assert.equal(ipcRenderer.listenerCount("pets:stagePreview"), 0);
+  assert.deepEqual(fox, [
+    null,
+    1,
+    null,
+    0,
+    null
+  ]);
+  assert.deepEqual(data.pets, saved);
+});
+
+test("试放拦截非法物种、阶段和窗口来源，页面重载、进程退出和工具停用均撤回临时阶段", t => {
+  const {
+    service, windows, event, main, update
+  } = fixture(t);
+
+  service.setEnabled(true);
+  update("dog", "toggle");
+  const host = main.webContents;
+
+  const layer = windows[0].webContents;
+
+  host.mainFrame = {};
+  layer.mainFrame = {};
+  event.senderFrame = host.mainFrame;
+  const desktop = {
+    sender: layer,
+    senderFrame: layer.mainFrame
+  };
+
+  const sync = ipcMain["pets:syncStagePreview"];
+
+  layer.send.mock.resetCalls();
+  host.ipc.emit("pets:previewStage", desktop, "dog", 0);
+  host.ipc.emit("pets:previewStage", {
+    ...event,
+    senderFrame: {}
+  }, "dog", 0);
+  sync(event, "dog");
+  sync({
+    ...desktop,
+    senderFrame: {}
+  }, "dog");
+
+  for (const kind of [
+    "__proto__",
+    "horse",
+    undefined,
+    "usage"
+  ]) {
+    host.ipc.emit("pets:previewStage", event, kind, 1);
+    sync(desktop, kind);
+  }
+
+  for (const stage of [
+    -1,
+    .5,
+    3,
+    "1",
+    true,
+    undefined,
+    {}
+  ]) {
+    host.ipc.emit("pets:previewStage", event, "dog", stage);
+  }
+
+  assert.equal(layer.send.mock.callCount(), 0);
+  host.ipc.emit("pets:previewStage", event, "dog", 1);
+  host.emit("did-start-navigation", {}, "file:///home.html", false, true);
+  host.ipc.emit("pets:previewStage", event, "dog", 2);
+  host.emit("render-process-gone");
+  host.ipc.emit("pets:previewStage", event, "dog", 0);
+  service.setEnabled(false);
+  host.ipc.emit("pets:previewStage", event, "dog", 2);
+  assert.deepEqual(layer.send.mock.calls.map(call => {
+    return call.arguments;
+  }), [
+    1,
+    null,
+    2,
+    null,
+    0,
+    null
+  ].map(stage => {
+    return [
+      "pets:stagePreview",
+      "dog",
+      stage
+    ];
+  }));
+  service.setEnabled(true);
+  const fresh = windows[1].webContents;
+
+  sync(desktop, "dog");
+  assert.equal(fresh.send.mock.callCount(), 0);
+  sync({
+    sender: fresh
+  }, "dog");
+  assert.deepEqual(fresh.send.mock.calls.at(-1).arguments, [
+    "pets:stagePreview",
+    "dog",
     null
   ]);
 });

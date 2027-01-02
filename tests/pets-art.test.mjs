@@ -189,31 +189,28 @@ test("所有宠物全身预览保留透明边距，头像允许切近但必须�
   await Promise.all(kinds.map(async kind => {
     const pet = catalog[kind];
 
-    if (pet.atlasStages) {
-      await Promise.all(pet.atlasStages.map(age => {
-        return check(`src/modules/pets/model/${pet.skeleton}/assets/${age}/original/art.webp`);
-      }));
+    await Promise.all(pet.atlasStages.map(async age => {
+      const dir = `src/modules/pets/model/${kind}/assets/${age}/original`;
 
-      return;
-    }
+      await check(`${dir}/art.webp`);
 
-    await check(`.cache/pets/${kind}/preview.png`);
+      if (kind !== "cat") {
+        const icon = sharp(`${dir}/avatar.webp`);
 
-    const icon = sharp(`.cache/pets/${kind}/avatar.png`);
+        const {
+          width, height, hasAlpha
+        } = await icon.metadata();
 
-    const {
-      width, height, hasAlpha
-    } = await icon.metadata();
+        assert.ok(hasAlpha && height === 256 && width === height, kind);
+        const alpha = await icon.extractChannel("alpha").raw().toBuffer();
 
-    assert.ok(hasAlpha && height === 256 && width === height, kind);
+        const {
+          area
+        } = measure(alpha, width, height, 0);
 
-    const alpha = await icon.extractChannel("alpha").raw().toBuffer();
-
-    const {
-      area
-    } = measure(alpha, width, height, 0);
-
-    assert.ok(area > 0.5 && area < 0.93, kind);
+        assert.ok(area > 0.5 && area < 0.93, `${kind} ${age} 头像占比 ${area}`);
+      }
+    }));
   }));
 });
 

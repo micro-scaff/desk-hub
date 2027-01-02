@@ -28,7 +28,7 @@ import {
   createUsageRecorder
 } from "../growth";
 import markCare from "../reminders/markCare";
-import registerCatPreview from "../model/cat/main/registerCatPreview";
+import registerStagePreview from "./registerStagePreview";
 import registerHome from "./registerHome";
 import registerDesktopCommands from "./registerDesktopCommands";
 import createDesktop from "./createDesktop";
@@ -144,7 +144,7 @@ export function registerPets(main: BrowserWindow, host: IPetWindowHost): IPetSer
     }
   }
 
-  const clearPreview = registerCatPreview(main, current, active);
+  const clearPreview = registerStagePreview(main, current, active);
 
   /**
    * 根据工具开关恢复桌宠或结束预览并关闭浮层。

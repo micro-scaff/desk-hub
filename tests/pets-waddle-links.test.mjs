@@ -3,7 +3,7 @@ import test from "node:test";
 
 import actor from "@/modules/pets/animation/actor";
 
-import inspect from "./helpers/inspectPet.mjs";
+import inspectControl from "./helpers/inspectControl.mjs";
 
 const periods = {
   duck: .62,
@@ -43,7 +43,7 @@ for (const [
   test(`${kind} 行进、收脚和姿态切换时可见的足根与翼根始终连接躯干，支撑脚保持高度`, async () => {
     const {
       mask, sample, transition
-    } = await inspect(kind);
+    } = await inspectControl(kind);
 
     for (const stage of [
       0,

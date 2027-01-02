@@ -2,11 +2,11 @@
 import actions from "../actions";
 import type TCatAction from "../TCatAction";
 import profiles from "../stages/profiles";
-import type ICatPreview from "./ICatPreview";
+import type IModelPreview from "../../../garden/preview/IModelPreview";
 
 interface ITourStep {
   delay: number;
-  advance: (current?: ICatPreview) => ICatPreview | undefined;
+  advance: (current?: IModelPreview) => IModelPreview | undefined;
 }
 
 // 使用模型时钟的秒数，选在收爪、放下食物或落地之后，下一次循环开始之前。
@@ -40,7 +40,7 @@ const endings: Partial<Record<TCatAction, number>> = {
  * @param preview 启动计时的预览快照。
  * @returns 本阶段的演示毫秒数与可交给状态更新器的回调。
  */
-export default function tourStep(preview: ICatPreview): ITourStep {
+export default function tourStep(preview: IModelPreview): ITourStep {
   const {
     stage, action
   } = preview;
@@ -55,7 +55,7 @@ export default function tourStep(preview: ICatPreview): ITourStep {
      * @param current 提交更新时实际显示的预览。
      * @returns 轮到的动作，或者用户已经更新的预览。
      */
-    advance(current?: ICatPreview): ICatPreview | undefined {
+    advance(current?: IModelPreview): IModelPreview | undefined {
       if (current !== preview || !current.tour) {
         return current;
       }

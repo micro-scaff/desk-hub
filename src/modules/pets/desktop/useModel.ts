@@ -12,39 +12,85 @@ import cat from "../model/cat/behavior/desktop";
 
 type TStage = IAvatarProps["stage"];
 
-interface IModel {
-  subscribe: (update: (stage: TStage | null) => void) => () => void;
-  input: (cue: ICue) => Partial<IAvatarProps>;
+interface IPreview {
+  kind: IAvatarProps["kind"];
+  stage: TStage;
 }
 
-const models: Partial<Record<IAvatarProps["kind"], IModel>> = {
-  cat
-};
+interface IModel {
+  stage: TStage;
+  input?: Partial<IAvatarProps>;
+}
 
 /**
- * 桌宠按物种挂载，离开桌面时释放订阅。临时年龄只参与渲染与尺寸计算。
+ * 将落地翻滚、点头伸手和探身观察映射到本物种的动作，保留手势和照顾的优先级。
+ * @param kind 当前桌宠。
+ * @param cue 排除提醒后的互动指令。
+ * @returns 当前物种的动作输入，没有额外动作时为空。
+ */
+function modelInput(kind: IAvatarProps["kind"], cue: ICue): Partial<IAvatarProps> | undefined {
+  if (kind === "cat") {
+    return cat.input(cue);
+  }
+
+  if (cue.action) {
+    return {
+      action: cue.action,
+      refreshKey: cue.action
+    };
+  }
+
+  if (cue.effect === "nod" && cue.gesture === "reach") {
+    return {
+      action: "nuzzle",
+      refreshKey: "nuzzle"
+    };
+  }
+
+  if (cue.effect === "peek" && !cue.gesture) {
+    return {
+      action: "look",
+      refreshKey: "look"
+    };
+  }
+
+  return undefined;
+}
+
+/**
+ * 桌宠按物种挂载，离开桌面时释放订阅。试放年龄用于渲染、尺寸及落地时长。
  * @param kind 宠物标识。
  * @param age 当前存档结算出的年龄。
  * @param cue 未被提醒覆盖的互动指令。
  * @returns 实际展示的成长阶段及可选的额外动作参数。
  */
-export default function useModel(kind: IAvatarProps["kind"], age: TStage, cue?: ICue): {stage: TStage;
-input?: Partial<IAvatarProps>;} {
-  const model = models[kind];
-
+export default function useModel(kind: IAvatarProps["kind"], age: TStage, cue?: ICue): IModel {
   const [
     preview,
     setPreview
-  ] = useState<TStage | null>(null);
+  ] = useState<IPreview>();
 
   useLayoutEffect(() => {
-    return model?.subscribe(setPreview);
+
+    /**
+     * 将试放阶段与订阅物种一起保存，避免换宠后误用上一只的值。
+     * @param stage 试放阶段，null 为恢复存档年龄。
+     * @returns {void} 无返回值。
+     */
+    const update = (stage: TStage | null): void => {
+      setPreview(stage === null ? undefined : {
+        kind,
+        stage
+      });
+    };
+
+    return kind === "cat" ? cat.subscribe(update) : window.deskHub.pets.avatars.onStagePreview(kind, update);
   }, [
-    model
+    kind
   ]);
 
   return {
-    stage: preview ?? age,
-    input: cue ? model?.input(cue) : undefined
+    stage: preview?.kind === kind ? preview.stage : age,
+    input: cue ? modelInput(kind, cue) : undefined
   };
 }

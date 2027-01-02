@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import inspect from "./helpers/inspectPet.mjs";
+import inspectControl from "./helpers/inspectControl.mjs";
 
 const legs = [
   "FL",
@@ -48,7 +48,7 @@ for (const kind of [
   "red-panda"
 ]) {
   test(`${kind} 侧身迈步、收脚及转向时肩髋与身体相连，脚掌包住腕踝`, async () => {
-    const pet = await inspect(kind);
+    const pet = await inspectControl(kind);
 
     for (const stage of [
       0,

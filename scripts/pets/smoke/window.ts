@@ -25,10 +25,12 @@ const [
 
 const size = 320;
 
-// 固定截图顺序，编辑器调整预览列表时仍覆盖原有七种动作。
+// 在原有七种场景间插入两种专项试播，覆盖分龄动作补绘。
 const poses = [
   "idle",
+  "walk",
   "run",
+  "roll",
   "pet",
   "feed",
   "play",
@@ -172,7 +174,7 @@ app.whenReady().then(async () => {
       background: "#eef3f5"
     }
   }).composite(sheets).png().toFile(join(output, "poses.png"));
-  console.info("两种朝向、七种动作和双宠透明截图通过", output);
+  console.info("两种朝向、九种动作和双宠透明截图通过", output);
 
   for (const action of [
     "reduced",

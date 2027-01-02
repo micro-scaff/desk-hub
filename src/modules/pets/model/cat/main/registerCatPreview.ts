@@ -1,85 +1,37 @@
-/**
- * 在庭院与现有桌面浮层之间同步临时猫咪预览，不读写宠物档案。
- */
+/** 将奶糖的既有试放通道接入庭院和桌面共用的临时阶段会话。 */
 import {
   ipcMain
 } from "electron";
 import type {
-  BrowserWindow
+  BrowserWindow,
+  IpcMainEvent,
+  IpcMainInvokeEvent,
+  WebContents
 } from "electron";
-
-import onDocumentNavigation from "@/platform/windows/onDocumentNavigation";
 
 import type IAvatarProps from "../../../contracts/IAvatarProps";
 
+type TStage = IAvatarProps["stage"] | null;
+
 /**
- * 只允许主窗口选择成长阶段，桌面浮层每次订阅时重新获取当前值。
- * @param main 庭院所在的主窗口。
- * @param desktop 获取当前桌面浮层，不创建窗口。
- * @param enabled 查询宠物工具是否启用。
- * @returns 停用工具时清空预览的方法。
+ * 沿用奶糖的消息名称和参数，由统一会话验证请求来源、切换物种及清理预览。
+ * @param main 主窗口。
+ * @param select 处理庭院发来的临时阶段。
+ * @param sync 处理桌面浮层的首次同步。
+ * @returns 将试放阶段推送到奶糖桌面实例的函数。
  */
-export default function registerCatPreview(main: BrowserWindow, desktop: () => BrowserWindow | undefined, enabled: () => boolean): () => void {
-  const contents = main.webContents;
-
-  let stage: IAvatarProps["stage"] | null = null;
-
-  /**
-   * 通过同一频道顺序推送初始值和更新，避免旧的查询结果覆盖新阶段。
-   * @returns {void} 无返回值。
-   */
-  function publish(): void {
-    const win = desktop();
-
-    if (win && !win.isDestroyed()) {
-      try {
-        win.webContents.send("pets:catPreview", stage);
-      } catch (error) {
-
-        // 浮层重载时发送可能失败，重新订阅后会收到最新值。
-        console.warn(error);
-      }
-    }
-  }
-
-  /**
-   * 庭院会话失效时立即恢复猫咪实际外观及年龄。
-   * @returns {void} 无返回值。
-   */
-  function clear(): void {
-    if (stage === null) {
-      return;
-    }
-
-    stage = null;
-    publish();
-  }
-
-  contents.ipc.on("pets:previewCat", (event, value: IAvatarProps["stage"] | null) => {
-    if (!enabled() || main.isDestroyed() || event.sender !== contents || event.senderFrame !== contents.mainFrame || stage === value) {
-      return;
-    }
-
-    if ([
-      null,
-      0,
-      1,
-      2
-    ].includes(value)) {
-      stage = value;
-      publish();
-    }
+export default function registerCatPreview(
+    main: BrowserWindow, select: (event: IpcMainEvent, kind: "cat", stage: TStage) => void,
+    sync: (event: IpcMainInvokeEvent, kind: "cat") => void
+): (layer: WebContents, stage: TStage) => void {
+  main.webContents.ipc.on("pets:previewCat", (event, stage: TStage) => {
+    select(event, "cat", stage);
   });
-  ipcMain.handle("pets:syncCatPreview", ({
-    sender
-  }) => {
-    if (enabled() && sender === desktop()?.webContents) {
-      publish();
-    }
+  ipcMain.handle("pets:syncCatPreview", event => {
+    sync(event, "cat");
   });
-  onDocumentNavigation(contents, clear);
-  contents.on("render-process-gone", clear);
-  contents.once("destroyed", clear);
 
-  return clear;
+  return (layer, stage) => {
+    layer.send("pets:catPreview", stage);
+  };
 }

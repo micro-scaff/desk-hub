@@ -129,7 +129,7 @@ function View({
           load={load}
           refreshKey={refreshKey}
           onError={() => {
-            setEngine(catalog[kind].skeleton === "companion" ? "legacy" : "image");
+            setEngine(kind === "dog" ? "legacy" : "image");
           }} />
       )}
 
@@ -156,7 +156,7 @@ function View({
 }
 
 /**
- * 独立图集切换阶段时重新绑定骨架，其他宠物沿用原会话更新比例。
+ * 切换物种或年龄时重新绑定图集与骨架，同一阶段内复用绘制会话。
  * @param props 外观、成长阶段、动作及临时对照设置。
  * @returns 一个活动渲染器或静态兜底图。
  */

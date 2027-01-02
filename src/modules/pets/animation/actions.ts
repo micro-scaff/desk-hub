@@ -1,0 +1,36 @@
+/** 庭院试播的动作槽位。各物种独立定义姿势、名称、时长和节律。 */
+const actions = [
+  "idle",
+  "breathe",
+  "blink",
+  "look",
+  "tail",
+  "start",
+  "walk",
+  "stroll",
+  "trot",
+  "run",
+  "stalk",
+  "turn",
+  "stop",
+  "sit",
+  "rise",
+  "sleep",
+  "stretch",
+  "yawn",
+  "meow",
+  "pet",
+  "nuzzle",
+  "carry",
+  "struggle",
+  "lick",
+  "wash",
+  "scratch",
+  "roll",
+  "feed",
+  "pounce",
+  "cuddle",
+  "pretend"
+] as const;
+
+export default actions;

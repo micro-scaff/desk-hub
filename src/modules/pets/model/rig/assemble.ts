@@ -1,13 +1,15 @@
 /** 绑定图集与局部骨架，按角色外观生成可重复提交的网格。 */
+import type ICoat from "@/shared/avatar/types/ICoat";
 import schema from "@/modules/pets/species/config";
 import type IAvatarProps from "@/modules/pets/contracts/IAvatarProps";
 
-import palette from "../appearance/palette";
 import type registry from "../registry";
 import type IPart from "./IPart";
 import layers from "./layers";
+import projectActions from "./projectActions";
+import projectSkin from "./projectSkin";
+import paintVertices from "./paintVertices";
 import orderLayers from "./orderLayers";
-import parts from "./parts";
 
 interface IRange {
   id: string;
@@ -26,25 +28,29 @@ interface IRig {
  * 按图集顺序组装网格，一次生成拓扑和纹理坐标，动作更新时复用顶点缓冲。
  * @param kind 物种。
  * @param atlas 随应用打包的图集描述。
- * @param stage 成长阶段，模板管线忽略该值。
- * @param independent 独立模型提供的装配实现，模板制图无需加载独立模型。
+ * @param stage 成长阶段，用于校验物种图集。
+ * @param independent 独立模型提供的装配实现。
  * @returns 合并后的网格和当前角色的姿态更新方法。
  */
 export default function assemble(
     kind: IAvatarProps["kind"],
     atlas: unknown,
     stage: IAvatarProps["stage"],
-    independent?: ReturnType<typeof registry>
+    independent: ReturnType<typeof registry>
 ): IRig {
-  const model = independent ? independent.parts({}, stage) : parts(kind, {}, {});
+  const normal = projectSkin(independent, atlas, stage);
 
-  const manifest = layers(atlas, kind, model, independent ? stage : undefined);
+  const manifest = layers(atlas, kind, normal({}), stage);
+
+  const project = projectActions(manifest, stage, independent, normal);
+
+  const model = project({});
 
   const local: number[] = [];
 
   const triangles: number[] = [];
 
-  const starts: number[] | undefined = independent ? [] : undefined;
+  const starts: number[] = [];
 
   const ranges = manifest.map(({
     id, box, frame
@@ -55,7 +61,7 @@ export default function assemble(
 
     const offset = local.length / 4;
 
-    starts?.push(triangles.length);
+    starts.push(triangles.length);
 
     for (let row = 0; row <= rows; row++) {
       for (let column = 0; column <= columns; column++) {
@@ -90,7 +96,9 @@ export default function assemble(
 
   const indices = new Uint16Array(triangles);
 
-  const reorder = starts ? orderLayers(ids, starts, indices) : undefined;
+  const draw = paintVertices(kind, vertices, local, manifest);
+
+  const reorder = orderLayers(ids, starts, indices);
 
   for (let i = 0; i < local.length; i += 4) {
     vertices[i * 2 + 2] = local[i + 2];
@@ -102,10 +110,13 @@ export default function assemble(
    * @param coat 当前外观配置。
    * @returns 每层乘色和姿态所需的外观参数。
    */
-  function appearance(coat?: unknown): ReturnType<typeof palette> {
+  function appearance(coat?: unknown): ReturnType<typeof independent.palette> & {coat: ICoat} {
     const current = schema.valid(coat) ? coat : schema.defaults(kind);
 
-    return independent ? independent.palette(current, ids, stage) : palette(kind, current, ids);
+    return {
+      coat: current,
+      ...independent.palette(current, ids, stage, manifest)
+    };
   }
 
   let previous: unknown;
@@ -131,52 +142,16 @@ export default function assemble(
         style = appearance(coat);
       }
 
-      const state = independent ? independent.parts({
+      const state = project({
         ...motion,
         ...style.parameters
-      }, stage) : parts(kind, motion, style.parameters);
-
-      const {
-        colors
-      } = style;
+      });
 
       for (const [
         index,
-        {
-          id, offset, count
-        }
+        range
       ] of ranges.entries()) {
-        const {
-          alpha = 1, point
-        } = state[id];
-
-        const opacity = Math.min(1, Math.max(0, alpha));
-
-        for (let i = offset; i < offset + count; i++) {
-          const n = i * 8;
-
-          if (opacity > 0) {
-            const [
-              x,
-              y
-            ] = point(local[4 * i], local[4 * i + 1]);
-
-            vertices[n] = left ? 256 - x : x;
-            vertices[n + 1] = y;
-          } else {
-            vertices[n] = 0;
-            vertices[n + 1] = 0;
-          }
-
-          vertices[n + 4] = colors[index * 4];
-          vertices[n + 5] = colors[index * 4 + 1];
-          vertices[n + 6] = colors[index * 4 + 2];
-          vertices[n + 7] = opacity;
-        }
-      }
-
-      if (!reorder) {
-        return false;
+        draw(index, range, state[range.id], style, left);
       }
 
       const changed = reorder(state);

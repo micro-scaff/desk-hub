@@ -1,3 +1,5 @@
+/** 小龟背甲、四肢和顶球的关节投影。 */
+import lift from "../rig/lift";
 import type IPart from "../rig/IPart";
 import joint from "../rig/joint";
 import face from "./face";
@@ -164,5 +166,10 @@ export default function parts(p: Record<string, number>): Record<string, IPart> 
     alpha: p.ParamPlay * (0.9 - 0.5 * p.ParamBallY)
   };
 
-  return out;
+  return lift(out, p.ParamJump, [
+    "Shadow",
+    "Lettuce",
+    "Ball",
+    "BallShadow"
+  ]);
 }
